@@ -1097,5 +1097,8 @@
       "metTag": "Met",
       "notLogged": "Not logged"
     }
+  },
+  "nav": {
+    "back": "Back"
   }
 }

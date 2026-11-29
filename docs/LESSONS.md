@@ -47,6 +47,12 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-059 · 2026-11-29 · ui · Back links went to a fixed parent page instead of the page the person came from
+- **What happened:** during a workout, the exercise detail's "看力量变化" opened the strength page; its back link went to Progress, not to the workout. bw asked for every back button to return to the previous page.
+- **Root cause:** `BackLink` was a plain link to a hard-coded parent, so a page reached from two places (Progress and the workout) could return to only one.
+- **Fix:** `BackLink` goes back in the browser history when the app has an earlier page, and to the parent only when the app was opened on that page (`src/ui/back-link.tsx`, `src/ui/history-depth.ts`).
+- **Prevention:** "Navigation" in `docs/design-system.md` states the rule; `e2e/back-link.spec.ts` covers the workout case, the cold start and the first page. A new page uses `BackLink` and never a plain link to its parent.
+
 ### L-058 · 2026-11-28 · e2e · A new card's button broke another page's test
 - **What happened:** PR `m4/06-strength-chart` added the strength card's first-days button "去训练" to the Progress page; `muscle-volume.spec.ts` looked up "去训练" on the whole page and failed in CI's strict mode (two matches).
 - **Root cause:** the test located a button by its label alone on a page that gathers cards from several features, so any card with the same label breaks it.

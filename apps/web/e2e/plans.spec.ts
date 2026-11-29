@@ -44,7 +44,7 @@ test('a new plan with two days and an exercise survives a reload', async ({ page
   await expect(page.getByRole('textbox', { name: '第 1 天的名称' })).toHaveValue('推')
   await expect(page.getByRole('main').getByText('杠铃卧推')).toBeVisible()
 
-  await page.getByRole('link', { name: '训练计划' }).click()
+  await page.locator('[data-back-link]').click()
   await expect(
     page.getByRole('link', { name: /推拉腿\s*当前\s*2 天循环 · 推 \/ 第 2 天/ }),
   ).toBeVisible()
@@ -122,8 +122,8 @@ test("the Workout tab offers the current plan's next day and starts it", async (
   await page.getByRole('button', { name: '加一天' }).click()
   await expect(page.getByRole('textbox', { name: '第 2 天的名称' })).toHaveValue('第 2 天')
 
-  await page.getByRole('link', { name: '训练计划' }).click()
-  await page.getByRole('link', { name: '训练', exact: true }).first().click()
+  await page.locator('[data-back-link]').click()
+  await page.locator('[data-back-link]').click()
   await expect(page.getByText('第 1/2 天 · 新计划')).toBeVisible()
   // Three sets of 45 s with the bench press's 3:00 rest, to the nearest five minutes.
   await expect(page.getByText('约 10 分钟')).toBeVisible()
@@ -215,7 +215,7 @@ test('an exercise is added to a plan day from its detail, and a workout saved as
   await page.getByRole('button', { name: '结束训练' }).first().click()
   await page.getByRole('dialog').getByRole('button', { name: '结束，并存成计划的新一天' }).click()
   await expect(page).toHaveURL(/\/workout\/summary\/?#/)
-  await page.getByRole('link', { name: '训练', exact: true }).first().click()
+  await page.locator('[data-back-link]').click()
   await expect(page).toHaveURL(/\/workout\/?$/)
 
   await page.getByRole('link', { name: /训练计划/ }).click()
@@ -281,8 +281,8 @@ test('a superset linked in the plan carries into its workout', async ({ page }) 
   await expect(dialog).toBeHidden()
   await expect(page.getByRole('button', { name: /^A2 杠铃卧推/ })).not.toContainText('休息')
 
-  await page.getByRole('link', { name: '训练计划' }).click()
-  await page.getByRole('link', { name: '训练', exact: true }).first().click()
+  await page.locator('[data-back-link]').click()
+  await page.locator('[data-back-link]').click()
   await page.getByRole('button', { name: '开始「第 1 天」' }).click()
   await expect(page).toHaveURL(/\/workout\/session\/?$/)
   await expect(page.locator('.set-panel')).toContainText('A1 · 杠铃深蹲 · 组 1')
