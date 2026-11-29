@@ -1,15 +1,17 @@
 import { describe, expect, it } from 'vitest'
 
+import { domainConfig } from '../config.ts'
+import type { MealType } from '../schemas/food.ts'
 import { localDateSchema } from '../schemas/row.ts'
 import {
   addDays,
-  fillProteinGap,
   habitualFoods,
   mealTypeAt,
   nutritionTotals,
   pastFoods,
   reestimatedFigures,
   scalePortion,
+  suggestGapFoods,
 } from './nutrition.ts'
 
 describe('nutritionTotals', () => {
@@ -200,44 +202,84 @@ describe('reestimatedFigures', () => {
   })
 })
 
-describe('fillProteinGap', () => {
-  const food = (name: string, proteinG: number) => ({
+describe('suggestGapFoods', () => {
+  const today = localDateSchema.parse('2026-11-29')
+  const food = (name: string, proteinG: number, kcal: number) => ({
     name,
     grams: 100,
     proteinG,
-    kcal: proteinG * 5,
-    count: 1,
+    kcal,
+    count: 3,
     lastAt: '2026-11-22T00:00:00.000Z',
   })
-  const egg = food('Egg', 6)
-  const milk = food('Milk', 8)
-  const chicken = food('Chicken breast', 31)
-  const yogurt = food('Greek yogurt', 15)
+  const eaten = (name: string, days: number[], mealType: MealType = 'lunch') =>
+    days.map((day) => ({ name, localDate: addDays(today, -day), mealType }))
+  const rendang = food('Rendang chicken', 15, 195)
+  const chicken = food('Chicken breast', 31, 165)
+  const shake = food('Whey shake', 24, 109)
+  const nasi = food('Nasi lemak', 12, 650)
+  const egg = food('Egg', 6, 78)
+  const all = [rendang, chicken, shake, nasi, egg]
+  const history = all.flatMap((f) => eaten(f.name, [1, 2, 3]))
+  const at = (gapG: number, kcalLeft: number | null = 600, mealType: MealType = 'lunch') => ({
+    gapG,
+    kcalLeft,
+    mealType,
+    today,
+  })
+  const names = (foods: readonly { name: string }[]) => foods.map((f) => f.name)
 
-  it('suggests nothing without frequent foods or once the target is met', () => {
-    expect(fillProteinGap(40, [])).toEqual([])
-    expect(fillProteinGap(0, [egg, chicken])).toEqual([])
-    expect(fillProteinGap(-5, [egg, chicken])).toEqual([])
+  it('suggests nothing once the target is met or without foods', () => {
+    expect(suggestGapFoods([], history, at(40))).toEqual([])
+    expect(suggestGapFoods(all, history, at(0))).toEqual([])
+    expect(suggestGapFoods(all, history, at(-5))).toEqual([])
   })
 
-  it('takes the one food that covers the gap with the least overshoot', () => {
-    expect(fillProteinGap(12, [chicken, egg, yogurt, milk])).toEqual([yogurt])
+  it('lists at most three, closest fits first', () => {
+    const fill = suggestGapFoods(all, history, at(14))
+    expect(fill).toHaveLength(domainConfig.gapFoods.max)
+    expect(names(fill)[0]).toBe('Rendang chicken')
+    expect(fill[0]).toMatchObject({ leftG: 0 })
   })
 
-  it('takes the smallest food when the gap is smaller than any food', () => {
-    expect(fillProteinGap(3, [chicken, milk, egg])).toEqual([egg])
+  it('says how much protein each leaves to go', () => {
+    const fill = suggestGapFoods([egg], history, at(14))
+    expect(fill[0]).toMatchObject({ name: 'Egg', leftG: 8 })
   })
 
-  it('takes the pair that covers the gap with the least overshoot', () => {
-    expect(fillProteinGap(38, [egg, chicken, yogurt, milk])).toEqual([chicken, milk])
+  it('ranks a food that fits the energy left above one that blows it', () => {
+    expect(names(suggestGapFoods([nasi, rendang], history, at(12, 200)))).toEqual([
+      'Rendang chicken',
+      'Nasi lemak',
+    ])
   })
 
-  it('takes the largest pair when no pair covers the gap', () => {
-    expect(fillProteinGap(80, [egg, chicken, yogurt, milk])).toEqual([chicken, yogurt])
+  it('prefers what is usually eaten at this meal and says so', () => {
+    const withDinner = [
+      ...eaten('Chicken breast', [1, 2, 3], 'lunch'),
+      ...eaten('Whey shake', [1, 2, 3], 'dinner'),
+    ]
+    const fill = suggestGapFoods([chicken, shake], withDinner, at(30, 600, 'dinner'))
+    expect(names(fill)[0]).toBe('Whey shake')
+    expect(fill[0]?.usualNow).toBe(true)
+    expect(fill[1]?.usualNow).toBe(false)
   })
 
-  it('takes the largest food when only one fits the limit', () => {
-    expect(fillProteinGap(80, [egg, chicken], 1)).toEqual([chicken])
-    expect(fillProteinGap(80, [egg])).toEqual([egg])
+  it('puts a food already eaten today below an equal one', () => {
+    const twin = food('Tuna', 15, 195)
+    const fill = suggestGapFoods([rendang, twin], [...history, ...eaten('Tuna', [0, 1, 2])], at(14))
+    expect(names(fill)).toEqual(['Rendang chicken', 'Tuna'])
+  })
+
+  it('marks lean foods by protein per kcal', () => {
+    const fill = suggestGapFoods([chicken, nasi], history, at(40, null))
+    expect(fill.map((f) => [f.name, f.lean])).toEqual([
+      ['Chicken breast', true],
+      ['Nasi lemak', false],
+    ])
+  })
+
+  it('skips foods without protein', () => {
+    expect(suggestGapFoods([food('Rice', 0, 200)], history, at(10))).toEqual([])
   })
 })

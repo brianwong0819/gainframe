@@ -201,7 +201,10 @@
     "trainedDay": "Trained {day} today",
     "fromTraining": "From training",
     "fillHeading": "Fill it with your usual",
-    "fillSum": "Together {protein} g protein · {kcal} kcal",
+    "usualAt": "{meal, select, breakfast {Your usual breakfast} lunch {Your usual lunch} dinner {Your usual dinner} other {Your usual snack}}",
+    "leanFood": "Lean protein",
+    "fillCloses": "Closes the gap",
+    "fillLeft": "{value} g to go",
     "keptPhotos": "Waiting for an estimate",
     "keptState": {
       "waiting": "Estimated once you are online",

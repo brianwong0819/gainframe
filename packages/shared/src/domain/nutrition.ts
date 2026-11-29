@@ -145,26 +145,72 @@ export function reestimatedFigures(grams: number, estimate: readonly Figures[]):
   }
 }
 
-// Up to `max` of the user's frequent foods that fill a protein gap with the
-// fewest items (Today's card, option C; no model is involved). One food when
-// one covers the gap, the one that overshoots least; else two different foods,
-// the pair that covers it with the least overshoot, or the pair closest to it
-// when none does. Nothing when the gap is closed or there are no foods.
-export function fillProteinGap(gapG: number, foods: readonly PastFood[], max = 2): PastFood[] {
+// A food eaten on a day at a meal, for the habits behind the gap suggestions.
+export interface EatenFood {
+  name: string
+  localDate: LocalDate
+  mealType: MealType
+}
+
+// A food suggested to fill the protein gap: its portion, the protein still
+// missing after it (0 when it covers the gap), and the reasons shown with it.
+export interface GapFood extends PastFood {
+  leftG: number
+  usualNow: boolean
+  lean: boolean
+}
+
+// Up to `gapFoods.max` of the user's habit foods to close today's protein gap
+// (Today's card; a rule, no model). Each is one portion as usually eaten,
+// ranked by how well it fits the gap and the energy left, whether it is what
+// the user usually eats at this meal, how much of a habit it is, its protein
+// per kcal, and whether it was already eaten today (weights in
+// `domainConfig.gapFoods`). `history` holds the days and meals the foods were
+// eaten on, today's included; `kcalLeft` is null without an energy target.
+export function suggestGapFoods(
+  foods: readonly PastFood[],
+  history: readonly EatenFood[],
+  now: { gapG: number; kcalLeft: number | null; mealType: MealType; today: LocalDate },
+): GapFood[] {
+  const config = domainConfig.gapFoods
+  const { weights } = config
   const usable = foods.filter((food) => food.proteinG > 0)
-  if (gapG <= 0 || usable.length === 0 || max < 1) return []
-  const byOvershoot = (protein: number) => (protein >= gapG ? protein - gapG : Infinity)
-  const single = usable.toSorted((a, b) => byOvershoot(a.proteinG) - byOvershoot(b.proteinG))[0]
-  if (single !== undefined && single.proteinG >= gapG) return [single]
-  if (max < 2 || usable.length < 2) {
-    return usable.toSorted((a, b) => b.proteinG - a.proteinG).slice(0, 1)
+  if (now.gapG <= 0 || usable.length === 0) return []
+  const days = new Map<string, { all: Set<LocalDate>; now: Set<LocalDate>; today: boolean }>()
+  for (const eaten of history) {
+    const key = foodKey(eaten.name)
+    const entry = days.get(key) ?? { all: new Set(), now: new Set(), today: false }
+    entry.all.add(eaten.localDate)
+    if (eaten.mealType === now.mealType) entry.now.add(eaten.localDate)
+    if (eaten.localDate === now.today) entry.today = true
+    days.set(key, entry)
   }
-  const pairs = usable.flatMap((a, i) => usable.slice(i + 1).map((b) => [a, b] as const))
-  const sum = ([a, b]: readonly [PastFood, PastFood]) => a.proteinG + b.proteinG
-  const covering = pairs.filter((pair) => sum(pair) >= gapG)
-  const best =
-    covering.length > 0
-      ? covering.toSorted((x, y) => sum(x) - sum(y))[0]
-      : pairs.toSorted((x, y) => sum(y) - sum(x))[0]
-  return best === undefined ? [] : [...best]
+  const mostDays = Math.max(1, ...usable.map((food) => days.get(foodKey(food.name))?.all.size ?? 0))
+  const scored = usable.map((food) => {
+    const entry = days.get(foodKey(food.name))
+    const dayCount = entry?.all.size ?? 0
+    const nowShare = dayCount === 0 ? 0 : (entry?.now.size ?? 0) / dayCount
+    const per100Kcal = food.kcal > 0 ? (food.proteinG * 100) / food.kcal : config.leanPer100Kcal
+    const covered = Math.min(food.proteinG / now.gapG, 1)
+    const over = Math.min(Math.max(food.proteinG - now.gapG, 0) / now.gapG, 1)
+    const kcalOver = now.kcalLeft === null ? 0 : Math.max(food.kcal - Math.max(now.kcalLeft, 0), 0)
+    const score =
+      weights.protein * (covered - config.overshoot * over) -
+      weights.kcal * Math.min(kcalOver / config.kcalOverScale, 1) +
+      weights.usualNow * nowShare +
+      weights.habit * (dayCount / mostDays) +
+      weights.lean * Math.min(per100Kcal / config.leanPer100Kcal, 1) -
+      (entry?.today === true ? weights.eatenToday : 0)
+    const suggestion: GapFood = {
+      ...food,
+      leftG: Math.max(now.gapG - food.proteinG, 0),
+      usualNow: nowShare >= config.usualShare,
+      lean: per100Kcal >= config.leanPer100Kcal,
+    }
+    return { suggestion, score }
+  })
+  return scored
+    .toSorted((a, b) => b.score - a.score)
+    .slice(0, config.max)
+    .map(({ suggestion }) => suggestion)
 }

@@ -1,11 +1,11 @@
 'use client'
 
-import { fillProteinGap, toLocalDate } from '@gainframe/shared'
+import { mealTypeAt, suggestGapFoods, toLocalDate } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 import { useCallback, useState } from 'react'
 
 import { db } from '@/db/client'
-import { foodDay, knownFoods } from '@/db/food'
+import { foodDay, foodHabits } from '@/db/food'
 import { currentProfile } from '@/db/profile'
 import { useLiveQuery } from '@/db/use-live-query'
 import { deviceTimeZone } from '@/i18n/time-zone'
@@ -19,30 +19,31 @@ const readTargets = () =>
   currentProfile(db).then((profile) =>
     profile === undefined ? null : { proteinG: profile.proteinValue, kcal: profile.kcalTarget },
   )
-const readFoods = () => knownFoods(db, 'frequent')
-
 // Today's protein card (option C in design-system.md, "Food logging"): the
-// Food tab's day card, then, while protein is short, up to two frequent foods
-// that fill the gap, each logged with one tap. After a workout today the
-// heading names it, with the "From training" tag.
+// Food tab's day card, then, while protein is short, up to three habit foods
+// ranked to fill the gap (`suggestGapFoods`), each logged with one tap. After a
+// workout today the heading names it, with the "From training" tag.
 export function TodayProteinCard({ trainedDay }: { trainedDay: string | null | undefined }) {
   const t = useTranslations('food')
   const locale = useLocale()
   const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 })
   const [today] = useState(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
+  const [mealType] = useState(() => mealTypeAt(new Date().getHours()))
   const readDay = useCallback(() => foodDay(db, today), [today])
+  const readHabits = useCallback(() => foodHabits(db, today), [today])
   const day = useLiveQuery(readDay)
   const targets = useLiveQuery(readTargets)
-  const foods = useLiveQuery(readFoods)
+  const habits = useLiveQuery(readHabits)
   const [editingTargets, setEditingTargets] = useState(false)
-  if (day === undefined || targets === undefined || foods === undefined) return null
+  if (day === undefined || targets === undefined || habits === undefined) return null
 
   const gap = targets === null ? 0 : targets.proteinG - day.totals.proteinG
-  const fill = fillProteinGap(gap, foods)
-  const sum = fill.reduce(
-    (total, food) => ({ proteinG: total.proteinG + food.proteinG, kcal: total.kcal + food.kcal }),
-    { proteinG: 0, kcal: 0 },
-  )
+  const fill = suggestGapFoods(habits.foods, habits.history, {
+    gapG: gap,
+    kcalLeft: targets === null ? null : targets.kcal - day.totals.kcal,
+    mealType,
+    today,
+  })
   const heading =
     trainedDay === undefined ? undefined : (
       <div className="flex items-center gap-8">
@@ -72,13 +73,24 @@ export function TodayProteinCard({ trainedDay }: { trainedDay: string | null | u
               {fill.map((food) => (
                 <li key={food.name} className="flex items-center justify-between gap-12">
                   <span className="flex min-w-0 flex-col">
-                    <span className="truncate text-body text-ink">{food.name}</span>
+                    <span className="flex min-w-0 items-baseline gap-8">
+                      <span className="truncate text-body text-ink">{food.name}</span>
+                      {(food.usualNow || food.lean) && (
+                        <span className="shrink-0 text-label text-ink-3">
+                          {food.usualNow ? t('usualAt', { meal: mealType }) : t('leanFood')}
+                        </span>
+                      )}
+                    </span>
                     <span className="num text-label text-ink-3">
                       <span className="text-accent">
                         {t('proteinShort', { value: whole.format(food.proteinG) })}
                       </span>
                       {' · '}
                       {t('kcalShort', { value: whole.format(food.kcal) })}
+                      {' · '}
+                      {food.leftG > 0
+                        ? t('fillLeft', { value: whole.format(Math.ceil(food.leftG)) })
+                        : t('fillCloses')}
                     </span>
                   </span>
                   <Pressable
@@ -103,17 +115,9 @@ export function TodayProteinCard({ trainedDay }: { trainedDay: string | null | u
                 </li>
               ))}
             </ul>
-            {fill.length > 1 && (
-              <p className="num text-label text-ink-2">
-                {t('fillSum', {
-                  protein: whole.format(sum.proteinG),
-                  kcal: whole.format(sum.kcal),
-                })}
-              </p>
-            )}
           </div>
         )}
-        {foods.length === 0 && (
+        {habits.foods.length === 0 && (
           <PressableLink
             href="/food/add"
             className="self-start rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink"

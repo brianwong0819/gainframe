@@ -1,6 +1,8 @@
 import {
   addDays,
   currentFoods,
+  domainConfig,
+  type EatenFood,
   type Food,
   habitualFoods,
   type LocalDate,
@@ -109,13 +111,32 @@ export async function knownFoods(
  * figures. `today` is the device's local date.
  */
 export async function habitFoods(db: GainframeDb, today: LocalDate): Promise<PastFood[]> {
+  return (await foodHabits(db, today)).foods
+}
+
+/**
+ * The habit foods with the day and meal each live item of the habit window was
+ * eaten at, for the Today card's gap suggestions.
+ */
+export async function foodHabits(
+  db: GainframeDb,
+  today: LocalDate,
+): Promise<{ foods: PastFood[]; history: EatenFood[] }> {
   const [meals, items] = await Promise.all([db.meals.toArray(), db.mealItems.toArray()])
-  const dayOf = new Map(meals.filter((m) => m.deletedAt === null).map((m) => [m.id, m.localDate]))
+  const mealOf = new Map(meals.filter((m) => m.deletedAt === null).map((m) => [m.id, m]))
   const dated = items.flatMap((item) => {
-    const localDate = dayOf.get(item.mealId)
-    return localDate === undefined ? [] : [{ ...item, localDate }]
+    const meal = mealOf.get(item.mealId)
+    return meal === undefined
+      ? []
+      : [{ ...item, localDate: meal.localDate, mealType: meal.mealType }]
   })
-  return withLibraryPortions(habitualFoods(dated, today), await db.foods.toArray())
+  const from = addDays(today, 1 - domainConfig.habitFoods.windowDays)
+  return {
+    foods: withLibraryPortions(habitualFoods(dated, today), await db.foods.toArray()),
+    history: dated.filter(
+      (item) => item.deletedAt === null && item.localDate >= from && item.localDate <= today,
+    ),
+  }
 }
 
 /** The user's live foods and edits of table entries (M3-12). */

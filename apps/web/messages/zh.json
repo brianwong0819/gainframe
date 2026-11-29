@@ -201,7 +201,10 @@
     "trainedDay": "今天练了{day}",
     "fromTraining": "训练联动",
     "fillHeading": "用你常吃的补上",
-    "fillSum": "合计 蛋白质 {protein} g · {kcal} kcal",
+    "usualAt": "{meal, select, breakfast {早餐常吃} lunch {午餐常吃} dinner {晚餐常吃} other {加餐常吃}}",
+    "leanFood": "高蛋白低热量",
+    "fillCloses": "补够",
+    "fillLeft": "还差 {value} g",
     "keptPhotos": "待估算",
     "keptState": {
       "waiting": "联网后自动估算",
