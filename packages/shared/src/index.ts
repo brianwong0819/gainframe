@@ -31,7 +31,8 @@ export { searchByName } from './domain/name-search.ts'
 export { type ProteinPace, proteinPace } from './domain/protein-pace.ts'
 export {
   addDays,
-  fillProteinGap,
+  type EatenFood,
+  type GapFood,
   habitualFoods,
   mealTypeAt,
   nutritionTotals,
@@ -40,6 +41,7 @@ export {
   pastFoods,
   reestimatedFigures,
   scalePortion,
+  suggestGapFoods,
 } from './domain/nutrition.ts'
 export {
   currentFoods,

@@ -5,6 +5,7 @@ import { localDateSchema } from '@gainframe/shared'
 
 import {
   foodDay,
+  foodHabits,
   type FoodValues,
   habitFoods,
   knownFoods,
@@ -167,6 +168,21 @@ describe('food library', () => {
     await eat('2026-11-22T16:30:00.000Z')
     expect((await habitFoods(db, localDateSchema.parse('2026-11-23'))).map((f) => f.name)).toEqual([
       'Egg',
+    ])
+  })
+
+  it('gives each habit day with its meal type, leaving out deleted meals', async () => {
+    const eat = (eatenAt: string, mealType: 'lunch' | 'dinner') =>
+      logMeal(db, repos, { eatenAt, timeZone: KL, mealType, items: [food('Egg', 6, 78)] })
+    await eat('2026-11-20T04:00:00.000Z', 'lunch')
+    await eat('2026-11-21T11:00:00.000Z', 'dinner')
+    const gone = await eat('2026-11-21T04:00:00.000Z', 'lunch')
+    await db.meals.update(gone.id, { deletedAt: '2026-11-21T05:00:00.000Z' })
+    expect(
+      (await foodHabits(db, day)).history.map((e) => [e.localDate, e.mealType]).toSorted(),
+    ).toEqual([
+      ['2026-11-20', 'lunch'],
+      ['2026-11-21', 'dinner'],
     ])
   })
 })

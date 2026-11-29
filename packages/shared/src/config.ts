@@ -63,6 +63,23 @@ export const domainConfig = {
   // `minDays` different days within the last `windowDays` days (today
   // included). A food eaten once or twice is not a habit yet.
   habitFoods: { minDays: 3, windowDays: 30 },
+  // Today card's "Fill it with your usual": at most `max` habit foods, ranked
+  // by a weighted score (design-system.md, "Today card"). Protein: the share
+  // of the gap one portion covers, less `overshoot` times the share it goes
+  // over (up to one gap). Energy: the kcal past what is left of the day's
+  // target, as a share of `kcalOverScale`. Usual now: the share of the days a
+  // food was eaten at this meal; `usualShare` or more reads as "usual now".
+  // Habit: its days against the most-eaten food's. Lean: protein per 100 kcal
+  // against `leanPer100Kcal`, from which it reads as lean (chicken breast is
+  // about 19, a whole egg 9, rice 2). Eaten today counts against a food.
+  gapFoods: {
+    max: 3,
+    overshoot: 0.5,
+    kcalOverScale: 500,
+    usualShare: 0.5,
+    leanPer100Kcal: 8,
+    weights: { protein: 1, kcal: 0.5, usualNow: 0.6, habit: 0.3, lean: 0.3, eatenToday: 0.5 },
+  },
   // The protein line under the day card's number: a straight line from nothing
   // at `fromHour` to the target at `toHour` on the device's clock; eaten
   // protein within `marginShare` of the target below that line is on pace.

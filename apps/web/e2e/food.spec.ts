@@ -1,5 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 
+import { DAY_MS, put, uuidv7 } from './seed.ts'
+
 // ROADMAP M3-02: the daily targets are set on the Food tab, from the day card.
 test.use({ locale: 'zh-CN' })
 
@@ -203,36 +205,62 @@ test('a frequent food is logged in one tap and undone, and a meal is edited', as
   await expect(meals.getByText('蛋白质 40 g')).toBeVisible()
 })
 
-test('Today suggests a frequent food for the protein gap and logs it in one tap', async ({
-  page,
-}) => {
-  await page.goto('/food/add')
-  await page.getByRole('button', { name: '新建食物' }).click()
-  const sheet = page.getByRole('dialog', { name: '新建食物' })
-  await sheet.getByLabel('名称').fill('鸡胸肉')
-  await sheet.getByLabel('每份克数').fill('100')
-  await sheet.getByLabel('蛋白质 g').fill('31')
-  await sheet.getByLabel('热量 kcal').fill('165')
-  await sheet.getByRole('button', { name: '加入这餐' }).click()
-  await page.getByRole('button', { name: /^记入/ }).click()
-  await expect(page).toHaveURL(/\/food\/?$/)
-
-  await page.getByRole('link', { name: '今天' }).click()
+test('Today suggests habit foods for the protein gap and logs one in one tap', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: '体重' })).toBeVisible()
+  // Chicken breast at lunch on the three days before today makes it a habit.
+  const now = Date.now()
+  const base = { userId: null, deletedAt: null }
+  const meals = []
+  const items = []
+  for (let ago = 1; ago <= 3; ago += 1) {
+    const at = new Date(now - ago * DAY_MS)
+    const instant = at.toISOString()
+    const mealId = uuidv7(at.getTime())
+    meals.push({
+      ...base,
+      id: mealId,
+      createdAt: instant,
+      updatedAt: instant,
+      eatenAt: instant,
+      localDate: at.toLocaleDateString('en-CA'),
+      mealType: 'lunch',
+      name: null,
+      photoKey: null,
+    })
+    items.push({
+      ...base,
+      id: uuidv7(at.getTime() + 1),
+      createdAt: instant,
+      updatedAt: instant,
+      mealId,
+      position: 0,
+      name: '鸡胸肉',
+      grams: 100,
+      proteinG: 31,
+      kcal: 165,
+      source: 'manual',
+      aiRaw: null,
+    })
+  }
+  await put(page, { meals, mealItems: items })
+  await page.reload()
   await page.getByRole('button', { name: '设定每日目标' }).click()
   await page.getByRole('dialog', { name: '每日目标' }).getByRole('button', { name: '关闭' }).click()
   await expect(page.getByText('用你常吃的补上')).toBeHidden()
 
-  // Any change stores the targets: 140 g less 31 g eaten leaves 109 g.
+  // Any change stores the targets: 140 g with nothing eaten today.
   await page.getByRole('button', { name: '设定每日目标' }).click()
   const targets = page.getByRole('dialog', { name: '每日目标' })
   await targets.getByRole('button', { name: '提高蛋白质目标' }).click()
   await targets.getByRole('button', { name: '降低蛋白质目标' }).click()
   await targets.getByRole('button', { name: '关闭' }).click()
   await expect(page.getByText('用你常吃的补上')).toBeVisible()
-  await expect(page.getByText('109', { exact: true })).toBeVisible()
+  await expect(page.getByText('140', { exact: true })).toBeVisible()
+  await expect(page.getByText(/还差 109 g$/)).toBeVisible()
 
   await page.getByRole('button', { name: '记一份鸡胸肉' }).click()
-  await expect(page.getByText('78', { exact: true })).toBeVisible()
+  await expect(page.getByText('109', { exact: true })).toBeVisible()
 })
 
 test('the calculator fills the daily targets from a few answers', async ({ page }) => {
