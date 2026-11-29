@@ -1,18 +1,37 @@
+'use client'
+
+import { useTranslations } from 'next-intl'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useSyncExternalStore } from 'react'
 
 import { Chevron } from './chevron'
+import { hasPreviousPage } from './history-depth'
+
+const subscribe = () => () => undefined
 
 // The way back from a page below a tab, at the top of the page. Every such
 // page has one (docs/design-system.md, "Navigation"; e2e/layout.spec.ts checks).
+// It returns to the page the person came from, wherever that was. `href` and
+// `label` name the page above this one, used when the app was opened on this
+// page (a deep link, a cold start) and there is no earlier page to return to.
 export function BackLink({ href, label }: { href: string; label: string }) {
+  const t = useTranslations('nav')
+  const router = useRouter()
+  const hasPrevious = useSyncExternalStore(subscribe, hasPreviousPage, () => false)
   return (
     <Link
       href={href}
       data-back-link
+      onClick={(event) => {
+        if (!hasPreviousPage()) return
+        event.preventDefault()
+        router.back()
+      }}
       className="flex items-center gap-4 self-start py-8 text-label text-ink-2"
     >
       <Chevron direction="left" />
-      {label}
+      {hasPrevious ? t('back') : label}
     </Link>
   )
 }

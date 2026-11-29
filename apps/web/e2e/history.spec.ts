@@ -96,7 +96,7 @@ test('a finished workout is listed in history and opens to its summary', async (
     '最重 80 kg × 5',
   )
 
-  await page.getByRole('link', { name: '训练历史' }).click()
+  await page.locator('[data-back-link]').click()
   await expect(page).toHaveURL(/\/workout\/history\/?$/)
 })
 
