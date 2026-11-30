@@ -57,6 +57,7 @@ export { TOKEN_HEADER, tokenFromHeader, tokenHeaderValue } from './token-header.
 export { toLocalDate } from './domain/local-date.ts'
 export {
   type EstimateInput,
+  dailyProteinG,
   estimateTargets,
   type TargetEstimate,
 } from './domain/target-estimate.ts'

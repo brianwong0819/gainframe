@@ -295,6 +295,75 @@ test('the calculator fills the daily targets from a few answers', async ({ page 
   await expect(sheet.getByRole('textbox', { name: '体重 · 公斤' })).toHaveValue('62')
 })
 
+test('a protein target in g/kg follows the latest weigh-in', async ({ page }) => {
+  await page.goto('/food')
+  await page.getByRole('button', { name: '设定每日目标' }).click()
+  const sheet = page.getByRole('dialog', { name: '每日目标' })
+  // Before any weigh-in there is no weight to multiply by, so no choice.
+  await expect(sheet.getByRole('button', { name: '克/公斤体重' })).toHaveCount(0)
+
+  // The calculator stores 62 kg as the first weigh-in and 125 g a day.
+  await sheet.getByRole('button', { name: /^帮我算/ }).click()
+  const weight = sheet.getByRole('textbox', { name: '体重 · 公斤' })
+  await weight.click()
+  await weight.fill('62')
+  await weight.press('Enter')
+  await sheet.getByRole('button', { name: '用这个目标' }).click()
+
+  // 125 g at 62 kg is 2.0 g/kg, which is 124 g; one tap up is 2.1 g/kg, 130 g.
+  await sheet.getByRole('button', { name: '克/公斤体重' }).click()
+  const perKg = sheet.getByRole('textbox', { name: '蛋白质目标（克/公斤体重）' })
+  await expect(perKg).toHaveValue('2.0')
+  await expect(sheet.getByText('按最近一次称重 62 kg，每天 124 g')).toBeVisible()
+  await sheet.getByRole('button', { name: '提高蛋白质目标' }).click()
+  await expect(perKg).toHaveValue('2.1')
+  await expect(sheet.getByText('按最近一次称重 62 kg，每天 130 g')).toBeVisible()
+  await sheet.getByRole('button', { name: '关闭' }).click()
+  await expect(page.getByRole('button', { name: '修改每日目标' })).toContainText('0 / 130 g')
+
+  // Back to grams a day keeps today's grams.
+  await page.getByRole('button', { name: '修改每日目标' }).click()
+  await sheet.getByRole('button', { name: '克/天', exact: true }).click()
+  await expect(sheet.getByRole('textbox', { name: '蛋白质目标（克）' })).toHaveValue('130')
+})
+
+test('with a body fat reading the calculator can estimate from lean mass', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: '体重' })).toBeVisible()
+  const at = new Date(Date.now() - DAY_MS)
+  const instant = at.toISOString()
+  await put(page, {
+    bodyMetrics: [
+      {
+        id: uuidv7(at.getTime()),
+        userId: null,
+        createdAt: instant,
+        updatedAt: instant,
+        deletedAt: null,
+        measuredAt: instant,
+        localDate: at.toLocaleDateString('en-CA'),
+        weightKg: 62,
+        bodyFatPct: 12,
+        skeletalMuscleKg: null,
+        fatMassKg: null,
+        source: 'manual',
+      },
+    ],
+  })
+  await page.goto('/food')
+  await page.getByRole('button', { name: '设定每日目标' }).click()
+  const sheet = page.getByRole('dialog', { name: '每日目标' })
+  await sheet.getByRole('button', { name: /^帮我算/ }).click()
+  await expect(sheet.getByText('热量 2,750 kcal')).toBeVisible()
+
+  // 62 kg at 12% is 54.6 kg lean: 370 + 21.6 × 54.56 = 1,548;
+  // 1,548 × 1.55 + 300 = 2,699, to the nearest 50.
+  await sheet.getByRole('button', { name: '按去脂体重' }).click()
+  await expect(sheet.getByText('基础代谢 = 370 + 21.6 × 去脂体重 54.6 kg')).toBeVisible()
+  await expect(sheet.getByText('热量 2,700 kcal')).toBeVisible()
+  await expect(sheet.getByText(/体脂 12%/)).toBeVisible()
+})
+
 // Stores a session whose access token is in the given Cognito groups, as the
 // app does after sign-in, then reloads so the screens read it. The token is
 // not signed: only the API verifies tokens, and this build has no API.

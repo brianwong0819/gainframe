@@ -241,7 +241,15 @@
     "close": "关闭",
     "calculate": "帮我算",
     "calculateHint": "按身高、体重、活动量和目标估算",
-    "recalculateHint": "按你上次的回答重新估算"
+    "recalculateHint": "按你上次的回答重新估算",
+    "proteinMode": "蛋白质目标的设法",
+    "proteinModeOption": {
+      "fixed": "克/天",
+      "perKg": "克/公斤体重"
+    },
+    "proteinPerKg": "蛋白质 · 克/公斤体重",
+    "proteinPerKgInput": "蛋白质目标（克/公斤体重）",
+    "perKgResult": "按最近一次称重 {weight} kg，每天 {protein} g，体重变了会自动跟着变。"
   },
   "notFound": {
     "title": "找不到这个页面",
@@ -844,7 +852,14 @@
     "howEnergy": "热量 = 基础代谢 {resting} × 活动系数 {factor} {change} kcal",
     "howProtein": "蛋白质 = 体重 {weight} kg × {perKg} g/kg",
     "apply": "用这个目标",
-    "howEnergyBalance": "热量 = 基础代谢 {resting} × 活动系数 {factor}"
+    "howEnergyBalance": "热量 = 基础代谢 {resting} × 活动系数 {factor}",
+    "restingFrom": "基础代谢的算法",
+    "restingOption": {
+      "heightAge": "按身高年龄",
+      "leanMass": "按去脂体重"
+    },
+    "bodyFatNote": "用 {date} 记录的体脂 {pct}%。家用体脂秤的读数受饮水等影响。",
+    "howResting": "基础代谢 = 370 + 21.6 × 去脂体重 {lean} kg"
   },
   "weight": {
     "heading": "体重",

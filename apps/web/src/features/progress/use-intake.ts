@@ -5,7 +5,7 @@ import { useCallback } from 'react'
 
 import { db } from '@/db/client'
 import { type DayIntake, intakeByDay } from '@/db/food'
-import { currentProfile } from '@/db/profile'
+import { currentProfile, currentTargets } from '@/db/profile'
 import { useLiveQuery } from '@/db/use-live-query'
 
 export interface Intake {
@@ -21,14 +21,14 @@ export interface Intake {
 // while loading.
 export function useIntake(today: LocalDate, days: number): Intake | undefined {
   const read = useCallback(async (): Promise<Intake> => {
-    const [profile, intake] = await Promise.all([
+    const [profile, targets, intake] = await Promise.all([
       currentProfile(db),
+      currentTargets(db),
       intakeByDay(db, addDays(today, -days), addDays(today, -1)),
     ])
     return {
       days: intake,
-      targets:
-        profile === undefined ? null : { proteinG: profile.proteinValue, kcal: profile.kcalTarget },
+      targets,
       phase: profile?.phase ?? null,
     }
   }, [today, days])

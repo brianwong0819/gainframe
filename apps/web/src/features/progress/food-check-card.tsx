@@ -13,7 +13,7 @@ import { useCallback } from 'react'
 
 import { db } from '@/db/client'
 import { foodDay } from '@/db/food'
-import { currentProfile } from '@/db/profile'
+import { currentTargets } from '@/db/profile'
 import { useLiveQuery } from '@/db/use-live-query'
 import { Chevron } from '@/ui/chevron'
 import { PressableLink } from '@/ui/pressable'
@@ -40,16 +40,16 @@ export function FoodCheckCard({
   const locale = useLocale()
   const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 })
   const read = useCallback(async () => {
-    const profile = await currentProfile(db)
-    if (profile === undefined) return null
+    const targets = await currentTargets(db)
+    if (targets === null) return null
     const dates = Array.from({ length: SPAN }, (_, index) => addDays(today, index - SPAN))
     const days = await Promise.all(dates.map((date) => foodDay(db, date)))
     return {
       check: foodCheck(
         days.map(({ meals, totals }) => ({ ...totals, meals: meals.length })),
-        { proteinG: profile.proteinValue, kcal: profile.kcalTarget },
+        targets,
       ),
-      kcalTarget: profile.kcalTarget,
+      kcalTarget: targets.kcal,
     }
   }, [today])
   const result = useLiveQuery(read)

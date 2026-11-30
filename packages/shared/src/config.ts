@@ -45,8 +45,15 @@ export const domainConfig = {
   // has set any, and one tap on them. 140 g is 2 g/kg for a 70 kg lifter, in
   // the 1.6 to 2.2 g/kg range of the ISSN position stand on protein (Jäger et
   // al. 2017); 2,800 kcal is a modest surplus for a young man of that weight.
-  // M4-01 replaces both with values calculated from the profile.
-  targets: { startProteinG: 140, startKcal: 2800, proteinStepG: 5, kcalStep: 50 },
+  // The target calculator (M4-01) suggests values from the profile. In the
+  // g/kg protein mode one tap moves 0.1 g/kg, between 0.8 (the RDA) and 4.
+  targets: {
+    startProteinG: 140,
+    startKcal: 2800,
+    proteinStepG: 5,
+    kcalStep: 50,
+    proteinPerKg: { step: 0.1, min: 0.8, max: 4 },
+  },
   // The weight page's comparison with the food log ("Progress charts" in
   // docs/design-system.md): the days it looks back over, ending yesterday; the
   // logged days below which it asks for more instead of averaging; and the gap

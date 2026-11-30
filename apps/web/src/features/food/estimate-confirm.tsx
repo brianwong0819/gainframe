@@ -20,7 +20,7 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 
 import { db, repositories } from '@/db/client'
 import { foodDay, logMeal, savedFoods } from '@/db/food'
-import { currentProfile } from '@/db/profile'
+import { currentTargets } from '@/db/profile'
 import { useLiveQuery } from '@/db/use-live-query'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { ChoiceGroup } from '@/ui/choice-group'
@@ -47,8 +47,7 @@ export const toRows = (items: readonly FoodEstimateItem[]): EstimateRow[] =>
 const portionSizes: readonly PortionSize[] = ['small', 'regular', 'large']
 
 const readSaved = () => savedFoods(db)
-const readProteinTarget = () =>
-  currentProfile(db).then((profile) => (profile === undefined ? null : profile.proteinValue))
+const readProteinTarget = () => currentTargets(db).then((targets) => targets?.proteinG ?? null)
 
 function Pencil() {
   return (

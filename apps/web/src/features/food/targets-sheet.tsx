@@ -1,7 +1,7 @@
 'use client'
 
-import { domainConfig } from '@gainframe/shared'
-import { useTranslations } from 'next-intl'
+import { dailyProteinG, domainConfig, type ProteinMode, proteinModeSchema } from '@gainframe/shared'
+import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import { db, repositories } from '@/db/client'
@@ -9,28 +9,33 @@ import {
   applyEstimate,
   type CalculatorAnswers,
   currentProfile,
-  type DailyTargets,
+  latestBodyFat,
   latestBodyMetric,
   saveTargets,
+  type StoredTargets,
 } from '@/db/profile'
 import { useLiveQuery } from '@/db/use-live-query'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { Chevron } from '@/ui/chevron'
 import { Pressable } from '@/ui/pressable'
+import { SegmentedControl } from '@/ui/segmented-control'
 import { Sheet } from '@/ui/sheet'
 import { Stepper } from '@/ui/stepper'
 
+import { formatShortDay } from '../history/dates'
 import { TargetCalculator } from './target-calculator'
-import { parseKcalTarget, parseProteinTarget } from './targets'
+import { parseKcalTarget, parseProteinPerKg, parseProteinTarget } from './targets'
 
-const { startProteinG, startKcal, proteinStepG, kcalStep } = domainConfig.targets
+const { startProteinG, startKcal, proteinStepG, kcalStep, proteinPerKg } = domainConfig.targets
 const { start } = domainConfig.estimate
 
-const readAnswers = async (): Promise<
-  Omit<CalculatorAnswers, 'birthYear'> & { birthYear: number | null }
-> => {
-  const [profile, weighIn] = await Promise.all([currentProfile(db), latestBodyMetric(db)])
-  return {
+const readSheet = async () => {
+  const [profile, weighIn, bodyFat] = await Promise.all([
+    currentProfile(db),
+    latestBodyMetric(db),
+    latestBodyFat(db),
+  ])
+  const answers: Omit<CalculatorAnswers, 'birthYear'> & { birthYear: number | null } = {
     sex: profile?.sex ?? 'male',
     birthYear: profile?.birthYear ?? null,
     heightCm: profile?.heightCm ?? start.heightCm,
@@ -38,37 +43,72 @@ const readAnswers = async (): Promise<
     activityLevel: profile?.activityLevel ?? 'moderate',
     phase: profile?.phase ?? 'bulk',
   }
+  return {
+    answers,
+    stored: profile ?? null,
+    weightKg: weighIn?.weightKg,
+    bodyFat:
+      bodyFat?.bodyFatPct == null
+        ? null
+        : { pct: bodyFat.bodyFatPct, localDate: bodyFat.localDate },
+  }
+}
+
+const tenth = (value: number) => Math.round(value * 10) / 10
+
+// The stored protein target in the other mode, at the latest weight, so that
+// switching modes keeps today's grams.
+function convert(target: StoredTargets, mode: ProteinMode, weightKg: number): number {
+  const grams = dailyProteinG(target, weightKg) ?? startProteinG
+  if (mode === 'fixed') return grams
+  return Math.min(proteinPerKg.max, Math.max(proteinPerKg.min, tenth(grams / weightKg)))
 }
 
 // The protein and energy targets the Food tab and Today measure against,
 // opened from the day card. Each change is saved at once; until the first one
-// the steppers show where most lifters start, and nothing is stored.
-export function TargetsSheet({
-  open,
-  onClose,
-  targets,
-}: {
-  open: boolean
-  onClose: () => void
-  targets: DailyTargets | null
-}) {
+// the steppers show where most lifters start, and nothing is stored. Protein
+// is grams a day, or, once there is a weigh-in, grams per kg of body weight.
+export function TargetsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const t = useTranslations('targets')
+  const locale = useLocale()
   const [calculating, setCalculating] = useState(false)
-  const answers = useLiveQuery(readAnswers)
+  const sheet = useLiveQuery(readSheet)
   const year = new Date().getFullYear()
-  const shown = targets ?? { proteinG: startProteinG, kcal: startKcal }
-  const save = (changes: Partial<DailyTargets>) => {
-    void saveTargets(db, repositories, { ...shown, ...changes })
+  const shown: StoredTargets = sheet?.stored ?? {
+    proteinMode: 'fixed',
+    proteinValue: startProteinG,
+    kcalTarget: startKcal,
   }
+  // Nothing is written before the stored targets are read (L-026).
+  const save = (changes: Partial<StoredTargets>) => {
+    if (sheet === undefined) return
+    void saveTargets(db, repositories, {
+      proteinMode: shown.proteinMode,
+      proteinValue: shown.proteinValue,
+      kcalTarget: shown.kcalTarget,
+      ...changes,
+    })
+  }
+  const weightKg = sheet?.weightKg
+  const perKg = shown.proteinMode === 'perKg'
+  const dailyG = dailyProteinG(shown, weightKg)
   const close = () => {
     setCalculating(false)
     onClose()
   }
   return (
     <Sheet open={open} onClose={close} title={t('title')} closeLabel={t('close')}>
-      {calculating && answers !== undefined ? (
+      {calculating && sheet !== undefined ? (
         <TargetCalculator
-          initial={{ ...answers, birthYear: answers.birthYear ?? year - start.ageYears }}
+          initial={{
+            ...sheet.answers,
+            birthYear: sheet.answers.birthYear ?? year - start.ageYears,
+          }}
+          bodyFat={
+            sheet.bodyFat === null
+              ? null
+              : { pct: sheet.bodyFat.pct, date: formatShortDay(sheet.bodyFat.localDate, locale) }
+          }
           year={year}
           onBack={() => {
             setCalculating(false)
@@ -86,7 +126,7 @@ export function TargetsSheet({
         />
       ) : (
         <div className="flex flex-col gap-16">
-          {answers !== undefined && (
+          {sheet !== undefined && (
             <Pressable
               onClick={() => {
                 setCalculating(true)
@@ -96,7 +136,7 @@ export function TargetsSheet({
               <span className="flex min-w-0 flex-col">
                 <span className="text-body font-semibold text-ink">{t('calculate')}</span>
                 <span className="text-label text-ink-3">
-                  {answers.birthYear === null ? t('calculateHint') : t('recalculateHint')}
+                  {sheet.answers.birthYear === null ? t('calculateHint') : t('recalculateHint')}
                 </span>
               </span>
               <span className="text-ink-3">
@@ -104,42 +144,81 @@ export function TargetsSheet({
               </span>
             </Pressable>
           )}
-          <p className="text-label text-ink-2">{targets === null ? t('notSet') : t('hint')}</p>
+          <p className="text-label text-ink-2">{sheet?.stored == null ? t('notSet') : t('hint')}</p>
           <div className="flex flex-col gap-8">
-            <span className="text-label text-ink-3">{t('proteinPerDay')}</span>
-            <Stepper
-              value={String(shown.proteinG)}
-              editValue={String(shown.proteinG)}
-              inputMode="decimal"
-              label={t('protein')}
-              onEnter={(text) => {
-                const proteinG = parseProteinTarget(text)
-                if (proteinG !== null) save({ proteinG })
-              }}
-              canDecrease={shown.proteinG > proteinStepG}
-              decreaseLabel={t('proteinDown')}
-              increaseLabel={t('proteinUp')}
-              onStep={(direction) => {
-                save({ proteinG: shown.proteinG + direction * proteinStepG })
-              }}
-            />
+            <span className="text-label text-ink-3">
+              {perKg ? t('proteinPerKg') : t('proteinPerDay')}
+            </span>
+            {(perKg || weightKg !== undefined) && (
+              <SegmentedControl
+                label={t('proteinMode')}
+                options={proteinModeSchema.options}
+                value={shown.proteinMode}
+                onChange={(proteinMode) => {
+                  if (weightKg === undefined || proteinMode === shown.proteinMode) return
+                  save({ proteinMode, proteinValue: convert(shown, proteinMode, weightKg) })
+                }}
+                optionLabel={(mode) => t(`proteinModeOption.${mode}`)}
+              />
+            )}
+            {perKg ? (
+              <Stepper
+                value={shown.proteinValue.toFixed(1)}
+                editValue={shown.proteinValue.toFixed(1)}
+                inputMode="decimal"
+                label={t('proteinPerKgInput')}
+                onEnter={(text) => {
+                  const proteinValue = parseProteinPerKg(text)
+                  if (proteinValue !== null) save({ proteinValue })
+                }}
+                canDecrease={tenth(shown.proteinValue - proteinPerKg.step) >= proteinPerKg.min}
+                decreaseLabel={t('proteinDown')}
+                increaseLabel={t('proteinUp')}
+                onStep={(direction) => {
+                  const proteinValue = tenth(shown.proteinValue + direction * proteinPerKg.step)
+                  if (parseProteinPerKg(String(proteinValue)) !== null) save({ proteinValue })
+                }}
+              />
+            ) : (
+              <Stepper
+                value={String(shown.proteinValue)}
+                editValue={String(shown.proteinValue)}
+                inputMode="decimal"
+                label={t('protein')}
+                onEnter={(text) => {
+                  const proteinValue = parseProteinTarget(text)
+                  if (proteinValue !== null) save({ proteinValue })
+                }}
+                canDecrease={shown.proteinValue > proteinStepG}
+                decreaseLabel={t('proteinDown')}
+                increaseLabel={t('proteinUp')}
+                onStep={(direction) => {
+                  save({ proteinValue: shown.proteinValue + direction * proteinStepG })
+                }}
+              />
+            )}
+            {perKg && weightKg !== undefined && dailyG !== null && (
+              <p className="num text-label text-ink-3">
+                {t('perKgResult', { protein: dailyG, weight: weightKg })}
+              </p>
+            )}
           </div>
           <div className="flex flex-col gap-8">
             <span className="text-label text-ink-3">{t('energyPerDay')}</span>
             <Stepper
-              value={String(shown.kcal)}
-              editValue={String(shown.kcal)}
+              value={String(shown.kcalTarget)}
+              editValue={String(shown.kcalTarget)}
               inputMode="numeric"
               label={t('energy')}
               onEnter={(text) => {
                 const kcal = parseKcalTarget(text)
-                if (kcal !== null) save({ kcal })
+                if (kcal !== null) save({ kcalTarget: kcal })
               }}
-              canDecrease={shown.kcal > kcalStep}
+              canDecrease={shown.kcalTarget > kcalStep}
               decreaseLabel={t('energyDown')}
               increaseLabel={t('energyUp')}
               onStep={(direction) => {
-                save({ kcal: shown.kcal + direction * kcalStep })
+                save({ kcalTarget: shown.kcalTarget + direction * kcalStep })
               }}
             />
           </div>

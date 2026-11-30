@@ -1,6 +1,7 @@
 import {
   type ActivityLevel,
   type BodyMetric,
+  dailyProteinG,
   type Phase,
   type Profile,
   type Sex,
@@ -38,24 +39,50 @@ export interface DailyTargets {
   kcal: number
 }
 
-/** Saves both daily targets on the current profile, creating it the first time. */
+// The targets as the profile stores them: protein in grams a day or per kg.
+export type StoredTargets = Pick<Profile, 'proteinMode' | 'proteinValue' | 'kcalTarget'>
+
+/** Saves the daily targets on the current profile, creating it the first time. */
 export async function saveTargets(
   db: GainframeDb,
   repos: Repositories,
-  { proteinG, kcal }: DailyTargets,
+  targets: StoredTargets,
 ): Promise<Profile> {
   return db.transaction('rw', db.profiles, db.outbox, async () => {
     const profile = await currentProfile(db)
-    const values = { proteinMode: 'fixed' as const, proteinValue: proteinG, kcalTarget: kcal }
     return profile === undefined
-      ? repos.profiles.create({ ...values, ...NO_BODY })
-      : repos.profiles.update(profile.id, values)
+      ? repos.profiles.create({ ...targets, ...NO_BODY })
+      : repos.profiles.update(profile.id, targets)
   })
+}
+
+/**
+ * Today's targets in grams and kcal, which the Food tab, Today and Progress
+ * measure against. Null before they are set, and for a g/kg protein target
+ * without a weigh-in to multiply it by.
+ */
+export async function currentTargets(db: GainframeDb): Promise<DailyTargets | null> {
+  const [profile, weighIn] = await Promise.all([currentProfile(db), latestBodyMetric(db)])
+  if (profile === undefined) return null
+  const proteinG = dailyProteinG(profile, weighIn?.weightKg)
+  return proteinG === null ? null : { proteinG, kcal: profile.kcalTarget }
 }
 
 /** The latest live weigh-in, or undefined before the first. */
 export async function latestBodyMetric(db: GainframeDb): Promise<BodyMetric | undefined> {
-  const live = await db.bodyMetrics.filter((metric) => metric.deletedAt === null).toArray()
+  return latestOf(db, (metric) => metric.deletedAt === null)
+}
+
+/** The latest live weigh-in with a body fat reading, for the lean mass estimate. */
+export async function latestBodyFat(db: GainframeDb): Promise<BodyMetric | undefined> {
+  return latestOf(db, (metric) => metric.deletedAt === null && metric.bodyFatPct !== null)
+}
+
+async function latestOf(
+  db: GainframeDb,
+  keep: (metric: BodyMetric) => boolean,
+): Promise<BodyMetric | undefined> {
+  const live = await db.bodyMetrics.filter(keep).toArray()
   return live.reduce<BodyMetric | undefined>(
     (latest, metric) =>
       latest === undefined || metric.measuredAt > latest.measuredAt ? metric : latest,
@@ -75,15 +102,16 @@ export interface CalculatorAnswers {
 /**
  * Saves the calculator's answers and the targets it suggested in one
  * transaction: the profile's body fields and targets, and the weight as a
- * weigh-in (M4-02 starts its trend from it). A weight equal to the latest
- * weigh-in of the same day is not stored twice.
+ * weigh-in (M4-02 starts its trend from it). The protein target keeps the
+ * profile's mode: grams a day, or the phase's grams per kg. A weight equal to
+ * the latest weigh-in of the same day is not stored twice.
  */
 export async function applyEstimate(
   db: GainframeDb,
   repos: Repositories,
   values: {
     answers: CalculatorAnswers
-    targets: DailyTargets
+    targets: DailyTargets & { proteinGPerKg: number }
     measuredAt: string
     timeZone: string
   },
@@ -91,10 +119,11 @@ export async function applyEstimate(
   const { weightKg, ...body } = values.answers
   await db.transaction('rw', db.profiles, db.bodyMetrics, db.outbox, async () => {
     const profile = await currentProfile(db)
+    const perKg = profile?.proteinMode === 'perKg'
     const fields = {
       ...body,
-      proteinMode: 'fixed' as const,
-      proteinValue: values.targets.proteinG,
+      proteinMode: perKg ? ('perKg' as const) : ('fixed' as const),
+      proteinValue: perKg ? values.targets.proteinGPerKg : values.targets.proteinG,
       kcalTarget: values.targets.kcal,
     }
     if (profile === undefined) await repos.profiles.create(fields)

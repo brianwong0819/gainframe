@@ -8,7 +8,7 @@ import { useCallback, useState } from 'react'
 import { db, repositories } from '@/db/client'
 import { foodDay } from '@/db/food'
 import { pendingPhotosOn } from '@/db/pending-photos'
-import { currentProfile } from '@/db/profile'
+import { currentTargets } from '@/db/profile'
 import { useLiveQuery } from '@/db/use-live-query'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { Chevron } from '@/ui/chevron'
@@ -25,10 +25,7 @@ import { setPendingPhoto } from './photo'
 import { PhotoPicker } from './photo-picker'
 import { TargetsSheet } from './targets-sheet'
 
-const readTargets = () =>
-  currentProfile(db).then((profile) =>
-    profile === undefined ? null : { proteinG: profile.proteinValue, kcal: profile.kcalTarget },
-  )
+const readTargets = () => currentTargets(db)
 
 // The Food tab: one day's protein and energy against the targets and its
 // meals. The header steps between days; the next day stops at today.
@@ -144,7 +141,6 @@ export function FoodScreen() {
             onClose={() => {
               setEditingTargets(false)
             }}
-            targets={targets}
           />
         </>
       )}

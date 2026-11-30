@@ -241,7 +241,15 @@
     "close": "Close",
     "calculate": "Work it out for me",
     "calculateHint": "Estimate from height, weight, activity and goal",
-    "recalculateHint": "Estimate again from your last answers"
+    "recalculateHint": "Estimate again from your last answers",
+    "proteinMode": "Set protein as",
+    "proteinModeOption": {
+      "fixed": "g a day",
+      "perKg": "g per kg"
+    },
+    "proteinPerKg": "Protein · g per kg of body weight",
+    "proteinPerKgInput": "Protein target in grams per kg of body weight",
+    "perKgResult": "{protein} g a day at your latest weigh-in, {weight} kg. It follows your weight as it changes."
   },
   "notFound": {
     "title": "Page not found",
@@ -844,7 +852,14 @@
     "howEnergy": "Energy = resting {resting} × activity {factor} {change} kcal",
     "howProtein": "Protein = weight {weight} kg × {perKg} g/kg",
     "apply": "Use these targets",
-    "howEnergyBalance": "Energy = resting {resting} × activity {factor}"
+    "howEnergyBalance": "Energy = resting {resting} × activity {factor}",
+    "restingFrom": "Resting energy from",
+    "restingOption": {
+      "heightAge": "Height and age",
+      "leanMass": "Lean mass"
+    },
+    "bodyFatNote": "Uses body fat {pct}% from {date}. Home scale readings vary with hydration.",
+    "howResting": "Resting = 370 + 21.6 × lean mass {lean} kg"
   },
   "weight": {
     "heading": "Body weight",

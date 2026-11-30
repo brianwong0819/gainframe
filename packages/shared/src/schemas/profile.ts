@@ -3,8 +3,9 @@ import { z } from 'zod'
 import { syncedRowSchema } from './row.ts'
 
 // How the daily protein target is set. fixed: `proteinValue` is grams a day.
-// M4-01 adds grams per kg of body weight.
-export const proteinModeSchema = z.enum(['fixed'])
+// perKg: `proteinValue` is grams per kg of body weight, so the daily target
+// follows the latest weigh-in (`dailyProteinG`).
+export const proteinModeSchema = z.enum(['fixed', 'perKg'])
 
 // For the energy estimate only (Mifflin-St Jeor has a term for each).
 export const sexSchema = z.enum(['male', 'female'])
