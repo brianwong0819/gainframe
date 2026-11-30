@@ -19,7 +19,9 @@ import { workoutExerciseSchema, workoutSchema, workoutSetSchema } from './workou
 // Version 6 (M3-12) adds the user's foods. Version 7 adds the plan's
 // `activatedAt`, which an older app would clear in a push. Version 8 adds the
 // per-exercise weight units, which an older app fails to parse in a pull.
-export const SYNC_VERSION = 8
+// Version 9 (M4-01) adds the g/kg protein mode, which an older app fails to
+// parse in a pull.
+export const SYNC_VERSION = 9
 export const SYNC_VERSION_HEADER = 'x-gainframe-sync-version'
 
 // Synced tables by their Dexie names; the server's Drizzle tables use the same keys.

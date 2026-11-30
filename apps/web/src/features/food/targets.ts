@@ -1,4 +1,4 @@
-import { bodyMetricSchema, profileSchema } from '@gainframe/shared'
+import { bodyMetricSchema, domainConfig, profileSchema } from '@gainframe/shared'
 
 // A typed daily target. Null for anything the profile schema would reject, so
 // a stray keystroke never reaches the database. Energy is a whole number.
@@ -28,3 +28,9 @@ export const parseHeightCm = (text: string) =>
 
 export const parseWeightKg = (text: string) =>
   parseWith(text, (value) => bodyMetricSchema.shape.weightKg.safeParse(value).success)
+
+const { min, max } = domainConfig.targets.proteinPerKg
+
+// A typed g/kg protein target, inside the range its stepper allows.
+export const parseProteinPerKg = (text: string) =>
+  parseWith(text, (value) => value >= min && value <= max)

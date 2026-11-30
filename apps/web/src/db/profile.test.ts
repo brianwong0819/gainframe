@@ -1,7 +1,15 @@
+import { toLocalDate } from '@gainframe/shared'
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import { applyEstimate, currentProfile, latestBodyMetric, saveTargets } from './profile'
+import {
+  applyEstimate,
+  currentProfile,
+  currentTargets,
+  latestBodyFat,
+  latestBodyMetric,
+  saveTargets,
+} from './profile'
 import { createRepositories } from './repositories'
 import { GainframeDb } from './schema'
 
@@ -27,15 +35,29 @@ const noBody = {
   phase: null,
 } as const
 
+const weighIn = (weightKg: number, measuredAt: string, bodyFatPct: number | null = null) =>
+  repos.bodyMetrics.create({
+    measuredAt,
+    localDate: toLocalDate(measuredAt, 'UTC'),
+    weightKg,
+    bodyFatPct,
+    skeletalMuscleKg: null,
+    fatMassKg: null,
+    source: 'manual',
+  })
+
+const fixed = (proteinValue: number, kcalTarget: number) =>
+  ({ proteinMode: 'fixed', proteinValue, kcalTarget }) as const
+
 describe('daily targets', () => {
   it('has no profile until targets are saved', async () => {
     expect(await currentProfile(db)).toBeUndefined()
   })
 
   it('creates the profile once and updates it after', async () => {
-    const created = await saveTargets(db, repos, { proteinG: 140, kcal: 2800 })
+    const created = await saveTargets(db, repos, fixed(140, 2800))
     clock = new Date('2026-11-22T11:00:00.000Z')
-    const updated = await saveTargets(db, repos, { proteinG: 150, kcal: 2900 })
+    const updated = await saveTargets(db, repos, fixed(150, 2900))
 
     expect(updated.id).toBe(created.id)
     expect(await currentProfile(db)).toMatchObject({
@@ -64,13 +86,27 @@ describe('daily targets', () => {
     expect((await currentProfile(db))?.id).toBe(newer.id)
 
     clock = new Date('2026-11-22T12:00:00.000Z')
-    await saveTargets(db, repos, { proteinG: 155, kcal: 3000 })
+    await saveTargets(db, repos, fixed(155, 3000))
     expect((await currentProfile(db))?.id).toBe(newer.id)
     expect((await db.profiles.get(older.id))?.proteinValue).toBe(120)
   })
 
+  it('works out a g/kg protein target from the latest weigh-in', async () => {
+    await saveTargets(db, repos, { proteinMode: 'perKg', proteinValue: 2, kcalTarget: 2800 })
+    expect(await currentTargets(db)).toBeNull()
+    await weighIn(70.4, '2026-11-21T01:00:00.000Z')
+    await weighIn(71.2, '2026-11-22T01:00:00.000Z')
+    expect(await currentTargets(db)).toEqual({ proteinG: 142, kcal: 2800 })
+  })
+
+  it('reads a fixed protein target as it is', async () => {
+    expect(await currentTargets(db)).toBeNull()
+    await saveTargets(db, repos, fixed(140, 2800))
+    expect(await currentTargets(db)).toEqual({ proteinG: 140, kcal: 2800 })
+  })
+
   it('ignores a deleted profile', async () => {
-    const profile = await saveTargets(db, repos, { proteinG: 140, kcal: 2800 })
+    const profile = await saveTargets(db, repos, fixed(140, 2800))
     await repos.profiles.remove(profile.id)
     expect(await currentProfile(db)).toBeUndefined()
   })
@@ -88,13 +124,13 @@ describe('applyEstimate', () => {
   const apply = (weightKg: number, measuredAt: string) =>
     applyEstimate(db, repos, {
       answers: { ...answers, weightKg },
-      targets: { proteinG: 125, kcal: 2750 },
+      targets: { proteinG: 125, proteinGPerKg: 2, kcal: 2750 },
       measuredAt,
       timeZone: 'Asia/Kuala_Lumpur',
     })
 
   it('stores the answers and targets on the profile and the weight as a weigh-in', async () => {
-    await saveTargets(db, repos, { proteinG: 140, kcal: 2800 })
+    await saveTargets(db, repos, fixed(140, 2800))
     await apply(62, '2026-11-22T16:30:00.000Z')
 
     expect(await db.profiles.count()).toBe(1)
@@ -113,6 +149,19 @@ describe('applyEstimate', () => {
       localDate: '2026-11-23',
       source: 'manual',
     })
+  })
+
+  it('keeps a g/kg protein target in g/kg', async () => {
+    await saveTargets(db, repos, { proteinMode: 'perKg', proteinValue: 1.6, kcalTarget: 2800 })
+    await apply(62, '2026-11-23T01:00:00.000Z')
+    expect(await currentProfile(db)).toMatchObject({ proteinMode: 'perKg', proteinValue: 2 })
+    expect(await currentTargets(db)).toEqual({ proteinG: 124, kcal: 2750 })
+  })
+
+  it('finds the latest weigh-in with a body fat reading', async () => {
+    await weighIn(62, '2026-11-20T01:00:00.000Z', 14)
+    await weighIn(62.4, '2026-11-22T01:00:00.000Z')
+    expect(await latestBodyFat(db)).toMatchObject({ weightKg: 62, bodyFatPct: 14 })
   })
 
   it('does not store the same weight twice on one day, but keeps a changed one', async () => {

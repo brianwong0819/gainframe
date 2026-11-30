@@ -6,7 +6,7 @@ import { useCallback, useState } from 'react'
 
 import { db } from '@/db/client'
 import { foodDay, foodHabits } from '@/db/food'
-import { currentProfile } from '@/db/profile'
+import { currentTargets } from '@/db/profile'
 import { useLiveQuery } from '@/db/use-live-query'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { Pressable, PressableLink } from '@/ui/pressable'
@@ -15,10 +15,7 @@ import { DayCard } from './day-card'
 import { logPortion } from './frequent-foods'
 import { TargetsSheet } from './targets-sheet'
 
-const readTargets = () =>
-  currentProfile(db).then((profile) =>
-    profile === undefined ? null : { proteinG: profile.proteinValue, kcal: profile.kcalTarget },
-  )
+const readTargets = () => currentTargets(db)
 // Today's protein card (option C in design-system.md, "Food logging"): the
 // Food tab's day card, then, while protein is short, up to three habit foods
 // ranked to fill the gap (`suggestGapFoods`), each logged with one tap. After a
@@ -131,7 +128,6 @@ export function TodayProteinCard({ trainedDay }: { trainedDay: string | null | u
         onClose={() => {
           setEditingTargets(false)
         }}
-        targets={targets}
       />
     </>
   )

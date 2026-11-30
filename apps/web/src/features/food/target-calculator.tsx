@@ -15,12 +15,16 @@ import { type ReactNode, useState } from 'react'
 import type { CalculatorAnswers } from '@/db/profile'
 import { ChoiceGroup } from '@/ui/choice-group'
 import { Pressable } from '@/ui/pressable'
+import { SegmentedControl } from '@/ui/segmented-control'
 import { SheetBack } from '@/ui/sheet-back'
 import { Stepper } from '@/ui/stepper'
 
 import { parseBirthYear, parseHeightCm, parseWeightKg } from './targets'
 
-const { proteinGPerKg, step } = domainConfig.estimate
+const { step } = domainConfig.estimate
+
+type RestingFrom = 'heightAge' | 'leanMass'
+const restingFromOptions: readonly RestingFrom[] = ['heightAge', 'leanMass']
 
 function hero(chunks: ReactNode) {
   return <span className="num text-section text-ink">{chunks}</span>
@@ -72,17 +76,25 @@ function NumberField({
 // The target calculator (M4-01, moved forward on 2026-11-23): a few answers
 // and a phase give protein and energy targets, shown with how they were
 // reached. Nothing is saved until "Use these targets"; the steppers of the
-// targets sheet can change the result afterwards.
+// targets sheet can change the result afterwards. With a body fat reading in
+// the weigh-ins, resting energy can come from lean mass (Katch-McArdle)
+// instead; height and age stay the default, as home scales read body fat
+// loosely.
 export function TargetCalculator({
   initial,
+  bodyFat,
   year,
   onBack,
   onApply,
 }: {
   initial: CalculatorAnswers
+  bodyFat: { pct: number; date: string } | null
   year: number
   onBack: () => void
-  onApply: (answers: CalculatorAnswers, targets: { proteinG: number; kcal: number }) => void
+  onApply: (
+    answers: CalculatorAnswers,
+    targets: { proteinG: number; proteinGPerKg: number; kcal: number },
+  ) => void
 }) {
   const t = useTranslations('calculator')
   const locale = useLocale()
@@ -92,7 +104,10 @@ export function TargetCalculator({
   const set = (changes: Partial<CalculatorAnswers>) => {
     setAnswers((current) => ({ ...current, ...changes }))
   }
-  const estimate = estimateTargets({ ...answers, year })
+  const [restingFrom, setRestingFrom] = useState<RestingFrom>('heightAge')
+  const leanPct = restingFrom === 'leanMass' && bodyFat !== null ? bodyFat.pct : null
+  const estimate = estimateTargets({ ...answers, year, bodyFatPct: leanPct })
+  const tenth = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 })
   return (
     <div className="flex flex-col gap-20">
       <SheetBack label={t('back')} onBack={onBack} />
@@ -180,6 +195,22 @@ export function TargetCalculator({
         className="flex flex-col gap-8 rounded-group bg-surface p-16"
       >
         <span className="text-label text-ink-3">{t('result')}</span>
+        {bodyFat !== null && (
+          <>
+            <SegmentedControl
+              label={t('restingFrom')}
+              options={restingFromOptions}
+              value={restingFrom}
+              onChange={setRestingFrom}
+              optionLabel={(option) => t(`restingOption.${option}`)}
+            />
+            {leanPct !== null && (
+              <p className="text-label text-ink-3">
+                {t('bodyFatNote', { pct: bodyFat.pct, date: bodyFat.date })}
+              </p>
+            )}
+          </>
+        )}
         <p className="flex flex-wrap items-baseline gap-x-16 gap-y-4">
           <span className="text-label text-ink-2">
             {t.rich('proteinResult', { protein: whole.format(estimate.proteinG), num: hero })}
@@ -188,6 +219,11 @@ export function TargetCalculator({
             {t.rich('energyResult', { kcal: whole.format(estimate.kcal), num: hero })}
           </span>
         </p>
+        {leanPct !== null && (
+          <p className="num text-label text-ink-3">
+            {t('howResting', { lean: tenth.format(answers.weightKg * (1 - leanPct / 100)) })}
+          </p>
+        )}
         <p className="num text-label text-ink-3">
           {estimate.phaseKcal === 0
             ? t('howEnergyBalance', {
@@ -203,13 +239,17 @@ export function TargetCalculator({
         <p className="num text-label text-ink-3">
           {t('howProtein', {
             weight: answers.weightKg,
-            perKg: proteinGPerKg[answers.phase],
+            perKg: estimate.proteinGPerKg,
           })}
         </p>
       </section>
       <Pressable
         onClick={() => {
-          onApply(answers, { proteinG: estimate.proteinG, kcal: estimate.kcal })
+          onApply(answers, {
+            proteinG: estimate.proteinG,
+            proteinGPerKg: estimate.proteinGPerKg,
+            kcal: estimate.kcal,
+          })
         }}
         className="rounded-full bg-accent px-16 py-12 text-body font-semibold text-accent-ink"
       >
