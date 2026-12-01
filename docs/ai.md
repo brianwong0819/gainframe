@@ -18,6 +18,10 @@ Plan reviewed 2026-11-22 (bw chose every recommendation): food estimates take th
 - Health safety: injury, medication, eating-disorder or extreme-diet topics → suggest a professional. UI states "not medical advice".
 - Photos are re-encoded on the device before upload (long edge ≤ 1600 px), which drops EXIF data such as location. The image sent to the model may be smaller still; its size is set in config and chosen with `pnpm eval:vision`.
 
+## When to use AI
+
+Most of what makes the app smart is arithmetic on the user's own data, and that is done by rules (Usability rule 8 in [design-system.md](design-system.md)): progression, plateaus, target checks, suggestions and verdicts are pure functions in `packages/shared/src/domain`, run on the device, free, offline and testable. A model call is justified only when the input is unstructured (a photo, a sentence, a free question) or the output is prose a rule cannot write (the weekly report, a plateau explanation, the coach). Even then, code computes every number and the model only words it ("Prompts" below). A feature that a rule can do is never given to a model to save writing the rule.
+
 ## Who can use AI
 
 AI calls cost money per call, so the AI features are open only to members of the Cognito group `ai` (bw, 2026-11-24). Everyone else, signed in or not, keeps every other feature.

@@ -21,6 +21,7 @@ A screen that looks finished but is slow or unclear to use is not done. These ru
 5. **Plain words.** Labels use the words a gym-goer would say, with units on every number. No internal terms (sync, outbox, payload, model) outside Diagnostics; an estimate is called an estimate.
 6. **Never lose input.** Leaving a screen, closing a sheet by accident or relaunching the app keeps what was entered, or says clearly that it was discarded.
 7. **A way back everywhere.** Every page below a tab has a back link and every sheet a close button (see Navigation).
+8. **Work it out before asking.** A feature is not a form over a table. Before building or changing one, ask what the app can already infer from data it holds (workouts, plans, meals, weigh-ins, targets) and do that for the user: prefill the likely value, suggest the next step (add weight when the top of the rep range was reached), warn before a problem grows (a lift flat for weeks, a weight trend off the phase), or state the conclusion (a verdict line). Manual add, edit and delete stay as the fallback. In order of preference: a pure rule in `packages/shared/src/domain` with its thresholds in config, computed on the device; then a model call, only where a rule cannot do the job and the result is worth its cost and the allow-list (`docs/ai.md`, "When to use AI"). A suggestion is one tap to accept, easy to ignore, and says in plain words what it is based on; it never changes the user's data without that tap. The plan for a feature task names what it infers, or why there is nothing to infer.
 
 ## Tokens
 
