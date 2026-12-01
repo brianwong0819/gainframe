@@ -22,6 +22,7 @@ export const pages: { name: string; path: string; parent?: string }[] = [
   { name: 'protein', path: '/progress/protein', parent: '/progress' },
   { name: 'settings', path: '/settings', parent: '/' },
   { name: 'diagnostics', path: '/settings/diagnostics', parent: '/settings' },
+  { name: 'weight-steps', path: '/settings/weight-steps', parent: '/settings' },
   { name: 'sign-in', path: '/settings/sign-in', parent: '/settings' },
   { name: 'account', path: '/settings/account', parent: '/settings' },
   { name: 'kitchen-sink', path: '/dev/kitchen-sink' },

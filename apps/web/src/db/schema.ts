@@ -19,6 +19,7 @@ import {
   type Profile,
   sharedValueChanges,
   type SyncedTableName,
+  type WeightStep,
   type Workout,
   weightUnitSchema,
   type WorkoutExercise,
@@ -103,6 +104,7 @@ export class GainframeDb extends Dexie {
   bodyMetrics!: Table<BodyMetric, string>
   foods!: Table<Food, string>
   exerciseUnits!: Table<ExerciseUnit, string>
+  weightSteps!: Table<WeightStep, string>
   pendingPhotos!: Table<PendingPhoto, string>
   outbox!: EntityTable<OutboxEntry, 'seq'>
   errors!: EntityTable<ErrorLogEntry, 'seq'>
@@ -237,6 +239,8 @@ export class GainframeDb extends Dexie {
     this.version(16).stores({}).upgrade(moveActivePlanToPlans)
     // The per-exercise weight unit moves from device settings to synced rows.
     this.version(17).stores({ exerciseUnits: 'id, exerciseId' }).upgrade(moveWeightUnitsToRows)
+    // M4-09: the user's weight steps per equipment and unit.
+    this.version(18).stores({ weightSteps: 'id' })
   }
 }
 

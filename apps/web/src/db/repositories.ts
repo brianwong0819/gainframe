@@ -13,6 +13,7 @@ import {
   planSchema,
   profileSchema,
   type SyncedTableName,
+  weightStepSchema,
   workoutExerciseSchema,
   workoutSchema,
   workoutSetSchema,
@@ -172,6 +173,7 @@ export function createRepositories(db: GainframeDb, now: () => Date = () => new 
     bodyMetrics: repository(context, 'bodyMetrics', db.bodyMetrics, bodyMetricSchema),
     foods: repository(context, 'foods', db.foods, foodSchema),
     exerciseUnits: repository(context, 'exerciseUnits', db.exerciseUnits, exerciseUnitSchema),
+    weightSteps: repository(context, 'weightSteps', db.weightSteps, weightStepSchema),
   }
 }
 

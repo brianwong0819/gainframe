@@ -423,6 +423,8 @@
     "title": "设置",
     "diagnostics": "诊断",
     "diagnosticsHint": "版本、存储、备份、错误记录和清空数据",
+    "weightSteps": "每次加多少",
+    "weightStepsHint": "训练时点 + / − 加减的重量，按器械设",
     "account": "登录并备份",
     "accountHint": "记录目前只存在这台手机",
     "accountSignedIn": "已登录 · {email}",
@@ -430,6 +432,15 @@
     "sourceMyfcd": "马来西亚食物成分数据库（MyFCD），马来西亚卫生部",
     "sourceUsda": "美国农业部农业研究局 FoodData Central（2019）",
     "sourceSgfoodid": "Contains information from Singapore Food Insights Database (SG FoodID) accessed on 23 November 2026 from Health Promotion Board, which is made available under the terms of use of SG FoodID"
+  },
+  "weightSteps": {
+    "title": "每次加多少",
+    "hint": "训练时点一下 + 或 − 加减的重量。换了健身房，按那里的哑铃和配重片改一下。",
+    "unit": "单位",
+    "label": "{equipment}每次加减",
+    "up": "{equipment}加大一档",
+    "down": "{equipment}减小一档",
+    "default": "默认 {step}"
   },
   "signIn": {
     "title": "登录",

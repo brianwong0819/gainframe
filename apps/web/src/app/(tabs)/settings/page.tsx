@@ -33,6 +33,18 @@ export default function SettingsPage() {
         <LanguageSwitch />
       </section>
       <PressableLink
+        href="/settings/weight-steps"
+        className="flex items-center justify-between gap-12 rounded-group bg-surface p-16"
+      >
+        <span className="flex flex-col">
+          <span className="text-body text-ink">{t('weightSteps')}</span>
+          <span className="text-label text-ink-3">{t('weightStepsHint')}</span>
+        </span>
+        <span className="text-ink-3">
+          <Chevron direction="right" />
+        </span>
+      </PressableLink>
+      <PressableLink
         href="/settings/diagnostics"
         className="flex items-center justify-between gap-12 rounded-group bg-surface p-16"
       >
