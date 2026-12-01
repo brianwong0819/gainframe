@@ -70,6 +70,7 @@ Use the **context7** MCP (or official docs) before writing code against any libr
 - Only the three springs + press timing in `docs/design-system.md`. Animate only `transform` and `opacity`. Respect `prefers-reduced-motion`.
 - No "AI look": no purple gradients, sparkle icons, chat bubbles, glassy cards. AI output looks like regular data with a small source tag.
 - Every screen is designed for ease of use first: name its main job and count the taps to do it, and design the empty, loading, error and offline states with the screen, not after. Rules: "Usability" in `docs/design-system.md`.
+- Smart before manual: each feature first asks what it can infer from data the app already holds and prefills, suggests, warns or concludes for the user, with CRUD as the fallback. Rules before AI: a pure domain rule computed on the device; a model call only where a rule cannot do it and it is worth the cost. Rules: Usability rule 8 in `docs/design-system.md`.
 - Before building a screen, look at how the best apps and UI libraries solve it, and bring in what fits — rebuilt with our tokens and springs, licence checked and credited in `docs/design/credits.md`. Rules: "Learning from great UI" in `docs/design-system.md`.
 
 **AI features**: see `docs/ai.md`. In short: all model calls go through `apps/api/src/ai`; prompts are versioned files; outputs are Zod-validated; every prompt change runs its eval; per-user daily caps are enforced server-side.

@@ -10,6 +10,7 @@ description: Start the next Gainframe ROADMAP task — load status, lessons and 
    - Goal (one sentence, from ROADMAP)
    - Files to change / add
    - Approach, and any choice between options (with your recommendation)
+   - What the feature infers for the user (prefill, suggestion, warning or conclusion) from data the app already holds, and whether by rule or by AI; or why there is nothing to infer (Usability rule 8 in `docs/design-system.md`)
    - Verification (the task's Verify step + tests you will add)
    - Risks or open questions
    - Suggested model (see `docs/working-with-claude.md`)
