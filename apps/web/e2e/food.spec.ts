@@ -255,6 +255,8 @@ test('Today suggests habit foods for the protein gap and logs one in one tap', a
   await targets.getByRole('button', { name: '提高蛋白质目标' }).click()
   await targets.getByRole('button', { name: '降低蛋白质目标' }).click()
   await targets.getByRole('button', { name: '关闭' }).click()
+  // The closing sheet also shows 140 until it has left.
+  await expect(targets).toBeHidden()
   await expect(page.getByText('用你常吃的补上')).toBeVisible()
   await expect(page.getByText('140', { exact: true })).toBeVisible()
   await expect(page.getByText(/还差 109 g$/)).toBeVisible()
