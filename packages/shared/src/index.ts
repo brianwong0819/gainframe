@@ -137,6 +137,13 @@ export {
   trainedDirectly,
   type TrainedMuscle,
 } from './domain/muscle-volume.ts'
+export {
+  defaultRepRange,
+  type Progression,
+  progressedSets,
+  progressionFor,
+  type RepRange,
+} from './domain/progression.ts'
 export { displayWeight, fromKg, stepToGrid, toKg } from './domain/weight-unit.ts'
 export {
   type CustomWeightSteps,

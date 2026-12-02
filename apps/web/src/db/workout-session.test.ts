@@ -477,3 +477,104 @@ describe('rest', () => {
     expect(await session.finish(workout.id)).toMatchObject({ restStartedAt: null })
   })
 })
+
+describe('progression', () => {
+  const DUMBBELL_PRESS = '00000000-0000-7000-8000-000000000003'
+  const DIP = '00000000-0000-7000-8000-000000000006'
+
+  async function planDay(exerciseId: string) {
+    const plan = await repos.plans.create({ name: 'Upper', activatedAt: null })
+    const day = await repos.planDays.create({ planId: plan.id, name: 'Upper', position: 0 })
+    await repos.planItems.create({
+      planId: plan.id,
+      planDayId: day.id,
+      exerciseId,
+      position: 0,
+      supersetGroup: null,
+      targetSets: 3,
+      repsMin: 8,
+      repsMax: 12,
+      restS: null,
+      note: null,
+    })
+    return day
+  }
+
+  // Starts the day, completes its sets at `weightKg` with `reps` each, and
+  // finishes the workout a day before the next one.
+  async function logDay(dayId: string, weightKg: number, reps: readonly number[]) {
+    const workout = await session.startFromPlanDay(dayId, ZONE)
+    const sets = (await session.loadActive())?.slots[0]?.sets ?? []
+    for (const [index, set] of sets.entries()) await complete(set.id, weightKg, reps[index] ?? 0)
+    await session.finish(workout.id)
+    advance(86_400_000)
+  }
+
+  async function nextDay(dayId: string) {
+    await session.startFromPlanDay(dayId, ZONE)
+    const slot = (await session.loadActive())?.slots[0]
+    if (slot === undefined) throw new Error('No slot')
+    return slot
+  }
+
+  it('starts one weight step heavier after every set reached the top of the range', async () => {
+    await repos.weightSteps.create({ equipment: 'dumbbell', weightUnit: 'kg', step: 2.5 })
+    const day = await planDay(DUMBBELL_PRESS)
+    await logDay(day.id, 20, [12, 12, 12])
+    const slot = await nextDay(day.id)
+    expect(slot.sets.map((set) => [set.weightKg, set.reps])).toEqual([
+      [22.5, 8],
+      [22.5, 8],
+      [22.5, 8],
+    ])
+    expect(slot.progression).toEqual({ kind: 'heavier', sets: 3, reps: 12, step: 2.5, unit: 'kg' })
+    // The last-time column still shows what was done.
+    expect(slot.previous.map((set) => set.weightKg)).toEqual([20, 20, 20])
+  })
+
+  it('keeps the weight when only some sets reached the top', async () => {
+    const day = await planDay(DUMBBELL_PRESS)
+    await logDay(day.id, 20, [12, 11, 10])
+    const slot = await nextDay(day.id)
+    expect(slot.sets.map((set) => set.weightKg)).toEqual([20, 20, 20])
+    expect(slot.progression).toBeNull()
+  })
+
+  it('keeps the weight and says why after missing the bottom twice in a row', async () => {
+    const day = await planDay(DUMBBELL_PRESS)
+    await logDay(day.id, 20, [9, 8, 7])
+    await logDay(day.id, 20, [8, 7, 6])
+    const slot = await nextDay(day.id)
+    expect(slot.sets.map((set) => set.weightKg)).toEqual([20, 20, 20])
+    expect(slot.progression).toEqual({ kind: 'hold', reps: 8, workouts: 2 })
+  })
+
+  it('adds reps, not load, to a bodyweight exercise', async () => {
+    const day = await planDay(DIP)
+    await logDay(day.id, 0, [12, 13, 12])
+    const slot = await nextDay(day.id)
+    expect(slot.sets.map((set) => [set.weightKg, set.reps])).toEqual([
+      [0, 13],
+      [0, 14],
+      [0, 13],
+    ])
+    expect(slot.progression).toMatchObject({ kind: 'moreReps', addReps: 1 })
+  })
+
+  it("steps in the exercise's unit outside a plan, from the default range", async () => {
+    await repos.exerciseUnits.create({ exerciseId: DUMBBELL_PRESS, weightUnit: 'lb' })
+    const first = await session.start(ZONE)
+    const slot = await session.addExercise(first.id, DUMBBELL_PRESS)
+    const [set] = (await session.loadActive())?.slots[0]?.sets ?? []
+    if (set === undefined) throw new Error('No set')
+    await complete(set.id, toKg(45, 'lb'), 12)
+    await session.finish(first.id)
+    advance(86_400_000)
+
+    const second = await session.start(ZONE)
+    await session.addExercise(second.id, slot.exerciseId)
+    const [next] = (await session.loadActive())?.slots[0]?.sets ?? []
+    expect(next && fromKg(next.weightKg, 'lb')).toBe(50)
+    expect(next?.reps).toBe(8)
+  })
+})
