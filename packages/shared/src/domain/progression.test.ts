@@ -1,0 +1,141 @@
+import { describe, expect, it } from 'vitest'
+
+import type { WorkoutSet } from '../schemas/workout.ts'
+import { progressedSets, progressionFor } from './progression.ts'
+
+const range = { repsMin: 8, repsMax: 12 }
+
+let nextId = 0
+
+function set(fields: Partial<WorkoutSet> & Pick<WorkoutSet, 'weightKg' | 'reps'>): WorkoutSet {
+  nextId += 1
+  return {
+    userId: null,
+    createdAt: '2026-11-02T10:00:00.000Z',
+    updatedAt: '2026-11-02T10:00:00.000Z',
+    deletedAt: null,
+    id: `01960000-0000-7000-8000-${String(nextId).padStart(12, '0')}`,
+    workoutExerciseId: '01960000-0000-7000-8000-0000000000c1',
+    workoutId: '01960000-0000-7000-8000-0000000000a1',
+    exerciseId: '01960000-0000-7000-8000-000000000001',
+    position: nextId,
+    kind: 'working',
+    rpe: null,
+    completedAt: '2026-11-02T10:30:00.000Z',
+    ...fields,
+  }
+}
+
+const barbell = { range, bodyweight: false, step: 2.5, unit: 'kg' } as const
+
+describe('progressionFor', () => {
+  it('adds one step when every working set reached the top of the range', () => {
+    const lastTime = [
+      set({ kind: 'warmup', weightKg: 20, reps: 5 }),
+      set({ weightKg: 60, reps: 12 }),
+      set({ weightKg: 60, reps: 12 }),
+      set({ kind: 'failure', weightKg: 60, reps: 13 }),
+      set({ kind: 'drop', weightKg: 40, reps: 6 }),
+    ]
+    expect(progressionFor({ ...barbell, performances: [lastTime] })).toEqual({
+      kind: 'heavier',
+      sets: 3,
+      reps: 12,
+      step: 2.5,
+      unit: 'kg',
+    })
+  })
+
+  it('keeps the weight when only some sets reached the top', () => {
+    const lastTime = [set({ weightKg: 60, reps: 12 }), set({ weightKg: 60, reps: 10 })]
+    expect(progressionFor({ ...barbell, performances: [lastTime] })).toBeNull()
+  })
+
+  it('holds the weight, with the reason, after missing the bottom twice in a row', () => {
+    const lastTime = [set({ weightKg: 60, reps: 9 }), set({ weightKg: 60, reps: 7 })]
+    const before = [set({ weightKg: 60, reps: 6 })]
+    expect(progressionFor({ ...barbell, performances: [lastTime, before] })).toEqual({
+      kind: 'hold',
+      reps: 8,
+      workouts: 2,
+    })
+  })
+
+  it('does not hold outside a plan, where the user set no range', () => {
+    const missed = [set({ weightKg: 60, reps: 5 })]
+    expect(progressionFor({ ...barbell, range: null, performances: [missed, missed] })).toBeNull()
+  })
+
+  it('takes the default range outside a plan to add weight', () => {
+    const lastTime = [set({ weightKg: 60, reps: 12 })]
+    expect(progressionFor({ ...barbell, range: null, performances: [lastTime] })).toMatchObject({
+      kind: 'heavier',
+      reps: 12,
+    })
+  })
+
+  it('does not hold after one miss, or a miss before a good workout', () => {
+    const missed = [set({ weightKg: 60, reps: 7 })]
+    const good = [set({ weightKg: 60, reps: 9 })]
+    expect(progressionFor({ ...barbell, performances: [missed] })).toBeNull()
+    expect(progressionFor({ ...barbell, performances: [missed, good] })).toBeNull()
+    expect(progressionFor({ ...barbell, performances: [good, missed] })).toBeNull()
+  })
+
+  it('suggests more reps instead of load for a bodyweight exercise', () => {
+    const lastTime = [set({ weightKg: 0, reps: 12 }), set({ weightKg: 0, reps: 14 })]
+    expect(progressionFor({ ...barbell, bodyweight: true, performances: [lastTime] })).toEqual({
+      kind: 'moreReps',
+      sets: 2,
+      reps: 12,
+      addReps: 1,
+    })
+  })
+
+  it('is null without an earlier workout or a working set', () => {
+    expect(progressionFor({ ...barbell, performances: [] })).toBeNull()
+    const warmUps = [set({ kind: 'warmup', weightKg: 20, reps: 12 })]
+    expect(progressionFor({ ...barbell, performances: [warmUps] })).toBeNull()
+  })
+})
+
+describe('progressedSets', () => {
+  it('makes each working set one step heavier at the bottom of the range', () => {
+    const warmUp = set({ kind: 'warmup', weightKg: 20, reps: 5 })
+    const lastTime = [warmUp, set({ weightKg: 60, reps: 12 }), set({ weightKg: 62.5, reps: 12 })]
+    const progression = progressionFor({ ...barbell, performances: [lastTime] })
+    const today = progressedSets(lastTime, progression, range)
+    expect(today.map(({ weightKg, reps }) => [weightKg, reps])).toEqual([
+      [20, 5],
+      [62.5, 8],
+      [65, 8],
+    ])
+    expect(today[0]).toBe(warmUp)
+  })
+
+  it('steps on the grid of the unit the exercise is shown in', () => {
+    // 45 lb stored as 20.41 kg, plus a 5 lb step: 50 lb.
+    const lastTime = [set({ weightKg: 20.41, reps: 12 })]
+    const progression = progressionFor({
+      ...barbell,
+      step: 5,
+      unit: 'lb',
+      performances: [lastTime],
+    })
+    expect(progressedSets(lastTime, progression, range)[0]?.weightKg).toBe(22.68)
+  })
+
+  it('adds reps to a bodyweight exercise and keeps its load', () => {
+    const lastTime = [set({ weightKg: 5, reps: 12 })]
+    const progression = progressionFor({ ...barbell, bodyweight: true, performances: [lastTime] })
+    expect(progressedSets(lastTime, progression, range)[0]).toMatchObject({ weightKg: 5, reps: 13 })
+  })
+
+  it('returns last time unchanged when the weight is held or nothing changes', () => {
+    const lastTime = [set({ weightKg: 60, reps: 7 })]
+    expect(progressedSets(lastTime, { kind: 'hold', reps: 8, workouts: 2 }, range)).toEqual(
+      lastTime,
+    )
+    expect(progressedSets(lastTime, null, range)).toEqual(lastTime)
+  })
+})

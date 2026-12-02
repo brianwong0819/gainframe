@@ -1,11 +1,19 @@
 import {
   adjustRestEnd,
   bestWeightKg,
+  BUILT_IN_EXERCISES,
+  defaultRepRange,
+  domainConfig,
+  type Equipment,
   fromKg,
   linkWithNext,
   moveItem,
   nextSetValues,
   previousPerformance,
+  type Progression,
+  progressedSets,
+  progressionFor,
+  type RepRange,
   restSlotAfter,
   setsFollowingWeight,
   setsTakingWeight,
@@ -15,6 +23,7 @@ import {
   toKg,
   toLocalDate,
   unlinkFromNext,
+  weightStepFor,
   type WeightUnit,
   type Workout,
   type WorkoutExercise,
@@ -24,23 +33,41 @@ import {
 import { restResolver } from './exercise-rest'
 import type { Repositories } from './repositories'
 import type { GainframeDb } from './schema'
+import { createWeightStepStore } from './weight-steps'
+import { createWeightUnitStore } from './weight-units'
 
 // One exercise slot of the active workout, as the screen shows it: its live sets
 // in order, last time's completed sets of the same exercise, the heaviest
-// weight of the exercise in earlier workouts (null if none), and the completed
-// sets of earlier workouts, which a set must beat to be a record.
+// weight of the exercise in earlier workouts (null if none), the completed
+// sets of earlier workouts, which a set must beat to be a record, and what
+// earlier workouts suggest for today's sets (`progressionFor`).
 export interface SlotState {
   slot: WorkoutExercise
   sets: WorkoutSet[]
   previous: WorkoutSet[]
   bestKg: number | null
   earlier: WorkoutSet[]
+  progression: Progression | null
 }
 
+// `performances` are the exercise's completed sets in its latest workouts
+// before this one, the latest first; `previous` is the first of them.
 interface ExerciseHistory {
   previous: WorkoutSet[]
+  performances: WorkoutSet[][]
   bestKg: number | null
   earlier: WorkoutSet[]
+}
+
+const builtInEquipment = new Map<string, Equipment>(
+  BUILT_IN_EXERCISES.map(({ id, equipment }) => [id, equipment]),
+)
+
+// A slot's rep range from its plan; null for a slot added outside a plan.
+function planRange(slot: WorkoutExercise): RepRange | null {
+  return slot.repsMin !== null && slot.repsMax !== null
+    ? { repsMin: slot.repsMin, repsMax: slot.repsMax }
+    : null
 }
 
 export interface ActiveWorkoutState {
@@ -64,6 +91,8 @@ export function createWorkoutSession(
   repos: Repositories,
   now: () => Date = () => new Date(),
 ) {
+  const weightUnits = createWeightUnitStore(db, repos)
+  const weightSteps = createWeightStepStore(db, repos)
   // The latest workout that has not ended. Only one is started at a time; if a
   // second ever appears (two devices after sync), the latest one is resumed.
   async function findActive(): Promise<Workout | undefined> {
@@ -74,8 +103,8 @@ export function createWorkoutSession(
       .first()
   }
 
-  // Last time's completed sets of an exercise and its best weight, from the
-  // workouts other than `workout` that started before it.
+  // The completed sets of an exercise in its latest workouts and its best
+  // weight, from the workouts other than `workout` that started before it.
   async function exerciseHistory(exerciseId: string, workout: Workout): Promise<ExerciseHistory> {
     const sets = await db.workoutSets.where('exerciseId').equals(exerciseId).filter(live).toArray()
     const workoutIds = [...new Set(sets.map((set) => set.workoutId))]
@@ -84,11 +113,42 @@ export function createWorkoutSession(
       .filter((other) => other.id !== workout.id && other.startedAt < workout.startedAt)
     const earlierIds = new Set(workouts.map((other) => other.id))
     const earlier = sets.filter((set) => earlierIds.has(set.workoutId) && set.completedAt !== null)
+    const performances: WorkoutSet[][] = []
+    let before = workout.startedAt
+    while (performances.length < domainConfig.progression.missedWorkouts) {
+      const performance = previousPerformance({ exerciseId, before, workouts, sets })
+      const from = workouts.find(({ id }) => id === performance[0]?.workoutId)
+      if (from === undefined) break
+      performances.push(performance)
+      before = from.startedAt
+    }
     return {
-      previous: previousPerformance({ exerciseId, before: workout.startedAt, workouts, sets }),
+      previous: performances[0] ?? [],
+      performances,
       bestKg: bestWeightKg(earlier),
       earlier,
     }
+  }
+
+  // What a slot's earlier workouts suggest for its sets today, in the
+  // exercise's unit and with the user's weight step for its equipment.
+  async function slotProgression(
+    slot: WorkoutExercise,
+    history: ExerciseHistory,
+  ): Promise<Progression | null> {
+    if (history.performances.length === 0) return null
+    const equipment =
+      builtInEquipment.get(slot.exerciseId) ??
+      (await db.exercises.get(slot.exerciseId))?.equipment ??
+      'other'
+    const unit = (await weightUnits.all()).get(slot.exerciseId) ?? 'kg'
+    return progressionFor({
+      performances: history.performances,
+      range: planRange(slot),
+      bodyweight: equipment === 'bodyweight',
+      step: weightStepFor(equipment, unit, await weightSteps.all()),
+      unit,
+    })
   }
 
   async function slotSets(slotId: string): Promise<WorkoutSet[]> {
@@ -104,19 +164,27 @@ export function createWorkoutSession(
     return repos.workoutSets.update(set.id, { weightKg })
   }
 
-  // A slot from a plan prefills the low end of its rep range; the weight and
-  // kind still come from last time.
+  // A set starts from last time's, after the progression: one step heavier
+  // when every working set reached the top of the range, or with more reps
+  // for a bodyweight exercise. Otherwise a slot from a plan prefills the low
+  // end of its rep range; the weight and kind still come from last time.
   async function createSet(slot: WorkoutExercise, workout: Workout): Promise<WorkoutSet> {
     const all = await slotSets(slot.id)
-    const { previous } = await exerciseHistory(slot.exerciseId, workout)
-    const values = nextSetValues(previous, all.filter(live))
+    const history = await exerciseHistory(slot.exerciseId, workout)
+    const progression = await slotProgression(slot, history)
+    const start = progressedSets(
+      history.previous,
+      progression,
+      planRange(slot) ?? defaultRepRange(),
+    )
+    const values = nextSetValues(start, all.filter(live))
     return repos.workoutSets.create({
       workoutExerciseId: slot.id,
       workoutId: slot.workoutId,
       exerciseId: slot.exerciseId,
       position: nextPosition(all),
       ...values,
-      reps: slot.repsMin ?? values.reps,
+      reps: progression?.kind === 'moreReps' ? values.reps : (slot.repsMin ?? values.reps),
       rpe: null,
       completedAt: null,
     })
@@ -135,6 +203,8 @@ export function createWorkoutSession(
   }
 
   const writeTables = [db.workouts, db.workoutExercises, db.workoutSets, db.outbox]
+  // The tables `createSet` reads besides those it writes.
+  const prefillTables = [...writeTables, db.exercises, db.exerciseUnits, db.weightSteps]
 
   // The rest after a set of `slot`, in seconds (0 for none).
   async function restAfter(slot: WorkoutExercise): Promise<number> {
@@ -163,26 +233,24 @@ export function createWorkoutSession(
         .filter(live)
         .toArray()
       const sets = await db.workoutSets.where('workoutId').equals(workout.id).filter(live).toArray()
-      const history = new Map<string, ExerciseHistory>()
-      for (const { exerciseId } of slots) {
-        if (!history.has(exerciseId)) {
-          history.set(exerciseId, await exerciseHistory(exerciseId, workout))
-        }
+      const histories = new Map<string, ExerciseHistory>()
+      const states: SlotState[] = []
+      for (const slot of slots.toSorted((a, b) => a.position - b.position)) {
+        const history =
+          histories.get(slot.exerciseId) ?? (await exerciseHistory(slot.exerciseId, workout))
+        histories.set(slot.exerciseId, history)
+        states.push({
+          slot,
+          sets: sets
+            .filter((set) => set.workoutExerciseId === slot.id)
+            .toSorted((a, b) => a.position - b.position),
+          previous: history.previous,
+          bestKg: history.bestKg,
+          earlier: history.earlier,
+          progression: await slotProgression(slot, history),
+        })
       }
-      return {
-        workout,
-        slots: slots
-          .toSorted((a, b) => a.position - b.position)
-          .map((slot) => ({
-            slot,
-            sets: sets
-              .filter((set) => set.workoutExerciseId === slot.id)
-              .toSorted((a, b) => a.position - b.position),
-            previous: history.get(slot.exerciseId)?.previous ?? [],
-            bestKg: history.get(slot.exerciseId)?.bestKg ?? null,
-            earlier: history.get(slot.exerciseId)?.earlier ?? [],
-          })),
-      }
+      return { workout, slots: states }
     },
 
     // Resumes the workout in progress, or starts an empty one.
@@ -205,7 +273,7 @@ export function createWorkoutSession(
     // Resumes the workout in progress, or starts one from a plan day: its
     // exercises in order, each with its target number of sets, prefilled.
     async startFromPlanDay(dayId: string, timeZone: string): Promise<Workout> {
-      const tables = [...writeTables, db.planDays, db.planItems]
+      const tables = [...prefillTables, db.planDays, db.planItems]
       return db.transaction('rw', tables, async () => {
         const active = await findActive()
         if (active !== undefined) return active
@@ -242,7 +310,7 @@ export function createWorkoutSession(
 
     // Appends an exercise to the workout with its first set, prefilled.
     async addExercise(workoutId: string, exerciseId: string): Promise<WorkoutExercise> {
-      return db.transaction('rw', writeTables, async () => {
+      return db.transaction('rw', prefillTables, async () => {
         const workout = await getWorkout(workoutId)
         const slots = await db.workoutExercises.where('workoutId').equals(workoutId).toArray()
         const slot = await repos.workoutExercises.create({
@@ -265,7 +333,7 @@ export function createWorkoutSession(
     // round, a set to every member, so the members keep the same number of
     // sets; returns the first member's new set, where the round starts.
     async addSet(slotId: string): Promise<WorkoutSet> {
-      return db.transaction('rw', writeTables, async () => {
+      return db.transaction('rw', prefillTables, async () => {
         const slot = await repos.workoutExercises.get(slotId)
         if (slot === undefined) throw new Error(`No exercise slot ${slotId}`)
         const workout = await getWorkout(slot.workoutId)
@@ -352,7 +420,7 @@ export function createWorkoutSession(
     // it if they are split again, and a member with fewer sets gets sets added
     // until every member has as many as the one with the most.
     async linkWithNext(slotId: string, linked: boolean): Promise<void> {
-      await db.transaction('rw', [...writeTables, db.exercises], async () => {
+      await db.transaction('rw', prefillTables, async () => {
         const slot = await repos.workoutExercises.get(slotId)
         if (slot === undefined) throw new Error(`No exercise slot ${slotId}`)
         const slots = await liveSlots(slot.workoutId)

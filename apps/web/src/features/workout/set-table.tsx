@@ -1,6 +1,6 @@
 'use client'
 
-import type { WeightUnit, WorkoutSet } from '@gainframe/shared'
+import type { Progression, WeightUnit, WorkoutSet } from '@gainframe/shared'
 import { motion } from 'motion/react'
 import { useLocale, useTranslations } from 'next-intl'
 
@@ -96,6 +96,24 @@ export function SetTable({
       : null,
     bestKg !== null && bestKg > 0 ? t('best', { weight: `${weight(bestKg)} ${unitLabel}` }) : null,
   ].filter((hint) => hint !== null)
+  const progression = state.progression === null ? null : progressionLine(state.progression)
+
+  // Why today's sets start where they do (M4-10), from earlier workouts.
+  function progressionLine(p: Progression): string {
+    switch (p.kind) {
+      case 'heavier':
+        return t('progressionHeavier', {
+          sets: p.sets,
+          reps: p.reps,
+          step: String(p.step),
+          unit: t(`unit.${p.unit}`),
+        })
+      case 'moreReps':
+        return t('progressionMoreReps', { sets: p.sets, reps: p.reps, add: p.addReps })
+      case 'hold':
+        return t('progressionHold', { reps: p.reps, workouts: p.workouts })
+    }
+  }
 
   return (
     <section className="flex flex-col gap-8 rounded-group bg-surface p-16">
@@ -116,6 +134,7 @@ export function SetTable({
             )}
           </div>
           {hints.length > 0 && <p className="text-label text-ink-3">{hints.join(' · ')}</p>}
+          {progression !== null && <p className="text-label text-ink-3">{progression}</p>}
           {slot.planNote !== null && (
             <p className="text-label whitespace-pre-line text-ink-2">
               <span className="text-ink-3">{t('planNoteLabel')} · </span>
