@@ -103,6 +103,11 @@ export const domainConfig = {
   // at `fromHour` to the target at `toHour` on the device's clock; eaten
   // protein within `marginShare` of the target below that line is on pace.
   proteinPace: { fromHour: 7, toHour: 21, marginShare: 0.1 },
+  // Protein after a hard session (M4-14, the on-screen form of M5-03's first
+  // rule): on a day with at least `minWorkingSets` completed sets other than
+  // warm-ups, from `hoursBeforeEnd` hours before `proteinPace.toHour`, a gap
+  // above `minGapShare` of the target names the session on Today's verdict line.
+  proteinAfterSession: { minWorkingSets: 12, minGapShare: 0.25, hoursBeforeEnd: 3 },
   // Food table matches shown on the manual screen for one search, best first.
   foodTableResults: 20,
   // The oil and sauce row on the photo confirm screen (M3-06). Table figures

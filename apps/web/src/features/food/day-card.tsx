@@ -27,6 +27,7 @@ export function DayCard({
   onEditTargets,
   past = false,
   heading,
+  verdict,
   children,
 }: {
   meals: MealWithItems[]
@@ -37,6 +38,8 @@ export function DayCard({
   past?: boolean
   /** Replaces the "Protein" label, e.g. Today's line about the day's workout. */
   heading?: ReactNode
+  /** Replaces the protein pace line, e.g. Today's line after a hard session. */
+  verdict?: ReactNode
   /** Rows that continue the card, e.g. Today's suggestion. */
   children?: ReactNode
 }) {
@@ -98,17 +101,18 @@ export function DayCard({
           )}
         </p>
       )}
-      {pace?.status === 'onPace' && (
+      {verdict}
+      {verdict === undefined && pace?.status === 'onPace' && (
         <Verdict tone="ok" word={t('pace.onPace')}>
           {t('pace.keepUp')}
         </Verdict>
       )}
-      {pace?.status === 'behind' && (
+      {verdict === undefined && pace?.status === 'behind' && (
         <Verdict tone="plain" word={t('pace.behind')}>
           {t('pace.expected', { value: whole.format(pace.expectedG) })}
         </Verdict>
       )}
-      {pace?.status === 'missed' && (
+      {verdict === undefined && pace?.status === 'missed' && (
         <Verdict tone="attention" word={t('pace.missed')}>
           {t('pace.reached', { share: pace.share })}
         </Verdict>

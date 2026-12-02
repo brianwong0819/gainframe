@@ -207,6 +207,7 @@
     "kcalOf": "{name}的热量 kcal",
     "trainedToday": "今天练过了",
     "trainedDay": "今天练了{day}",
+    "afterSession": "{sets} 组 · 睡前把蛋白补上",
     "fromTraining": "训练联动",
     "fillHeading": "用你常吃的补上",
     "usualAt": "{meal, select, breakfast {早餐常吃} lunch {午餐常吃} dinner {晚餐常吃} other {加餐常吃}}",
