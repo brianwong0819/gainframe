@@ -8,6 +8,7 @@ import {
   currentTargets,
   latestBodyFat,
   latestBodyMetric,
+  saveKcalTarget,
   saveTargets,
 } from './profile'
 import { createRepositories } from './repositories'
@@ -103,6 +104,18 @@ describe('daily targets', () => {
     expect(await currentTargets(db)).toBeNull()
     await saveTargets(db, repos, fixed(140, 2800))
     expect(await currentTargets(db)).toEqual({ proteinG: 140, kcal: 2800 })
+  })
+
+  it('changes the energy target alone, and nothing before a profile exists', async () => {
+    await saveKcalTarget(db, repos, 3000)
+    expect(await db.profiles.count()).toBe(0)
+    await saveTargets(db, repos, { proteinMode: 'perKg', proteinValue: 2, kcalTarget: 2800 })
+    await saveKcalTarget(db, repos, 2950)
+    expect(await currentProfile(db)).toMatchObject({
+      proteinMode: 'perKg',
+      proteinValue: 2,
+      kcalTarget: 2950,
+    })
   })
 
   it('ignores a deleted profile', async () => {

@@ -57,6 +57,21 @@ export async function saveTargets(
 }
 
 /**
+ * Sets the daily energy target alone (M4-11's suggestion and its Undo); the
+ * protein target is left as it is. Does nothing before a profile exists.
+ */
+export async function saveKcalTarget(
+  db: GainframeDb,
+  repos: Repositories,
+  kcalTarget: number,
+): Promise<void> {
+  await db.transaction('rw', db.profiles, db.outbox, async () => {
+    const profile = await currentProfile(db)
+    if (profile !== undefined) await repos.profiles.update(profile.id, { kcalTarget })
+  })
+}
+
+/**
  * Today's targets in grams and kcal, which the Food tab, Today and Progress
  * measure against. Null before they are set, and for a g/kg protein target
  * without a weigh-in to multiply it by.

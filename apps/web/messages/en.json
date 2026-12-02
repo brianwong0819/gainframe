@@ -977,6 +977,17 @@
       "notEnough": "{logged, plural, one {Only # day} other {Only # days}} of food logged in the last two weeks. Log {min} to compare it with your weight.",
       "openFood": "Open the food log"
     },
+    "calibration": {
+      "heading": "Energy target · last 3 weeks",
+      "change": "You logged food on {logged} days in the last 3 weeks, {average} kcal a day on average. Change the daily energy target from {from} to {to} kcal and check again in 3 weeks.",
+      "apply": "Change to {kcal} kcal",
+      "applied": "Daily energy target set to {kcal} kcal. The protein target is unchanged; check your weight again in 3 weeks.",
+      "undo": "Undo",
+      "followTargetBelow": "In the last 3 weeks you ate {average} kcal a day, {gap} kcal below your {target} kcal target. Eat to the current target before changing it.",
+      "followTargetAbove": "In the last 3 weeks you ate {average} kcal a day, {gap} kcal above your {target} kcal target. Eat to the current target before changing it.",
+      "logMore": "{logged, plural, one {Only # day} other {Only # days}} of food logged in the last 3 weeks. Log {min} to tell whether the energy target needs changing.",
+      "openFood": "Log food"
+    },
     "strength": {
       "heading": "Strength · best set of each workout",
       "changeHeading": "Change",

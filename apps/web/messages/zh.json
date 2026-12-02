@@ -977,6 +977,17 @@
       "notEnough": "这两周只记了 {logged} 天饮食，记满 {min} 天就能和体重对一下。",
       "openFood": "看饮食记录"
     },
+    "calibration": {
+      "heading": "热量目标 · 近 3 周",
+      "change": "近 3 周记了 {logged} 天饮食，平均每天 {average} kcal。建议把每日热量目标从 {from} 改成 {to} kcal，3 周后再看。",
+      "apply": "改成 {kcal} kcal",
+      "applied": "每日热量目标已改成 {kcal} kcal。蛋白质目标没变，3 周后再看体重。",
+      "undo": "撤销",
+      "followTargetBelow": "近 3 周平均每天吃 {average} kcal，比目标 {target} kcal 少 {gap} kcal。先吃够现在的目标，再看要不要改。",
+      "followTargetAbove": "近 3 周平均每天吃 {average} kcal，比目标 {target} kcal 多 {gap} kcal。先按现在的目标吃，再看要不要改。",
+      "logMore": "近 3 周只记了 {logged} 天饮食，记满 {min} 天就能判断热量目标要不要改。",
+      "openFood": "去记饮食"
+    },
     "strength": {
       "heading": "力量 · 每次训练最好的一组",
       "changeHeading": "变化",

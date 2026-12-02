@@ -124,6 +124,7 @@ export {
   weightTrend,
 } from './domain/body-weight.ts'
 export { type FoodCheck, foodCheck, proteinMet } from './domain/food-check.ts'
+export { type EnergyCalibration, energyCalibration } from './domain/energy-calibration.ts'
 export {
   type MuscleContribution,
   type MuscleHeat,
