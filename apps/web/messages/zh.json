@@ -1020,6 +1020,25 @@
       "needMore": "再练一次，就能画出变化。",
       "rising": "在涨",
       "notRising": "没涨",
+      "flatWeeks": "{weeks} 周没涨",
+      "plateau": {
+        "heading": "怎么突破 · 按你的记录算",
+        "moreSets": {
+          "title": "每周多练 {sets} 组{muscle}",
+          "reason": "{muscle}近 3 周平均每周 {sets} 组，还没到 {target} 组的目标区。先把组数加上去。"
+        },
+        "lighterWeek": {
+          "title": "这周练轻一点",
+          "high": "{muscle}近 3 周平均每周 {sets} 组，超过了 {high} 组，再加也没多大用。这周组数减到 {percent}%，重量不变，下周恢复。",
+          "enough": "{muscle}近 3 周平均每周 {sets} 组，量已经够了，力量还是没涨，多半是累了。这周组数减到 {percent}%，重量不变，下周恢复。",
+          "enoughNoMuscle": "力量几周没涨，多半是累了。这周组数减到 {percent}%，重量不变，下周恢复。"
+        },
+        "dropLoad": {
+          "title": "重量先降到 {weight}",
+          "reason": "最近 {workouts} 次每组都只做到 {reps} 次，卡在计划次数的下限。从 {from} 降 {percent}%，把次数做上去，再一档档加回来。"
+        },
+        "basis": "最好的一次是 {date} 的 {set}，之后练了 {count} 次都没超过"
+      },
       "since": "{date}以来",
       "bests": {
         "heaviest": "最重",

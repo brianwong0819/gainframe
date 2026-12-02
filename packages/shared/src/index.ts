@@ -140,6 +140,14 @@ export {
   type TrainedMuscle,
 } from './domain/muscle-volume.ts'
 export {
+  latestSlots,
+  type Plateau,
+  type PlateauAdvice,
+  plateauAdvice,
+  plateauOf,
+  type SlotPerformance,
+} from './domain/plateau.ts'
+export {
   defaultRepRange,
   type Progression,
   progressedSets,

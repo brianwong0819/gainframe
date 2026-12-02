@@ -19,6 +19,7 @@ export const at = (date: LocalDate) => Date.parse(`${date}T12:00:00.000Z`)
  * workout's best set as one point by date, joined by the line; a record is a
  * filled accent point, other workouts are hollow. `value` converts a point to
  * the shown unit; `reading` is the index into `points` the hairline is on.
+ * `flatFrom` shades the span from that day on, while the plateau rule holds.
  */
 export function StrengthChart({
   points,
@@ -30,6 +31,7 @@ export function StrengthChart({
   reading,
   onRead,
   draw,
+  flatFrom = null,
 }: {
   points: readonly StrengthPoint[]
   value: (point: StrengthPoint) => number
@@ -40,10 +42,12 @@ export function StrengthChart({
   reading: number | null
   onRead: (index: number | null) => void
   draw: boolean
+  flatFrom?: LocalDate | null
 }) {
   const t = useTranslations('progress.strength')
   const values = points.map(value)
   const yDomain = niceDomain(Math.min(...values), Math.max(...values))
+  const [yLow, yHigh] = yDomain
   const start = at(from)
   const end = Math.max(at(to), start + DAY_MS)
   const snaps = points.map(({ localDate }) => at(localDate))
@@ -54,6 +58,15 @@ export function StrengthChart({
   const series = useCallback(
     ({ x, y }: Scales) => (
       <>
+        {flatFrom !== null && (
+          <rect
+            x={x(at(flatFrom))}
+            y={y(yHigh)}
+            width={x(end) - x(at(flatFrom))}
+            height={y(yLow) - y(yHigh)}
+            className="fill-sunk"
+          />
+        )}
         <LinePath
           data={[...points]}
           x={({ localDate }) => x(at(localDate))}
@@ -76,7 +89,7 @@ export function StrengthChart({
         ))}
       </>
     ),
-    [points, value, draw],
+    [points, value, draw, flatFrom, yLow, yHigh, end],
   )
 
   return (

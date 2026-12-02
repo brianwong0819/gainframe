@@ -190,6 +190,28 @@ export const domainConfig = {
     secondaryShare: 0.5,
     zones: { effective: 5, target: 10, high: 20 },
   },
+  // Plateau verdict (M4-13, "Plateau verdict" in docs/design-system.md). An
+  // exercise's estimated 1RM is flat when its best workout is at least
+  // `flatDays` days old, at least `minWorkouts` workouts followed it without
+  // beating it, and the latest was within `activeDays` days (a lift no longer
+  // trained is not stuck). The suggestion reads the primary muscle's average
+  // weekly sets over the last `volumeDays` days against the muscle volume
+  // zones: under the target zone add `addSets` sets a week; over it take a
+  // lighter week with `lighterWeekShare` of the sets at the same weight (a
+  // common deload). Inside the zone, when every working set of
+  // the last `stuckWorkouts` workouts stopped at the bottom of the plan's rep
+  // range, the weight drops by `dropShare` to build back up; otherwise a
+  // lighter week too, as enough sets that stopped paying off point to fatigue.
+  plateau: {
+    flatDays: 21,
+    minWorkouts: 3,
+    activeDays: 14,
+    volumeDays: 21,
+    addSets: 2,
+    lighterWeekShare: 0.5,
+    stuckWorkouts: 2,
+    dropShare: 0.1,
+  },
   // The volume page's weekly bars: how many weeks are drawn, and how many full
   // weeks before the current one the average hairline covers.
   weeklyVolume: { weeks: 12, averageWeeks: 8 },

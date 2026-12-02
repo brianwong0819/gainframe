@@ -51,7 +51,7 @@ export interface CompositionChange {
 
 // Whole days from `from` to `to`; both are local dates, so the arithmetic is
 // done at UTC noon and no time zone or daylight-saving shift can move a day.
-function daysBetween(from: LocalDate, to: LocalDate): number {
+export function daysBetween(from: LocalDate, to: LocalDate): number {
   return Math.round(
     (Date.parse(`${to}T12:00:00.000Z`) - Date.parse(`${from}T12:00:00.000Z`)) / DAY_MS,
   )
