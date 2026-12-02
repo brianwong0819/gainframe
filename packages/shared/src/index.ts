@@ -54,6 +54,7 @@ export {
   withLibraryPortions,
 } from './domain/food-library.ts'
 export { TOKEN_HEADER, tokenFromHeader, tokenHeaderValue } from './token-header.ts'
+export { repeatOffer } from './domain/meal-repeat.ts'
 export { toLocalDate } from './domain/local-date.ts'
 export {
   type EstimateInput,
