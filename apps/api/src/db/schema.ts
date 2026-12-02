@@ -230,6 +230,17 @@ export const exerciseUnits = pgTable(
   pullIndex('exercise_units'),
 )
 
+export const weightSteps = pgTable(
+  'weight_steps',
+  {
+    ...syncedColumns,
+    equipment: text('equipment').notNull(),
+    weightUnit: text('weight_unit').notNull(),
+    step: doublePrecision('step').notNull(),
+  },
+  pullIndex('weight_steps'),
+)
+
 // One row per user: the last `server_version` handed out. A push locks this
 // row (`UPDATE ... RETURNING`), which serializes one user's pushes (ADR-0003).
 export const syncState = pgTable('sync_state', {
@@ -279,4 +290,5 @@ export const syncedTables = {
   bodyMetrics,
   foods,
   exerciseUnits,
+  weightSteps,
 }

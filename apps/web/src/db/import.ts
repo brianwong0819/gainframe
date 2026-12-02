@@ -10,6 +10,7 @@ import {
   planSchema,
   profileSchema,
   type SyncedTableName,
+  weightStepSchema,
   workoutExerciseSchema,
   workoutSchema,
   workoutSetSchema,
@@ -37,6 +38,8 @@ const fileTablesSchema = z.object({
   bodyMetrics: z.array(bodyMetricSchema),
   foods: z.array(foodSchema),
   exerciseUnits: z.array(exerciseUnitSchema),
+  // A file exported before the weight steps (database version 18) has none.
+  weightSteps: z.array(weightStepSchema).default([]),
 })
 
 const exportFileSchema = z.object({

@@ -139,6 +139,13 @@ export {
 } from './domain/muscle-volume.ts'
 export { displayWeight, fromKg, stepToGrid, toKg } from './domain/weight-unit.ts'
 export {
+  type CustomWeightSteps,
+  latestWeightSteps,
+  nextStepChoice,
+  NO_CUSTOM_STEPS,
+  weightStepFor,
+} from './domain/weight-step.ts'
+export {
   bestWeightKg,
   estimateOneRepMax,
   findPersonalRecords,
@@ -263,6 +270,7 @@ export {
   weightUnitSchema,
 } from './schemas/workout.ts'
 export { type ExerciseUnit, exerciseUnitSchema } from './schemas/exercise-unit.ts'
+export { type WeightStep, weightStepSchema } from './schemas/weight-step.ts'
 export {
   type PullResponse,
   pullResponseSchema,

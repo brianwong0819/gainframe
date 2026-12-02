@@ -7,6 +7,7 @@ import { exerciseUnitSchema } from './exercise-unit.ts'
 import { foodSchema, mealItemSchema, mealSchema } from './food.ts'
 import { planDaySchema, planItemSchema, planSchema } from './plan.ts'
 import { profileSchema } from './profile.ts'
+import { weightStepSchema } from './weight-step.ts'
 import { workoutExerciseSchema, workoutSchema, workoutSetSchema } from './workout.ts'
 
 // The sync protocol (ADR-0003). The client sends its version in this header on
@@ -20,8 +21,9 @@ import { workoutExerciseSchema, workoutSchema, workoutSetSchema } from './workou
 // `activatedAt`, which an older app would clear in a push. Version 8 adds the
 // per-exercise weight units, which an older app fails to parse in a pull.
 // Version 9 (M4-01) adds the g/kg protein mode, which an older app fails to
-// parse in a pull.
-export const SYNC_VERSION = 9
+// parse in a pull. Version 10 (M4-09) adds the user's weight steps, which an
+// older app fails to parse in a pull.
+export const SYNC_VERSION = 10
 export const SYNC_VERSION_HEADER = 'x-gainframe-sync-version'
 
 // Synced tables by their Dexie names; the server's Drizzle tables use the same keys.
@@ -39,6 +41,7 @@ export const syncedRowSchemas = {
   bodyMetrics: bodyMetricSchema,
   foods: foodSchema,
   exerciseUnits: exerciseUnitSchema,
+  weightSteps: weightStepSchema,
 }
 
 export const syncedTableNameSchema = z.object(syncedRowSchemas).keyof()

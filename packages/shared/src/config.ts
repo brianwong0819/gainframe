@@ -27,6 +27,12 @@ export const domainConfig = {
     bodyweight: 5,
     other: 2.5,
   },
+  // The ladder the step setting moves along (M4-09), in each unit: the jumps
+  // racks and plates commonly make. A value off the ladder can still be typed.
+  weightStepChoices: {
+    kg: [0.5, 1, 1.25, 2, 2.5, 4, 5],
+    lb: [1, 2.5, 5, 10],
+  },
   // The first set of an exercise never done before.
   firstSet: { weightKg: 0, reps: 8 },
   // An exercise added to a plan day: the common hypertrophy range.

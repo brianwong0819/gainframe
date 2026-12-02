@@ -37,6 +37,7 @@ async function seed(db: GainframeDb) {
   })
   const plan = await repos.plans.create({ name: 'PPL', activatedAt: clock.toISOString() })
   await repos.exerciseUnits.create({ exerciseId: exercise.id, weightUnit: 'lb' })
+  await repos.weightSteps.create({ equipment: 'dumbbell', weightUnit: 'kg', step: 2.5 })
   return { repos, exercise, plan }
 }
 
@@ -56,7 +57,18 @@ describe('checkImport', () => {
     const check = await checkImport(target, await exportText(source))
     expect(check).toMatchObject({
       status: 'ready',
-      preview: { workouts: 0, plans: 1, exercises: 1, meals: 0, weighIns: 0, changes: 3 },
+      preview: { workouts: 0, plans: 1, exercises: 1, meals: 0, weighIns: 0, changes: 4 },
+    })
+  })
+
+  it('reads a file exported before the weight steps', async () => {
+    await seed(source)
+    const data = await exportData(source, 'abc1234', '2026-11-27T03:05:00.000Z')
+    const tables = Object.entries(data.tables).filter(([name]) => name !== 'weightSteps')
+    const text = JSON.stringify({ ...data, tables: Object.fromEntries(tables) })
+    expect(await checkImport(target, text)).toMatchObject({
+      status: 'ready',
+      preview: { changes: 3 },
     })
   })
 
@@ -85,12 +97,17 @@ describe('importData', () => {
     const { exercise, plan } = await seed(source)
     const text = await exportText(source)
 
-    expect(await importData(target, await readyFile(text))).toBe(3)
+    expect(await importData(target, await readyFile(text))).toBe(4)
 
     expect(await target.exercises.get(exercise.id)).toEqual(exercise)
     expect(await target.plans.get(plan.id)).toEqual(plan)
     const outbox = await target.outbox.orderBy('seq').toArray()
-    expect(outbox.map((entry) => entry.table)).toEqual(['exercises', 'plans', 'exerciseUnits'])
+    expect(outbox.map((entry) => entry.table)).toEqual([
+      'exercises',
+      'plans',
+      'exerciseUnits',
+      'weightSteps',
+    ])
   })
 
   it('files rows under no account, so the next push sends them to the signed-in one', async () => {
@@ -121,7 +138,7 @@ describe('importData', () => {
     })
     await target.outbox.clear()
 
-    expect(await importData(target, await readyFile(await exportText(source)))).toBe(2)
+    expect(await importData(target, await readyFile(await exportText(source)))).toBe(3)
 
     expect(await target.plans.get(plan.id)).toEqual({ ...renamedInFile, userId: null })
     expect(await target.exercises.get(exercise.id)).toEqual(renamedOnDevice)
@@ -136,7 +153,7 @@ describe('importData', () => {
     const again = await checkImport(target, text)
     expect(again).toMatchObject({ status: 'ready', preview: { changes: 0 } })
     expect(await importData(target, await readyFile(text))).toBe(0)
-    expect(await target.outbox.count()).toBe(3)
+    expect(await target.outbox.count()).toBe(4)
   })
 
   it('reads deleted rows as deleted', async () => {

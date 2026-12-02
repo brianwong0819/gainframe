@@ -1,9 +1,15 @@
 'use client'
 
-import { domainConfig, type WeightUnit, weightUnitSchema, type WorkoutSet } from '@gainframe/shared'
+import {
+  type WeightUnit,
+  weightStepFor,
+  weightUnitSchema,
+  type WorkoutSet,
+} from '@gainframe/shared'
 import { useTranslations } from 'next-intl'
 
-import { repositories, weightUnits, workoutSession } from '@/db/client'
+import { repositories, weightSteps, weightUnits, workoutSession } from '@/db/client'
+import { useLiveQuery } from '@/db/use-live-query'
 import { Pressable } from '@/ui/pressable'
 import { Stepper } from '@/ui/stepper'
 
@@ -20,6 +26,8 @@ interface SetFieldsProps {
   repRange?: string | null
 }
 
+const loadWeightSteps = () => weightSteps.all()
+
 // A set's weight and reps with big steppers, for the set panel of the workout
 // in progress and for editing a set in history. Every tap is written to the
 // device database. The weight is shown and typed in the exercise's unit;
@@ -28,9 +36,9 @@ interface SetFieldsProps {
 // and a weight in pounds shows its kg beneath.
 export function SetFields({ set, n, exerciseId, exercise, unit, repRange = null }: SetFieldsProps) {
   const t = useTranslations('workout')
-  const step = (unit === 'kg' ? domainConfig.weightStepKg : domainConfig.weightStepLb)[
-    exercise.equipment
-  ]
+  // The user's step for this equipment (Settings, M4-09), else the default.
+  const customSteps = useLiveQuery(loadWeightSteps)
+  const step = weightStepFor(exercise.equipment, unit, customSteps)
   const bodyweight = isBodyweight(exercise.equipment)
   const bodyweightOnly = bodyweight && set.weightKg === 0
   const otherUnit = unit === 'kg' ? 'lb' : 'kg'
