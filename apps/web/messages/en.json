@@ -207,6 +207,7 @@
     "kcalOf": "Energy of {name}, kcal",
     "trainedToday": "Trained today",
     "trainedDay": "Trained {day} today",
+    "afterSession": "{sets} working sets · close the gap before bed",
     "fromTraining": "From training",
     "fillHeading": "Fill it with your usual",
     "usualAt": "{meal, select, breakfast {Your usual breakfast} lunch {Your usual lunch} dinner {Your usual dinner} other {Your usual snack}}",

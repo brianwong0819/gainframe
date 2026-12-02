@@ -1,6 +1,12 @@
 'use client'
 
-import { mealTypeAt, suggestGapFoods, toLocalDate } from '@gainframe/shared'
+import {
+  mealTypeAt,
+  proteinAfterSession,
+  suggestGapFoods,
+  toLocalDate,
+  type WorkoutSet,
+} from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 import { useCallback, useState } from 'react'
 
@@ -10,6 +16,7 @@ import { currentTargets } from '@/db/profile'
 import { useLiveQuery } from '@/db/use-live-query'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { Pressable, PressableLink } from '@/ui/pressable'
+import { Verdict } from '@/ui/verdict'
 
 import { DayCard } from './day-card'
 import { logPortion } from './frequent-foods'
@@ -19,13 +26,24 @@ const readTargets = () => currentTargets(db)
 // Today's protein card (option C in design-system.md, "Food logging"): the
 // Food tab's day card, then, while protein is short, up to three habit foods
 // ranked to fill the gap (`suggestGapFoods`), each logged with one tap. After a
-// workout today the heading names it, with the "From training" tag.
-export function TodayProteinCard({ trainedDay }: { trainedDay: string | null | undefined }) {
+// workout today the heading names it, with the "From training" tag; after a
+// hard session, in the evening, with a large gap still open
+// (`proteinAfterSession`), the verdict line names it with its working sets instead.
+export function TodayProteinCard({
+  trained,
+}: {
+  /** Today's workouts: the latest one's plan day name and every completed set. */
+  trained: { dayName: string | null; sets: WorkoutSet[] } | undefined
+}) {
   const t = useTranslations('food')
   const locale = useLocale()
   const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 })
   const [today] = useState(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
-  const [mealType] = useState(() => mealTypeAt(new Date().getHours()))
+  const [hour] = useState(() => {
+    const now = new Date()
+    return now.getHours() + now.getMinutes() / 60
+  })
+  const mealType = mealTypeAt(Math.floor(hour))
   const readDay = useCallback(() => foodDay(db, today), [today])
   const readHabits = useCallback(() => foodHabits(db, today), [today])
   const day = useLiveQuery(readDay)
@@ -41,12 +59,25 @@ export function TodayProteinCard({ trainedDay }: { trainedDay: string | null | u
     mealType,
     today,
   })
+  const session =
+    trained === undefined
+      ? null
+      : trained.dayName === null
+        ? t('trainedToday')
+        : t('trainedDay', { day: trained.dayName })
+  const afterSession =
+    trained === undefined || targets === null
+      ? null
+      : proteinAfterSession({
+          sets: trained.sets,
+          eatenG: day.totals.proteinG,
+          targetG: targets.proteinG,
+          hour,
+        })
   const heading =
-    trainedDay === undefined ? undefined : (
+    session === null ? undefined : (
       <div className="flex items-center gap-8">
-        <h2 className="text-label text-ink-3">
-          {trainedDay === null ? t('trainedToday') : t('trainedDay', { day: trainedDay })}
-        </h2>
+        <h2 className="text-label text-ink-3">{afterSession === null ? session : t('protein')}</h2>
         <span className="rounded-full bg-accent-wash px-8 text-label text-accent">
           {t('fromTraining')}
         </span>
@@ -59,6 +90,13 @@ export function TodayProteinCard({ trainedDay }: { trainedDay: string | null | u
         totals={day.totals}
         targets={targets}
         heading={heading}
+        verdict={
+          afterSession === null || session === null ? undefined : (
+            <Verdict tone="plain" word={session}>
+              {t('afterSession', { sets: afterSession.workingSets })}
+            </Verdict>
+          )
+        }
         onEditTargets={() => {
           setEditingTargets(true)
         }}

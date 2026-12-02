@@ -4,6 +4,7 @@ import { domainConfig, recentRecords, summarizeWeek } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 import Link from 'next/link'
 
+import type { WorkoutSummaryState } from '@/db/workout-summary'
 import { WeightCard } from '@/features/body/weight-card'
 import { BackupCard, BackupStatus } from '@/features/account/backup-status'
 import { SignInCard } from '@/features/account/sign-in-card'
@@ -28,6 +29,18 @@ const devPages = [
   { href: '/dev/database', label: 'Local database' },
 ] as const
 
+// Today's finished workouts for the protein card: the latest one's plan day
+// name (history is newest first) and the completed sets of all of them.
+function trainedToday(history: WorkoutSummaryState[], today: string) {
+  const workouts = history.filter(({ workout }) => workout.localDate === today)
+  const latest = workouts[0]
+  if (latest === undefined) return undefined
+  return {
+    dayName: latest.dayName,
+    sets: workouts.flatMap(({ summary }) => summary.exercises.flatMap(({ sets }) => sets)),
+  }
+}
+
 // Today: the day's protein (with the foods that would fill the gap), the
 // workout to do now as one row, body weight with a suggested energy target
 // when the trend is off, this week and the latest records.
@@ -50,11 +63,7 @@ export default function TodayPage() {
       <UpdatePrompt />
       {overview && (
         <>
-          <TodayProteinCard
-            trainedDay={
-              overview.history.find(({ workout }) => workout.localDate === overview.today)?.dayName
-            }
-          />
+          <TodayProteinCard trained={trainedToday(overview.history, overview.today)} />
           <TodayWorkout overview={overview} />
           <WeightCard />
           <EnergyCalibrationCard today={overview.today} suggestionOnly />
