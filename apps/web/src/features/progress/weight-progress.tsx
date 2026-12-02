@@ -24,6 +24,7 @@ import { formatShortDay } from '@/features/history/dates'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { SegmentedControl } from '@/ui/segmented-control'
 
+import { EnergyCalibrationCard } from './energy-calibration-card'
 import { FoodCheckCard } from './food-check-card'
 import { WeightReadingCard } from './weight-reading-card'
 
@@ -39,8 +40,8 @@ const WEEKS_LISTED = 5
 
 /**
  * The weight page ("Progress charts" in docs/design-system.md): the range
- * control, the card with the 7-day average and the chart, the comparison
- * with the food log, the weekly averages, the change between two scans, and "Log today's weight" docked at
+ * control, the card with the 7-day average and the chart, the energy target
+ * check, the comparison with the food log, the weekly averages, the change between two scans, and "Log today's weight" docked at
  * the bottom.
  */
 export function WeightProgress() {
@@ -112,6 +113,7 @@ export function WeightProgress() {
         today={today}
         draw={!ranged}
       />
+      <EnergyCalibrationCard today={today} />
       {trend.length > 0 && (
         <FoodCheckCard
           today={today}

@@ -134,6 +134,25 @@ export const domainConfig = {
     start: { ageYears: 22, heightCm: 170, weightKg: 65 },
     step: { heightCm: 1, weightKg: 0.5 },
   },
+  // Energy target calibration (M4-11, "Energy calibration" in
+  // docs/design-system.md). The weight trend is the least-squares slope of the
+  // daily weights of the last `days` days, today included; it needs
+  // `minWeighIns` weigh-ins at least `minSpanDays` apart (so the latest is
+  // within the last week). The food log is the `days` days before today, of which
+  // `minLoggedDays` must have a meal. Intake more than `followKcal` short of
+  // the target in the needed direction means the target was not eaten, so it
+  // is not changed. A suggestion moves the target by `stepKcal`, from the
+  // target or from the intake when that is already past it, rounded to
+  // `roundKcal`. Targets set within the last `days` days are left to settle.
+  energyCalibration: {
+    days: 21,
+    minWeighIns: 8,
+    minSpanDays: 14,
+    minLoggedDays: 10,
+    followKcal: 150,
+    stepKcal: 150,
+    roundKcal: 50,
+  },
   // Body weight (M4-02). The trend is the average of the weigh-ins of the seven
   // days ending on each weigh-in; it, the weekly rate and the target range are
   // shown once this many weigh-ins exist. Target rates are % of body weight a

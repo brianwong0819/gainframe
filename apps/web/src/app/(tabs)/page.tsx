@@ -10,6 +10,7 @@ import { SignInCard } from '@/features/account/sign-in-card'
 import { formatDay } from '@/features/history/dates'
 import { TodayProteinCard } from '@/features/food/today-protein-card'
 import { SettingsLink } from '@/features/settings/settings-link'
+import { EnergyCalibrationCard } from '@/features/progress/energy-calibration-card'
 import { ProgressRow } from '@/features/progress/progress-row'
 import { useWorkoutOverview } from '@/features/workout/next-workout'
 import { RecentRecords } from '@/features/workout/recent-records'
@@ -28,7 +29,8 @@ const devPages = [
 ] as const
 
 // Today: the day's protein (with the foods that would fill the gap), the
-// workout to do now as one row, body weight, this week and the latest records.
+// workout to do now as one row, body weight with a suggested energy target
+// when the trend is off, this week and the latest records.
 export default function TodayPage() {
   const t = useTranslations('today')
   const locale = useLocale()
@@ -55,6 +57,7 @@ export default function TodayPage() {
           />
           <TodayWorkout overview={overview} />
           <WeightCard />
+          <EnergyCalibrationCard today={overview.today} suggestionOnly />
           <ProgressRow />
           {overview.history.length === 0 ? (
             <p className="text-body text-ink-2">{t('empty')}</p>
