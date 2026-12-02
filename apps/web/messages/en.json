@@ -166,6 +166,7 @@
     "targetMet": "Target met",
     "energyOfTarget": "Energy {eaten} / {target} kcal",
     "energyEaten": "Energy {eaten} kcal",
+    "surplus": "Surplus",
     "setTargets": "Set daily targets",
     "meals": "Meals",
     "mealType": {

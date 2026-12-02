@@ -166,6 +166,7 @@
     "targetMet": "今天达标",
     "energyOfTarget": "热量 {eaten} / {target} kcal",
     "energyEaten": "热量 {eaten} kcal",
+    "surplus": "盈余",
     "setTargets": "设定每日目标",
     "meals": "餐食",
     "mealType": {
