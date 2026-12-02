@@ -1,22 +1,28 @@
 'use client'
 
 import type { MealWithItems } from '@/db/food'
-import { type NutritionTotals, proteinPace } from '@gainframe/shared'
+import { type NutritionTotals, type Phase, proteinPace } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode, useState } from 'react'
 
 import { Chevron } from '@/ui/chevron'
 import { Pressable } from '@/ui/pressable'
+import { RollingNumber } from '@/ui/rolling-number'
 import { Verdict } from '@/ui/verdict'
+
+import { EnergyGauge } from './energy-gauge'
 
 export interface Targets {
   proteinG: number
   kcal: number
+  /** The profile's phase, which places maintenance on the energy gauge. */
+  phase: Phase | null
 }
 
 // The day at a glance (design-system.md, "Food logging"): protein still to go
-// as the large number, eaten / target beside it, a bar with one segment per
-// meal, then energy. Without targets it shows what was eaten and offers
+// as the large number, which rolls to its new value when a meal is logged,
+// eaten / target beside it, a bar with one segment per meal, then the energy
+// gauge. Without targets it shows what was eaten and offers
 // to set them; with targets, a tap on eaten / target changes them, and a
 // verdict line says whether protein is on pace for the hour. A gap is never
 // shown as a failure during the day: only a past day that missed uses `--short`.
@@ -88,14 +94,18 @@ export function DayCard({
         <p className="flex flex-wrap items-baseline gap-x-8 gap-y-4">
           {met ? (
             <>
-              <span className="num text-display text-accent">{whole.format(eaten)}</span>
+              <span className="num text-display text-accent">
+                <RollingNumber value={whole.format(eaten)} />
+              </span>
               <span className="text-section text-ink-2">{t('unitG')}</span>
               <span className="text-body text-accent">{t('targetMet')}</span>
             </>
           ) : (
             <>
               <span className="text-body text-ink-2">{t('toGoLead')}</span>
-              <span className="num text-display">{whole.format(toGo)}</span>
+              <span className="num text-display">
+                <RollingNumber value={whole.format(toGo)} />
+              </span>
               <span className="text-section text-ink-2">{t('unitG')}</span>
             </>
           )}
@@ -131,14 +141,13 @@ export function DayCard({
             ))}
         </div>
       )}
-      <p className="num text-label text-ink-2">
-        {targets === null
-          ? t('energyEaten', { eaten: whole.format(totals.kcal) })
-          : t('energyOfTarget', {
-              eaten: whole.format(totals.kcal),
-              target: whole.format(targets.kcal),
-            })}
-      </p>
+      {targets === null ? (
+        <p className="num text-label text-ink-2">
+          {t('energyEaten', { eaten: whole.format(totals.kcal) })}
+        </p>
+      ) : (
+        <EnergyGauge eatenKcal={totals.kcal} targetKcal={targets.kcal} phase={targets.phase} />
+      )}
       {targets === null && (
         <Pressable
           onClick={onEditTargets}

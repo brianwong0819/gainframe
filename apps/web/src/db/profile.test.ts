@@ -97,13 +97,13 @@ describe('daily targets', () => {
     expect(await currentTargets(db)).toBeNull()
     await weighIn(70.4, '2026-11-21T01:00:00.000Z')
     await weighIn(71.2, '2026-11-22T01:00:00.000Z')
-    expect(await currentTargets(db)).toEqual({ proteinG: 142, kcal: 2800 })
+    expect(await currentTargets(db)).toEqual({ proteinG: 142, kcal: 2800, phase: null })
   })
 
   it('reads a fixed protein target as it is', async () => {
     expect(await currentTargets(db)).toBeNull()
     await saveTargets(db, repos, fixed(140, 2800))
-    expect(await currentTargets(db)).toEqual({ proteinG: 140, kcal: 2800 })
+    expect(await currentTargets(db)).toEqual({ proteinG: 140, kcal: 2800, phase: null })
   })
 
   it('changes the energy target alone, and nothing before a profile exists', async () => {
@@ -168,7 +168,7 @@ describe('applyEstimate', () => {
     await saveTargets(db, repos, { proteinMode: 'perKg', proteinValue: 1.6, kcalTarget: 2800 })
     await apply(62, '2026-11-23T01:00:00.000Z')
     expect(await currentProfile(db)).toMatchObject({ proteinMode: 'perKg', proteinValue: 2 })
-    expect(await currentTargets(db)).toEqual({ proteinG: 124, kcal: 2750 })
+    expect(await currentTargets(db)).toEqual({ proteinG: 124, kcal: 2750, phase: 'bulk' })
   })
 
   it('finds the latest weigh-in with a body fat reading', async () => {

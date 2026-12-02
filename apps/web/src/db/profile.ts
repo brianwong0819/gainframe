@@ -73,14 +73,17 @@ export async function saveKcalTarget(
 
 /**
  * Today's targets in grams and kcal, which the Food tab, Today and Progress
- * measure against. Null before they are set, and for a g/kg protein target
- * without a weigh-in to multiply it by.
+ * measure against, with the phase that places maintenance on the energy gauge.
+ * Null before they are set, and for a g/kg protein target without a weigh-in
+ * to multiply it by.
  */
-export async function currentTargets(db: GainframeDb): Promise<DailyTargets | null> {
+export async function currentTargets(
+  db: GainframeDb,
+): Promise<(DailyTargets & { phase: Phase | null }) | null> {
   const [profile, weighIn] = await Promise.all([currentProfile(db), latestBodyMetric(db)])
   if (profile === undefined) return null
   const proteinG = dailyProteinG(profile, weighIn?.weightKg)
-  return proteinG === null ? null : { proteinG, kcal: profile.kcalTarget }
+  return proteinG === null ? null : { proteinG, kcal: profile.kcalTarget, phase: profile.phase }
 }
 
 /** The latest live weigh-in, or undefined before the first. */
