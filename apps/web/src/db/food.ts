@@ -13,6 +13,7 @@ import {
   type NutritionTotals,
   pastFoods,
   type PastFood,
+  repeatOffer,
   toLocalDate,
   withLibraryPortions,
 } from '@gainframe/shared'
@@ -221,5 +222,57 @@ export async function logMeal(
     }
     if (values.pendingPhotoId !== undefined) await db.pendingPhotos.delete(values.pendingPhotoId)
     return meal
+  })
+}
+
+/**
+ * Logs a meal's live items again at `eatenAt`, as a new meal of the same type
+ * and name with the same grams and figures; each item keeps its source, so an
+ * estimated item still carries its estimate (M4-12).
+ */
+export async function logMealAgain(
+  db: GainframeDb,
+  repos: Repositories,
+  { meal, items }: MealWithItems,
+  eatenAt: string,
+  timeZone: string,
+): Promise<Meal> {
+  return logMeal(db, repos, {
+    eatenAt,
+    timeZone,
+    mealType: meal.mealType,
+    name: meal.name,
+    items: items
+      .filter((item) => item.deletedAt === null)
+      .map(({ name, grams, proteinG, kcal, source, aiRaw }) => ({
+        name,
+        grams,
+        proteinG,
+        kcal,
+        source,
+        aiRaw,
+      })),
+  })
+}
+
+/**
+ * The meal of yesterday the Food tab offers to log again at `mealType`, or
+ * null (`repeatOffer`). `today` is the device's local date.
+ */
+export async function mealToRepeat(
+  db: GainframeDb,
+  today: LocalDate,
+  mealType: MealType,
+): Promise<MealWithItems | null> {
+  const [yesterday, todays, habits] = await Promise.all([
+    foodDay(db, addDays(today, -1)),
+    foodDay(db, today),
+    habitFoods(db, today),
+  ])
+  return repeatOffer({
+    yesterday: yesterday.meals,
+    today: todays.meals,
+    habitFoods: habits,
+    mealType,
   })
 }

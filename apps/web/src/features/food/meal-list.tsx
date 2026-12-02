@@ -11,8 +11,9 @@ import {
 import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
-import { repositories } from '@/db/client'
-import type { MealWithItems } from '@/db/food'
+import { db, repositories } from '@/db/client'
+import { logMealAgain, type MealWithItems } from '@/db/food'
+import { deviceTimeZone } from '@/i18n/time-zone'
 import { ChoiceGroup } from '@/ui/choice-group'
 import { ConfirmButton } from '@/ui/confirm-button'
 import { Pressable } from '@/ui/pressable'
@@ -99,8 +100,15 @@ function estimateOf(item: MealItem): EstimateAiRaw | null {
 // opens the meal's sheet, where its type, each item's grams, protein and energy,
 // and its items can be changed, and an estimated item shows what the model saw,
 // its confidence and its own grams; a swipe left deletes the meal, and the sheet
-// offers the same delete for those who cannot swipe.
-export function MealList({ meals }: { meals: MealWithItems[] }) {
+// offers the same delete for those who cannot swipe. The sheet's "Log again
+// today" logs the same items now, under the meal's type (M4-12).
+export function MealList({
+  meals,
+  onLoggedAgain,
+}: {
+  meals: MealWithItems[]
+  onLoggedAgain: (mealId: string, name: string) => void
+}) {
   const t = useTranslations('food')
   const tEstimate = useTranslations('estimate')
   const tDescribe = useTranslations('describe')
@@ -117,6 +125,14 @@ export function MealList({ meals }: { meals: MealWithItems[] }) {
     setSwipedId(null)
     setSheetOpen(false)
     void repositories.meals.remove(mealId)
+  }
+  const logAgain = (entry: MealWithItems) => {
+    setSheetOpen(false)
+    void logMealAgain(db, repositories, entry, new Date().toISOString(), deviceTimeZone()).then(
+      (meal) => {
+        onLoggedAgain(meal.id, mealTitle(entry))
+      },
+    )
   }
   return (
     <section className="flex flex-col gap-8">
@@ -292,6 +308,14 @@ export function MealList({ meals }: { meals: MealWithItems[] }) {
                   )}
               </div>
             )}
+            <Pressable
+              onClick={() => {
+                logAgain(opened)
+              }}
+              className="self-start rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink"
+            >
+              {t('logAgain')}
+            </Pressable>
             <ConfirmButton
               label={t('deleteMeal')}
               confirmLabel={t('deleteMealConfirm')}

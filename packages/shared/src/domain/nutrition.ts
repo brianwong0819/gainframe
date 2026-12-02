@@ -45,7 +45,8 @@ export interface PastFood {
   lastAt: string
 }
 
-const foodKey = (name: string) => name.trim().toLocaleLowerCase()
+// Two names are the same food when they differ only in case or outer spaces.
+export const foodKey = (name: string) => name.trim().toLocaleLowerCase()
 
 // The user's foods, derived from past meal items (there is no food table of
 // their own): one entry per name, ignoring case, with the portion and figures

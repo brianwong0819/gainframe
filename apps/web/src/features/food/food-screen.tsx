@@ -23,6 +23,7 @@ import { MealList } from './meal-list'
 import { AiLockedNote, useAiAccess } from './ai-access'
 import { setPendingPhoto } from './photo'
 import { PhotoPicker } from './photo-picker'
+import { RepeatOffer } from './repeat-offer'
 import { TargetsSheet } from './targets-sheet'
 
 const readTargets = () => currentTargets(db)
@@ -89,6 +90,13 @@ export function FoodScreen() {
             }}
           />
           {date === today && (
+            <RepeatOffer
+              onLogged={(mealId, name) => {
+                setLogged({ id: mealId, message: t('loggedAgain', { name }) })
+              }}
+            />
+          )}
+          {date === today && (
             <FrequentFoods
               onLogged={(mealId, name) => {
                 setLogged({ id: mealId, message: t('loggedFood', { name }) })
@@ -125,7 +133,12 @@ export function FoodScreen() {
               <p className="text-body text-ink-2">{date === today ? t('empty') : t('emptyDay')}</p>
             )
           ) : (
-            <MealList meals={day.meals} />
+            <MealList
+              meals={day.meals}
+              onLoggedAgain={(mealId, name) => {
+                setLogged({ id: mealId, message: t('loggedAgain', { name }) })
+              }}
+            />
           )}
           <Toast
             toast={logged}
