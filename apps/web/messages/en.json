@@ -1020,6 +1020,25 @@
       "needMore": "One more workout to draw the trend.",
       "rising": "Rising",
       "notRising": "Not rising",
+      "flatWeeks": "No record for {weeks} weeks",
+      "plateau": {
+        "heading": "What to try · from your log",
+        "moreSets": {
+          "title": "{muscle}: add {sets} sets a week",
+          "reason": "{muscle} averaged {sets} sets a week over the last 3 weeks, short of the {target}-set target zone. Add sets first."
+        },
+        "lighterWeek": {
+          "title": "Take a lighter week",
+          "high": "{muscle} averaged {sets} sets a week over the last 3 weeks, above {high}, where more sets add little. This week do {percent}% of your sets at the same weight, then go back.",
+          "enough": "{muscle} averaged {sets} sets a week over the last 3 weeks, which is enough, yet the lift has not moved: most likely fatigue. This week do {percent}% of your sets at the same weight, then go back.",
+          "enoughNoMuscle": "The lift has not moved for weeks: most likely fatigue. This week do {percent}% of your sets at the same weight, then go back."
+        },
+        "dropLoad": {
+          "title": "Drop to {weight} for now",
+          "reason": "Every set of the last {workouts} workouts stopped at {reps} reps, the bottom of the plan's range. Go {percent}% lighter than {from}, build the reps up, then add the weight back step by step."
+        },
+        "basis": "Best: {set} on {date}, not beaten in the {count} workouts since"
+      },
       "since": "since {date}",
       "bests": {
         "heaviest": "Heaviest",

@@ -4,6 +4,7 @@ import {
   addDays,
   displayWeight,
   type LocalDate,
+  type Plateau,
   type StrengthMeasure,
   type StrengthPoint,
   strengthHistory,
@@ -26,8 +27,15 @@ import { RollingNumber } from '@/ui/rolling-number'
 import { SegmentedControl } from '@/ui/segmented-control'
 import { Verdict } from '@/ui/verdict'
 
+import { PlateauCard } from './plateau-card'
 import { StrengthChart, StrengthLegend } from './strength-chart'
-import { type StrengthData, strengthSpan, useStrengthData } from './use-strength'
+import {
+  plateauVerdict,
+  plateauVolume,
+  type StrengthData,
+  strengthSpan,
+  useStrengthData,
+} from './use-strength'
 
 const weightMeasures = ['e1rm', 'heaviest'] as const
 const RECENT_LISTED = 5
@@ -76,6 +84,13 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string | null }) 
   const unit = data.units.get(exerciseId) ?? 'kg'
   const span = strengthSpan(data, exerciseId, measure, today)
   const count = span.all.length
+  const verdict = plateauVerdict({
+    data,
+    entry,
+    points: measure === 'e1rm' ? span.all : strengthSpan(data, exerciseId, 'e1rm', today).all,
+    volume: plateauVolume(data, today),
+    today,
+  })
 
   return (
     <>
@@ -108,7 +123,9 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string | null }) 
         unit={unit}
         bodyweight={bodyweight}
         draw={!switched}
+        flat={measure === 'e1rm' && verdict !== null ? verdict.plateau : null}
       />
+      {verdict !== null && <PlateauCard verdict={verdict} />}
       {count > 0 && (
         <ExerciseBests
           data={data}
@@ -166,6 +183,7 @@ function StrengthReadingCard({
   unit,
   bodyweight,
   draw,
+  flat,
 }: {
   points: readonly StrengthPoint[]
   from: LocalDate
@@ -174,6 +192,9 @@ function StrengthReadingCard({
   unit: WeightUnit
   bodyweight: boolean
   draw: boolean
+  // The plateau, shown in the verdict line and shaded on the chart; null when
+  // the estimated 1RM is not flat or another measure is shown.
+  flat: Plateau | null
 }) {
   const t = useTranslations('progress.strength')
   const locale = useLocale()
@@ -225,7 +246,16 @@ function StrengthReadingCard({
   } else {
     label = t('latestLabel', { measure: t(`measure.${measure}`), date: date(latest.localDate) })
     sub = (
-      <Verdict tone={change > 0 ? 'ok' : 'plain'} word={change > 0 ? t('rising') : t('notRising')}>
+      <Verdict
+        tone={flat !== null ? 'attention' : change > 0 ? 'ok' : 'plain'}
+        word={
+          flat !== null
+            ? t('flatWeeks', { weeks: Math.floor(flat.days / 7) })
+            : change > 0
+              ? t('rising')
+              : t('notRising')
+        }
+      >
         {setText(latest.set)} · {t('since', { date: formatShortDay(first.localDate, locale) })}{' '}
         {signed} {unitText}
       </Verdict>
@@ -264,6 +294,9 @@ function StrengthReadingCard({
               reading={reading}
               onRead={setReading}
               draw={draw}
+              flatFrom={
+                flat === null ? null : flat.best.localDate > from ? flat.best.localDate : from
+              }
             />
           </motion.div>
           <div className="pt-8">
