@@ -43,7 +43,7 @@ export const aiConfig = z
         maxTokens: 2048,
         timeoutMs: 12_000,
         dailyCap: FOOD_ESTIMATES_PER_DAY,
-        promptVersion: 3,
+        promptVersion: 4,
       },
       // A description costs far less than a photo; the cap is the same number.
       textMeal: {

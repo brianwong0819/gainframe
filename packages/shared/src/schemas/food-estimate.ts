@@ -60,6 +60,21 @@ export const visionReplySchema = z.object({
   items: z.array(visionItemSchema).max(ESTIMATE_ITEMS_MAX),
 })
 
+// The reply of photo prompt v4 and later: each item also copies the English
+// name of the entry it picks, written before the entry's number, so the
+// server can catch a number that does not belong to the food the model meant
+// (`apps/api/src/food/estimate.ts`). The name is dropped once checked.
+const { seen, ...visionItemRest } = visionItemSchema.shape
+const visionNamedItemSchema = z.object({
+  seen,
+  entryName: z.string().min(1).max(200).nullable(),
+  ...visionItemRest,
+})
+
+export const visionNamedReplySchema = visionReplySchema.extend({
+  items: z.array(visionNamedItemSchema).max(ESTIMATE_ITEMS_MAX),
+})
+
 // The oil and sauce choice on the confirm screen (M3-06): the model cannot see
 // either, so the user says whether the dish had less, the usual or more.
 export const oilSauceSchema = z.enum(['less', 'usual', 'more'])

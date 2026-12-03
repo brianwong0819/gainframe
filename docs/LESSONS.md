@@ -60,6 +60,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-061 · 2026-12-03 · ai · An economy rice photo was logged with porridge, steamed egg and sambal kangkung
+- **What happened:** bw photographed an economy rice plate (rice, a sliced meat roll, fried tofu with minced pork, sweet potato leaves, salt-steamed chicken). Vision v3 returned "Claypot porridge (plain)" at 180 g for the rice, "Steamed egg with minced pork" for the roll, "Sambal kangkong" for the garlic-fried greens and "Braised chicken thigh" for the chicken.
+- **Root cause:** not the image size (1,568 px long edge, Claude's own limit) or the model. Since v3 the model names an entry only by its position among 3,117 lines, so a number that drifts to a neighbouring plain rice dish cannot be told from a wrong choice; and the prompt did not say how to match cooking (rice vs porridge, garlic vs sambal, steamed vs braised) or how much rice an economy rice plate holds. Which of the two caused the rice error is not measured: the stored `seen` text or an eval run will tell.
+- **Fix:** PR `m3/vision-v4-economy-rice`: vision prompt v4 asks for the entry's English name before its number, and the server sends a reply whose number belongs to another name back for the one retry; v4 adds rules for visible cooking, leafy greens, meat rolls and economy rice portions. The photo is case `m01-chap-fan` (dev split) of the M3-09 set.
+- **Prevention:** a reply naming entries by number carries the entry name too and is checked in code (`nameIssues` in `apps/api/src/food/estimate.ts`, tested in `food.int.test.ts`); a photo bw reports as wrong becomes a dev-split eval case before the prompt changes ("Evals" in `docs/ai.md`).
+- **Status:** guarded
+
 ### L-060 · 2026-12-03 · sync · An automatic profile write restarted the energy target's three-week wait
 - **What happened:** M5-01 writes the device's time zone to the profile on launch. CI's `energy-calibration.spec.ts` failed: the energy target card (M4-11) waits 21 days from the profile's `updatedAt`, so the launch write hid the suggestion, and would have hidden it for every user after each trip.
 - **Root cause:** a rule read "when the targets were set" from `updatedAt`, which moves with any change to the row. STATUS already listed the risk as a follow-up; adding a write the user never makes turned it into a defect.
