@@ -59,6 +59,9 @@ export default defineConfig([
   ...nextVitals.map((config) => ({ ...config, files: webFiles })),
   {
     files: webFiles,
+    // The service worker's `WindowClient.focus()` brings a window forward and
+    // takes no options; it is not an element's focus.
+    ignores: ['apps/web/src/sw/**'],
     settings: { next: { rootDir: 'apps/web/' } },
     rules: {
       // WebKit scrolls a focused element into view, which jumps a sheet that is

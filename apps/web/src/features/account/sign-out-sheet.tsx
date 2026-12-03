@@ -10,7 +10,8 @@ import { clearAllData } from '@/db/clear'
 import { db } from '@/db/client'
 import { pendingRowCount } from '@/db/sync'
 import { reportError } from '@/diagnostics/report'
-import { backup as engine } from '@/sync/backup'
+import { forgetDevice } from '@/features/settings/notifications'
+import { api, backup as engine } from '@/sync/backup'
 import { ConfirmButton } from '@/ui/confirm-button'
 import { Pressable } from '@/ui/pressable'
 import { Sheet } from '@/ui/sheet'
@@ -20,10 +21,16 @@ import { useOnline } from './use-online'
 
 const config = readAuthConfig()
 
-// Revokes the refresh token, removes everything from the device and leaves for
-// managed login's /logout, which returns to Settings (ADR-0007).
+// Turns this device's notifications off, revokes the refresh token, removes
+// everything from the device and leaves for managed login's /logout, which
+// returns to Settings (ADR-0007).
 async function signOut(): Promise<void> {
   if (config === null) return
+  if (api !== null) {
+    await forgetDevice(api).catch((error: unknown) => {
+      reportError('api', error)
+    })
+  }
   const session = await loadSession(db)
   if (session !== null) await revokeRefreshToken(config, session.refreshToken)
   await clearAllData(db)
