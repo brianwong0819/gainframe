@@ -7,7 +7,9 @@ import {
   type TextEstimateRequest,
   type TextMealReply,
   textMealReplySchema,
+  type VisionItem,
   type VisionReply,
+  visionNamedReplySchema,
   visionReplyIssues,
   visionReplySchema,
   withFoodEdits,
@@ -20,6 +22,7 @@ import * as textMealV1 from '../../prompts/text-meal/v1.ts'
 import * as textMealV2 from '../../prompts/text-meal/v2.ts'
 import * as visionV2 from '../../prompts/vision/v2.ts'
 import * as visionV3 from '../../prompts/vision/v3.ts'
+import * as visionV4 from '../../prompts/vision/v4.ts'
 import { aiConfig } from '../ai/config.ts'
 import type { Database } from '../db/client.ts'
 import { foods, mealItems } from '../db/schema.ts'
@@ -75,16 +78,44 @@ function tableIssues(ids: PromptIds) {
   }
 }
 
+// Since vision v4 each item copies the English name of its entry before the
+// entry's number. A number whose entry has another name is a slip between the
+// food the model meant and the number it wrote; it goes back to the model for
+// its one retry with both names. A number the table lacks is `tableIssues`'s.
+const comparable = (name: string) => name.toLowerCase().replace(/\s+/g, ' ').trim()
+
+function nameIssues(ids: PromptIds) {
+  return (reply: z.infer<typeof visionNamedReplySchema>, ctx: z.RefinementCtx) => {
+    reply.items.forEach((item, index) => {
+      if (item.entryId === null) return
+      const tableId = ids.toTable(item.entryId)
+      const entry = tableId === undefined ? undefined : FOOD_ENTRIES.get(tableId)
+      if (entry === undefined) return
+      if (item.entryName !== null && comparable(item.entryName) === comparable(entry.nameEn)) return
+      ctx.addIssue({
+        code: 'custom',
+        path: ['items', index, 'entryId'],
+        message: `Entry ${item.entryId} is "${entry.nameEn}", but entryName is ${JSON.stringify(item.entryName)}; give the number and the exact name of the one entry you mean`,
+      })
+    })
+  }
+}
+
 // A checked reply with the prompt's names replaced by table ids, so the
-// stored `aiRaw` and the figures use the table's own ids.
+// stored `aiRaw` and the figures use the table's own ids. Only the fields of
+// a stored item are kept, so v4's entry name is dropped.
 function withTableIds<R extends Pick<VisionReply, 'items'>>(ids: PromptIds) {
   return (reply: R): R => ({
     ...reply,
-    items: reply.items.map((item) => ({
-      ...item,
+    items: reply.items.map((item): VisionItem => ({
+      seen: item.seen,
       // The reply schema has checked that the entry exists.
       entryId: item.entryId === null ? null : (ids.toTable(item.entryId) ?? null),
+      grams: item.grams,
+      confidence: item.confidence,
       alternativeIds: item.alternativeIds.flatMap((id) => ids.toTable(id) ?? []),
+      proteinPer100G: item.proteinPer100G,
+      kcalPer100G: item.kcalPer100G,
     })),
   })
 }
@@ -95,10 +126,32 @@ function versionOf<P>(prompts: Readonly<Record<number, P>>, version: number, fea
   return prompt
 }
 
-// The prompt versions of the photo estimate; config chooses one.
-const VISION_PROMPTS: Readonly<Record<number, { prompt: typeof visionV3; ids: PromptIds }>> = {
-  2: { prompt: visionV2, ids: TABLE_IDS },
-  3: { prompt: visionV3, ids: POSITION_IDS },
+// The prompt versions of the photo estimate and the reply each one asks for;
+// config chooses one.
+interface VisionPrompt {
+  prompt: typeof visionV4
+  ids: PromptIds
+  schema: z.ZodType<VisionReply>
+}
+
+const VISION_PROMPTS: Readonly<Record<number, VisionPrompt>> = {
+  2: {
+    prompt: visionV2,
+    ids: TABLE_IDS,
+    schema: visionReplySchema.superRefine(tableIssues(TABLE_IDS)),
+  },
+  3: {
+    prompt: visionV3,
+    ids: POSITION_IDS,
+    schema: visionReplySchema.superRefine(tableIssues(POSITION_IDS)),
+  },
+  4: {
+    prompt: visionV4,
+    ids: POSITION_IDS,
+    schema: visionNamedReplySchema
+      .superRefine(tableIssues(POSITION_IDS))
+      .superRefine(nameIssues(POSITION_IDS)),
+  },
 }
 
 // The prompt versions `pnpm eval:vision` can compare.
@@ -107,12 +160,12 @@ export const VISION_PROMPT_VERSIONS: readonly number[] = Object.keys(VISION_PROM
 // A photo prompt version: its system prompt, its reply schema and the mapping
 // of a checked reply to table ids.
 function visionVersion(version: number) {
-  const { prompt, ids } = versionOf(VISION_PROMPTS, version, 'vision')
+  const { prompt, ids, schema } = versionOf(VISION_PROMPTS, version, 'vision')
   return {
     prompt,
     ids,
     system: prompt.system(tableLines(ids)),
-    schema: visionReplySchema.superRefine(tableIssues(ids)),
+    schema,
     toTableIds: withTableIds<VisionReply>(ids),
   }
 }

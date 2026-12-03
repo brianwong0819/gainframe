@@ -8,7 +8,7 @@ import {
   TEXT_MEAL_CHARS_MAX,
   textEstimateResponseSchema,
   TOKEN_HEADER,
-  type VisionItem,
+  type visionNamedReplySchema,
 } from '@gainframe/shared'
 import { FOOD_TABLE } from '@gainframe/shared/food-table'
 import type { MiddlewareHandler } from 'hono'
@@ -68,9 +68,12 @@ const [rice, egg] = [FOOD_TABLE[0], FOOD_TABLE[1]]
 if (rice === undefined || egg === undefined) throw new Error('food table is empty')
 
 // An item as the model returns it, naming entries as the served prompts do
-// (by position since vision v3 and text-meal v2).
-const item = (overrides: Partial<VisionItem>): VisionItem => ({
+// (by position since vision v3 and text-meal v2, with the entry's name since
+// vision v4; the text reply's schema drops the name).
+type ModelItem = z.infer<typeof visionNamedReplySchema>['items'][number]
+const item = (overrides: Partial<ModelItem>): ModelItem => ({
   seen: 'white rice',
+  entryName: rice.nameEn,
   entryId: visionIds.toPrompt(rice.id),
   grams: 200,
   confidence: 'high',
@@ -80,7 +83,7 @@ const item = (overrides: Partial<VisionItem>): VisionItem => ({
   ...overrides,
 })
 
-const modelReply = (...items: VisionItem[]) =>
+const modelReply = (...items: ModelItem[]) =>
   reply(JSON.stringify({ dishName: 'Rice', photoIssue: null, items }))
 
 const photo = { type: 'image/jpeg', base64: Buffer.from('a jpeg').toString('base64') }
@@ -167,6 +170,23 @@ describe('POST /api/food/estimate', () => {
 
     expect(res.status).toBe(200)
     expect(JSON.stringify(provider.requests[1]?.messages.at(-1))).toContain('not a food table id')
+    expect(aiLine()).toMatchObject({ outcome: 'retried' })
+  })
+
+  it('retries once when the entry number does not belong to the entry name', async () => {
+    const { app, provider, aiLine } = setup([
+      modelReply(item({ entryName: egg.nameEn })),
+      modelReply(item({})),
+    ])
+    const res = await estimate(app, newUser())
+
+    expect(res.status).toBe(200)
+    const body = foodEstimateResponseSchema.parse(await res.json())
+    expect(body.items[0]?.entryId).toBe(rice.id)
+    expect(body.items[0]?.raw).not.toHaveProperty('entryName')
+    expect(JSON.stringify(provider.requests[1]?.messages.at(-1))).toContain(
+      `Entry ${visionIds.toPrompt(rice.id)} is`,
+    )
     expect(aiLine()).toMatchObject({ outcome: 'retried' })
   })
 
@@ -281,7 +301,7 @@ describe('POST /api/food/estimate', () => {
 
 describe('POST /api/food/estimate-text', () => {
   const question = { question: '饭是一碗还是半碗？', options: ['半碗', '一碗', '两碗'] }
-  const textReply = (questions: (typeof question)[], ...items: VisionItem[]) =>
+  const textReply = (questions: (typeof question)[], ...items: ModelItem[]) =>
     reply(JSON.stringify({ dishName: 'Rice', questions, assumptions: '假设一碗饭。', items }))
   const describeMeal = (app: ReturnType<typeof setup>['app'], user: string, body: unknown) =>
     app.request('/api/food/estimate-text', {
