@@ -28,6 +28,7 @@ Short on purpose. If a rule here is enforceable by ESLint, TypeScript or CI, it 
 - Route handler: parse with Zod → call a service → return. No SQL in routes.
 - Every route except `/health` requires auth middleware; `userId` comes from the context, never from input.
 - Responses are typed by shared schemas so the web app gets the same types.
+- A value one app writes and the other parses (header format, query parameter, body shape) is defined once in `packages/shared` with a round-trip test; tests on either side import it rather than writing the literal (L-042, `token-header.ts`).
 - Log only through `src/log.ts`, with primitive fields (`log.info('sync push', { received: 12, applied: 11 })`). Never log bodies, query strings, headers, tokens, keys, images or emails. Design: "Observability" in `docs/architecture.md`.
 - Log an unexpected error once, where it is handled (normally `app.onError`); do not log and rethrow. Expected outcomes (validation failure, not found) are `info` or `warn`, not `error`, so the error alarm stays meaningful.
 - External calls (database, model providers, S3) always have a timeout.
@@ -57,8 +58,10 @@ Short on purpose. If a rule here is enforceable by ESLint, TypeScript or CI, it 
 ## Git
 
 - Branch: `m<milestone>/<nn>-<slug>` (e.g. `m1/05-set-logger`); work outside a numbered task uses `m<milestone>/<slug>` (e.g. `m0/review-maintainability`). Never commit to `main`.
-- Commits: Conventional Commits (`feat(workout): …`, `fix(sync): …`, `chore`, `docs`, `test`, `refactor`, `ci`, `infra`). One logical change per commit.
-- PR title: `<type>(<scope>): <summary> [M1-05]`. Squash-merge.
+- Commits: one logical change per commit, message in the same form as a PR title.
+- PR title, which becomes the squash commit on `main`: an imperative sentence in sentence case that says what changes for the user or the project, ending with the ROADMAP task ID when there is one (`Lay out pages for wide screens [M4-05]`, `Plan the smart-defaults tasks M4-09 to M4-14`). Squash-merge. (The Conventional Commits form was dropped at the M4 retro: 3 of the last 45 titles on `main` used it.)
+- Before the first push of a branch, run gitleaks on its commits: `gitleaks git . --config .gitleaks.toml --log-opts="origin/main..HEAD"` (version and checksum in `.github/workflows/ci.yml`). CI scans every branch's history, so a later commit cannot clear a finding (L-050).
+- Deny patterns for secret files in `.claude/settings.json` start with `**/` so they cover every workspace; a task that adds a new kind of secret file adds its pattern (L-006).
 - Lockfile changes only with a matching `package.json` change.
 - After a merge, resolve each conflicted file by hand, then run `git diff --check origin/main` (it reports leftover conflict markers) before `git add`; never `git add -A` an unfinished merge (L-044).
 

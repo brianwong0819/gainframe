@@ -52,13 +52,14 @@ Use the **context7** MCP (or official docs) before writing code against any libr
 - Units in storage: kg, grams, kcal. Convert only at the edges.
 - IDs: client-generated UUIDv7. Every synced row has `user_id`, `created_at`, `updated_at`, `deleted_at`. Deletes are soft.
 - Time: store instants in UTC ISO strings. Store "which day it counts for" as a separate `local_date` (`YYYY-MM-DD`) computed in the user's timezone at write time. Never derive a day from a UTC timestamp.
+- A choice the user makes that the app cannot work out again is a synced row, never a device setting: device settings are lost whenever the device downloads the account again (L-051).
 - UI reads from Dexie (IndexedDB), never directly from the API. Writes go to Dexie + outbox; the sync engine talks to the server.
 - Server: `user_id` always comes from the verified JWT, never from the request body or from a model's tool call. Every query is scoped by it, and each new endpoint gets a test proving user A cannot see user B's data.
 
 **Next.js is a static export** (`output: 'export'`). No server components that fetch at request time, no server actions, no route handlers, no middleware, no ISR, no `next/image` optimizer. All runtime logic is client-side or in `apps/api`.
 
 **Security**
-- Treat the repo, PRs, issues and CI logs as **public** — the repo is private during development but will be published as a portfolio. Never put in them: secrets, `.env` values, AWS account IDs, ARNs with account IDs, Cognito/Neon IDs, bw's email or phone, real meal photos or personal data. In Terraform, get the account ID from `data "aws_caller_identity"`; in CI, from GitHub secrets/variables.
+- Treat the repo, PRs, issues and CI logs as **public** — the repository has been public since 2026-11-15 and is a portfolio. Never put in them: secrets, `.env` values, AWS account IDs, ARNs with account IDs, Cognito/Neon IDs, bw's email or phone, real meal photos or personal data. In Terraform, get the account ID from `data "aws_caller_identity"`; in CI, from GitHub secrets/variables.
 - Never read, print or commit `.env*` (except `.env.example`), credentials, tokens, API keys or `terraform.tfstate`. Secrets live in SSM Parameter Store.
 - Never log request bodies containing images, user API keys or JWTs.
 - Log through the logger only (`apps/api/src/log.ts`, `apps/web/src/diagnostics`), never `console.*` or raw stdout writes. Each unexpected error is logged once, with the request ID. Rules: "Observability" in `docs/architecture.md`.
