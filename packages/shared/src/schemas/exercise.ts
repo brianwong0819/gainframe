@@ -62,7 +62,7 @@ export const exerciseSchema = syncedRowSchema
     defaultRestS: restSecondsSchema,
   })
   .refine((exercise) => exercise.nameZh !== null || exercise.nameEn !== null, {
-    message: 'An exercise needs a Chinese or an English name',
+    error: 'An exercise needs a Chinese or an English name',
     path: ['nameEn'],
   })
   .refine(secondaryAreDistinct, secondaryIssue)
@@ -89,7 +89,7 @@ const cueListSchema = z.array(z.string().trim().min(1).max(80)).min(2).max(3)
 export const exerciseCuesSchema = z
   .object({ zh: cueListSchema, en: cueListSchema })
   .refine((cues) => cues.zh.length === cues.en.length, {
-    message: 'Both languages have the same number of cues',
+    error: 'Both languages have the same number of cues',
     path: ['en'],
   })
 

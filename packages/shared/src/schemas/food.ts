@@ -44,7 +44,7 @@ export const mealItemSchema = syncedRowSchema.extend({
   aiRaw: z
     .record(z.string(), z.json())
     .refine((raw) => JSON.stringify(raw).length <= AI_RAW_MAX_CHARS, {
-      message: `The stored estimate is longer than ${String(AI_RAW_MAX_CHARS)} characters`,
+      error: `The stored estimate is longer than ${String(AI_RAW_MAX_CHARS)} characters`,
     })
     .nullable(),
 })

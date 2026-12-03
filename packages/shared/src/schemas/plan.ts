@@ -44,7 +44,7 @@ export const planItemSchema = syncedRowSchema
     note: planNoteSchema.nullable(),
   })
   .refine((item) => item.repsMin <= item.repsMax, {
-    message: 'The rep range cannot end below its start',
+    error: 'The rep range cannot end below its start',
     path: ['repsMax'],
   })
 
