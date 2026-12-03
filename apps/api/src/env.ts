@@ -10,6 +10,9 @@ const envSchema = databaseEnvSchema.extend({
   AUTH_CLIENT_ID: z.string().min(1),
   // For the `anthropic` AI provider (src/ai/config.ts); without it AI calls fail.
   ANTHROPIC_API_KEY: z.string().min(1).optional(),
+  // The VAPID private key, a P-256 key in PEM (src/notifications/web-push.ts);
+  // without it the notification routes answer `notifications_unavailable`.
+  VAPID_PRIVATE_KEY: z.string().startsWith('-----BEGIN').optional(),
 })
 
 export type Env = z.infer<typeof envSchema>
@@ -41,6 +44,7 @@ const lambdaEnvSchema = z.object({
   DATABASE_URL_PARAMETER: z.string().startsWith('/gainframe/'),
   AUTH_CONFIG_PARAMETER: z.string().startsWith('/gainframe/'),
   ANTHROPIC_API_KEY_PARAMETER: z.string().startsWith('/gainframe/'),
+  VAPID_PRIVATE_KEY_PARAMETER: z.string().startsWith('/gainframe/'),
 })
 
 // Written by infra/modules/auth as JSON.
@@ -54,10 +58,11 @@ export async function loadLambdaEnv(
   if (!result.success) {
     throw new Error(`Invalid Lambda environment:\n${z.prettifyError(result.error)}`)
   }
-  const [databaseUrl, authConfig, anthropicApiKey] = await Promise.all([
+  const [databaseUrl, authConfig, anthropicApiKey, vapidPrivateKey] = await Promise.all([
     getParameter(result.data.DATABASE_URL_PARAMETER),
     getParameter(result.data.AUTH_CONFIG_PARAMETER),
     getParameter(result.data.ANTHROPIC_API_KEY_PARAMETER),
+    getParameter(result.data.VAPID_PRIVATE_KEY_PARAMETER),
   ])
   const auth = authParameterSchema.parse(JSON.parse(authConfig))
   return parseEnv({
@@ -65,6 +70,7 @@ export async function loadLambdaEnv(
     AUTH_ISSUER: auth.issuer,
     AUTH_CLIENT_ID: auth.clientId,
     ANTHROPIC_API_KEY: anthropicApiKey,
+    VAPID_PRIVATE_KEY: vapidPrivateKey,
   })
 }
 

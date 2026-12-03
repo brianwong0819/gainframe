@@ -12,6 +12,7 @@ import { checkDatabase } from './database-check.ts'
 import { createDatabase, createPool, pingDatabase } from './db/client.ts'
 import { parseEnv, readRelease } from './env.ts'
 import { createLogger } from './log.ts'
+import { configuredNotifier } from './notifications/web-push.ts'
 
 const port = 8787
 
@@ -36,6 +37,8 @@ const app = createApp({
     }),
     usage: usageStore(db),
   }),
+  // Needs VAPID_PRIVATE_KEY in .env (apps/api/.env.example).
+  notifier: configuredNotifier(env.VAPID_PRIVATE_KEY),
 })
 
 serve({ fetch: app.fetch, port }, (info) => {

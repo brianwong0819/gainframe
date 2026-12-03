@@ -36,6 +36,7 @@ const app = createApp({
   db,
   deleteIdentity: () => Promise.resolve(),
   generate: () => Promise.reject(new Error('no AI route here')),
+  notifier: null,
   now: () => NOW,
 })
 

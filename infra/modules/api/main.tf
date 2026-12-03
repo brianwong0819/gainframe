@@ -38,6 +38,24 @@ resource "aws_ssm_parameter" "anthropic_api_key" {
   }
 }
 
+# The VAPID key the API signs Web Push requests with (RFC 8292,
+# apps/api/src/notifications/web-push.ts). Terraform generates it once: the
+# ephemeral key never reaches the plan or the state, and value_wo_version is
+# not raised, so later applies keep the stored key. A new key would invalidate
+# every device's subscription.
+ephemeral "tls_private_key" "vapid" {
+  algorithm   = "ECDSA"
+  ecdsa_curve = "P256"
+}
+
+resource "aws_ssm_parameter" "vapid_private_key" {
+  name             = "${var.ssm_prefix}/vapid-private-key"
+  description      = "VAPID private key (P-256, PKCS#8 PEM) for the API's Web Push requests."
+  type             = "SecureString"
+  value_wo         = ephemeral.tls_private_key.vapid.private_key_pem_pkcs8
+  value_wo_version = 1
+}
+
 resource "aws_cloudwatch_log_group" "api" {
   name              = "/aws/lambda/${var.name}-api"
   retention_in_days = var.log_retention_days
@@ -69,9 +87,13 @@ data "aws_iam_policy_document" "api" {
   # SecureString values are encrypted with the AWS managed key aws/ssm, whose
   # key policy already lets account principals decrypt through SSM.
   statement {
-    sid       = "ReadOwnParameters"
-    actions   = ["ssm:GetParameter"]
-    resources = [aws_ssm_parameter.database_url.arn, aws_ssm_parameter.anthropic_api_key.arn]
+    sid     = "ReadOwnParameters"
+    actions = ["ssm:GetParameter"]
+    resources = [
+      aws_ssm_parameter.database_url.arn,
+      aws_ssm_parameter.anthropic_api_key.arn,
+      aws_ssm_parameter.vapid_private_key.arn,
+    ]
   }
 
   # Written by the auth module; named here rather than referenced (see its comment).
@@ -124,6 +146,7 @@ resource "aws_lambda_function" "api" {
       DATABASE_URL_PARAMETER      = aws_ssm_parameter.database_url.name
       AUTH_CONFIG_PARAMETER       = "${var.ssm_prefix}/auth-config"
       ANTHROPIC_API_KEY_PARAMETER = aws_ssm_parameter.anthropic_api_key.name
+      VAPID_PRIVATE_KEY_PARAMETER = aws_ssm_parameter.vapid_private_key.name
       NODE_OPTIONS                = "--enable-source-maps"
       RELEASE                     = var.release
     }

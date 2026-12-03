@@ -34,7 +34,7 @@ See [ADR-0001](adr/0001-aws-account-model.md). The account was created under the
 - Least-privilege IAM: one role per Lambda, scoped to its own resources. No `*` actions on `*` resources.
 - Log groups always have retention (14 days dev, 30 days prod).
 - Monitoring (M2-08): a metric filter on `level=error` lines feeding an alarm, Lambda `Errors` and `Throttles` alarms, one SNS topic with an email subscription, saved Logs Insights queries (`aws_cloudwatch_query_definition`). Logging design: "Observability" in `docs/architecture.md`.
-- Secrets in SSM Parameter Store `SecureString` under `/gainframe/<env>/…`. Terraform creates the parameter with a write-only placeholder (`value_wo`, never stored in state); bw sets the real value with `aws ssm put-parameter --overwrite`. Lambda reads the value at cold start; its environment holds only the parameter name.
+- Secrets in SSM Parameter Store `SecureString` under `/gainframe/<env>/…`. Terraform creates the parameter with a write-only placeholder (`value_wo`, never stored in state); bw sets the real value with `aws ssm put-parameter --overwrite`. The exception is the VAPID key (`vapid-private-key`), which Terraform generates once from an ephemeral key, so it is never in state either ([ADR-0010](adr/0010-web-push-sender.md)). Lambda reads the value at cold start; its environment holds only the parameter name.
 
 ## Workflows (GitHub Actions)
 

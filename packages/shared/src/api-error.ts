@@ -11,6 +11,7 @@ export const apiErrorSchema = z.object({
     // could not be reached (an outage or missing model access); a retry soon
     // will not help. ai_timeout: the model took too long. ai_failed: the model
     // gave no valid answer. The last two can be retried.
+    // notifications_unavailable: the server has no VAPID key configured.
     code: z.enum([
       'invalid_request',
       'unauthorized',
@@ -22,6 +23,7 @@ export const apiErrorSchema = z.object({
       'ai_unavailable',
       'ai_timeout',
       'ai_failed',
+      'notifications_unavailable',
       'internal_error',
     ]),
     message: z.string(),

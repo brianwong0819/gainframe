@@ -54,6 +54,21 @@ export {
   portionOf,
   withLibraryPortions,
 } from './domain/food-library.ts'
+export {
+  DECLARATIVE_WEB_PUSH,
+  type NotificationKeyResponse,
+  notificationKeyResponseSchema,
+  type NotificationMessage,
+  notificationMessageSchema,
+  type NotificationSubscription,
+  notificationSubscriptionSchema,
+  type NotificationTestRequest,
+  notificationTestRequestSchema,
+  type NotificationTestResponse,
+  notificationTestResponseSchema,
+  type NotificationUnsubscribe,
+  notificationUnsubscribeSchema,
+} from './schemas/notification.ts'
 export { TOKEN_HEADER, tokenFromHeader, tokenHeaderValue } from './token-header.ts'
 export { repeatOffer } from './domain/meal-repeat.ts'
 export { toLocalDate } from './domain/local-date.ts'
