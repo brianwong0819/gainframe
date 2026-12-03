@@ -443,6 +443,24 @@
     "sourceUsda": "U.S. Department of Agriculture, Agricultural Research Service. FoodData Central, 2019",
     "sourceSgfoodid": "Contains information from Singapore Food Insights Database (SG FoodID) accessed on 23 November 2026 from Health Promotion Board, which is made available under the terms of use of SG FoodID"
   },
+  "notifications": {
+    "title": "Lock-screen notifications",
+    "hint": "Reminders such as the end of a rest appear on the lock screen",
+    "signedOut": "Notifications reach this phone through your account, so sign in first.",
+    "signIn": "Sign in",
+    "needsInstall": "On iPhone, add the app to the Home Screen first: in Safari tap Share → Add to Home Screen, then open it from there.",
+    "unsupported": "This browser cannot receive notifications.",
+    "denied": "Notifications are turned off. Turn them on in iPhone Settings → Notifications → Gainframe.",
+    "offline": "Turning notifications on or off needs a connection.",
+    "unavailable": "Notifications are not available right now. Try again later.",
+    "failed": "That did not work. Try again.",
+    "test": "Send a test notification",
+    "testSending": "Sending…",
+    "testSent": "Sent. Lock the phone to see it.",
+    "testNone": "Nothing reached this phone. Turn notifications off and on again.",
+    "testTitle": "Notifications are on",
+    "testBody": "Reminders such as the end of a rest appear on the lock screen like this."
+  },
   "weightSteps": {
     "title": "Weight steps",
     "hint": "How much one tap on + or − changes the weight in a workout. At a new gym, match its dumbbells and plates.",

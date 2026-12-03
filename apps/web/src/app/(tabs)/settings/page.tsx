@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 
 import { AccountRow } from '@/features/account/account-row'
 import { LanguageSwitch } from '@/features/settings/language-switch'
+import { NotificationsCard } from '@/features/settings/notifications-card'
 import { BackLink } from '@/ui/back-link'
 import { Chevron } from '@/ui/chevron'
 import { PressableLink } from '@/ui/pressable'
@@ -28,6 +29,7 @@ export default function SettingsPage() {
         <h1 className="text-title">{t('title')}</h1>
       </header>
       <AccountRow />
+      <NotificationsCard />
       <section className="flex flex-col gap-8">
         <h2 className="text-label text-ink-3">{tLanguage('label')}</h2>
         <LanguageSwitch />

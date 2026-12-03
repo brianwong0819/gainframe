@@ -443,6 +443,24 @@
     "sourceUsda": "美国农业部农业研究局 FoodData Central（2019）",
     "sourceSgfoodid": "Contains information from Singapore Food Insights Database (SG FoodID) accessed on 23 November 2026 from Health Promotion Board, which is made available under the terms of use of SG FoodID"
   },
+  "notifications": {
+    "title": "锁屏通知",
+    "hint": "休息结束等提醒会出现在锁屏上",
+    "signedOut": "通知要通过你的账号发到这台手机，请先登录。",
+    "signIn": "登录",
+    "needsInstall": "iPhone 上要先把 App 添加到主屏幕：在 Safari 点分享 → 添加到主屏幕，再从主屏幕打开。",
+    "unsupported": "这个浏览器收不到通知。",
+    "denied": "通知被关掉了。到 iPhone 的设置 → 通知 → Gainframe 打开。",
+    "offline": "开关通知需要网络。",
+    "unavailable": "通知暂时用不了，稍后再试。",
+    "failed": "没成功，请再试一次。",
+    "test": "发一条测试通知",
+    "testSending": "正在发送…",
+    "testSent": "已发送。锁屏看看有没有收到。",
+    "testNone": "没有发到这台手机。关掉通知再打开试试。",
+    "testTitle": "通知已打开",
+    "testBody": "休息结束等提醒会这样出现在锁屏上。"
+  },
   "weightSteps": {
     "title": "每次加多少",
     "hint": "训练时点一下 + 或 − 加减的重量。换了健身房，按那里的哑铃和配重片改一下。",
