@@ -17,6 +17,7 @@ import { checkDatabase, type DatabaseCheckEvent, isDatabaseCheckEvent } from './
 import { createDatabase, createPool, pingDatabase } from './db/client.ts'
 import { loadLambdaEnv, readRelease } from './env.ts'
 import { createLogger } from './log.ts'
+import { configuredNotifier } from './notifications/web-push.ts'
 
 // Bounds the cold-start read so a slow SSM call fails instead of using up the function timeout.
 const SSM_TIMEOUT_MS = 3000
@@ -56,6 +57,7 @@ const http = handle(
     db,
     deleteIdentity: cognitoIdentityDeleter(auth.issuer),
     generate,
+    notifier: configuredNotifier(env.VAPID_PRIVATE_KEY),
   }),
 )
 

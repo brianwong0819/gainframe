@@ -8,10 +8,12 @@ import type { AppEnv } from './context.ts'
 import type { Database } from './db/client.ts'
 import { errorBody } from './error-body.ts'
 import { errorFields, type Logger } from './log.ts'
+import type { Notifier } from './notifications/web-push.ts'
 import { accountRoutes, type DeleteIdentity } from './routes/account.ts'
 import { clientErrorRoutes } from './routes/client-errors.ts'
 import { foodRoutes } from './routes/food.ts'
 import { healthRoutes } from './routes/health.ts'
+import { notificationRoutes } from './routes/notifications.ts'
 import { syncRoutes } from './routes/sync.ts'
 
 export interface AppDeps {
@@ -22,6 +24,8 @@ export interface AppDeps {
   deleteIdentity: DeleteIdentity
   // The AI call pipeline (ai/generate.ts); tests pass one with the fake provider.
   generate: ReturnType<typeof createAi>
+  // Web Push with the server's VAPID key, or null without one (routes/notifications.ts).
+  notifier: Notifier
   // The server clock for the push clock-skew check; tests fix it.
   now?: () => Date
 }
@@ -33,7 +37,15 @@ function lambdaRequestId(bindings: AppEnv['Bindings'] | undefined): string | und
 }
 
 // Dependencies are passed in so tests can run without a database and capture log lines.
-export function createApp({ log, requireUser, db, deleteIdentity, generate, now }: AppDeps) {
+export function createApp({
+  log,
+  requireUser,
+  db,
+  deleteIdentity,
+  generate,
+  notifier,
+  now,
+}: AppDeps) {
   const app = new Hono<AppEnv>()
 
   // Request ID and access log. Registered first, so it wraps every route,
@@ -81,6 +93,7 @@ export function createApp({ log, requireUser, db, deleteIdentity, generate, now 
   app.route('/api/account', accountRoutes(db, deleteIdentity, now))
   app.route('/api/client-errors', clientErrorRoutes())
   app.route('/api/food', foodRoutes(db, generate))
+  app.route('/api/notifications', notificationRoutes(db, notifier, now))
 
   return app
 }

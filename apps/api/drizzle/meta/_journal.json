@@ -71,6 +71,13 @@
       "when": 1796140635597,
       "tag": "0009_weight_steps",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796272800465,
+      "tag": "0010_push_subscriptions",
+      "breakpoints": true
     }
   ]
 }

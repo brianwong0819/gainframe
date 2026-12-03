@@ -1,9 +1,10 @@
 import { eq } from 'drizzle-orm'
 
 import type { Database } from '../db/client.ts'
-import { aiUsage, deletedUsers, syncedTables, syncState } from '../db/schema.ts'
+import { aiUsage, deletedUsers, pushSubscriptions, syncedTables, syncState } from '../db/schema.ts'
 
-// Removes every row of one user (synced tables, sync state, AI usage), in one transaction: account deletion (M2-10)
+// Removes every row of one user (synced tables, sync state, AI usage, push
+// subscriptions), in one transaction: account deletion (M2-10)
 // erases, so rows are deleted rather than soft-deleted. The user's sync state is
 // locked first, as a push locks it, so a push in flight finishes before the
 // delete or starts after it, and a push after it finds the user in
@@ -25,6 +26,7 @@ export async function deleteUserRows(
     }
     await tx.delete(syncState).where(eq(syncState.userId, userId))
     await tx.delete(aiUsage).where(eq(aiUsage.userId, userId))
+    await tx.delete(pushSubscriptions).where(eq(pushSubscriptions.userId, userId))
     await tx
       .insert(deletedUsers)
       .values({ userId, deletedAt: now.toISOString() })

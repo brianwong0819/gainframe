@@ -274,6 +274,25 @@ export const deletedUsers = pgTable('deleted_users', {
   deletedAt: instant('deleted_at').notNull(),
 })
 
+// Server-only, never synced: one row per device that turned notifications on
+// (M5-01). The push service's endpoint identifies the device's subscription; a
+// device that signs in to another account moves its row to that user. Rows the
+// push service reports gone (404 or 410) are deleted when a send finds them.
+export const pushSubscriptions = pgTable(
+  'push_subscriptions',
+  {
+    endpoint: text('endpoint').primaryKey(),
+    userId: text('user_id').notNull(),
+    p256dh: text('p256dh').notNull(),
+    auth: text('auth').notNull(),
+    // Where a tap on the notification opens the app.
+    appUrl: text('app_url').notNull(),
+    createdAt: instant('created_at').notNull(),
+    updatedAt: instant('updated_at').notNull(),
+  },
+  (table) => [index('push_subscriptions_user_idx').on(table.userId)],
+)
+
 // The synced tables, keyed by the client's table names (`SyncedTableName` in
 // the web app's Dexie schema).
 export const syncedTables = {

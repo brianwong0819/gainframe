@@ -41,14 +41,17 @@ describe('loadLambdaEnv', () => {
     DATABASE_URL_PARAMETER: '/gainframe/dev/database-url',
     AUTH_CONFIG_PARAMETER: '/gainframe/dev/auth-config',
     ANTHROPIC_API_KEY_PARAMETER: '/gainframe/dev/anthropic-api-key',
+    VAPID_PRIVATE_KEY_PARAMETER: '/gainframe/dev/vapid-private-key',
   }
+  const VAPID_PEM = '-----BEGIN PRIVATE KEY-----\ntest\n-----END PRIVATE KEY-----\n'
   const authConfig = JSON.stringify({ issuer: auth.AUTH_ISSUER, clientId: auth.AUTH_CLIENT_ID })
 
-  it('reads the database URL, the auth settings and the Anthropic API key from the SSM parameters named in the environment', async () => {
+  it('reads the database URL, the auth settings, the Anthropic API key and the VAPID key from the SSM parameters named in the environment', async () => {
     const values: Record<string, string> = {
       '/gainframe/dev/database-url': url,
       '/gainframe/dev/auth-config': authConfig,
       '/gainframe/dev/anthropic-api-key': 'sk-test',
+      '/gainframe/dev/vapid-private-key': VAPID_PEM,
     }
     const getParameter = (name: string) =>
       values[name] === undefined
@@ -59,6 +62,7 @@ describe('loadLambdaEnv', () => {
       DATABASE_URL: url,
       ...auth,
       ANTHROPIC_API_KEY: 'sk-test',
+      VAPID_PRIVATE_KEY: VAPID_PEM,
     })
   })
 
