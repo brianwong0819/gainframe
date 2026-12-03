@@ -60,6 +60,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-062 · 2026-12-03 · ai · "咸蛋炸非洲鱼" was logged as sambal fried tilapia
+- **What happened:** bw described a meal as "咸蛋炸非洲鱼" (salted egg fried tilapia). Text prompt v2 returned the table's "参巴炸非洲鲫鱼" (sambal fried tilapia), so the confirm screen showed another dish's name and figures.
+- **Root cause:** the prompt said to use null "only when no entry is close", and a fried tilapia with another sauce counted as close. A salted egg yolk coating changes fat and energy, and the swapped name hid that the figures were another dish's. The rule favoured table figures over the dish the user named.
+- **Fix:** PR `m3/text-meal-v3-own-dish`: text-meal prompt v3 picks an entry only for the same food cooked the same way; a cooking style, coating or sauce no entry has gets the model's own figures (from the closest entry, adjusted), with the closest entries as alternatives. `seen` keeps the user's words, which name an item without an entry.
+- **Prevention:** "Food estimates" in `docs/ai.md`: the table counts only the dish the user named, never a substitute; `food.int.test.ts` checks that an item without an entry carries the user's words and the model's figures.
+- **Status:** documented
+
 ### L-061 · 2026-12-03 · ai · An economy rice photo was logged with porridge, steamed egg and sambal kangkung
 - **What happened:** bw photographed an economy rice plate (rice, a sliced meat roll, fried tofu with minced pork, sweet potato leaves, salt-steamed chicken). Vision v3 returned "Claypot porridge (plain)" at 180 g for the rice, "Steamed egg with minced pork" for the roll, "Sambal kangkong" for the garlic-fried greens and "Braised chicken thigh" for the chicken.
 - **Root cause:** not the image size (1,568 px long edge, Claude's own limit) or the model. Since v3 the model names an entry only by its position among 3,117 lines, so a number that drifts to a neighbouring plain rice dish cannot be told from a wrong choice; and the prompt did not say how to match cooking (rice vs porridge, garlic vs sambal, steamed vs braised) or how much rice an economy rice plate holds. Which of the two caused the rice error is not measured: the stored `seen` text or an eval run will tell.

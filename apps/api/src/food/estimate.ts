@@ -20,6 +20,7 @@ import type { z } from 'zod'
 
 import * as textMealV1 from '../../prompts/text-meal/v1.ts'
 import * as textMealV2 from '../../prompts/text-meal/v2.ts'
+import * as textMealV3 from '../../prompts/text-meal/v3.ts'
 import * as visionV2 from '../../prompts/vision/v2.ts'
 import * as visionV3 from '../../prompts/vision/v3.ts'
 import * as visionV4 from '../../prompts/vision/v4.ts'
@@ -193,6 +194,7 @@ export function visionPromptFor(version: number) {
 const TEXT_MEAL_PROMPTS: Readonly<Record<number, { prompt: typeof textMealV2; ids: PromptIds }>> = {
   1: { prompt: textMealV1, ids: TABLE_IDS },
   2: { prompt: textMealV2, ids: POSITION_IDS },
+  3: { prompt: textMealV3, ids: POSITION_IDS },
 }
 
 const textMeal = versionOf(TEXT_MEAL_PROMPTS, aiConfig.features.textMeal.promptVersion, 'text-meal')
