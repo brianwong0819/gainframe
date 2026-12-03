@@ -23,7 +23,7 @@ export const workoutSchema = syncedRowSchema
   .refine(
     (workout) =>
       workout.endedAt === null || Date.parse(workout.endedAt) >= Date.parse(workout.startedAt),
-    { message: 'A workout cannot end before it starts', path: ['endedAt'] },
+    { error: 'A workout cannot end before it starts', path: ['endedAt'] },
   )
   .refine(
     (workout) =>
@@ -31,7 +31,7 @@ export const workoutSchema = syncedRowSchema
         ? workout.restEndsAt === null
         : workout.restEndsAt !== null &&
           Date.parse(workout.restEndsAt) >= Date.parse(workout.restStartedAt),
-    { message: 'A rest needs a start and an end no earlier than it', path: ['restEndsAt'] },
+    { error: 'A rest needs a start and an end no earlier than it', path: ['restEndsAt'] },
   )
 
 // warmup: preparation, never counted. working: a normal set. drop: a reduced-weight
@@ -65,7 +65,7 @@ export const workoutExerciseSchema = syncedRowSchema
   })
   .refine(
     (slot) => slot.repsMin === null || slot.repsMax === null || slot.repsMin <= slot.repsMax,
-    { message: 'The rep range cannot end below its start', path: ['repsMax'] },
+    { error: 'The rep range cannot end below its start', path: ['repsMax'] },
   )
 
 // One set. `completedAt` is null while the set is planned but not yet done.
