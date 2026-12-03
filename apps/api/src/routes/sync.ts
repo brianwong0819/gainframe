@@ -20,8 +20,9 @@ import { AccountDeletedError, pushRows } from '../sync/push.ts'
 // `activatedAt`, which an older app would drop in a push; version 8 the
 // exercise units table, which an older app fails to parse in a pull; version
 // 9 the g/kg protein mode and version 10 the weight steps table, which an
-// older app fails to parse in a pull.
-const MIN_SYNC_VERSION = 10
+// older app fails to parse in a pull; version 11 the profile's `timeZone` and
+// `kcalTargetSetAt`, which an older app would clear in a push.
+const MIN_SYNC_VERSION = 11
 
 // Distinct rejection paths kept in a push log line, enough to spot a pattern.
 const LOGGED_ISSUES_MAX = 20

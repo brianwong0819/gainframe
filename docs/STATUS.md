@@ -3,7 +3,7 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** M4 Goals, body weight and trends is done (retro 2026-12-03, `docs/LESSONS.md`); M5 Insights is next. M2 and M3 are built and wait only on bw's device checks below.
-- **Current task:** M5-01 Web Push, in three PRs: the server side (subscriptions, sender, VAPID key; ADR-0010), then the Settings switch and the service worker, then the profile's synced `timeZone`.
+- **Current task:** none; next is M5-02 Lock-screen rest notification. M5-01 Web Push is merged and waits on bw's iPhone check below.
 - **Last updated:** 2026-12-03
 
 ## Now
@@ -14,6 +14,7 @@ State on 2026-12-03, after the M4 retro. What each task built is in its PR and R
 - **M1-13** ended on 2026-11-22 by bw's choice: problems found in daily use are fixed as they come up; the field week checklist below stays as the open iPhone checks. **M1-14** (timed and cardio logging) is still to do.
 - **M3**: M3-01, M3-02, M3-04, M3-11, M3-12 and M3-13 are done. M3-03, M3-05, M3-06 and M3-10 are built and ticked after bw logs real meals. M3-08 `pnpm eval:vision` is built; its first real run waits on the M3-09 photos. AI calls go to Anthropic's API (ADR-0008), only for the Cognito group `ai`.
 - **M4** added the Progress pages and charts, goals and weigh-ins, and the smart rules bw chose on 2026-12-01 (weight steps, progression prefill, energy calibration, log again, plateau verdict, protein after a hard session; Usability rule 8 in `docs/design-system.md`), then the Today energy gauge and the wide layout.
+- **M5-01** added Web Push (ADR-0010): the Settings card, the service worker's push handler, and `notifyUser` on the server for the later M5 tasks; the profile now carries the device's time zone (sync version 11).
 - **M5** was checked against the code at the retro: its ROADMAP section now names the user time zone, the AI allow-list for scheduled jobs and the scheduler module that the server jobs need.
 - **Thread rules**: one project thread per small task, with a short handoff once the context grows ("Project threads" in `docs/working-with-claude.md`).
 
@@ -36,6 +37,8 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 
 ## Blocked on bw
 
+- Lock-screen notifications (M5-01): on the iPhone, open the prod app from the Home Screen, signed in; Settings → 锁屏通知 → turn on → Allow → 发一条测试通知, then lock the phone and check the notification arrives and a tap opens Settings.
+
 - Move the dev records to prod: on dev, Settings → Diagnostics → Export all data; on prod (signed in), Settings → Diagnostics → Import from a file (M2-11). Also check that the iPhone's file picker shows the exported JSON.
 - Install the prod app on the iPhone (Safari, the prod URL from the Deploy run's Apply step, Share → Add to Home Screen) and add your account to prod's Cognito group `ai` to use AI there.
 - Log a real meal by photo, by a sentence and by a photo taken in airplane mode on dev (ticks M3-03, M3-05, M3-06, M3-10).
@@ -53,7 +56,6 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 - Seven foods appear twice under the same name from two sources with different figures (Langsat, Salak, Mysore pak, Idli, Beef burger, Coleslaw, Samosa); the SG FoodID curation meant to leave out foods MyFCD already has. Decide per pair which to keep.
 - Weight chart reading in WebKit: each new reading takes 25 to 60 ms in CI WebKit (L-056, measured in draft PR #213). Find the cause (next: the header text that changes on each reading), then set `P95_FRAME_MS` in `e2e/weight-chart.spec.ts` back to 34 ms and drag only over days with data. Check on the iPhone that reading the chart feels smooth.
 - The "和饮食对一下" card's causes "or the daily target may need raising" and "consider lowering the daily energy target" now sit under the energy target card (M4-11), which makes the same point with a figure and a button. Decide whether the food check keeps them once bw has seen both together.
-- The energy target card waits 21 days after any profile save (`updatedAt`), so changing the protein target also restarts its wait. If that hides a needed suggestion in practice, add a synced `kcalTargetSetAt` to the profile.
 - The "和饮食对一下" card writes its causes for gaining only; maintain and cut show the energy and protein lines without a cause.
 - The first AI call after the dev database had been idle failed in `ai_usage.reserve` with "Failed query" (Lambda request c9a791c8, 2026-11-27); the same call a minute later succeeded. Probably a connection dropped while Neon's compute was suspended. Measure first (log the pg error's `code` and `cause`, which Drizzle's wrapper hides), then decide on a retry for connection errors in `createPool` or the AI pipeline (L-023).
 - Weight steps (M4-09) are only defaults until set by hand. A rule could infer a step from the logged weights (dumbbell weights all on a 2.5 kg grid and off the 2 kg one) and offer it on the setting page; decide after M4-10 shows how often the step matters.

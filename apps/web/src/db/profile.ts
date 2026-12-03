@@ -8,6 +8,8 @@ import {
   toLocalDate,
 } from '@gainframe/shared'
 
+import { deviceTimeZone } from '../i18n/time-zone'
+
 import type { Repositories } from './repositories'
 import type { GainframeDb } from './schema'
 
@@ -42,6 +44,18 @@ export interface DailyTargets {
 // The targets as the profile stores them: protein in grams a day or per kg.
 export type StoredTargets = Pick<Profile, 'proteinMode' | 'proteinValue' | 'kcalTarget'>
 
+// `kcalTargetSetAt` moves only when the energy target or the phase changes.
+function energyTargetStamp(
+  repos: Repositories,
+  profile: Profile,
+  changes: Partial<Pick<Profile, 'kcalTarget' | 'phase'>>,
+): { kcalTargetSetAt?: string } {
+  const changed =
+    (changes.kcalTarget !== undefined && changes.kcalTarget !== profile.kcalTarget) ||
+    (changes.phase !== undefined && changes.phase !== profile.phase)
+  return changed ? { kcalTargetSetAt: repos.now().toISOString() } : {}
+}
+
 /** Saves the daily targets on the current profile, creating it the first time. */
 export async function saveTargets(
   db: GainframeDb,
@@ -51,8 +65,16 @@ export async function saveTargets(
   return db.transaction('rw', db.profiles, db.outbox, async () => {
     const profile = await currentProfile(db)
     return profile === undefined
-      ? repos.profiles.create({ ...targets, ...NO_BODY })
-      : repos.profiles.update(profile.id, targets)
+      ? repos.profiles.create({
+          ...targets,
+          ...NO_BODY,
+          timeZone: deviceTimeZone(),
+          kcalTargetSetAt: repos.now().toISOString(),
+        })
+      : repos.profiles.update(profile.id, {
+          ...targets,
+          ...energyTargetStamp(repos, profile, targets),
+        })
   })
 }
 
@@ -67,7 +89,12 @@ export async function saveKcalTarget(
 ): Promise<void> {
   await db.transaction('rw', db.profiles, db.outbox, async () => {
     const profile = await currentProfile(db)
-    if (profile !== undefined) await repos.profiles.update(profile.id, { kcalTarget })
+    if (profile !== undefined) {
+      await repos.profiles.update(profile.id, {
+        kcalTarget,
+        ...energyTargetStamp(repos, profile, { kcalTarget }),
+      })
+    }
   })
 }
 
@@ -84,6 +111,25 @@ export async function currentTargets(
   if (profile === undefined) return null
   const proteinG = dailyProteinG(profile, weighIn?.weightKg)
   return proteinG === null ? null : { proteinG, kcal: profile.kcalTarget, phase: profile.phase }
+}
+
+/**
+ * Writes the device's time zone to the profile when it differs (M5-01), so
+ * server jobs see the zone of the device used last. Run when the app opens
+ * and returns to the foreground, never on a profile change: two devices in
+ * different zones would otherwise rewrite it back and forth through backup.
+ */
+export async function recordTimeZone(
+  db: GainframeDb,
+  repos: Repositories,
+  timeZone: string,
+): Promise<void> {
+  await db.transaction('rw', db.profiles, db.outbox, async () => {
+    const profile = await currentProfile(db)
+    if (profile !== undefined && profile.timeZone !== timeZone) {
+      await repos.profiles.update(profile.id, { timeZone })
+    }
+  })
 }
 
 /** The latest live weigh-in, or undefined before the first. */
@@ -144,8 +190,18 @@ export async function applyEstimate(
       proteinValue: perKg ? values.targets.proteinGPerKg : values.targets.proteinG,
       kcalTarget: values.targets.kcal,
     }
-    if (profile === undefined) await repos.profiles.create(fields)
-    else await repos.profiles.update(profile.id, fields)
+    if (profile === undefined) {
+      await repos.profiles.create({
+        ...fields,
+        timeZone: values.timeZone,
+        kcalTargetSetAt: repos.now().toISOString(),
+      })
+    } else {
+      await repos.profiles.update(profile.id, {
+        ...fields,
+        ...energyTargetStamp(repos, profile, fields),
+      })
+    }
 
     const localDate = toLocalDate(values.measuredAt, values.timeZone)
     const latest = await latestBodyMetric(db)

@@ -142,6 +142,8 @@ function repository<T extends SyncedRow>(
 export function createRepositories(db: GainframeDb, now: () => Date = () => new Date()) {
   const context = { db, now }
   return {
+    // The clock the rows are stamped with, for a timestamp field set with them.
+    now,
     exercises: repository(context, 'exercises', db.exercises, exerciseSchema),
     // Items carry `planId` too, so deleting a plan reaches them directly.
     plans: repository(context, 'plans', db.plans, planSchema, [

@@ -188,6 +188,8 @@ export const profiles = pgTable(
     heightCm: doublePrecision('height_cm'),
     activityLevel: text('activity_level'),
     phase: text('phase'),
+    timeZone: text('time_zone'),
+    kcalTargetSetAt: instant('kcal_target_set_at'),
   },
   pullIndex('profiles'),
 )

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 
 import { PersistOnLaunch } from '@/db/persist-on-launch'
+import { TimeZoneOnLaunch } from '@/db/time-zone-on-launch'
 import { I18nProvider } from '@/i18n/i18n-provider'
 import { pwaImageDir, startupImages } from '@/pwa/images'
 import { LaunchScreen } from '@/pwa/launch-screen'
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </I18nProvider>
         <ServiceWorker />
         <PersistOnLaunch />
+        <TimeZoneOnLaunch />
       </body>
     </html>
   )

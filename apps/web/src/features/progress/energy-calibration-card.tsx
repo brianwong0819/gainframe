@@ -55,7 +55,9 @@ export function EnergyCalibrationCard({
       foodDays: foodDays.map(({ meals, totals }) => ({ ...totals, meals: meals.length })),
       kcalTarget: profile.kcalTarget,
       phase: profile.phase,
-      targetsSince: toLocalDate(profile.updatedAt, deviceTimeZone()),
+      // A profile backed up before sync version 11 arrives without the time;
+      // its creation is the closest known one.
+      targetsSince: toLocalDate(profile.kcalTargetSetAt ?? profile.createdAt, deviceTimeZone()),
     })
     const averageKg = weightTrend(weights).at(-1)?.averageKg
     return calibration === null || averageKg === undefined

@@ -28,6 +28,8 @@ async function seed(page: Page) {
       heightCm: null,
       activityLevel: null,
       phase: 'bulk',
+      timeZone: null,
+      kcalTargetSetAt: null,
     },
   ]
   const bodyMetrics = []

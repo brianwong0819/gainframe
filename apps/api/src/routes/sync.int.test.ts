@@ -164,6 +164,8 @@ function profile() {
       heightCm: 175.5,
       activityLevel: 'moderate',
       phase: 'bulk',
+      timeZone: 'Asia/Kuala_Lumpur',
+      kcalTargetSetAt: '2026-11-20T08:00:00.000Z',
     },
   }
 }
@@ -212,7 +214,7 @@ describe('sync (real Postgres)', () => {
     expect(res.status).toBe(426)
   })
 
-  it.each(['1', '2', '3', '4', '5'])(
+  it.each(['1', '2', '3', '4', '5', '10'])(
     'asks a version %s app, which cannot read the newer tables, to update',
     async (version) => {
       const res = await app.request('/api/sync/pull', {
