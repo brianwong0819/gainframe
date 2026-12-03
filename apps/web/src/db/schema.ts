@@ -241,6 +241,18 @@ export class GainframeDb extends Dexie {
     this.version(17).stores({ exerciseUnits: 'id, exerciseId' }).upgrade(moveWeightUnitsToRows)
     // M4-09: the user's weight steps per equipment and unit.
     this.version(18).stores({ weightSteps: 'id' })
+    // M5-01: the profile's time zone, null until the device writes it on the
+    // next launch (`recordTimeZone`), which also queues it for backup.
+    this.version(19)
+      .stores({})
+      .upgrade((tx) =>
+        tx
+          .table<Profile>('profiles')
+          .toCollection()
+          .modify((profile) => {
+            profile.timeZone ??= null
+          }),
+      )
   }
 }
 

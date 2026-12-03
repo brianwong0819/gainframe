@@ -16,12 +16,28 @@ export const activityLevelSchema = z.enum(['sedentary', 'light', 'moderate', 'hi
 // What the targets aim at: a surplus to gain, energy balance, or a deficit.
 export const phaseSchema = z.enum(['bulk', 'maintain', 'cut'])
 
+// An IANA time zone name the runtime knows ("Asia/Kuala_Lumpur").
+const timeZoneSchema = z
+  .string()
+  .min(1)
+  .max(64)
+  .refine((zone) => {
+    try {
+      new Intl.DateTimeFormat('en', { timeZone: zone })
+      return true
+    } catch {
+      return false
+    }
+  }, 'Unknown time zone')
+
 // The user's goals. One per user in meaning: two devices that set targets
 // before their first sync can each create a row, and every device reads the
 // most recently updated one (`currentProfile` in the web app), so the latest
 // change wins as it does for any row. The body fields (M4-01, moved forward on
 // 2026-11-23) are optional and used only for the estimate; null until the user
-// fills in the calculator.
+// fills in the calculator. `timeZone` (M5-01) is the zone of the device that
+// last wrote it, kept current by each device on launch, so a server job can
+// work out the user's evening or Monday; null until a device has written it.
 export const profileSchema = syncedRowSchema.extend({
   proteinMode: proteinModeSchema,
   proteinValue: z.number().positive().max(1000),
@@ -31,6 +47,7 @@ export const profileSchema = syncedRowSchema.extend({
   heightCm: z.number().min(100).max(250).nullable(),
   activityLevel: activityLevelSchema.nullable(),
   phase: phaseSchema.nullable(),
+  timeZone: timeZoneSchema.nullable(),
 })
 
 export type ProteinMode = z.infer<typeof proteinModeSchema>

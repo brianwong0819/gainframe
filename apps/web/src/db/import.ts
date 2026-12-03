@@ -34,7 +34,8 @@ const fileTablesSchema = z.object({
   workoutSets: z.array(workoutSetSchema),
   meals: z.array(mealSchema),
   mealItems: z.array(mealItemSchema),
-  profiles: z.array(profileSchema),
+  // A file exported before database version 19 has profiles without a time zone.
+  profiles: z.array(profileSchema.extend({ timeZone: profileSchema.shape.timeZone.default(null) })),
   bodyMetrics: z.array(bodyMetricSchema),
   foods: z.array(foodSchema),
   exerciseUnits: z.array(exerciseUnitSchema),

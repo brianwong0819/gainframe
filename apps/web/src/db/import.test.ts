@@ -72,6 +72,28 @@ describe('checkImport', () => {
     })
   })
 
+  it('reads a profile exported before the time zone as having none', async () => {
+    await createRepositories(source, now).profiles.create({
+      proteinMode: 'fixed',
+      proteinValue: 140,
+      kcalTarget: 2800,
+      sex: null,
+      birthYear: null,
+      heightCm: null,
+      activityLevel: null,
+      phase: null,
+      timeZone: 'Asia/Kuala_Lumpur',
+    })
+    const data = await exportData(source, 'abc1234', '2026-11-27T03:05:00.000Z')
+    const profiles = data.tables.profiles.map((profile) =>
+      Object.fromEntries(Object.entries(profile).filter(([key]) => key !== 'timeZone')),
+    )
+    const text = JSON.stringify({ ...data, tables: { ...data.tables, profiles } })
+    expect((await readyFile(text)).tables.profiles).toEqual([
+      expect.objectContaining({ timeZone: null }),
+    ])
+  })
+
   it('refuses a file that is not a Gainframe export', async () => {
     expect(await checkImport(target, 'not json')).toEqual({ status: 'notExport' })
     expect(await checkImport(target, '{"format":"other"}')).toEqual({ status: 'notExport' })

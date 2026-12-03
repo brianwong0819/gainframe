@@ -65,6 +65,7 @@ async function seed(page: Page) {
         heightCm: null,
         activityLevel: null,
         phase: 'bulk',
+        timeZone: null,
       },
     ],
     meals: lunches.map(({ meal }) => meal),

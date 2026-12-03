@@ -92,6 +92,7 @@ async function seed(page: Page, withTargets: boolean) {
           heightCm: null,
           activityLevel: null,
           phase: 'bulk',
+          timeZone: null,
         },
       ]
     : []

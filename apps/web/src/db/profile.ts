@@ -8,6 +8,8 @@ import {
   toLocalDate,
 } from '@gainframe/shared'
 
+import { deviceTimeZone } from '../i18n/time-zone'
+
 import type { Repositories } from './repositories'
 import type { GainframeDb } from './schema'
 
@@ -51,7 +53,7 @@ export async function saveTargets(
   return db.transaction('rw', db.profiles, db.outbox, async () => {
     const profile = await currentProfile(db)
     return profile === undefined
-      ? repos.profiles.create({ ...targets, ...NO_BODY })
+      ? repos.profiles.create({ ...targets, ...NO_BODY, timeZone: deviceTimeZone() })
       : repos.profiles.update(profile.id, targets)
   })
 }
@@ -84,6 +86,25 @@ export async function currentTargets(
   if (profile === undefined) return null
   const proteinG = dailyProteinG(profile, weighIn?.weightKg)
   return proteinG === null ? null : { proteinG, kcal: profile.kcalTarget, phase: profile.phase }
+}
+
+/**
+ * Writes the device's time zone to the profile when it differs (M5-01), so
+ * server jobs see the zone of the device used last. Run when the app opens
+ * and returns to the foreground, never on a profile change: two devices in
+ * different zones would otherwise rewrite it back and forth through backup.
+ */
+export async function recordTimeZone(
+  db: GainframeDb,
+  repos: Repositories,
+  timeZone: string,
+): Promise<void> {
+  await db.transaction('rw', db.profiles, db.outbox, async () => {
+    const profile = await currentProfile(db)
+    if (profile !== undefined && profile.timeZone !== timeZone) {
+      await repos.profiles.update(profile.id, { timeZone })
+    }
+  })
 }
 
 /** The latest live weigh-in, or undefined before the first. */
@@ -144,7 +165,7 @@ export async function applyEstimate(
       proteinValue: perKg ? values.targets.proteinGPerKg : values.targets.proteinG,
       kcalTarget: values.targets.kcal,
     }
-    if (profile === undefined) await repos.profiles.create(fields)
+    if (profile === undefined) await repos.profiles.create({ ...fields, timeZone: values.timeZone })
     else await repos.profiles.update(profile.id, fields)
 
     const localDate = toLocalDate(values.measuredAt, values.timeZone)

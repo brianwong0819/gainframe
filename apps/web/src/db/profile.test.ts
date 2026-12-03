@@ -8,6 +8,7 @@ import {
   currentTargets,
   latestBodyFat,
   latestBodyMetric,
+  recordTimeZone,
   saveKcalTarget,
   saveTargets,
 } from './profile'
@@ -34,6 +35,7 @@ const noBody = {
   heightCm: null,
   activityLevel: null,
   phase: null,
+  timeZone: null,
 } as const
 
 const weighIn = (weightKg: number, measuredAt: string, bodyFatPct: number | null = null) =>
@@ -184,5 +186,28 @@ describe('applyEstimate', () => {
     await apply(62.5, '2026-11-23T03:00:00.000Z')
     expect(await db.bodyMetrics.count()).toBe(2)
     expect((await latestBodyMetric(db))?.weightKg).toBe(62.5)
+  })
+})
+
+describe('the profile time zone', () => {
+  it('starts as the zone of the device that made the profile', async () => {
+    await saveTargets(db, repos, fixed(140, 2800))
+    expect((await currentProfile(db))?.timeZone).toBe('America/Los_Angeles')
+  })
+
+  it('takes the zone of the device that opens the app, and queues it for backup', async () => {
+    await saveTargets(db, repos, fixed(140, 2800))
+    await recordTimeZone(db, repos, 'Asia/Kuala_Lumpur')
+    expect((await currentProfile(db))?.timeZone).toBe('Asia/Kuala_Lumpur')
+    expect(await db.outbox.count()).toBe(2)
+  })
+
+  it('writes nothing when the zone is unchanged or there is no profile yet', async () => {
+    await recordTimeZone(db, repos, 'Asia/Kuala_Lumpur')
+    expect(await db.profiles.count()).toBe(0)
+
+    await saveTargets(db, repos, fixed(140, 2800))
+    await recordTimeZone(db, repos, 'America/Los_Angeles')
+    expect(await db.outbox.count()).toBe(1)
   })
 })
