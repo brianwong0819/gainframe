@@ -148,9 +148,7 @@ describe('/api/notifications', () => {
     expect(await sendTest(bob)).toBe(0)
     expect(sentTo(phone)).toHaveLength(0)
 
-    expect((await call(bob, 'DELETE', '/subscription', { endpoint: phone.endpoint })).status).toBe(
-      204,
-    )
+    expect((await call(bob, 'POST', '/unsubscribe', { endpoint: phone.endpoint })).status).toBe(204)
     expect(await rowsOf(alice)).toHaveLength(1)
   })
 
@@ -169,7 +167,7 @@ describe('/api/notifications', () => {
     const user = newUser()
     const phone = device()
     await subscribe(user, phone)
-    await call(user, 'DELETE', '/subscription', { endpoint: phone.endpoint })
+    await call(user, 'POST', '/unsubscribe', { endpoint: phone.endpoint })
     expect(await rowsOf(user)).toHaveLength(0)
   })
 

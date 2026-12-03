@@ -35,7 +35,8 @@ export const notificationSubscriptionSchema = z.object({
   appUrl: z.string().regex(APP_URL),
 })
 
-// DELETE /api/notifications/subscription.
+// POST /api/notifications/unsubscribe. A POST, not a DELETE with a body:
+// CloudFront signs the bodies of PUT and POST requests (ADR-0002).
 export const notificationUnsubscribeSchema = z.object({
   endpoint: notificationSubscriptionSchema.shape.endpoint,
 })

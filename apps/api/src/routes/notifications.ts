@@ -54,7 +54,7 @@ export function notificationRoutes(
       await saveSubscription(db, signedInUser(c), request.data, now())
       return c.body(null, 204)
     })
-    .delete('/subscription', async (c) => {
+    .post('/unsubscribe', async (c) => {
       const request = notificationUnsubscribeSchema.safeParse(
         await c.req.json().catch(() => undefined),
       )
