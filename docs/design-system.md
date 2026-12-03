@@ -101,6 +101,8 @@ Three tabs, Today / Workout / Food, at `/`, `/workout` and `/food` (`src/app/(ta
 
 **Rest timer.** Completing a set with sets still to do opens the rest sheet (`features/workout/rest-timer.tsx`): a ring that empties with `soft` as the rest runs out, the time left in the display size, the set that comes next on a `--sunk` row (exercise, "set 2/3", weight × reps), so the plates can be changed during the rest, −15 / +15 and "开始下一组 / Start next set", which ends the rest. Closing or dragging the sheet down collapses it to a pill centred above the set panel (`.screen-dock`, which keeps both above the tab bar); the pill enters with `pop` and reopens the sheet. When the rest is over the pill turns `--accent`, reads "休息结束 +0:42" and a tap stops the cue and ends the rest. A rest that ended while the app was hidden shows a one-line note that a locked phone gives no alert (ADR-0005).
 
+**Wide layout** (M4-05, for reviewers on laptops; ADR-0004). From 64rem (1024 px: a laptop, an iPad in landscape) the tab bar stands upright at the left edge, the same capsule turned on its side (`--tab-bar-height` wide, centred vertically), and its selected capsule slides down instead of across. Docks then stand on the screen's bottom edge (`--tab-bar-top` is 0) and keep their place while typing. Pages are centred between equal side margins that clear the bar: a page is one column of `--measure` (640 px), so no list or form stretches across the screen; Today, Progress and Food set their cards in two columns of `--measure-wide` (1040 px) with `WideColumns` (`src/ui/wide-columns.tsx`): Today the day's tasks (protein, workout) and the trends (weight, progress, week, records), Progress weight and strength beside volume and protein, Food the day card and the ways to add beside the meals. On a phone the two columns drop out of the layout (`display: contents`) and the cards stack in the same order as before, so the phone layout does not change. A sheet rises at `--measure` in the middle instead of across the screen. Below 64rem everything is the phone layout. `e2e/wide-layout.spec.ts` checks every page at 1440 px.
+
 ## Selection controls
 
 One kind of control per kind of choice (layout review 2, 2026-11-28):
@@ -301,6 +303,7 @@ Rules for bringing something in:
 _Format: pattern — where we use it — source — credits entry._
 
 - Swipe a row left to reveal one action, a tap on an open row closes it — history set rows (`src/ui/swipe-row.tsx`) — iOS list swipe actions (Apple Human Interface Guidelines), reimplemented without code from the source — none needed.
+- The tab bar as a vertical rail at the left edge on a wide screen — the wide layout (`.tab-bar` in `globals.css`) — the navigation rail of Material Design 3 and the iPadOS sidebar, reimplemented as our own capsule — none needed.
 
 ## Checklist before a UI PR
 

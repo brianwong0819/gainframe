@@ -413,18 +413,21 @@
    * home indicator, and the tab bar would stand on it with its empty
    * home-indicator inset and take a quarter of the space left for results
    * (bw's screenshot of the manual screen's search, 2026-11-23). The tab bar is
-   * hidden while typing and the dock moves down to the keyboard. */
-  html:has(:is(input:not([type='checkbox'], [type='radio']), textarea):focus) {
-    & .tab-bar {
-      display: none;
-    }
+   * hidden while typing and the dock moves down to the keyboard. A wide
+   * screen keeps its rail, which docks never stand on. */
+  @media (width < 64rem) {
+    html:has(:is(input:not([type='checkbox'], [type='radio']), textarea):focus) {
+      & .tab-bar {
+        display: none;
+      }
 
-    & .screen-dock {
-      bottom: var(--space-8);
-    }
+      & .screen-dock {
+        bottom: var(--space-8);
+      }
 
-    & .screen-dock-band {
-      bottom: 0;
+      & .screen-dock-band {
+        bottom: 0;
+      }
     }
   }
 
@@ -522,6 +525,81 @@
   .tab[aria-current='page'] .tab-fill {
     transform: scale(1);
     opacity: 1;
+  }
+
+  /* Two columns of cards on a wide screen (src/ui/wide-columns.tsx). On a
+     phone both wrappers drop out of the layout, so the cards stack in the
+     page's own column in source order. */
+  .wide-columns,
+  .wide-column {
+    display: contents;
+  }
+
+  /* Wide layout ("Wide layout" in docs/design-system.md): from 64rem the tab
+     bar stands upright at the left edge, the same capsule turned on its side,
+     and pages keep a readable width centred on the screen. */
+  @media (width >= 64rem) {
+    body {
+      padding-inline: calc(var(--tab-bar-height) + 2 * var(--space-20));
+    }
+
+    .tab-content {
+      padding-bottom: 0;
+    }
+
+    main {
+      max-width: var(--measure);
+      margin-inline: auto;
+    }
+
+    main:has(> .wide-columns) {
+      max-width: var(--measure-wide);
+    }
+
+    .wide-columns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      gap: var(--space-20);
+    }
+
+    .wide-column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-20);
+    }
+
+    .tab-bar {
+      inset: 50% auto auto max(var(--space-20), var(--safe-left));
+      width: var(--tab-bar-height);
+      height: auto;
+      translate: 0 -50%;
+    }
+
+    .tab-row {
+      grid-template-columns: none;
+      grid-template-rows: repeat(3, calc(var(--tab-bar-height) - 2 * var(--space-4)));
+    }
+
+    .tab-knob {
+      inset: 0 0 auto;
+      width: auto;
+      height: calc(100% / 3);
+    }
+
+    .tab-row[data-active='1'] .tab-knob {
+      transform: translateY(100%);
+    }
+
+    .tab-row[data-active='2'] .tab-knob {
+      transform: translateY(200%);
+    }
+
+    /* A sheet rises at the page's width instead of across the screen. */
+    .sheet-panel {
+      max-width: var(--measure);
+      margin-inline: auto;
+    }
   }
 }
 

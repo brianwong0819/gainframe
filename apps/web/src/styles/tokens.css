@@ -74,6 +74,13 @@
   --tab-bar-lift: max(var(--space-8), calc(var(--safe-bottom) - var(--space-8)));
   --tab-bar-top: calc(var(--tab-bar-lift) + var(--tab-bar-height));
 
+  /*
+   * Wide layout (64rem and up, "Wide layout" in docs/design-system.md): the
+   * width of a one-column page and of a page of two card columns.
+   */
+  --measure: 640px;
+  --measure-wide: 1040px;
+
   --radius-ctl: 12px;
   --radius-group: 20px;
   --radius-media: 24px;
@@ -201,5 +208,13 @@
     --surface: var(--surface-opaque);
     --sunk: var(--sunk-opaque);
     --glow: none;
+  }
+}
+
+/* On a wide screen the tab bar stands at the left edge, so docks reach the
+   screen's bottom edge. */
+@media (width >= 64rem) {
+  :root {
+    --tab-bar-top: 0px;
   }
 }

@@ -174,8 +174,9 @@ Smart defaults (bw, 2026-12-01: the first five of the ranked review, in this ord
 - [x] **M4-14 Protein after a hard session**: the first rule of M5-03 moves here, on the device and without push: on a day with at least a configured number of working sets and a protein gap above a configured share of the target after `proteinPace.toHour` minus a margin, Today's verdict line names the session and its working sets ("今天练了腿 · 16 组 · 睡前把蛋白补上"; the gap is already the card's large number) and the existing "Fill it with your usual" list follows it (`proteinAfterSession`, `domainConfig.proteinAfterSession`: 12 sets, 25% of the target, from 18:00).
   Verify: fixture tests for the rule (training day, rest day, gap closed, too early); the line shows on Today.
 
-- [ ] **M4-05 Wide layout** (done last in the milestone; it keeps its number because ADR-0004 refers to it): two-column desktop layout for reviewers on laptops.
+- [x] **M4-05 Wide layout** (done last in the milestone; it keeps its number because ADR-0004 refers to it): two-column desktop layout for reviewers on laptops.
   Verify: no stretched single-column pages at 1440 px.
+  Built (PR `m4/05-wide-layout`): from 64rem the tab bar is a rail at the left edge, pages keep `--measure` (640 px) centred, Today, Progress and Food set their cards in two columns (`WideColumns`), sheets rise at the page's width; `e2e/wide-layout.spec.ts` checks every page at 1440 px.
 
 ## M5 Insights: nudges, plateau detection and weekly report (weeks 13–14)
 

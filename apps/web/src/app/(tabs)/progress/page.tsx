@@ -7,6 +7,7 @@ import { StrengthCard } from '@/features/progress/strength-card'
 import { VolumeCard } from '@/features/progress/volume-card'
 import { WeightSummary } from '@/features/progress/weight-summary'
 import { BackLink } from '@/ui/back-link'
+import { WideColumns } from '@/ui/wide-columns'
 
 // Progress ("Progress charts" in docs/design-system.md): below Today, one card
 // per question: weight, strength (M4-06), training volume by muscle (M4-08)
@@ -20,10 +21,20 @@ export default function ProgressPage() {
         <BackLink href="/" label={tToday('title')} />
         <h1 className="text-title">{t('title')}</h1>
       </header>
-      <WeightSummary />
-      <StrengthCard />
-      <VolumeCard />
-      <ProteinCard />
+      <WideColumns
+        start={
+          <>
+            <WeightSummary />
+            <StrengthCard />
+          </>
+        }
+        end={
+          <>
+            <VolumeCard />
+            <ProteinCard />
+          </>
+        }
+      />
     </main>
   )
 }
