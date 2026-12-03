@@ -93,6 +93,7 @@ async function seed(page: Page, withTargets: boolean) {
           activityLevel: null,
           phase: 'bulk',
           timeZone: null,
+          kcalTargetSetAt: null,
         },
       ]
     : []

@@ -60,6 +60,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-060 · 2026-12-03 · sync · An automatic profile write restarted the energy target's three-week wait
+- **What happened:** M5-01 writes the device's time zone to the profile on launch. CI's `energy-calibration.spec.ts` failed: the energy target card (M4-11) waits 21 days from the profile's `updatedAt`, so the launch write hid the suggestion, and would have hidden it for every user after each trip.
+- **Root cause:** a rule read "when the targets were set" from `updatedAt`, which moves with any change to the row. STATUS already listed the risk as a follow-up; adding a write the user never makes turned it into a defect.
+- **Fix:** PR `m5/01-time-zone`: a synced `kcalTargetSetAt`, set only when the energy target or the phase changes; the card reads it.
+- **Prevention:** rule in "TypeScript" of `docs/conventions.md`: a rule that needs the time of one choice reads a field set with that choice, never `updatedAt`; before adding a write to an existing row, search for readers of its `updatedAt`. Guarded for this case by `profile.test.ts` ("when the energy target was set").
+- **Status:** documented
+
 ### L-059 · 2026-11-29 · ui · Back links went to a fixed parent page instead of the page the person came from
 - **What happened:** during a workout, the exercise detail's "看力量变化" opened the strength page; its back link went to Progress, not to the workout. bw asked for every back button to return to the previous page.
 - **Root cause:** `BackLink` was a plain link to a hard-coded parent, so a page reached from two places (Progress and the workout) could return to only one.

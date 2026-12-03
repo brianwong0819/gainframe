@@ -23,7 +23,7 @@ import { workoutExerciseSchema, workoutSchema, workoutSetSchema } from './workou
 // Version 9 (M4-01) adds the g/kg protein mode, which an older app fails to
 // parse in a pull. Version 10 (M4-09) adds the user's weight steps, which an
 // older app fails to parse in a pull. Version 11 (M5-01) adds the profile's
-// `timeZone`, which an older app would clear in a push.
+// `timeZone` and `kcalTargetSetAt`, which an older app would clear in a push.
 export const SYNC_VERSION = 11
 export const SYNC_VERSION_HEADER = 'x-gainframe-sync-version'
 

@@ -514,6 +514,7 @@ describe('Dexie schema upgrades', () => {
       phase: null,
       // Version 19.
       timeZone: null,
+      kcalTargetSetAt: goals.updatedAt,
     })
     expect(await v12.bodyMetrics.where('localDate').equals('2026-11-23').count()).toBe(0)
     expect(await v12.outbox.count()).toBe(0)
@@ -731,7 +732,7 @@ describe('Dexie schema upgrades', () => {
     v17.close()
   })
 
-  it('gives a version 18 profile no time zone in version 19, without queuing it', async () => {
+  it('gives a version 18 profile no time zone and its last save as the energy target time in version 19, without queuing it', async () => {
     const indexedDB = new IDBFactory()
     const options = { indexedDB, IDBKeyRange }
     const goals = {
@@ -763,7 +764,11 @@ describe('Dexie schema upgrades', () => {
     v18.close()
 
     const v19 = new GainframeDb('upgrade', options)
-    expect(await v19.profiles.get(goals.id)).toEqual({ ...goals, timeZone: null })
+    expect(await v19.profiles.get(goals.id)).toEqual({
+      ...goals,
+      timeZone: null,
+      kcalTargetSetAt: goals.updatedAt,
+    })
     expect(await v19.outbox.count()).toBe(0)
     expect(v19.verno).toBe(19)
     v19.close()

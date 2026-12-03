@@ -11,6 +11,7 @@ Short on purpose. If a rule here is enforceable by ESLint, TypeScript or CI, it 
 - Naming: `camelCase` values, `PascalCase` types/components, `SCREAMING_SNAKE` for true constants, `kebab-case` file names. DB columns `snake_case`; Drizzle maps them.
 - Schema fields are `camelCase` (`weightKg`, `localDate`); the column names in `docs/architecture.md` are their `snake_case` database form. Optional fields are `.nullable()`, never `.optional()`, so a client always sends them ([ADR-0003](adr/0003-data-model-and-sync.md)).
 - A `local_date` has the branded type `LocalDate`; outside tests it comes only from `toLocalDate`.
+- A rule that needs the time of one choice (when a target was set) reads a field written with that choice, never a row's `updatedAt`, which moves with every change. Before adding a write to an existing row, search for readers of its `updatedAt` (L-060).
 - No barrel files (`index.ts` re-exporting everything) except the public entry of `packages/shared`.
 
 ## React (apps/web)

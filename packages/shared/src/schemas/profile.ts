@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { syncedRowSchema } from './row.ts'
+import { instantSchema, syncedRowSchema } from './row.ts'
 
 // How the daily protein target is set. fixed: `proteinValue` is grams a day.
 // perKg: `proteinValue` is grams per kg of body weight, so the daily target
@@ -38,6 +38,9 @@ const timeZoneSchema = z
 // fills in the calculator. `timeZone` (M5-01) is the zone of the device that
 // last wrote it, kept current by each device on launch, so a server job can
 // work out the user's evening or Monday; null until a device has written it.
+// `kcalTargetSetAt` (M5-01) is when the energy target or the phase last
+// changed, which the energy target suggestion (M4-11) waits three weeks from;
+// `updatedAt` also moves with the time zone and the protein target.
 export const profileSchema = syncedRowSchema.extend({
   proteinMode: proteinModeSchema,
   proteinValue: z.number().positive().max(1000),
@@ -48,6 +51,7 @@ export const profileSchema = syncedRowSchema.extend({
   activityLevel: activityLevelSchema.nullable(),
   phase: phaseSchema.nullable(),
   timeZone: timeZoneSchema.nullable(),
+  kcalTargetSetAt: instantSchema.nullable(),
 })
 
 export type ProteinMode = z.infer<typeof proteinModeSchema>

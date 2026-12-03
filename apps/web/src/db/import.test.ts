@@ -72,7 +72,7 @@ describe('checkImport', () => {
     })
   })
 
-  it('reads a profile exported before the time zone as having none', async () => {
+  it('reads a profile exported before version 19 as having no time zone or energy target time', async () => {
     await createRepositories(source, now).profiles.create({
       proteinMode: 'fixed',
       proteinValue: 140,
@@ -83,14 +83,17 @@ describe('checkImport', () => {
       activityLevel: null,
       phase: null,
       timeZone: 'Asia/Kuala_Lumpur',
+      kcalTargetSetAt: null,
     })
     const data = await exportData(source, 'abc1234', '2026-11-27T03:05:00.000Z')
     const profiles = data.tables.profiles.map((profile) =>
-      Object.fromEntries(Object.entries(profile).filter(([key]) => key !== 'timeZone')),
+      Object.fromEntries(
+        Object.entries(profile).filter(([key]) => key !== 'timeZone' && key !== 'kcalTargetSetAt'),
+      ),
     )
     const text = JSON.stringify({ ...data, tables: { ...data.tables, profiles } })
     expect((await readyFile(text)).tables.profiles).toEqual([
-      expect.objectContaining({ timeZone: null }),
+      expect.objectContaining({ timeZone: null, kcalTargetSetAt: null }),
     ])
   })
 

@@ -36,6 +36,7 @@ const noBody = {
   activityLevel: null,
   phase: null,
   timeZone: null,
+  kcalTargetSetAt: null,
 } as const
 
 const weighIn = (weightKg: number, measuredAt: string, bodyFatPct: number | null = null) =>
@@ -209,5 +210,21 @@ describe('the profile time zone', () => {
     await saveTargets(db, repos, fixed(140, 2800))
     await recordTimeZone(db, repos, 'America/Los_Angeles')
     expect(await db.outbox.count()).toBe(1)
+  })
+})
+
+describe('when the energy target was set', () => {
+  it('moves with a new energy target or phase, and not with the protein target or time zone', async () => {
+    const created = await saveTargets(db, repos, fixed(140, 2800))
+    expect(created.kcalTargetSetAt).toBe('2026-11-22T10:00:00.000Z')
+
+    clock = new Date('2026-11-23T10:00:00.000Z')
+    await saveTargets(db, repos, fixed(150, 2800))
+    await recordTimeZone(db, repos, 'Asia/Kuala_Lumpur')
+    expect((await currentProfile(db))?.kcalTargetSetAt).toBe('2026-11-22T10:00:00.000Z')
+
+    clock = new Date('2026-11-24T10:00:00.000Z')
+    await saveKcalTarget(db, repos, 2950)
+    expect((await currentProfile(db))?.kcalTargetSetAt).toBe('2026-11-24T10:00:00.000Z')
   })
 })

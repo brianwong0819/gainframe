@@ -165,6 +165,7 @@ function profile() {
       activityLevel: 'moderate',
       phase: 'bulk',
       timeZone: 'Asia/Kuala_Lumpur',
+      kcalTargetSetAt: '2026-11-20T08:00:00.000Z',
     },
   }
 }

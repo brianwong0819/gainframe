@@ -66,6 +66,7 @@ async function seed(page: Page) {
         activityLevel: null,
         phase: 'bulk',
         timeZone: null,
+        kcalTargetSetAt: null,
       },
     ],
     meals: lunches.map(({ meal }) => meal),

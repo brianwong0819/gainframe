@@ -56,6 +56,7 @@ async function seed(page: Page, workingSets: number) {
         activityLevel: null,
         phase: 'bulk',
         timeZone: null,
+        kcalTargetSetAt: null,
       },
     ],
     workouts: [

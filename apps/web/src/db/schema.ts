@@ -242,7 +242,8 @@ export class GainframeDb extends Dexie {
     // M4-09: the user's weight steps per equipment and unit.
     this.version(18).stores({ weightSteps: 'id' })
     // M5-01: the profile's time zone, null until the device writes it on the
-    // next launch (`recordTimeZone`), which also queues it for backup.
+    // next launch (`recordTimeZone`), which also queues it for backup; and the
+    // time the energy target was set, taken from the last save so far.
     this.version(19)
       .stores({})
       .upgrade((tx) =>
@@ -251,6 +252,7 @@ export class GainframeDb extends Dexie {
           .toCollection()
           .modify((profile) => {
             profile.timeZone ??= null
+            profile.kcalTargetSetAt ??= profile.updatedAt
           }),
       )
   }

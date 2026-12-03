@@ -1,5 +1,5 @@
 {
-  "id": "a15f12d7-1718-4eae-af22-e7f5b8dc1c8f",
+  "id": "b07e6d9e-cef2-4723-bb28-4ee0cd51354d",
   "prevId": "c0a91b2e-ff25-4262-bec8-a0c772cf180f",
   "version": "7",
   "dialect": "postgresql",
@@ -1107,6 +1107,12 @@
         "time_zone": {
           "name": "time_zone",
           "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kcal_target_set_at": {
+          "name": "kcal_target_set_at",
+          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         }

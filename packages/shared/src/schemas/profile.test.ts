@@ -17,6 +17,7 @@ const profile = {
   activityLevel: null,
   phase: null,
   timeZone: 'Asia/Kuala_Lumpur',
+  kcalTargetSetAt: null,
 }
 
 describe('profileSchema', () => {
