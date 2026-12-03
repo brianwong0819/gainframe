@@ -18,6 +18,7 @@ import { RecentRecords } from '@/features/workout/recent-records'
 import { TodayWorkout } from '@/features/workout/today-workout'
 import { WeekCard } from '@/features/workout/week-card'
 import { UpdatePrompt } from '@/pwa/update-prompt'
+import { WideColumns } from '@/ui/wide-columns'
 
 import { TabScreen } from './tab-screen'
 
@@ -43,7 +44,8 @@ function trainedToday(history: WorkoutSummaryState[], today: string) {
 
 // Today: the day's protein (with the foods that would fill the gap), the
 // workout to do now as one row, body weight with a suggested energy target
-// when the trend is off, this week and the latest records.
+// when the trend is off, this week and the latest records. On a wide screen
+// the day's tasks and the trends take a column each.
 export default function TodayPage() {
   const t = useTranslations('today')
   const locale = useLocale()
@@ -62,26 +64,34 @@ export default function TodayPage() {
       <BackupCard />
       <UpdatePrompt />
       {overview && (
-        <>
-          <TodayProteinCard trained={trainedToday(overview.history, overview.today)} />
-          <TodayWorkout overview={overview} />
-          <WeightCard />
-          <EnergyCalibrationCard today={overview.today} suggestionOnly />
-          <ProgressRow />
-          {overview.history.length === 0 ? (
-            <p className="text-body text-ink-2">{t('empty')}</p>
-          ) : (
-            <WeekCard
-              week={summarizeWeek(overview.history, overview.today)}
-              today={overview.today}
-            />
-          )}
-          <RecentRecords
-            records={recentRecords(overview.history, domainConfig.recentRecords)}
-            custom={overview.custom}
-          />
-          <SignInCard />
-        </>
+        <WideColumns
+          start={
+            <>
+              <TodayProteinCard trained={trainedToday(overview.history, overview.today)} />
+              <TodayWorkout overview={overview} />
+            </>
+          }
+          end={
+            <>
+              <WeightCard />
+              <EnergyCalibrationCard today={overview.today} suggestionOnly />
+              <ProgressRow />
+              {overview.history.length === 0 ? (
+                <p className="text-body text-ink-2">{t('empty')}</p>
+              ) : (
+                <WeekCard
+                  week={summarizeWeek(overview.history, overview.today)}
+                  today={overview.today}
+                />
+              )}
+              <RecentRecords
+                records={recentRecords(overview.history, domainConfig.recentRecords)}
+                custom={overview.custom}
+              />
+              <SignInCard />
+            </>
+          }
+        />
       )}
       {process.env.NEXT_PUBLIC_DEV_PAGES === '1' && (
         <nav aria-label="Dev pages" className="flex flex-col">

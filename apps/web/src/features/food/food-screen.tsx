@@ -14,6 +14,7 @@ import { deviceTimeZone } from '@/i18n/time-zone'
 import { Chevron } from '@/ui/chevron'
 import { Pressable, PressableLink } from '@/ui/pressable'
 import { Toast } from '@/ui/toast'
+import { WideColumns } from '@/ui/wide-columns'
 
 import { formatDay } from '../history/dates'
 import { DayCard } from './day-card'
@@ -80,66 +81,78 @@ export function FoodScreen() {
       </header>
       {day !== undefined && targets !== undefined && (
         <>
-          <DayCard
-            meals={day.meals}
-            totals={day.totals}
-            targets={targets}
-            past={date < today}
-            onEditTargets={() => {
-              setEditingTargets(true)
-            }}
-          />
-          {date === today && (
-            <RepeatOffer
-              onLogged={(mealId, name) => {
-                setLogged({ id: mealId, message: t('loggedAgain', { name }) })
-              }}
-            />
-          )}
-          {date === today && (
-            <FrequentFoods
-              onLogged={(mealId, name) => {
-                setLogged({ id: mealId, message: t('loggedFood', { name }) })
-              }}
-            />
-          )}
-          {date === today && (
-            <div className="flex flex-col gap-8">
-              <div className="flex gap-8">
-                <PhotoPicker
-                  disabled={aiAccess !== 'allowed'}
-                  describedBy="photo-locked"
-                  onPick={(photo) => {
-                    setPendingPhoto(photo)
-                    router.push('/food/photo')
+          <WideColumns
+            start={
+              <>
+                <DayCard
+                  meals={day.meals}
+                  totals={day.totals}
+                  targets={targets}
+                  past={date < today}
+                  onEditTargets={() => {
+                    setEditingTargets(true)
                   }}
-                  className={`min-w-0 flex-1 rounded-full px-16 py-12 text-center text-body font-semibold ${aiAccess === 'allowed' ? 'bg-accent text-accent-ink' : 'bg-surface text-ink-3'}`}
-                >
-                  {t('addPhoto')}
-                </PhotoPicker>
-                <PressableLink
-                  href="/food/add"
-                  className="min-w-0 flex-1 rounded-full bg-surface px-16 py-12 text-center text-body font-semibold text-ink"
-                >
-                  {t('addManual')}
-                </PressableLink>
-              </div>
-              <AiLockedNote access={aiAccess} id="photo-locked" />
-            </div>
-          )}
-          <KeptPhotos rows={kept} />
-          {day.meals.length === 0 ? (
-            kept.length === 0 && (
-              <p className="text-body text-ink-2">{date === today ? t('empty') : t('emptyDay')}</p>
-            )
-          ) : (
-            <MealList
-              meals={day.meals}
-              onLoggedAgain={(mealId, name) => {
-                setLogged({ id: mealId, message: t('loggedAgain', { name }) })
-              }}
-            />
-          )}
+                />
+                {date === today && (
+                  <RepeatOffer
+                    onLogged={(mealId, name) => {
+                      setLogged({ id: mealId, message: t('loggedAgain', { name }) })
+                    }}
+                  />
+                )}
+                {date === today && (
+                  <FrequentFoods
+                    onLogged={(mealId, name) => {
+                      setLogged({ id: mealId, message: t('loggedFood', { name }) })
+                    }}
+                  />
+                )}
+                {date === today && (
+                  <div className="flex flex-col gap-8">
+                    <div className="flex gap-8">
+                      <PhotoPicker
+                        disabled={aiAccess !== 'allowed'}
+                        describedBy="photo-locked"
+                        onPick={(photo) => {
+                          setPendingPhoto(photo)
+                          router.push('/food/photo')
+                        }}
+                        className={`min-w-0 flex-1 rounded-full px-16 py-12 text-center text-body font-semibold ${aiAccess === 'allowed' ? 'bg-accent text-accent-ink' : 'bg-surface text-ink-3'}`}
+                      >
+                        {t('addPhoto')}
+                      </PhotoPicker>
+                      <PressableLink
+                        href="/food/add"
+                        className="min-w-0 flex-1 rounded-full bg-surface px-16 py-12 text-center text-body font-semibold text-ink"
+                      >
+                        {t('addManual')}
+                      </PressableLink>
+                    </div>
+                    <AiLockedNote access={aiAccess} id="photo-locked" />
+                  </div>
+                )}
+              </>
+            }
+            end={
+              <>
+                <KeptPhotos rows={kept} />
+                {day.meals.length === 0 ? (
+                  kept.length === 0 && (
+                    <p className="text-body text-ink-2">
+                      {date === today ? t('empty') : t('emptyDay')}
+                    </p>
+                  )
+                ) : (
+                  <MealList
+                    meals={day.meals}
+                    onLoggedAgain={(mealId, name) => {
+                      setLogged({ id: mealId, message: t('loggedAgain', { name }) })
+                    }}
+                  />
+                )}
+              </>
+            }
+          />
           <Toast
             toast={logged}
             actionLabel={t('undo')}
