@@ -60,7 +60,7 @@ packages/
     src/food-table/   the bundled food table (`@gainframe/shared/food-table`): source extracts in sources/, their curation, the table built from them
 infra/
   bootstrap/          state bucket, GitHub OIDC, CI roles (applied once by bw)
-  modules/            site, api, auth, storage, scheduler, monitoring
+  modules/            site, api, auth, monitoring (scheduler added in M5)
   envs/dev, envs/prod
 docs/                 this folder
 ```

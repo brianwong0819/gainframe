@@ -6,10 +6,7 @@ The project's memory of mistakes. Read "Active rules" before every task. Add an 
 
 Rules from recent lessons that have not yet moved into `CLAUDE.md`, a `docs/*` file or an automated check. Each links to the lesson that created it. At each milestone retro, rules that have proved themselves move into the matching doc (and leave this list); rules that turned out wrong are deleted.
 
-- A value one app writes and the other parses (header format, query parameter, body shape) is defined once in `packages/shared` with a round-trip test; tests on either side import it rather than writing the literal. ([L-042](#l-042--2026-11-22--sync--every-push-was-refused-with-401-the-client-sent-the-token-without-bearer-))
-- A choice the user makes that the app cannot work out again is a synced row, not a device setting: device settings are lost whenever the device downloads the account again. ([L-051](#l-051--2026-11-26--sync--the-current-plan-disappeared-after-the-device-downloaded-the-account-again))
-- Run gitleaks on a branch's commits before its first push; the CI scan covers history, so a later commit cannot clear a finding. ([L-050](#l-050--2026-11-25--ci--a-code-comment-naming-a-model-id-tripped-the-secret-scan))
-- Write deny patterns for secret files with `**/` so they cover every workspace, and re-check them when a task adds a new secret file. ([L-006](#l-006--2026-11-02--tooling--claude-code-could-read-appsapienv))
+None. Every rule from the lessons so far lives in `CLAUDE.md`, a `docs/*` file or an automated check (see the tables below); add new rules here until the next retro.
 
 Promoted at the M1 retro (2026-11-16), so read them where they now live:
 
@@ -27,6 +24,22 @@ Promoted at the M1 retro (2026-11-16), so read them where they now live:
 | Look ahead and mid-milestone review; branch names | L-008, L-009 | `CLAUDE.md` work loop, "Git" in `docs/conventions.md` |
 | Actions minutes | L-030 | "Cost watch" in `docs/infra.md` (the repository is public, so the USD 12 cap no longer applies) |
 | Deploy only the latest `main` commit | L-022 | guarded in `deploy.yml` |
+
+Promoted at the M4 retro (2026-12-03), covering L-034 to L-059:
+
+| Area | Lessons | Now in |
+|---|---|---|
+| A wire value both apps use is defined once in `packages/shared` | L-042 | "API" in `docs/conventions.md` (guarded by `token-header.test.ts`) |
+| A user's choice the app cannot infer again is a synced row | L-051 | "Data correctness" in `CLAUDE.md` (guarded by `plans.test.ts`) |
+| gitleaks before a branch's first push; `**/` deny patterns | L-006, L-050 | "Git" in `docs/conventions.md`, `/finish-task` step 7 |
+| Frame-time tests: a percentile plus a stall limit, sampled from the DOM change | L-034, L-054, L-056 | "Tests" in `docs/conventions.md` |
+| e2e on card pages, catalog changes, delayed chunks, shared test database | L-036, L-040, L-043, L-058 | "Tests" in `docs/conventions.md` |
+| Keyboard-open screens, units on steppers, back links | L-035, L-045, L-046, L-059 | `docs/design-system.md` (L-035, L-059 test-guarded) |
+| Token counts measured, provider schema transforms | L-047, L-057 | "Models and cost" and "Rules" in `docs/ai.md` |
+| Dexie upgrades name their own tables | L-048 | "Tests" in `docs/conventions.md` (upgrade tests) |
+| Conflict markers, main's run after a merge | L-044, L-049 | "Git" in `docs/conventions.md`; L-049 stays a habit (see the retro) |
+| IndexedDB after a cross-site redirect; every user-facing error recorded | L-055 | the lesson; candidate check below |
+| Platform bugs cited from the vendor's tracker; PowerShell 5.1 | L-038, L-052 | `CLAUDE.md` |
 
 ## How to write a lesson
 
@@ -477,3 +490,14 @@ M0 had no retro of its own, so this one covers both milestones.
 - **Dependencies (`pnpm outdated -r`):** only patch and minor updates (Next 16.4.6, Motion 14.14, Playwright 1.65, Vitest 5.1, Prettier 3.10, rolldown 1.3, next-intl 4.15). TypeScript 7 waits for `typescript-eslint` support; `@types/node` stays on 24 to match the Node 24 runtime. Proposed: one bump PR at the start of M2.
 - **Cost:** AWS month-to-date is checked by bw in the Billing console (the cloud container has no AWS credentials). Actions: November's included minutes ran out on 2026-11-15 (L-030); free since the repository went public.
 - **What slowed us down most:** WebKit-only e2e failures (each one cost a CI round trip and often a second fix) and a STATUS file that grew with every PR. Next milestone: read WebKit results before handing over, keep STATUS short.
+
+### Retro M4 (with M2 and M3 lessons) · 2026-12-03
+M2 and M3 had no retro of their own (both still wait on bw's device checks), so this one covers L-034 to L-059.
+- **Lessons:** 26 since the M1 retro, 4 during M4 (L-056 to L-059), none from M4-09 to M4-05. The largest groups: WebKit and CI timing (L-034, L-049, L-054, L-056), sync contracts between the two apps (L-042, L-048, L-051), AI cost and provider details (L-047, L-057), and steps and logs that reach the public or bw (L-039, L-050, L-052, L-053).
+- **Promoted to rules:** the four remaining "Active rules" moved into `CLAUDE.md` and `docs/conventions.md` (table above); gitleaks before the first push is now a `/finish-task` step.
+- **Removed or rewritten:** the Conventional Commits PR title rule was never applied (3 of the last 45 titles on `main`), so `docs/conventions.md` and `/finish-task` now describe the form in use. `CLAUDE.md` no longer calls the repository private, and `docs/infra.md` and `docs/architecture.md` no longer list `storage` and `scheduler` modules that do not exist.
+- **Guards:** none new. Candidate: a lint rule against a `catch` that sets an error message without recording it in Diagnostics (L-055); worth it if a second case appears.
+- **Plan check:** walked M5 against the code. Server jobs have no user time zone (`profiles` has none), no JWT for the `ai` group, and no scheduler module; the rest timer push must not wait for the outbox. M5's ROADMAP section now names who adds each. No task split or dropped.
+- **Dependencies (`pnpm outdated -r`):** patch and minor only (`@anthropic-ai/sdk` 1.12 to 1.16, Serwist 9.6, next-intl 4.16, the AWS SDK clients, ESLint 10.16, typescript-eslint 8.74, Hono, Vitest, Playwright patches). TypeScript 7 still waits: typescript-eslint 8.74 accepts `<6.1`. `@types/node` stays on 24 to match the Node 24 runtime. One bump PR at the start of M5.
+- **Cost:** AWS month-to-date is in bw's Billing console (the cloud container has no AWS credentials); the Anthropic balance is the USD 5 bw added on 2026-11-25, without auto-reload.
+- **How the work went:** M4 shipped 11 PRs in four days, one thread per task, with no review comments and no CI rework after merge. Two costs: several PRs passed 400 changed lines (M4-13: 824), though tests and the generated Drizzle snapshot made up most of each; and with merges automatic, the only review is `/code-review`, so the iPhone checks of M4's smart rules (progression prefill, energy calibration, log again, plateau verdict) join the field checklist. Fail-then-pass WebKit tests and the food dock tap are still parked as "suspected, not measured" follow-ups; measure them before M5 adds more sheets.
