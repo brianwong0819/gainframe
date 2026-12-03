@@ -334,6 +334,33 @@ describe('POST /api/food/estimate-text', () => {
     expect(textOf(provider.requests[0] ?? { messages: [] })).toContain('半碗')
   })
 
+  it("names a dish the table lacks with the user's words and the model's figures", async () => {
+    const dish = item({
+      seen: '咸蛋炸非洲鱼',
+      entryName: null,
+      entryId: null,
+      grams: 150,
+      proteinPer100G: 20,
+      kcalPer100G: 260,
+    })
+    const { app } = setup([textReply([], dish)])
+    const res = await describeMeal(app, newUser(), {
+      text: '咸蛋炸非洲鱼',
+      locale: 'zh',
+      answers: [],
+    })
+
+    const body = textEstimateResponseSchema.parse(await res.json())
+    expect(body.items).toEqual([
+      expect.objectContaining({
+        name: '咸蛋炸非洲鱼',
+        entryId: null,
+        nutrients: 'model',
+        kcal: 390,
+      }),
+    ])
+  })
+
   it('rejects an empty or overlong description without calling the model', async () => {
     const { app, provider } = setup([])
     const empty = await describeMeal(app, newUser(), { text: ' ', locale: 'zh', answers: [] })
