@@ -105,6 +105,8 @@
     "restStop": "Stop the sound and end the rest",
     "restAwayHint": "No sound plays while the phone is locked or in another app; you are reminded when you come back.",
     "restLeft": "left",
+    "restAlarmBody": "Next: {name} · {weight} × {reps}",
+    "restAlarmBodyAny": "Time for the next set",
     "history": "History",
     "historyCount": "{count, plural, one {# workout} other {# workouts}} done",
     "historyNone": "No finished workouts yet",

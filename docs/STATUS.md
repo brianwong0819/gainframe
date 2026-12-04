@@ -3,7 +3,7 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** M4 Goals, body weight and trends is done (retro 2026-12-03, `docs/LESSONS.md`); M5 Insights is next. M2 and M3 are built and wait only on bw's device checks below.
-- **Current task:** M5-02 Lock-screen rest notification. PR `m5/02-rest-alarm-server` adds the server side (`PUT /api/notifications/rest`, `rest_alarms`, the jobs function; ADR-0011, chosen by bw on 2026-12-04 over EventBridge Scheduler); next is PR `m5/02-rest-alarm-device`, which calls the endpoint from the workout when a rest starts, moves or ends. M5-01 Web Push is merged and waits on bw's iPhone check below.
+- **Current task:** none; next is M5-03 Nudge rules engine, which adds `infra/modules/scheduler`. M5-02 (lock-screen rest alert, ADR-0011) and M5-01 Web Push are merged and wait on bw's iPhone checks below.
 - **Last updated:** 2026-12-04
 
 ## Now
@@ -15,6 +15,7 @@ State on 2026-12-03, after the M4 retro. What each task built is in its PR and R
 - **M3**: M3-01, M3-02, M3-04, M3-11, M3-12 and M3-13 are done. M3-03, M3-05, M3-06 and M3-10 are built and ticked after bw logs real meals. M3-08 `pnpm eval:vision` is built; its first real run waits on the M3-09 photos. AI calls go to Anthropic's API (ADR-0008), only for the Cognito group `ai`.
 - **M4** added the Progress pages and charts, goals and weigh-ins, and the smart rules bw chose on 2026-12-01 (weight steps, progression prefill, energy calibration, log again, plateau verdict, protein after a hard session; Usability rule 8 in `docs/design-system.md`), then the Today energy gauge and the wide layout.
 - **M5-01** added Web Push (ADR-0010): the Settings card, the service worker's push handler, and `notifyUser` on the server for the later M5 tasks; the profile now carries the device's time zone (sync version 11).
+- **M5-02** added the lock-screen rest alert (ADR-0011): the workout sends each rest's end to `PUT /api/notifications/rest`, and a job in the new jobs function pushes "休息结束" with the next set on that second. EventBridge Scheduler moved to M5-03.
 - **M5** was checked against the code at the retro: its ROADMAP section now names the user time zone, the AI allow-list for scheduled jobs and the scheduler module that the server jobs need.
 - **Thread rules**: one project thread per small task, with a short handoff once the context grows ("Project threads" in `docs/working-with-claude.md`).
 
@@ -38,6 +39,7 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 ## Blocked on bw
 
 - Lock-screen notifications (M5-01): on the iPhone, open the prod app from the Home Screen, signed in; Settings → 锁屏通知 → turn on → Allow → 发一条测试通知, then lock the phone and check the notification arrives and a tap opens Settings.
+- Rest alert (M5-02): with notifications on, complete a set, lock the phone, and check "休息结束" with the next set arrives within about a second of the rest's end and a tap opens the workout; then check that +15 s moves it and "开始下一组" before the end cancels it.
 
 - Move the dev records to prod: on dev, Settings → Diagnostics → Export all data; on prod (signed in), Settings → Diagnostics → Import from a file (M2-11). Also check that the iPhone's file picker shows the exported JSON.
 - Install the prod app on the iPhone (Safari, the prod URL from the Deploy run's Apply step, Share → Add to Home Screen) and add your account to prod's Cognito group `ai` to use AI there.
@@ -49,6 +51,7 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 
 ## Follow-ups (noticed, not in scope yet)
 
+- The rest sheet's hint after a rest that ended while the app was away (`restAwayHint`) still says no reminder comes while the phone is locked. Once bw has seen the M5-02 alert, reword it for a device with notifications on, or hide it there.
 - The plateau verdict (M4-13) judges weighted lifts only. A bodyweight exercise's most reps could use the same rule, with suggestions that add load or a harder variant instead of dropping weight.
 - `protein.spec.ts`, `strength-chart.spec.ts` and `weight-chart.spec.ts` each keep their own copy of the IndexedDB seeding helpers that `e2e/seed.ts` now holds (PR `m3/smarter-fill-suggestions`); move them to it.
 - `superset.spec.ts` "a set of a later round asks before it is completed" failed once on CI's iPhone SE (WebKit) and passed on the re-run (PR `m4/07-protein`, 2026-11-28): the options sheet was still open after its close button was tapped. A fail-then-pass is a defect: log the sheet's open and close events around that tap and measure before changing anything (L-023).
