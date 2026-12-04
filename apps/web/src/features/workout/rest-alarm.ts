@@ -38,3 +38,44 @@ export function createRestAlarmSender(api: ApiClient | null) {
     return queue
   }
 }
+
+export const restAlarmWatchConfig = {
+  // While the app is on screen at this time before the rest's end, the alert
+  // is cancelled: the in-app cue and the blue pill already tell the user. The
+  // margin lets the cancel reach the server before the job sends.
+  cancelBeforeEndMs: 5000,
+}
+
+type RestAlarmSender = ReturnType<typeof createRestAlarmSender>
+
+/**
+ * Keeps the server's alert for one rest only while the user may be away. The
+ * alert is sent when the rest starts, not when the page hides: iOS may suspend
+ * a page before `visibilitychange` fires (WebKit bug 207256), so a request
+ * made on hiding may never leave. Shortly before the end, a page still on
+ * screen cancels it, and a page hidden after that sends it again. A suspended
+ * page runs no timer, so a locked phone keeps its alert. Returns the cleanup.
+ */
+export function watchRestAlarm(
+  send: RestAlarmSender,
+  endsAt: string,
+  message: () => { title: string; body: string },
+  now: () => number = Date.now,
+): () => void {
+  const cancelAt = Date.parse(endsAt) - restAlarmWatchConfig.cancelBeforeEndMs
+  const check = () => {
+    const time = now()
+    if (document.visibilityState === 'visible') {
+      if (time >= cancelAt) void send({ endsAt: null })
+    } else if (time < Date.parse(endsAt)) {
+      void send({ endsAt, ...message() })
+    }
+  }
+  void send({ endsAt, ...message() })
+  const timer = setTimeout(check, Math.max(0, cancelAt - now()))
+  document.addEventListener('visibilitychange', check)
+  return () => {
+    clearTimeout(timer)
+    document.removeEventListener('visibilitychange', check)
+  }
+}
