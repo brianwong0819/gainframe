@@ -17,7 +17,7 @@ CloudFront (one domain)
                  ├─ Neon Postgres (Drizzle over the `pg` driver)
                  ├─ AI service layer → Claude (Anthropic API; Bedrock when enabled)
                  └─ Web Push
-EventBridge Scheduler → jobs Lambda (evening nudges every 30 minutes from M5-03; weekly report, plateau check)
+EventBridge Scheduler → jobs Lambda (evening nudges every 30 minutes from M5-03; weekly report); API → jobs Lambda (rest alarm, M5-02; plateau analysis after a finished workout, M5-05)
 API → jobs Lambda, asynchronous invocation (the rest alarm push, ADR-0011)
 SSM Parameter Store (secrets) · CloudWatch (logs, alarms) · AWS Budgets
 ```
@@ -70,7 +70,7 @@ Dependency direction: `web` → `shared`, `api` → `shared`. `shared` depends o
 
 ## Data model
 
-All synced tables: `id uuid` (client-generated UUIDv7), `user_id`, `created_at`, `updated_at`, `deleted_at`; on the server also `server_version`, and the server-only `sync_state` table holds each user's last `server_version` (`apps/api/src/db/schema.ts`); the server-only `deleted_users` table keeps the `sub` of each deleted account, so a push from a token issued before the deletion is refused. Units: kg, g, kcal (a weight shown in pounds is converted when typed and when shown). `weekly_summaries` and (from M5-05) `nudges` are written by the server and only pulled; `push_subscriptions`, `rest_alarms` and `ai_usage` are not synced.
+All synced tables: `id uuid` (client-generated UUIDv7), `user_id`, `created_at`, `updated_at`, `deleted_at`; on the server also `server_version`, and the server-only `sync_state` table holds each user's last `server_version` (`apps/api/src/db/schema.ts`); the server-only `deleted_users` table keeps the `sub` of each deleted account, so a push from a token issued before the deletion is refused. Units: kg, g, kcal (a weight shown in pounds is converted when typed and when shown). `weekly_summaries` and `plateau_analyses` (M5-05) are written by the server and only pulled; `push_subscriptions`, `rest_alarms` and `ai_usage` are not synced.
 
 | Table | Key fields |
 |---|---|
@@ -87,7 +87,8 @@ All synced tables: `id uuid` (client-generated UUIDv7), `user_id`, `created_at`,
 | weight_steps | equipment, weight_unit (`kg` or `lb`), step. How much one tap on the weight stepper adds for that equipment in that unit (M4-09); the step is kept in its own unit, not kg, because the stepper moves on a grid of the unit shown. One row per equipment and unit in meaning; the device reads the most recently updated one (`latestWeightSteps`), and equipment without a row uses `domainConfig.weightStepKg` / `weightStepLb`. Kept apart from `profiles`, which require the food targets. Sync version 10 added it |
 | weekly_summaries | week_start, stats jsonb, body, model, tokens_in, tokens_out |
 | dismissals | card (`lowMuscle`), local_date. The user put a Today card away on that day, which hides it until the next Monday (`dismissedThisWeek`, M5-03). A synced row rather than a device setting so the choice holds on every device and after a reinstall (L-051); kept apart from `profiles`, which require the food targets. One row per dismissal and never updated, so devices cannot conflict. Sync version 12 added it |
-| nudges | user_id, rule, local_date (primary key: one push per rule per day), snapshot jsonb (the figures it was sent with), sent_at. Written by the nudge job (M5-03, `apps/api/src/notifications/nudges.ts`); server-only until M5-05 adds kind (reminder/plateau), analysis, model, prompt_version and read_at and pulls it to the device |
+| nudges | user_id, rule, local_date (primary key: one push per rule per day), snapshot jsonb (the figures it was sent with), sent_at. Written by the nudge job (M5-03, `apps/api/src/notifications/nudges.ts`); server-only |
+| plateau_analyses | exercise_id, best_date (unique with user_id: one analysis per exercise and plateau), local_date, snapshot jsonb (the facts), analysis jsonb (the model's text with `{fact}` references; null when the call failed), model, prompt_version. Written by the plateau job (M5-05, `apps/api/src/jobs/plateau.ts`) under the user's sync state lock with the next `server_version`, and pulled to the device. A table of its own rather than columns on `nudges`, whose key is one row per rule and day |
 | push_subscriptions | endpoint (primary key), user_id, p256dh, auth, app_url (where a tap opens the app), locale (the device's language, which the server's own notifications are written in, M5-03; null from an older app reads as Chinese), created_at, updated_at. Server-only, one row per device that turned notifications on; a device signed in to another account moves to it; rows the push service reports gone are deleted ([ADR-0010](adr/0010-web-push-sender.md)) |
 | rest_alarms | user_id (primary key), ends_at, title, body (the device's wording for the alert), updated_at. Server-only: the end of the user's running rest, written by `PUT /api/notifications/rest` and deleted when the rest alarm job sends its push or the rest ends ([ADR-0011](adr/0011-rest-alarm-job.md)) |
 | ai_usage | user_id, day (UTC date, so a client cannot reset its cap by sending another date), feature, calls, input_tokens, output_tokens (server-only; a call is counted before it is made, which enforces the daily cap) |

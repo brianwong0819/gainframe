@@ -43,6 +43,7 @@ const app = createApp({
     started.push(job)
     return Promise.resolve()
   },
+  startPlateauJob: () => Promise.resolve(),
   now: () => NOW,
 })
 

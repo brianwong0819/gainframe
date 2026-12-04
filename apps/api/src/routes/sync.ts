@@ -10,6 +10,8 @@ import { z } from 'zod'
 import type { AppEnv } from '../context.ts'
 import type { Database } from '../db/client.ts'
 import { errorBody } from '../error-body.ts'
+import type { StartPlateauJob } from '../jobs/plateau.ts'
+import { errorFields } from '../log.ts'
 import { pullRows } from '../sync/pull.ts'
 import { AccountDeletedError, pushRows } from '../sync/push.ts'
 
@@ -62,7 +64,15 @@ function invalidRequest(c: Context<AppEnv>, error: z.ZodError) {
   return c.json(errorBody('invalid_request', 'Invalid sync request', c.var.requestId), 400)
 }
 
-export function syncRoutes(db: Database, now: () => Date = () => new Date()) {
+// A pushed workout that has ended: the last workout the plateau job may judge.
+const finishedWorkout = ({ table, row }: { table: string; row: Record<string, unknown> }) =>
+  table === 'workouts' && typeof row.endedAt === 'string'
+
+export function syncRoutes(
+  db: Database,
+  startPlateauJob: StartPlateauJob,
+  now: () => Date = () => new Date(),
+) {
   return new Hono<AppEnv>()
     .use(requireSyncVersion)
     .post('/push', async (c) => {
@@ -93,6 +103,18 @@ export function syncRoutes(db: Database, now: () => Date = () => new Date()) {
         rejected: count('rejected'),
         rejectedIssues: [...issues].slice(0, LOGGED_ISSUES_MAX).join(', '),
       })
+      // A finished workout may complete a plateau (M5-05); only members of the
+      // `ai` group get the analysis. The push succeeds whether or not it starts.
+      const finished = rows.some(
+        (row, index) => results[index]?.status === 'applied' && finishedWorkout(row),
+      )
+      if (finished && c.var.aiAllowed === true) {
+        await startPlateauJob({ job: 'plateau', userId: signedInUser(c) }).catch(
+          (error: unknown) => {
+            c.var.log.error('plateau job not started', errorFields(error))
+          },
+        )
+      }
       return c.json({ results } satisfies PushResponse)
     })
     .get('/pull', async (c) => {

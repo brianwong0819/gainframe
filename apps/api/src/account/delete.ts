@@ -5,6 +5,7 @@ import {
   aiUsage,
   deletedUsers,
   nudges,
+  plateauAnalyses,
   pushSubscriptions,
   restAlarms,
   syncedTables,
@@ -12,7 +13,7 @@ import {
 } from '../db/schema.ts'
 
 // Removes every row of one user (synced tables, sync state, AI usage, push
-// subscriptions, rest alarm, nudges), in one transaction: account deletion (M2-10)
+// subscriptions, rest alarm, nudges, plateau analyses), in one transaction: account deletion (M2-10)
 // erases, so rows are deleted rather than soft-deleted. The user's sync state is
 // locked first, as a push locks it, so a push in flight finishes before the
 // delete or starts after it, and a push after it finds the user in
@@ -37,6 +38,7 @@ export async function deleteUserRows(
     await tx.delete(pushSubscriptions).where(eq(pushSubscriptions.userId, userId))
     await tx.delete(restAlarms).where(eq(restAlarms.userId, userId))
     await tx.delete(nudges).where(eq(nudges.userId, userId))
+    await tx.delete(plateauAnalyses).where(eq(plateauAnalyses.userId, userId))
     await tx
       .insert(deletedUsers)
       .values({ userId, deletedAt: now.toISOString() })

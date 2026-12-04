@@ -2,6 +2,7 @@
 // functions used by both apps.
 export { AI_GROUP, groupsAllowAi } from './ai-access.ts'
 export { type ApiError, apiErrorSchema } from './api-error.ts'
+export { uuidv7 } from './id.ts'
 export {
   CLIENT_ERROR_MESSAGE_MAX,
   CLIENT_ERROR_REPORT_BYTES_MAX,

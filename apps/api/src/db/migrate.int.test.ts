@@ -32,6 +32,7 @@ describe('migrations (real Postgres)', () => {
       'plan_days',
       'plan_items',
       'plans',
+      'plateau_analyses',
       'profiles',
       'push_subscriptions',
       'rest_alarms',
