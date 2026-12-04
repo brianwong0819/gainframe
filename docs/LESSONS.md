@@ -60,6 +60,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-063 · 2026-12-04 · ai · "肉干面包" was logged as pork jerky and white bread with butter
+- **What happened:** bw described a bak kwa bun as "肉干面包". Text-meal v3 returned 50 g of generic pork jerky with its own figures and 60 g of the table's "White bread with butter". The bun holds one thin slice of bak kwa, and bw named no butter.
+- **Root cause:** the table has "Bak kwa" with the Chinese name 肉干（Bak kwa）, but the prompt's table lines carried only English names and aliases, so a Chinese description did not find it. The prompt also did not say to read a description as local food first, did not forbid parts the user never named, and did not say how much of each part a local food holds.
+- **Fix:** PR `m3/text-meal-v4-local-dishes`: text-meal prompt v4 lists each entry's Chinese name, reads descriptions as Malaysian and Singaporean food first, never adds a spread, filling or side the user did not name (a part takes its plain entry), and weighs a part as the local food holds it.
+- **Prevention:** `food.int.test.ts` checks that the text prompt's lines carry the Chinese name; "Food estimates" in `docs/ai.md` states the local-first and nothing-added rules.
+- **Status:** documented
+
 ### L-062 · 2026-12-03 · ai · "咸蛋炸非洲鱼" was logged as sambal fried tilapia
 - **What happened:** bw described a meal as "咸蛋炸非洲鱼" (salted egg fried tilapia). Text prompt v2 returned the table's "参巴炸非洲鲫鱼" (sambal fried tilapia), so the confirm screen showed another dish's name and figures.
 - **Root cause:** the prompt said to use null "only when no entry is close", and a fried tilapia with another sauce counted as close. A salted egg yolk coating changes fat and energy, and the swapped name hid that the figures were another dish's. The rule favoured table figures over the dish the user named.

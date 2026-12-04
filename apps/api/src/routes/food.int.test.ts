@@ -322,6 +322,10 @@ describe('POST /api/food/estimate-text', () => {
       expect.objectContaining({ entryId: rice.id, proteinG: rice.proteinPer100G * 2 }),
     ])
     expect(textOf(provider.requests[0] ?? { messages: [] })).toContain('一碗白饭')
+    // Since text-meal v4 a line carries the entry's Chinese name, for descriptions in Chinese.
+    expect(provider.requests[0]?.system.split('\n')).toContain(
+      [visionIds.toPrompt(rice.id), rice.nameEn, rice.nameZh, ...rice.aliases].join('\t'),
+    )
     expect(aiLine()).toMatchObject({ feature: 'textMeal', outcome: 'ok' })
   })
 
