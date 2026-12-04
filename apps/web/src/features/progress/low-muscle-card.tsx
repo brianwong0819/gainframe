@@ -4,6 +4,7 @@ import {
   addDays,
   dismissedThisWeek,
   domainConfig,
+  exerciseMuscles,
   type LocalDate,
   lowMuscle,
   muscleVolume,
@@ -20,7 +21,7 @@ import { Pressable, PressableLink } from '@/ui/pressable'
 import { Verdict } from '@/ui/verdict'
 
 import { muscleLevels } from './muscle-section'
-import { muscleMap, readMuscleData } from './use-muscle-week'
+import { readMuscleData } from './use-muscle-week'
 
 const loadDismissals = () => db.dismissals.where('card').equals('lowMuscle').toArray()
 
@@ -38,7 +39,7 @@ export function LowMuscleCard({ today }: { today: LocalDate }) {
   const locale = useLocale()
   const read = useCallback(async () => {
     const data = await readMuscleData()
-    const muscles = muscleMap(data.custom)
+    const muscles = exerciseMuscles(data.custom)
     const low = lowMuscle({ ...data, muscles, today })
     if (low === null) return null
     const { days } = domainConfig.muscleVolume

@@ -1,12 +1,10 @@
 'use client'
 
-import { displayWeight, domainConfig } from '@gainframe/shared'
+import { displayWeight, domainConfig, type PlateauVerdict } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 
 import { formatShortDay } from '@/features/history/dates'
 import { formatSetWeight } from '@/features/workout/exercise-info'
-
-import type { PlateauVerdict } from './use-strength'
 
 /**
  * The plateau card on the exercise page ("Plateau verdict" in

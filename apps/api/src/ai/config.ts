@@ -30,7 +30,12 @@ export const aiConfig = z
     region: z.string().min(1),
     // Remembered corrections sent with a photo estimate as reference.
     visionCorrectionsMax: z.int().min(0),
-    features: z.object({ vision: featureSchema, textMeal: featureSchema, check: featureSchema }),
+    features: z.object({
+      vision: featureSchema,
+      textMeal: featureSchema,
+      plateau: featureSchema,
+      check: featureSchema,
+    }),
   })
   .parse({
     provider: 'anthropic',
@@ -53,6 +58,15 @@ export const aiConfig = z
         timeoutMs: 12_000,
         dailyCap: FOOD_ESTIMATES_PER_DAY,
         promptVersion: 4,
+      },
+      // Once per exercise and plateau (M5-05), written as both languages.
+      plateau: {
+        model: 'claude-haiku-5-5',
+        effort: 'medium',
+        maxTokens: 2048,
+        timeoutMs: 20_000,
+        dailyCap: 5,
+        promptVersion: 1,
       },
       // The deploy's one real call (ai-check.ts); its cap covers a busy day of deploys.
       check: {

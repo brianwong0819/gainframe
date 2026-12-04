@@ -2,11 +2,10 @@
 
 import {
   addDays,
-  BUILT_IN_EXERCISES,
   domainConfig,
   type Exercise,
+  exerciseMuscles,
   type LocalDate,
-  type MuscleGroup,
   type MuscleVolume,
   muscleVolume,
   toLocalDate,
@@ -29,19 +28,6 @@ export const readMuscleData = async () => {
     db.exercises.toArray(),
   ])
   return { workouts, sets, custom }
-}
-
-// Each exercise's primary and secondary muscles, built-in and the user's own,
-// for `muscleVolume`.
-export function muscleMap(
-  custom: readonly Exercise[],
-): Map<string, { muscle: MuscleGroup; secondaryMuscles: readonly MuscleGroup[] }> {
-  return new Map(
-    [...BUILT_IN_EXERCISES, ...custom].map(({ id, muscle, secondaryMuscles }) => [
-      id,
-      { muscle, secondaryMuscles },
-    ]),
-  )
 }
 
 export interface MuscleWeek {
@@ -71,7 +57,7 @@ export function useMuscleWeek(
   const data = useLiveQuery(readMuscleData)
   if (data === undefined) return undefined
 
-  const muscles = muscleMap(data.custom)
+  const muscles = exerciseMuscles(data.custom)
   const { days, directDays } = domainConfig.muscleVolume
   const to = week === null ? today : week.to
   const from = week === null ? addDays(today, 1 - days) : week.from

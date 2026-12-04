@@ -1,5 +1,6 @@
+import { BUILT_IN_EXERCISES } from '../built-in-exercises.ts'
 import { domainConfig } from '../config.ts'
-import { type MuscleGroup, muscleGroupSchema } from '../schemas/exercise.ts'
+import { type Exercise, type MuscleGroup, muscleGroupSchema } from '../schemas/exercise.ts'
 import type { LocalDate } from '../schemas/row.ts'
 import type { Workout, WorkoutSet } from '../schemas/workout.ts'
 
@@ -9,6 +10,21 @@ export type TrainedMuscle = Exclude<MuscleGroup, 'full_body'>
 export const TRAINED_MUSCLES: readonly TrainedMuscle[] = muscleGroupSchema.options.filter(
   (muscle): muscle is TrainedMuscle => muscle !== 'full_body',
 )
+
+export type ExerciseMuscles = ReadonlyMap<
+  string,
+  { muscle: MuscleGroup; secondaryMuscles: readonly MuscleGroup[] }
+>
+
+/** Each exercise's primary and secondary muscles, built-in and the user's own, for `muscleVolume`. */
+export function exerciseMuscles(custom: readonly Exercise[]): ExerciseMuscles {
+  return new Map(
+    [...BUILT_IN_EXERCISES, ...custom].map(({ id, muscle, secondaryMuscles }) => [
+      id,
+      { muscle, secondaryMuscles },
+    ]),
+  )
+}
 
 export interface MuscleContribution {
   exerciseId: string
@@ -43,7 +59,7 @@ export function muscleVolume(input: {
     WorkoutSet,
     'workoutId' | 'exerciseId' | 'kind' | 'completedAt' | 'deletedAt'
   >[]
-  muscles: ReadonlyMap<string, { muscle: MuscleGroup; secondaryMuscles: readonly MuscleGroup[] }>
+  muscles: ExerciseMuscles
   from: LocalDate
   to: LocalDate
 }): Record<TrainedMuscle, MuscleVolume> {

@@ -5,6 +5,7 @@ import {
   displayWeight,
   type LocalDate,
   type Plateau,
+  plateauVerdict,
   type StrengthMeasure,
   type StrengthPoint,
   strengthHistory,
@@ -29,7 +30,7 @@ import { Verdict } from '@/ui/verdict'
 
 import { PlateauCard } from './plateau-card'
 import { StrengthChart, StrengthLegend } from './strength-chart'
-import { plateauVerdict, type StrengthData, strengthSpan, useStrengthData } from './use-strength'
+import { type StrengthData, strengthSpan, useStrengthData } from './use-strength'
 
 const weightMeasures = ['e1rm', 'heaviest'] as const
 const RECENT_LISTED = 5
@@ -79,8 +80,8 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string | null }) 
   const span = strengthSpan(data, exerciseId, measure, today)
   const count = span.all.length
   const verdict = plateauVerdict({
-    data,
-    entry,
+    log: data,
+    exercise: entry,
     points: measure === 'heaviest' ? strengthSpan(data, exerciseId, 'e1rm', today).all : span.all,
     today,
   })

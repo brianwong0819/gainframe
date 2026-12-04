@@ -4,6 +4,7 @@ import {
   addDays,
   displayWeight,
   type LocalDate,
+  plateauVerdict,
   type StrengthMeasure,
   type StrengthPoint,
   toLocalDate,
@@ -20,13 +21,7 @@ import { Chevron } from '@/ui/chevron'
 import { Pressable, PressableLink } from '@/ui/pressable'
 
 import { at } from './strength-chart'
-import {
-  plateauVerdict,
-  SPAN_DAYS,
-  type StrengthData,
-  strengthSpan,
-  useStrengthData,
-} from './use-strength'
+import { SPAN_DAYS, type StrengthData, strengthSpan, useStrengthData } from './use-strength'
 
 // The card lists the most trained exercises first; the rest open on a tap.
 const LISTED = 3
@@ -57,7 +52,7 @@ function lifts(data: StrengthData, today: LocalDate): Lift[] {
       if (all.length === 0) return []
       const start = addDays(today, 1 - SPAN_DAYS)
       const recent = all.filter(({ localDate }) => localDate >= start).length
-      const verdict = plateauVerdict({ data, entry, points: all, today })
+      const verdict = plateauVerdict({ log: data, exercise: entry, points: all, today })
       const flatWeeks = verdict === null ? null : Math.floor(verdict.plateau.days / 7)
       return [{ entry, measure, points, recent, flatWeeks }]
     })
