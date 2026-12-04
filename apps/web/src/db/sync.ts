@@ -2,8 +2,10 @@
 // entries a push settles, and how a pulled page is applied. Only src/sync calls
 // these; the network side lives there.
 import {
+  pulledRowSchemas,
+  type PulledTableName,
+  pulledTableNameSchema,
   type PushResult,
-  syncedRowSchemas,
   type SyncedTableName,
   syncedTableNameSchema,
 } from '@gainframe/shared'
@@ -29,7 +31,7 @@ export interface PushEntry {
 
 const keyOf = (table: string, rowId: string) => `${table} ${rowId}`
 
-function syncedTable(db: GainframeDb, table: SyncedTableName) {
+function syncedTable(db: GainframeDb, table: PulledTableName) {
   return db.table<SyncedRow & Record<string, unknown>, string>(table)
 }
 
@@ -154,7 +156,7 @@ export async function readCursor(db: GainframeDb, userId: string): Promise<numbe
 }
 
 export interface PulledRow {
-  table: SyncedTableName
+  table: PulledTableName
   row: Record<string, unknown>
 }
 
@@ -169,7 +171,8 @@ export async function applyPulledPage(
   rows: PulledRow[],
   cursor: number,
 ): Promise<PulledRow[]> {
-  return db.transaction('rw', [db.settings, ...syncedTables(db)], async () => {
+  const tables = pulledTableNameSchema.options.map((table) => syncedTable(db, table))
+  return db.transaction('rw', [db.settings, ...tables], async () => {
     // A sign-out or a cleared device while the page was on its way: the rows
     // belong to an account no longer on this device.
     if (parseSession(await db.settings.get('authSession'))?.userId !== userId) {
@@ -177,7 +180,7 @@ export async function applyPulledPage(
     }
     const invalid: PulledRow[] = []
     for (const pulled of rows) {
-      const parsed = syncedRowSchemas[pulled.table].safeParse(pulled.row)
+      const parsed = pulledRowSchemas[pulled.table].safeParse(pulled.row)
       if (!parsed.success) {
         invalid.push(pulled)
         continue

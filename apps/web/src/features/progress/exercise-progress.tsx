@@ -119,7 +119,7 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string | null }) 
         draw={!switched}
         flat={measure !== 'heaviest' && verdict !== null ? verdict.plateau : null}
       />
-      {verdict !== null && <PlateauCard verdict={verdict} />}
+      {verdict !== null && <PlateauCard exerciseId={exerciseId} verdict={verdict} />}
       {count > 0 && (
         <ExerciseBests
           data={data}

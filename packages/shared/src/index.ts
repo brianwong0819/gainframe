@@ -190,6 +190,8 @@ export {
   type FactUnit,
   type PlateauAnalysis,
   plateauAnalysisReplySchema,
+  type PlateauAnalysisRow,
+  plateauAnalysisRowSchema,
   plateauAnalysisSchema,
   type PlateauSnapshot,
   plateauSnapshotSchema,
@@ -341,6 +343,9 @@ export { type WeightStep, weightStepSchema } from './schemas/weight-step.ts'
 export { type Dismissal, dismissalSchema } from './schemas/dismissal.ts'
 export {
   type PullResponse,
+  type PulledTableName,
+  pulledRowSchemas,
+  pulledTableNameSchema,
   pullResponseSchema,
   type PushRejection,
   pushRejectionSchema,

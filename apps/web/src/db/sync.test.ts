@@ -159,6 +159,38 @@ describe('pulled page', () => {
     expect(await db.exercises.get(local.id)).toMatchObject({ nameZh: '新' })
   })
 
+  it('stores a plateau analysis the server wrote, without queueing it', async () => {
+    const at = '2026-11-22T07:00:00.000Z'
+    const row = {
+      id: '019ab000-0000-7000-8000-000000000003',
+      userId: 'sub-1',
+      createdAt: at,
+      updatedAt: at,
+      deletedAt: null,
+      exerciseId: '00000000-0000-7000-8000-000000000001',
+      bestDate: '2026-11-04',
+      localDate: '2026-11-22',
+      snapshot: {
+        exerciseId: '00000000-0000-7000-8000-000000000001',
+        bestDate: '2026-11-04',
+        measure: 'e1rm',
+        advice: 'moreSets',
+        adviceReason: null,
+        muscle: 'chest',
+        zones: { chest: 'low' },
+        phase: null,
+        facts: { weeks_flat: { value: 2, unit: 'weeks' } },
+      },
+      analysis: null,
+      model: null,
+      promptVersion: null,
+    }
+    const invalid = await applyPulledPage(db, 'sub-1', [{ table: 'plateauAnalyses', row }], 3)
+    expect(invalid).toEqual([])
+    expect(await db.plateauAnalyses.get(row.id)).toEqual(row)
+    await expect(db.outbox.count()).resolves.toBe(0)
+  })
+
   it('starts from the beginning for another account', async () => {
     await applyPulledPage(db, 'sub-1', [], 9)
     await expect(readCursor(db, 'sub-2')).resolves.toBe(0)

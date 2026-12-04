@@ -1073,6 +1073,8 @@
           "title": "Drop to {weight} for now",
           "reason": "Every set of the last {workouts} workouts stopped at {reps} reps, the bottom of the plan's range. Go {percent}% lighter than {from}, build the reps up, then add the weight back step by step."
         },
+        "why": "Why it stalled",
+        "aiTag": "AI",
         "basis": "Best: {set} on {date}, not beaten in the {count} workouts since"
       },
       "since": "since {date}",

@@ -17,12 +17,13 @@ import {
   type Plan,
   type PlanDay,
   type PlanItem,
+  type PlateauAnalysisRow,
   type Profile,
   sharedValueChanges,
   type SyncedTableName,
   type WeightStep,
-  type Workout,
   weightUnitSchema,
+  type Workout,
   type WorkoutExercise,
   type WorkoutSet,
 } from '@gainframe/shared'
@@ -107,6 +108,8 @@ export class GainframeDb extends Dexie {
   exerciseUnits!: Table<ExerciseUnit, string>
   weightSteps!: Table<WeightStep, string>
   dismissals!: Table<Dismissal, string>
+  // Written by the server and only pulled (M5-05).
+  plateauAnalyses!: Table<PlateauAnalysisRow, string>
   pendingPhotos!: Table<PendingPhoto, string>
   outbox!: EntityTable<OutboxEntry, 'seq'>
   errors!: EntityTable<ErrorLogEntry, 'seq'>
@@ -259,6 +262,8 @@ export class GainframeDb extends Dexie {
       )
     // M5-03: the cards the user put away for the week.
     this.version(20).stores({ dismissals: 'id, card' })
+    // M5-05: the server's plateau analyses, pulled with the synced tables.
+    this.version(21).stores({ plateauAnalyses: 'id, exerciseId' })
   }
 }
 

@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 import { muscleGroupSchema } from './exercise.ts'
 import { phaseSchema } from './profile.ts'
-import { localDateSchema } from './row.ts'
+import { localDateSchema, syncedRowSchema } from './row.ts'
 
 // The plateau analysis (M5-05, "Prompts" in docs/ai.md): code computes a
 // snapshot of the plateau and the training and eating around it; the model
@@ -67,6 +67,21 @@ export const plateauAnalysisSchema = z.strictObject({
   en: analysisTextSchema,
 })
 export type PlateauAnalysis = z.infer<typeof plateauAnalysisSchema>
+
+// A stored analysis as the device pulls it: written by the server's plateau
+// job, never pushed (`pulledRowSchemas` in sync.ts). `analysis` is null when
+// the model call failed; `bestDate` matches the plateau's best workout, so
+// the device shows it only while that plateau holds.
+export const plateauAnalysisRowSchema = syncedRowSchema.extend({
+  exerciseId: z.uuid(),
+  bestDate: localDateSchema,
+  localDate: localDateSchema,
+  snapshot: plateauSnapshotSchema,
+  analysis: plateauAnalysisSchema.nullable(),
+  model: z.string().nullable(),
+  promptVersion: z.int().positive().nullable(),
+})
+export type PlateauAnalysisRow = z.infer<typeof plateauAnalysisRowSchema>
 
 const REFERENCE = /\{([^{}]*)\}/g
 

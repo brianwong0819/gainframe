@@ -2,11 +2,11 @@
 // version order. All tables are read in one repeatable-read snapshot: separate
 // snapshots could include a row from a push that committed between two reads
 // while missing an earlier row of the same push, and the cursor would skip it.
-import { type PullResponse, syncConfig, syncedTableNameSchema } from '@gainframe/shared'
+import { pulledTableNameSchema, type PullResponse, syncConfig } from '@gainframe/shared'
 import { and, asc, eq, gt } from 'drizzle-orm'
 
 import type { Database } from '../db/client.ts'
-import { syncedTables } from '../db/schema.ts'
+import { pulledTables } from '../db/schema.ts'
 
 export async function pullRows(
   db: Database,
@@ -17,8 +17,8 @@ export async function pullRows(
   const changed = await db.transaction(
     async (tx) => {
       const pages = []
-      for (const table of syncedTableNameSchema.options) {
-        const columns = syncedTables[table]
+      for (const table of pulledTableNameSchema.options) {
+        const columns = pulledTables[table]
         const rows = await tx
           .select()
           .from(columns)

@@ -30,6 +30,7 @@ import {
 } from '../db/schema.ts'
 import { parseDatabaseUrl } from '../env.ts'
 import { createLogger } from '../log.ts'
+import { pullRows } from '../sync/pull.ts'
 import { saveSubscription } from '../notifications/subscriptions.ts'
 import type { SendNotification } from '../notifications/web-push.ts'
 import { runPlateauJob } from './plateau.ts'
@@ -211,6 +212,10 @@ describe('plateau job (real Postgres)', () => {
     // Written under the sync state with the user's latest version, so a pull sees it.
     const [state] = await db.select().from(syncState).where(eq(syncState.userId, userId))
     expect(saved.serverVersion).toBe(state?.serverVersion)
+    const pulled = await pullRows(db, userId, (state?.serverVersion ?? 1) - 1)
+    expect(pulled.rows.map(({ table, row }) => [table, row.id])).toEqual([
+      ['plateauAnalyses', saved.id],
+    ])
     expect(sent.map(({ notification }) => [notification.title, notification.navigate])).toEqual([
       ['杠铃卧推 4 周没涨', `https://app.test/progress/exercise#${bench.id}`],
     ])

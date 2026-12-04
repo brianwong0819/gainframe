@@ -7,6 +7,7 @@ import { exerciseSchema } from './exercise.ts'
 import { exerciseUnitSchema } from './exercise-unit.ts'
 import { foodSchema, mealItemSchema, mealSchema } from './food.ts'
 import { planDaySchema, planItemSchema, planSchema } from './plan.ts'
+import { plateauAnalysisRowSchema } from './plateau-analysis.ts'
 import { profileSchema } from './profile.ts'
 import { weightStepSchema } from './weight-step.ts'
 import { workoutExerciseSchema, workoutSchema, workoutSetSchema } from './workout.ts'
@@ -26,8 +27,9 @@ import { workoutExerciseSchema, workoutSchema, workoutSetSchema } from './workou
 // older app fails to parse in a pull. Version 11 (M5-01) adds the profile's
 // `timeZone` and `kcalTargetSetAt`, which an older app would clear in a push.
 // Version 12 (M5-03) adds the dismissed cards, which an older app fails to
-// parse in a pull.
-export const SYNC_VERSION = 12
+// parse in a pull. Version 13 (M5-05) adds the plateau analyses, which an
+// older app fails to parse in a pull.
+export const SYNC_VERSION = 13
 export const SYNC_VERSION_HEADER = 'x-gainframe-sync-version'
 
 // Synced tables by their Dexie names; the server's Drizzle tables use the same keys.
@@ -52,6 +54,14 @@ export const syncedRowSchemas = {
 export const syncedTableNameSchema = z.object(syncedRowSchemas).keyof()
 
 export type SyncedTableName = z.infer<typeof syncedTableNameSchema>
+
+// Every table a pull returns: the synced tables, and those the server writes
+// and a client never pushes (ADR-0003).
+export const pulledRowSchemas = { ...syncedRowSchemas, plateauAnalyses: plateauAnalysisRowSchema }
+
+export const pulledTableNameSchema = z.object(pulledRowSchemas).keyof()
+
+export type PulledTableName = z.infer<typeof pulledTableNameSchema>
 
 // A row as it travels in a push or pull. A push checks `row` against the table's
 // schema one row at a time, so one bad row is rejected without failing the batch.
@@ -94,7 +104,7 @@ export const pushResponseSchema = z.object({ results: z.array(pushResultSchema) 
 // Rows changed after `cursor`, in the order the server applied them. The client
 // stores `cursor` once the page is applied and asks again while `more` is true.
 export const pullResponseSchema = z.object({
-  rows: z.array(syncedRowEnvelopeSchema),
+  rows: z.array(z.object({ table: pulledTableNameSchema, row: z.record(z.string(), z.unknown()) })),
   cursor: z.int().min(0),
   more: z.boolean(),
 })

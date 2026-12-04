@@ -93,6 +93,54 @@ test('a flat lift is amber on the strength card and its page suggests one change
   await expect(advice.getByText(/之后练了 5 次都没超过/)).toBeVisible()
 })
 
+test("the model's explanation follows the suggestion with the AI tag and real numbers", async ({
+  page,
+}) => {
+  await seedFlat(page, BENCH, 60)
+  const at = new Date(Date.now() - DAY_MS).toISOString()
+  const best = new Date(Date.now() - 30 * DAY_MS - 60 * 60 * 1000).toLocaleDateString('en-CA')
+  const row = { userId: 'user', deletedAt: null, createdAt: at, updatedAt: at }
+  const analysis = {
+    why: '停了 {weeks_flat}，胸每周只有 {sets_week_chest}。',
+    next: '每周加 {add_sets}。',
+  }
+  // An analysis of an earlier plateau of the same lift is not shown.
+  const earlier = { ...analysis, why: '早先的分析' }
+  const stored = (bestDate: string, text: typeof analysis) => ({
+    ...row,
+    id: uuidv7(Date.now() - DAY_MS + (bestDate === best ? 0 : 1)),
+    exerciseId: BENCH,
+    bestDate,
+    localDate: new Date().toLocaleDateString('en-CA'),
+    snapshot: {
+      exerciseId: BENCH,
+      bestDate,
+      measure: 'e1rm',
+      advice: 'moreSets',
+      adviceReason: null,
+      muscle: 'chest',
+      zones: { chest: 'low' },
+      phase: 'bulk',
+      facts: {
+        weeks_flat: { value: 4, unit: 'weeks' },
+        sets_week_chest: { value: 3.5, unit: 'sets' },
+        add_sets: { value: 2, unit: 'sets' },
+      },
+    },
+    analysis: { zh: text, en: text },
+    model: 'claude-haiku-5-5',
+    promptVersion: 1,
+  })
+  await put(page, { plateauAnalyses: [stored(best, analysis), stored('2026-01-05', earlier)] })
+  await page.goto(`/progress/exercise#${BENCH}`)
+  const why = page.getByTestId('plateau-why')
+  await expect(why.getByText('为什么停滞')).toBeVisible()
+  await expect(why.getByText('AI', { exact: true })).toBeVisible()
+  await expect(why.getByText('停了 4 周，胸每周只有 3.5 组。')).toBeVisible()
+  await expect(why.getByText('每周加 2 组。')).toBeVisible()
+  await expect(page.getByText('早先的分析')).toHaveCount(0)
+})
+
 test('a bodyweight exercise stuck at its most reps suggests load or a harder variant', async ({
   page,
 }) => {
