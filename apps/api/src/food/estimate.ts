@@ -21,6 +21,7 @@ import type { z } from 'zod'
 import * as textMealV1 from '../../prompts/text-meal/v1.ts'
 import * as textMealV2 from '../../prompts/text-meal/v2.ts'
 import * as textMealV3 from '../../prompts/text-meal/v3.ts'
+import * as textMealV4 from '../../prompts/text-meal/v4.ts'
 import * as visionV2 from '../../prompts/vision/v2.ts'
 import * as visionV3 from '../../prompts/vision/v3.ts'
 import * as visionV4 from '../../prompts/vision/v4.ts'
@@ -64,9 +65,16 @@ const POSITION_IDS: PromptIds = {
 
 // Entry names only, never nutrients: the model picks an entry instead of
 // inventing figures ("Food estimates" in docs/ai.md).
-const tableLines = (ids: PromptIds) =>
+// Since text-meal v4 a line also carries the entry's Chinese name, so a
+// description in Chinese finds its entry; photos keep the shorter lines.
+const tableLines = (ids: PromptIds, chineseNames = false) =>
   FOOD_TABLE.map((entry) =>
-    [ids.toPrompt(entry.id), entry.nameEn, ...entry.aliases].join('\t'),
+    [
+      ids.toPrompt(entry.id),
+      entry.nameEn,
+      ...(chineseNames ? [entry.nameZh] : []),
+      ...entry.aliases,
+    ].join('\t'),
   ).join('\n')
 
 // The reply format, plus the checks against the table that the output format
@@ -191,15 +199,20 @@ export function visionPromptFor(version: number) {
 }
 
 // The prompt versions of the text estimate (M3-10); config chooses one.
-const TEXT_MEAL_PROMPTS: Readonly<Record<number, { prompt: typeof textMealV2; ids: PromptIds }>> = {
-  1: { prompt: textMealV1, ids: TABLE_IDS },
-  2: { prompt: textMealV2, ids: POSITION_IDS },
-  3: { prompt: textMealV3, ids: POSITION_IDS },
+const TEXT_MEAL_PROMPTS: Readonly<
+  Record<number, { prompt: typeof textMealV4; ids: PromptIds; chineseNames: boolean }>
+> = {
+  1: { prompt: textMealV1, ids: TABLE_IDS, chineseNames: false },
+  2: { prompt: textMealV2, ids: POSITION_IDS, chineseNames: false },
+  3: { prompt: textMealV3, ids: POSITION_IDS, chineseNames: false },
+  4: { prompt: textMealV4, ids: POSITION_IDS, chineseNames: true },
 }
 
 const textMeal = versionOf(TEXT_MEAL_PROMPTS, aiConfig.features.textMeal.promptVersion, 'text-meal')
 
-export const TEXT_MEAL_SYSTEM = textMeal.prompt.system(tableLines(textMeal.ids))
+export const TEXT_MEAL_SYSTEM = textMeal.prompt.system(
+  tableLines(textMeal.ids, textMeal.chineseNames),
+)
 export const textMealReplyCheckedSchema = textMealReplySchema.superRefine(tableIssues(textMeal.ids))
 export const textMealReplyToTable = withTableIds<TextMealReply>(textMeal.ids)
 
