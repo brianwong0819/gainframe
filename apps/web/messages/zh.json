@@ -1073,6 +1073,8 @@
           "title": "重量先降到 {weight}",
           "reason": "最近 {workouts} 次每组都只做到 {reps} 次，卡在计划次数的下限。从 {from} 降 {percent}%，把次数做上去，再一档档加回来。"
         },
+        "why": "为什么停滞",
+        "aiTag": "AI",
         "basis": "最好的一次是 {date} 的 {set}，之后练了 {count} 次都没超过"
       },
       "since": "{date}以来",

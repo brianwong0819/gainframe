@@ -9,6 +9,7 @@ import {
   planDaySchema,
   planItemSchema,
   planSchema,
+  plateauAnalysisRowSchema,
   profileSchema,
   weightStepSchema,
   workoutExerciseSchema,
@@ -20,34 +21,39 @@ import type { PgTable } from 'drizzle-orm/pg-core'
 import { describe, expect, it } from 'vitest'
 import type { ZodObject } from 'zod'
 
-import { syncedTables } from './schema.ts'
+import { pulledTables } from './schema.ts'
 
 // The row schema each server table mirrors (ADR-0003).
 const mirrors = [
-  { name: 'exercises', table: syncedTables.exercises, schema: exerciseSchema },
-  { name: 'plans', table: syncedTables.plans, schema: planSchema },
-  { name: 'planDays', table: syncedTables.planDays, schema: planDaySchema },
-  { name: 'planItems', table: syncedTables.planItems, schema: planItemSchema },
-  { name: 'workouts', table: syncedTables.workouts, schema: workoutSchema },
+  { name: 'exercises', table: pulledTables.exercises, schema: exerciseSchema },
+  { name: 'plans', table: pulledTables.plans, schema: planSchema },
+  { name: 'planDays', table: pulledTables.planDays, schema: planDaySchema },
+  { name: 'planItems', table: pulledTables.planItems, schema: planItemSchema },
+  { name: 'workouts', table: pulledTables.workouts, schema: workoutSchema },
   {
     name: 'workoutExercises',
-    table: syncedTables.workoutExercises,
+    table: pulledTables.workoutExercises,
     schema: workoutExerciseSchema,
   },
-  { name: 'workoutSets', table: syncedTables.workoutSets, schema: workoutSetSchema },
-  { name: 'meals', table: syncedTables.meals, schema: mealSchema },
-  { name: 'mealItems', table: syncedTables.mealItems, schema: mealItemSchema },
-  { name: 'profiles', table: syncedTables.profiles, schema: profileSchema },
-  { name: 'bodyMetrics', table: syncedTables.bodyMetrics, schema: bodyMetricSchema },
-  { name: 'foods', table: syncedTables.foods, schema: foodSchema },
+  { name: 'workoutSets', table: pulledTables.workoutSets, schema: workoutSetSchema },
+  { name: 'meals', table: pulledTables.meals, schema: mealSchema },
+  { name: 'mealItems', table: pulledTables.mealItems, schema: mealItemSchema },
+  { name: 'profiles', table: pulledTables.profiles, schema: profileSchema },
+  { name: 'bodyMetrics', table: pulledTables.bodyMetrics, schema: bodyMetricSchema },
+  { name: 'foods', table: pulledTables.foods, schema: foodSchema },
   {
     name: 'exerciseUnits',
-    table: syncedTables.exerciseUnits,
+    table: pulledTables.exerciseUnits,
     schema: exerciseUnitSchema,
   },
-  { name: 'weightSteps', table: syncedTables.weightSteps, schema: weightStepSchema },
-  { name: 'dismissals', table: syncedTables.dismissals, schema: dismissalSchema },
-] satisfies { name: keyof typeof syncedTables; table: PgTable; schema: ZodObject }[]
+  { name: 'weightSteps', table: pulledTables.weightSteps, schema: weightStepSchema },
+  { name: 'dismissals', table: pulledTables.dismissals, schema: dismissalSchema },
+  {
+    name: 'plateauAnalyses',
+    table: pulledTables.plateauAnalyses,
+    schema: plateauAnalysisRowSchema,
+  },
+] satisfies { name: keyof typeof pulledTables; table: PgTable; schema: ZodObject }[]
 
 const snakeCase = (key: string) => key.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`)
 
@@ -67,7 +73,7 @@ describe('server schema', () => {
     }
   })
 
-  it('checks every synced table', () => {
-    expect(mirrors.map(({ name }) => name).sort()).toEqual(Object.keys(syncedTables).sort())
+  it('checks every pulled table', () => {
+    expect(mirrors.map(({ name }) => name).sort()).toEqual(Object.keys(pulledTables).sort())
   })
 })

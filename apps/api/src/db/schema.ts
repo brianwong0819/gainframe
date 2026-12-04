@@ -386,3 +386,7 @@ export const syncedTables = {
   weightSteps,
   dismissals,
 }
+
+// Every table a pull reads (`pulledRowSchemas` in @gainframe/shared): the
+// synced tables and the server-written ones a client never pushes.
+export const pulledTables = { ...syncedTables, plateauAnalyses }

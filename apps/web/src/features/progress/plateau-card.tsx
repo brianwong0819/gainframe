@@ -1,17 +1,55 @@
 'use client'
 
-import { displayWeight, domainConfig, type PlateauVerdict } from '@gainframe/shared'
+import {
+  displayWeight,
+  domainConfig,
+  fillFacts,
+  localeSchema,
+  type PlateauVerdict,
+} from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
+import { useCallback } from 'react'
 
+import { db } from '@/db/client'
+import { useLiveQuery } from '@/db/use-live-query'
 import { formatShortDay } from '@/features/history/dates'
 import { formatSetWeight } from '@/features/workout/exercise-info'
+
+// The model's explanation of this plateau (M5-05), pulled from the server:
+// the latest live analysis for the exercise and the same best workout, with
+// text. Undefined while loading, null when there is none.
+function usePlateauAnalysis(exerciseId: string, bestDate: string) {
+  const read = useCallback(
+    async () =>
+      (
+        await db.plateauAnalyses
+          .where('exerciseId')
+          .equals(exerciseId)
+          .filter(
+            (row) => row.deletedAt === null && row.bestDate === bestDate && row.analysis !== null,
+          )
+          .toArray()
+      )
+        .toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+        .at(0) ?? null,
+    [exerciseId, bestDate],
+  )
+  return useLiveQuery(read)
+}
 
 /**
  * The plateau card on the exercise page ("Plateau verdict" in
  * docs/design-system.md): the one rule-based suggestion, why it was chosen,
- * and the best workout the lift has not passed since.
+ * the model's explanation when the server has written one (M5-05), and the
+ * best workout the lift has not passed since.
  */
-export function PlateauCard({ verdict }: { verdict: PlateauVerdict }) {
+export function PlateauCard({
+  exerciseId,
+  verdict,
+}: {
+  exerciseId: string
+  verdict: PlateauVerdict
+}) {
   const t = useTranslations('progress.strength.plateau')
   const tMuscle = useTranslations('muscle')
   const tWorkout = useTranslations('workout')
@@ -74,12 +112,28 @@ export function PlateauCard({ verdict }: { verdict: PlateauVerdict }) {
       break
   }
 
+  const stored = usePlateauAnalysis(exerciseId, plateau.best.localDate)
+  const language = localeSchema.catch('zh').parse(locale)
+  const text = stored?.analysis?.[language]
+  const facts = stored?.snapshot.facts ?? {}
+  const why = text === undefined ? null : fillFacts(text.why, facts, language)
+  const next = text === undefined ? null : fillFacts(text.next, facts, language)
+
   const best = plateau.best.set
   return (
     <section className="flex flex-col gap-8 rounded-group bg-surface p-16">
       <h2 className="text-label text-ink-2">{t('heading')}</h2>
       <p className="text-body font-semibold">{title}</p>
       <p className="text-body text-ink-2">{reason}</p>
+      {why !== null && next !== null && (
+        <div className="flex flex-col gap-4 border-t border-line pt-12" data-testid="plateau-why">
+          <p className="text-label text-ink-2">
+            <span className="text-accent">{t('aiTag')}</span> {t('why')}
+          </p>
+          <p className="text-body">{why}</p>
+          <p className="text-body text-ink-2">{next}</p>
+        </div>
+      )}
       <p className="num text-label text-ink-3">
         {t('basis', {
           date: formatShortDay(plateau.best.localDate, locale),
