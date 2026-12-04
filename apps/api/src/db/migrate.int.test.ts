@@ -27,6 +27,7 @@ describe('migrations (real Postgres)', () => {
       'foods',
       'meal_items',
       'meals',
+      'nudges',
       'plan_days',
       'plan_items',
       'plans',
