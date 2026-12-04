@@ -3,8 +3,10 @@
 // function URL; the same Hono app runs locally in dev.ts. A direct invocation
 // with `{ "check": "database" }` runs the database check, `{ "check": "ai" }`
 // one real model call, `{ "job": "rest-alarm", ... }` the rest alarm job,
-// which the API starts in the jobs function, and `{ "job": "nudges" }` the
-// nudge job, which EventBridge Scheduler starts there every 30 minutes.
+// which the API starts in the jobs function, `{ "job": "plateau", ... }` the
+// plateau analysis, which the API starts there after a finished workout, and
+// `{ "job": "nudges" }` the nudge job, which EventBridge Scheduler starts
+// there every 30 minutes.
 import { InvokeCommand, LambdaClient } from '@aws-sdk/client-lambda'
 import { GetParameterCommand, SSMClient } from '@aws-sdk/client-ssm'
 import { handle, type LambdaContext, type LambdaEvent } from '@hono/aws-lambda'
@@ -20,6 +22,12 @@ import { createKeyCache, fetchJwks, requireUser } from './auth.ts'
 import { checkDatabase, type DatabaseCheckEvent, isDatabaseCheckEvent } from './database-check.ts'
 import { createDatabase, createPool, pingDatabase } from './db/client.ts'
 import { loadLambdaEnv, readJobsFunction, readRelease } from './env.ts'
+import {
+  isPlateauJob,
+  type PlateauJob,
+  runPlateauJob,
+  type StartPlateauJob,
+} from './jobs/plateau.ts'
 import { createLogger } from './log.ts'
 import { isNudgeJob, type NudgeJob, runNudges } from './notifications/nudges.ts'
 import {
@@ -65,7 +73,7 @@ const notifier = configuredNotifier(env.VAPID_PRIVATE_KEY)
 // An asynchronous invocation: Lambda queues the event and answers at once.
 const lambda = new LambdaClient({})
 const jobsFunction = readJobsFunction(process.env)
-const startRestAlarm: StartRestAlarm = async (job) => {
+const startJob = async (job: RestAlarmJob | PlateauJob) => {
   await lambda.send(
     new InvokeCommand({
       FunctionName: jobsFunction,
@@ -74,6 +82,8 @@ const startRestAlarm: StartRestAlarm = async (job) => {
     }),
   )
 }
+const startRestAlarm: StartRestAlarm = startJob
+const startPlateauJob: StartPlateauJob = startJob
 
 const auth = { issuer: env.AUTH_ISSUER, clientId: env.AUTH_CLIENT_ID }
 const http = handle(
@@ -85,6 +95,7 @@ const http = handle(
     generate,
     notifier,
     startRestAlarm,
+    startPlateauJob,
   }),
 )
 
@@ -107,14 +118,22 @@ function nudgeJob(jobLog: typeof log) {
   return runNudges({ db, send: notifier.send, log: jobLog, now: new Date() })
 }
 
+function plateauJob(job: PlateauJob, jobLog: typeof log) {
+  return runPlateauJob(
+    { db, generate, send: notifier?.send ?? null, log: jobLog, now: new Date() },
+    job,
+  )
+}
+
 export const handler = (
-  event: LambdaEvent | DatabaseCheckEvent | AiCheckEvent | RestAlarmJob | NudgeJob,
+  event: LambdaEvent | DatabaseCheckEvent | AiCheckEvent | RestAlarmJob | PlateauJob | NudgeJob,
   context: LambdaContext,
 ) => {
   const requestLog = log.child({ requestId: context.awsRequestId })
   if (isDatabaseCheckEvent(event)) return checkDatabase(() => pingDatabase(pool), requestLog)
   if (isAiCheckEvent(event)) return checkAi(generate, requestLog)
   if (isRestAlarmJob(event)) return restAlarm(event, context, requestLog)
+  if (isPlateauJob(event)) return plateauJob(event, requestLog)
   if (isNudgeJob(event)) return nudgeJob(requestLog)
   return http(event, context)
 }

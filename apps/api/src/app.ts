@@ -8,6 +8,7 @@ import type { AppEnv } from './context.ts'
 import type { Database } from './db/client.ts'
 import { errorBody } from './error-body.ts'
 import { errorFields, type Logger } from './log.ts'
+import type { StartPlateauJob } from './jobs/plateau.ts'
 import type { StartRestAlarm } from './notifications/rest-alarm.ts'
 import type { Notifier } from './notifications/web-push.ts'
 import { accountRoutes, type DeleteIdentity } from './routes/account.ts'
@@ -29,6 +30,8 @@ export interface AppDeps {
   notifier: Notifier
   // Starts the job that pushes the end of a rest (notifications/rest-alarm.ts).
   startRestAlarm: StartRestAlarm
+  // Starts the plateau analysis after a finished workout (jobs/plateau.ts).
+  startPlateauJob: StartPlateauJob
   // The server clock for the push clock-skew check; tests fix it.
   now?: () => Date
 }
@@ -48,6 +51,7 @@ export function createApp({
   generate,
   notifier,
   startRestAlarm,
+  startPlateauJob,
   now,
 }: AppDeps) {
   const app = new Hono<AppEnv>()
@@ -93,7 +97,7 @@ export function createApp({
   // Every other route needs a signed-in user; an unknown route without a token
   // gets 401 rather than 404, so the API's shape is not visible to strangers.
   app.use('/api/*', requireUser)
-  app.route('/api/sync', syncRoutes(db, now))
+  app.route('/api/sync', syncRoutes(db, startPlateauJob, now))
   app.route('/api/account', accountRoutes(db, deleteIdentity, now))
   app.route('/api/client-errors', clientErrorRoutes())
   app.route('/api/food', foodRoutes(db, generate))

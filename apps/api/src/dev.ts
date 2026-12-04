@@ -12,6 +12,7 @@ import { checkDatabase } from './database-check.ts'
 import { createDatabase, createPool, pingDatabase } from './db/client.ts'
 import { parseEnv, readRelease } from './env.ts'
 import { createLogger, errorFields } from './log.ts'
+import { runPlateauJob, type StartPlateauJob } from './jobs/plateau.ts'
 import { runRestAlarm, type StartRestAlarm } from './notifications/rest-alarm.ts'
 import { configuredNotifier } from './notifications/web-push.ts'
 
@@ -40,24 +41,34 @@ const startRestAlarm: StartRestAlarm = (job) => {
   }
   return Promise.resolve()
 }
+// Needs ANTHROPIC_API_KEY in .env, or AWS credentials allowed to call
+// Bedrock when that is the provider (docs/ai.md).
+const generate = createAi({
+  provider: configuredProvider({
+    provider: aiConfig.provider,
+    region: aiConfig.region,
+    anthropicApiKey: env.ANTHROPIC_API_KEY,
+  }),
+  usage: usageStore(db),
+})
+// The plateau job runs in this process too.
+const startPlateauJob: StartPlateauJob = (job) => {
+  const deps = { db, generate, send: notifier?.send ?? null, log, now: new Date() }
+  runPlateauJob(deps, job).catch((error: unknown) => {
+    log.error('plateau job failed', errorFields(error))
+  })
+  return Promise.resolve()
+}
 const app = createApp({
   log,
   requireUser: requireUser(auth, createKeyCache(fetchJwks(auth.issuer))),
   db,
   // Needs AWS credentials allowed to delete users in the dev pool.
   deleteIdentity: cognitoIdentityDeleter(auth.issuer),
-  // Needs ANTHROPIC_API_KEY in .env, or AWS credentials allowed to call
-  // Bedrock when that is the provider (docs/ai.md).
-  generate: createAi({
-    provider: configuredProvider({
-      provider: aiConfig.provider,
-      region: aiConfig.region,
-      anthropicApiKey: env.ANTHROPIC_API_KEY,
-    }),
-    usage: usageStore(db),
-  }),
+  generate,
   notifier,
   startRestAlarm,
+  startPlateauJob,
 })
 
 serve({ fetch: app.fetch, port }, (info) => {

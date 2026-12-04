@@ -12,7 +12,7 @@ Plan reviewed 2026-11-22 (bw chose every recommendation): food estimates take th
 - Responses that code consumes use structured outputs (`output_config.format` with a JSON schema generated from the Zod schema in `packages/shared`, passed through the SDK's `transformJSONSchema`, which moves limits the format does not support, such as `maximum` and `maxLength`, into descriptions), and are still validated with Zod. On validation failure: retry once with the error message, then fail cleanly. Do not force a tool call to get JSON (`tool_choice` `any` / `tool` is rejected by current models).
 - Check `stop_reason` before reading content: `refusal` and `max_tokens` are outcomes, not crashes.
 - Timeouts on every call. One `info` log line per call with `requestId`, feature, provider, model, prompt version, latency, tokens in/out (including cache reads and writes) and outcome (`ok`, `retried`, `invalid`, `refused`, `timeout`, `capped`, `provider_error`). On invalid output, log the Zod issue paths, not the output. Never log the image, prompts or model text.
-- Bedrock model invocation logging stays off: it would store images and prompts. To debug a bad answer, use what the product already keeps (`meal_items.ai_raw`, `weekly_summaries`, `nudges.analysis`), each stored with model and prompt version.
+- Bedrock model invocation logging stays off: it would store images and prompts. To debug a bad answer, use what the product already keeps (`meal_items.ai_raw`, `weekly_summaries`, `plateau_analyses`), each stored with model and prompt version.
 - Daily caps are enforced server-side in `ai_usage` before the call is made: one statement counts the call only while the count is under the cap, per user, feature and UTC day. A failed call still counts. Entry point: `createAi` in `apps/api/src/ai/generate.ts`.
 - The coach's tools are read-only and get `userId` from the server context; the model can never choose whose data to read.
 - Health safety: injury, medication, eating-disorder or extreme-diet topics → suggest a professional. UI states "not medical advice".
@@ -75,8 +75,9 @@ Checked 2026-11-02 with `aws bedrock list-inference-profiles` in the workload ac
 ## Prompts
 
 - Prompts are files: `apps/api/prompts/<feature>/v<N>.ts`, each exporting functions that return the prompt text. TypeScript rather than Markdown, so the Lambda bundle, the Node dev server and the tests import them the same way without a loader or a copy step. Changing a prompt means adding a new version, not editing the old one in place.
-- The active version per feature is set in config, and its number is stored with every result (`weekly_summaries.model`, `meal_items.ai_raw`, `nudges.model` / `nudges.prompt_version`).
-- Generated text never states a number itself. The weekly report and plateau analysis return text with references to fields of the stats snapshot (for example `{protein_avg_g}`), and code fills in the values. An unknown reference fails validation.
+- The active version per feature is set in config, and its number is stored with every result (`weekly_summaries.model`, `meal_items.ai_raw`, `plateau_analyses.model` / `plateau_analyses.prompt_version`).
+- Generated text never states a number itself. The weekly report and plateau analysis return text with references to fields of the stats snapshot (for example `{protein_avg}`), and code fills in the values with their units (`fillFacts`). An unknown reference, a stray brace or a digit outside a reference fails validation (`referenceIssues`), so the call is retried once.
+- Plateau analysis (M5-05): after a sync push applies a finished workout for a member of the `ai` group, the API starts the plateau job in the jobs function. Scheduled jobs have no token, so this check happens in the push, where the token's groups are known. One call per exercise and plateau (Claude Haiku 5.5, 5 a day), written in zh and en at once; a call over the cap is dropped and tried again after a later workout, any other failure is kept without text so the same plateau is not paid for twice.
 
 ## Evals (the AI part of the portfolio)
 

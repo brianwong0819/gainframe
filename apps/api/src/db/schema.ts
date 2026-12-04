@@ -17,6 +17,7 @@ import {
   pgTable,
   primaryKey,
   text,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core'
 
@@ -251,6 +252,36 @@ export const dismissals = pgTable(
     localDate: date('local_date', { mode: 'string' }).notNull(),
   },
   pullIndex('dismissals'),
+)
+
+// The plateau analysis (M5-05), written by the plateau job
+// (apps/api/src/jobs/plateau.ts) and never pushed by a client: one row per
+// exercise and plateau, keyed by the day of the best workout, so a stalled
+// lift costs one model call. `snapshot` holds the facts the text refers to;
+// `analysis` is the model's text with its references, null when the call
+// failed, so the job does not pay for the same plateau again. It carries the
+// synced columns so the device can pull it.
+export const plateauAnalyses = pgTable(
+  'plateau_analyses',
+  {
+    ...syncedColumns,
+    exerciseId: uuid('exercise_id').notNull(),
+    bestDate: date('best_date', { mode: 'string' }).notNull(),
+    // The user's day when the plateau was analysed.
+    localDate: date('local_date', { mode: 'string' }).notNull(),
+    snapshot: jsonb('snapshot').notNull(),
+    analysis: jsonb('analysis'),
+    model: text('model'),
+    promptVersion: integer('prompt_version'),
+  },
+  (table) => [
+    ...pullIndex('plateau_analyses')(table),
+    uniqueIndex('plateau_analyses_user_exercise_best_idx').on(
+      table.userId,
+      table.exerciseId,
+      table.bestDate,
+    ),
+  ],
 )
 
 // One row per user: the last `server_version` handed out. A push locks this

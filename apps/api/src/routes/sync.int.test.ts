@@ -16,6 +16,7 @@ import { createApp } from '../app.ts'
 import type { AppEnv } from '../context.ts'
 import { createDatabase, createPool } from '../db/client.ts'
 import { parseDatabaseUrl } from '../env.ts'
+import type { PlateauJob } from '../jobs/plateau.ts'
 import { createLogger } from '../log.ts'
 import { pullRows } from '../sync/pull.ts'
 
@@ -25,11 +26,15 @@ const pool = createPool(parseDatabaseUrl(process.env), log)
 const db = createDatabase(pool)
 const NOW = new Date('2026-11-22T12:00:00.000Z')
 
-// Stands in for auth.ts: the token is the user's `sub`.
+// Stands in for auth.ts: the token is the user's `sub`, and a `sub` that
+// starts with `ai-` is in the `ai` group.
 const requireUser: MiddlewareHandler<AppEnv> = async (c, next) => {
-  c.set('userId', c.req.header(TOKEN_HEADER)?.replace('Bearer ', '') ?? '')
+  const userId = c.req.header(TOKEN_HEADER)?.replace('Bearer ', '') ?? ''
+  c.set('userId', userId)
+  c.set('aiAllowed', userId.startsWith('ai-'))
   return next()
 }
+const plateauJobs: PlateauJob[] = []
 const app = createApp({
   log,
   requireUser,
@@ -38,6 +43,10 @@ const app = createApp({
   generate: () => Promise.reject(new Error('no AI route here')),
   notifier: null,
   startRestAlarm: () => Promise.resolve(),
+  startPlateauJob: (job) => {
+    plateauJobs.push(job)
+    return Promise.resolve()
+  },
   now: () => NOW,
 })
 
@@ -90,6 +99,25 @@ function workoutSet(updatedAt: string, values: { id?: string; reps?: number } = 
       reps: values.reps ?? 8,
       rpe: null,
       completedAt: updatedAt,
+    },
+  }
+}
+
+function workout(endedAt: string | null) {
+  return {
+    table: 'workouts' as const,
+    row: {
+      id: uuidv7(),
+      createdAt: at(-60),
+      updatedAt: at(-1),
+      deletedAt: null,
+      startedAt: at(-60),
+      endedAt,
+      planDayId: null,
+      localDate: '2026-11-22',
+      note: null,
+      restStartedAt: null,
+      restEndsAt: null,
     },
   }
 }
@@ -396,5 +424,19 @@ describe('sync (real Postgres)', () => {
       body: '{"rows": []}',
     })
     expect(res.status).toBe(400)
+  })
+
+  it('starts the plateau job for a finished workout of an ai group member only', async () => {
+    const member = `ai-${randomUUID()}`
+    plateauJobs.length = 0
+    await push(member, [workout(null), workoutSet(at(-2))])
+    await push(newUser(), [workout(at(-1))])
+    expect(plateauJobs).toEqual([])
+    const finished = workout(at(-1))
+    await push(member, [finished])
+    expect(plateauJobs).toEqual([{ job: 'plateau', userId: member }])
+    // A replay applies nothing, so it starts nothing.
+    await push(member, [finished])
+    expect(plateauJobs).toHaveLength(1)
   })
 })

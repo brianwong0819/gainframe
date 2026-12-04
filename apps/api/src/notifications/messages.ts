@@ -9,16 +9,22 @@ export const messages: Record<
   {
     proteinNudgeTitle: string
     proteinNudgeBody: (input: { day: string | null; sets: number; gapG: number }) => string
+    plateauTitle: (input: { exercise: string; weeks: number }) => string
+    plateauBody: string
   }
 > = {
   zh: {
     proteinNudgeTitle: '睡前把蛋白补上',
     proteinNudgeBody: ({ day, sets, gapG }) =>
       `${day === null ? '今天练了 ' : `今天练了${day} · `}${String(sets)} 组 · 还差 ${String(gapG)} g 蛋白质`,
+    plateauTitle: ({ exercise, weeks }) => `${exercise} ${String(weeks)} 周没涨`,
+    plateauBody: '看看为什么，以及下一步怎么练',
   },
   en: {
     proteinNudgeTitle: 'Close the protein gap before bed',
     proteinNudgeBody: ({ day, sets, gapG }) =>
       `${day === null ? '' : `Trained ${day} today · `}${String(sets)} working sets${day === null ? ' today' : ''} · ${String(gapG)} g protein to go`,
+    plateauTitle: ({ exercise, weeks }) => `${exercise}: no record for ${String(weeks)} weeks`,
+    plateauBody: 'See why, and what to try next',
   },
 }
