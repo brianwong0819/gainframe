@@ -22,8 +22,17 @@ const PUSH_SERVICE_HOST =
 // origin over HTTPS with a trailing slash, or the local dev server.
 const APP_URL = /^(?:https:\/\/[a-z0-9.-]+|http:\/\/localhost)(?::\d{1,5})?\/$/
 
+// The app's languages. Chinese is the default: it is what the static export
+// renders, and what a device whose languages include neither falls back to.
+export const LOCALES = ['zh', 'en'] as const
+export const localeSchema = z.enum(LOCALES)
+export type Locale = z.infer<typeof localeSchema>
+export const DEFAULT_LOCALE: Locale = 'zh'
+
 // PUT /api/notifications/subscription: `PushSubscription.toJSON()` (its
-// `expirationTime` is not used) plus the app's address.
+// `expirationTime` is not used) plus the app's address and the device's
+// language, which the server's own notifications (M5-03 nudges) are written
+// in. An app from before M5-03 sends no language and gets Chinese.
 export const notificationSubscriptionSchema = z.object({
   endpoint: z.url({ protocol: /^https$/, hostname: PUSH_SERVICE_HOST }).max(2048),
   keys: z.object({
@@ -33,6 +42,7 @@ export const notificationSubscriptionSchema = z.object({
     auth: base64url(16),
   }),
   appUrl: z.string().regex(APP_URL),
+  locale: localeSchema.optional(),
 })
 
 // POST /api/notifications/unsubscribe. A POST, not a DELETE with a body:

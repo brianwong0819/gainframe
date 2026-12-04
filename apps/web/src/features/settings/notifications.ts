@@ -3,6 +3,7 @@
 // allows Web Push only in a web app added to the Home Screen, and asks for
 // permission only from a tap; every push shows a notification (src/sw/sw.ts).
 import {
+  type Locale,
   notificationKeyResponseSchema,
   type NotificationSubscription,
   notificationSubscriptionSchema,
@@ -49,10 +50,11 @@ export async function currentSubscription(): Promise<PushSubscription | null> {
   return registration === undefined ? null : registration.pushManager.getSubscription()
 }
 
-function forApi(subscription: PushSubscription): NotificationSubscription {
+function forApi(subscription: PushSubscription, locale: Locale): NotificationSubscription {
   return notificationSubscriptionSchema.parse({
     ...subscription.toJSON(),
     appUrl: `${window.location.origin}/`,
+    locale,
   })
 }
 
@@ -71,7 +73,11 @@ export async function fetchServerKey(api: ApiClient): Promise<Uint8Array<ArrayBu
  * first: Safari grants the prompt only to a user gesture, so nothing may be
  * awaited before it. Returns false when the user refused.
  */
-export async function turnOn(api: ApiClient, serverKey: Uint8Array<ArrayBuffer>): Promise<boolean> {
+export async function turnOn(
+  api: ApiClient,
+  serverKey: Uint8Array<ArrayBuffer>,
+  locale: Locale,
+): Promise<boolean> {
   const permission = await Notification.requestPermission()
   if (permission !== 'granted') return false
   const registration = await navigator.serviceWorker.ready
@@ -79,16 +85,23 @@ export async function turnOn(api: ApiClient, serverKey: Uint8Array<ArrayBuffer>)
     userVisibleOnly: true,
     applicationServerKey: serverKey,
   })
-  await register(api, subscription)
+  await register(api, subscription, locale)
   return true
 }
 
-/** Sends the device's subscription to the API again (an account change, a lost row). */
-export async function register(api: ApiClient, subscription: PushSubscription): Promise<void> {
+/**
+ * Sends the device's subscription to the API again (an account change, a lost
+ * row, a language change: the server writes its own notifications in it).
+ */
+export async function register(
+  api: ApiClient,
+  subscription: PushSubscription,
+  locale: Locale,
+): Promise<void> {
   await api.request(z.undefined(), {
     method: 'PUT',
     path: '/api/notifications/subscription',
-    body: forApi(subscription),
+    body: forApi(subscription, locale),
   })
 }
 

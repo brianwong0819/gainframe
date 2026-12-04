@@ -17,6 +17,7 @@ import { createDatabase, createPool } from '../db/client.ts'
 import { pushSubscriptions } from '../db/schema.ts'
 import { parseDatabaseUrl } from '../env.ts'
 import { createLogger } from '../log.ts'
+import { notifyUser } from '../notifications/subscriptions.ts'
 import type { PushTarget, SendNotification } from '../notifications/web-push.ts'
 
 const log = createLogger({ release: 'test', write: () => undefined })
@@ -127,6 +128,30 @@ describe('/api/notifications', () => {
         notification: { title: 'Test', body: 'It works', navigate: 'https://app.test/settings' },
       },
     ])
+  })
+
+  it("writes the server's own notifications in each device's language", async () => {
+    const user = newUser()
+    const english = device()
+    const older = device()
+    expect((await subscribe(user, { ...english, locale: 'zh' })).status).toBe(204)
+    // The language switch registers the device again with the new language.
+    expect((await subscribe(user, { ...english, locale: 'en' })).status).toBe(204)
+    // An app from before the language was sent.
+    expect((await subscribe(user, older)).status).toBe(204)
+    const words = { zh: '晚上好', en: 'Good evening' }
+    await notifyUser(
+      db,
+      send,
+      log,
+      user,
+      (locale) => ({ title: words[locale], body: locale, path: '/' }),
+      { ttlS: 60, urgency: 'normal' },
+    )
+    expect(sentTo(english).map(({ message }) => message.notification.title)).toEqual([
+      'Good evening',
+    ])
+    expect(sentTo(older).map(({ message }) => message.notification.title)).toEqual(['晚上好'])
   })
 
   it('refuses an endpoint outside the known push services', async () => {
