@@ -150,8 +150,14 @@ export {
 } from './domain/body-weight.ts'
 export { type FoodCheck, foodCheck, proteinMet } from './domain/food-check.ts'
 export { type EnergyBalance, energyBalance } from './domain/energy-balance.ts'
-export { type EnergyCalibration, energyCalibration } from './domain/energy-calibration.ts'
 export {
+  type EnergyCalibration,
+  energyCalibration,
+  weightRate,
+} from './domain/energy-calibration.ts'
+export {
+  exerciseMuscles,
+  type ExerciseMuscles,
   type MuscleContribution,
   type MuscleHeat,
   muscleHeat,
@@ -172,8 +178,22 @@ export {
   plateauAdvice,
   plateauOf,
   plateauSpan,
+  plateauVerdict,
+  type PlateauVerdict,
   type SlotPerformance,
+  type TrainingLog,
 } from './domain/plateau.ts'
+export { fillFacts, plateauSnapshot } from './domain/plateau-snapshot.ts'
+export {
+  type Fact,
+  type FactUnit,
+  type PlateauAnalysis,
+  plateauAnalysisReplySchema,
+  plateauAnalysisSchema,
+  type PlateauSnapshot,
+  plateauSnapshotSchema,
+  referenceIssues,
+} from './schemas/plateau-analysis.ts'
 export {
   defaultRepRange,
   type Progression,

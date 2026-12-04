@@ -1,10 +1,18 @@
 import { domainConfig } from '../config.ts'
+import type { BuiltInExercise } from '../schemas/exercise.ts'
 import type { LocalDate } from '../schemas/row.ts'
 import type { Workout, WorkoutExercise, WorkoutSet, WeightUnit } from '../schemas/workout.ts'
 import { daysBetween } from './body-weight.ts'
 import { addDays } from './nutrition.ts'
-import { muscleZone, type MuscleVolume, type TrainedMuscle } from './muscle-volume.ts'
+import {
+  type ExerciseMuscles,
+  muscleVolume,
+  muscleZone,
+  type MuscleVolume,
+  type TrainedMuscle,
+} from './muscle-volume.ts'
 import type { RepRange } from './progression.ts'
+import { type CustomWeightSteps, weightStepFor } from './weight-step.ts'
 import { fromKg, toKg } from './weight-unit.ts'
 import type { StrengthPoint } from './workout-summary.ts'
 
@@ -218,4 +226,82 @@ export function plateauAdvice(input: {
     }
   }
   return lighter('enough')
+}
+
+// The training log a plateau is judged from: live workouts, completed sets,
+// exercise slots (for the rep range each workout followed), each exercise's
+// muscles, its weight unit where not kg, and the user's weight steps.
+export interface TrainingLog {
+  workouts: readonly Workout[]
+  sets: readonly WorkoutSet[]
+  slots: readonly WorkoutExercise[]
+  muscles: ExerciseMuscles
+  units: ReadonlyMap<string, WeightUnit>
+  steps: CustomWeightSteps
+}
+
+export interface PlateauVerdict {
+  plateau: Plateau
+  advice: PlateauAdvice
+  unit: WeightUnit
+  bodyweight: boolean
+  // Sets per muscle group over the plateau's span.
+  volume: Record<TrainedMuscle, MuscleVolume>
+}
+
+/**
+ * The plateau and its suggestion for an exercise whose strength history is
+ * `points`: by estimated 1RM, or by most reps for a bodyweight exercise; null
+ * when it is not flat. The suggestion reads the sets per muscle group over
+ * the plateau's span ("Plateau verdict" in docs/design-system.md). A
+ * bodyweight exercise that carried added load since its best is not judged.
+ * The device's exercise page and the server's plateau analysis (M5-05) both
+ * call it, so they agree on which lifts are stuck.
+ */
+export function plateauVerdict(input: {
+  log: TrainingLog
+  exercise: Pick<BuiltInExercise, 'id' | 'muscle' | 'equipment'>
+  points: readonly StrengthPoint[]
+  today: LocalDate
+}): PlateauVerdict | null {
+  const { log, exercise } = input
+  const bodyweight = exercise.equipment === 'bodyweight'
+  const plateau = plateauOf(input.points, input.today)
+  if (plateau === null) return null
+  if (
+    bodyweight &&
+    hasAddedLoad({
+      exerciseId: exercise.id,
+      workouts: log.workouts,
+      sets: log.sets,
+      from: plateau.best.localDate,
+    })
+  ) {
+    return null
+  }
+  const unit = log.units.get(exercise.id) ?? 'kg'
+  const slots = latestSlots({
+    exerciseId: exercise.id,
+    workouts: log.workouts,
+    slots: log.slots,
+    sets: log.sets,
+    count: domainConfig.plateau.stuckWorkouts,
+  })
+  const span = plateauSpan(plateau, input.today)
+  const volume = muscleVolume({
+    workouts: log.workouts,
+    sets: log.sets,
+    muscles: log.muscles,
+    ...span,
+  })
+  const advice = plateauAdvice({
+    muscle: exercise.muscle === 'full_body' ? null : exercise.muscle,
+    volume,
+    days: plateau.days,
+    bodyweight,
+    slots,
+    step: weightStepFor(exercise.equipment, unit, log.steps),
+    unit,
+  })
+  return { plateau, advice, unit, bodyweight, volume }
 }

@@ -1,0 +1,170 @@
+import { domainConfig } from '../config.ts'
+import type { BuiltInExercise } from '../schemas/exercise.ts'
+import type { Locale } from '../schemas/notification.ts'
+import type { Fact, FactUnit, PlateauSnapshot } from '../schemas/plateau-analysis.ts'
+import type { Phase } from '../schemas/profile.ts'
+import { type DailyWeight, targetRate } from './body-weight.ts'
+import { weightRate } from './energy-calibration.ts'
+import { foodCheck } from './food-check.ts'
+import { muscleZone, TRAINED_MUSCLES } from './muscle-volume.ts'
+import type { NutritionTotals } from './nutrition.ts'
+import type { PlateauVerdict } from './plateau.ts'
+import { fromKg } from './weight-unit.ts'
+
+const round = (value: number, digits = 1) => {
+  const factor = 10 ** digits
+  return Math.round(value * factor) / factor
+}
+
+/**
+ * What the plateau analysis (M5-05) is written from: the plateau, the rule's
+ * suggestion, the weekly sets of every group trained in the plateau's span,
+ * and the body weight trend and food log of the same span. Weights are in
+ * the exercise's unit. `foodDays` holds one entry per day of the span;
+ * `targets` are the daily food targets, null when the user set none.
+ */
+export function plateauSnapshot(input: {
+  exercise: Pick<BuiltInExercise, 'id' | 'muscle'>
+  verdict: PlateauVerdict
+  weights: readonly DailyWeight[]
+  foodDays: readonly (NutritionTotals & { meals: number })[]
+  targets: { proteinG: number; kcal: number } | null
+  phase: Phase | null
+}): PlateauSnapshot {
+  const { verdict, exercise } = input
+  const { plateau, advice, unit, bodyweight, volume } = verdict
+  const facts: Record<string, Fact> = {}
+  const add = (name: string, value: number, factUnit: FactUnit) => {
+    facts[name] = { value, unit: factUnit }
+  }
+  const weight = (name: string, kg: number) => {
+    add(name, round(fromKg(kg, unit)), unit)
+  }
+
+  const { best } = plateau
+  if (bodyweight) add('best_reps', best.value, 'reps')
+  else weight('best_e1rm', best.value)
+  if (best.set.weightKg > 0) weight('best_set_weight', best.set.weightKg)
+  add('best_set_reps', best.set.reps, 'reps')
+  add('weeks_flat', Math.floor(plateau.days / 7), 'weeks')
+  add('days_flat', plateau.days, 'days')
+  add('workouts_since', plateau.workoutsSince, 'workouts')
+
+  const weeks = plateau.days / 7
+  const muscle = exercise.muscle === 'full_body' ? null : exercise.muscle
+  const zones: PlateauSnapshot['zones'] = {}
+  for (const group of TRAINED_MUSCLES) {
+    const { sets, directSets } = volume[group]
+    if (sets === 0) continue
+    const weekly = round(sets / weeks)
+    add(`sets_week_${group}`, weekly, 'sets')
+    const zone = muscleZone(weekly, directSets > 0)
+    if (zone !== 'none') zones[group] = zone
+  }
+  const { zones: limits } = domainConfig.muscleVolume
+  add('zone_target_min', limits.target, 'sets')
+  add('zone_high', limits.high, 'sets')
+
+  switch (advice.kind) {
+    case 'moreSets':
+      add('add_sets', advice.addSets, 'sets')
+      break
+    case 'lighterWeek':
+      add('lighter_share', round(advice.share * 100, 0), 'pct')
+      break
+    case 'dropLoad':
+      weight('drop_from', advice.fromKg)
+      weight('drop_to', advice.toKg)
+      add('reps_min', advice.repsMin, 'reps')
+      break
+    case 'harder':
+      break
+  }
+
+  const rate = weightRate(input.weights.filter(({ localDate }) => localDate > best.localDate))
+  if (rate !== null) {
+    add('weight_change_week', round(rate.kgPerWeek, 2), 'kgDelta')
+    add('weight_change_pct_week', round(rate.pctPerWeek, 2), 'pctDelta')
+  }
+  const target = targetRate(input.phase)
+  add('target_rate_min_pct', target.min, 'pctDelta')
+  add('target_rate_max_pct', target.max, 'pctDelta')
+
+  const check = foodCheck(input.foodDays, input.targets ?? { proteinG: 0, kcal: 0 })
+  add('logged_days', check.loggedDays, 'days')
+  if (check.averageProteinG !== null) add('protein_avg', round(check.averageProteinG, 0), 'g')
+  if (input.targets !== null && check.loggedDays > 0) {
+    add('protein_target', round(input.targets.proteinG, 0), 'g')
+    add('protein_days_met', check.proteinMetDays, 'days')
+    add('kcal_vs_target', round(check.kcalVsTarget, 0), 'kcalDelta')
+  }
+
+  return {
+    exerciseId: exercise.id,
+    bestDate: best.localDate,
+    measure: bodyweight ? 'reps' : 'e1rm',
+    advice: advice.kind,
+    adviceReason: advice.kind === 'lighterWeek' ? advice.reason : null,
+    muscle,
+    zones,
+    phase: input.phase,
+    facts,
+  }
+}
+
+const UNIT_WORDS: Record<Locale, Record<FactUnit, (value: number) => string>> = {
+  zh: {
+    kg: () => ' kg',
+    lb: () => ' lb',
+    reps: () => ' 次',
+    sets: () => ' 组',
+    weeks: () => ' 周',
+    workouts: () => ' 次训练',
+    days: () => ' 天',
+    g: () => ' g',
+    pct: () => '%',
+    kcalDelta: () => ' kcal',
+    kgDelta: () => ' kg',
+    pctDelta: () => '%',
+  },
+  en: {
+    kg: () => ' kg',
+    lb: () => ' lb',
+    reps: (value) => (value === 1 ? ' rep' : ' reps'),
+    sets: (value) => (value === 1 ? ' set' : ' sets'),
+    weeks: (value) => (value === 1 ? ' week' : ' weeks'),
+    workouts: (value) => (value === 1 ? ' workout' : ' workouts'),
+    days: (value) => (value === 1 ? ' day' : ' days'),
+    g: () => ' g',
+    pct: () => '%',
+    kcalDelta: () => ' kcal',
+    kgDelta: () => ' kg',
+    pctDelta: () => '%',
+  },
+}
+
+const SIGNED: ReadonlySet<FactUnit> = new Set(['kcalDelta', 'kgDelta', 'pctDelta'])
+
+/** A fact as the analysis shows it: "70 kg", "3.5 组", "+0.2 kg". */
+function formatFact({ value, unit }: Fact, locale: Locale): string {
+  const sign = SIGNED.has(unit) && value > 0 ? '+' : ''
+  return `${sign}${String(value)}${UNIT_WORDS[locale][unit](value)}`
+}
+
+/**
+ * A text of the analysis with each `{name}` replaced by its fact; null when
+ * it refers to a fact the snapshot does not have.
+ */
+export function fillFacts(
+  text: string,
+  facts: Readonly<Record<string, Fact>>,
+  locale: Locale,
+): string | null {
+  const reference = /\{([^{}]*)\}/g
+  const names = [...text.matchAll(reference)].map(([, name = '']) => name)
+  if (!names.every((name) => Object.hasOwn(facts, name))) return null
+  return text.replace(reference, (match, name: string) => {
+    const fact = facts[name]
+    return fact === undefined ? match : formatFact(fact, locale)
+  })
+}

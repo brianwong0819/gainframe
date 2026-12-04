@@ -48,6 +48,24 @@ function slopeKgPerDay(points: readonly DailyWeight[]): number {
 }
 
 /**
+ * The weight trend of `points` (oldest first) a week, in kg and as a share of
+ * their mean weight; null with fewer than `minWeighIns` weigh-ins or when they
+ * span fewer than `minSpanDays` days. The plateau analysis (M5-05) reads the
+ * same trend over a plateau's span.
+ */
+export function weightRate(
+  points: readonly DailyWeight[],
+): { kgPerWeek: number; pctPerWeek: number } | null {
+  const first = points[0]
+  const last = points.at(-1)
+  if (first === undefined || last === undefined || points.length < minWeighIns) return null
+  if (dayNumber(last.localDate) - dayNumber(first.localDate) < minSpanDays) return null
+  const meanKg = points.reduce((sum, { weightKg }) => sum + weightKg, 0) / points.length
+  const kgPerWeek = slopeKgPerDay(points) * 7
+  return { kgPerWeek, pctPerWeek: (kgPerWeek / meanKg) * 100 }
+}
+
+/**
  * Whether the energy target should change (M4-11): when the weight trend of
  * the last three weeks is outside the phase's target rate, the food log of
  * the same span decides between asking for a fuller log, asking to eat to the
@@ -69,15 +87,11 @@ export function energyCalibration(input: {
   const from = addDays(today, 1 - DAYS)
   if (input.targetsSince >= from) return null
 
-  const points = input.weights.filter(({ localDate }) => localDate >= from && localDate <= today)
-  const first = points[0]
-  const last = points.at(-1)
-  if (first === undefined || last === undefined || points.length < minWeighIns) return null
-  if (dayNumber(last.localDate) - dayNumber(first.localDate) < minSpanDays) return null
-
-  const meanKg = points.reduce((sum, { weightKg }) => sum + weightKg, 0) / points.length
-  const kgPerWeek = slopeKgPerDay(points) * 7
-  const pctPerWeek = (kgPerWeek / meanKg) * 100
+  const rate = weightRate(
+    input.weights.filter(({ localDate }) => localDate >= from && localDate <= today),
+  )
+  if (rate === null) return null
+  const { kgPerWeek, pctPerWeek } = rate
   const { min, max } = targetRate(phase)
   if (pctPerWeek >= min && pctPerWeek <= max) return null
 
