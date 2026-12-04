@@ -1,9 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { z } from 'zod'
 
 import type { ApiClient, ApiRequest } from '@/api/client'
 
-import { createRestAlarmSender } from './rest-alarm'
+import { createRestAlarmSender, restAlarmWatchConfig, watchRestAlarm } from './rest-alarm'
 
 // Records each request body; `offline` makes the next requests fail.
 function fakeApi() {
@@ -65,5 +65,92 @@ describe('createRestAlarmSender', () => {
 
   it('sends nothing in a build without sign-in', async () => {
     await expect(createRestAlarmSender(null)({ endsAt: null })).resolves.toBeUndefined()
+  })
+})
+
+describe('watchRestAlarm', () => {
+  const page = Object.assign(new EventTarget(), { visibilityState: 'visible' })
+  const start = Date.parse('2026-12-04T10:00:00.000Z')
+  const endsAt = '2026-12-04T10:01:30.000Z'
+  const cancelAt = Date.parse(endsAt) - restAlarmWatchConfig.cancelBeforeEndMs
+  const message = () => ({ title: 'Rest over', body: 'Next: Bench press' })
+
+  function setVisibility(state: 'hidden' | 'visible') {
+    page.visibilityState = state
+    page.dispatchEvent(new Event('visibilitychange'))
+  }
+
+  // Every request reaches the fake API before the test reads it.
+  async function settle() {
+    await vi.advanceTimersByTimeAsync(0)
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers({ now: start })
+    page.visibilityState = 'visible'
+    vi.stubGlobal('document', page)
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+
+  it('sends the alert when the rest starts, before the page can be suspended', async () => {
+    const { api, bodies } = fakeApi()
+    const stop = watchRestAlarm(createRestAlarmSender(api), endsAt, message)
+    await settle()
+    expect(bodies).toEqual([rest(endsAt)])
+    stop()
+  })
+
+  it('cancels the alert shortly before the end while the app is on screen', async () => {
+    const { api, bodies } = fakeApi()
+    const stop = watchRestAlarm(createRestAlarmSender(api), endsAt, message)
+    await vi.advanceTimersByTimeAsync(cancelAt - start)
+    expect(bodies).toEqual([rest(endsAt), { endsAt: null }])
+    stop()
+  })
+
+  it('keeps the alert of a page hidden for the whole rest', async () => {
+    const { api, bodies } = fakeApi()
+    const stop = watchRestAlarm(createRestAlarmSender(api), endsAt, message)
+    setVisibility('hidden')
+    await vi.advanceTimersByTimeAsync(Date.parse(endsAt) - start)
+    expect(bodies).toEqual([rest(endsAt)])
+    stop()
+  })
+
+  it('cancels on return to the app in the last seconds, and sends again on leaving', async () => {
+    const { api, bodies } = fakeApi()
+    const stop = watchRestAlarm(createRestAlarmSender(api), endsAt, message)
+    setVisibility('hidden')
+    await vi.advanceTimersByTimeAsync(cancelAt - start + 1000)
+    setVisibility('visible')
+    await settle()
+    setVisibility('hidden')
+    await settle()
+    expect(bodies).toEqual([rest(endsAt), { endsAt: null }, rest(endsAt)])
+    stop()
+  })
+
+  it('sends nothing when the page hides after the rest has ended', async () => {
+    const { api, bodies } = fakeApi()
+    const stop = watchRestAlarm(createRestAlarmSender(api), endsAt, message)
+    await vi.advanceTimersByTimeAsync(Date.parse(endsAt) - start + 1000)
+    setVisibility('hidden')
+    await settle()
+    expect(bodies).toEqual([rest(endsAt), { endsAt: null }])
+    stop()
+  })
+
+  it('stops watching after cleanup, when the rest moved or ended', async () => {
+    const { api, bodies } = fakeApi()
+    const stop = watchRestAlarm(createRestAlarmSender(api), endsAt, message)
+    stop()
+    await vi.advanceTimersByTimeAsync(cancelAt - start)
+    setVisibility('hidden')
+    await settle()
+    expect(bodies).toEqual([rest(endsAt)])
   })
 })

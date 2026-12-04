@@ -16,7 +16,7 @@ import {
 import { AnimatePresence } from 'motion/react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 
 import { db, planStore, repositories, weightUnits, workoutSession } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
@@ -36,7 +36,7 @@ import { findExercise } from './exercise-info'
 import { ExercisePicker } from './exercise-picker'
 import { markJustFinished } from './just-finished'
 import { prepareRestCue, watchRestCue } from './rest-cue'
-import { createRestAlarmSender } from './rest-alarm'
+import { createRestAlarmSender, watchRestAlarm } from './rest-alarm'
 import { type NextSet, RestPanel, RestPill, setWeightText, useRest } from './rest-timer'
 import { SessionHeader } from './session-header'
 import { SetDetails } from './set-details'
@@ -142,14 +142,16 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
           weight: setWeightText(nextSet, t('bodyweight'), t(`unit.${nextSet.unit}`)),
           reps: nextSet.set.reps,
         })
+  // Read when the alert is sent, so editing the next set does not restart the watch.
+  const alarmMessage = useEffectEvent(() => ({ title: t('restOver'), body: alarmBody }))
   const { restEndsAt } = workout
   useEffect(() => {
-    void sendRestAlarm(
-      restEndsAt === null
-        ? { endsAt: null }
-        : { endsAt: restEndsAt, title: t('restOver'), body: alarmBody },
-    )
-  }, [restEndsAt, alarmBody, t])
+    if (restEndsAt === null) {
+      void sendRestAlarm({ endsAt: null })
+      return
+    }
+    return watchRestAlarm(sendRestAlarm, restEndsAt, () => alarmMessage())
+  }, [restEndsAt])
   const earlier = useMemo(
     () => [
       ...new Map(
