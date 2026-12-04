@@ -1,5 +1,8 @@
 import {
   DECLARATIVE_WEB_PUSH,
+  DEFAULT_LOCALE,
+  type Locale,
+  localeSchema,
   type NotificationMessage,
   type NotificationSubscription,
 } from '@gainframe/shared'
@@ -25,6 +28,7 @@ export async function saveSubscription(
     p256dh: subscription.keys.p256dh,
     auth: subscription.keys.auth,
     appUrl: subscription.appUrl,
+    locale: subscription.locale ?? null,
     updatedAt: now.toISOString(),
   }
   await db
@@ -50,17 +54,21 @@ export interface NotifyResult {
   failed: number
 }
 
+type NotificationText = Omit<NotificationMessage['notification'], 'navigate'> & { path: string }
+
 /**
- * Sends one notification to each of the user's devices. A device the push
- * service no longer knows is deleted; a failure for one device is logged and
- * the others still get the message.
+ * Sends one notification to each of the user's devices. The device's own
+ * wording comes as text; the server's notifications come as a function of
+ * each device's language. A device the push service no longer knows is
+ * deleted; a failure for one device is logged and the others still get the
+ * message.
  */
 export async function notifyUser(
   db: Database,
   send: SendNotification,
   log: Logger,
   userId: string,
-  notification: Omit<NotificationMessage['notification'], 'navigate'> & { path: string },
+  notification: NotificationText | ((locale: Locale) => NotificationText),
   options: PushOptions,
 ): Promise<NotifyResult> {
   const devices = await db
@@ -68,9 +76,11 @@ export async function notifyUser(
     .from(pushSubscriptions)
     .where(eq(pushSubscriptions.userId, userId))
   const result: NotifyResult = { sent: 0, gone: 0, failed: 0 }
-  const { path, ...text } = notification
   await Promise.all(
     devices.map(async (device) => {
+      const locale = localeSchema.catch(DEFAULT_LOCALE).parse(device.locale)
+      const { path, ...text } =
+        typeof notification === 'function' ? notification(locale) : notification
       const message: NotificationMessage = {
         web_push: DECLARATIVE_WEB_PUSH,
         notification: { ...text, navigate: new URL(path, device.appUrl).href },

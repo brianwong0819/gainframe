@@ -289,6 +289,9 @@ export const pushSubscriptions = pgTable(
     auth: text('auth').notNull(),
     // Where a tap on the notification opens the app.
     appUrl: text('app_url').notNull(),
+    // The device's language for the server's own notifications; null from an
+    // app before M5-03, read as the default.
+    locale: text('locale'),
     createdAt: instant('created_at').notNull(),
     updatedAt: instant('updated_at').notNull(),
   },

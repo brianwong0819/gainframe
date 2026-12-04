@@ -1,6 +1,6 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 
 import { ApiRequestError, NotSignedInError } from '@/api/client'
@@ -41,6 +41,7 @@ function problemOf(error: unknown): Problem {
 // permission refused, the card says why and what to do instead of a switch.
 export function NotificationsCard() {
   const t = useTranslations('notifications')
+  const locale = useLocale()
   const backup = useBackup()
   const signedIn = backup !== undefined && backup.state !== 'signedOut' && backup.email !== null
   // Null while prerendering, which cannot know the browser. Read again on each
@@ -82,13 +83,14 @@ export function NotificationsCard() {
     }
   }, [signedIn, subscription, serverKey])
 
-  // Registers an existing subscription again, for the account signed in now.
+  // Registers an existing subscription again, for the account signed in now
+  // and the language chosen now (the switch sits on the same page).
   useEffect(() => {
     if (api === null || !signedIn || subscription === undefined || subscription === null) return
-    register(api, subscription).catch((error: unknown) => {
+    register(api, subscription, locale).catch((error: unknown) => {
       setProblem(problemOf(error))
     })
-  }, [signedIn, subscription])
+  }, [signedIn, subscription, locale])
 
   if (api === null || backup === undefined || support === null) return null
   const client = api
@@ -105,7 +107,7 @@ export function NotificationsCard() {
         })
       : serverKey === null
         ? Promise.resolve()
-        : turnOn(client, serverKey).then(async (granted) => {
+        : turnOn(client, serverKey, locale).then(async (granted) => {
             if (granted) setSubscription(await currentSubscription())
           })
     task

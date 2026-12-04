@@ -1,11 +1,8 @@
-import { z } from 'zod'
+import { DEFAULT_LOCALE, type Locale, localeSchema } from '@gainframe/shared'
 
-// The app's languages. Chinese is the default: it is what the static export
-// renders, and what a device whose languages include neither falls back to.
-export const LOCALES = ['zh', 'en'] as const
-export const localeSchema = z.enum(LOCALES)
-export type Locale = z.infer<typeof localeSchema>
-export const DEFAULT_LOCALE: Locale = 'zh'
+// The languages are defined beside the push subscription that carries them to
+// the server (packages/shared/src/schemas/notification.ts).
+export { DEFAULT_LOCALE, type Locale, LOCALES, localeSchema } from '@gainframe/shared'
 
 /** The first of the device's preferred languages the app speaks. */
 export function detectLocale(languages: readonly string[]): Locale {
