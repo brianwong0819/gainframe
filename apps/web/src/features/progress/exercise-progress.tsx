@@ -81,7 +81,7 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string | null }) 
   const verdict = plateauVerdict({
     data,
     entry,
-    points: measure === 'e1rm' ? span.all : strengthSpan(data, exerciseId, 'e1rm', today).all,
+    points: measure === 'heaviest' ? strengthSpan(data, exerciseId, 'e1rm', today).all : span.all,
     today,
   })
 
@@ -116,7 +116,7 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string | null }) 
         unit={unit}
         bodyweight={bodyweight}
         draw={!switched}
-        flat={measure === 'e1rm' && verdict !== null ? verdict.plateau : null}
+        flat={measure !== 'heaviest' && verdict !== null ? verdict.plateau : null}
       />
       {verdict !== null && <PlateauCard verdict={verdict} />}
       {count > 0 && (

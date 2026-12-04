@@ -4,6 +4,7 @@ import { displayWeight, domainConfig } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 
 import { formatShortDay } from '@/features/history/dates'
+import { formatSetWeight } from '@/features/workout/exercise-info'
 
 import type { PlateauVerdict } from './use-strength'
 
@@ -17,7 +18,7 @@ export function PlateauCard({ verdict }: { verdict: PlateauVerdict }) {
   const tMuscle = useTranslations('muscle')
   const tWorkout = useTranslations('workout')
   const locale = useLocale()
-  const { plateau, advice, unit } = verdict
+  const { plateau, advice, unit, bodyweight } = verdict
   const sets = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 })
   const weight = (kg: number) =>
     `${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(displayWeight(kg, unit))} ${tWorkout(`unit.${unit}`)}`
@@ -52,6 +53,18 @@ export function PlateauCard({ verdict }: { verdict: PlateauVerdict }) {
               percent,
             })
       break
+    case 'harder':
+      title = t('harder.title')
+      reason =
+        advice.muscle === null || advice.weeklySets === null
+          ? t('harder.noMuscle', { reps: plateau.best.set.reps })
+          : t('harder.reason', {
+              muscle: tMuscle(advice.muscle),
+              sets: sets.format(advice.weeklySets),
+              weeks,
+              reps: plateau.best.set.reps,
+            })
+      break
     case 'dropLoad':
       title = t('dropLoad.title', { weight: weight(advice.toKg) })
       reason = t('dropLoad.reason', {
@@ -72,7 +85,7 @@ export function PlateauCard({ verdict }: { verdict: PlateauVerdict }) {
       <p className="num text-label text-ink-3">
         {t('basis', {
           date: formatShortDay(plateau.best.localDate, locale),
-          set: `${weight(best.weightKg)} × ${best.reps.toString()}`,
+          set: `${bodyweight ? formatSetWeight(best.weightKg, unit, true, tWorkout('bodyweight')) : weight(best.weightKg)} × ${best.reps.toString()}`,
           count: plateau.workoutsSince,
         })}
       </p>

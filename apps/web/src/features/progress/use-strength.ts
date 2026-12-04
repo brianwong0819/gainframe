@@ -5,6 +5,7 @@ import {
   type CustomWeightSteps,
   domainConfig,
   type Exercise,
+  hasAddedLoad,
   latestSlots,
   type LocalDate,
   muscleVolume,
@@ -82,14 +83,15 @@ export interface PlateauVerdict {
   plateau: Plateau
   advice: PlateauAdvice
   unit: WeightUnit
+  bodyweight: boolean
 }
 
 /**
- * The plateau and its suggestion for an exercise whose estimated 1RM history
- * is `points`; null when it is not flat. The suggestion reads the sets per
- * muscle group over the plateau's span ("Plateau verdict" in
- * docs/design-system.md). A bodyweight exercise, measured in reps, is never
- * judged.
+ * The plateau and its suggestion for an exercise whose strength history is
+ * `points`: by estimated 1RM, or by most reps for a bodyweight exercise; null
+ * when it is not flat. The suggestion reads the sets per muscle group over
+ * the plateau's span ("Plateau verdict" in docs/design-system.md). A
+ * bodyweight exercise that carried added load since its best is not judged.
  */
 export function plateauVerdict(input: {
   data: StrengthData
@@ -98,9 +100,20 @@ export function plateauVerdict(input: {
   today: LocalDate
 }): PlateauVerdict | null {
   const { data, entry } = input
-  if (isBodyweight(entry.equipment)) return null
+  const bodyweight = isBodyweight(entry.equipment)
   const plateau = plateauOf(input.points, input.today)
   if (plateau === null) return null
+  if (
+    bodyweight &&
+    hasAddedLoad({
+      exerciseId: entry.id,
+      workouts: data.workouts,
+      sets: data.sets,
+      from: plateau.best.localDate,
+    })
+  ) {
+    return null
+  }
   const unit = data.units.get(entry.id) ?? 'kg'
   const slots = latestSlots({
     exerciseId: entry.id,
@@ -116,9 +129,10 @@ export function plateauVerdict(input: {
     muscle: entry.muscle === 'full_body' ? null : entry.muscle,
     volume,
     days: plateau.days,
+    bodyweight,
     slots,
     step: weightStepFor(entry.equipment, unit, data.steps),
     unit,
   })
-  return { plateau, advice, unit }
+  return { plateau, advice, unit, bodyweight }
 }

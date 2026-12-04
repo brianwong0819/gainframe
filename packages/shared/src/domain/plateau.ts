@@ -18,9 +18,9 @@ export interface Plateau {
 }
 
 /**
- * Whether an exercise's estimated 1RM has been flat ("Plateau verdict" in
- * docs/design-system.md). `points` are its `strengthHistory` by `e1rm`, oldest
- * first. Equalling the best is not a new best. Null when the lift is still
+ * Whether an exercise's strength has been flat ("Plateau verdict" in
+ * docs/design-system.md). `points` are its `strengthHistory` by `e1rm`, or by
+ * `reps` for a bodyweight exercise, oldest first. Equalling the best is not a new best. Null when the lift is still
  * rising, has too few workouts since its best, or was not trained lately.
  */
 export function plateauOf(points: readonly StrengthPoint[], today: LocalDate): Plateau | null {
@@ -37,6 +37,33 @@ export function plateauOf(points: readonly StrengthPoint[], today: LocalDate): P
   const workoutsSince = points.length - 1 - bestIndex
   if (days < flatDays || workoutsSince < minWorkouts) return null
   return { best, days, workoutsSince }
+}
+
+/**
+ * Whether any counted set of the exercise from `from` on carried added load.
+ * A bodyweight exercise is judged by its most reps only while it has none:
+ * reps that fall after load is added are progress, not a plateau.
+ */
+export function hasAddedLoad(input: {
+  exerciseId: string
+  workouts: readonly Pick<Workout, 'id' | 'localDate' | 'deletedAt'>[]
+  sets: readonly WorkoutSet[]
+  from: LocalDate
+}): boolean {
+  const inSpan = new Set(
+    input.workouts
+      .filter((w) => w.deletedAt === null && w.localDate >= input.from)
+      .map((w) => w.id),
+  )
+  return input.sets.some(
+    (set) =>
+      set.exerciseId === input.exerciseId &&
+      set.deletedAt === null &&
+      set.completedAt !== null &&
+      (set.kind === 'working' || set.kind === 'failure') &&
+      set.weightKg > 0 &&
+      inSpan.has(set.workoutId),
+  )
 }
 
 // One workout's slot of the exercise: the plan's rep range it copied (null for
@@ -97,7 +124,9 @@ export function latestSlots(input: {
 // under the target zone. lighterWeek: over it (`high`), or inside it without
 // the reps stuck (`enough`); `sets` is the share of sets to keep. dropLoad:
 // inside the zone with every working set of the latest workouts at the bottom
-// of the plan's range; weights in kg.
+// of the plan's range; weights in kg. harder: a bodyweight exercise inside
+// the zone (or full-body), which progresses by added load or a harder variant
+// rather than by a lighter weight.
 export type PlateauAdvice =
   | { kind: 'moreSets'; muscle: TrainedMuscle; weeklySets: number; addSets: number }
   | {
@@ -108,6 +137,7 @@ export type PlateauAdvice =
       share: number
     }
   | { kind: 'dropLoad'; repsMin: number; workouts: number; fromKg: number; toKg: number }
+  | { kind: 'harder'; muscle: TrainedMuscle | null; weeklySets: number | null }
 
 const isWorking = (set: WorkoutSet) => set.kind === 'working' || set.kind === 'failure'
 
@@ -150,6 +180,8 @@ export function plateauAdvice(input: {
   muscle: TrainedMuscle | null
   volume: Record<TrainedMuscle, MuscleVolume>
   days: number
+  // Judged by its most reps: no lighter weight to drop to.
+  bodyweight: boolean
   slots: readonly SlotPerformance[]
   step: number
   unit: WeightUnit
@@ -169,6 +201,7 @@ export function plateauAdvice(input: {
   if (muscle !== null && weeklySets !== null && zone !== 'target') {
     return { kind: 'moreSets', muscle, weeklySets, addSets }
   }
+  if (input.bodyweight) return { kind: 'harder', muscle, weeklySets }
   const fromWeightKg = stuckWeightKg(input.slots)
   const repsMin = input.slots[0]?.range?.repsMin
   if (fromWeightKg !== null && repsMin !== undefined) {
