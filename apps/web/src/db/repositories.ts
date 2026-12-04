@@ -3,6 +3,7 @@ import type { z } from 'zod'
 
 import {
   bodyMetricSchema,
+  dismissalSchema,
   exerciseSchema,
   exerciseUnitSchema,
   foodSchema,
@@ -176,6 +177,7 @@ export function createRepositories(db: GainframeDb, now: () => Date = () => new 
     foods: repository(context, 'foods', db.foods, foodSchema),
     exerciseUnits: repository(context, 'exerciseUnits', db.exerciseUnits, exerciseUnitSchema),
     weightSteps: repository(context, 'weightSteps', db.weightSteps, weightStepSchema),
+    dismissals: repository(context, 'dismissals', db.dismissals, dismissalSchema),
   }
 }
 

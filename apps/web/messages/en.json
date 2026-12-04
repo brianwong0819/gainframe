@@ -8,7 +8,16 @@
   "today": {
     "title": "Today",
     "empty": "No finished workout yet. After your first one, this week and your latest records show here.",
-    "records": "Latest records"
+    "records": "Latest records",
+    "lowMuscle": {
+      "heading": "Training volume",
+      "title": "{muscle} is under-trained",
+      "sets": "{latest, plural, one {# set} other {# sets}} in the last {days} days, {previous} the {days} before",
+      "advice": "Under {effective} sets {weeks} weeks running. {sets, plural, one {# more set this week brings} other {# more sets this week bring}} it back to effective.",
+      "adviceWith": "Trained mostly with {exercise} in the last {directWeeks} weeks, but under {effective} sets {weeks} weeks running. {sets, plural, one {# more set this week brings} other {# more sets this week bring}} it back to effective.",
+      "figureLabel": "Sets per muscle group in the last {days} days, with {muscle} outlined",
+      "dismiss": "Hide until next week"
+    }
   },
   "workout": {
     "title": "Workout",

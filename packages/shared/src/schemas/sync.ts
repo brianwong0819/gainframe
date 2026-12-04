@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 import { syncConfig } from '../config.ts'
 import { bodyMetricSchema } from './body-metric.ts'
+import { dismissalSchema } from './dismissal.ts'
 import { exerciseSchema } from './exercise.ts'
 import { exerciseUnitSchema } from './exercise-unit.ts'
 import { foodSchema, mealItemSchema, mealSchema } from './food.ts'
@@ -24,7 +25,9 @@ import { workoutExerciseSchema, workoutSchema, workoutSetSchema } from './workou
 // parse in a pull. Version 10 (M4-09) adds the user's weight steps, which an
 // older app fails to parse in a pull. Version 11 (M5-01) adds the profile's
 // `timeZone` and `kcalTargetSetAt`, which an older app would clear in a push.
-export const SYNC_VERSION = 11
+// Version 12 (M5-03) adds the dismissed cards, which an older app fails to
+// parse in a pull.
+export const SYNC_VERSION = 12
 export const SYNC_VERSION_HEADER = 'x-gainframe-sync-version'
 
 // Synced tables by their Dexie names; the server's Drizzle tables use the same keys.
@@ -43,6 +46,7 @@ export const syncedRowSchemas = {
   foods: foodSchema,
   exerciseUnits: exerciseUnitSchema,
   weightSteps: weightStepSchema,
+  dismissals: dismissalSchema,
 }
 
 export const syncedTableNameSchema = z.object(syncedRowSchemas).keyof()

@@ -1,3 +1,4 @@
+import { localDateSchema } from '@gainframe/shared'
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
@@ -9,6 +10,8 @@ import { GainframeDb } from './schema'
 let source: GainframeDb
 let target: GainframeDb
 let clock: Date
+
+const date = (text: string) => localDateSchema.parse(text)
 
 const open = (name: string) => new GainframeDb(name, { indexedDB: new IDBFactory(), IDBKeyRange })
 
@@ -70,6 +73,21 @@ describe('checkImport', () => {
       status: 'ready',
       preview: { changes: 3 },
     })
+  })
+
+  it('reads a file exported before the dismissals, and imports a dismissal from a newer one', async () => {
+    const { repos } = await seed(source)
+    const data = await exportData(source, 'abc1234', '2026-11-27T03:05:00.000Z')
+    const tables = Object.entries(data.tables).filter(([name]) => name !== 'dismissals')
+    const text = JSON.stringify({ ...data, tables: Object.fromEntries(tables) })
+    expect(await checkImport(target, text)).toMatchObject({
+      status: 'ready',
+      preview: { changes: 4 },
+    })
+
+    await repos.dismissals.create({ card: 'lowMuscle', localDate: date('2026-11-27') })
+    expect(await importData(target, await readyFile(await exportText(source)))).toBe(5)
+    expect(await target.dismissals.count()).toBe(1)
   })
 
   it('reads a profile exported before version 19 as having no time zone or energy target time', async () => {

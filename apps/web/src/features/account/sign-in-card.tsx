@@ -7,6 +7,7 @@ import { loadSession } from '@/db/auth-session'
 import { db } from '@/db/client'
 import { countLocalRecords } from '@/db/local-records'
 import { useLiveQuery } from '@/db/use-live-query'
+import { CloseIcon } from '@/ui/close-icon'
 import { Pressable, PressableLink } from '@/ui/pressable'
 
 const config = readAuthConfig()
@@ -46,15 +47,7 @@ export function SignInCard() {
         }}
         className="shrink-0 rounded-ctl p-12 text-ink-3"
       >
-        <svg
-          viewBox="0 0 24 24"
-          aria-hidden
-          className="size-20 fill-none stroke-current"
-          strokeWidth={1.75}
-          strokeLinecap="round"
-        >
-          <path d="M6 6l12 12M18 6 6 18" />
-        </svg>
+        <CloseIcon />
       </Pressable>
     </section>
   )

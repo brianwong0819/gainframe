@@ -15,6 +15,7 @@ import { useState } from 'react'
 
 import { db, repositories } from '@/db/client'
 import { removeFood, saveFood } from '@/db/food'
+import { CloseIcon } from '@/ui/close-icon'
 import { ConfirmButton } from '@/ui/confirm-button'
 import { Pressable } from '@/ui/pressable'
 import { Sheet } from '@/ui/sheet'
@@ -194,15 +195,7 @@ function FoodForm({
                 }}
                 className="p-8 text-ink-3"
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  aria-hidden
-                  className="size-16 fill-none stroke-current"
-                  strokeWidth={1.75}
-                  strokeLinecap="round"
-                >
-                  <path d="M6 6l12 12M18 6L6 18" />
-                </svg>
+                <CloseIcon className="size-16" />
               </Pressable>
             )}
           </div>

@@ -3,6 +3,7 @@
 import { AnimatePresence, motion, useDragControls, useReducedMotion } from 'motion/react'
 import { type ReactNode, useEffect, useId, useRef } from 'react'
 
+import { CloseIcon } from './close-icon'
 import { fade, reducedFade, std } from './motion'
 import { Pressable } from './pressable'
 
@@ -138,15 +139,7 @@ export function Sheet({
                   onClick={onClose}
                   className="-mr-8 shrink-0 rounded-full bg-sunk p-12 text-ink-2"
                 >
-                  <svg
-                    viewBox="0 0 24 24"
-                    aria-hidden
-                    className="size-20 fill-none stroke-current"
-                    strokeWidth={1.75}
-                    strokeLinecap="round"
-                  >
-                    <path d="M6 6l12 12M18 6 6 18" />
-                  </svg>
+                  <CloseIcon />
                 </Pressable>
               </div>
             </div>

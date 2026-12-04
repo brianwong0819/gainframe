@@ -28,6 +28,7 @@ export {
   withFoodEdits,
 } from './domain/food-estimate.ts'
 export { searchByName } from './domain/name-search.ts'
+export { dismissedThisWeek } from './domain/dismissal.ts'
 export { type LowMuscle, lowMuscle } from './domain/low-muscle.ts'
 export { proteinAfterSession, proteinNudge } from './domain/protein-after-session.ts'
 export { type ProteinPace, proteinPace } from './domain/protein-pace.ts'
@@ -314,6 +315,7 @@ export {
 } from './schemas/workout.ts'
 export { type ExerciseUnit, exerciseUnitSchema } from './schemas/exercise-unit.ts'
 export { type WeightStep, weightStepSchema } from './schemas/weight-step.ts'
+export { type Dismissal, dismissalSchema } from './schemas/dismissal.ts'
 export {
   type PullResponse,
   pullResponseSchema,

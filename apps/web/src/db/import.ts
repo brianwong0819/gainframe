@@ -1,5 +1,6 @@
 import {
   bodyMetricSchema,
+  dismissalSchema,
   exerciseSchema,
   exerciseUnitSchema,
   foodSchema,
@@ -47,6 +48,8 @@ const fileTablesSchema = z.object({
   exerciseUnits: z.array(exerciseUnitSchema),
   // A file exported before the weight steps (database version 18) has none.
   weightSteps: z.array(weightStepSchema).default([]),
+  // A file exported before the dismissals (database version 20) has none.
+  dismissals: z.array(dismissalSchema).default([]),
 })
 
 const exportFileSchema = z.object({

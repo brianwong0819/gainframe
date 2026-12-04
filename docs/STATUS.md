@@ -3,7 +3,7 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** M4 Goals, body weight and trends is done (retro 2026-12-03, `docs/LESSONS.md`); M5 Insights is next. M2 and M3 are built and wait only on bw's device checks below.
-- **Current task:** M5-03 Nudge rules engine. Merged or in review: the pure rules (`m5/03-nudge-rules`), the device's language on its push subscription (`m5/03-push-locale`) and the evening protein push (`m5/03-protein-push`: `infra/modules/scheduler`, the `nudges` table, the nudge job every 30 minutes). Left: the Today card for `lowMuscle` with a weekly dismissal kept in a synced row (L-051), then tick M5-03 in ROADMAP.
+- **Current task:** M5-04 Plateau rules. M5-03 Nudge rules engine is done: the rules, the push locale, the evening protein push (`infra/modules/scheduler`, the `nudges` table) and the Today low-volume card with its weekly dismissal (the synced `dismissals` table, sync version 12).
 - **Last updated:** 2026-12-04
 
 ## Now
@@ -16,6 +16,7 @@ State on 2026-12-03, after the M4 retro. What each task built is in its PR and R
 - **M4** added the Progress pages and charts, goals and weigh-ins, and the smart rules bw chose on 2026-12-01 (weight steps, progression prefill, energy calibration, log again, plateau verdict, protein after a hard session; Usability rule 8 in `docs/design-system.md`), then the Today energy gauge and the wide layout.
 - **M5-01** added Web Push (ADR-0010): the Settings card, the service worker's push handler, and `notifyUser` on the server for the later M5 tasks; the profile now carries the device's time zone (sync version 11).
 - **M5-02** added the lock-screen rest alert (ADR-0011): the workout sends each rest's end to `PUT /api/notifications/rest`, and a job in the new jobs function pushes "休息结束" with the next set on that second. EventBridge Scheduler moved to M5-03.
+- **M5-03** added the nudge rules: the evening protein push from a scheduled job every 30 minutes, and on Today a card for a muscle group trained directly in the last four weeks that stayed under 5 sets two weeks running; its × hides it until Monday through a synced `dismissals` row.
 - **M5** was checked against the code at the retro: its ROADMAP section now names the user time zone, the AI allow-list for scheduled jobs and the scheduler module that the server jobs need.
 - **Thread rules**: one project thread per small task, with a short handoff once the context grows ("Project threads" in `docs/working-with-claude.md`).
 
@@ -40,6 +41,7 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 
 - Lock-screen notifications (M5-01): on the iPhone, open the prod app from the Home Screen, signed in; Settings → 锁屏通知 → turn on → Allow → 发一条测试通知, then lock the phone and check the notification arrives and a tap opens Settings.
 - Evening protein nudge (M5-03): on a day with at least 12 working sets and more than a quarter of the protein target still to eat, with notifications on, check that one "睡前把蛋白补上" notification arrives between 18:00 and 21:00 and a tap opens Today. Open Settings once first, so the device registers its language.
+- Low-volume card (M5-03): when a muscle group you trained in the last four weeks gets under 5 sets two weeks running, check that Today shows "训练量提醒" under the workout row, that "找…动作" opens that group's exercises with a working back link, and that the × hides it on the iPhone and on another signed-in device until Monday.
 - Rest alert (M5-02): with notifications on, complete a set, lock the phone, and check "休息结束" with the next set arrives within about a second of the rest's end and a tap opens the workout; then check that +15 s moves it and "开始下一组" before the end cancels it.
 
 - Move the dev records to prod: on dev, Settings → Diagnostics → Export all data; on prod (signed in), Settings → Diagnostics → Import from a file (M2-11). Also check that the iPhone's file picker shows the exported JSON.
