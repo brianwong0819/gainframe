@@ -8,7 +8,16 @@
   "today": {
     "title": "今天",
     "empty": "还没有完成的训练。练完第一次，这里会显示本周情况和最近的新纪录。",
-    "records": "最近的新纪录"
+    "records": "最近的新纪录",
+    "lowMuscle": {
+      "heading": "训练量提醒",
+      "title": "{muscle}练得偏少",
+      "sets": "近 {days} 天 {latest} 组，之前 {days} 天 {previous} 组",
+      "advice": "连续 {weeks} 周都不到 {effective} 组。这周再练 {sets} 组就回到有效区。",
+      "adviceWith": "近 {directWeeks} 周主要靠{exercise}练{muscle}，但连续 {weeks} 周都不到 {effective} 组。这周再练 {sets} 组就回到有效区。",
+      "figureLabel": "近 {days} 天各肌群的组数，{muscle}已标出",
+      "dismiss": "这周不再提醒"
+    }
   },
   "workout": {
     "title": "训练",

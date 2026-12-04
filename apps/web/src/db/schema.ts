@@ -3,6 +3,7 @@ import { Dexie, type DexieOptions, type EntityTable, type Table, type Transactio
 import {
   type BodyMetric,
   type ClientError,
+  type Dismissal,
   type Exercise,
   type ExerciseUnit,
   type Food,
@@ -105,6 +106,7 @@ export class GainframeDb extends Dexie {
   foods!: Table<Food, string>
   exerciseUnits!: Table<ExerciseUnit, string>
   weightSteps!: Table<WeightStep, string>
+  dismissals!: Table<Dismissal, string>
   pendingPhotos!: Table<PendingPhoto, string>
   outbox!: EntityTable<OutboxEntry, 'seq'>
   errors!: EntityTable<ErrorLogEntry, 'seq'>
@@ -255,6 +257,8 @@ export class GainframeDb extends Dexie {
             profile.kcalTargetSetAt ??= profile.updatedAt
           }),
       )
+    // M5-03: the cards the user put away for the week.
+    this.version(20).stores({ dismissals: 'id, card' })
   }
 }
 

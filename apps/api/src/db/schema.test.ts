@@ -1,5 +1,6 @@
 import {
   bodyMetricSchema,
+  dismissalSchema,
   exerciseSchema,
   exerciseUnitSchema,
   foodSchema,
@@ -45,6 +46,7 @@ const mirrors = [
     schema: exerciseUnitSchema,
   },
   { name: 'weightSteps', table: syncedTables.weightSteps, schema: weightStepSchema },
+  { name: 'dismissals', table: syncedTables.dismissals, schema: dismissalSchema },
 ] satisfies { name: keyof typeof syncedTables; table: PgTable; schema: ZodObject }[]
 
 const snakeCase = (key: string) => key.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`)

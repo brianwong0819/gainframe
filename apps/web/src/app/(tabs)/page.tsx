@@ -12,6 +12,7 @@ import { formatDay } from '@/features/history/dates'
 import { TodayProteinCard } from '@/features/food/today-protein-card'
 import { SettingsLink } from '@/features/settings/settings-link'
 import { EnergyCalibrationCard } from '@/features/progress/energy-calibration-card'
+import { LowMuscleCard } from '@/features/progress/low-muscle-card'
 import { ProgressRow } from '@/features/progress/progress-row'
 import { useWorkoutOverview } from '@/features/workout/next-workout'
 import { RecentRecords } from '@/features/workout/recent-records'
@@ -43,9 +44,10 @@ function trainedToday(history: WorkoutSummaryState[], today: string) {
 }
 
 // Today: the day's protein (with the foods that would fill the gap), the
-// workout to do now as one row, body weight with a suggested energy target
-// when the trend is off, this week and the latest records. On a wide screen
-// the day's tasks and the trends take a column each.
+// workout to do now as one row, a muscle group left under-trained, body
+// weight with a suggested energy target when the trend is off, this week and
+// the latest records. On a wide screen the day's tasks and the trends take a
+// column each.
 export default function TodayPage() {
   const t = useTranslations('today')
   const locale = useLocale()
@@ -69,6 +71,7 @@ export default function TodayPage() {
             <>
               <TodayProteinCard trained={trainedToday(overview.history, overview.today)} />
               <TodayWorkout overview={overview} />
+              <LowMuscleCard today={overview.today} />
             </>
           }
           end={

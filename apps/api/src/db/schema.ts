@@ -243,6 +243,16 @@ export const weightSteps = pgTable(
   pullIndex('weight_steps'),
 )
 
+export const dismissals = pgTable(
+  'dismissals',
+  {
+    ...syncedColumns,
+    card: text('card').notNull(),
+    localDate: date('local_date', { mode: 'string' }).notNull(),
+  },
+  pullIndex('dismissals'),
+)
+
 // One row per user: the last `server_version` handed out. A push locks this
 // row (`UPDATE ... RETURNING`), which serializes one user's pushes (ADR-0003).
 export const syncState = pgTable('sync_state', {
@@ -343,4 +353,5 @@ export const syncedTables = {
   foods,
   exerciseUnits,
   weightSteps,
+  dismissals,
 }

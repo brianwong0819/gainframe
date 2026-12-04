@@ -19,7 +19,8 @@ import { db } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 import { deviceTimeZone } from '@/i18n/time-zone'
 
-const readMuscleData = async () => {
+// Live workouts, completed sets other than warm-ups, and the user's own exercises.
+export const readMuscleData = async () => {
   const [workouts, sets, custom] = await Promise.all([
     db.workouts.filter((workout) => workout.deletedAt === null).toArray(),
     db.workoutSets
