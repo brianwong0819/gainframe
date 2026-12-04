@@ -28,7 +28,8 @@ export {
   withFoodEdits,
 } from './domain/food-estimate.ts'
 export { searchByName } from './domain/name-search.ts'
-export { proteinAfterSession } from './domain/protein-after-session.ts'
+export { type LowMuscle, lowMuscle } from './domain/low-muscle.ts'
+export { proteinAfterSession, proteinNudge } from './domain/protein-after-session.ts'
 export { type ProteinPace, proteinPace } from './domain/protein-pace.ts'
 export {
   addDays,
@@ -73,7 +74,7 @@ export {
 } from './schemas/notification.ts'
 export { TOKEN_HEADER, tokenFromHeader, tokenHeaderValue } from './token-header.ts'
 export { repeatOffer } from './domain/meal-repeat.ts'
-export { toLocalDate } from './domain/local-date.ts'
+export { localHour, toLocalDate } from './domain/local-date.ts'
 export {
   type EstimateInput,
   dailyProteinG,

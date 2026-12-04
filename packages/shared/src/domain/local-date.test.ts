@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { toLocalDate } from './local-date.ts'
+import { localHour, toLocalDate } from './local-date.ts'
 
 describe('toLocalDate', () => {
   it('keeps a 23:30 set on the same day and moves a 00:30 set to the next (UTC+8)', () => {
@@ -31,5 +31,21 @@ describe('toLocalDate', () => {
   it('rejects an invalid instant and an unknown time zone', () => {
     expect(() => toLocalDate('not a date', 'UTC')).toThrow(RangeError)
     expect(() => toLocalDate('2026-11-08T00:00:00Z', 'Mars/Olympus')).toThrow(RangeError)
+  })
+})
+
+describe('localHour', () => {
+  it('reads the clock in the time zone given, minutes as a fraction', () => {
+    expect(localHour('2026-12-04T10:30:00Z', 'Asia/Kuala_Lumpur')).toBe(18.5)
+    expect(localHour('2026-12-04T10:30:00Z', 'Europe/London')).toBe(10.5)
+  })
+
+  it('reads midnight as 0, not 24', () => {
+    expect(localHour('2026-12-04T16:00:00Z', 'Asia/Kuala_Lumpur')).toBe(0)
+  })
+
+  it('rejects an invalid instant and an unknown time zone', () => {
+    expect(() => localHour('not a date', 'UTC')).toThrow(RangeError)
+    expect(() => localHour('2026-11-08T00:00:00Z', 'Mars/Olympus')).toThrow(RangeError)
   })
 })

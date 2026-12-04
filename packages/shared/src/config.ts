@@ -195,6 +195,10 @@ export const domainConfig = {
     secondaryShare: 0.5,
     zones: { effective: 5, target: 10, high: 20 },
   },
+  // Low-volume nudge (M5-03, "Muscle map" in docs/design-system.md): a group
+  // trained directly within `muscleVolume.directDays` that stayed under the
+  // effective band in each of the last `weeks` seven-day windows.
+  lowMuscle: { weeks: 2 },
   // Plateau verdict (M4-13, "Plateau verdict" in docs/design-system.md). An
   // exercise's estimated 1RM is flat when its best workout is at least
   // `flatDays` days old, at least `minWorkouts` workouts followed it without
