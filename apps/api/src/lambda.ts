@@ -2,8 +2,9 @@
 // function and the jobs function. CloudFront forwards `/api/*` to the API's
 // function URL; the same Hono app runs locally in dev.ts. A direct invocation
 // with `{ "check": "database" }` runs the database check, `{ "check": "ai" }`
-// one real model call, and `{ "job": "rest-alarm", ... }` the rest alarm job,
-// which the API starts in the jobs function.
+// one real model call, `{ "job": "rest-alarm", ... }` the rest alarm job,
+// which the API starts in the jobs function, and `{ "job": "nudges" }` the
+// nudge job, which EventBridge Scheduler starts there every 30 minutes.
 import { InvokeCommand, LambdaClient } from '@aws-sdk/client-lambda'
 import { GetParameterCommand, SSMClient } from '@aws-sdk/client-ssm'
 import { handle, type LambdaContext, type LambdaEvent } from '@hono/aws-lambda'
@@ -20,6 +21,7 @@ import { checkDatabase, type DatabaseCheckEvent, isDatabaseCheckEvent } from './
 import { createDatabase, createPool, pingDatabase } from './db/client.ts'
 import { loadLambdaEnv, readJobsFunction, readRelease } from './env.ts'
 import { createLogger } from './log.ts'
+import { isNudgeJob, type NudgeJob, runNudges } from './notifications/nudges.ts'
 import {
   isRestAlarmJob,
   type RestAlarmJob,
@@ -100,13 +102,19 @@ function restAlarm(job: RestAlarmJob, context: LambdaContext, jobLog: typeof log
   )
 }
 
+function nudgeJob(jobLog: typeof log) {
+  if (notifier === null) throw new Error('nudge job without a VAPID key')
+  return runNudges({ db, send: notifier.send, log: jobLog, now: new Date() })
+}
+
 export const handler = (
-  event: LambdaEvent | DatabaseCheckEvent | AiCheckEvent | RestAlarmJob,
+  event: LambdaEvent | DatabaseCheckEvent | AiCheckEvent | RestAlarmJob | NudgeJob,
   context: LambdaContext,
 ) => {
   const requestLog = log.child({ requestId: context.awsRequestId })
   if (isDatabaseCheckEvent(event)) return checkDatabase(() => pingDatabase(pool), requestLog)
   if (isAiCheckEvent(event)) return checkAi(generate, requestLog)
   if (isRestAlarmJob(event)) return restAlarm(event, context, requestLog)
+  if (isNudgeJob(event)) return nudgeJob(requestLog)
   return http(event, context)
 }

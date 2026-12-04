@@ -310,6 +310,22 @@ export const restAlarms = pgTable('rest_alarms', {
   updatedAt: instant('updated_at').notNull(),
 })
 
+// Server-only for now: one row per nudge sent, so a rule pushes at most once
+// a day (M5-03). `rule` names the rule, `local_date` the user's day it was
+// sent for, and `snapshot` the figures it was sent with. M5-05 adds the AI
+// analysis and pulls the table to the device.
+export const nudges = pgTable(
+  'nudges',
+  {
+    userId: text('user_id').notNull(),
+    rule: text('rule').notNull(),
+    localDate: date('local_date', { mode: 'string' }).notNull(),
+    snapshot: jsonb('snapshot').notNull(),
+    sentAt: instant('sent_at').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.rule, table.localDate] })],
+)
+
 // The synced tables, keyed by the client's table names (`SyncedTableName` in
 // the web app's Dexie schema).
 export const syncedTables = {

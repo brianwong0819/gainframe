@@ -26,3 +26,7 @@ output "role_name" {
   description = "The function's role; the auth module grants it account deletion on its user pool."
   value       = aws_iam_role.api.name
 }
+
+output "jobs_function_arn" {
+  value = aws_lambda_function.jobs.arn
+}

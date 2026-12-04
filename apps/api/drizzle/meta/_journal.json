@@ -99,6 +99,13 @@
       "when": 1796372846494,
       "tag": "0013_push_subscription_locale",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796373085632,
+      "tag": "0014_nudges",
+      "breakpoints": true
     }
   ]
 }

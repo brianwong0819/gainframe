@@ -3,7 +3,7 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** M4 Goals, body weight and trends is done (retro 2026-12-03, `docs/LESSONS.md`); M5 Insights is next. M2 and M3 are built and wait only on bw's device checks below.
-- **Current task:** M5-03 Nudge rules engine, in three PRs: `m5/03-nudge-rules` (the pure rules), `m5/03-protein-push` (`infra/modules/scheduler`, the `nudges` table and the evening push), `m5/03-low-muscle-card` (the Today card). M5-02 (lock-screen rest alert, ADR-0011) and M5-01 Web Push are merged and wait on bw's iPhone checks below.
+- **Current task:** M5-03 Nudge rules engine. Merged or in review: the pure rules (`m5/03-nudge-rules`), the device's language on its push subscription (`m5/03-push-locale`) and the evening protein push (`m5/03-protein-push`: `infra/modules/scheduler`, the `nudges` table, the nudge job every 30 minutes). Left: the Today card for `lowMuscle` with a weekly dismissal kept in a synced row (L-051), then tick M5-03 in ROADMAP.
 - **Last updated:** 2026-12-04
 
 ## Now
@@ -39,6 +39,7 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 ## Blocked on bw
 
 - Lock-screen notifications (M5-01): on the iPhone, open the prod app from the Home Screen, signed in; Settings → 锁屏通知 → turn on → Allow → 发一条测试通知, then lock the phone and check the notification arrives and a tap opens Settings.
+- Evening protein nudge (M5-03): on a day with at least 12 working sets and more than a quarter of the protein target still to eat, with notifications on, check that one "睡前把蛋白补上" notification arrives between 18:00 and 21:00 and a tap opens Today. Open Settings once first, so the device registers its language.
 - Rest alert (M5-02): with notifications on, complete a set, lock the phone, and check "休息结束" with the next set arrives within about a second of the rest's end and a tap opens the workout; then check that +15 s moves it and "开始下一组" before the end cancels it.
 
 - Move the dev records to prod: on dev, Settings → Diagnostics → Export all data; on prod (signed in), Settings → Diagnostics → Import from a file (M2-11). Also check that the iPhone's file picker shows the exported JSON.

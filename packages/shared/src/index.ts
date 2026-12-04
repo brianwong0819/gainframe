@@ -213,6 +213,7 @@ export {
   summarizeWorkout,
   type WorkoutSummary,
   type WorkoutSummaryEntry,
+  workoutRunning,
 } from './domain/workout-summary.ts'
 export {
   type BuiltInExercise,

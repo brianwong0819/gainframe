@@ -9,6 +9,7 @@ import {
   summarizeHistory,
   strengthHistory,
   summarizeWorkout,
+  workoutRunning,
 } from './workout-summary.ts'
 
 const BENCH = '01960000-0000-7000-8000-000000000001'
@@ -387,5 +388,25 @@ describe('strengthHistory', () => {
       measure: 'heaviest',
     })
     expect(points.map(({ workoutId }) => workoutId)).toEqual(['w1', 'w3'])
+  })
+})
+
+describe('workoutRunning', () => {
+  const open = { startedAt: '2026-12-04T10:00:00.000Z', endedAt: null }
+
+  it('runs until 30 minutes after the last completed set', () => {
+    const sets = ['2026-12-04T10:20:00.000Z', '2026-12-04T10:40:00.000Z']
+    expect(workoutRunning(open, sets, '2026-12-04T11:09:00.000Z')).toBe(true)
+    expect(workoutRunning(open, sets, '2026-12-04T11:10:00.000Z')).toBe(false)
+  })
+
+  it('counts from the start before the first set', () => {
+    expect(workoutRunning(open, [], '2026-12-04T10:29:00.000Z')).toBe(true)
+    expect(workoutRunning(open, [], '2026-12-04T10:31:00.000Z')).toBe(false)
+  })
+
+  it('never runs once finished', () => {
+    const finished = { ...open, endedAt: '2026-12-04T10:45:00.000Z' }
+    expect(workoutRunning(finished, [], '2026-12-04T10:46:00.000Z')).toBe(false)
   })
 })
