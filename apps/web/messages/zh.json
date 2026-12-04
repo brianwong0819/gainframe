@@ -995,7 +995,7 @@
     "weightNeedMore": "再记 {count} 天，就能算出 7 日平均和每周涨了多少。",
     "weightChartLabel": "近 12 周体重的 7 日平均和目标范围",
     "logToday": "记今天体重",
-    "rowHint": "体重的变化趋势",
+    "rowHint": "体重、力量、训练量和蛋白质的变化",
     "foodCheck": {
       "heading": "和饮食对一下",
       "source": "来自饮食记录",
