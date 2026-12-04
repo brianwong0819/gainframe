@@ -995,7 +995,7 @@
     "weightNeedMore": "{count, plural, one {Log # more day} other {Log # more days}} to see your 7-day average and weekly change.",
     "weightChartLabel": "Body weight 7-day average and target range over 12 weeks",
     "logToday": "Log today's weight",
-    "rowHint": "How your body weight is trending",
+    "rowHint": "Weight, strength, volume and protein over time",
     "foodCheck": {
       "heading": "Compare with the food log",
       "source": "From the food log",
