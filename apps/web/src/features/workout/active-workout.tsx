@@ -23,6 +23,7 @@ import { useLiveQuery } from '@/db/use-live-query'
 import type { ActiveWorkoutState } from '@/db/workout-session'
 import { loadRules } from '@/db/workout-summary'
 import { celebrationsOff, celebrationTiming, chalk, plates, recordBadge } from '@/ui/celebration'
+import { api } from '@/sync/backup'
 import { Pressable } from '@/ui/pressable'
 import { Sheet } from '@/ui/sheet'
 import { SupersetBlock } from '@/ui/superset-block'
@@ -35,7 +36,8 @@ import { findExercise } from './exercise-info'
 import { ExercisePicker } from './exercise-picker'
 import { markJustFinished } from './just-finished'
 import { allowScreenOff, keepScreenOn, prepareRestCue, watchRestCue } from './rest-cue'
-import { RestPanel, RestPill, useRest } from './rest-timer'
+import { createRestAlarmSender } from './rest-alarm'
+import { type NextSet, RestPanel, RestPill, setWeightText, useRest } from './rest-timer'
 import { SessionHeader } from './session-header'
 import { SetDetails } from './set-details'
 import { SetFields } from './set-fields'
@@ -48,6 +50,8 @@ import { SupersetRestSheet } from './superset-rest-sheet'
 const allCustomExercises = (): Promise<Exercise[]> => db.exercises.toArray()
 const loadWeightUnits = () => weightUnits.all()
 const noExercises: Exercise[] = []
+// One sender for the app, so its requests stay in order across screens.
+const sendRestAlarm = createRestAlarmSender(api)
 
 type SheetContent =
   | { kind: 'picker' }
@@ -136,6 +140,33 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
   // would set one.
   const rules = useMemo(() => loadRules(custom), [custom])
   const { isBodyweight } = rules
+  // The set the panel shows, which the rest sheet and the lock-screen alert name.
+  const nextSet: NextSet | null = selected
+    ? {
+        set: selected.set,
+        name: nameOf(selected.exerciseId),
+        n: selected.n,
+        of: state.slots.find(({ slot }) => slot.id === selected.slotId)?.sets.length ?? selected.n,
+        unit: unitOf(selected.exerciseId),
+        bodyweight: isBodyweight(selected.exerciseId),
+      }
+    : null
+  const alarmBody =
+    nextSet === null
+      ? t('restAlarmBodyAny')
+      : t('restAlarmBody', {
+          name: nextSet.name,
+          weight: setWeightText(nextSet, t('bodyweight'), t(`unit.${nextSet.unit}`)),
+          reps: nextSet.set.reps,
+        })
+  const { restEndsAt } = workout
+  useEffect(() => {
+    void sendRestAlarm(
+      restEndsAt === null
+        ? { endsAt: null }
+        : { endsAt: restEndsAt, title: t('restOver'), body: alarmBody },
+    )
+  }, [restEndsAt, alarmBody, t])
   const earlier = useMemo(
     () => [
       ...new Map(
@@ -459,26 +490,7 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
           />
         )}
         {sheetExercise && <ExerciseDetail exercise={sheetExercise} />}
-        {restSheet && rest && (
-          <RestPanel
-            workout={workout}
-            rest={rest}
-            next={
-              selected
-                ? {
-                    set: selected.set,
-                    name: nameOf(selected.exerciseId),
-                    n: selected.n,
-                    of:
-                      state.slots.find(({ slot }) => slot.id === selected.slotId)?.sets.length ??
-                      selected.n,
-                    unit: unitOf(selected.exerciseId),
-                    bodyweight: isBodyweight(selected.exerciseId),
-                  }
-                : null
-            }
-          />
-        )}
+        {restSheet && rest && <RestPanel workout={workout} rest={rest} next={nextSet} />}
         {sheet?.kind === 'ahead' && (
           <AheadConfirm
             body={
@@ -599,6 +611,8 @@ function FinishConfirm({
   // Finishing opens the workout's summary; discarding returns to the tab.
   const leave = (write: Promise<unknown>, to: string) => {
     onDone()
+    // The rest ends with the workout; this screen closes before it sees it.
+    void sendRestAlarm({ endsAt: null })
     if (to !== '/workout') markJustFinished(workout.id)
     void write.then(() => {
       router.replace(to)

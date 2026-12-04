@@ -134,6 +134,12 @@ export interface NextSet {
   bodyweight: boolean
 }
 
+// The next set's weight with its unit ("60 kg", "+5 kg", "Bodyweight").
+export function setWeightText(next: NextSet, bodyweightLabel: string, unitLabel: string): string {
+  const weight = formatSetWeight(next.set.weightKg, next.unit, next.bodyweight, bodyweightLabel)
+  return next.bodyweight && next.set.weightKg === 0 ? weight : `${weight} ${unitLabel}`
+}
+
 // The rest sheet's content: the ring with the time left, the set that comes
 // next, ±15 s, and "start the next set", which ends the rest. Once over, it
 // shows how long ago it ended.
