@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 
 import { BackupOnLaunch } from '@/features/account/backup-on-launch'
 import { ResumeOnLaunch } from '@/features/workout/resume-on-launch'
+import { ScreenOnDuringWorkout } from '@/features/workout/screen-on-during-workout'
 
 import { TabBar } from './tab-bar'
 
@@ -12,6 +13,7 @@ export default function TabsLayout({ children }: { children: ReactNode }) {
     <div className="tab-content">
       {children}
       <ResumeOnLaunch />
+      <ScreenOnDuringWorkout />
       <BackupOnLaunch />
       <TabBar />
     </div>

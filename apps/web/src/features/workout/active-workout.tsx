@@ -35,7 +35,7 @@ import { formatRepRange } from '../plans/item-edit'
 import { findExercise } from './exercise-info'
 import { ExercisePicker } from './exercise-picker'
 import { markJustFinished } from './just-finished'
-import { allowScreenOff, keepScreenOn, prepareRestCue, watchRestCue } from './rest-cue'
+import { prepareRestCue, watchRestCue } from './rest-cue'
 import { createRestAlarmSender } from './rest-alarm'
 import { type NextSet, RestPanel, RestPill, setWeightText, useRest } from './rest-timer'
 import { SessionHeader } from './session-header'
@@ -93,22 +93,6 @@ export function selectedSet(state: ActiveWorkoutState, chosenId: string | null) 
   )
 }
 
-// The screen stays on while a workout is open (ADR-0005); iOS drops the lock
-// whenever the app is hidden, so it is taken again on each return.
-function useScreenOn() {
-  useEffect(() => {
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') keepScreenOn()
-    }
-    keepScreenOn()
-    document.addEventListener('visibilitychange', onVisible)
-    return () => {
-      document.removeEventListener('visibilitychange', onVisible)
-      allowScreenOff()
-    }
-  }, [])
-}
-
 // The plan's rep range for a slot ("12–15"); null for a slot without one.
 function slotRepRange({ repsMin, repsMax }: { repsMin: number | null; repsMax: number | null }) {
   return repsMin === null || repsMax === null ? null : formatRepRange({ repsMin, repsMax })
@@ -125,7 +109,6 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
   const [sheetOpen, setSheetOpen] = useState(false)
   const { workout } = state
   const rest = useRest(workout)
-  useScreenOn()
   useEffect(watchRestCue, [])
   const selected = selectedSet(state, chosenId)
   const rangeOf = (slotId: string) => {
@@ -211,7 +194,6 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
       return
     }
     prepareRestCue()
-    keepScreenOn()
     const record = wouldBeRecord(set)
     const slotSets = state.slots.find(({ sets }) => sets.some(({ id }) => id === set.id))?.sets
     const lastOfExercise =

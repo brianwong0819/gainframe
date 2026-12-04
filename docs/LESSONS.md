@@ -60,6 +60,12 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-064 · 2026-12-04 · ui · The screen went to sleep mid-workout on any page but the workout
+- **What happened:** bw reported that the iPhone screen no longer stayed on with the app open. The wake lock was held only while the workout page was mounted: opening Today or Food during a workout released it, and iOS auto-locked the phone.
+- **Root cause:** ADR-0005 asks for the wake lock "while a workout is active", but the code tied it to the `ActiveWorkout` component's lifetime. Its comment also promised a new request on each tap; only completing a set made one, so a request iOS refused on return to the page (outside a user gesture) stayed refused until the next set.
+- **Fix:** `ScreenOnDuringWorkout` in the tabs layout holds the lock from the start of a workout to its end on every tab, and requests it again on each return and each tap (`features/workout/screen-on.ts`, with unit tests).
+- **Prevention:** state that belongs to the workout, not to one screen (wake lock, rest alarm), lives in the tabs layout and follows the workout's row in Dexie; `screen-on.test.ts` covers the refused request and the return from hidden.
+
 ### L-063 · 2026-12-04 · ai · "肉干面包" was logged as pork jerky and white bread with butter
 - **What happened:** bw described a bak kwa bun as "肉干面包". Text-meal v3 returned 50 g of generic pork jerky with its own figures and 60 g of the table's "White bread with butter". The bun holds one thin slice of bak kwa, and bw named no butter.
 - **Root cause:** the table has "Bak kwa" with the Chinese name 肉干（Bak kwa）, but the prompt's table lines carried only English names and aliases, so a Chinese description did not find it. The prompt also did not say to read a description as local food first, did not forbid parts the user never named, and did not say how much of each part a local food holds.

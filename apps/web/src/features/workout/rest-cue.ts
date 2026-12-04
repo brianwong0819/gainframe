@@ -1,4 +1,4 @@
-// The rest timer's sound and screen wake lock (ADR-0005, layers 1 and 2).
+// The rest timer's sound (ADR-0005, layers 1 and 2; the wake lock is in screen-on.ts).
 // iOS unlocks audio only inside a tap, so `prepareRestCue` runs in the tap that
 // completes a set and in every other tap while a workout is open; the cue
 // itself plays later from a timer while the page is visible. Nothing is
@@ -36,7 +36,6 @@ export const RESUME_WAIT_MS = 1000
 let context: AudioContext | null = null
 // The page was hidden after `context` was made, so it may be silent.
 let hiddenSinceCreated = false
-let wakeLock: WakeLockSentinel | null = null
 
 export function prepareRestCue(): void {
   if (typeof AudioContext === 'undefined') return
@@ -122,23 +121,4 @@ function beep(audio: AudioContext): void {
     oscillator.start(at)
     oscillator.stop(at + BEEP_S)
   })
-}
-
-// Keeps the screen on while a workout is open. iOS releases the lock whenever
-// the page is hidden, so it is requested again on each return and each tap.
-export function keepScreenOn(): void {
-  if (!('wakeLock' in navigator) || (wakeLock !== null && !wakeLock.released)) return
-  navigator.wakeLock.request('screen').then(
-    (lock) => {
-      wakeLock = lock
-    },
-    () => {
-      // Refused (no user gesture yet, low power mode); the next tap tries again.
-    },
-  )
-}
-
-export function allowScreenOff(): void {
-  void wakeLock?.release()
-  wakeLock = null
 }
