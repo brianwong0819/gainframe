@@ -3,7 +3,7 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** M4 Goals, body weight and trends is done (retro 2026-12-03, `docs/LESSONS.md`); M5 Insights is next. M2 and M3 are built and wait only on bw's device checks below.
-- **Current task:** none; next is M5-03 Nudge rules engine, which adds `infra/modules/scheduler`. M5-02 (lock-screen rest alert, ADR-0011) and M5-01 Web Push are merged and wait on bw's iPhone checks below.
+- **Current task:** M5-03 Nudge rules engine, in three PRs: `m5/03-nudge-rules` (the pure rules), `m5/03-protein-push` (`infra/modules/scheduler`, the `nudges` table and the evening push), `m5/03-low-muscle-card` (the Today card). M5-02 (lock-screen rest alert, ADR-0011) and M5-01 Web Push are merged and wait on bw's iPhone checks below.
 - **Last updated:** 2026-12-04
 
 ## Now

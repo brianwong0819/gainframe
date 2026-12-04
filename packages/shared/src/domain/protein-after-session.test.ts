@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { proteinAfterSession } from './protein-after-session.ts'
+import { proteinAfterSession, proteinNudge } from './protein-after-session.ts'
 
 // Config: 12 working sets, from 18:00 (3 hours before the 21:00 end of the
 // protein window), a gap above 25% of the target.
@@ -64,5 +64,28 @@ describe('proteinAfterSession', () => {
       gapG: 80,
       workingSets: 16,
     })
+  })
+})
+
+describe('proteinNudge', () => {
+  const evening = { sets: working(16), eatenG: 60, targetG: 140, workoutRunning: false }
+
+  it('pushes in the evening window after a hard session', () => {
+    expect(proteinNudge({ ...evening, hour: 18 })).toEqual({ gapG: 80, workingSets: 16 })
+    expect(proteinNudge({ ...evening, hour: 20.5 })).toEqual({ gapG: 80, workingSets: 16 })
+  })
+
+  it('stays quiet before 18:00 and from 21:00, when a push would come near bedtime', () => {
+    expect(proteinNudge({ ...evening, hour: 17.5 })).toBeNull()
+    expect(proteinNudge({ ...evening, hour: 21 })).toBeNull()
+  })
+
+  it('waits while a workout is still running', () => {
+    expect(proteinNudge({ ...evening, hour: 19, workoutRunning: true })).toBeNull()
+  })
+
+  it('keeps the screen rule for sets and gap', () => {
+    expect(proteinNudge({ ...evening, sets: working(11), hour: 19 })).toBeNull()
+    expect(proteinNudge({ ...evening, eatenG: 110, hour: 19 })).toBeNull()
   })
 })
