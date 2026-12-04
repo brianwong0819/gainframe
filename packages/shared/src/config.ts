@@ -200,7 +200,7 @@ export const domainConfig = {
   // effective band in each of the last `weeks` seven-day windows.
   lowMuscle: { weeks: 2 },
   // Plateau verdict (M4-13, "Plateau verdict" in docs/design-system.md). An
-  // exercise's estimated 1RM is flat when its best workout is at least
+  // exercise's estimated 1RM (most reps for a bodyweight one) is flat when its best workout is at least
   // `flatDays` days old, at least `minWorkouts` workouts followed it without
   // beating it, and the latest was within `activeDays` days (a lift no longer
   // trained is not stuck). The suggestion reads the primary muscle's average

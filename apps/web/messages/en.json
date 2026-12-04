@@ -1064,6 +1064,11 @@
           "enough": "{muscle} averaged {sets} sets a week in the {weeks} weeks since the best, which is enough, yet the lift has not moved: most likely fatigue. This week do {percent}% of your sets at the same weight, then go back.",
           "enoughNoMuscle": "The lift has not moved for weeks: most likely fatigue. This week do {percent}% of your sets at the same weight, then go back."
         },
+        "harder": {
+          "title": "Add load or a harder variant",
+          "reason": "{muscle} averaged {sets} sets a week in the {weeks} weeks since the best, which is enough, yet the reps have not passed {reps}. Add a little load (a belt or a backpack) or move to a harder variant, starting at the bottom of your rep range.",
+          "noMuscle": "The reps have not passed {reps} for weeks. Add a little load (a belt or a backpack) or move to a harder variant, starting at the bottom of your rep range."
+        },
         "dropLoad": {
           "title": "Drop to {weight} for now",
           "reason": "Every set of the last {workouts} workouts stopped at {reps} reps, the bottom of the plan's range. Go {percent}% lighter than {from}, build the reps up, then add the weight back step by step."

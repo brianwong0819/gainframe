@@ -3,7 +3,7 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** M4 Goals, body weight and trends is done (retro 2026-12-03, `docs/LESSONS.md`); M5 Insights is next. M2 and M3 are built and wait only on bw's device checks below.
-- **Current task:** M5-04 Plateau rules: the suggestion now reads the plateau's span (PR `m5/04-plateau-span`); next, bodyweight exercises by their most reps (PR `m5/04-bodyweight-plateau`). M5-03 Nudge rules engine is done: the rules, the push locale, the evening protein push (`infra/modules/scheduler`, the `nudges` table) and the Today low-volume card with its weekly dismissal (the synced `dismissals` table, sync version 12).
+- **Current task:** M5-05 Plateau analysis. M5-04 Plateau rules is done: the suggestion reads the sets of the plateau's span, and bodyweight exercises are judged by their most reps. M5-03 Nudge rules engine is done: the rules, the push locale, the evening protein push (`infra/modules/scheduler`, the `nudges` table) and the Today low-volume card with its weekly dismissal (the synced `dismissals` table, sync version 12).
 - **Last updated:** 2026-12-04
 
 ## Now
@@ -16,6 +16,7 @@ State on 2026-12-03, after the M4 retro. What each task built is in its PR and R
 - **M4** added the Progress pages and charts, goals and weigh-ins, and the smart rules bw chose on 2026-12-01 (weight steps, progression prefill, energy calibration, log again, plateau verdict, protein after a hard session; Usability rule 8 in `docs/design-system.md`), then the Today energy gauge and the wide layout.
 - **M5-01** added Web Push (ADR-0010): the Settings card, the service worker's push handler, and `notifyUser` on the server for the later M5 tasks; the profile now carries the device's time zone (sync version 11).
 - **M5-02** added the lock-screen rest alert (ADR-0011): the workout sends each rest's end to `PUT /api/notifications/rest`, and a job in the new jobs function pushes "休息结束" with the next set on that second. EventBridge Scheduler moved to M5-03.
+- **M5-04** finished the plateau rules on the device: the suggestion averages the primary muscle's sets over the plateau's span, and a bodyweight exercise without added load is judged by its most reps, with "add load or a harder variant" instead of a lighter weight. The weight half reuses `energyCalibration` (M4-11); M5-05 builds the snapshot with each group's weekly sets and zone.
 - **M5-03** added the nudge rules: the evening protein push from a scheduled job every 30 minutes, and on Today a card for a muscle group trained directly in the last four weeks that stayed under 5 sets two weeks running; its × hides it until Monday through a synced `dismissals` row.
 - **M5** was checked against the code at the retro: its ROADMAP section now names the user time zone, the AI allow-list for scheduled jobs and the scheduler module that the server jobs need.
 - **Thread rules**: one project thread per small task, with a short handoff once the context grows ("Project threads" in `docs/working-with-claude.md`).
@@ -35,6 +36,7 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 - Finish: the plates and the "新纪录" tag feel right; the rest sheet's wait after a celebration is not annoying.
 - History: the swipe to delete does not fight vertical scrolling; editing a past set updates its figures.
 - Design review: the workout header and finish prompt, the Workout and Today tabs, the summary's comparison with last time, the compact history, the rest sheet's next set, the plan editor's pencil and day menu, and the library's best sets all read well and nothing is cut off.
+- Plateau (M5-04): a stalled lift's card names the weeks since its best and the muscle's sets a week in them; a bodyweight exercise stuck at its most reps suggests added load or a harder variant.
 - M4 smart rules: a full rep range prefills one step heavier with its reason line; the energy target card, "再记一次" and "跟昨天早餐一样？", the amber plateau verdict and the evening protein line read well and are right for real data.
 - Settings: Diagnostics shows errors and copies a report; the export saves to Files; "A new version is ready" appears after a deploy and updates.
 
@@ -56,7 +58,6 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 ## Follow-ups (noticed, not in scope yet)
 
 - The rest sheet's hint after a rest that ended while the app was away (`restAwayHint`) still says no reminder comes while the phone is locked. Once bw has seen the M5-02 alert, reword it for a device with notifications on, or hide it there.
-- The plateau verdict (M4-13) judges weighted lifts only. A bodyweight exercise's most reps could use the same rule, with suggestions that add load or a harder variant instead of dropping weight.
 - `protein.spec.ts`, `strength-chart.spec.ts` and `weight-chart.spec.ts` each keep their own copy of the IndexedDB seeding helpers that `e2e/seed.ts` now holds (PR `m3/smarter-fill-suggestions`); move them to it.
 - `superset.spec.ts` "a set of a later round asks before it is completed" failed once on CI's iPhone SE (WebKit) and passed on the re-run (PR `m4/07-protein`, 2026-11-28): the options sheet was still open after its close button was tapped. It failed again on main's CI for PR #263 on CI's iPhone 17 (2026-12-04, element not found), which skipped that commit's deploy. A fail-then-pass is a defect: log the sheet's open and close events around that tap and measure before changing anything (L-023).
 - The add-food page keeps chips for the meal type (`ChoiceGroup chips`). With the taller segmented control, CI's iPhone SE (WebKit) test "a search finds a food table entry, and one tap adds its serving" failed twice: the tap on "记入…" left the page on /food/add. Suspected, not measured (L-023): the page is taller, so the dock is pinned, and when the search field loses focus the tab bar returns and the dock jumps up between press and release. Measure in WebKit (per-frame position of the dock around the tap); if confirmed, fix the dock so it does not move on blur, then switch the page to segments.

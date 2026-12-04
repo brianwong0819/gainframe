@@ -165,6 +165,7 @@ export {
   type TrainedMuscle,
 } from './domain/muscle-volume.ts'
 export {
+  hasAddedLoad,
   latestSlots,
   type Plateau,
   type PlateauAdvice,

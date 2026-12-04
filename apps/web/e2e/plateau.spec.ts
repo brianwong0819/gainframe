@@ -9,10 +9,12 @@ import { DAY_MS, put, uuidv7 } from './seed'
 test.use({ locale: 'zh-CN' })
 
 const BENCH = '00000000-0000-7000-8000-000000000001'
+const PULL_UP = '00000000-0000-7000-8000-000000000012'
 
-// One workout each of these days ago: 60 kg × 10 first, then 60 kg × 8, three
-// sets each, inside an 8 to 12 rep range.
-async function seedFlatBench(page: Page) {
+// One workout each of these days ago: 10 reps first, then 8, three sets each
+// at `weightKg` (added load for a bodyweight exercise), inside an 8 to 12 rep
+// range.
+async function seedFlat(page: Page, exerciseId: string, weightKg: number) {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: '体重' })).toBeVisible()
   const now = Date.now()
@@ -41,7 +43,7 @@ async function seedFlatBench(page: Page) {
       ...row,
       id: slotId,
       workoutId,
-      exerciseId: BENCH,
+      exerciseId,
       position: 0,
       supersetGroup: null,
       note: null,
@@ -56,10 +58,10 @@ async function seedFlatBench(page: Page) {
         id: uuidv7(at.getTime() + 2 + position),
         workoutExerciseId: slotId,
         workoutId,
-        exerciseId: BENCH,
+        exerciseId,
         position,
         kind: 'working',
-        weightKg: 60,
+        weightKg,
         reps: index === 0 ? 10 : 8,
         rpe: null,
         completedAt: new Date(at.getTime() + (5 + position * 4) * 60 * 1000).toISOString(),
@@ -72,7 +74,7 @@ async function seedFlatBench(page: Page) {
 test('a flat lift is amber on the strength card and its page suggests one change', async ({
   page,
 }) => {
-  await seedFlatBench(page)
+  await seedFlat(page, BENCH, 60)
   await page.goto('/progress')
   const row = page.getByRole('link', { name: '杠铃卧推 的力量变化' })
   await expect(row.getByText('4 周没涨')).toBeVisible()
@@ -89,4 +91,32 @@ test('a flat lift is amber on the strength card and its page suggests one change
   await expect(advice.getByText('每周多练 2 组胸')).toBeVisible()
   await expect(advice.getByText(/停滞这 4 周，胸平均每周 3.5 组/)).toBeVisible()
   await expect(advice.getByText(/之后练了 5 次都没超过/)).toBeVisible()
+})
+
+test('a bodyweight exercise stuck at its most reps suggests load or a harder variant', async ({
+  page,
+}) => {
+  await seedFlat(page, PULL_UP, 0)
+  await page.goto('/progress')
+  const row = page.getByRole('link', { name: '引体向上 的力量变化' })
+  await expect(row.getByText('4 周没涨')).toBeVisible()
+
+  await row.click()
+  await expect(page.getByRole('heading', { name: '引体向上', level: 1 })).toBeVisible()
+  const advice = page
+    .locator('section')
+    .filter({ has: page.getByRole('heading', { name: '怎么突破 · 按你的记录算' }) })
+  // Back: 15 sets in 30 days, 3.5 a week, under the target zone, so sets come
+  // first; the weight is never lowered.
+  await expect(advice.getByText('每周多练 2 组背')).toBeVisible()
+  await expect(advice.getByText(/之后练了 5 次都没超过/)).toBeVisible()
+  await expect(advice.getByText(/自重 × 10/)).toBeVisible()
+})
+
+test('a bodyweight exercise with added load is not called stuck', async ({ page }) => {
+  await seedFlat(page, PULL_UP, 5)
+  await page.goto('/progress')
+  const row = page.getByRole('link', { name: '引体向上 的力量变化' })
+  await expect(row).toBeVisible()
+  await expect(row.getByText('4 周没涨')).toHaveCount(0)
 })
