@@ -22,6 +22,7 @@ export function PlateauCard({ verdict }: { verdict: PlateauVerdict }) {
   const weight = (kg: number) =>
     `${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(displayWeight(kg, unit))} ${tWorkout(`unit.${unit}`)}`
   const { high, target } = domainConfig.muscleVolume.zones
+  const weeks = Math.floor(plateau.days / 7)
   const percent = Math.round(
     (advice.kind === 'lighterWeek' ? advice.share : domainConfig.plateau.dropShare) * 100,
   )
@@ -34,6 +35,7 @@ export function PlateauCard({ verdict }: { verdict: PlateauVerdict }) {
       reason = t('moreSets.reason', {
         muscle: tMuscle(advice.muscle),
         sets: sets.format(advice.weeklySets),
+        weeks,
         target,
       })
       break
@@ -45,6 +47,7 @@ export function PlateauCard({ verdict }: { verdict: PlateauVerdict }) {
           : t(`lighterWeek.${advice.reason}`, {
               muscle: tMuscle(advice.muscle),
               sets: sets.format(advice.weeklySets),
+              weeks,
               high,
               percent,
             })

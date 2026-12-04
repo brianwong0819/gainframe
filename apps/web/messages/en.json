@@ -1056,12 +1056,12 @@
         "heading": "What to try · from your log",
         "moreSets": {
           "title": "{muscle}: add {sets} sets a week",
-          "reason": "{muscle} averaged {sets} sets a week over the last 3 weeks, short of the {target}-set target zone. Add sets first."
+          "reason": "{muscle} averaged {sets} sets a week in the {weeks} weeks since the best, short of the {target}-set target zone. Add sets first."
         },
         "lighterWeek": {
           "title": "Take a lighter week",
-          "high": "{muscle} averaged {sets} sets a week over the last 3 weeks, above {high}, where more sets add little. This week do {percent}% of your sets at the same weight, then go back.",
-          "enough": "{muscle} averaged {sets} sets a week over the last 3 weeks, which is enough, yet the lift has not moved: most likely fatigue. This week do {percent}% of your sets at the same weight, then go back.",
+          "high": "{muscle} averaged {sets} sets a week in the {weeks} weeks since the best, above {high}, where more sets add little. This week do {percent}% of your sets at the same weight, then go back.",
+          "enough": "{muscle} averaged {sets} sets a week in the {weeks} weeks since the best, which is enough, yet the lift has not moved: most likely fatigue. This week do {percent}% of your sets at the same weight, then go back.",
           "enoughNoMuscle": "The lift has not moved for weeks: most likely fatigue. This week do {percent}% of your sets at the same weight, then go back."
         },
         "dropLoad": {

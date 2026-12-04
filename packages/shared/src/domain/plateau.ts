@@ -2,6 +2,7 @@ import { domainConfig } from '../config.ts'
 import type { LocalDate } from '../schemas/row.ts'
 import type { Workout, WorkoutExercise, WorkoutSet, WeightUnit } from '../schemas/workout.ts'
 import { daysBetween } from './body-weight.ts'
+import { addDays } from './nutrition.ts'
 import { muscleZone, type MuscleVolume, type TrainedMuscle } from './muscle-volume.ts'
 import type { RepRange } from './progression.ts'
 import { fromKg, toKg } from './weight-unit.ts'
@@ -92,11 +93,11 @@ export function latestSlots(input: {
 }
 
 // The one suggestion a plateau gets. `weeklySets` is the primary muscle's
-// average over `domainConfig.plateau.volumeDays`, null for a full-body
-// exercise. moreSets: under the target zone. lighterWeek: over it (`high`), or
-// inside it without the reps stuck (`enough`); `sets` is the share of sets to
-// keep. dropLoad: inside the zone with every working set of the latest
-// workouts at the bottom of the plan's range; weights in kg.
+// average over the plateau's span, null for a full-body exercise. moreSets:
+// under the target zone. lighterWeek: over it (`high`), or inside it without
+// the reps stuck (`enough`); `sets` is the share of sets to keep. dropLoad:
+// inside the zone with every working set of the latest workouts at the bottom
+// of the plan's range; weights in kg.
 export type PlateauAdvice =
   | { kind: 'moreSets'; muscle: TrainedMuscle; weeklySets: number; addSets: number }
   | {
@@ -128,21 +129,34 @@ function stuckWeightKg(slots: readonly SlotPerformance[]): number | null {
 }
 
 /**
- * The suggestion for a plateaued exercise. `volume` is `muscleVolume` over the
- * last `volumeDays` days; `slots` come from `latestSlots`, the latest first;
- * `step` is the user's weight step in `unit`, which the lighter weight is
- * rounded down to.
+ * The days a plateau spans: from the day after its best workout to today,
+ * `plateau.days` days in all. The suggestion reads the sets of this span, so
+ * it describes the training that stopped paying off.
+ */
+export function plateauSpan(
+  plateau: Plateau,
+  today: LocalDate,
+): { from: LocalDate; to: LocalDate } {
+  return { from: addDays(plateau.best.localDate, 1), to: today }
+}
+
+/**
+ * The suggestion for a plateaued exercise. `volume` is `muscleVolume` over
+ * `plateauSpan`, which is `days` long; `slots` come from `latestSlots`, the
+ * latest first; `step` is the user's weight step in `unit`, which the lighter
+ * weight is rounded down to.
  */
 export function plateauAdvice(input: {
   muscle: TrainedMuscle | null
   volume: Record<TrainedMuscle, MuscleVolume>
+  days: number
   slots: readonly SlotPerformance[]
   step: number
   unit: WeightUnit
 }): PlateauAdvice {
-  const { volumeDays, addSets, lighterWeekShare, dropShare } = domainConfig.plateau
+  const { addSets, lighterWeekShare, dropShare } = domainConfig.plateau
   const { muscle } = input
-  const weeklySets = muscle === null ? null : input.volume[muscle].sets / (volumeDays / 7)
+  const weeklySets = muscle === null ? null : input.volume[muscle].sets / (input.days / 7)
   const zone = weeklySets === null ? null : muscleZone(weeklySets, true)
   const lighter = (reason: 'high' | 'enough'): PlateauAdvice => ({
     kind: 'lighterWeek',

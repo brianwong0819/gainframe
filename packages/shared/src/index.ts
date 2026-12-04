@@ -170,6 +170,7 @@ export {
   type PlateauAdvice,
   plateauAdvice,
   plateauOf,
+  plateauSpan,
   type SlotPerformance,
 } from './domain/plateau.ts'
 export {
