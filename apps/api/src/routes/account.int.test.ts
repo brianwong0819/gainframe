@@ -45,6 +45,7 @@ const app = createApp({
   },
   generate: () => Promise.reject(new Error('no AI route here')),
   notifier: null,
+  startRestAlarm: () => Promise.resolve(),
   now: () => NOW,
 })
 

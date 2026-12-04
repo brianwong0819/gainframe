@@ -17,7 +17,8 @@ CloudFront (one domain)
                  ├─ Neon Postgres (Drizzle over the `pg` driver)
                  ├─ AI service layer → Claude (Anthropic API; Bedrock when enabled)
                  └─ Web Push
-EventBridge Scheduler → Lambda (weekly report, plateau check, one-off rest-timer push)
+EventBridge Scheduler → jobs Lambda (weekly report, plateau check; from M5-03)
+API → jobs Lambda, asynchronous invocation (the rest alarm push, ADR-0011)
 SSM Parameter Store (secrets) · CloudWatch (logs, alarms) · AWS Budgets
 ```
 
@@ -60,7 +61,7 @@ packages/
     src/food-table/   the bundled food table (`@gainframe/shared/food-table`): source extracts in sources/, their curation, the table built from them
 infra/
   bootstrap/          state bucket, GitHub OIDC, CI roles (applied once by bw)
-  modules/            site, api, auth, monitoring (scheduler added in M5)
+  modules/            site, api (API and jobs functions), auth, monitoring (scheduler added in M5-03)
   envs/dev, envs/prod
 docs/                 this folder
 ```
@@ -69,7 +70,7 @@ Dependency direction: `web` → `shared`, `api` → `shared`. `shared` depends o
 
 ## Data model
 
-All synced tables: `id uuid` (client-generated UUIDv7), `user_id`, `created_at`, `updated_at`, `deleted_at`; on the server also `server_version`, and the server-only `sync_state` table holds each user's last `server_version` (`apps/api/src/db/schema.ts`); the server-only `deleted_users` table keeps the `sub` of each deleted account, so a push from a token issued before the deletion is refused. Units: kg, g, kcal (a weight shown in pounds is converted when typed and when shown). `weekly_summaries` and `nudges` are written by the server and only pulled; `push_subscriptions` and `ai_usage` are not synced.
+All synced tables: `id uuid` (client-generated UUIDv7), `user_id`, `created_at`, `updated_at`, `deleted_at`; on the server also `server_version`, and the server-only `sync_state` table holds each user's last `server_version` (`apps/api/src/db/schema.ts`); the server-only `deleted_users` table keeps the `sub` of each deleted account, so a push from a token issued before the deletion is refused. Units: kg, g, kcal (a weight shown in pounds is converted when typed and when shown). `weekly_summaries` and `nudges` are written by the server and only pulled; `push_subscriptions`, `rest_alarms` and `ai_usage` are not synced.
 
 | Table | Key fields |
 |---|---|
@@ -87,6 +88,7 @@ All synced tables: `id uuid` (client-generated UUIDv7), `user_id`, `created_at`,
 | weekly_summaries | week_start, stats jsonb, body, model, tokens_in, tokens_out |
 | nudges | kind (reminder/plateau), rule, snapshot jsonb, analysis, model, prompt_version, sent_at, read_at |
 | push_subscriptions | endpoint (primary key), user_id, p256dh, auth, app_url (where a tap opens the app), created_at, updated_at. Server-only, one row per device that turned notifications on; a device signed in to another account moves to it; rows the push service reports gone are deleted ([ADR-0010](adr/0010-web-push-sender.md)) |
+| rest_alarms | user_id (primary key), ends_at, title, body (the device's wording for the alert), updated_at. Server-only: the end of the user's running rest, written by `PUT /api/notifications/rest` and deleted when the rest alarm job sends its push or the rest ends ([ADR-0011](adr/0011-rest-alarm-job.md)) |
 | ai_usage | user_id, day (UTC date, so a client cannot reset its cap by sending another date), feature, calls, input_tokens, output_tokens (server-only; a call is counted before it is made, which enforces the daily cap) |
 
 Device-only Dexie tables, never synced or exported: `outbox`, `errors`, `settings`, and `pendingPhotos` (M3-03): a meal photo taken offline (the shrunk JPEG as base64, time, day, meal type) with its estimate once the app is online again; confirming it logs the meal and deletes the row in one transaction (`src/db/pending-photos.ts`, `src/features/food/photo-queue.ts`).
@@ -127,7 +129,7 @@ Goal: any problem bw sees on the phone can be traced to a log line in minutes, w
 - **Never logged:** request or response bodies, query strings, headers (`Authorization` above all), images, user API keys, prompts or model output containing personal data, emails. `userId` is the opaque Cognito `sub`. The logger's primitive-only fields make whole objects impossible to log by accident.
 - **Client errors.** `apps/web/src/diagnostics` records errors from the root error boundaries (`app/error.tsx`, and `app/global-error.tsx` when the root layout itself fails), global `error` / `unhandledrejection` handlers (registered in `src/instrumentation-client.ts`, before the app's code runs) and failed sync requests in the Dexie table `errors` (schema version 2), capped at the latest 200, shown in Settings → Diagnostics (`/settings/diagnostics`, with a copy button for the whole log). An entry is `clientErrorSchema` from `packages/shared`: source, message (500 characters at most), stack (4,000), the path without its query string, release and time. A boundary records its error once; the global handlers see only what no boundary caught. If recording fails, the error is dropped rather than reported again, which could loop. On a signed-in device they are also sent to `POST /api/client-errors` after each successful backup (`src/diagnostics/error-reports.ts`, at most 20 per request, each entry once), which logs each one with `source: web` and the token's `userId`: a crash as `error`, so it reaches the alarm, and a failed request as `warn`, since the server logged its side already. Sentry stays out (cost, third-party data processor, one more account).
 - **Release.** The git SHA (`RELEASE`) is stamped into the Lambda environment and the web bundle and appears on every log line and client error.
-- **Alerts** (M2-08, `infra/modules/monitoring`). A metric filter on `level=error` in the API and pre sign-up log groups with an SNS email alarm (Lambda's `Errors` metric only counts crashes, not 500 responses), plus Lambda `Errors` and `Throttles` alarms on the API; the owner subscribes the email by hand. Saved Logs Insights queries per environment: by request ID, errors, slowest routes. Runbook: [debugging.md](debugging.md). Retention 14 days dev, 30 days prod.
+- **Alerts** (M2-08, `infra/modules/monitoring`). A metric filter on `level=error` in the API and pre sign-up log groups with an SNS email alarm (Lambda's `Errors` metric only counts crashes, not 500 responses), plus Lambda `Errors` and `Throttles` alarms on the API and jobs functions; the owner subscribes the email by hand. Saved Logs Insights queries per environment: by request ID, errors, slowest routes. Runbook: [debugging.md](debugging.md). Retention 14 days dev, 30 days prod.
 - **AI calls** are logged per call (see `docs/ai.md`); Bedrock model invocation logging stays off because it would store images and prompts.
 
 ## Known gotchas (verify, then record the outcome in an ADR)

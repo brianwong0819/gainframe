@@ -8,6 +8,7 @@ import type { AppEnv } from './context.ts'
 import type { Database } from './db/client.ts'
 import { errorBody } from './error-body.ts'
 import { errorFields, type Logger } from './log.ts'
+import type { StartRestAlarm } from './notifications/rest-alarm.ts'
 import type { Notifier } from './notifications/web-push.ts'
 import { accountRoutes, type DeleteIdentity } from './routes/account.ts'
 import { clientErrorRoutes } from './routes/client-errors.ts'
@@ -26,6 +27,8 @@ export interface AppDeps {
   generate: ReturnType<typeof createAi>
   // Web Push with the server's VAPID key, or null without one (routes/notifications.ts).
   notifier: Notifier
+  // Starts the job that pushes the end of a rest (notifications/rest-alarm.ts).
+  startRestAlarm: StartRestAlarm
   // The server clock for the push clock-skew check; tests fix it.
   now?: () => Date
 }
@@ -44,6 +47,7 @@ export function createApp({
   deleteIdentity,
   generate,
   notifier,
+  startRestAlarm,
   now,
 }: AppDeps) {
   const app = new Hono<AppEnv>()
@@ -93,7 +97,7 @@ export function createApp({
   app.route('/api/account', accountRoutes(db, deleteIdentity, now))
   app.route('/api/client-errors', clientErrorRoutes())
   app.route('/api/food', foodRoutes(db, generate))
-  app.route('/api/notifications', notificationRoutes(db, notifier, now))
+  app.route('/api/notifications', notificationRoutes(db, notifier, startRestAlarm, now))
 
   return app
 }

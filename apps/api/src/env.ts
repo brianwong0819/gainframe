@@ -81,3 +81,11 @@ const releaseSchema = z.object({ RELEASE: z.string().min(1).default('local') })
 export function readRelease(source: Record<string, string | undefined>): string {
   return releaseSchema.parse(source).RELEASE
 }
+
+// The jobs function the rest alarm job runs in (infra/modules/api,
+// notifications/rest-alarm.ts), named in the Lambda environment.
+const jobsFunctionSchema = z.object({ JOBS_FUNCTION_NAME: z.string().min(1) })
+
+export function readJobsFunction(source: Record<string, string | undefined>): string {
+  return jobsFunctionSchema.parse(source).JOBS_FUNCTION_NAME
+}

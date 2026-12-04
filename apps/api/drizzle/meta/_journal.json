@@ -85,6 +85,13 @@
       "when": 1796276192895,
       "tag": "0011_profile_time_zone",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796314407817,
+      "tag": "0012_rest_alarms",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,7 @@
 # The API: one Lambda function running the Hono app, reachable only through
-# CloudFront (the function URL uses AWS_IAM auth; see ADR-0002).
+# CloudFront (the function URL uses AWS_IAM auth; see ADR-0002), and the jobs
+# function, the same bundle with a longer timeout, which runs work the API
+# starts without waiting for it (the rest alarm job, M5-02).
 
 data "archive_file" "handler" {
   type        = "zip"
@@ -61,6 +63,27 @@ resource "aws_cloudwatch_log_group" "api" {
   retention_in_days = var.log_retention_days
 }
 
+resource "aws_cloudwatch_log_group" "jobs" {
+  name              = "/aws/lambda/${local.jobs_function_name}"
+  retention_in_days = var.log_retention_days
+}
+
+locals {
+  # Named rather than referenced: the jobs function's own environment holds
+  # it, for a job that hands its wait to a new invocation.
+  jobs_function_name = "${var.name}-jobs"
+
+  environment = {
+    DATABASE_URL_PARAMETER      = aws_ssm_parameter.database_url.name
+    AUTH_CONFIG_PARAMETER       = "${var.ssm_prefix}/auth-config"
+    ANTHROPIC_API_KEY_PARAMETER = aws_ssm_parameter.anthropic_api_key.name
+    VAPID_PRIVATE_KEY_PARAMETER = aws_ssm_parameter.vapid_private_key.name
+    JOBS_FUNCTION_NAME          = local.jobs_function_name
+    NODE_OPTIONS                = "--enable-source-maps"
+    RELEASE                     = var.release
+  }
+}
+
 data "aws_iam_policy_document" "assume_lambda" {
   statement {
     actions = ["sts:AssumeRole"]
@@ -79,9 +102,19 @@ resource "aws_iam_role" "api" {
 
 data "aws_iam_policy_document" "api" {
   statement {
-    sid       = "WriteOwnLogs"
-    actions   = ["logs:CreateLogStream", "logs:PutLogEvents"]
-    resources = ["${aws_cloudwatch_log_group.api.arn}:*"]
+    sid     = "WriteOwnLogs"
+    actions = ["logs:CreateLogStream", "logs:PutLogEvents"]
+    resources = [
+      "${aws_cloudwatch_log_group.api.arn}:*",
+      "${aws_cloudwatch_log_group.jobs.arn}:*",
+    ]
+  }
+
+  # The API starts jobs, and a job hands a long wait to a new invocation.
+  statement {
+    sid       = "StartJobs"
+    actions   = ["lambda:InvokeFunction"]
+    resources = ["arn:aws:lambda:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:function:${local.jobs_function_name}"]
   }
 
   # SecureString values are encrypted with the AWS managed key aws/ssm, whose
@@ -142,14 +175,7 @@ resource "aws_lambda_function" "api" {
   timeout = 30
 
   environment {
-    variables = {
-      DATABASE_URL_PARAMETER      = aws_ssm_parameter.database_url.name
-      AUTH_CONFIG_PARAMETER       = "${var.ssm_prefix}/auth-config"
-      ANTHROPIC_API_KEY_PARAMETER = aws_ssm_parameter.anthropic_api_key.name
-      VAPID_PRIVATE_KEY_PARAMETER = aws_ssm_parameter.vapid_private_key.name
-      NODE_OPTIONS                = "--enable-source-maps"
-      RELEASE                     = var.release
-    }
+    variables = local.environment
   }
 
   logging_config {
@@ -163,4 +189,37 @@ resource "aws_lambda_function" "api" {
 resource "aws_lambda_function_url" "api" {
   function_name      = aws_lambda_function.api.function_name
   authorization_type = "AWS_IAM"
+}
+
+# Runs the events the API sends it with an asynchronous invocation. Lambda's
+# longest timeout, so a rest alarm job waits up to 15 minutes before handing
+# over. A failed job is not retried: a late rest alarm is worth nothing.
+resource "aws_lambda_function" "jobs" {
+  function_name    = local.jobs_function_name
+  role             = aws_iam_role.api.arn
+  runtime          = "nodejs24.x"
+  architectures    = ["arm64"]
+  handler          = "index.handler"
+  filename         = data.archive_file.handler.output_path
+  source_code_hash = data.archive_file.handler.output_base64sha256
+  # A waiting job only sleeps and reads one row; billed by memory and time.
+  memory_size = 256
+  timeout     = 900
+
+  environment {
+    variables = local.environment
+  }
+
+  logging_config {
+    log_format = "Text"
+    log_group  = aws_cloudwatch_log_group.jobs.name
+  }
+
+  depends_on = [aws_iam_role_policy.api]
+}
+
+resource "aws_lambda_function_event_invoke_config" "jobs" {
+  function_name                = aws_lambda_function.jobs.function_name
+  maximum_retry_attempts       = 0
+  maximum_event_age_in_seconds = 60
 }

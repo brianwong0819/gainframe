@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** M4 Goals, body weight and trends is done (retro 2026-12-03, `docs/LESSONS.md`); M5 Insights is next. M2 and M3 are built and wait only on bw's device checks below.
-- **Current task:** none; next is M5-02 Lock-screen rest notification. M5-01 Web Push is merged and waits on bw's iPhone check below.
-- **Last updated:** 2026-12-03
+- **Current task:** M5-02 Lock-screen rest notification. PR `m5/02-rest-alarm-server` adds the server side (`PUT /api/notifications/rest`, `rest_alarms`, the jobs function; ADR-0011, chosen by bw on 2026-12-04 over EventBridge Scheduler); next is PR `m5/02-rest-alarm-device`, which calls the endpoint from the workout when a rest starts, moves or ends. M5-01 Web Push is merged and waits on bw's iPhone check below.
+- **Last updated:** 2026-12-04
 
 ## Now
 

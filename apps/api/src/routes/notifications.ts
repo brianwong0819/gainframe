@@ -4,12 +4,14 @@ import {
   notificationTestRequestSchema,
   type NotificationTestResponse,
   notificationUnsubscribeSchema,
+  restAlarmRequestSchema,
 } from '@gainframe/shared'
 import { type Context, Hono } from 'hono'
 
 import type { AppEnv } from '../context.ts'
 import type { Database } from '../db/client.ts'
 import { errorBody } from '../error-body.ts'
+import { setRestAlarm, type StartRestAlarm } from '../notifications/rest-alarm.ts'
 import { deleteSubscription, notifyUser, saveSubscription } from '../notifications/subscriptions.ts'
 import type { Notifier } from '../notifications/web-push.ts'
 
@@ -25,11 +27,13 @@ function signedInUser(c: Context<AppEnv>): string {
 const invalid = (c: Context<AppEnv>) =>
   c.json(errorBody('invalid_request', 'Invalid notification request', c.var.requestId), 400)
 
-// Web Push (M5-01): the key a device subscribes with, its subscription, and a
-// test notification to the user's devices. The user comes from the token.
+// Web Push (M5-01): the key a device subscribes with, its subscription, a
+// test notification to the user's devices, and the end of the running rest
+// (M5-02). The user comes from the token.
 export function notificationRoutes(
   db: Database,
   notifier: Notifier,
+  startRestAlarm: StartRestAlarm,
   now: () => Date = () => new Date(),
 ) {
   if (notifier === null) {
@@ -78,5 +82,13 @@ export function notificationRoutes(
       c.var.log.info('test notification', { ...result })
       const body: NotificationTestResponse = { sent: result.sent }
       return c.json(body)
+    })
+    .put('/rest', async (c) => {
+      const request = restAlarmRequestSchema.safeParse(await c.req.json().catch(() => undefined))
+      if (!request.success) return invalid(c)
+      const result = await setRestAlarm(db, startRestAlarm, signedInUser(c), request.data, now())
+      if (result === 'too_far') return invalid(c)
+      c.var.log.info('rest alarm', { result })
+      return c.body(null, 204)
     })
 }

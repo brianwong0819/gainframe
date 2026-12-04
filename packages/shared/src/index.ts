@@ -68,6 +68,8 @@ export {
   notificationTestResponseSchema,
   type NotificationUnsubscribe,
   notificationUnsubscribeSchema,
+  type RestAlarmRequest,
+  restAlarmRequestSchema,
 } from './schemas/notification.ts'
 export { TOKEN_HEADER, tokenFromHeader, tokenHeaderValue } from './token-header.ts'
 export { repeatOffer } from './domain/meal-repeat.ts'

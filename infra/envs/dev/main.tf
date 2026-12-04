@@ -76,10 +76,14 @@ module "auth" {
 module "monitoring" {
   source = "../../modules/monitoring"
 
-  name              = local.name
-  api_function_name = module.api.function_name
+  name = local.name
+  function_names = {
+    api  = module.api.function_name
+    jobs = module.api.jobs_function_name
+  }
   log_groups = {
     api         = module.api.log_group
+    jobs        = module.api.jobs_log_group
     pre-sign-up = module.auth.pre_sign_up_log_group
   }
 }

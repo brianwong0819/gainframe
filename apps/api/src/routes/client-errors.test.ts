@@ -32,6 +32,7 @@ function setup() {
     deleteIdentity: () => Promise.resolve(),
     generate: () => Promise.reject(new Error('no AI route here')),
     notifier: null,
+    startRestAlarm: () => Promise.resolve(),
   })
   const logs = () => lines.map((line) => lineSchema.parse(JSON.parse(line)))
   return { app, logs }

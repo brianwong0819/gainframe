@@ -56,6 +56,7 @@ function setup(steps: readonly FakeStep[]) {
     deleteIdentity: () => Promise.resolve(),
     generate: createAi({ provider, usage: usageStore(db) }),
     notifier: null,
+    startRestAlarm: () => Promise.resolve(),
   })
   const aiLine = () =>
     lines.map((line) => lineSchema.parse(JSON.parse(line))).find((l) => l.msg === 'ai call')
