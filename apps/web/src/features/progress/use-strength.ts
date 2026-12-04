@@ -7,16 +7,15 @@ import {
   type Exercise,
   latestSlots,
   type LocalDate,
-  type MuscleVolume,
   muscleVolume,
   type Plateau,
   type PlateauAdvice,
   plateauAdvice,
   plateauOf,
+  plateauSpan,
   type StrengthMeasure,
   type StrengthPoint,
   strengthHistory,
-  type TrainedMuscle,
   type Workout,
   type WorkoutExercise,
   type WorkoutSet,
@@ -79,19 +78,6 @@ export function strengthSpan(
   return { all, points, from: points[0]?.localDate ?? start }
 }
 
-/**
- * Sets per muscle group over the plateau rule's window, ending today, which
- * every exercise's suggestion reads ("Plateau verdict" in docs/design-system.md).
- */
-export function plateauVolume(
-  data: StrengthData,
-  today: LocalDate,
-): Record<TrainedMuscle, MuscleVolume> {
-  const muscles = muscleMap(data.custom)
-  const from = addDays(today, 1 - domainConfig.plateau.volumeDays)
-  return muscleVolume({ workouts: data.workouts, sets: data.sets, muscles, from, to: today })
-}
-
 export interface PlateauVerdict {
   plateau: Plateau
   advice: PlateauAdvice
@@ -100,14 +86,15 @@ export interface PlateauVerdict {
 
 /**
  * The plateau and its suggestion for an exercise whose estimated 1RM history
- * is `points`; null when it is not flat. A bodyweight exercise, measured in
- * reps, is never judged.
+ * is `points`; null when it is not flat. The suggestion reads the sets per
+ * muscle group over the plateau's span ("Plateau verdict" in
+ * docs/design-system.md). A bodyweight exercise, measured in reps, is never
+ * judged.
  */
 export function plateauVerdict(input: {
   data: StrengthData
   entry: LibraryEntry
   points: readonly StrengthPoint[]
-  volume: Record<TrainedMuscle, MuscleVolume>
   today: LocalDate
 }): PlateauVerdict | null {
   const { data, entry } = input
@@ -122,9 +109,13 @@ export function plateauVerdict(input: {
     sets: data.sets,
     count: domainConfig.plateau.stuckWorkouts,
   })
+  const muscles = muscleMap(data.custom)
+  const span = plateauSpan(plateau, input.today)
+  const volume = muscleVolume({ workouts: data.workouts, sets: data.sets, muscles, ...span })
   const advice = plateauAdvice({
     muscle: entry.muscle === 'full_body' ? null : entry.muscle,
-    volume: input.volume,
+    volume,
+    days: plateau.days,
     slots,
     step: weightStepFor(entry.equipment, unit, data.steps),
     unit,

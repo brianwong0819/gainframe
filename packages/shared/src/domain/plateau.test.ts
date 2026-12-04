@@ -3,7 +3,13 @@ import { describe, expect, it } from 'vitest'
 import { type LocalDate, localDateSchema } from '../schemas/row.ts'
 import type { WorkoutExercise, WorkoutSet } from '../schemas/workout.ts'
 import { type MuscleVolume, muscleVolume, type TrainedMuscle } from './muscle-volume.ts'
-import { latestSlots, plateauAdvice, plateauOf, type SlotPerformance } from './plateau.ts'
+import {
+  latestSlots,
+  plateauAdvice,
+  plateauOf,
+  plateauSpan,
+  type SlotPerformance,
+} from './plateau.ts'
 import type { StrengthPoint } from './workout-summary.ts'
 
 const date = (text: string) => localDateSchema.parse(text)
@@ -71,10 +77,6 @@ describe('plateauOf', () => {
     expect(plateauOf(recent, today)).toBeNull()
   })
 
-  it('is null for a lift not trained in the last two weeks', () => {
-    expect(plateauOf(flat, date('2026-12-15'))).toBeNull()
-  })
-
   it('holds from exactly three weeks after the best', () => {
     const edge = [
       point('2026-11-11', 75),
@@ -86,8 +88,28 @@ describe('plateauOf', () => {
     expect(plateauOf(edge, today)).toMatchObject({ days: 21, workoutsSince: 3 })
   })
 
+  it('holds for a lift trained exactly two weeks ago, not a day later', () => {
+    // The latest workout is on 11-30.
+    expect(plateauOf(flat, date('2026-12-14'))).toMatchObject({ workoutsSince: 3 })
+    expect(plateauOf(flat, date('2026-12-15'))).toBeNull()
+  })
+
+  it('does not count equalling the best as a new best', () => {
+    // 11-18 equals the 11-04 best of 75, so the best stays the first one.
+    expect(plateauOf(flat, today)?.best).toBe(flat[1])
+  })
+
   it('is null without points', () => {
     expect(plateauOf([], today)).toBeNull()
+  })
+})
+
+describe('plateauSpan', () => {
+  it("runs from the day after the best to today, the plateau's days long", () => {
+    const plateau = plateauOf(flat, today)
+    expect(plateau).not.toBeNull()
+    if (plateau === null) return
+    expect(plateauSpan(plateau, today)).toEqual({ from: date('2026-11-05'), to: today })
   })
 })
 
@@ -115,22 +137,40 @@ const stuck: SlotPerformance[] = [
 const kg = { step: 2.5, unit: 'kg' } as const
 
 describe('plateauAdvice', () => {
-  // 21 days of volume: 3 weeks.
+  // 21 days of volume (3 weeks) unless a test says otherwise.
   it('adds sets when the muscle is under the target zone', () => {
     expect(
-      plateauAdvice({ muscle: 'chest', volume: volumeWith('chest', 21), slots: stuck, ...kg }),
+      plateauAdvice({
+        muscle: 'chest',
+        volume: volumeWith('chest', 21),
+        slots: stuck,
+        days: 21,
+        ...kg,
+      }),
     ).toEqual({ kind: 'moreSets', muscle: 'chest', weeklySets: 7, addSets: 2 })
   })
 
   it('takes a lighter week when the muscle is over the target zone', () => {
     expect(
-      plateauAdvice({ muscle: 'chest', volume: volumeWith('chest', 66), slots: stuck, ...kg }),
+      plateauAdvice({
+        muscle: 'chest',
+        volume: volumeWith('chest', 66),
+        slots: stuck,
+        days: 21,
+        ...kg,
+      }),
     ).toEqual({ kind: 'lighterWeek', reason: 'high', muscle: 'chest', weeklySets: 22, share: 0.5 })
   })
 
   it('drops the load by a tenth, down to the step, when the reps are stuck at the bottom', () => {
     expect(
-      plateauAdvice({ muscle: 'chest', volume: volumeWith('chest', 36), slots: stuck, ...kg }),
+      plateauAdvice({
+        muscle: 'chest',
+        volume: volumeWith('chest', 36),
+        slots: stuck,
+        days: 21,
+        ...kg,
+      }),
     ).toEqual({ kind: 'dropLoad', repsMin: 8, workouts: 2, fromKg: 60, toKg: 52.5 })
   })
 
@@ -139,6 +179,7 @@ describe('plateauAdvice', () => {
       muscle: 'chest',
       volume: volumeWith('chest', 36),
       slots: stuck,
+      days: 21,
       step: 5,
       unit: 'lb',
     })
@@ -152,14 +193,26 @@ describe('plateauAdvice', () => {
       earlierStuck,
     ]
     expect(
-      plateauAdvice({ muscle: 'chest', volume: volumeWith('chest', 36), slots: moving, ...kg }),
+      plateauAdvice({
+        muscle: 'chest',
+        volume: volumeWith('chest', 36),
+        slots: moving,
+        days: 21,
+        ...kg,
+      }),
     ).toMatchObject({ kind: 'lighterWeek', reason: 'enough', weeklySets: 12 })
   })
 
   it('does not hold a workout without a plan range against its bottom', () => {
     const unplanned = stuck.map((slot) => ({ ...slot, range: null }))
     expect(
-      plateauAdvice({ muscle: 'chest', volume: volumeWith('chest', 36), slots: unplanned, ...kg }),
+      plateauAdvice({
+        muscle: 'chest',
+        volume: volumeWith('chest', 36),
+        slots: unplanned,
+        days: 21,
+        ...kg,
+      }),
     ).toMatchObject({ kind: 'lighterWeek', reason: 'enough' })
   })
 
@@ -169,14 +222,51 @@ describe('plateauAdvice', () => {
         muscle: 'chest',
         volume: volumeWith('chest', 36),
         slots: stuck.slice(0, 1),
+        days: 21,
         ...kg,
       }),
     ).toMatchObject({ kind: 'lighterWeek', reason: 'enough' })
   })
 
+  it('averages the sets over the whole span of a longer plateau', () => {
+    // 36 sets over 42 days is 6 a week: under the target zone, although the
+    // same sets over 21 days would be inside it.
+    expect(
+      plateauAdvice({
+        muscle: 'chest',
+        volume: volumeWith('chest', 36),
+        slots: stuck,
+        days: 42,
+        ...kg,
+      }),
+    ).toEqual({ kind: 'moreSets', muscle: 'chest', weeklySets: 6, addSets: 2 })
+  })
+
+  it('treats exactly the target zone limits as inside it', () => {
+    const at = (sets: number) =>
+      plateauAdvice({
+        muscle: 'chest',
+        volume: volumeWith('chest', sets),
+        slots: [],
+        days: 21,
+        ...kg,
+      })
+    // 10 and 20 sets a week are in the zone; 9 and 21 are not.
+    expect(at(30)).toMatchObject({ kind: 'lighterWeek', reason: 'enough' })
+    expect(at(60)).toMatchObject({ kind: 'lighterWeek', reason: 'enough' })
+    expect(at(27)).toMatchObject({ kind: 'moreSets' })
+    expect(at(63)).toMatchObject({ kind: 'lighterWeek', reason: 'high' })
+  })
+
   it('skips the volume rules for a full-body exercise', () => {
     expect(
-      plateauAdvice({ muscle: null, volume: volumeWith('chest', 0), slots: stuck, ...kg }),
+      plateauAdvice({
+        muscle: null,
+        volume: volumeWith('chest', 0),
+        slots: stuck,
+        days: 21,
+        ...kg,
+      }),
     ).toMatchObject({ kind: 'dropLoad' })
   })
 })

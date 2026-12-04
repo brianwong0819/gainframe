@@ -1056,12 +1056,12 @@
         "heading": "怎么突破 · 按你的记录算",
         "moreSets": {
           "title": "每周多练 {sets} 组{muscle}",
-          "reason": "{muscle}近 3 周平均每周 {sets} 组，还没到 {target} 组的目标区。先把组数加上去。"
+          "reason": "停滞这 {weeks} 周，{muscle}平均每周 {sets} 组，还没到 {target} 组的目标区。先把组数加上去。"
         },
         "lighterWeek": {
           "title": "这周练轻一点",
-          "high": "{muscle}近 3 周平均每周 {sets} 组，超过了 {high} 组，再加也没多大用。这周组数减到 {percent}%，重量不变，下周恢复。",
-          "enough": "{muscle}近 3 周平均每周 {sets} 组，量已经够了，力量还是没涨，多半是累了。这周组数减到 {percent}%，重量不变，下周恢复。",
+          "high": "停滞这 {weeks} 周，{muscle}平均每周 {sets} 组，超过了 {high} 组，再加也没多大用。这周组数减到 {percent}%，重量不变，下周恢复。",
+          "enough": "停滞这 {weeks} 周，{muscle}平均每周 {sets} 组，量已经够了，力量还是没涨，多半是累了。这周组数减到 {percent}%，重量不变，下周恢复。",
           "enoughNoMuscle": "力量几周没涨，多半是累了。这周组数减到 {percent}%，重量不变，下周恢复。"
         },
         "dropLoad": {

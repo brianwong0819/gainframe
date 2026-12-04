@@ -22,7 +22,6 @@ import { Pressable, PressableLink } from '@/ui/pressable'
 import { at } from './strength-chart'
 import {
   plateauVerdict,
-  plateauVolume,
   SPAN_DAYS,
   type StrengthData,
   strengthSpan,
@@ -49,7 +48,6 @@ function lifts(data: StrengthData, today: LocalDate): Lift[] {
   const ids = new Set(
     data.sets.filter((set) => set.kind !== 'warmup').map(({ exerciseId }) => exerciseId),
   )
-  const volume = plateauVolume(data, today)
   return [...ids]
     .flatMap((id): Lift[] => {
       const entry = findLibraryEntry(id, data.custom)
@@ -59,7 +57,7 @@ function lifts(data: StrengthData, today: LocalDate): Lift[] {
       if (all.length === 0) return []
       const start = addDays(today, 1 - SPAN_DAYS)
       const recent = all.filter(({ localDate }) => localDate >= start).length
-      const verdict = plateauVerdict({ data, entry, points: all, volume, today })
+      const verdict = plateauVerdict({ data, entry, points: all, today })
       const flatWeeks = verdict === null ? null : Math.floor(verdict.plateau.days / 7)
       return [{ entry, measure, points, recent, flatWeeks }]
     })

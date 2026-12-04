@@ -204,10 +204,10 @@ export const domainConfig = {
   // `flatDays` days old, at least `minWorkouts` workouts followed it without
   // beating it, and the latest was within `activeDays` days (a lift no longer
   // trained is not stuck). The suggestion reads the primary muscle's average
-  // weekly sets over the last `volumeDays` days against the muscle volume
-  // zones: under the target zone add `addSets` sets a week; over it take a
-  // lighter week with `lighterWeekShare` of the sets at the same weight (a
-  // common deload). Inside the zone, when every working set of
+  // weekly sets over the plateau's span (from the day after the best) against
+  // the muscle volume zones: under the target zone add `addSets` sets a week;
+  // over it take a lighter week with `lighterWeekShare` of the sets at the
+  // same weight (a common deload). Inside the zone, when every working set of
   // the last `stuckWorkouts` workouts stopped at the bottom of the plan's rep
   // range, the weight drops by `dropShare` to build back up; otherwise a
   // lighter week too, as enough sets that stopped paying off point to fatigue.
@@ -215,7 +215,6 @@ export const domainConfig = {
     flatDays: 21,
     minWorkouts: 3,
     activeDays: 14,
-    volumeDays: 21,
     addSets: 2,
     lighterWeekShare: 0.5,
     stuckWorkouts: 2,

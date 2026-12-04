@@ -2,9 +2,10 @@ import { expect, type Page, test } from '@playwright/test'
 
 import { DAY_MS, put, uuidv7 } from './seed'
 
-// ROADMAP M4-13: a bench press whose estimated 1RM has not passed its best of
-// 30 days ago in five workouts shows the plateau in amber on the strength card
-// and on its page, with the rule-based suggestion.
+// ROADMAP M4-13 and M5-04: a bench press whose estimated 1RM has not passed
+// its best of 30 days ago in five workouts shows the plateau in amber on the
+// strength card and on its page, with the rule-based suggestion from the sets
+// of the plateau's span.
 test.use({ locale: 'zh-CN' })
 
 const BENCH = '00000000-0000-7000-8000-000000000001'
@@ -83,8 +84,9 @@ test('a flat lift is amber on the strength card and its page suggests one change
   const advice = page
     .locator('section')
     .filter({ has: page.getByRole('heading', { name: '怎么突破 · 按你的记录算' }) })
-  // Chest: 12 sets in the last 21 days, 4 a week, under the 10-set target zone.
+  // Chest: 15 sets in the 30 days since the best, 3.5 a week, under the
+  // 10-set target zone.
   await expect(advice.getByText('每周多练 2 组胸')).toBeVisible()
-  await expect(advice.getByText(/胸近 3 周平均每周 4 组/)).toBeVisible()
+  await expect(advice.getByText(/停滞这 4 周，胸平均每周 3.5 组/)).toBeVisible()
   await expect(advice.getByText(/之后练了 5 次都没超过/)).toBeVisible()
 })
