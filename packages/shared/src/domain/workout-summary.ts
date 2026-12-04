@@ -193,6 +193,19 @@ function durationS(workout: Workout, done: readonly WorkoutSet[]): number | null
   return Math.round((end - started) / 1000)
 }
 
+// Whether a workout is still going at `now`: not finished, and its last
+// completed set (or its start, before the first set) less than
+// `domainConfig.forgottenFinishS` ago. One left open longer was forgotten.
+export function workoutRunning(
+  workout: Pick<Workout, 'startedAt' | 'endedAt'>,
+  completedAt: readonly string[],
+  now: string,
+): boolean {
+  if (workout.endedAt !== null) return false
+  const last = Math.max(Date.parse(workout.startedAt), ...completedAt.map((at) => Date.parse(at)))
+  return Date.parse(now) - last < domainConfig.forgottenFinishS * 1000
+}
+
 // Each exercise's best set among `sets`, by exercise id: its heaviest working
 // or failure set, most reps first among equal weights. `sets` are completed
 // sets that are not deleted; an exercise with only warm-ups has no entry.

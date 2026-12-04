@@ -73,6 +73,13 @@ module "auth" {
   ]
 }
 
+module "scheduler" {
+  source = "../../modules/scheduler"
+
+  name              = local.name
+  jobs_function_arn = module.api.jobs_function_arn
+}
+
 module "monitoring" {
   source = "../../modules/monitoring"
 

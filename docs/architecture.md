@@ -17,7 +17,7 @@ CloudFront (one domain)
                  ├─ Neon Postgres (Drizzle over the `pg` driver)
                  ├─ AI service layer → Claude (Anthropic API; Bedrock when enabled)
                  └─ Web Push
-EventBridge Scheduler → jobs Lambda (weekly report, plateau check; from M5-03)
+EventBridge Scheduler → jobs Lambda (evening nudges every 30 minutes from M5-03; weekly report, plateau check)
 API → jobs Lambda, asynchronous invocation (the rest alarm push, ADR-0011)
 SSM Parameter Store (secrets) · CloudWatch (logs, alarms) · AWS Budgets
 ```
@@ -61,7 +61,7 @@ packages/
     src/food-table/   the bundled food table (`@gainframe/shared/food-table`): source extracts in sources/, their curation, the table built from them
 infra/
   bootstrap/          state bucket, GitHub OIDC, CI roles (applied once by bw)
-  modules/            site, api (API and jobs functions), auth, monitoring (scheduler added in M5-03)
+  modules/            site, api (API and jobs functions), auth, monitoring, scheduler
   envs/dev, envs/prod
 docs/                 this folder
 ```
@@ -70,7 +70,7 @@ Dependency direction: `web` → `shared`, `api` → `shared`. `shared` depends o
 
 ## Data model
 
-All synced tables: `id uuid` (client-generated UUIDv7), `user_id`, `created_at`, `updated_at`, `deleted_at`; on the server also `server_version`, and the server-only `sync_state` table holds each user's last `server_version` (`apps/api/src/db/schema.ts`); the server-only `deleted_users` table keeps the `sub` of each deleted account, so a push from a token issued before the deletion is refused. Units: kg, g, kcal (a weight shown in pounds is converted when typed and when shown). `weekly_summaries` and `nudges` are written by the server and only pulled; `push_subscriptions`, `rest_alarms` and `ai_usage` are not synced.
+All synced tables: `id uuid` (client-generated UUIDv7), `user_id`, `created_at`, `updated_at`, `deleted_at`; on the server also `server_version`, and the server-only `sync_state` table holds each user's last `server_version` (`apps/api/src/db/schema.ts`); the server-only `deleted_users` table keeps the `sub` of each deleted account, so a push from a token issued before the deletion is refused. Units: kg, g, kcal (a weight shown in pounds is converted when typed and when shown). `weekly_summaries` and (from M5-05) `nudges` are written by the server and only pulled; `push_subscriptions`, `rest_alarms` and `ai_usage` are not synced.
 
 | Table | Key fields |
 |---|---|
@@ -86,7 +86,7 @@ All synced tables: `id uuid` (client-generated UUIDv7), `user_id`, `created_at`,
 | exercise_units | exercise_id (built-in or custom), weight_unit (`kg` or `lb`). The unit that exercise is shown and typed in; weights stay in kg. One row per exercise in meaning; the device reads the most recently updated one, and a switch back to kg updates the row. Sync version 8 added it |
 | weight_steps | equipment, weight_unit (`kg` or `lb`), step. How much one tap on the weight stepper adds for that equipment in that unit (M4-09); the step is kept in its own unit, not kg, because the stepper moves on a grid of the unit shown. One row per equipment and unit in meaning; the device reads the most recently updated one (`latestWeightSteps`), and equipment without a row uses `domainConfig.weightStepKg` / `weightStepLb`. Kept apart from `profiles`, which require the food targets. Sync version 10 added it |
 | weekly_summaries | week_start, stats jsonb, body, model, tokens_in, tokens_out |
-| nudges | kind (reminder/plateau), rule, snapshot jsonb, analysis, model, prompt_version, sent_at, read_at |
+| nudges | user_id, rule, local_date (primary key: one push per rule per day), snapshot jsonb (the figures it was sent with), sent_at. Written by the nudge job (M5-03, `apps/api/src/notifications/nudges.ts`); server-only until M5-05 adds kind (reminder/plateau), analysis, model, prompt_version and read_at and pulls it to the device |
 | push_subscriptions | endpoint (primary key), user_id, p256dh, auth, app_url (where a tap opens the app), locale (the device's language, which the server's own notifications are written in, M5-03; null from an older app reads as Chinese), created_at, updated_at. Server-only, one row per device that turned notifications on; a device signed in to another account moves to it; rows the push service reports gone are deleted ([ADR-0010](adr/0010-web-push-sender.md)) |
 | rest_alarms | user_id (primary key), ends_at, title, body (the device's wording for the alert), updated_at. Server-only: the end of the user's running rest, written by `PUT /api/notifications/rest` and deleted when the rest alarm job sends its push or the rest ends ([ADR-0011](adr/0011-rest-alarm-job.md)) |
 | ai_usage | user_id, day (UTC date, so a client cannot reset its cap by sending another date), feature, calls, input_tokens, output_tokens (server-only; a call is counted before it is made, which enforces the daily cap) |
