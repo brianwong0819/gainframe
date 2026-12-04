@@ -205,6 +205,9 @@ importers:
       '@aws-sdk/client-cognito-identity-provider':
         specifier: 3.1183.0
         version: 3.1183.0
+      '@aws-sdk/client-lambda':
+        specifier: 3.1183.0
+        version: 3.1183.0
       '@aws-sdk/client-ssm':
         specifier: 3.1183.0
         version: 3.1183.0
@@ -346,6 +349,10 @@ packages:
 
   '@aws-sdk/client-cognito-identity-provider@3.1183.0':
     resolution: {integrity: sha512-56BrYiL95KxqfhxIMnEh5zyJGuqA006WOdrxTigQ4CXk7iRaEgADaRA7AEHtSqJ4aTutLvAH8ltPAaW8KVyKYw==}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/client-lambda@3.1183.0':
+    resolution: {integrity: sha512-CfVDCn3ck9QjT++NRm+u4L3ZUlqlcCTH5tBGmHlhSqkq7w0MoYKllJYSiavrVHRWHN86/N6my0UEF//4h8hEAg==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/client-ssm@3.1183.0':
@@ -3615,10 +3622,6 @@ packages:
     resolution: {integrity: sha512-g50586zr4bZmwFiTlflMu8E0bDTb5I5gertgwAKmsdUlTQIhZtunzUlD1WSzwcVWPoAVpsrA6vlfCD7oXvRwgg==}
     engines: {node: ^10 || ^12 || >=14}
 
-  postcss@8.5.33:
-    resolution: {integrity: sha512-RVHEU9/Pp1Fnjr/MpAJsZoADukCKhfIi15OunEYiGktIkYLkPVvC1sioWolGDS7XByMTx9m/IGbro0Js13zhnQ==}
-    engines: {node: ^10 || ^12 || >=14}
-
   postcss@8.5.34:
     resolution: {integrity: sha512-P1Qzj0XXZjMda74C7qiVnBG90UKNbyNUAOeQRBW8X63RsIMV57gevRqjnkELdwtZ/S2/uQFksJhmwuN8xShLPw==}
     engines: {node: ^10 || ^12 || >=14}
@@ -4191,6 +4194,17 @@ snapshots:
       tslib: 2.9.1
 
   '@aws-sdk/client-cognito-identity-provider@3.1183.0':
+    dependencies:
+      '@aws-sdk/core': 3.981.2
+      '@aws-sdk/credential-provider-node': 3.972.100
+      '@aws-sdk/types': 3.975.1
+      '@smithy/core': 3.41.1
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.20.0
+      tslib: 2.9.1
+
+  '@aws-sdk/client-lambda@3.1183.0':
     dependencies:
       '@aws-sdk/core': 3.981.2
       '@aws-sdk/credential-provider-node': 3.972.100
@@ -7397,12 +7411,6 @@ snapshots:
       picocolors: 1.1.1
       source-map-js: 1.2.2
 
-  postcss@8.5.33:
-    dependencies:
-      nanoid: 3.3.20
-      picocolors: 1.1.1
-      source-map-js: 1.2.2
-
   postcss@8.5.34:
     dependencies:
       nanoid: 3.3.20
@@ -7902,7 +7910,7 @@ snapshots:
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
-      postcss: 8.5.33
+      postcss: 8.5.34
       rolldown: 1.2.16
       tinyglobby: 0.2.17
     optionalDependencies:

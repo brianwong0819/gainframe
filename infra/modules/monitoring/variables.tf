@@ -3,8 +3,9 @@ variable "name" {
   type        = string
 }
 
-variable "api_function_name" {
-  type = string
+variable "function_names" {
+  description = "The Lambda functions whose Errors and Throttles raise an alarm, by short name (api, jobs)."
+  type        = map(string)
 }
 
 variable "log_groups" {

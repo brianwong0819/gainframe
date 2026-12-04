@@ -1,7 +1,10 @@
-// AWS Lambda entry point, bundled by rolldown.config.ts. CloudFront forwards
-// `/api/*` to the function URL; the same Hono app runs locally in dev.ts. A
-// direct invocation with `{ "check": "database" }` runs the database check,
-// and `{ "check": "ai" }` one real model call.
+// AWS Lambda entry point, bundled by rolldown.config.ts, for both the API
+// function and the jobs function. CloudFront forwards `/api/*` to the API's
+// function URL; the same Hono app runs locally in dev.ts. A direct invocation
+// with `{ "check": "database" }` runs the database check, `{ "check": "ai" }`
+// one real model call, and `{ "job": "rest-alarm", ... }` the rest alarm job,
+// which the API starts in the jobs function.
+import { InvokeCommand, LambdaClient } from '@aws-sdk/client-lambda'
 import { GetParameterCommand, SSMClient } from '@aws-sdk/client-ssm'
 import { handle, type LambdaContext, type LambdaEvent } from '@hono/aws-lambda'
 
@@ -15,8 +18,14 @@ import { createApp } from './app.ts'
 import { createKeyCache, fetchJwks, requireUser } from './auth.ts'
 import { checkDatabase, type DatabaseCheckEvent, isDatabaseCheckEvent } from './database-check.ts'
 import { createDatabase, createPool, pingDatabase } from './db/client.ts'
-import { loadLambdaEnv, readRelease } from './env.ts'
+import { loadLambdaEnv, readJobsFunction, readRelease } from './env.ts'
 import { createLogger } from './log.ts'
+import {
+  isRestAlarmJob,
+  type RestAlarmJob,
+  runRestAlarm,
+  type StartRestAlarm,
+} from './notifications/rest-alarm.ts'
 import { configuredNotifier } from './notifications/web-push.ts'
 
 // Bounds the cold-start read so a slow SSM call fails instead of using up the function timeout.
@@ -49,6 +58,21 @@ const generate = createAi({
   usage: usageStore(db),
 })
 
+const notifier = configuredNotifier(env.VAPID_PRIVATE_KEY)
+
+// An asynchronous invocation: Lambda queues the event and answers at once.
+const lambda = new LambdaClient({})
+const jobsFunction = readJobsFunction(process.env)
+const startRestAlarm: StartRestAlarm = async (job) => {
+  await lambda.send(
+    new InvokeCommand({
+      FunctionName: jobsFunction,
+      InvocationType: 'Event',
+      Payload: new TextEncoder().encode(JSON.stringify(job)),
+    }),
+  )
+}
+
 const auth = { issuer: env.AUTH_ISSUER, clientId: env.AUTH_CLIENT_ID }
 const http = handle(
   createApp({
@@ -57,16 +81,32 @@ const http = handle(
     db,
     deleteIdentity: cognitoIdentityDeleter(auth.issuer),
     generate,
-    notifier: configuredNotifier(env.VAPID_PRIVATE_KEY),
+    notifier,
+    startRestAlarm,
   }),
 )
 
+function restAlarm(job: RestAlarmJob, context: LambdaContext, jobLog: typeof log) {
+  if (notifier === null) throw new Error('rest alarm job without a VAPID key')
+  return runRestAlarm(
+    {
+      db,
+      send: notifier.send,
+      start: startRestAlarm,
+      log: jobLog,
+      remainingMs: () => context.getRemainingTimeInMillis(),
+    },
+    job,
+  )
+}
+
 export const handler = (
-  event: LambdaEvent | DatabaseCheckEvent | AiCheckEvent,
+  event: LambdaEvent | DatabaseCheckEvent | AiCheckEvent | RestAlarmJob,
   context: LambdaContext,
 ) => {
   const requestLog = log.child({ requestId: context.awsRequestId })
   if (isDatabaseCheckEvent(event)) return checkDatabase(() => pingDatabase(pool), requestLog)
   if (isAiCheckEvent(event)) return checkAi(generate, requestLog)
+  if (isRestAlarmJob(event)) return restAlarm(event, context, requestLog)
   return http(event, context)
 }

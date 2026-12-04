@@ -52,6 +52,19 @@ export const notificationTestRequestSchema = z.object({
   body: z.string().min(1).max(200),
 })
 
+// PUT /api/notifications/rest (M5-02): the running rest's end, sent by the
+// device when a rest starts, moves or ends, so the server can push "rest
+// over" to the lock screen at that second. `endsAt` null cancels it. The
+// wording comes from the device's catalog, like the test notification's.
+export const restAlarmRequestSchema = z.union([
+  z.object({
+    endsAt: z.iso.datetime(),
+    title: notificationTestRequestSchema.shape.title,
+    body: notificationTestRequestSchema.shape.body,
+  }),
+  z.object({ endsAt: z.null() }),
+])
+
 // How many of the user's devices the push services accepted the message for.
 export const notificationTestResponseSchema = z.object({ sent: z.int().min(0) })
 
@@ -74,4 +87,5 @@ export type NotificationUnsubscribe = z.infer<typeof notificationUnsubscribeSche
 export type NotificationKeyResponse = z.infer<typeof notificationKeyResponseSchema>
 export type NotificationTestRequest = z.infer<typeof notificationTestRequestSchema>
 export type NotificationTestResponse = z.infer<typeof notificationTestResponseSchema>
+export type RestAlarmRequest = z.infer<typeof restAlarmRequestSchema>
 export type NotificationMessage = z.infer<typeof notificationMessageSchema>

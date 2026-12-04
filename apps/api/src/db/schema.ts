@@ -295,6 +295,18 @@ export const pushSubscriptions = pgTable(
   (table) => [index('push_subscriptions_user_idx').on(table.userId)],
 )
 
+// Server-only, never synced: the end of each user's running rest (M5-02),
+// written by PUT /api/notifications/rest. The rest alarm job sends its push
+// only while the row still holds the end it was started for, so a rest that
+// moved or ended stops the job's push. The wording is the device's own.
+export const restAlarms = pgTable('rest_alarms', {
+  userId: text('user_id').primaryKey(),
+  endsAt: instant('ends_at').notNull(),
+  title: text('title').notNull(),
+  body: text('body').notNull(),
+  updatedAt: instant('updated_at').notNull(),
+})
+
 // The synced tables, keyed by the client's table names (`SyncedTableName` in
 // the web app's Dexie schema).
 export const syncedTables = {

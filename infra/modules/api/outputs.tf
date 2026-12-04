@@ -2,6 +2,14 @@ output "function_name" {
   value = aws_lambda_function.api.function_name
 }
 
+output "jobs_function_name" {
+  value = aws_lambda_function.jobs.function_name
+}
+
+output "jobs_log_group" {
+  value = aws_cloudwatch_log_group.jobs.name
+}
+
 output "function_url" {
   value = aws_lambda_function_url.api.function_url
 }

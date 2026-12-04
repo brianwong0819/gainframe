@@ -46,18 +46,24 @@ resource "aws_cloudwatch_metric_alarm" "error_lines" {
 }
 
 # Failures that never reach the logger: Errors counts crashes, init failures
-# and timeouts; Throttles counts requests refused at the concurrency limit.
-resource "aws_cloudwatch_metric_alarm" "api" {
-  for_each = {
-    errors    = "Errors"
-    throttles = "Throttles"
-  }
+# and timeouts; Throttles counts invocations refused at the concurrency limit.
+locals {
+  function_metrics = merge([
+    for function, function_name in var.function_names : {
+      for key, metric in { errors = "Errors", throttles = "Throttles" } :
+      "${function}-${key}" => { function = function, function_name = function_name, metric = metric }
+    }
+  ]...)
+}
 
-  alarm_name          = "${var.name}-api-${each.key}"
-  alarm_description   = "The API function reported ${each.value}. Its REPORT and error lines are in the API log group."
+resource "aws_cloudwatch_metric_alarm" "function" {
+  for_each = local.function_metrics
+
+  alarm_name          = "${var.name}-${each.key}"
+  alarm_description   = "The ${each.value.function} function reported ${each.value.metric}. Its REPORT and error lines are in its log group."
   namespace           = "AWS/Lambda"
-  metric_name         = each.value
-  dimensions          = { FunctionName = var.api_function_name }
+  metric_name         = each.value.metric
+  dimensions          = { FunctionName = each.value.function_name }
   statistic           = "Sum"
   period              = 300
   evaluation_periods  = 1
@@ -66,6 +72,16 @@ resource "aws_cloudwatch_metric_alarm" "api" {
   treat_missing_data  = "notBreaching"
   alarm_actions       = [aws_sns_topic.alarms.arn]
   ok_actions          = [aws_sns_topic.alarms.arn]
+}
+
+moved {
+  from = aws_cloudwatch_metric_alarm.api["errors"]
+  to   = aws_cloudwatch_metric_alarm.function["api-errors"]
+}
+
+moved {
+  from = aws_cloudwatch_metric_alarm.api["throttles"]
+  to   = aws_cloudwatch_metric_alarm.function["api-throttles"]
 }
 
 # Saved Logs Insights queries, in a folder named after the environment. A

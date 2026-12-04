@@ -51,6 +51,7 @@ function appWith(notifier: { publicKey: string; send: SendNotification } | null)
     deleteIdentity: () => Promise.resolve(),
     generate: () => Promise.reject(new Error('no AI route here')),
     notifier,
+    startRestAlarm: () => Promise.resolve(),
     now: () => NOW,
   })
 }
