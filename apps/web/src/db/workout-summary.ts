@@ -1,7 +1,6 @@
 import {
-  BUILT_IN_EXERCISES,
-  type Exercise,
   type LoadRules,
+  loadRules,
   summarizeWorkout,
   type Workout,
   type WorkoutSummary,
@@ -9,21 +8,7 @@ import {
 
 import type { GainframeDb } from './schema'
 
-const builtInBodyweight = BUILT_IN_EXERCISES.filter(
-  ({ equipment }) => equipment === 'bodyweight',
-).map(({ id }) => id)
-
 const live = (row: { deletedAt: string | null }) => row.deletedAt === null
-
-// Which exercises are bodyweight, built-in or custom (`custom` includes deleted
-// ones, since past workouts keep them). The body weight is unknown until M4-02.
-export function loadRules(custom: readonly Exercise[]): LoadRules {
-  const bodyweight = new Set([
-    ...builtInBodyweight,
-    ...custom.filter(({ equipment }) => equipment === 'bodyweight').map(({ id }) => id),
-  ])
-  return { isBodyweight: (exerciseId) => bodyweight.has(exerciseId), bodyWeightKg: null }
-}
 
 export interface WorkoutSummaryState {
   workout: Workout

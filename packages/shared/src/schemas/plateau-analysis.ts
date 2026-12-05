@@ -7,7 +7,8 @@ import { localDateSchema, syncedRowSchema } from './row.ts'
 // The plateau analysis (M5-05, "Prompts" in docs/ai.md): code computes a
 // snapshot of the plateau and the training and eating around it; the model
 // explains it in words that refer to the snapshot's facts as `{name}`, and
-// code fills in the values. The model never writes a number itself.
+// code fills in the values. The model never writes a number itself. The
+// weekly report (M5-06, weekly-summary.ts) uses the same facts.
 
 // How a fact's value is written when it is filled in. `*Delta` values carry
 // their sign.
@@ -20,6 +21,8 @@ export const factUnitSchema = z.enum([
   'workouts',
   'days',
   'g',
+  'kcal',
+  'records',
   'pct',
   'kcalDelta',
   'kgDelta',

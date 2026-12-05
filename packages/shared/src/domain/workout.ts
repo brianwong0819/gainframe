@@ -1,4 +1,6 @@
+import { BUILT_IN_EXERCISES } from '../built-in-exercises.ts'
 import { domainConfig } from '../config.ts'
+import type { Exercise } from '../schemas/exercise.ts'
 import type { SetKind, Workout, WorkoutSet } from '../schemas/workout.ts'
 
 // Warm-ups are excluded everywhere; drop sets add volume but are too fatigued to
@@ -43,6 +45,20 @@ export function estimateOneRepMax(weightKg: number, reps: number): number | null
 export interface LoadRules {
   isBodyweight: (exerciseId: string) => boolean
   bodyWeightKg: number | null
+}
+
+const builtInBodyweight = BUILT_IN_EXERCISES.filter(
+  ({ equipment }) => equipment === 'bodyweight',
+).map(({ id }) => id)
+
+// Which exercises are bodyweight, built-in or custom (`custom` includes deleted
+// ones, since past workouts keep them). The body weight is not counted yet.
+export function loadRules(custom: readonly Exercise[]): LoadRules {
+  const bodyweight = new Set([
+    ...builtInBodyweight,
+    ...custom.filter(({ equipment }) => equipment === 'bodyweight').map(({ id }) => id),
+  ])
+  return { isBodyweight: (exerciseId) => bodyweight.has(exerciseId), bodyWeightKg: null }
 }
 
 // Total load × reps of completed, non-deleted sets, warm-ups excluded, in kg.

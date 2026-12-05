@@ -1,7 +1,7 @@
-import { summarizeHistory } from '@gainframe/shared'
+import { loadRules, summarizeHistory } from '@gainframe/shared'
 
 import type { GainframeDb } from './schema'
-import { loadRules, type WorkoutSummaryState } from './workout-summary'
+import type { WorkoutSummaryState } from './workout-summary'
 
 // Every finished workout with a completed set, newest first, for the history
 // list. Every read is a

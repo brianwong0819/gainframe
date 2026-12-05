@@ -198,6 +198,22 @@ export {
   referenceIssues,
 } from './schemas/plateau-analysis.ts'
 export {
+  type FoodDay,
+  hasActivity,
+  onTargetDay,
+  reportWeekStart,
+  weeklySnapshot,
+} from './domain/weekly-snapshot.ts'
+export {
+  type WeeklyReport,
+  weeklyReportReplySchema,
+  weeklyReportSchema,
+  type WeeklySnapshot,
+  weeklySnapshotSchema,
+  type WeeklySummaryRow,
+  weeklySummaryRowSchema,
+} from './schemas/weekly-summary.ts'
+export {
   defaultRepRange,
   type Progression,
   progressedSets,
@@ -217,6 +233,7 @@ export {
   estimateOneRepMax,
   findPersonalRecords,
   type LoadRules,
+  loadRules,
   nextSetValues,
   previousPerformance,
   type RecordKind,

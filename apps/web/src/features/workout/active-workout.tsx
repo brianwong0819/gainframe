@@ -12,6 +12,7 @@ import {
   totalVolumeKg,
   type Workout,
   type WorkoutSet,
+  loadRules,
 } from '@gainframe/shared'
 import { AnimatePresence } from 'motion/react'
 import { useLocale, useTranslations } from 'next-intl'
@@ -21,7 +22,6 @@ import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 import { db, planStore, repositories, weightUnits, workoutSession } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 import type { ActiveWorkoutState } from '@/db/workout-session'
-import { loadRules } from '@/db/workout-summary'
 import { celebrationsOff, celebrationTiming, chalk, plates, recordBadge } from '@/ui/celebration'
 import { api } from '@/sync/backup'
 import { Pressable } from '@/ui/pressable'
