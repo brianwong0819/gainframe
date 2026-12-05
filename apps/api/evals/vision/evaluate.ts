@@ -6,8 +6,7 @@ import {
 } from '@gainframe/shared'
 import { FOOD_TABLE } from '@gainframe/shared/food-table'
 
-import { createAi } from '../../src/ai/generate.ts'
-import type { AiContent, AiProvider, AiUsage } from '../../src/ai/provider.ts'
+import type { AiContent, AiProvider } from '../../src/ai/provider.ts'
 import {
   TEXT_MEAL_SYSTEM,
   textMealReplyCheckedSchema,
@@ -18,7 +17,8 @@ import {
 import type { Logger } from '../../src/log.ts'
 import type { EvalCase } from './labels.ts'
 import { type CaseRuns, type ReportRow, type RunResult, summarize, type Truth } from './metrics.ts'
-import { callCost } from './prices.ts'
+import { type EvalAi, evalAi } from '../eval-ai.ts'
+import { callCost } from '../prices.ts'
 
 const ENTRIES: ReadonlyMap<string, FoodTableEntry> = new Map(
   FOOD_TABLE.map((entry) => [entry.id, entry]),
@@ -40,32 +40,6 @@ export function baselineTotals(entryIds: readonly string[]): Truth {
     },
     { proteinG: 0, kcal: 0 },
   )
-}
-
-// The API's AI pipeline for one model: the same schema checks, timeout and
-// one retry as in production, with no daily cap, and the tokens of the call
-// that just finished (the pipeline reports them through its usage store).
-interface EvalAi {
-  generate: ReturnType<typeof createAi>
-  lastTokens: () => AiUsage
-}
-
-function evalAi(provider: AiProvider, model: string): EvalAi {
-  let last: AiUsage = { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 }
-  const generate = createAi({
-    provider: {
-      name: provider.name,
-      generate: (request) => provider.generate({ ...request, model }),
-    },
-    usage: {
-      reserve: () => Promise.resolve(true),
-      addTokens: (_key, usage) => {
-        last = usage
-        return Promise.resolve()
-      },
-    },
-  })
-  return { generate, lastTokens: () => last }
 }
 
 export interface EvalOptions {
