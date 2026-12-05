@@ -68,7 +68,8 @@ export interface WeeklyRun {
 
 const PROMPTS = { 1: weeklyV1 } as const
 
-function prompt(version: number) {
+// A released prompt version; the eval compares them (`pnpm eval:summary`).
+export function weeklyPrompt(version: number) {
   if (version !== 1) throw new Error(`No weekly prompt version ${String(version)}`)
   return PROMPTS[version]
 }
@@ -83,7 +84,7 @@ export function writeWeeklyReport(
   generate: ReturnType<typeof createAi>,
   input: { userId: string; log: Logger; snapshot: WeeklySnapshot },
 ): Promise<AiResult<WeeklyReport>> {
-  const { system, request } = prompt(aiConfig.features.weekly.promptVersion)
+  const { system, request } = weeklyPrompt(aiConfig.features.weekly.promptVersion)
   return generate({
     feature: 'weekly',
     userId: input.userId,

@@ -89,7 +89,7 @@ const report = [
   `Split: ${split}, ${String(cases.length)} cases, ${String(runs)} runs per case and model. ` +
     'MAE is the mean absolute error; bias is the mean signed error (positive: too high); ' +
     '±20 % is the share of runs within 20 % of the truth; spread is the mean gap between ' +
-    "a case's highest and lowest run. Cost uses first-party list prices (evals/vision/prices.ts).",
+    "a case's highest and lowest run. Cost uses first-party list prices (evals/prices.ts).",
   '',
   markdownTable(rows),
   '',

@@ -17,6 +17,7 @@
     "build": "pnpm -r build",
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
+    "eval:summary": "pnpm --filter @gainframe/api eval:summary",
     "eval:vision": "pnpm --filter @gainframe/api eval:vision"
   },
   "devDependencies": {
