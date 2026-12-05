@@ -65,3 +65,29 @@ resource "aws_scheduler_schedule" "nudges" {
     }
   }
 }
+
+# The weekly report (M5-06, apps/api/src/jobs/weekly.ts) on Monday at 08:00
+# Malaysia time. The job works out each user's last full week in their own
+# time zone. A missed run is not retried by the schedule; the job skips weeks
+# already stored, so a manual invocation catches up.
+resource "aws_scheduler_schedule" "weekly" {
+  name                         = "${var.name}-weekly"
+  description                  = "Weekly report, Monday 08:00 Malaysia time."
+  schedule_expression          = "cron(0 8 ? * MON *)"
+  schedule_expression_timezone = "Asia/Kuala_Lumpur"
+
+  flexible_time_window {
+    mode = "OFF"
+  }
+
+  target {
+    arn      = var.jobs_function_arn
+    role_arn = aws_iam_role.scheduler.arn
+    input    = jsonencode({ job = "weekly" })
+
+    retry_policy {
+      maximum_retry_attempts       = 0
+      maximum_event_age_in_seconds = 60
+    }
+  }
+}

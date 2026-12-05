@@ -284,6 +284,26 @@ export const plateauAnalyses = pgTable(
   ],
 )
 
+// Written by the weekly job (M5-06, apps/api/src/jobs/weekly.ts), pulled but
+// never pushed: one row per user and reported week (`week_start`, its
+// Monday). `report` is null for a user outside the `ai` group and when the
+// model call failed.
+export const weeklySummaries = pgTable(
+  'weekly_summaries',
+  {
+    ...syncedColumns,
+    weekStart: date('week_start', { mode: 'string' }).notNull(),
+    snapshot: jsonb('snapshot').notNull(),
+    report: jsonb('report'),
+    model: text('model'),
+    promptVersion: integer('prompt_version'),
+  },
+  (table) => [
+    ...pullIndex('weekly_summaries')(table),
+    uniqueIndex('weekly_summaries_user_week_idx').on(table.userId, table.weekStart),
+  ],
+)
+
 // One row per user: the last `server_version` handed out. A push locks this
 // row (`UPDATE ... RETURNING`), which serializes one user's pushes (ADR-0003).
 export const syncState = pgTable('sync_state', {
