@@ -34,6 +34,7 @@ export const aiConfig = z
       vision: featureSchema,
       textMeal: featureSchema,
       plateau: featureSchema,
+      weekly: featureSchema,
       check: featureSchema,
     }),
   })
@@ -66,6 +67,16 @@ export const aiConfig = z
         maxTokens: 2048,
         timeoutMs: 20_000,
         dailyCap: 5,
+        promptVersion: 1,
+      },
+      // Once per user and week (M5-06), written as both languages; the cap
+      // leaves room for a manual run on the same day.
+      weekly: {
+        model: 'claude-haiku-5-5',
+        effort: 'medium',
+        maxTokens: 2048,
+        timeoutMs: 20_000,
+        dailyCap: 2,
         promptVersion: 1,
       },
       // The deploy's one real call (ai-check.ts); its cap covers a busy day of deploys.

@@ -6,6 +6,7 @@ import {
   toLocalDate,
   type WeekVolume,
   weeklyVolume,
+  loadRules,
 } from '@gainframe/shared'
 import { motion } from 'motion/react'
 import { useLocale, useTranslations } from 'next-intl'
@@ -13,7 +14,6 @@ import { useState } from 'react'
 
 import { db } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
-import { loadRules } from '@/db/workout-summary'
 import { formatShortDay } from '@/features/history/dates'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { fade } from '@/ui/motion'

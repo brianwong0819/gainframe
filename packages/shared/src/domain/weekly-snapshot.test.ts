@@ -1,0 +1,250 @@
+import { describe, expect, it } from 'vitest'
+
+import { BUILT_IN_EXERCISES } from '../built-in-exercises.ts'
+import { localDateSchema } from '../schemas/row.ts'
+import { weeklyReportReplySchema, weeklySnapshotSchema } from '../schemas/weekly-summary.ts'
+import type { Workout, WorkoutExercise, WorkoutSet } from '../schemas/workout.ts'
+import type { DailyWeight } from './body-weight.ts'
+import { exerciseMuscles } from './muscle-volume.ts'
+import { addDays } from './nutrition.ts'
+import { fillFacts } from './plateau-snapshot.ts'
+import {
+  type FoodDay,
+  hasActivity,
+  onTargetDay,
+  reportWeekStart,
+  weeklySnapshot,
+} from './weekly-snapshot.ts'
+import { loadRules } from './workout.ts'
+import { summarizeHistory } from './workout-summary.ts'
+
+const date = (text: string) => localDateSchema.parse(text)
+const monday = date('2026-11-23')
+const row = {
+  userId: null,
+  createdAt: '2026-11-01T10:00:00.000Z',
+  updatedAt: '2026-11-01T10:00:00.000Z',
+  deletedAt: null,
+}
+
+const byName = (nameEn: string) => {
+  const exercise = BUILT_IN_EXERCISES.find((each) => each.nameEn === nameEn)
+  if (exercise === undefined) throw new Error(nameEn)
+  return exercise
+}
+const bench = byName('Barbell bench press')
+const squat = byName('Back squat')
+
+let nextId = 0
+const uuid = () => {
+  nextId += 1
+  return `01960000-0000-7000-8000-${String(nextId).padStart(12, '0')}`
+}
+
+// One finished workout a day, each with working sets (exercise, weight, reps).
+function training(days: readonly [string, readonly (readonly [string, number, number])[]][]) {
+  const workouts: Workout[] = []
+  const slots: WorkoutExercise[] = []
+  const sets: WorkoutSet[] = []
+  for (const [day, done] of days) {
+    const workout: Workout = {
+      ...row,
+      id: uuid(),
+      startedAt: `${day}T10:00:00.000Z`,
+      endedAt: `${day}T11:00:00.000Z`,
+      planDayId: null,
+      localDate: date(day),
+      note: null,
+      restStartedAt: null,
+      restEndsAt: null,
+    }
+    workouts.push(workout)
+    const slotOf = new Map<string, WorkoutExercise>()
+    done.forEach(([exerciseId, weightKg, reps], position) => {
+      let slot = slotOf.get(exerciseId)
+      if (slot === undefined) {
+        slot = {
+          ...row,
+          id: uuid(),
+          workoutId: workout.id,
+          exerciseId,
+          position: slotOf.size,
+          supersetGroup: null,
+          note: null,
+          repsMin: 6,
+          repsMax: 10,
+          restS: null,
+          planNote: null,
+        }
+        slotOf.set(exerciseId, slot)
+        slots.push(slot)
+      }
+      sets.push({
+        ...row,
+        id: uuid(),
+        workoutExerciseId: slot.id,
+        workoutId: workout.id,
+        exerciseId,
+        position,
+        weightKg,
+        reps,
+        kind: 'working',
+        rpe: null,
+        completedAt: `${day}T10:30:00.000Z`,
+      })
+    })
+  }
+  const entries = summarizeHistory({ workouts, slots, sets, load: loadRules([]) })
+  return { workouts, sets, entries, muscles: exerciseMuscles([]) }
+}
+
+const benchSets = (weightKg: number, count: number) =>
+  Array.from({ length: count }, () => [bench.id, weightKg, 8] as const)
+
+// Two workouts in the week before, three in the reported week; the second
+// bench session of the week is a record.
+const log = training([
+  ['2026-11-17', benchSets(60, 3)],
+  ['2026-11-19', benchSets(60, 3)],
+  ['2026-11-23', benchSets(60, 4)],
+  ['2026-11-25', benchSets(62.5, 4)],
+  ['2026-11-27', [...benchSets(60, 2), [squat.id, 80, 6]]],
+])
+
+const fed = (proteinG: number, kcal: number): FoodDay => ({ proteinG, kcal, meals: 3 })
+const unlogged: FoodDay = { proteinG: 0, kcal: 0, meals: 0 }
+const targets = { proteinG: 120, kcal: 2800 }
+// Monday to Sunday: trained Monday, Wednesday and Friday.
+const foodDays = [
+  fed(130, 2900), // trained, on target
+  fed(100, 2900), // protein missed
+  fed(125, 2700), // trained, protein met, energy within 5 % under
+  unlogged,
+  fed(90, 2500), // trained, protein missed
+  fed(140, 2600), // energy 200 under: outside the tolerance
+  unlogged,
+]
+
+const weights = (entries: readonly [string, number][]): DailyWeight[] =>
+  entries.map(([day, weightKg]) => ({ localDate: date(day), weightKg }))
+
+function snapshotOf(overrides: Partial<Parameters<typeof weeklySnapshot>[0]> = {}) {
+  return weeklySnapshot({
+    weekStart: monday,
+    ...log,
+    weights: weights([
+      ['2026-11-17', 60],
+      ['2026-11-20', 60.2],
+      ['2026-11-24', 60.3],
+      ['2026-11-28', 60.5],
+    ]),
+    foodDays,
+    targets,
+    phase: 'bulk',
+    ...overrides,
+  })
+}
+
+describe('reportWeekStart', () => {
+  it('is the Monday of the last full week', () => {
+    expect(reportWeekStart(date('2026-11-30'))).toBe('2026-11-23')
+    expect(reportWeekStart(date('2026-12-06'))).toBe('2026-11-23')
+    expect(reportWeekStart(date('2026-11-29'))).toBe('2026-11-16')
+  })
+})
+
+describe('onTargetDay', () => {
+  const at = (kcal: number) => fed(120, kcal)
+  it('needs the protein target and a meal', () => {
+    expect(onTargetDay(fed(119, 3000), targets, 'bulk')).toBe(false)
+    expect(onTargetDay({ ...fed(130, 3000), meals: 0 }, targets, 'bulk')).toBe(false)
+  })
+
+  it('reads energy by the phase, within the tolerance', () => {
+    expect(onTargetDay(at(2660), targets, 'bulk')).toBe(true)
+    expect(onTargetDay(at(2659), targets, 'bulk')).toBe(false)
+    expect(onTargetDay(at(3500), targets, null)).toBe(true)
+    expect(onTargetDay(at(2940), targets, 'cut')).toBe(true)
+    expect(onTargetDay(at(2941), targets, 'cut')).toBe(false)
+    expect(onTargetDay(at(2000), targets, 'cut')).toBe(true)
+    expect(onTargetDay(at(2940), targets, 'maintain')).toBe(true)
+    expect(onTargetDay(at(2659), targets, 'maintain')).toBe(false)
+  })
+})
+
+describe('weeklySnapshot', () => {
+  it('counts the week against the week before', () => {
+    const { facts, weekEnd, zones } = snapshotOf()
+    expect(weekEnd).toBe('2026-11-29')
+    expect(facts.workouts).toEqual({ value: 3, unit: 'workouts' })
+    expect(facts.trained_days).toEqual({ value: 3, unit: 'days' })
+    expect(facts.sets_done).toEqual({ value: 11, unit: 'sets' })
+    expect(facts.workouts_prev).toEqual({ value: 2, unit: 'workouts' })
+    expect(facts.sets_prev).toEqual({ value: 6, unit: 'sets' })
+    expect(facts.records?.value).toBeGreaterThanOrEqual(1)
+    expect(facts.sets_week_chest).toEqual({ value: 10, unit: 'sets' })
+    expect(facts.sets_week_quads).toEqual({ value: 1, unit: 'sets' })
+    expect(zones.chest).toBe('target')
+    expect(zones.quads).toBe('low')
+  })
+
+  it('compares the food log with the targets, and protein on training days', () => {
+    const { facts } = snapshotOf()
+    expect(facts.logged_days?.value).toBe(5)
+    expect(facts.protein_days_met?.value).toBe(3)
+    expect(facts.on_target_days?.value).toBe(2)
+    expect(facts.trained_days_protein_met?.value).toBe(2)
+    expect(facts.protein_avg).toEqual({ value: 117, unit: 'g' })
+    expect(facts.kcal_avg).toEqual({ value: 2720, unit: 'kcal' })
+    expect(facts.kcal_vs_target).toEqual({ value: -80, unit: 'kcalDelta' })
+  })
+
+  it('leaves out what needs targets when the user set none', () => {
+    const { facts } = snapshotOf({ targets: null })
+    expect(facts.logged_days?.value).toBe(5)
+    expect(facts.kcal_avg?.value).toBe(2720)
+    expect(facts.on_target_days).toBeUndefined()
+    expect(facts.protein_target).toBeUndefined()
+    expect(facts.trained_days_protein_met).toBeUndefined()
+  })
+
+  it('compares the week’s average weight with the week before', () => {
+    const { facts } = snapshotOf()
+    expect(facts.weigh_ins?.value).toBe(2)
+    expect(facts.weight_avg).toEqual({ value: 60.4, unit: 'kg' })
+    expect(facts.weight_change).toEqual({ value: 0.3, unit: 'kgDelta' })
+    expect(facts.weight_change_pct).toEqual({ value: 0.5, unit: 'pctDelta' })
+    const alone = snapshotOf({ weights: weights([['2026-11-24', 60.3]]) }).facts
+    expect(alone.weight_avg?.value).toBe(60.3)
+    expect(alone.weight_change).toBeUndefined()
+  })
+
+  it('parses as a snapshot, and fills in every fact', () => {
+    const snapshot = weeklySnapshotSchema.parse(snapshotOf())
+    const text = Object.keys(snapshot.facts)
+      .map((name) => `{${name}}`)
+      .join(' ')
+    expect(fillFacts(text, snapshot.facts, 'zh')).not.toBeNull()
+    expect(fillFacts('{records}', snapshot.facts, 'en')).toMatch(/^\d+ records?$/)
+  })
+
+  it('has nothing to report for a week without a workout or a meal', () => {
+    const empty = snapshotOf({ weekStart: addDays(monday, 14), foodDays: Array(7).fill(unlogged) })
+    expect(hasActivity(empty)).toBe(false)
+    expect(hasActivity(snapshotOf())).toBe(true)
+  })
+})
+
+describe('weeklyReportReplySchema', () => {
+  const { facts } = snapshotOf()
+  const text = (summary: string) => ({
+    zh: { summary, next: '下周每次练完把蛋白补到 {protein_target}。' },
+    en: { summary: 'You trained {workouts}.', next: 'Eat {protein_target} after each session.' },
+  })
+
+  it('accepts references and rejects a number written out', () => {
+    expect(weeklyReportReplySchema(facts).safeParse(text('练了 {workouts}。')).success).toBe(true)
+    expect(weeklyReportReplySchema(facts).safeParse(text('练了 3 次。')).success).toBe(false)
+    expect(weeklyReportReplySchema(facts).safeParse(text('练了 {sessions}。')).success).toBe(false)
+  })
+})

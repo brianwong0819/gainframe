@@ -223,6 +223,11 @@ export const domainConfig = {
   // The volume page's weekly bars: how many weeks are drawn, and how many full
   // weeks before the current one the average hairline covers.
   weeklyVolume: { weeks: 12, averageWeeks: 8 },
+  // Weekly report (M5-06): a logged day is on target when it met the protein
+  // target and its energy was on the phase's side of the energy target, or
+  // within `kcalTolerance` of it (either side when maintaining). The report
+  // is written only for a week with a finished workout or a logged meal.
+  weeklyReport: { kcalTolerance: 0.05 },
 } as const
 
 // Sync limits (ADR-0003), shared so the client batches to what the server accepts.
