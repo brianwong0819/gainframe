@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { localDateSchema, syncedRowSchema } from './row.ts'
 
 // The cards a user can put away for the rest of the week.
-const dismissibleCardSchema = z.enum(['lowMuscle'])
+const dismissibleCardSchema = z.enum(['lowMuscle', 'weeklyReport'])
 
 // The user put a card away on `localDate` (M5-03): it stays hidden until the
 // next Monday (`dismissedThisWeek`). A synced row, not a device setting, so

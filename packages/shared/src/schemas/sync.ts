@@ -9,6 +9,7 @@ import { foodSchema, mealItemSchema, mealSchema } from './food.ts'
 import { planDaySchema, planItemSchema, planSchema } from './plan.ts'
 import { plateauAnalysisRowSchema } from './plateau-analysis.ts'
 import { profileSchema } from './profile.ts'
+import { weeklySummaryRowSchema } from './weekly-summary.ts'
 import { weightStepSchema } from './weight-step.ts'
 import { workoutExerciseSchema, workoutSchema, workoutSetSchema } from './workout.ts'
 
@@ -28,8 +29,9 @@ import { workoutExerciseSchema, workoutSchema, workoutSetSchema } from './workou
 // `timeZone` and `kcalTargetSetAt`, which an older app would clear in a push.
 // Version 12 (M5-03) adds the dismissed cards, which an older app fails to
 // parse in a pull. Version 13 (M5-05) adds the plateau analyses, which an
-// older app fails to parse in a pull.
-export const SYNC_VERSION = 13
+// older app fails to parse in a pull. Version 14 (M5-06) adds the weekly
+// summaries, which an older app fails to parse in a pull.
+export const SYNC_VERSION = 14
 export const SYNC_VERSION_HEADER = 'x-gainframe-sync-version'
 
 // Synced tables by their Dexie names; the server's Drizzle tables use the same keys.
@@ -57,7 +59,11 @@ export type SyncedTableName = z.infer<typeof syncedTableNameSchema>
 
 // Every table a pull returns: the synced tables, and those the server writes
 // and a client never pushes (ADR-0003).
-export const pulledRowSchemas = { ...syncedRowSchemas, plateauAnalyses: plateauAnalysisRowSchema }
+export const pulledRowSchemas = {
+  ...syncedRowSchemas,
+  plateauAnalyses: plateauAnalysisRowSchema,
+  weeklySummaries: weeklySummaryRowSchema,
+}
 
 export const pulledTableNameSchema = z.object(pulledRowSchemas).keyof()
 

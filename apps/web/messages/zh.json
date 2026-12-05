@@ -17,6 +17,18 @@
       "adviceWith": "近 {directWeeks} 周主要靠{exercise}练{muscle}，但连续 {weeks} 周都不到 {effective} 组。这周再练 {sets} 组就回到有效区。",
       "figureLabel": "近 {days} 天各肌群的组数，{muscle}已标出",
       "dismiss": "这周不再提醒"
+    },
+    "weeklyReport": {
+      "heading": "上周总结 · {from}–{to}",
+      "workouts": "训练",
+      "workoutsUnit": "次",
+      "onTarget": "饮食达标",
+      "logged": "记了饮食",
+      "days": "天",
+      "weight": "体重变化",
+      "noWeight": "—",
+      "aiTag": "AI",
+      "dismiss": "收起到下周"
     }
   },
   "workout": {
