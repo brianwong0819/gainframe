@@ -17,6 +17,18 @@
       "adviceWith": "Trained mostly with {exercise} in the last {directWeeks} weeks, but under {effective} sets {weeks} weeks running. {sets, plural, one {# more set this week brings} other {# more sets this week bring}} it back to effective.",
       "figureLabel": "Sets per muscle group in the last {days} days, with {muscle} outlined",
       "dismiss": "Hide until next week"
+    },
+    "weeklyReport": {
+      "heading": "Last week · {from}–{to}",
+      "workouts": "Workouts",
+      "workoutsUnit": "",
+      "onTarget": "Days on target",
+      "logged": "Days logged",
+      "days": "days",
+      "weight": "Weight change",
+      "noWeight": "—",
+      "aiTag": "AI",
+      "dismiss": "Hide until next week"
     }
   },
   "workout": {

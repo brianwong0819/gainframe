@@ -10,6 +10,7 @@ import {
   planItemSchema,
   planSchema,
   plateauAnalysisRowSchema,
+  weeklySummaryRowSchema,
   profileSchema,
   weightStepSchema,
   workoutExerciseSchema,
@@ -52,6 +53,11 @@ const mirrors = [
     name: 'plateauAnalyses',
     table: pulledTables.plateauAnalyses,
     schema: plateauAnalysisRowSchema,
+  },
+  {
+    name: 'weeklySummaries',
+    table: pulledTables.weeklySummaries,
+    schema: weeklySummaryRowSchema,
   },
 ] satisfies { name: keyof typeof pulledTables; table: PgTable; schema: ZodObject }[]
 

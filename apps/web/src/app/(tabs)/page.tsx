@@ -14,6 +14,7 @@ import { SettingsLink } from '@/features/settings/settings-link'
 import { EnergyCalibrationCard } from '@/features/progress/energy-calibration-card'
 import { LowMuscleCard } from '@/features/progress/low-muscle-card'
 import { ProgressRow } from '@/features/progress/progress-row'
+import { WeeklyReportCard } from '@/features/progress/weekly-report-card'
 import { useWorkoutOverview } from '@/features/workout/next-workout'
 import { RecentRecords } from '@/features/workout/recent-records'
 import { TodayWorkout } from '@/features/workout/today-workout'
@@ -43,7 +44,8 @@ function trainedToday(history: WorkoutSummaryState[], today: string) {
   }
 }
 
-// Today: the day's protein (with the foods that would fill the gap), the
+// Today: last week's report until it is put away (M5-06), the day's protein
+// (with the foods that would fill the gap), the
 // workout to do now as one row, a muscle group left under-trained, body
 // weight with a suggested energy target when the trend is off, this week and
 // the latest records. On a wide screen the day's tasks and the trends take a
@@ -69,6 +71,7 @@ export default function TodayPage() {
         <WideColumns
           start={
             <>
+              <WeeklyReportCard today={overview.today} />
               <TodayProteinCard trained={trainedToday(overview.history, overview.today)} />
               <TodayWorkout overview={overview} />
               <LowMuscleCard today={overview.today} />

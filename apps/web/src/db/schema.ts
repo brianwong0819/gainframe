@@ -21,6 +21,7 @@ import {
   type Profile,
   sharedValueChanges,
   type SyncedTableName,
+  type WeeklySummaryRow,
   type WeightStep,
   weightUnitSchema,
   type Workout,
@@ -110,6 +111,8 @@ export class GainframeDb extends Dexie {
   dismissals!: Table<Dismissal, string>
   // Written by the server and only pulled (M5-05).
   plateauAnalyses!: Table<PlateauAnalysisRow, string>
+  // Written by the server and only pulled (M5-06).
+  weeklySummaries!: Table<WeeklySummaryRow, string>
   pendingPhotos!: Table<PendingPhoto, string>
   outbox!: EntityTable<OutboxEntry, 'seq'>
   errors!: EntityTable<ErrorLogEntry, 'seq'>
@@ -264,6 +267,8 @@ export class GainframeDb extends Dexie {
     this.version(20).stores({ dismissals: 'id, card' })
     // M5-05: the server's plateau analyses, pulled with the synced tables.
     this.version(21).stores({ plateauAnalyses: 'id, exerciseId' })
+    // M5-06: the server's weekly reports, pulled with the synced tables.
+    this.version(22).stores({ weeklySummaries: 'id, weekStart' })
   }
 }
 

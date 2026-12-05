@@ -191,6 +191,32 @@ describe('pulled page', () => {
     await expect(db.outbox.count()).resolves.toBe(0)
   })
 
+  it('stores a weekly report the server wrote, without queueing it', async () => {
+    const at = '2026-11-30T00:00:00.000Z'
+    const row = {
+      id: '019ab000-0000-7000-8000-000000000004',
+      userId: 'sub-1',
+      createdAt: at,
+      updatedAt: at,
+      deletedAt: null,
+      weekStart: '2026-11-23',
+      snapshot: {
+        weekStart: '2026-11-23',
+        weekEnd: '2026-11-29',
+        phase: 'bulk',
+        zones: { chest: 'target' },
+        facts: { workouts: { value: 3, unit: 'workouts' } },
+      },
+      report: null,
+      model: null,
+      promptVersion: null,
+    }
+    const invalid = await applyPulledPage(db, 'sub-1', [{ table: 'weeklySummaries', row }], 4)
+    expect(invalid).toEqual([])
+    expect(await db.weeklySummaries.get(row.id)).toEqual(row)
+    await expect(db.outbox.count()).resolves.toBe(0)
+  })
+
   it('starts from the beginning for another account', async () => {
     await applyPulledPage(db, 'sub-1', [], 9)
     await expect(readCursor(db, 'sub-2')).resolves.toBe(0)
