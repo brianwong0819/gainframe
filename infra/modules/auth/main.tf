@@ -249,6 +249,14 @@ data "aws_iam_policy_document" "api_delete_user" {
     actions   = ["cognito-idp:AdminDeleteUser"]
     resources = [aws_cognito_user_pool.main.arn]
   }
+
+  # The weekly job (M5-06) reads the members of the `ai` group, since a
+  # scheduled job has no token to read the groups from.
+  statement {
+    sid       = "ListAiGroupOfThisPool"
+    actions   = ["cognito-idp:ListUsersInGroup"]
+    resources = [aws_cognito_user_pool.main.arn]
+  }
 }
 
 resource "aws_iam_role_policy" "api_delete_user" {

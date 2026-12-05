@@ -6,7 +6,8 @@
 // which the API starts in the jobs function, `{ "job": "plateau", ... }` the
 // plateau analysis, which the API starts there after a finished workout, and
 // `{ "job": "nudges" }` the nudge job, which EventBridge Scheduler starts
-// there every 30 minutes.
+// there every 30 minutes, and `{ "job": "weekly" }` the weekly report, which
+// it starts on Monday mornings.
 import { InvokeCommand, LambdaClient } from '@aws-sdk/client-lambda'
 import { GetParameterCommand, SSMClient } from '@aws-sdk/client-ssm'
 import { handle, type LambdaContext, type LambdaEvent } from '@hono/aws-lambda'
@@ -15,6 +16,7 @@ import { cognitoIdentityDeleter } from './account/identity.ts'
 import { type AiCheckEvent, checkAi, isAiCheckEvent } from './ai-check.ts'
 import { configuredProvider } from './ai/claude.ts'
 import { aiConfig } from './ai/config.ts'
+import { cognitoAiMembers } from './ai/members.ts'
 import { createAi } from './ai/generate.ts'
 import { usageStore } from './ai/usage.ts'
 import { createApp } from './app.ts'
@@ -28,6 +30,7 @@ import {
   runPlateauJob,
   type StartPlateauJob,
 } from './jobs/plateau.ts'
+import { isWeeklyJob, runWeeklyJob, type WeeklyJob } from './jobs/weekly.ts'
 import { createLogger } from './log.ts'
 import { isNudgeJob, type NudgeJob, runNudges } from './notifications/nudges.ts'
 import {
@@ -125,8 +128,26 @@ function plateauJob(job: PlateauJob, jobLog: typeof log) {
   )
 }
 
+function weeklyJob(jobLog: typeof log) {
+  return runWeeklyJob({
+    db,
+    generate,
+    aiMembers: cognitoAiMembers(auth.issuer),
+    send: notifier?.send ?? null,
+    log: jobLog,
+    now: new Date(),
+  })
+}
+
 export const handler = (
-  event: LambdaEvent | DatabaseCheckEvent | AiCheckEvent | RestAlarmJob | PlateauJob | NudgeJob,
+  event:
+    | LambdaEvent
+    | DatabaseCheckEvent
+    | AiCheckEvent
+    | RestAlarmJob
+    | PlateauJob
+    | NudgeJob
+    | WeeklyJob,
   context: LambdaContext,
 ) => {
   const requestLog = log.child({ requestId: context.awsRequestId })
@@ -135,5 +156,6 @@ export const handler = (
   if (isRestAlarmJob(event)) return restAlarm(event, context, requestLog)
   if (isPlateauJob(event)) return plateauJob(event, requestLog)
   if (isNudgeJob(event)) return nudgeJob(requestLog)
+  if (isWeeklyJob(event)) return weeklyJob(requestLog)
   return http(event, context)
 }
