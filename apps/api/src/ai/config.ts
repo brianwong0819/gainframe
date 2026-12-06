@@ -35,6 +35,7 @@ export const aiConfig = z
       textMeal: featureSchema,
       plateau: featureSchema,
       weekly: featureSchema,
+      coach: featureSchema,
       check: featureSchema,
     }),
   })
@@ -77,6 +78,16 @@ export const aiConfig = z
         maxTokens: 2048,
         timeoutMs: 20_000,
         dailyCap: 2,
+        promptVersion: 1,
+      },
+      // One answer to a question (M6). The model is chosen with
+      // `pnpm eval:coach`; the endpoint arrives in M6-03.
+      coach: {
+        model: 'claude-haiku-5-5',
+        effort: 'medium',
+        maxTokens: 2048,
+        timeoutMs: 20_000,
+        dailyCap: 30,
         promptVersion: 1,
       },
       // The deploy's one real call (ai-check.ts); its cap covers a busy day of deploys.
