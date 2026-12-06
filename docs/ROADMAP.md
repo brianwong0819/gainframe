@@ -241,8 +241,25 @@ Done when: a stranger understands the project and tries it within 5 minutes.
 - [ ] **M7-06 Security and performance**: Strix scan of dev before release; Lighthouse PWA and performance reports; findings resolved.
 - [ ] **M7-07 Demo media**: GIFs and screenshots of the Terraform plan comment, deploys and alarms.
 - [ ] **M7-08 Blog post**: e.g. "How accurate is AI at estimating protein?"
+- [ ] **M7-09 Since day one page** (designed 2026-12-06, "Since day one" in [design-system.md](design-system.md)): `/progress/journey`, opened from a card at the top of `/progress`: day count since the first workout, weight since day one with the target range, the first week against this week (weight, protein, energy, weekly working sets, session length), each main lift's first and current estimated 1RM, the consistency grid since day one ("练了" / "蛋白达标") with the weekly streak, and the milestones (the next one with what is left, then the reached ones by date). Pure functions in `packages/shared/src/domain` (`journey.ts`, `milestones.ts`) over Dexie data, thresholds in config; no new table, no model call. Expected as two PRs: the domain functions, then the page and its route.
+  Verify: fixture tests cover a user with one workout, without weigh-ins and without food logs (each section says what will appear instead); screenshots at 390×844, light and dark; the Device layout job is green.
+- [ ] **M7-10 Milestones in the summary and fun facts**: the workout summary shows a line with the milestone that workout reached (a tag, no fourth celebration tier), opening `/progress/journey`; the page's "换个说法" card shows one fact at random from a pool of templates (about 40, in six groups), not repeating the last eight. Each template is a pure function that returns a fact only when the user's data meets its condition; every constant (a large egg's protein, a 1 L carton's weight) lives in config with its source, and food comparisons prefer the user's own food library values. No comparison with other people (that is M8, with real data).
+  Verify: a unit test per template for its condition and figures; a test that every template's constant names a source.
 
 Verify (all of M7): someone new to the project understands it and tries it successfully within 5 minutes.
+
+## M9 What the app knows about you (after the MVP)
+
+Done when: a page lists what the app has worked out about the user, each with what it is based on and where the app uses it, and the user can correct any of it.
+
+bw's direction (2026-12-06): the app gets to know the user over time and becomes a personal assistant tailored to them. Designed with M7-09 (canvas linked in "Since day one" in [design-system.md](design-system.md)).
+
+- [ ] **M9-01 Learned facts**: pure rules in `packages/shared/src/domain` that derive facts from data the app already holds (maintenance energy from intake and the weight trend, usual training days and start time, actual rest against the plan's, fastest and slowest lifts, weekend protein, the usual breakfast), each with its basis, the features it feeds (a nudge's hour, a prefill, a target) and, where it suggests a change, a one-tap action. Facts not yet known show what data they still need.
+  Verify: fixture tests per rule, including too little data.
+- [ ] **M9-02 Corrections**: "不对，我来改" stores the user's correction as a synced row (a user choice the app cannot work out again, L-051) that the rules respect.
+  Verify: a correction survives a sign-in on a second device.
+- [ ] **M9-03 Coach context**: the M6 coach reads the same facts through a read-only tool.
+  Verify: `pnpm eval:coach` includes a question answered from a learned fact.
 
 ## M8 Strength standing (after the MVP)
 
@@ -259,4 +276,4 @@ Decided in [ADR-0006](adr/0006-strength-standing.md) (proposed until M8-01 start
 
 ---
 
-If time runs short, compress M4 and M7 first; M5 and M6 are the differentiators and stay. After the MVP: M8 strength standing, training programmes, CSV import/export, a second AI provider and bring-your-own key (removed from M3 on 2026-11-22). Version 2: body composition import from an InBody result sheet photo (through the M3 vision pipeline, every field confirmed by the user before saving) and Apple Health weight through an iOS Shortcut ([ADR-0004](adr/0004-pwa-over-native.md)), both writing `body_metrics` rows with their own `source`.
+If time runs short, compress M4 and M7 first; M5 and M6 are the differentiators and stay. After the MVP: M8 strength standing, M9 what the app knows about you, training programmes, CSV import/export, a second AI provider and bring-your-own key (removed from M3 on 2026-11-22). Version 2: body composition import from an InBody result sheet photo (through the M3 vision pipeline, every field confirmed by the user before saving) and Apple Health weight through an iOS Shortcut ([ADR-0004](adr/0004-pwa-over-native.md)), both writing `body_metrics` rows with their own `source`.
