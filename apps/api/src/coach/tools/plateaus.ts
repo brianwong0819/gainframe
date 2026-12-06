@@ -1,0 +1,144 @@
+import {
+  addDays,
+  domainConfig,
+  fillFacts,
+  type LocalDate,
+  type Locale,
+  plateauAnalysisSchema,
+  type PlateauAdvice,
+  plateauSnapshotSchema,
+  plateauVerdict,
+  strengthHistory,
+  type TrainingLog,
+  type WeightUnit,
+} from '@gainframe/shared'
+import { and, eq, isNotNull, isNull } from 'drizzle-orm'
+import { z } from 'zod'
+
+import { plateauAnalyses } from '../../db/schema.ts'
+import {
+  type CoachToolContext,
+  defineTool,
+  exerciseIndex,
+  type NamedExercise,
+  weightIn,
+} from '../tools.ts'
+
+// The stored analysis of a plateau, filled in the user's language.
+interface StoredAnalysis {
+  why: string
+  next: string
+}
+
+// The rule's suggestion with weights in the exercise's unit.
+function adviceView(advice: PlateauAdvice, unit: WeightUnit) {
+  if (advice.kind !== 'dropLoad') return advice
+  return {
+    kind: advice.kind,
+    repsMin: advice.repsMin,
+    workouts: advice.workouts,
+    from: weightIn(advice.fromKg, unit),
+    to: weightIn(advice.toKg, unit),
+  }
+}
+
+/**
+ * Every exercise trained in the last `domainConfig.plateau.activeDays` days
+ * that the device's rule finds flat (`plateauVerdict`), as its exercise page
+ * shows it: the best set and its date, weeks and workouts since, the
+ * suggestion, and the stored AI analysis of that plateau where there is one
+ * (keyed by exercise and best date, as the plateau job stores it).
+ */
+export function plateausView(input: {
+  log: TrainingLog
+  today: LocalDate
+  exercises: ReadonlyMap<string, NamedExercise>
+  analyses: ReadonlyMap<string, StoredAnalysis>
+}) {
+  const { log, today } = input
+  const recent = new Set(
+    log.workouts
+      .filter(({ localDate }) => localDate >= addDays(today, -domainConfig.plateau.activeDays))
+      .map(({ id }) => id),
+  )
+  const trained = new Set(
+    log.sets.filter(({ workoutId }) => recent.has(workoutId)).map(({ exerciseId }) => exerciseId),
+  )
+  return [...trained].flatMap((exerciseId) => {
+    const exercise = input.exercises.get(exerciseId)
+    if (exercise === undefined) return []
+    const points = strengthHistory({
+      exerciseId,
+      workouts: log.workouts,
+      sets: log.sets,
+      measure: exercise.equipment === 'bodyweight' ? 'reps' : 'e1rm',
+    })
+    const verdict = plateauVerdict({ log, exercise, points, today })
+    if (verdict === null) return []
+    const { plateau, unit, bodyweight } = verdict
+    const { best } = plateau
+    return [
+      {
+        exerciseId,
+        name: exercise.name,
+        unit,
+        measure: bodyweight ? 'reps' : 'e1rm',
+        best: {
+          date: best.localDate,
+          value: bodyweight ? best.value : weightIn(best.value, unit),
+          weight: weightIn(best.set.weightKg, unit),
+          reps: best.set.reps,
+        },
+        weeksFlat: Math.floor(plateau.days / 7),
+        workoutsSinceBest: plateau.workoutsSince,
+        advice: adviceView(verdict.advice, unit),
+        analysis: input.analyses.get(`${exerciseId}/${best.localDate}`) ?? null,
+      },
+    ]
+  })
+}
+
+// The user's stored plateau analyses that have text, filled in `locale`.
+async function readAnalyses(context: CoachToolContext, locale: Locale) {
+  const rows = await context.db
+    .select()
+    .from(plateauAnalyses)
+    .where(
+      and(
+        eq(plateauAnalyses.userId, context.userId),
+        isNull(plateauAnalyses.deletedAt),
+        isNotNull(plateauAnalyses.analysis),
+      ),
+    )
+  const analyses = new Map<string, StoredAnalysis>()
+  for (const row of rows) {
+    const { facts } = plateauSnapshotSchema.parse(row.snapshot)
+    const text = plateauAnalysisSchema.parse(row.analysis)[locale]
+    const why = fillFacts(text.why, facts, locale)
+    const next = fillFacts(text.next, facts, locale)
+    if (why !== null && next !== null)
+      analyses.set(`${row.exerciseId}/${row.bestDate}`, { why, next })
+  }
+  return analyses
+}
+
+export const getPlateaus = defineTool({
+  name: 'get_plateaus',
+  description:
+    "The user's lifts that have stopped progressing, by the app's plateau rule: for each, its ID, name, best set and date (estimated one-rep max, or most reps for a bodyweight exercise), weeks and workouts since the best, the rule's suggestion (moreSets, lighterWeek, dropLoad or harder) and the stored AI analysis when one was written. An empty list means no lift is stuck. Use it for questions about stalls or what to change.",
+  input: z.strictObject({}),
+  run: async (context) => {
+    const [{ log, custom }, analyses] = await Promise.all([
+      context.user(),
+      readAnalyses(context, context.locale),
+    ])
+    return {
+      plateaus: plateausView({
+        log,
+        today: context.today,
+        exercises: exerciseIndex(custom, context.locale),
+        analyses,
+      }),
+    }
+  },
+})
