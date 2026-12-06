@@ -1,7 +1,7 @@
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import { toLocalDate } from '@gainframe/shared'
+import { PLAN_TEMPLATES, toLocalDate } from '@gainframe/shared'
 
 import { clearAllData } from './clear'
 import { createPlanStore, type PlanStore } from './plans'
@@ -69,6 +69,31 @@ describe('plan store', () => {
       upperLower.id,
     ])
     expect((await plans.load(ppl.id))?.active).toBe(false)
+  })
+
+  it('copies a template into a new active plan in the app language', async () => {
+    const own = await plans.create('Mine', 'Day 1')
+    clock = new Date(clock.getTime() + 60_000)
+    const template = PLAN_TEMPLATES[0]
+    if (template === undefined) throw new Error('No plan templates')
+    const plan = await plans.createFromTemplate(template, 'zh')
+
+    expect(plan.name).toBe(template.nameZh)
+    expect((await plans.activePlan())?.id).toBe(plan.id)
+    expect((await plans.activePlan())?.id).not.toBe(own.id)
+    const state = await plans.load(plan.id)
+    expect(state?.days.map(({ day }) => day.name)).toEqual(template.days.map((d) => d.nameZh))
+    expect(
+      state?.days.map(({ items }) =>
+        items.map(({ exerciseId, targetSets, repsMin, repsMax, restS }) => ({
+          exerciseId,
+          targetSets,
+          repsMin,
+          repsMax,
+          restS,
+        })),
+      ),
+    ).toEqual(template.days.map((day) => day.items.map((item) => ({ ...item, restS: null }))))
   })
 
   it('has no active plan once the active plan is deleted', async () => {

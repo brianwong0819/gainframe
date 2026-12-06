@@ -9,7 +9,8 @@ import { Pressable, PressableLink } from '@/ui/pressable'
 
 import { usePlans } from './use-plans'
 
-// The user's plans, the active one marked. Creating a plan opens it in the
+// The user's plans, the active one marked. A plan starts from a template
+// (the main action until the user has a plan) or empty, which opens it in the
 // editor; the first plan becomes the active one. The create button appears
 // with the list: the prerendered page would show it before hydration, and a
 // tap then does nothing.
@@ -47,16 +48,28 @@ export function PlanList() {
         </PressableLink>
       ))}
       {plans && (
-        <Pressable
-          onClick={() => {
-            void planStore.create(t('newName'), t('dayName', { n: 1 })).then((plan) => {
-              router.push(`/workout/plan#${plan.id}`)
-            })
-          }}
-          className="rounded-ctl bg-accent py-12 text-body font-semibold text-accent-ink"
-        >
-          {t('create')}
-        </Pressable>
+        <div className="flex flex-col gap-8">
+          <PressableLink
+            href="/workout/templates"
+            className={`rounded-ctl py-12 text-center text-body font-semibold ${
+              plans.length === 0 ? 'bg-accent text-accent-ink' : 'bg-sunk text-ink'
+            }`}
+          >
+            {t('fromTemplate')}
+          </PressableLink>
+          <Pressable
+            onClick={() => {
+              void planStore.create(t('newName'), t('dayName', { n: 1 })).then((plan) => {
+                router.push(`/workout/plan#${plan.id}`)
+              })
+            }}
+            className={`rounded-ctl py-12 text-body font-semibold ${
+              plans.length === 0 ? 'bg-sunk text-ink' : 'bg-accent text-accent-ink'
+            }`}
+          >
+            {t('create')}
+          </Pressable>
+        </div>
       )}
     </>
   )

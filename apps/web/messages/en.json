@@ -137,7 +137,8 @@
     "completeValues": "Complete",
     "nextSet": "Next: {name} · set {n}",
     "remainingSets": "{count, plural, one {# set} other {# sets}} left",
-    "remainingTime": "about {minutes} min"
+    "remainingTime": "about {minutes} min",
+    "pickTemplate": "No plan yet? Pick a ready-made one"
   },
   "summary": {
     "title": "Workout done",
@@ -450,7 +451,8 @@
     "add": "Add",
     "added": "Added",
     "estimate": "about {duration}",
-    "lastTime": "Last time {date}"
+    "lastTime": "Last time {date}",
+    "fromTemplate": "Start from a template"
   },
   "settings": {
     "title": "Settings",
@@ -1217,5 +1219,43 @@
   },
   "nav": {
     "back": "Back"
+  },
+  "templates": {
+    "title": "Plan templates",
+    "intro": "Ready-made plans laid out on muscle-building research. Use one and it becomes your own plan, which you can change freely.",
+    "split": {
+      "full_body": "Full body",
+      "upper_lower": "Upper/lower",
+      "push_pull_legs": "Push/pull/legs"
+    },
+    "splitHint": {
+      "full_body": "The whole body each session, 2–3 times a week; best for beginners",
+      "upper_lower": "Upper and lower body in turn, 4 times a week",
+      "push_pull_legs": "Push, pull and legs apart, 5–6 times a week; for intermediates"
+    },
+    "level": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate"
+    },
+    "goal": {
+      "hypertrophy": "Size",
+      "strength_hypertrophy": "Strength and size"
+    },
+    "perWeek": "{count, plural, one {# day} other {# days}} a week",
+    "duration": "about {minutes} min",
+    "durationRange": "about {min}–{max} min",
+    "equipment": "Needs: {list}",
+    "listSeparator": ", ",
+    "bodyweightOnly": "Bodyweight only",
+    "suits": "Who it suits",
+    "why": "Why it is laid out this way",
+    "weeklySets": "Weekly sets per muscle",
+    "weeklySetsHint": "Indirect sets count as half. Ten or more weekly sets for the main muscles is the target zone for growth.",
+    "days": "Each day · {count}-day rotation",
+    "itemLine": "{sets} × {reps}",
+    "use": "Use this plan",
+    "useHint": "It is copied into a new plan and made your current plan.",
+    "sources": "Based on research on weekly sets, frequency, rep ranges and rest (Schoenfeld et al. 2016, 2017; Pelland et al. 2024). The templates are our own layouts on these findings.",
+    "close": "Close"
   }
 }

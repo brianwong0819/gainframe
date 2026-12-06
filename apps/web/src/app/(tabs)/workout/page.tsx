@@ -33,6 +33,17 @@ export default function WorkoutPage() {
     <TabScreen title={t('title')}>
       {!active && week}
       <NextWorkout overview={overview} />
+      {!active && overview.upNext === null && (
+        <PressableLink
+          href="/workout/templates"
+          className="flex items-center justify-between gap-12 rounded-group bg-surface p-16"
+        >
+          <span className="text-body text-ink">{t('pickTemplate')}</span>
+          <span className="text-ink-3">
+            <Chevron direction="right" />
+          </span>
+        </PressableLink>
+      )}
       {active && week}
       <nav className="flex flex-col rounded-group bg-surface px-16">
         <PressableLink href="/workout/plans" className={linkRowClass}>

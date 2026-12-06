@@ -22,7 +22,8 @@
     "/workout/plan",
     "/workout/plans",
     "/workout/session",
-    "/workout/summary"
+    "/workout/summary",
+    "/workout/templates"
   ],
   "devPages": ["/dev/database", "/dev/kitchen-sink", "/dev/rest-timer"]
 }

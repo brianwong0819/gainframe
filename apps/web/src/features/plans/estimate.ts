@@ -1,4 +1,10 @@
-import { estimateDurationS, type Exercise, type PlanItem, restSeconds } from '@gainframe/shared'
+import {
+  estimateDurationS,
+  type Exercise,
+  type PlanItem,
+  type PlanTemplate,
+  restSeconds,
+} from '@gainframe/shared'
 
 import { findLibraryEntry } from '../exercises/library'
 
@@ -23,4 +29,16 @@ export function estimateDayS(items: readonly EstimatedItem[], custom: readonly E
   )
   if (seconds === 0) return 0
   return Math.max(1, Math.round(seconds / ESTIMATE_STEP_S)) * ESTIMATE_STEP_S
+}
+
+// The shortest and longest estimated day of a template, in seconds. Template
+// items take their exercise's default rest.
+export function estimateTemplateS(template: PlanTemplate): { min: number; max: number } {
+  const days = template.days.map((day) =>
+    estimateDayS(
+      day.items.map((item) => ({ ...item, restS: null })),
+      [],
+    ),
+  )
+  return { min: Math.min(...days), max: Math.max(...days) }
 }
