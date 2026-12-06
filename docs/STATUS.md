@@ -3,7 +3,7 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** M5 Insights is done apart from M5-07's first real run (retro 2026-12-06, `docs/LESSONS.md`); M6 AI coach is next. M2, M3 and M5 wait only on bw's device and computer checks below.
-- **Current task:** one patch and minor dependency bump PR, then M6-01 Topic scope. The open points for M6 (streaming, where a conversation is kept, the coach screen's design) are at the top of M6 in `docs/ROADMAP.md`; M6-03 and M6-04 need bw's choices before they are built.
+- **Current task:** M6-01 Topic scope (the patch and minor dependency bump is merged; Motion 15 is still to do in its own PR after reading its upgrade notes, TypeScript 7 stays blocked by typescript-eslint, `@types/node` stays on 24 to match the Lambda runtime). The open points for M6 (streaming, where a conversation is kept, the coach screen's design) are at the top of M6 in `docs/ROADMAP.md`; M6-03 and M6-04 need bw's choices before they are built.
 - **Last updated:** 2026-12-06
 
 ## Now
