@@ -5,10 +5,15 @@ import { afterAll, describe, expect, it } from 'vitest'
 
 import { createDatabase, createPool } from '../db/client.ts'
 import {
+  bodyMetrics,
   exerciseUnits,
+  mealItems,
+  meals,
   planDays,
   planItems,
   plans,
+  plateauAnalyses,
+  profiles,
   workoutExercises,
   workouts,
   workoutSets,
@@ -47,8 +52,11 @@ function row(userId: string) {
 /**
  * A user with a two-day plan (the second day ends in a superset) and a bench
  * press, shown in pounds, that peaked on 4 November (80 kg × 8) and stayed
- * below it since; each workout followed the plan's first day. `planName`
- * tells two users apart.
+ * below it since, with a stored analysis of that plateau; each workout
+ * followed the plan's first day. A weigh-in every other day from 5 November,
+ * 0.1 kg up each time; from 25 November, two meals a day of 50 g protein and
+ * 1,400 kcal on odd days of the month and 30 g on even ones. `planName` tells
+ * two users apart.
  */
 async function seed(planName: string) {
   const userId = `user-${id()}`
@@ -116,6 +124,64 @@ async function seed(planName: string) {
       })),
     ])
   }
+  await db.insert(profiles).values({
+    ...row(userId),
+    proteinMode: 'fixed',
+    proteinValue: 130,
+    kcalTarget: 2800,
+    phase: 'bulk',
+    timeZone: 'Asia/Kuala_Lumpur',
+  })
+  for (let day = 0; day < 14; day++) {
+    const localDate = new Date(Date.UTC(2026, 10, 5 + day * 2)).toISOString().slice(0, 10)
+    await db.insert(bodyMetrics).values({
+      ...row(userId),
+      measuredAt: `${localDate}T00:00:00.000Z`,
+      localDate,
+      weightKg: 60 + day * 0.1,
+      source: 'manual',
+    })
+  }
+  for (let date = 25; date <= 32; date++) {
+    const localDate = new Date(Date.UTC(2026, 10, date)).toISOString().slice(0, 10)
+    for (let meal = 0; meal < 2; meal++) {
+      const eaten = { ...row(userId), eatenAt: `${localDate}T04:00:00.000Z`, localDate }
+      await db.insert(meals).values({ ...eaten, mealType: 'lunch' })
+      await db.insert(mealItems).values({
+        ...row(userId),
+        mealId: eaten.id,
+        position: 0,
+        name: 'Chicken rice',
+        grams: 300,
+        proteinG: date % 2 === 1 ? 50 : 30,
+        kcal: 1400,
+        source: 'manual',
+      })
+    }
+  }
+  await db.insert(plateauAnalyses).values({
+    ...row(userId),
+    exerciseId: bench.id,
+    bestDate: '2026-11-04',
+    localDate: '2026-12-01',
+    snapshot: {
+      exerciseId: bench.id,
+      bestDate: '2026-11-04',
+      measure: 'e1rm',
+      advice: 'moreSets',
+      adviceReason: null,
+      muscle: 'chest',
+      zones: { chest: 'low' },
+      phase: 'bulk',
+      facts: { weeks_flat: { value: 4, unit: 'weeks' }, add_sets: { value: 2, unit: 'sets' } },
+    },
+    analysis: {
+      zh: { why: '停了 {weeks_flat}。', next: '每周加 {add_sets}。' },
+      en: { why: 'Flat for {weeks_flat}.', next: 'Add {add_sets} a week.' },
+    },
+    model: 'test',
+    promptVersion: 1,
+  })
   return userId
 }
 
@@ -212,6 +278,69 @@ describe('coach tools', () => {
     })
   })
 
+  it('sums the food log and leaves today out of the averages', async () => {
+    const userId = await seed('Mine')
+    const result = await call(userId, 'get_nutrition_summary', { days: 3 })
+    expect(result).toEqual({
+      ok: true,
+      value: {
+        from: '2026-11-30',
+        phase: 'bulk',
+        targets: { proteinG: 130, kcal: 2800 },
+        days: [
+          { date: '2026-11-30', proteinG: 60, kcal: 2800, meals: 2 },
+          { date: '2026-12-01', proteinG: 100, kcal: 2800, meals: 2 },
+          { date: '2026-12-02', proteinG: 60, kcal: 2800, meals: 2 },
+        ],
+        loggedDays: 2,
+        averageProteinG: 80,
+        averageKcal: 2800,
+        proteinMetDays: 0,
+        onTargetDays: 0,
+      },
+    })
+  })
+
+  it('returns weekly weight averages and the rate against the phase', async () => {
+    const userId = await seed('Mine')
+    const result = await call(userId, 'get_weight_trend', { weeks: 2 })
+    expect(result).toMatchObject({
+      ok: true,
+      value: {
+        phase: 'bulk',
+        weighIns: 14,
+        first: { date: '2026-11-05', weightKg: 60 },
+        latest: { date: '2026-12-01', weightKg: 61.3 },
+        weeklyAverages: [
+          { from: '2026-11-25', to: '2026-12-01', averageKg: 61.15 },
+          { from: '2026-11-18', to: '2026-11-24', averageKg: 60.8 },
+        ],
+        weeklyRate: { kgPerWeek: 0.35 },
+      },
+    })
+  })
+
+  it('lists the stuck lift with its suggestion and stored analysis', async () => {
+    const userId = await seed('Mine')
+    const result = await call(userId, 'get_plateaus', {})
+    expect(result).toMatchObject({
+      ok: true,
+      value: {
+        plateaus: [
+          {
+            exerciseId: bench.id,
+            unit: 'lb',
+            best: { date: '2026-11-04', weight: 176.4, reps: 8 },
+            weeksFlat: 4,
+            workoutsSinceBest: 4,
+            advice: { kind: 'moreSets' },
+            analysis: { why: 'Flat for 4 weeks.', next: 'Add 2 sets a week.' },
+          },
+        ],
+      },
+    })
+  })
+
   it("never returns another user's rows", async () => {
     await seed('Theirs')
     const userId = `user-${id()}`
@@ -219,11 +348,17 @@ describe('coach tools', () => {
       call(userId, 'get_workouts', { days: 90 }),
       call(userId, 'get_exercise_progress', { exercise: bench.id }),
       call(userId, 'get_plans', {}),
+      call(userId, 'get_nutrition_summary', { days: 30 }),
+      call(userId, 'get_weight_trend', {}),
+      call(userId, 'get_plateaus', {}),
     ])
     expect(results).toMatchObject([
       { ok: true, value: { from: '2026-09-04', workoutCount: 0, omitted: 0, workouts: [] } },
       { ok: true, value: { found: false } },
       { ok: true, value: { current: null, otherPlans: [] } },
+      { ok: true, value: { targets: null, loggedDays: 0, averageProteinG: null } },
+      { ok: true, value: { weighIns: 0, latest: null, weeklyAverages: [] } },
+      { ok: true, value: { plateaus: [] } },
     ])
   })
 

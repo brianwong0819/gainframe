@@ -2,11 +2,21 @@ import { z } from 'zod'
 
 import type { CoachTool, CoachToolContext, CoachToolResult } from './tools.ts'
 import { getExerciseProgress } from './tools/exercise-progress.ts'
+import { getNutritionSummary } from './tools/nutrition.ts'
 import { getPlans } from './tools/plans.ts'
+import { getPlateaus } from './tools/plateaus.ts'
+import { getWeightTrend } from './tools/weight.ts'
 import { getWorkouts } from './tools/workouts.ts'
 
 // The tools the coach endpoint (M6-03) offers the model, in the order given.
-export const COACH_TOOLS: readonly CoachTool[] = [getWorkouts, getExerciseProgress, getPlans]
+export const COACH_TOOLS: readonly CoachTool[] = [
+  getWorkouts,
+  getExerciseProgress,
+  getPlans,
+  getNutritionSummary,
+  getWeightTrend,
+  getPlateaus,
+]
 
 /**
  * The tools as the provider declares them: name, description and the JSON
