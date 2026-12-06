@@ -137,7 +137,8 @@
     "completeValues": "完成",
     "nextSet": "下一组：{name} · 组 {n}",
     "remainingSets": "还剩 {count} 组",
-    "remainingTime": "约 {minutes} 分钟"
+    "remainingTime": "约 {minutes} 分钟",
+    "pickTemplate": "还没有计划？从现成的模板里挑一个"
   },
   "summary": {
     "title": "训练完成",
@@ -450,7 +451,8 @@
     "add": "加入",
     "added": "已加入",
     "estimate": "约 {duration}",
-    "lastTime": "上次 {date}"
+    "lastTime": "上次 {date}",
+    "fromTemplate": "从模板开始"
   },
   "settings": {
     "title": "设置",
@@ -1217,5 +1219,43 @@
   },
   "nav": {
     "back": "返回"
+  },
+  "templates": {
+    "title": "计划模板",
+    "intro": "按增肌研究编排的现成计划。用一个，它就复制成你自己的计划，之后可以随便改。",
+    "split": {
+      "full_body": "全身",
+      "upper_lower": "上下肢",
+      "push_pull_legs": "推拉腿"
+    },
+    "splitHint": {
+      "full_body": "每次练全身，每周 2–3 次，最适合新手",
+      "upper_lower": "上肢、下肢轮流练，每周 4 次",
+      "push_pull_legs": "推、拉、腿分开练，每周 5–6 次，适合中级"
+    },
+    "level": {
+      "beginner": "新手",
+      "intermediate": "中级"
+    },
+    "goal": {
+      "hypertrophy": "增肌",
+      "strength_hypertrophy": "力量 + 增肌"
+    },
+    "perWeek": "每周 {count} 天",
+    "duration": "约 {minutes} 分钟",
+    "durationRange": "约 {min}–{max} 分钟",
+    "equipment": "需要：{list}",
+    "listSeparator": "、",
+    "bodyweightOnly": "只需自重",
+    "suits": "适合谁",
+    "why": "为什么这样排",
+    "weeklySets": "每个肌群每周组数",
+    "weeklySetsHint": "间接练到的组按半组算。主要肌群每周 10 组以上是增肌的目标区间。",
+    "days": "每天练什么 · {count} 天循环",
+    "itemLine": "{sets} 组 × {reps} 次",
+    "use": "用这个计划",
+    "useHint": "会复制成你的新计划并设为当前计划。",
+    "sources": "依据：每周组数、训练频率、次数范围和组间休息的研究（Schoenfeld 等 2016、2017，Pelland 等 2024）。模板是按这些结论自己编排的。",
+    "close": "关闭"
   }
 }

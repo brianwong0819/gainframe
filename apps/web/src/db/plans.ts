@@ -2,12 +2,14 @@ import {
   activePlanOf,
   domainConfig,
   linkWithNext,
+  type Locale,
   moveItem,
   nextPlanDay,
   type Plan,
   type PlanDay,
   type PlanItem,
   planItemsFromWorkout,
+  type PlanTemplate,
   sharedValueChanges,
   supersetMembers,
   unlinkFromNext,
@@ -136,6 +138,39 @@ export function createPlanStore(
           activatedAt: first ? now().toISOString() : null,
         })
         await repos.planDays.create({ planId: plan.id, name: firstDayName, position: 0 })
+        return plan
+      })
+    },
+
+    // Copies a ready-made template into a new plan, named in the app's
+    // language, and makes it the active one.
+    async createFromTemplate(template: PlanTemplate, locale: Locale): Promise<Plan> {
+      const tables = [db.plans, db.planDays, db.planItems, db.outbox]
+      return db.transaction('rw', tables, async () => {
+        const activatedAt = (await activePlan())?.activatedAt
+        const plan = await repos.plans.create({
+          name: locale === 'zh' ? template.nameZh : template.nameEn,
+          activatedAt:
+            activatedAt == null ? now().toISOString() : nextUpdatedAt(activatedAt, now()),
+        })
+        for (const [dayIndex, day] of template.days.entries()) {
+          const planDay = await repos.planDays.create({
+            planId: plan.id,
+            name: locale === 'zh' ? day.nameZh : day.nameEn,
+            position: dayIndex,
+          })
+          for (const [position, item] of day.items.entries()) {
+            await repos.planItems.create({
+              ...item,
+              planId: plan.id,
+              planDayId: planDay.id,
+              position,
+              supersetGroup: null,
+              restS: null,
+              note: null,
+            })
+          }
+        }
         return plan
       })
     },

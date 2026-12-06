@@ -11,6 +11,7 @@ export const pages: { name: string; path: string; parent?: string }[] = [
   { name: 'past-workout', path: '/workout/past', parent: '/workout/history' },
   { name: 'plans', path: '/workout/plans', parent: '/workout' },
   { name: 'plan', path: '/workout/plan', parent: '/workout/plans' },
+  { name: 'templates', path: '/workout/templates', parent: '/workout/plans' },
   { name: 'food', path: '/food' },
   { name: 'food-add', path: '/food/add', parent: '/food' },
   { name: 'food-photo', path: '/food/photo', parent: '/food' },
