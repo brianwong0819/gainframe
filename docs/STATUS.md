@@ -15,6 +15,7 @@ State on 2026-12-06, after the M5 retro. What each task built is in its PR and R
 - **M3**: M3-03, M3-05, M3-06 and M3-10 are built and ticked after bw logs real meals. M3-08 `pnpm eval:vision` is built; its first real run waits on the M3-09 photos. AI calls go to Anthropic's API (ADR-0008), only for the Cognito group `ai`.
 - **M4** added the Progress pages and charts, goals and weigh-ins, the smart rules (Usability rule 8 in `docs/design-system.md`), the Today energy gauge and the wide layout.
 - **M5** added Web Push (ADR-0010) with the profile's synced time zone, the lock-screen rest alert from the jobs function (ADR-0011), the evening protein push and the low-volume card (EventBridge Scheduler, synced `dismissals`), the plateau rules and AI analysis, and the Monday report. Server AI text follows one pattern: code computes a snapshot, the model words it with `{fact}` references, code fills the numbers ("Prompts" in `docs/ai.md`); `pnpm eval:summary` checks the report's text.
+- **M1-15 Plan templates** (bw, 2026-12-06): PR `m6/plan-templates-data` adds the eight templates and their checks; the library page and the copy into a plan follow in `m6/plan-templates-ui`.
 - **Thread rules**: one project thread per small task, with a short handoff once the context grows ("Project threads" in `docs/working-with-claude.md`).
 
 ## Field week checklist (pending iPhone checks)
