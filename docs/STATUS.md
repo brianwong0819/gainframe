@@ -2,26 +2,19 @@
 
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
-- **Milestone:** M4 Goals, body weight and trends is done (retro 2026-12-03, `docs/LESSONS.md`); M5 Insights is next. M2 and M3 are built and wait only on bw's device checks below.
-- **Current task:** M5 retro. M5-07 Report eval is built: `pnpm eval:summary` writes the weekly report of nine fixed weeks (`apps/api/evals/summary/cases.ts`) through the API's pipeline and fails a run whose text has an unknown reference, a number outside a reference (also as a word), a unit repeated after a reference or misses the week's main point; its first real run waits on bw (below). M5-06 Weekly report is done: on Monday at 08:00 Malaysia time the jobs function stores each user's last week (`weekly_summaries`, sync version 14), has the model write it up for members of `ai`, pushes "上周总结", and Today's first card shows it until its × hides it for the week.
-- **Last updated:** 2026-12-05
+- **Milestone:** M5 Insights is done apart from M5-07's first real run (retro 2026-12-06, `docs/LESSONS.md`); M6 AI coach is next. M2, M3 and M5 wait only on bw's device and computer checks below.
+- **Current task:** one patch and minor dependency bump PR, then M6-01 Topic scope. The open points for M6 (streaming, where a conversation is kept, the coach screen's design) are at the top of M6 in `docs/ROADMAP.md`; M6-03 and M6-04 need bw's choices before they are built.
+- **Last updated:** 2026-12-06
 
 ## Now
 
-State on 2026-12-03, after the M4 retro. What each task built is in its PR and ROADMAP entry.
+State on 2026-12-06, after the M5 retro. What each task built is in its PR and ROADMAP entry.
 
-- **M0, M1 (except M1-13 and M1-14), M2 and M4** are merged. The app works offline, with optional sign-in (email or Google, ADR-0007) and backup through `/api/sync/push` and `/api/sync/pull` (ADR-0003). Prod deploys automatically after dev (ADR-0009).
+- **M0, M1 (except M1-13 and M1-14), M2, M4 and M5 (except M5-07's real run)** are merged. The app works offline, with optional sign-in (email or Google, ADR-0007) and backup through `/api/sync/push` and `/api/sync/pull` (ADR-0003). Prod deploys automatically after dev (ADR-0009).
 - **M1-13** ended on 2026-11-22 by bw's choice: problems found in daily use are fixed as they come up; the field week checklist below stays as the open iPhone checks. **M1-14** (timed and cardio logging) is still to do.
-- **M3**: M3-01, M3-02, M3-04, M3-11, M3-12 and M3-13 are done. M3-03, M3-05, M3-06 and M3-10 are built and ticked after bw logs real meals. M3-08 `pnpm eval:vision` is built; its first real run waits on the M3-09 photos. AI calls go to Anthropic's API (ADR-0008), only for the Cognito group `ai`.
-- **M4** added the Progress pages and charts, goals and weigh-ins, and the smart rules bw chose on 2026-12-01 (weight steps, progression prefill, energy calibration, log again, plateau verdict, protein after a hard session; Usability rule 8 in `docs/design-system.md`), then the Today energy gauge and the wide layout.
-- **M5-01** added Web Push (ADR-0010): the Settings card, the service worker's push handler, and `notifyUser` on the server for the later M5 tasks; the profile now carries the device's time zone (sync version 11).
-- **M5-02** added the lock-screen rest alert (ADR-0011): the workout sends each rest's end to `PUT /api/notifications/rest`, and a job in the new jobs function pushes "休息结束" with the next set on that second. EventBridge Scheduler moved to M5-03.
-- **M5-04** finished the plateau rules on the device: the suggestion averages the primary muscle's sets over the plateau's span, and a bodyweight exercise without added load is judged by its most reps, with "add load or a harder variant" instead of a lighter weight. The weight half reuses `energyCalibration` (M4-11); M5-05 builds the snapshot with each group's weekly sets and zone.
-- **M5-05** added the plateau analysis: the model only words a snapshot code computed, and every number in its text is a `{fact}` reference that code fills in ("Prompts" in `docs/ai.md`).
-- **M5-07** added `pnpm eval:summary` ("Evals" in `docs/ai.md`); the eval pipeline helper (`evals/eval-ai.ts`) and the price table (`evals/prices.ts`) are shared by both evals, and M6-05's `eval:coach` can reuse them.
-- **M5-06** added the weekly report: `weeklySnapshot` computes the facts on the server with the device's functions (`loadRules` moved to `packages/shared`), the model words them with `{fact}` references (prompt weekly v1, not yet run against a real model), and a user outside `ai` gets the figures alone.
-- **M5-03** added the nudge rules: the evening protein push from a scheduled job every 30 minutes, and on Today a card for a muscle group trained directly in the last four weeks that stayed under 5 sets two weeks running; its × hides it until Monday through a synced `dismissals` row.
-- **M5** was checked against the code at the retro: its ROADMAP section now names the user time zone, the AI allow-list for scheduled jobs and the scheduler module that the server jobs need.
+- **M3**: M3-03, M3-05, M3-06 and M3-10 are built and ticked after bw logs real meals. M3-08 `pnpm eval:vision` is built; its first real run waits on the M3-09 photos. AI calls go to Anthropic's API (ADR-0008), only for the Cognito group `ai`.
+- **M4** added the Progress pages and charts, goals and weigh-ins, the smart rules (Usability rule 8 in `docs/design-system.md`), the Today energy gauge and the wide layout.
+- **M5** added Web Push (ADR-0010) with the profile's synced time zone, the lock-screen rest alert from the jobs function (ADR-0011), the evening protein push and the low-volume card (EventBridge Scheduler, synced `dismissals`), the plateau rules and AI analysis, and the Monday report. Server AI text follows one pattern: code computes a snapshot, the model words it with `{fact}` references, code fills the numbers ("Prompts" in `docs/ai.md`); `pnpm eval:summary` checks the report's text.
 - **Thread rules**: one project thread per small task, with a short handoff once the context grows ("Project threads" in `docs/working-with-claude.md`).
 
 ## Field week checklist (pending iPhone checks)
@@ -83,6 +76,7 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 - Plan days keep the order they were added in; exercises can be reordered, days cannot yet.
 - The spacing scale has no 44 px step, so a 44 px tap target comes from padding (`py-12` around 15 px text). Consider a `--tap` size token when a third component needs one.
 - `theme-color` and the splash screens follow the system colour scheme, not a theme forced with `data-theme`; revisit if Settings adds a theme switch.
+- Motion 15 was released on 2026-12-04. Read its upgrade notes and bump it in a PR of its own (every spring, `Pressable` and the tab bar use it), with CI's WebKit devices green.
 - TypeScript is pinned to 6.0 because `typescript-eslint` 8.74 supports `<6.1`; move to TypeScript 7 once it does.
 - `eslint-config-next` bundles plugins whose peer ranges stop at ESLint 9, so `pnpm install` prints a peer warning; lint runs clean. Re-check on each Next upgrade.
 - The health response shape is declared in `apps/api`, not as a schema in `packages/shared`; move it there when the web app first consumes an API response.

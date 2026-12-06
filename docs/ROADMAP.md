@@ -210,6 +210,13 @@ Checked against the code at the M4 retro (2026-12-03). Three gaps apply to every
 
 Done when: "Why has my bench stalled?" is answered with the user's own data, and off-topic questions are declined.
 
+Checked against the code at the M5 retro (2026-12-06). Open points for the tasks below:
+- **Streaming.** The API function is buffered (`handle` from `@hono/aws-lambda` in `apps/api/src/lambda.ts`, Function URL in the default invoke mode). Streaming needs `streamHandle` and `RESPONSE_STREAM` for the whole function, or a coach function of its own; M6-03 decides with an ADR after reading the current docs for streaming through CloudFront with origin access control.
+- **Conversation.** Where the last few turns live is not decided: in memory for one visit, in Dexie on the device, or a synced table (a conversation is user data, so a stored one follows the sync rules, ADR-0003). M6-03's plan asks bw.
+- **Data tools.** `apps/api/src/jobs/user-data.ts` already loads one user's rows with the shared schemas for the server jobs; the tools (M6-02) read through it and compute with the device's domain functions, as `plateauSnapshot` and `weeklySnapshot` do. `get_plateaus` can return the stored `plateau_analyses`.
+- **Coach screen.** `docs/design-system.md` has no coach design: its entry point (no tab is planned), the answer card, and the empty, loading, error, offline and outside-`ai` states are designed before M6-04 is built, with a route in `infra/modules/site/routes.json`.
+- **Evals.** `pnpm eval:coach` reuses `apps/api/evals/eval-ai.ts` and `evals/prices.ts`; the plateau prompt's missing eval (STATUS follow-up) can join `eval:summary`'s checks at the same time.
+
 - [ ] **M6-01 Topic scope** (changed 2026-11-22: part of the coach prompt, not a separate classifier call): the coach's system prompt limits it to training, nutrition and recovery, and an off-topic question returns a structured decline; ≥ 50 in- and out-of-scope test questions in `pnpm eval:coach`.
   Verify: `pnpm eval:coach` reports ≥ 95% off-topic accuracy and its false-refusal rate.
 - [ ] **M6-02 Data tools**: get_workouts, get_exercise_progress, get_plans (days, exercises, rep ranges and rest, so the coach can explain or adjust a rest time), get_nutrition_summary, get_weight_trend, get_plateaus. Read-only; `user_id` injected server-side, never chosen by the model; Zod-validated parameters.

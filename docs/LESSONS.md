@@ -41,6 +41,14 @@ Promoted at the M4 retro (2026-12-03), covering L-034 to L-059:
 | IndexedDB after a cross-site redirect; every user-facing error recorded | L-055 | the lesson; candidate check below |
 | Platform bugs cited from the vendor's tracker; PowerShell 5.1 | L-038, L-052 | `CLAUDE.md` |
 
+Promoted at the M5 retro (2026-12-06), covering L-060 to L-064:
+
+| Area | Lessons | Now in |
+|---|---|---|
+| A rule reads the time of one choice from its own field, not `updatedAt` | L-060 | "TypeScript" in `docs/conventions.md` (guarded for the energy target by `profile.test.ts`) |
+| Workout state outlives the page that shows it | L-064 | "React" in `docs/conventions.md` (guarded by `screen-on.test.ts`) |
+| Food estimates: the named dish only, local food first, entry names checked in code | L-061, L-062, L-063 | "Food estimates" and "Evals" in `docs/ai.md` (L-061 guarded by `nameIssues`) |
+
 ## How to write a lesson
 
 Copy this block to the top of the log. Keep it short; the point is the rule change.
@@ -535,3 +543,13 @@ M2 and M3 had no retro of their own (both still wait on bw's device checks), so 
 - **Dependencies (`pnpm outdated -r`):** patch and minor only (`@anthropic-ai/sdk` 1.12 to 1.16, Serwist 9.6, next-intl 4.16, the AWS SDK clients, ESLint 10.16, typescript-eslint 8.74, Hono, Vitest, Playwright patches). TypeScript 7 still waits: typescript-eslint 8.74 accepts `<6.1`. `@types/node` stays on 24 to match the Node 24 runtime. One bump PR at the start of M5.
 - **Cost:** AWS month-to-date is in bw's Billing console (the cloud container has no AWS credentials); the Anthropic balance is the USD 5 bw added on 2026-11-25, without auto-reload.
 - **How the work went:** M4 shipped 11 PRs in four days, one thread per task, with no review comments and no CI rework after merge. Two costs: several PRs passed 400 changed lines (M4-13: 824), though tests and the generated Drizzle snapshot made up most of each; and with merges automatic, the only review is `/code-review`, so the iPhone checks of M4's smart rules (progression prefill, energy calibration, log again, plateau verdict) join the field checklist. Fail-then-pass WebKit tests and the food dock tap are still parked as "suspected, not measured" follow-ups; measure them before M5 adds more sheets.
+
+### Retro M5 · 2026-12-06
+- **Lessons:** five since the M4 retro (L-060 to L-064). Two are M5's: an automatic profile write that reset a rule's wait (L-060) and a wake lock tied to one page (L-064); both had the same root cause, state attached to the wrong owner (a row's `updatedAt`, a component's lifetime). The other three are food estimate errors bw found in daily use (L-061 to L-063), fixed in prompts with a code check and eval cases.
+- **Promoted to rules:** L-064 moved into "React" in `docs/conventions.md`; L-060 and L-061 to L-063 were already written into `docs/conventions.md` and `docs/ai.md` by their PRs (table above). "Active rules" stays empty.
+- **Removed or rewritten:** `docs/design-system.md` still said the energy target card waits from the profile's `updatedAt` and that a protein change restarts the wait; both stopped being true with L-060's fix and the text now names `kcalTargetSetAt`.
+- **Guards:** none new; L-064 is covered by `screen-on.test.ts`. The PR size rule (`CLAUDE.md` step 3) was broken by six of the 25 M5 PRs, each a server part that added a table, a job, its Terraform and its tests at once (#253, #258, #263, #264, #271, #274: 430 to 740 lines of code besides 220 to 440 lines of tests and the generated migration). The split into core, job and card parts (M5-05, M5-06) kept the device and prompt parts small; the job parts did not shrink. `/finish-task` step 3 now counts code and test lines apart and asks for a split or a reason past 400 lines of code.
+- **Plan check:** walked M6 against the code; the gaps (buffered API handler for streaming, where a conversation is kept, the coach's place in the app and its states, the tools' data loading) are now listed at the top of M6 in `docs/ROADMAP.md`. No task split or dropped.
+- **Dependencies (`pnpm outdated -r`):** patch and minor (Next 16.5, `@anthropic-ai/sdk` 1.17, rolldown 1.4, the AWS SDK clients, next-intl, Prettier). Majors: Motion 15 (released 2026-12-04; read its upgrade notes before bumping, every spring and `Pressable` uses it), TypeScript 7 (still blocked: typescript-eslint 8.74 accepts `<6.1`), `@types/node` 26 (stays on 24 to match the Node 24 runtime). One bump PR at the start of M6; Motion 15 in its own PR after the notes are read.
+- **Cost:** AWS month-to-date is in bw's Billing console (the cloud container has no AWS credentials). Anthropic: the USD 5 balance of 2026-11-25 now also pays for the plateau analysis (Haiku 5.5, at most 5 a day) and one weekly report per `ai` member; the first real eval run costs about USD 0.03.
+- **How the work went:** M5 shipped 25 PRs in three days with automatic merges and no review comments. CI on `main` cancelled eleven runs superseded by the next merge, so only each burst's last commit deployed, which is intended. Open costs: the M5-07 eval and every M5 push wait on bw's iPhone and computer (STATUS "Blocked on bw"), so nothing in M5 has been seen working end to end; the WebKit fail-then-pass superset test recurred on `main` (#263) and is still unmeasured.
