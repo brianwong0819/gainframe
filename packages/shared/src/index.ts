@@ -332,6 +332,14 @@ export {
   planSchema,
 } from './schemas/plan.ts'
 export {
+  type PlanTemplate,
+  type PlanTemplateGoal,
+  type PlanTemplateLevel,
+  type PlanTemplateSplit,
+} from './schemas/plan-template.ts'
+export { PLAN_TEMPLATES } from './plan-templates.ts'
+export { planTemplateEquipment, planTemplateWeeklySets } from './domain/plan-template.ts'
+export {
   type ActivityLevel,
   activityLevelSchema,
   type Phase,

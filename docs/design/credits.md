@@ -18,3 +18,15 @@ The bundled food table (`packages/shared/src/food-table`). Each entry keeps its 
 | Malaysian Food Composition Database (MyFCD), Ministry of Health Malaysia, https://myfcd.moh.gov.my/ | Malaysian foods, dishes and kuih (`sources/myfcd.json`) | No licence stated; used by bw's decision (2026-11-23) | Read on 2026-11-23 from Internet Archive copies of the food pages, because the live site refused connections. Each row keeps the original page URL. |
 | Singapore Food Insights Database (SG FoodID), Health Promotion Board, Singapore, https://pphtpc.hpb.gov.sg/web/sgfoodid | Hawker dishes, economy rice, noodles, porridge, kopitiam drinks and kueh (`sources/sgfoodid.json`) | Terms of use https://go.gov.sg/termsofuse-hpbsgfoodid: free use, change and redistribution, commercial included, with a visible attribution notice and a link to the terms, and no implied endorsement | Read on 2026-11-23 from the site's public food pages (2,692 foods). English names only; the Chinese names are ours. A food the table already has from MyFCD or USDA is left out. Drinks are per 100 ml and taken as grams. |
 | USDA FoodData Central, SR Legacy (April 2018), https://fdc.nal.usda.gov/ | Cooked meats, dairy and gym staples (`sources/usda.json`) | US public domain (CC0 1.0) | The citation USDA asks for is in the app's data sources line. |
+
+## Plan templates
+
+The ready-made plans (`packages/shared/src/plan-templates.ts`) are original layouts: no named or paid programme is copied. They follow these findings.
+
+| Finding | Source | How the templates use it |
+|---|---|---|
+| More weekly sets per muscle grow more muscle, with diminishing returns; under 5, 5 to 9 and 10 or more weekly sets compared | Schoenfeld, Ogborn and Krieger 2017, J Sports Sci, https://pubmed.ncbi.nlm.nih.gov/27433992/ | Main groups reach the effective band (5) in beginner templates and the target zone (10) in the others |
+| Volume and frequency dose-response; indirect sets counted as a fraction | Pelland et al. 2024, SportRxiv, https://sportrxiv.org/index.php/server/preprint/view/460 | Weekly sets count secondary muscles at `secondaryShare`, and no group goes past the high band (20) |
+| Training a muscle twice a week grows more than once | Schoenfeld, Ogborn and Krieger 2016, Sports Med, https://pubmed.ncbi.nlm.nih.gov/27102172/ | Every split trains each main group about twice a week |
+| Low and high loads build similar muscle when sets go close to failure | Schoenfeld et al. 2017, J Strength Cond Res, https://pubmed.ncbi.nlm.nih.gov/28834797/ | Compounds at 4–10 reps, isolation at 10–20 |
+| Longer rests between sets of compound lifts build more muscle | Schoenfeld et al. 2016, J Strength Cond Res, https://pubmed.ncbi.nlm.nih.gov/26605807/ | Rests are left to each exercise's default (180 s for heavy barbell compounds) |

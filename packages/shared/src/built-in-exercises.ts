@@ -2,7 +2,7 @@ import type { BuiltInExercise } from './schemas/exercise.ts'
 
 // Built-in IDs are UUIDv7 with a zero timestamp, so they can never collide with a
 // generated ID. An ID is permanent once released: never reuse or renumber one.
-function builtInId(n: number): string {
+export function builtInId(n: number): string {
   return `00000000-0000-7000-8000-${n.toString().padStart(12, '0')}`
 }
 
