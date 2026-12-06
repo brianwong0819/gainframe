@@ -8,6 +8,7 @@
     "build": "rolldown -c rolldown.config.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --env-file-if-exists=.env src/db/migrate-cli.ts",
+    "eval:coach": "node --env-file-if-exists=.env evals/coach/run.ts",
     "eval:summary": "node --env-file-if-exists=.env evals/summary/run.ts",
     "eval:vision": "node --env-file-if-exists=.env evals/vision/run.ts"
   },

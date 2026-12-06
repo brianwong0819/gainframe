@@ -204,6 +204,7 @@ export {
   reportWeekStart,
   weeklySnapshot,
 } from './domain/weekly-snapshot.ts'
+export { type CoachReply, coachReplySchema } from './schemas/coach.ts'
 export {
   type WeeklyReport,
   weeklyReportReplySchema,
