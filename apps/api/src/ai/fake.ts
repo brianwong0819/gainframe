@@ -2,7 +2,11 @@ import type { AiProvider, AiRequest, AiResponse } from './provider.ts'
 
 // The provider used by unit tests: each call takes the next scripted step and
 // records the request. A step that waits for the abort stands in for a timeout.
+// A streamed request gets the reply's text in pieces of `STREAM_PIECE`
+// characters before the response, as a model's text arrives.
 export type FakeStep = AiResponse | { throws: Error } | 'hang'
+
+const STREAM_PIECE = 7
 
 export function fakeProvider(steps: readonly FakeStep[]): AiProvider & { requests: AiRequest[] } {
   const queue = [...steps]
@@ -22,6 +26,9 @@ export function fakeProvider(steps: readonly FakeStep[]): AiProvider & { request
         })
       }
       if ('throws' in step) return Promise.reject(step.throws)
+      for (let at = 0; at < step.text.length; at += STREAM_PIECE) {
+        request.onText?.(step.text.slice(at, at + STREAM_PIECE))
+      }
       return Promise.resolve(step)
     },
   }
@@ -31,6 +38,7 @@ export function reply(text: string, stopReason: AiResponse['stopReason'] = 'end_
   return {
     stopReason,
     text,
+    content: text === '' ? [] : [{ type: 'text', text }],
     usage: { inputTokens: 100, outputTokens: 20, cacheReadTokens: 0, cacheWriteTokens: 0 },
   }
 }
