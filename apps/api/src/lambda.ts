@@ -20,6 +20,7 @@ import { cognitoAiMembers } from './ai/members.ts'
 import { createAi } from './ai/generate.ts'
 import { usageStore } from './ai/usage.ts'
 import { createApp } from './app.ts'
+import { createCoach } from './coach/answer.ts'
 import { createKeyCache, fetchJwks, requireUser } from './auth.ts'
 import { checkDatabase, type DatabaseCheckEvent, isDatabaseCheckEvent } from './database-check.ts'
 import { createDatabase, createPool, pingDatabase } from './db/client.ts'
@@ -62,14 +63,13 @@ const env = await loadLambdaEnv(process.env, getParameter)
 const pool = createPool(env.DATABASE_URL, log)
 
 const db = createDatabase(pool)
-const generate = createAi({
-  provider: configuredProvider({
-    provider: aiConfig.provider,
-    region: aiConfig.region,
-    anthropicApiKey: env.ANTHROPIC_API_KEY,
-  }),
-  usage: usageStore(db),
+const provider = configuredProvider({
+  provider: aiConfig.provider,
+  region: aiConfig.region,
+  anthropicApiKey: env.ANTHROPIC_API_KEY,
 })
+const generate = createAi({ provider, usage: usageStore(db) })
+const coach = createCoach({ provider, usage: usageStore(db) })
 
 const notifier = configuredNotifier(env.VAPID_PRIVATE_KEY)
 
@@ -96,6 +96,7 @@ const http = handle(
     db,
     deleteIdentity: cognitoIdentityDeleter(auth.issuer),
     generate,
+    coach,
     notifier,
     startRestAlarm,
     startPlateauJob,

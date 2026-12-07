@@ -31,6 +31,10 @@ function setup() {
     db: drizzle.mock(),
     deleteIdentity: () => Promise.resolve(),
     generate: () => Promise.reject(new Error('no AI route here')),
+    coach: {
+      reserve: () => Promise.reject(new Error('no coach route here')),
+      answer: () => Promise.reject(new Error('no coach route here')),
+    },
     notifier: null,
     startRestAlarm: () => Promise.resolve(),
     startPlateauJob: () => Promise.resolve(),

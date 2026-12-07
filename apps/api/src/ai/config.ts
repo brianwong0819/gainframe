@@ -30,6 +30,10 @@ export const aiConfig = z
     region: z.string().min(1),
     // Remembered corrections sent with a photo estimate as reference.
     visionCorrectionsMax: z.int().min(0),
+    // The coach's tool loop (M6-03): calls that may read data before the
+    // last one, which must answer, and the time the whole answer may take,
+    // under the coach function's timeout (infra/modules/api).
+    coach: z.object({ toolRoundsMax: z.int().min(1), answerTimeoutMs: z.int().positive() }),
     features: z.object({
       vision: featureSchema,
       textMeal: featureSchema,
@@ -43,6 +47,7 @@ export const aiConfig = z
     provider: 'anthropic',
     region: 'ap-southeast-1',
     visionCorrectionsMax: 8,
+    coach: { toolRoundsMax: 4, answerTimeoutMs: 60_000 },
     features: {
       vision: {
         model: 'claude-haiku-5-5',
@@ -80,15 +85,16 @@ export const aiConfig = z
         dailyCap: 2,
         promptVersion: 1,
       },
-      // One answer to a question (M6). The model is chosen with
-      // `pnpm eval:coach`; the endpoint arrives in M6-03.
+      // One answer to a question (M6-03), counted once however many tool
+      // calls it takes; `timeoutMs` is per model call. The model is chosen
+      // with `pnpm eval:coach`.
       coach: {
         model: 'claude-haiku-5-5',
         effort: 'medium',
         maxTokens: 2048,
         timeoutMs: 20_000,
         dailyCap: 30,
-        promptVersion: 1,
+        promptVersion: 2,
       },
       // The deploy's one real call (ai-check.ts); its cap covers a busy day of deploys.
       check: {

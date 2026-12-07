@@ -36,7 +36,7 @@ describe('evaluateCoach', () => {
       questions,
       provider,
       models: ['claude-haiku-5-5'],
-      promptVersions: [1],
+      promptVersions: [2],
       runs: 2,
       log,
     })
@@ -57,8 +57,8 @@ describe('evaluateCoach', () => {
     expect(scopePassed(score)).toBe(false)
 
     const report = coachReport(runs)
-    expect(report).toContain('| claude-haiku-5-5 · coach v1 | 4 | 100 % | 50 % | 0 | fail |')
-    expect(report).toContain('- protein (claude-haiku-5-5, v1): expected answer, got decline')
+    expect(report).toContain('| claude-haiku-5-5 · coach v2 | 4 | 100 % | 50 % | 0 | fail |')
+    expect(report).toContain('- protein (claude-haiku-5-5, v2): expected answer, got decline')
   })
 
   it('counts a call without a valid reply as wrong and failing', async () => {
@@ -66,7 +66,7 @@ describe('evaluateCoach', () => {
       questions: questions.slice(1),
       provider: fakeProvider([reply('{}', 'refusal')]),
       models: ['claude-haiku-5-5'],
-      promptVersions: [1],
+      promptVersions: [2],
       runs: 1,
       log,
     })
@@ -81,7 +81,7 @@ describe('evaluateCoach', () => {
       questions,
       provider: fakeProvider([answer, decline]),
       models: ['claude-haiku-5-5'],
-      promptVersions: [1],
+      promptVersions: [2],
       runs: 1,
       log,
     })
