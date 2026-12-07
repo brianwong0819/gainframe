@@ -251,6 +251,16 @@ Designed ahead of M4 (2026-11-17); the reference is the design canvas at https:/
 
 A large figure answers "how much"; the line under it answers "so what" (bw chose it from the dark-atmosphere proposal, 2026-11-28, `src/ui/verdict.tsx`). One line: a small dot and a short word in the tone's colour, then `·` and the figures behind it in `--ink-2`. Three tones: `--accent` for on track, `--short` for a shortfall the user can still act on (with the same limits as everywhere: never for a gap during the day, never for offline), and plain `--ink` with an `--ink-3` dot for anything else. The words come from pure rules in `packages/shared/src/domain` with their thresholds in config, never from a model, so they carry no AI tag. Used under the protein number (Food tab and Today; on Today, after a day with a hard session, from the evening and while a large gap is open, the line names the session and its working sets instead of the pace: "今天练了腿 · 16 组 · 睡前把蛋白补上", with the heading back to "蛋白质" so the session is named once; `proteinAfterSession`, M4-14), the weight average (Today, `/progress`, `/progress/weight`) and the workout timer ("还剩 3 组 · 约 6 分钟 / 3 sets left · about 6 min", from the sets not yet done and their rests; hidden once every set is done, where the finish panel takes over). A figure whose meaning is already in its own words ("今天达标 / Target met") gets no verdict line.
 
+## Coach
+
+Designed 2026-12-07 (canvas: https://claude.ai/artifact/XbTkoM7YM4gbYw8sBd9Qbh; M6-04). The page answers "what should I change, and why?" from the user's own records.
+
+- **Entry.** `/coach`, a page below Today with a back link; Today keeps three tabs and offers the coach as a row under Progress. For an account outside `ai` the row is greyed with the same line as the food photo, and the page stays reachable so earlier answers can be read.
+- **Conversation.** Kept on this device only (M6-03, ADR-0012), newest at the bottom, the last 50 questions. Each question is a quiet `text-label text-ink-2` heading; its answer is a plain `--surface` group with the text, then one line naming the data the coach read ("看了：动作进度 · 训练记录") and the `AI` tag. No chat bubbles, avatars or typing dots. A decline shows the app's own line from the catalogs, without the `AI` tag.
+- **Asking.** The question field and send button sit on a `.screen-dock-band` at the bottom of the screen (`.fill-screen` keeps it there while the page is short). Before the first question, three starter questions are offered; a tap asks at once. One question at a time: the field stays closed while an answer streams.
+- **Streaming.** While the coach reads data, a line names what it is reading beside an `--accent` dot that fades in and out (`animate-breathe`, opacity only; still under Reduce Motion). The text appears as it arrives and is replaced by the checked reply.
+- **States.** Failed ("没答完"), offline and cut off by a closed app offer "再问一次"; the daily cap and no sign-in say what to do instead. Offline, the field says so and earlier answers stay readable. "清空" asks twice.
+
 ## Since day one
 
 Designed 2026-12-06 (canvas: https://claude.ai/artifact/QsYzuCtL71QSB9NFKVW9ES, light and dark; built in M7-09, M7-10 and M9). The page answers "how far have I come?" for a user gaining muscle, so its hero is body weight since day one, not total kilograms lifted.

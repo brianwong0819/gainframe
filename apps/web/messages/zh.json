@@ -1257,5 +1257,43 @@
     "useHint": "会复制成你的新计划并设为当前计划。",
     "sources": "依据：每周组数、训练频率、次数范围和组间休息的研究（Schoenfeld 等 2016、2017，Pelland 等 2024）。模板是按这些结论自己编排的。",
     "close": "关闭"
+  },
+  "coach": {
+    "title": "教练",
+    "aiTag": "AI",
+    "rowHint": "问训练、饮食和恢复的问题",
+    "notice": "看你的训练、饮食和体重记录来回答。不是医疗建议。",
+    "startersHeading": "可以这样问",
+    "starters": {
+      "stalled": "我哪个动作停滞了？为什么？",
+      "protein": "我最近蛋白质吃够了吗？",
+      "next": "下周训练该怎么调整？"
+    },
+    "label": "问题",
+    "placeholder": "问训练、饮食或恢复的问题",
+    "offline": "离线时问不了，联网后再问",
+    "send": "发送",
+    "thinking": "正在想…",
+    "reading": "正在看：{what}…",
+    "basedOn": "看了：{what}",
+    "tools": {
+      "workouts": "训练记录",
+      "exerciseProgress": "动作进度",
+      "plans": "训练计划",
+      "nutrition": "饮食",
+      "weight": "体重",
+      "plateaus": "停滞分析"
+    },
+    "declined": "这个我答不了。我只回答训练、饮食和恢复的问题。",
+    "failed": {
+      "failed": "没答完，出了点问题。",
+      "offline": "没连上网，这个问题没发出去。",
+      "capped": "今天的问题已经问完了，明天再来。之前的回答都还在。",
+      "notEnabled": "这个账号还没开通 AI 功能，请联系管理员开通。",
+      "signIn": "登录后才能问教练。"
+    },
+    "retry": "再问一次",
+    "clear": "清空",
+    "clearConfirm": "再点一次清空"
   }
 }

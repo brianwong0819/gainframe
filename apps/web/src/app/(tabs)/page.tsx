@@ -8,6 +8,7 @@ import type { WorkoutSummaryState } from '@/db/workout-summary'
 import { WeightCard } from '@/features/body/weight-card'
 import { BackupCard, BackupStatus } from '@/features/account/backup-status'
 import { SignInCard } from '@/features/account/sign-in-card'
+import { CoachRow } from '@/features/coach/coach-row'
 import { formatDay } from '@/features/history/dates'
 import { TodayProteinCard } from '@/features/food/today-protein-card'
 import { SettingsLink } from '@/features/settings/settings-link'
@@ -82,6 +83,7 @@ export default function TodayPage() {
               <WeightCard />
               <EnergyCalibrationCard today={overview.today} suggestionOnly />
               <ProgressRow />
+              <CoachRow />
               {overview.history.length === 0 ? (
                 <p className="text-body text-ink-2">{t('empty')}</p>
               ) : (

@@ -1257,5 +1257,43 @@
     "useHint": "It is copied into a new plan and made your current plan.",
     "sources": "Based on research on weekly sets, frequency, rep ranges and rest (Schoenfeld et al. 2016, 2017; Pelland et al. 2024). The templates are our own layouts on these findings.",
     "close": "Close"
+  },
+  "coach": {
+    "title": "Coach",
+    "aiTag": "AI",
+    "rowHint": "Ask about training, food and recovery",
+    "notice": "Answers from your training, food and weight records. Not medical advice.",
+    "startersHeading": "Try asking",
+    "starters": {
+      "stalled": "Which lift has stalled, and why?",
+      "protein": "Have I been eating enough protein lately?",
+      "next": "How should I adjust next week's training?"
+    },
+    "label": "Question",
+    "placeholder": "Ask about training, food or recovery",
+    "offline": "You're offline. Ask again once you're connected",
+    "send": "Send",
+    "thinking": "Thinking…",
+    "reading": "Reading {what}…",
+    "basedOn": "Read: {what}",
+    "tools": {
+      "workouts": "workouts",
+      "exerciseProgress": "lift progress",
+      "plans": "plans",
+      "nutrition": "food",
+      "weight": "weight",
+      "plateaus": "plateaus"
+    },
+    "declined": "I can't help with that. I only answer questions about training, food and recovery.",
+    "failed": {
+      "failed": "The answer didn't finish.",
+      "offline": "No connection, so the question wasn't sent.",
+      "capped": "That's today's questions used up. Come back tomorrow; earlier answers stay here.",
+      "notEnabled": "AI isn't enabled for this account. Ask the admin to enable it.",
+      "signIn": "Sign in to ask the coach."
+    },
+    "retry": "Ask again",
+    "clear": "Clear",
+    "clearConfirm": "Tap again to clear"
   }
 }
