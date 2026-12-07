@@ -29,7 +29,7 @@ const SPARK_W = 72
 const SPARK_H = 28
 const SPARK_PAD = 4
 
-interface Lift {
+export interface Lift {
   entry: LibraryEntry
   measure: StrengthMeasure
   points: StrengthPoint[]
@@ -39,7 +39,9 @@ interface Lift {
   flatWeeks: number | null
 }
 
-function lifts(data: StrengthData, today: LocalDate): Lift[] {
+// The exercises done in the log, most trained in the last twelve weeks first,
+// with their plateau weeks; the coach's starter questions read them too.
+export function lifts(data: StrengthData, today: LocalDate): Lift[] {
   const ids = new Set(
     data.sets.filter((set) => set.kind !== 'warmup').map(({ exerciseId }) => exerciseId),
   )

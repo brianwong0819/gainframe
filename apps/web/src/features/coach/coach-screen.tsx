@@ -18,6 +18,8 @@ import { Pressable } from '@/ui/pressable'
 
 import { askCoach, settleInterruptedTurns } from './ask'
 import { CoachTurnCard } from './coach-turn'
+import { pendingQuestion, setPendingQuestion } from './pending'
+import { useStarterQuestions } from './starters'
 
 const readTurns = () => coachTurns(db)
 
@@ -29,9 +31,6 @@ const deps = {
     reportError('api', reason)
   },
 }
-
-// The questions offered before the first one; a tap asks it.
-const STARTERS = ['stalled', 'protein', 'next'] as const
 
 /**
  * The coach (/coach, M6-04; "Coach" in docs/design-system.md): the
@@ -46,10 +45,13 @@ export function CoachScreen() {
   const access = useAiAccess()
   const online = useOnline()
   const fieldId = useId()
-  const [text, setText] = useState('')
+  const [text, setText] = useState(pendingQuestion)
+  const starters = useStarterQuestions()
   const last = useRef<HTMLDivElement>(null)
 
+  // The handed-over question is read once; a later visit starts empty.
   useEffect(() => {
+    setPendingQuestion('')
     void settleInterruptedTurns(db)
   }, [])
 
@@ -95,22 +97,22 @@ export function CoachScreen() {
           </div>
         )}
       </div>
-      {turns !== undefined && count === 0 && (
+      {turns !== undefined && count === 0 && starters !== undefined && (
         <section aria-labelledby="coach-starters" className="flex flex-col gap-8">
           <h2 id="coach-starters" className="text-label text-ink-2">
             {t('startersHeading')}
           </h2>
           <div className="flex flex-col rounded-group bg-surface">
-            {STARTERS.map((key) => (
+            {starters.map((question) => (
               <Pressable
-                key={key}
+                key={question}
                 disabled={!canAsk}
                 onClick={() => {
-                  ask(t(`starters.${key}`))
+                  ask(question)
                 }}
                 className="border-b border-line px-16 py-16 text-left text-body text-ink last:border-b-0 disabled:text-ink-3"
               >
-                {t(`starters.${key}`)}
+                {question}
               </Pressable>
             ))}
           </div>

@@ -1267,7 +1267,9 @@
     "starters": {
       "stalled": "Which lift has stalled, and why?",
       "protein": "Have I been eating enough protein lately?",
-      "next": "How should I adjust next week's training?"
+      "next": "How should I adjust next week's training?",
+      "stalledLift": "Why hasn't my {exercise} gone up in {weeks} weeks?",
+      "proteinGap": "I'm {grams} g short of protein today. What should I eat?"
     },
     "label": "Question",
     "placeholder": "Ask about training, food or recovery",
@@ -1294,6 +1296,7 @@
     },
     "retry": "Ask again",
     "clear": "Clear",
-    "clearConfirm": "Tap again to clear"
+    "clearConfirm": "Tap again to clear",
+    "askAbout": "Ask the coach"
   }
 }
