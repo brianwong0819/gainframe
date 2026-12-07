@@ -45,7 +45,8 @@ describe('Dexie schema upgrades', () => {
     expect(await current.dismissals.count()).toBe(0)
     expect(await current.plateauAnalyses.count()).toBe(0)
     expect(await current.weeklySummaries.count()).toBe(0)
-    expect(current.verno).toBe(22)
+    expect(await current.coachTurns.count()).toBe(0)
+    expect(current.verno).toBe(23)
     current.close()
   })
 
@@ -74,7 +75,7 @@ describe('Dexie schema upgrades', () => {
     const v3 = new GainframeDb('upgrade', options)
     expect(await v3.exercises.get(exercise.id)).toEqual({ ...exercise, secondaryMuscles: [] })
     expect(await v3.outbox.count()).toBe(0)
-    expect(v3.verno).toBe(22)
+    expect(v3.verno).toBe(23)
     v3.close()
   })
 
@@ -178,7 +179,7 @@ describe('Dexie schema upgrades', () => {
     expect(v5.tables.map((table) => table.name)).not.toContain('templates')
     expect(await v5.settings.count()).toBe(0)
     expect(await v5.outbox.count()).toBe(0)
-    expect(v5.verno).toBe(22)
+    expect(v5.verno).toBe(23)
     v5.close()
   })
 
@@ -227,7 +228,7 @@ describe('Dexie schema upgrades', () => {
       planNote: null,
     })
     expect(await v6.outbox.count()).toBe(0)
-    expect(v6.verno).toBe(22)
+    expect(v6.verno).toBe(23)
     v6.close()
   })
 
@@ -292,7 +293,7 @@ describe('Dexie schema upgrades', () => {
     expect(await v7.planItems.get(item.id)).toEqual({ ...item, note: null })
     expect(await v7.workoutExercises.get(slot.id)).toEqual({ ...slot, planNote: null })
     expect(await v7.outbox.count()).toBe(0)
-    expect(v7.verno).toBe(22)
+    expect(v7.verno).toBe(23)
     v7.close()
   })
 
@@ -341,7 +342,7 @@ describe('Dexie schema upgrades', () => {
       restEndsAt: null,
     })
     expect(await v8.outbox.count()).toBe(0)
-    expect(v8.verno).toBe(22)
+    expect(v8.verno).toBe(23)
     v8.close()
   })
 
@@ -429,7 +430,7 @@ describe('Dexie schema upgrades', () => {
       slot(1, 0).id,
       slot(2, 0).id,
     ])
-    expect(v9.verno).toBe(22)
+    expect(v9.verno).toBe(23)
     v9.close()
   })
 
@@ -466,7 +467,7 @@ describe('Dexie schema upgrades', () => {
     expect(await v10.meals.where('localDate').equals('2026-11-22').count()).toBe(0)
     expect(await v10.profiles.count()).toBe(0)
     expect(await v10.outbox.count()).toBe(1)
-    expect(v10.verno).toBe(22)
+    expect(v10.verno).toBe(23)
     v10.close()
   })
 
@@ -521,7 +522,7 @@ describe('Dexie schema upgrades', () => {
     })
     expect(await v12.bodyMetrics.where('localDate').equals('2026-11-23').count()).toBe(0)
     expect(await v12.outbox.count()).toBe(0)
-    expect(v12.verno).toBe(22)
+    expect(v12.verno).toBe(23)
     v12.close()
   })
 
@@ -613,7 +614,7 @@ describe('Dexie schema upgrades', () => {
     const v15 = new GainframeDb('upgrade', options)
     expect(await v15.pendingPhotos.where('localDate').equals('2026-11-24').count()).toBe(0)
     expect(await v15.foods.count()).toBe(1)
-    expect(v15.verno).toBe(22)
+    expect(v15.verno).toBe(23)
     v15.close()
   })
 
@@ -773,7 +774,30 @@ describe('Dexie schema upgrades', () => {
       kcalTargetSetAt: goals.updatedAt,
     })
     expect(await v19.outbox.count()).toBe(0)
-    expect(v19.verno).toBe(22)
+    expect(v19.verno).toBe(23)
     v19.close()
+  })
+
+  it('adds an empty coach conversation in version 23, keeping the weekly reports', async () => {
+    const indexedDB = new IDBFactory()
+    const options = { indexedDB, IDBKeyRange }
+    const report = { id: '01960000-0000-7000-8000-000000000004', weekStart: '2026-11-30' }
+
+    const v22 = new Dexie('upgrade', options)
+    v22.version(1).stores(STORES_V1)
+    v22.version(2).stores({ errors: '++seq' })
+    for (const version of [3, 4]) v22.version(version).stores({})
+    v22.version(5).stores({ templates: null, templateItems: null, plans: 'id', settings: 'key' })
+    for (const version of [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]) {
+      v22.version(version).stores({})
+    }
+    v22.version(22).stores({ weeklySummaries: 'id, weekStart' })
+    await v22.table('weeklySummaries').add(report)
+    v22.close()
+
+    const v23 = new GainframeDb('upgrade', options)
+    expect(await v23.weeklySummaries.get(report.id)).toEqual(report)
+    expect(await v23.coachTurns.count()).toBe(0)
+    v23.close()
   })
 })

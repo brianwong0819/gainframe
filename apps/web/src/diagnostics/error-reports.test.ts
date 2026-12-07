@@ -13,6 +13,7 @@ let reports: ClientErrorReport[]
 let failWith: Error | undefined
 
 const api: ApiClient = {
+  stream: () => Promise.reject(new Error('not used')),
   request: (schema, request: ApiRequest) => {
     if (failWith !== undefined) return Promise.reject(failWith)
     const report = clientErrorReportSchema.parse(request.body)

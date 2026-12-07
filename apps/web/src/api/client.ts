@@ -110,9 +110,9 @@ export function createApiClient({
     return fetch(request.path, { method: request.method, headers, body: body ?? null })
   }
 
-  // Sends the request and returns its body parsed by `schema`. Throws
-  // NotSignedInError, ApiRequestError, or the fetch error when offline.
-  async function request<T>(schema: z.ZodType<T>, apiRequest: ApiRequest): Promise<T> {
+  // Sends the request and returns the response once its status is a success.
+  // Throws NotSignedInError, ApiRequestError, or the fetch error when offline.
+  async function respond(apiRequest: ApiRequest): Promise<Response> {
     const session = await currentSession()
     let response = await send(apiRequest, session)
     // The API refused the token although it looked valid here (a device clock
@@ -131,11 +131,19 @@ export function createApiClient({
         requestId,
       )
     }
+    return response
+  }
+
+  // Sends the request and returns its body parsed by `schema`.
+  async function request<T>(schema: z.ZodType<T>, apiRequest: ApiRequest): Promise<T> {
+    const response = await respond(apiRequest)
     // 204 No Content (DELETE /api/account) has no body to parse.
     return schema.parse(response.status === 204 ? undefined : await response.json())
   }
 
-  return { request }
+  // `stream` returns the successful response unread, for a body read as it
+  // arrives (the coach's event stream, ADR-0012).
+  return { request, stream: respond }
 }
 
 export type ApiClient = ReturnType<typeof createApiClient>
