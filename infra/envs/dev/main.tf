@@ -46,6 +46,9 @@ module "site" {
   name              = local.name
   api_function_name = module.api.function_name
   api_function_url  = module.api.function_url
+
+  coach_function_name = module.api.coach_function_name
+  coach_function_url  = module.api.coach_function_url
   # The dev deploy builds with GAINFRAME_DEV_PAGES=1.
   dev_pages = true
 }
@@ -90,6 +93,7 @@ module "monitoring" {
   }
   log_groups = {
     api         = module.api.log_group
+    coach       = module.api.coach_log_group
     jobs        = module.api.jobs_log_group
     pre-sign-up = module.auth.pre_sign_up_log_group
   }

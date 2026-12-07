@@ -213,8 +213,8 @@ Checked against the code at the M4 retro (2026-12-03). Three gaps apply to every
 Done when: "Why has my bench stalled?" is answered with the user's own data, and off-topic questions are declined.
 
 Checked against the code at the M5 retro (2026-12-06). Open points for the tasks below:
-- **Streaming.** The API function is buffered (`handle` from `@hono/aws-lambda` in `apps/api/src/lambda.ts`, Function URL in the default invoke mode). Streaming needs `streamHandle` and `RESPONSE_STREAM` for the whole function, or a coach function of its own; M6-03 decides with an ADR after reading the current docs for streaming through CloudFront with origin access control.
-- **Conversation.** Where the last few turns live is not decided: in memory for one visit, in Dexie on the device, or a synced table (a conversation is user data, so a stored one follows the sync rules, ADR-0003). M6-03's plan asks bw.
+- **Streaming.** Settled in M6-03 (bw, 2026-12-07): answers stream as server-sent events from a coach function of its own ([ADR-0012](adr/0012-coach-streaming-function.md)).
+- **Conversation.** Settled in M6-03 (bw, 2026-12-07): the conversation is kept on the device only, in Dexie, not synced (a synced table can come later, following ADR-0003); the device sends the last `COACH_HISTORY_TURNS_MAX` answered turns with each question.
 - **Data tools.** Settled in M6-02: the tools read through `apps/api/src/jobs/user-data.ts` and compute with the device's domain functions; `get_plateaus` returns the stored `plateau_analyses` text filled in the user's language.
 - **Coach screen.** `docs/design-system.md` has no coach design: its entry point (no tab is planned), the answer card, and the empty, loading, error, offline and outside-`ai` states are designed before M6-04 is built, with a route in `infra/modules/site/routes.json`.
 - **Evals.** `pnpm eval:coach` reuses `apps/api/evals/eval-ai.ts` and `evals/prices.ts`; the plateau prompt's missing eval (STATUS follow-up) can join `eval:summary`'s checks at the same time.
@@ -228,7 +228,8 @@ Checked against the code at the M5 retro (2026-12-06). Open points for the tasks
 - [ ] **M6-03 Coach endpoint**: tool-use loop (max N iterations), prompt caching on the system prompt and tools, streaming (Lambda response streaming through CloudFront, checked against current AWS docs first), last few turns only, daily cap, refers injury and medication questions to professionals.
   The `AiProvider` interface has no tools yet: the plan adds tool definitions and `tool_use` / `tool_result` blocks to `AiRequest` and `AiResponse` (and to the fake), maps `coachToolDefinitions()` to the provider, and returns a `runCoachTool` error as an `is_error` tool result.
   Verify: "Why has my bench stalled?" cites real numbers.
-- [ ] **M6-04 Coach UI**: follows the design system (no chat bubbles; answers render like data cards with an AI source tag); "not medical advice" notice.
+  Built (2026-12-07, PRs `m6/03-provider-tools`, `m6/03-coach-answer`, `m6/03-coach-function`): tools, tool results and streaming in `AiProvider`; `POST /api/coach` (`apps/api/src/coach/answer.ts`, coach prompt v2) with up to four tool rounds, one cap count per answer and `coachEventSchema` events; the streaming coach function and its CloudFront route (ADR-0012). Tested with the fake provider and real Postgres; ticked when the first real question on the phone (M6-04) cites the user's numbers.
+- [ ] **M6-04 Coach UI**: follows the design system (no chat bubbles; answers render like data cards with an AI source tag); "not medical advice" notice. Calls `POST /api/coach` with `fetch` and reads the event stream from the response body (`EventSource` cannot send a POST or the token header), with `x-amz-content-sha256`; shows `tool` events as what the coach is reading, replaces the text with `done`'s reply, and keeps the conversation in a local Dexie table that is not synced.
   Verify: 👤 three questions on the phone feel smooth.
 - [ ] **M6-05 Coach eval**: fixed user data and questions; checks tool choice and refusals.
   Verify: `pnpm eval:coach` passes.

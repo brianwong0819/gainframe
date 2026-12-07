@@ -63,6 +63,11 @@ resource "aws_cloudwatch_log_group" "api" {
   retention_in_days = var.log_retention_days
 }
 
+resource "aws_cloudwatch_log_group" "coach" {
+  name              = "/aws/lambda/${var.name}-coach"
+  retention_in_days = var.log_retention_days
+}
+
 resource "aws_cloudwatch_log_group" "jobs" {
   name              = "/aws/lambda/${local.jobs_function_name}"
   retention_in_days = var.log_retention_days
@@ -106,6 +111,7 @@ data "aws_iam_policy_document" "api" {
     actions = ["logs:CreateLogStream", "logs:PutLogEvents"]
     resources = [
       "${aws_cloudwatch_log_group.api.arn}:*",
+      "${aws_cloudwatch_log_group.coach.arn}:*",
       "${aws_cloudwatch_log_group.jobs.arn}:*",
     ]
   }
@@ -189,6 +195,40 @@ resource "aws_lambda_function" "api" {
 resource "aws_lambda_function_url" "api" {
   function_name      = aws_lambda_function.api.function_name
   authorization_type = "AWS_IAM"
+}
+
+# The coach's answers (POST /api/coach, ADR-0012): the same bundle and role,
+# with a streamed function URL. Its own function, so the API keeps buffered
+# responses and its 30 s timeout. The timeout covers the answer's budget
+# (`aiConfig.coach.answerTimeoutMs`, 60 s) with room for the database reads;
+# a stream is billed until it ends, even if the viewer has gone.
+resource "aws_lambda_function" "coach" {
+  function_name    = "${var.name}-coach"
+  role             = aws_iam_role.api.arn
+  runtime          = "nodejs24.x"
+  architectures    = ["arm64"]
+  handler          = "index.coachHandler"
+  filename         = data.archive_file.handler.output_path
+  source_code_hash = data.archive_file.handler.output_base64sha256
+  memory_size      = 512
+  timeout          = 75
+
+  environment {
+    variables = local.environment
+  }
+
+  logging_config {
+    log_format = "Text"
+    log_group  = aws_cloudwatch_log_group.coach.name
+  }
+
+  depends_on = [aws_iam_role_policy.api]
+}
+
+resource "aws_lambda_function_url" "coach" {
+  function_name      = aws_lambda_function.coach.function_name
+  authorization_type = "AWS_IAM"
+  invoke_mode        = "RESPONSE_STREAM"
 }
 
 # Runs the events the API sends it with an asynchronous invocation. Lambda's

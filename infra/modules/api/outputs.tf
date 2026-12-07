@@ -30,3 +30,15 @@ output "role_name" {
 output "jobs_function_arn" {
   value = aws_lambda_function.jobs.arn
 }
+
+output "coach_function_name" {
+  value = aws_lambda_function.coach.function_name
+}
+
+output "coach_function_url" {
+  value = aws_lambda_function_url.coach.function_url
+}
+
+output "coach_log_group" {
+  value = aws_cloudwatch_log_group.coach.name
+}

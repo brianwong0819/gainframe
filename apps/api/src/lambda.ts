@@ -1,6 +1,7 @@
-// AWS Lambda entry point, bundled by rolldown.config.ts, for both the API
-// function and the jobs function. CloudFront forwards `/api/*` to the API's
-// function URL; the same Hono app runs locally in dev.ts. A direct invocation
+// AWS Lambda entry point, bundled by rolldown.config.ts, for the API
+// function, the jobs function and the coach function (`coachHandler`).
+// CloudFront forwards `/api/*` to the API's function URL and `/api/coach` to
+// the coach's; the same Hono app runs locally in dev.ts. A direct invocation
 // with `{ "check": "database" }` runs the database check, `{ "check": "ai" }`
 // one real model call, `{ "job": "rest-alarm", ... }` the rest alarm job,
 // which the API starts in the jobs function, `{ "job": "plateau", ... }` the
@@ -10,7 +11,7 @@
 // it starts on Monday mornings.
 import { InvokeCommand, LambdaClient } from '@aws-sdk/client-lambda'
 import { GetParameterCommand, SSMClient } from '@aws-sdk/client-ssm'
-import { handle, type LambdaContext, type LambdaEvent } from '@hono/aws-lambda'
+import { handle, type LambdaContext, type LambdaEvent, streamHandle } from '@hono/aws-lambda'
 
 import { cognitoIdentityDeleter } from './account/identity.ts'
 import { type AiCheckEvent, checkAi, isAiCheckEvent } from './ai-check.ts'
@@ -89,19 +90,23 @@ const startRestAlarm: StartRestAlarm = startJob
 const startPlateauJob: StartPlateauJob = startJob
 
 const auth = { issuer: env.AUTH_ISSUER, clientId: env.AUTH_CLIENT_ID }
-const http = handle(
-  createApp({
-    log,
-    requireUser: requireUser(auth, createKeyCache(fetchJwks(auth.issuer))),
-    db,
-    deleteIdentity: cognitoIdentityDeleter(auth.issuer),
-    generate,
-    coach,
-    notifier,
-    startRestAlarm,
-    startPlateauJob,
-  }),
-)
+const app = createApp({
+  log,
+  requireUser: requireUser(auth, createKeyCache(fetchJwks(auth.issuer))),
+  db,
+  deleteIdentity: cognitoIdentityDeleter(auth.issuer),
+  generate,
+  coach,
+  notifier,
+  startRestAlarm,
+  startPlateauJob,
+})
+const http = handle(app)
+
+// The coach function's handler (ADR-0012): the same app behind a function URL
+// in RESPONSE_STREAM mode, so the coach's server-sent events reach the device
+// as they are written. CloudFront sends it only /api/coach.
+export const coachHandler = streamHandle(app)
 
 function restAlarm(job: RestAlarmJob, context: LambdaContext, jobLog: typeof log) {
   if (notifier === null) throw new Error('rest alarm job without a VAPID key')

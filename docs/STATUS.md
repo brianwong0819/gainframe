@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** M5 Insights is done apart from M5-07's first real run (retro 2026-12-06, `docs/LESSONS.md`); M6 AI coach is next. M2, M3 and M5 wait only on bw's device and computer checks below.
-- **Current task:** M6-03 Coach endpoint. M6-02 (the coach's six read-only data tools, `apps/api/src/coach/toolbox.ts`) is built; M6-01 (coach topic scope, `pnpm eval:coach`) waits for its first real run (below). Motion 15 is still to do in its own PR after reading its upgrade notes, TypeScript 7 stays blocked by typescript-eslint, `@types/node` stays on 24 to match the Lambda runtime. The open points for M6 (streaming, where a conversation is kept, the coach screen's design) are at the top of M6 in `docs/ROADMAP.md`; M6-03 and M6-04 need bw's choices before they are built. M6-03 keeps the coach's reply structured (`coachReplySchema`) alongside its tools, so its plan checks that structured outputs and streaming work together in the current docs.
-- **Last updated:** 2026-12-06
+- **Current task:** M6-04 Coach UI: design the coach screen first (entry point, answer card, the streaming, empty, loading, error, offline and outside-`ai` states; "Coach screen" at the top of M6 in `docs/ROADMAP.md`), then build it on `POST /api/coach`. M6-03 (the endpoint, ADR-0012) is built and is ticked when the first real question on the phone cites the user's numbers. M6-01 (coach topic scope, `pnpm eval:coach`, now prompt v2) waits for its first real run (below). Motion 15 is still to do in its own PR after reading its upgrade notes, TypeScript 7 stays blocked by typescript-eslint, `@types/node` stays on 24 to match the Lambda runtime.
+- **Last updated:** 2026-12-07
 
 ## Now
 
@@ -15,7 +15,8 @@ State on 2026-12-06, after the M5 retro. What each task built is in its PR and R
 - **M3**: M3-03, M3-05, M3-06 and M3-10 are built and ticked after bw logs real meals. M3-08 `pnpm eval:vision` is built; its first real run waits on the M3-09 photos. AI calls go to Anthropic's API (ADR-0008), only for the Cognito group `ai`.
 - **M4** added the Progress pages and charts, goals and weigh-ins, the smart rules (Usability rule 8 in `docs/design-system.md`), the Today energy gauge and the wide layout.
 - **M5** added Web Push (ADR-0010) with the profile's synced time zone, the lock-screen rest alert from the jobs function (ADR-0011), the evening protein push and the low-volume card (EventBridge Scheduler, synced `dismissals`), the plateau rules and AI analysis, and the Monday report. Server AI text follows one pattern: code computes a snapshot, the model words it with `{fact}` references, code fills the numbers ("Prompts" in `docs/ai.md`); `pnpm eval:summary` checks the report's text.
-- **M6-02 Coach data tools**: `get_workouts`, `get_exercise_progress`, `get_plans`, `get_nutrition_summary`, `get_weight_trend` and `get_plateaus`, strict Zod parameters, `userId` only from the server context; not yet offered to a model.
+- **M6-02 Coach data tools**: `get_workouts`, `get_exercise_progress`, `get_plans`, `get_nutrition_summary`, `get_weight_trend` and `get_plateaus`, strict Zod parameters, `userId` only from the server context.
+- **M6-03 Coach endpoint** (2026-12-07): `POST /api/coach` runs the tool loop over those tools and streams the answer as server-sent events from the coach function (ADR-0012); bw chose streaming and a conversation kept on the device only.
 - **M1-15 Plan templates** (bw, 2026-12-06): eight ready-made plans on `/workout/templates`, reached from the plans page and from the Workout tab while there is no plan; "用这个计划" copies one into a new current plan.
 - **Thread rules**: one project thread per small task, with a short handoff once the context grows ("Project threads" in `docs/working-with-claude.md`).
 
@@ -45,7 +46,7 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 - Low-volume card (M5-03): when a muscle group you trained in the last four weeks gets under 5 sets two weeks running, check that Today shows "训练量提醒" under the workout row, that "找…动作" opens that group's exercises with a working back link, and that the × hides it on the iPhone and on another signed-in device until Monday.
 - Plateau analysis (M5-05): signed in to prod as a member of `ai`, with notifications on, finish a workout in which a lift stays under its best of three or more weeks ago (third workout since); check that "<动作> N 周没涨" arrives, a tap opens that exercise's page, and its plateau card shows "AI 为什么停滞" with numbers that match the card.
 - Weekly report (M5-06): on Monday after 08:00, signed in to prod with notifications on, check that "上周总结" arrives, a tap opens Today, the card's figures match last week (workouts, days on target, weight change), its text reads naturally in Chinese, and the × hides it on every signed-in device until next Monday. A missed run can be repeated with `{ "job": "weekly" }` on the jobs function.
-- Coach scope eval (M6-01), about $0.05: the same steps as the report eval below, then `pnpm eval:coach --out C:\eval\coach-report.md`. Send the report file (it holds only the fixed questions and the counts); a pass ticks M6-01, a failure leads to coach prompt v2.
+- Coach scope eval (M6-01), about $0.05: the same steps as the report eval below, then `pnpm eval:coach --out C:\eval\coach-report.md`. Send the report file (it holds only the fixed questions and the counts); a pass ticks M6-01, a failure leads to coach prompt v3.
 - Report eval (M5-07), about $0.03: in PowerShell, `cd C:\dev\gainframe`, `git checkout main`, `git pull`, `aws login --profile gainframe`, `$env:ANTHROPIC_API_KEY = aws ssm get-parameter --name /gainframe/dev/anthropic-api-key --with-decryption --query Parameter.Value --output text --profile gainframe`, then `pnpm eval:summary --out C:\eval\summary-report.md`. Send the report file (it holds only made-up figures); a failing run there decides whether weekly prompt v2 is needed, and a pass ticks M5-07.
 - Rest alert (M5-02): with notifications on, complete a set, lock the phone, and check "休息结束" with the next set arrives within about a second of the rest's end and a tap opens the workout; then check that +15 s moves it and "开始下一组" before the end cancels it; and that no notification arrives when the rest ends with the workout open on screen, while one still arrives on the Today tab.
 
@@ -58,6 +59,9 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 - Settings → Code security: enable Dependabot alerts and Dependabot security updates.
 
 ## Follow-ups (noticed, not in scope yet)
+
+- The coach function has no `Errors` and `Throttles` alarms (ADR-0012): the account's ten free alarms are used by dev and prod. If coach crashes or timeouts are missed, replace two alarms with one metric-math alarm per environment over all functions, which frees room without extra cost.
+- The coach endpoint's per-call timeout path (`timeout` outcome) is covered only by reading the code; `createAi`'s test of the same pattern uses fake timers. Add one with fake timers if the loop changes.
 
 - Plateau analysis prompt v1 (M5-05) has no eval: its text uses the same `{fact}` references, so `pnpm eval:summary` could take fixed plateau snapshots with the same checks (`evals/summary/checks.ts`, which reads only facts and text).
 - The rest sheet's hint after a rest that ended while the app was away (`restAwayHint`) still says no reminder comes while the phone is locked. Once bw has seen the M5-02 alert, reword it for a device with notifications on, or hide it there.
