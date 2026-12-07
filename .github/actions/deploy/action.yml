@@ -162,6 +162,18 @@ runs:
           echo "::error::/api/health returned ${status}"
           exit 1
         fi
+        # The coach's streaming function answers through CloudFront (ADR-0012):
+        # without a token it refuses with the API's 401. OAC needs the body's
+        # hash on a POST.
+        coach_body='{}'
+        coach_hash=$(printf '%s' "${coach_body}" | sha256sum | cut -d' ' -f1)
+        coach_status=$(curl -sS -o /dev/null -w '%{http_code}' -X POST "${SITE_URL}/api/coach" \
+          -H 'content-type: application/json' -H "x-amz-content-sha256: ${coach_hash}" \
+          --data "${coach_body}")
+        if [ "${coach_status}" != "401" ]; then
+          echo "::error::POST /api/coach without a token returned ${coach_status}, not 401"
+          exit 1
+        fi
         # The public health route never queries the database; a direct
         # invocation, which needs IAM, runs the database check.
         aws lambda invoke --function-name "${FUNCTION_NAME}" --cli-binary-format raw-in-base64-out \
