@@ -204,7 +204,16 @@ export {
   reportWeekStart,
   weeklySnapshot,
 } from './domain/weekly-snapshot.ts'
-export { type CoachReply, coachReplySchema } from './schemas/coach.ts'
+export {
+  COACH_HISTORY_TURNS_MAX,
+  COACH_QUESTION_CHARS_MAX,
+  type CoachEvent,
+  coachEventSchema,
+  type CoachReply,
+  coachReplySchema,
+  type CoachRequest,
+  coachRequestSchema,
+} from './schemas/coach.ts'
 export {
   type WeeklyReport,
   weeklyReportReplySchema,

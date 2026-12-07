@@ -42,3 +42,17 @@ export function reply(text: string, stopReason: AiResponse['stopReason'] = 'end_
     usage: { inputTokens: 100, outputTokens: 20, cacheReadTokens: 0, cacheWriteTokens: 0 },
   }
 }
+
+// A reply that asks to run tools, with the IDs `toolu_1`, `toolu_2` … in order.
+export function toolUse(calls: readonly { name: string; input: unknown }[]): AiResponse {
+  return {
+    stopReason: 'tool_use',
+    text: '',
+    content: calls.map((call, index) => ({
+      type: 'tool_use',
+      id: `toolu_${String(index + 1)}`,
+      ...call,
+    })),
+    usage: { inputTokens: 300, outputTokens: 30, cacheReadTokens: 200, cacheWriteTokens: 0 },
+  }
+}

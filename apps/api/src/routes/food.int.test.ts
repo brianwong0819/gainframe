@@ -55,6 +55,10 @@ function setup(steps: readonly FakeStep[]) {
     db,
     deleteIdentity: () => Promise.resolve(),
     generate: createAi({ provider, usage: usageStore(db) }),
+    coach: {
+      reserve: () => Promise.reject(new Error('no coach route here')),
+      answer: () => Promise.reject(new Error('no coach route here')),
+    },
     notifier: null,
     startRestAlarm: () => Promise.resolve(),
     startPlateauJob: () => Promise.resolve(),

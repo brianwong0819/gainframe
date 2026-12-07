@@ -51,6 +51,10 @@ function appWith(notifier: { publicKey: string; send: SendNotification } | null)
     db,
     deleteIdentity: () => Promise.resolve(),
     generate: () => Promise.reject(new Error('no AI route here')),
+    coach: {
+      reserve: () => Promise.reject(new Error('no coach route here')),
+      answer: () => Promise.reject(new Error('no coach route here')),
+    },
     notifier,
     startRestAlarm: () => Promise.resolve(),
     startPlateauJob: () => Promise.resolve(),

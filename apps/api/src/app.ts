@@ -4,6 +4,7 @@ import { Hono, type MiddlewareHandler } from 'hono'
 import { matchedRoutes } from 'hono/route'
 
 import type { createAi } from './ai/generate.ts'
+import type { createCoach } from './coach/answer.ts'
 import type { AppEnv } from './context.ts'
 import type { Database } from './db/client.ts'
 import { errorBody } from './error-body.ts'
@@ -13,6 +14,7 @@ import type { StartRestAlarm } from './notifications/rest-alarm.ts'
 import type { Notifier } from './notifications/web-push.ts'
 import { accountRoutes, type DeleteIdentity } from './routes/account.ts'
 import { clientErrorRoutes } from './routes/client-errors.ts'
+import { coachRoutes } from './routes/coach.ts'
 import { foodRoutes } from './routes/food.ts'
 import { healthRoutes } from './routes/health.ts'
 import { notificationRoutes } from './routes/notifications.ts'
@@ -26,6 +28,8 @@ export interface AppDeps {
   deleteIdentity: DeleteIdentity
   // The AI call pipeline (ai/generate.ts); tests pass one with the fake provider.
   generate: ReturnType<typeof createAi>
+  // The coach's tool loop (coach/answer.ts), on the same provider and caps.
+  coach: ReturnType<typeof createCoach>
   // Web Push with the server's VAPID key, or null without one (routes/notifications.ts).
   notifier: Notifier
   // Starts the job that pushes the end of a rest (notifications/rest-alarm.ts).
@@ -49,6 +53,7 @@ export function createApp({
   db,
   deleteIdentity,
   generate,
+  coach,
   notifier,
   startRestAlarm,
   startPlateauJob,
@@ -101,6 +106,7 @@ export function createApp({
   app.route('/api/account', accountRoutes(db, deleteIdentity, now))
   app.route('/api/client-errors', clientErrorRoutes())
   app.route('/api/food', foodRoutes(db, generate))
+  app.route('/api/coach', coachRoutes(db, coach))
   app.route('/api/notifications', notificationRoutes(db, notifier, startRestAlarm, now))
 
   return app

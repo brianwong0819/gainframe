@@ -7,6 +7,7 @@ import { aiConfig } from './ai/config.ts'
 import { createAi } from './ai/generate.ts'
 import { usageStore } from './ai/usage.ts'
 import { createApp } from './app.ts'
+import { createCoach } from './coach/answer.ts'
 import { createKeyCache, fetchJwks, requireUser } from './auth.ts'
 import { checkDatabase } from './database-check.ts'
 import { createDatabase, createPool, pingDatabase } from './db/client.ts'
@@ -43,14 +44,13 @@ const startRestAlarm: StartRestAlarm = (job) => {
 }
 // Needs ANTHROPIC_API_KEY in .env, or AWS credentials allowed to call
 // Bedrock when that is the provider (docs/ai.md).
-const generate = createAi({
-  provider: configuredProvider({
-    provider: aiConfig.provider,
-    region: aiConfig.region,
-    anthropicApiKey: env.ANTHROPIC_API_KEY,
-  }),
-  usage: usageStore(db),
+const provider = configuredProvider({
+  provider: aiConfig.provider,
+  region: aiConfig.region,
+  anthropicApiKey: env.ANTHROPIC_API_KEY,
 })
+const generate = createAi({ provider, usage: usageStore(db) })
+const coach = createCoach({ provider, usage: usageStore(db) })
 // The plateau job runs in this process too.
 const startPlateauJob: StartPlateauJob = (job) => {
   const deps = { db, generate, send: notifier?.send ?? null, log, now: new Date() }
@@ -66,6 +66,7 @@ const app = createApp({
   // Needs AWS credentials allowed to delete users in the dev pool.
   deleteIdentity: cognitoIdentityDeleter(auth.issuer),
   generate,
+  coach,
   notifier,
   startRestAlarm,
   startPlateauJob,
