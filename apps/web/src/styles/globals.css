@@ -255,18 +255,18 @@
   /* Bottom sheet (src/ui/sheet.tsx): a full-screen transparent dialog holding a
    * scrim and a panel, so both can animate; the native backdrop stays unused.
    * iOS lays the keyboard over the page without shrinking the layout viewport,
-   * so the dialog follows the visual viewport instead (--sheet-top,
-   * --sheet-height, set by sheet.tsx): the panel then sits on the keyboard,
-   * not under it. --sheet-below is the height hidden below the visual
-   * viewport; the home indicator's inset is not needed where the keyboard
-   * covers it. */
+   * so the dialog follows the visual viewport instead (--viewport-top,
+   * --viewport-height, set by src/ui/use-visual-viewport.ts): the panel then
+   * sits on the keyboard, not under it. --viewport-below is the height hidden
+   * below the visual viewport; the home indicator's inset is not needed where
+   * the keyboard covers it. */
   .sheet-dialog {
-    --sheet-safe-bottom: max(0px, calc(var(--safe-bottom) - var(--sheet-below, 0px)));
+    --sheet-safe-bottom: max(0px, calc(var(--safe-bottom) - var(--viewport-below, 0px)));
     position: fixed;
-    inset: var(--sheet-top, 0) 0 auto;
+    inset: var(--viewport-top, 0) 0 auto;
     width: 100%;
     max-width: none;
-    height: var(--sheet-height, 100%);
+    height: var(--viewport-height, 100%);
     max-height: none;
     margin: 0;
     padding: 0;
@@ -440,17 +440,55 @@
       & .screen-dock-band {
         bottom: 0;
       }
+
+      & .viewport-screen {
+        padding-bottom: calc(var(--viewport-safe-bottom) + var(--space-8));
+      }
     }
   }
 
-  /* A page whose dock belongs at the bottom of the screen even while its
-     content is short (the coach's question field): at least the height left
-     between the body's padding and the tab bar's room. */
-  .fill-screen {
-    min-height: calc(
-      100svh - var(--safe-top) - var(--safe-bottom) - 2 * var(--space-20) - var(--tab-bar-height) -
-        var(--space-8)
-    );
+  /* A page laid out as a conversation (the coach, L-066): fixed to the
+     visual viewport like a sheet, so the keyboard shrinks it instead of
+     covering its bottom and scrolling the page. Its header stays at the top,
+     its middle scrolls on its own (.viewport-screen-scroll), and its field
+     sits at the bottom: above the tab bar, or on the keyboard while typing.
+     The page behind it does not scroll. */
+  .viewport-screen {
+    --viewport-safe-bottom: max(0px, calc(var(--safe-bottom) - var(--viewport-below, 0px)));
+    position: fixed;
+    inset: var(--viewport-top, 0) 0 auto;
+    display: flex;
+    flex-direction: column;
+    height: var(--viewport-height, 100dvh);
+    padding: calc(var(--safe-top) + var(--space-20)) max(var(--space-20), var(--safe-right))
+      calc(var(--tab-bar-top) + var(--space-8)) max(var(--space-20), var(--safe-left));
+  }
+
+  html:has(.viewport-screen) {
+    overflow: hidden;
+  }
+
+  .viewport-screen-scroll {
+    flex: 1;
+    min-height: 0;
+    margin-inline: calc(-1 * max(var(--space-20), var(--safe-left)))
+      calc(-1 * max(var(--space-20), var(--safe-right)));
+    padding-inline: max(var(--space-20), var(--safe-left)) max(var(--space-20), var(--safe-right));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* Chromium's scroll anchoring moved the list when the keyboard shortened
+       it, which read as the person scrolling back; the list follows its end
+       itself (coach-screen.tsx). */
+    overflow-anchor: none;
+  }
+
+  /* The field's band: page ground with a hairline over the scrolled rows. */
+  .viewport-screen-dock {
+    margin-inline: calc(-1 * max(var(--space-20), var(--safe-left)))
+      calc(-1 * max(var(--space-20), var(--safe-right)));
+    padding: var(--space-8) max(var(--space-20), var(--safe-right)) 0
+      max(var(--space-20), var(--safe-left));
+    box-shadow: inset 0 1px 0 var(--line);
   }
 
   /* Room for the floating tab bar below the last content of a tab screen. */
@@ -567,6 +605,11 @@
 
     .tab-content {
       padding-bottom: 0;
+    }
+
+    .viewport-screen {
+      padding-inline: var(--space-20);
+      padding-bottom: var(--space-20);
     }
 
     main {

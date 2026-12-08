@@ -6,6 +6,7 @@ import { type ReactNode, useEffect, useId, useRef } from 'react'
 import { CloseIcon } from './close-icon'
 import { fade, reducedFade, std } from './motion'
 import { Pressable } from './pressable'
+import { useVisualViewport } from './use-visual-viewport'
 
 interface SheetProps {
   open: boolean
@@ -55,29 +56,9 @@ export function Sheet({
     }
   }, [open])
 
-  // iOS shows the keyboard over the page without resizing the layout
-  // viewport, so a dialog sized to it keeps the panel under the keyboard. While
-  // the sheet is open the dialog follows the visual viewport, which the
-  // keyboard does shrink. The values stay after closing, so the panel does not
-  // jump during its exit; the next opening measures again.
-  useEffect(() => {
-    const element = dialog.current
-    const viewport = window.visualViewport
-    if (!open || !element || !viewport) return
-    const follow = () => {
-      const below = document.documentElement.clientHeight - viewport.offsetTop - viewport.height
-      element.style.setProperty('--sheet-top', `${String(viewport.offsetTop)}px`)
-      element.style.setProperty('--sheet-height', `${String(viewport.height)}px`)
-      element.style.setProperty('--sheet-below', `${String(Math.max(0, below))}px`)
-    }
-    follow()
-    viewport.addEventListener('resize', follow)
-    viewport.addEventListener('scroll', follow)
-    return () => {
-      viewport.removeEventListener('resize', follow)
-      viewport.removeEventListener('scroll', follow)
-    }
-  }, [open])
+  // The dialog follows the visual viewport while open, so the panel sits on
+  // the keyboard, not under it.
+  useVisualViewport(dialog, open)
 
   const hidden = reduced ? { opacity: 0 } : { y: '100%' }
   const shown = reduced ? { opacity: 1 } : { y: 0 }

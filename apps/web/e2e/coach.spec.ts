@@ -97,3 +97,63 @@ test('a suggested question tapped as soon as it shows is asked', async ({ page }
   await page.getByRole('button', { name: '下周训练该怎么调整？' }).click()
   await expect(page.getByRole('article').getByText('登录后才能问教练。')).toBeVisible()
 })
+
+// bw's iPhone, keyboard open (2026-12-08): the field floated mid-screen and
+// the page had scrolled the back link and header away (L-066). The page now
+// follows the visual viewport: the back link stays at the top, the field ends
+// on the keyboard, the conversation scrolls on its own and ends in view. The
+// keyboard is stood in for by a shorter visual viewport, as in sheet.spec.ts.
+test('with the keyboard open the back link stays and the field sits on the keyboard', async ({
+  page,
+}) => {
+  await page.goto('/coach')
+  await signInAs(page, ['ai'])
+  const start = Date.parse('2026-12-07T10:00:00.000Z')
+  await put(page, {
+    coachTurns: Array.from({ length: 6 }, (_, index) => ({
+      id: uuidv7(start + index * 60_000),
+      askedAt: new Date(start + index * 60_000).toISOString(),
+      question: `问题 ${String(index + 1)}`,
+      status: 'answered',
+      answer: '你的卧推最好成绩是 62.5 kg × 6，最近四周没有变化。'.repeat(4),
+      reading: [],
+      failure: null,
+    })),
+  })
+  await page.reload()
+  const last = page.getByRole('article').filter({ hasText: '问题 6' })
+  await expect(last).toBeVisible()
+
+  const field = page.getByRole('textbox', { name: '问题' })
+  await field.click()
+  const keyboardTop = await page.evaluate(() => {
+    const viewport = window.visualViewport
+    if (!viewport) throw new Error('no visual viewport')
+    const height = Math.round(viewport.height * 0.55)
+    Object.defineProperty(viewport, 'height', { get: () => height })
+    viewport.dispatchEvent(new Event('resize'))
+    return height
+  })
+
+  // Opened on this page, the back link reads as the page above it.
+  await expect(page.getByRole('main').getByRole('link', { name: '今天' })).toBeInViewport({
+    ratio: 1,
+  })
+  await expect(page.getByRole('heading', { name: '教练' })).toBeInViewport({ ratio: 1 })
+  await expect
+    .poll(async () => {
+      const box = await field.boundingBox()
+      return box === null ? Infinity : box.y + box.height
+    })
+    .toBeLessThanOrEqual(keyboardTop)
+  // Right on the keyboard: no gap above it but the dock's own padding.
+  const fieldBox = await field.boundingBox()
+  expect(fieldBox === null ? 0 : fieldBox.y + fieldBox.height).toBeGreaterThan(keyboardTop - 40)
+  await expect
+    .poll(async () => {
+      const box = await last.boundingBox()
+      return box === null ? Infinity : box.y + box.height
+    })
+    .toBeLessThanOrEqual(keyboardTop)
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+})
