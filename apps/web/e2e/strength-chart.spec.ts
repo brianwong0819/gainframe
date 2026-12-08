@@ -1,6 +1,8 @@
 import { expect, type Page, test } from '@playwright/test'
 import { z } from 'zod'
 
+import { earlierToday } from './seed'
+
 // ROADMAP M4-06: the strength card of the Progress page, the exercise page
 // with its chart, and reading along the chart. The drag is timed per
 // animation frame like the weight chart's (L-054, L-056): the 95th percentile
@@ -26,7 +28,7 @@ function uuidv7(ms: number): string {
 async function seedBench(page: Page) {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: '体重' })).toBeVisible()
-  const now = Date.now()
+  const now = earlierToday()
   const base = {
     userId: null,
     deletedAt: null,
@@ -35,7 +37,7 @@ async function seedBench(page: Page) {
   const slots = []
   const sets = []
   for (let index = 0; index < 12; index += 1) {
-    const at = new Date(now - (11 - index) * 6 * DAY_MS - 60 * 60 * 1000)
+    const at = new Date(now - (11 - index) * 6 * DAY_MS)
     const started = at.toISOString()
     const ended = new Date(at.getTime() + 45 * 60 * 1000).toISOString()
     const row = { ...base, createdAt: started, updatedAt: ended }

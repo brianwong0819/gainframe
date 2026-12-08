@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
-import { DAY_MS, put, signInAs, uuidv7 } from './seed'
+import { DAY_MS, earlierToday, put, signInAs, uuidv7 } from './seed'
 
 // ROADMAP M4-13 and M5-04: a bench press whose estimated 1RM has not passed
 // its best of 30 days ago in five workouts shows the plateau in amber on the
@@ -17,12 +17,12 @@ const PULL_UP = '00000000-0000-7000-8000-000000000012'
 async function seedFlat(page: Page, exerciseId: string, weightKg: number) {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: '体重' })).toBeVisible()
-  const now = Date.now()
+  const now = earlierToday()
   const workouts = []
   const slots = []
   const sets = []
   for (const [index, daysAgo] of [30, 24, 18, 12, 6, 2].entries()) {
-    const at = new Date(now - daysAgo * DAY_MS - 60 * 60 * 1000)
+    const at = new Date(now - daysAgo * DAY_MS)
     const started = at.toISOString()
     const ended = new Date(at.getTime() + 45 * 60 * 1000).toISOString()
     const row = { userId: null, deletedAt: null, createdAt: started, updatedAt: ended }
@@ -98,7 +98,7 @@ test("the model's explanation follows the suggestion with the AI tag and real nu
 }) => {
   await seedFlat(page, BENCH, 60)
   const at = new Date(Date.now() - DAY_MS).toISOString()
-  const best = new Date(Date.now() - 30 * DAY_MS - 60 * 60 * 1000).toLocaleDateString('en-CA')
+  const best = new Date(earlierToday() - 30 * DAY_MS).toLocaleDateString('en-CA')
   const row = { userId: 'user', deletedAt: null, createdAt: at, updatedAt: at }
   const analysis = {
     why: '停了 {weeks_flat}，胸每周只有 {sets_week_chest}。',
