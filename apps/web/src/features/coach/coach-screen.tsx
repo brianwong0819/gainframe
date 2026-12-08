@@ -56,6 +56,10 @@ export function CoachScreen({ back }: { back: ReactNode }) {
   const scroller = useRef<HTMLDivElement>(null)
   const content = useRef<HTMLDivElement>(null)
   const following = useRef(true)
+  // The box's height when it last scrolled: a scroll that comes with a new
+  // height was caused by the resize (the keyboard, the tab bar), not by the
+  // person, and runs before the ResizeObserver in the same frame.
+  const scrolledHeight = useRef(0)
 
   // The handed-over question is read once; a later visit starts empty.
   useEffect(() => {
@@ -70,6 +74,7 @@ export function CoachScreen({ back }: { back: ReactNode }) {
     const inner = content.current
     if (!box || !inner) return
     const follow = new ResizeObserver(() => {
+      scrolledHeight.current = box.clientHeight
       if (following.current) box.scrollTop = box.scrollHeight
     })
     follow.observe(box)
@@ -132,6 +137,9 @@ export function CoachScreen({ back }: { back: ReactNode }) {
         className="viewport-screen-scroll"
         onScroll={(event) => {
           const box = event.currentTarget
+          const resized = box.clientHeight !== scrolledHeight.current
+          scrolledHeight.current = box.clientHeight
+          if (resized) return
           following.current = box.scrollHeight - box.scrollTop - box.clientHeight < FOLLOW_SLACK
         }}
       >
