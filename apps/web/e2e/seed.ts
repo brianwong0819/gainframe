@@ -5,6 +5,15 @@ import { expect, type Page } from '@playwright/test'
 
 export const DAY_MS = 24 * 60 * 60 * 1000
 
+// The time to count seeded days back from: an hour ago, or one minute past
+// midnight when an hour ago was yesterday. A seed an hour before now lands on
+// the day before the one intended during the first hour of the day, and the
+// test then fails only at that time of day.
+export function earlierToday(): number {
+  const now = Date.now()
+  return Math.max(now - 60 * 60 * 1000, new Date(now).setHours(0, 1, 0, 0))
+}
+
 // A UUIDv7 for `ms`, so seeded rows sort by time like the app's own.
 export function uuidv7(ms: number): string {
   const hex = ms.toString(16).padStart(12, '0')

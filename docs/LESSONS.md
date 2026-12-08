@@ -6,7 +6,7 @@ The project's memory of mistakes. Read "Active rules" before every task. Add an 
 
 Rules from recent lessons that have not yet moved into `CLAUDE.md`, a `docs/*` file or an automated check. Each links to the lesson that created it. At each milestone retro, rules that have proved themselves move into the matching doc (and leave this list); rules that turned out wrong are deleted.
 
-None. Every rule from the lessons so far lives in `CLAUDE.md`, a `docs/*` file or an automated check (see the tables below); add new rules here until the next retro.
+- e2e seeds that count days back from now start from `earlierToday()` in `e2e/seed.ts`, never from now minus a fixed offset ([L-065](#l-065--2026-12-08--ci--two-e2e-specs-failed-only-in-the-first-hour-after-midnight)).
 
 Promoted at the M1 retro (2026-11-16), so read them where they now live:
 
@@ -67,6 +67,12 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 ## Log
 
 _Newest first._
+
+### L-065 · 2026-12-08 · ci · Two e2e specs failed only in the first hour after midnight
+- **What happened:** CI's Device layout job failed on PR #289 at 00:35 UTC in `plateau.spec.ts` and `strength-chart.spec.ts` on every engine; the same specs had passed on that branch hours earlier, and failed on `main` too when run then.
+- **Root cause:** the seeds counted back from one hour before now, so during the first hour of the day every seeded workout landed one local day earlier than intended ("今天" read "12月7日", the plateau span changed). The convention "no tests that depend on the current date" was followed for unit tests with a clock, but these e2e seeds read the real time.
+- **Fix:** `earlierToday()` in `e2e/seed.ts` (an hour ago, or one minute past midnight) for both seeds.
+- **Prevention:** e2e seeds that count days back from now start from `earlierToday()`, never from now minus a fixed offset; added to "Tests" in `docs/conventions.md`.
 
 ### L-064 · 2026-12-04 · ui · The screen went to sleep mid-workout on any page but the workout
 - **What happened:** bw reported that the iPhone screen no longer stayed on with the app open. The wake lock was held only while the workout page was mounted: opening Today or Food during a workout released it, and iOS auto-locked the phone.
