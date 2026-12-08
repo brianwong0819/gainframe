@@ -80,6 +80,27 @@ export interface PendingPhoto {
   stoppedBy: PhotoIssue | 'refused' | 'notEnabled' | null
 }
 
+// Why a question to the coach got no answer: no session on the device, an
+// account outside the AI group, no connection, the daily cap, or any other
+// failure (the API's or the stream's).
+export type CoachFailure = 'signIn' | 'notEnabled' | 'offline' | 'capped' | 'failed'
+
+// One question to the coach and its answer (M6-04), kept on this device only:
+// never synced or exported (ADR-0012), and emptied with the rest of the device
+// on sign-out. `status` is `answering` while the answer streams into `answer`,
+// then `answered`, `declined` (the app shows its own line, M6-01) or `failed`
+// with the reason in `failure`. `reading` names the data tools the coach used,
+// in the order it first used them.
+export interface CoachTurn {
+  id: string
+  askedAt: string
+  question: string
+  status: 'answering' | 'answered' | 'declined' | 'failed'
+  answer: string
+  reading: string[]
+  failure: CoachFailure | null
+}
+
 // Version 1 (M1-02), kept as written: Dexie upgrades an existing database from
 // it, and db/upgrade.test.ts opens it to build the old database.
 export const STORES_V1 = {
@@ -114,6 +135,7 @@ export class GainframeDb extends Dexie {
   // Written by the server and only pulled (M5-06).
   weeklySummaries!: Table<WeeklySummaryRow, string>
   pendingPhotos!: Table<PendingPhoto, string>
+  coachTurns!: Table<CoachTurn, string>
   outbox!: EntityTable<OutboxEntry, 'seq'>
   errors!: EntityTable<ErrorLogEntry, 'seq'>
   settings!: EntityTable<DeviceSetting, 'key'>
@@ -269,6 +291,9 @@ export class GainframeDb extends Dexie {
     this.version(21).stores({ plateauAnalyses: 'id, exerciseId' })
     // M5-06: the server's weekly reports, pulled with the synced tables.
     this.version(22).stores({ weeklySummaries: 'id, weekStart' })
+    // M6-04: the coach conversation, on this device only. UUIDv7 IDs sort by
+    // the time of the question.
+    this.version(23).stores({ coachTurns: 'id' })
   }
 }
 

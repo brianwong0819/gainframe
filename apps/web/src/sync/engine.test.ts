@@ -54,6 +54,7 @@ let unexpected: unknown[]
 // A server that applies every pushed row unless told otherwise and answers
 // pulls with the queued pages, then with nothing.
 const api: ApiClient = {
+  stream: () => Promise.reject(new Error('not used')),
   request: (schema, request) => {
     requests.push(request)
     if (failWith !== undefined) return Promise.reject(failWith)

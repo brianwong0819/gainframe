@@ -47,6 +47,7 @@ let answers: (FoodEstimateResponse | Error)[]
 let sent: number
 
 const api: ApiClient = {
+  stream: () => Promise.reject(new Error('not used')),
   request: (schema) => {
     sent += 1
     const answer = answers.shift() ?? new Error('no answer left')

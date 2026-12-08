@@ -10,6 +10,7 @@ function fakeApi() {
   const bodies: unknown[] = []
   const network = { offline: false }
   const api: ApiClient = {
+    stream: () => Promise.reject(new Error('not used')),
     request: <T>(schema: z.ZodType<T>, request: ApiRequest) => {
       bodies.push(request.body)
       if (network.offline) return Promise.reject(new TypeError('Failed to fetch'))
