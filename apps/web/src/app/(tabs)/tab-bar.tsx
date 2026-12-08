@@ -51,8 +51,8 @@ export function TabBar() {
   const pathname = usePathname().replace(/(.)\/$/, '$1')
   const active = tabs.findIndex((tab) =>
     tab.href === '/'
-      ? // Settings and Progress open from Today, so Today stays selected there.
-        pathname === '/' || /^\/(settings|progress)(\/|$)/.test(pathname)
+      ? // Settings, Progress and the coach open from Today, so Today stays selected there.
+        pathname === '/' || /^\/(settings|progress|coach)(\/|$)/.test(pathname)
       : pathname === tab.href || pathname.startsWith(`${tab.href}/`),
   )
 

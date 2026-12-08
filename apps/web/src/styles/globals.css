@@ -93,6 +93,18 @@
   /* The photo estimate's scan line: down the photo and back while it waits. */
   --animate-scan: scan calc(var(--dur-soft) * 4) var(--ease-fade) infinite alternate;
 
+  /* The coach's reading dot: fades in and out while an answer is on its way. */
+  --animate-breathe: breathe calc(var(--dur-soft) * 2) var(--ease-fade) infinite alternate;
+
+  @keyframes breathe {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0.3;
+    }
+  }
+
   @keyframes scan {
     from {
       transform: translateY(0);
@@ -429,6 +441,16 @@
         bottom: 0;
       }
     }
+  }
+
+  /* A page whose dock belongs at the bottom of the screen even while its
+     content is short (the coach's question field): at least the height left
+     between the body's padding and the tab bar's room. */
+  .fill-screen {
+    min-height: calc(
+      100svh - var(--safe-top) - var(--safe-bottom) - 2 * var(--space-20) - var(--tab-bar-height) -
+        var(--space-8)
+    );
   }
 
   /* Room for the floating tab bar below the last content of a tab screen. */

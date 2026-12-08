@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 
 // Rows written straight into the app's IndexedDB, for tests that need history
 // the UI cannot create in one run (past days).
@@ -44,4 +44,39 @@ export async function put(page: Page, tables: Record<string, unknown[]>) {
       }),
     tables,
   )
+}
+
+// Stores a session whose access token is in the given Cognito groups, as the
+// app does after sign-in, then reloads so the screens read it. The token is
+// not signed: only the API verifies tokens, and this build has no API.
+export async function signInAs(page: Page, groups: string[]) {
+  // The note appears once the app has opened its database and read the session.
+  await expect(page.getByText(/AI 功能/)).toBeVisible()
+  const payload = Buffer.from(JSON.stringify({ sub: 'e2e-user', 'cognito:groups': groups }))
+  const session = {
+    userId: 'e2e-user',
+    email: 'e2e@example.com',
+    accessToken: `header.${payload.toString('base64url')}.signature`,
+    accessExpiresAt: '2099-01-01T00:00:00.000Z',
+    refreshToken: 'refresh',
+  }
+  await page.evaluate(
+    (value) =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open('gainframe')
+        open.onerror = () => {
+          reject(new Error('IndexedDB did not open'))
+        }
+        open.onsuccess = () => {
+          const transaction = open.result.transaction('settings', 'readwrite')
+          transaction.objectStore('settings').put({ key: 'authSession', value })
+          transaction.oncomplete = () => {
+            open.result.close()
+            resolve()
+          }
+        }
+      }),
+    JSON.stringify(session),
+  )
+  await page.reload()
 }

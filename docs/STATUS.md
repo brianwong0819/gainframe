@@ -3,7 +3,7 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** M5 Insights is done apart from M5-07's first real run (retro 2026-12-06, `docs/LESSONS.md`); M6 AI coach is next. M2, M3 and M5 wait only on bw's device and computer checks below.
-- **Current task:** M6-04 Coach UI: design the coach screen first (entry point, answer card, the streaming, empty, loading, error, offline and outside-`ai` states; "Coach screen" at the top of M6 in `docs/ROADMAP.md`), then build it on `POST /api/coach`. M6-03 (the endpoint, ADR-0012) is built and is ticked when the first real question on the phone cites the user's numbers. M6-01 (coach topic scope, `pnpm eval:coach`, now prompt v2) waits for its first real run (below). Motion 15 is still to do in its own PR after reading its upgrade notes, TypeScript 7 stays blocked by typescript-eslint, `@types/node` stays on 24 to match the Lambda runtime.
+- **Current task:** M6-04 Coach UI: `/coach` below Today is built ("Coach" in `docs/design-system.md`); next, starter questions worked out from the user's data and a link from the plateau card. M6-03 (the endpoint, ADR-0012) is ticked when the first real question on the phone cites the user's numbers. M6-01 (coach topic scope, `pnpm eval:coach`, now prompt v2) waits for its first real run (below). Motion 15 is still to do in its own PR after reading its upgrade notes, TypeScript 7 stays blocked by typescript-eslint, `@types/node` stays on 24 to match the Lambda runtime.
 - **Last updated:** 2026-12-07
 
 ## Now
@@ -41,6 +41,7 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 
 ## Blocked on bw
 
+- Coach (M6-03, M6-04): on the iPhone, open the prod app signed in as a member of `ai`, Today → 教练, and ask "我的卧推为什么停了？" (or any lift you train). Check that the answer streams in, names real figures from your log, and that the line under it says what it read. Ask two more questions; if they feel smooth and the numbers are right, M6-03 and M6-04 are ticked.
 - Lock-screen notifications (M5-01): on the iPhone, open the prod app from the Home Screen, signed in; Settings → 锁屏通知 → turn on → Allow → 发一条测试通知, then lock the phone and check the notification arrives and a tap opens Settings.
 - Evening protein nudge (M5-03): on a day with at least 12 working sets and more than a quarter of the protein target still to eat, with notifications on, check that one "睡前把蛋白补上" notification arrives between 18:00 and 21:00 and a tap opens Today. Open Settings once first, so the device registers its language.
 - Low-volume card (M5-03): when a muscle group you trained in the last four weeks gets under 5 sets two weeks running, check that Today shows "训练量提醒" under the workout row, that "找…动作" opens that group's exercises with a working back link, and that the × hides it on the iPhone and on another signed-in device until Monday.

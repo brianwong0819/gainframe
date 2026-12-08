@@ -17,6 +17,7 @@ export const pages: { name: string; path: string; parent?: string }[] = [
   { name: 'food-photo', path: '/food/photo', parent: '/food' },
   { name: 'food-describe', path: '/food/describe', parent: '/food/add' },
   { name: 'progress', path: '/progress', parent: '/' },
+  { name: 'coach', path: '/coach', parent: '/' },
   { name: 'weight', path: '/progress/weight', parent: '/progress' },
   { name: 'exercise-progress', path: '/progress/exercise', parent: '/progress' },
   { name: 'volume', path: '/progress/volume', parent: '/progress' },
