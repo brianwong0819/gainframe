@@ -54,7 +54,7 @@ Short on purpose. If a rule here is enforceable by ESLint, TypeScript or CI, it 
 - **Device layout (Playwright, `apps/web/e2e/layout.spec.ts`):** every page on six iPhone and Android sizes, light and dark, with simulated safe-area insets (pull requests run two of them; `main` runs all six). Add each new page to its list. Details: "Device QA" in `docs/design-system.md`.
 - **Critical flows (Playwright, `apps/web/e2e/offline.spec.ts`):** the whole workout flow offline from the service worker's precache, the one spec that allows the service worker. It also asserts that in-app navigation offline stays in one document (L-041). A change to the worker, routing or the workout flow keeps it green.
 - Every Dexie schema version after v1 gets an upgrade test: open at the previous version with fixture rows, upgrade, assert the rows survive. Data on the phone cannot be repaired from the server. An upgrade function names the tables of its own version; it never iterates a list that grows later, such as `syncedTableNameSchema.options`, because a later table is not part of that step's transaction (L-048).
-- Fixtures are explicit and small; no snapshot tests of large objects; no tests that depend on the current date (inject a clock).
+- Fixtures are explicit and small; no snapshot tests of large objects; no tests that depend on the current date (inject a clock). An e2e seed that counts days back from now starts from `earlierToday()` in `e2e/seed.ts`, so it does not land on yesterday in the first hour of the day (L-065).
 - A bug fix starts with a failing test that reproduces it.
 
 ## Git
