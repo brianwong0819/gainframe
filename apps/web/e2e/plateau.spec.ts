@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
-import { DAY_MS, earlierToday, put, uuidv7 } from './seed'
+import { DAY_MS, earlierToday, put, signInAs, uuidv7 } from './seed'
 
 // ROADMAP M4-13 and M5-04: a bench press whose estimated 1RM has not passed
 // its best of 30 days ago in five workouts shows the plateau in amber on the
@@ -167,4 +167,19 @@ test('a bodyweight exercise with added load is not called stuck', async ({ page 
   const row = page.getByRole('link', { name: '引体向上 的力量变化' })
   await expect(row).toBeVisible()
   await expect(row.getByText('4 周没涨')).toHaveCount(0)
+})
+
+// M6-04: for a member of the AI group the plateau card opens the coach with
+// the question about that lift filled in, and the coach's first suggested
+// question names the same lift.
+test('a flat lift can be taken to the coach in one tap', async ({ page }) => {
+  await seedFlat(page, BENCH, 60)
+  await signInAs(page, ['ai'])
+  await page.goto(`/progress/exercise#${BENCH}`)
+  await page.getByRole('link', { name: '问教练' }).click()
+  await expect(page).toHaveURL(/\/coach\/?$/)
+  await expect(page.getByRole('textbox', { name: '问题' })).toHaveValue(
+    /卧推 \d+ 周没涨，为什么？$/,
+  )
+  await expect(page.getByRole('button', { name: /卧推 \d+ 周没涨，为什么？$/ })).toBeVisible()
 })

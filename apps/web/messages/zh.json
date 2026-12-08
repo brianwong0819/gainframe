@@ -1267,7 +1267,9 @@
     "starters": {
       "stalled": "我哪个动作停滞了？为什么？",
       "protein": "我最近蛋白质吃够了吗？",
-      "next": "下周训练该怎么调整？"
+      "next": "下周训练该怎么调整？",
+      "stalledLift": "{exercise} {weeks} 周没涨，为什么？",
+      "proteinGap": "今天还差 {grams} g 蛋白，接下来吃什么好？"
     },
     "label": "问题",
     "placeholder": "问训练、饮食或恢复的问题",
@@ -1294,6 +1296,7 @@
     },
     "retry": "再问一次",
     "clear": "清空",
-    "clearConfirm": "再点一次清空"
+    "clearConfirm": "再点一次清空",
+    "askAbout": "问教练"
   }
 }

@@ -13,7 +13,10 @@ import { useCallback } from 'react'
 import { db } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 import { formatShortDay } from '@/features/history/dates'
+import { setPendingQuestion } from '@/features/coach/pending'
+import { useAiAccess } from '@/features/food/ai-access'
 import { formatSetWeight } from '@/features/workout/exercise-info'
+import { PressableLink } from '@/ui/pressable'
 
 // The model's explanation of this plateau (M5-05), pulled from the server:
 // the latest live analysis for the exercise and the same best workout, with
@@ -45,15 +48,19 @@ function usePlateauAnalysis(exerciseId: string, bestDate: string) {
  */
 export function PlateauCard({
   exerciseId,
+  exerciseName,
   verdict,
 }: {
   exerciseId: string
+  exerciseName: string
   verdict: PlateauVerdict
 }) {
   const t = useTranslations('progress.strength.plateau')
   const tMuscle = useTranslations('muscle')
   const tWorkout = useTranslations('workout')
+  const tCoach = useTranslations('coach')
   const locale = useLocale()
+  const aiAccess = useAiAccess()
   const { plateau, advice, unit, bodyweight } = verdict
   const sets = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 })
   const weight = (kg: number) =>
@@ -141,6 +148,17 @@ export function PlateauCard({
           count: plateau.workoutsSince,
         })}
       </p>
+      {aiAccess === 'allowed' && (
+        <PressableLink
+          href="/coach"
+          onClick={() => {
+            setPendingQuestion(tCoach('starters.stalledLift', { exercise: exerciseName, weeks }))
+          }}
+          className="self-start rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink"
+        >
+          {tCoach('askAbout')}
+        </PressableLink>
+      )}
     </section>
   )
 }

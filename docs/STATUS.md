@@ -3,7 +3,7 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** M5 Insights is done apart from M5-07's first real run (retro 2026-12-06, `docs/LESSONS.md`); M6 AI coach is next. M2, M3 and M5 wait only on bw's device and computer checks below.
-- **Current task:** M6-04 Coach UI: `/coach` below Today is built ("Coach" in `docs/design-system.md`); next, starter questions worked out from the user's data and a link from the plateau card. M6-03 (the endpoint, ADR-0012) is ticked when the first real question on the phone cites the user's numbers. M6-01 (coach topic scope, `pnpm eval:coach`, now prompt v2) waits for its first real run (below). Motion 15 is still to do in its own PR after reading its upgrade notes, TypeScript 7 stays blocked by typescript-eslint, `@types/node` stays on 24 to match the Lambda runtime.
+- **Current task:** M6-04 Coach UI: `/coach` below Today is built ("Coach" in `docs/design-system.md`) and ticked with M6-03 after bw's phone check (below); then M6-05, the coach eval with fixed user data. M6-03 (the endpoint, ADR-0012) is ticked when the first real question on the phone cites the user's numbers. M6-01 (coach topic scope, `pnpm eval:coach`, now prompt v2) waits for its first real run (below). Motion 15 is still to do in its own PR after reading its upgrade notes, TypeScript 7 stays blocked by typescript-eslint, `@types/node` stays on 24 to match the Lambda runtime.
 - **Last updated:** 2026-12-07
 
 ## Now
