@@ -517,9 +517,30 @@ describe('progression', () => {
     return slot
   }
 
-  it('starts one weight step heavier after every set reached the top of the range', async () => {
+  it('keeps the weight and counts down after reaching the top once', async () => {
+    const day = await planDay(DUMBBELL_PRESS)
+    await logDay(day.id, 20, [12, 12, 12])
+    const slot = await nextDay(day.id)
+    // Same weight, aiming at last time's 12 reps again.
+    expect(slot.sets.map((set) => [set.weightKg, set.reps])).toEqual([
+      [20, 12],
+      [20, 12],
+      [20, 12],
+    ])
+    expect(slot.progression).toEqual({
+      kind: 'building',
+      sets: 3,
+      reps: 12,
+      done: 1,
+      workouts: 2,
+      then: 'heavier',
+    })
+  })
+
+  it('starts one weight step heavier after reaching the top twice in a row', async () => {
     await repos.weightSteps.create({ equipment: 'dumbbell', weightUnit: 'kg', step: 2.5 })
     const day = await planDay(DUMBBELL_PRESS)
+    await logDay(day.id, 20, [12, 12, 12])
     await logDay(day.id, 20, [12, 12, 12])
     const slot = await nextDay(day.id)
     expect(slot.sets.map((set) => [set.weightKg, set.reps])).toEqual([
@@ -527,7 +548,14 @@ describe('progression', () => {
       [22.5, 8],
       [22.5, 8],
     ])
-    expect(slot.progression).toEqual({ kind: 'heavier', sets: 3, reps: 12, step: 2.5, unit: 'kg' })
+    expect(slot.progression).toEqual({
+      kind: 'heavier',
+      sets: 3,
+      reps: 12,
+      workouts: 2,
+      step: 2.5,
+      unit: 'kg',
+    })
     // The last-time column still shows what was done.
     expect(slot.previous.map((set) => set.weightKg)).toEqual([20, 20, 20])
   })
@@ -551,6 +579,7 @@ describe('progression', () => {
 
   it('adds reps, not load, to a bodyweight exercise', async () => {
     const day = await planDay(DIP)
+    await logDay(day.id, 0, [12, 12, 12])
     await logDay(day.id, 0, [12, 13, 12])
     const slot = await nextDay(day.id)
     expect(slot.sets.map((set) => [set.weightKg, set.reps])).toEqual([
@@ -569,6 +598,13 @@ describe('progression', () => {
     if (set === undefined) throw new Error('No set')
     await complete(set.id, toKg(45, 'lb'), 12)
     await session.finish(first.id)
+    advance(86_400_000)
+    const again = await session.start(ZONE)
+    await session.addExercise(again.id, DUMBBELL_PRESS)
+    const [repeat] = (await session.loadActive())?.slots[0]?.sets ?? []
+    if (repeat === undefined) throw new Error('No set')
+    await complete(repeat.id, toKg(45, 'lb'), 12)
+    await session.finish(again.id)
     advance(86_400_000)
 
     const second = await session.start(ZONE)

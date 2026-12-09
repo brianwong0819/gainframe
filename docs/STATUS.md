@@ -36,7 +36,7 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 - History: the swipe to delete does not fight vertical scrolling; editing a past set updates its figures.
 - Design review: the workout header and finish prompt, the Workout and Today tabs, the summary's comparison with last time, the compact history, the rest sheet's next set, the plan editor's pencil and day menu, and the library's best sets all read well and nothing is cut off.
 - Plateau (M5-04): a stalled lift's card names the weeks since its best and the muscle's sets a week in them; a bodyweight exercise stuck at its most reps suggests added load or a harder variant.
-- M4 smart rules: a full rep range prefills one step heavier with its reason line; the energy target card, "再记一次" and "跟昨天早餐一样？", the amber plateau verdict and the evening protein line read well and are right for real data.
+- M4 smart rules: a full rep range reached twice in a row prefills one step heavier with its reason line, and once shows "下次再做满就加重量" (M4-15); the energy target card, "再记一次" and "跟昨天早餐一样？", the amber plateau verdict and the evening protein line read well and are right for real data.
 - Settings: Diagnostics shows errors and copies a report; the export saves to Files; "A new version is ready" appears after a deploy and updates.
 
 ## Blocked on bw

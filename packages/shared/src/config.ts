@@ -38,11 +38,13 @@ export const domainConfig = {
   // An exercise added to a plan day: the common hypertrophy range.
   newPlanItem: { targetSets: 3, repsMin: 8, repsMax: 12 },
   // Double progression (M4-10): after every working set reached the top of
-  // its rep range, the next workout adds one weight step; a bodyweight
-  // exercise adds `bodyweightReps` to each set instead. After this many
-  // workouts in a row with a set below the bottom of the range, the weight is
-  // kept and the reason shown.
-  progression: { bodyweightReps: 1, missedWorkouts: 2 },
+  // its rep range in `topWorkouts` workouts in a row, the next workout adds
+  // one weight step; a bodyweight exercise adds `bodyweightReps` to each set
+  // instead. Two, not one: a top reached once may have been barely finished,
+  // and a second workout shows the reps are owned before the load goes up.
+  // After `missedWorkouts` workouts in a row with a set below the bottom of
+  // the range, the weight is kept and the reason shown.
+  progression: { bodyweightReps: 1, missedWorkouts: 2, topWorkouts: 2 },
   // The rest timer: one tap on -15 s / +15 s, and the rest for an exercise
   // that cannot be found (its default rest is unknown).
   rest: { stepS: 15, fallbackS: 90 },
