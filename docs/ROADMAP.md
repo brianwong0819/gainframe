@@ -175,6 +175,8 @@ Smart defaults (bw, 2026-12-01: the first five of the ranked review, in this ord
   Built (PR `m4/13-plateau-verdict`): `plateauOf`, `plateauAdvice` and `latestSlots` in `packages/shared/src/domain/plateau.ts`; `e2e/plateau.spec.ts`. Bodyweight exercises (most reps) are not judged yet.
 - [x] **M4-14 Protein after a hard session**: the first rule of M5-03 moves here, on the device and without push: on a day with at least a configured number of working sets and a protein gap above a configured share of the target after `proteinPace.toHour` minus a margin, Today's verdict line names the session and its working sets ("今天练了腿 · 16 组 · 睡前把蛋白补上"; the gap is already the card's large number) and the existing "Fill it with your usual" list follows it (`proteinAfterSession`, `domainConfig.proteinAfterSession`: 12 sets, 25% of the target, from 18:00).
   Verify: fixture tests for the rule (training day, rest day, gap closed, too early); the line shows on Today.
+- [ ] **M4-15 Progression confirmed before adding weight** (bw, 2026-12-09): one workout at the top of the range may have been barely finished, so M4-10 adds weight only after every working set reached the top in `topWorkouts` workouts in a row (default 2), each at no lighter weight than the latest (and, for a bodyweight exercise, no fewer reps). Until then the weight stays, the reps prefill last time's top, and the reason line counts down ("上次 3 组都做满 12 次 · 下次再做满就加重量"). A synced setting turns the suggestion off and sets the number of workouts (1 to 4), on the weight-step page; with it off, sets start exactly as last time.
+  Verify: fixture tests for one top, two tops, a lighter earlier top and bodyweight reps; e2e for the countdown line and the heavier weight; the setting survives a sign-in on a second device.
 
 - [x] **M4-05 Wide layout** (done last in the milestone; it keeps its number because ADR-0004 refers to it): two-column desktop layout for reviewers on laptops.
   Verify: no stretched single-column pages at 1440 px.
@@ -234,6 +236,7 @@ Checked against the code at the M5 retro (2026-12-06). Open points for the tasks
   Verify: 👤 three questions on the phone feel smooth.
 - [ ] **M6-05 Coach eval**: fixed user data and questions; checks tool choice and refusals.
   Verify: `pnpm eval:coach` passes.
+  Built (2026-12-09, PRs `m6/05-coach-eval-user` and `m6/05-coach-eval`, tested with the fake provider and real Postgres; ticked with M6-01 after the first real run on bw's computer): a fixed user seeded into the local Postgres (`apps/api/evals/coach/user.ts`, figures pinned by `user.int.test.ts`), 14 data questions with their tools and figures (`cases.ts`, `checks.ts`), and every question asked through `createCoach`'s tool loop.
 
 ## M7 Polish and showcase (weeks 17–18)
 

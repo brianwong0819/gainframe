@@ -209,12 +209,15 @@ describe('plateau job (real Postgres)', () => {
     const request = provider.requests[0]?.messages[0]?.content[0]
     expect(request?.type === 'text' && request.text).toContain('Exercise: Barbell bench press')
 
-    // Written under the sync state with the user's latest version, so a pull sees it.
+    // Written under the sync state with a version of the user's, so a pull sees it. The
+    // weekly job's test runs over every user of the shared database and may write this
+    // user a summary meanwhile (L-066), so later versions and other tables are allowed.
     const [state] = await db.select().from(syncState).where(eq(syncState.userId, userId))
-    expect(saved.serverVersion).toBe(state?.serverVersion)
-    const pulled = await pullRows(db, userId, (state?.serverVersion ?? 1) - 1)
-    expect(pulled.rows.map(({ table, row }) => [table, row.id])).toEqual([
-      ['plateauAnalyses', saved.id],
+    expect(state?.serverVersion).toBeGreaterThanOrEqual(saved.serverVersion)
+    const pulled = await pullRows(db, userId, saved.serverVersion - 1)
+    expect(pulled.rows.map(({ table, row }) => [table, row.id])).toContainEqual([
+      'plateauAnalyses',
+      saved.id,
     ])
     expect(sent.map(({ notification }) => [notification.title, notification.navigate])).toEqual([
       ['杠铃卧推 4 周没涨', `https://app.test/progress/exercise#${bench.id}`],

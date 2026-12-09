@@ -24,6 +24,8 @@ interface CoachDeps {
   provider: AiProvider
   usage: UsageStore
   now?: () => Date
+  // The served version unless the eval (`pnpm eval:coach`) compares another.
+  promptVersion?: number
 }
 
 const FAILURE_CODES = {
@@ -41,8 +43,10 @@ const addUsage = (a: AiUsage, b: AiUsage): AiUsage => ({
 })
 
 // The earlier turns as the model wrote them, so it reads its own replies.
-function historyMessages(request: CoachRequest): AiMessage[] {
-  const { request: wrap } = coachPrompt(aiConfig.features.coach.promptVersion)
+function historyMessages(
+  request: CoachRequest,
+  wrap: (question: string, locale: CoachRequest['locale']) => string,
+): AiMessage[] {
   return request.history.flatMap((turn): AiMessage[] => [
     { role: 'user', content: [{ type: 'text', text: wrap(turn.question, request.locale) }] },
     {
@@ -52,9 +56,14 @@ function historyMessages(request: CoachRequest): AiMessage[] {
   ])
 }
 
-export function createCoach({ provider, usage, now = () => new Date() }: CoachDeps) {
+export function createCoach({
+  provider,
+  usage,
+  now = () => new Date(),
+  promptVersion = aiConfig.features.coach.promptVersion,
+}: CoachDeps) {
   const config = aiConfig.features.coach
-  const prompt = coachPrompt(config.promptVersion)
+  const prompt = coachPrompt(promptVersion)
   const tools = coachToolDefinitions()
   const jsonSchema = z.toJSONSchema(coachReplySchema)
 
@@ -97,7 +106,7 @@ export function createCoach({ provider, usage, now = () => new Date() }: CoachDe
           feature: 'coach',
           provider: provider.name,
           model: config.model,
-          promptVersion: config.promptVersion,
+          promptVersion,
           outcome,
           latencyMs: Math.round(performance.now() - start),
           inputTokens: tokens.inputTokens,
@@ -116,7 +125,7 @@ export function createCoach({ provider, usage, now = () => new Date() }: CoachDe
       }
 
       const messages: AiMessage[] = [
-        ...historyMessages(request),
+        ...historyMessages(request, prompt.request),
         {
           role: 'user',
           content: [{ type: 'text', text: prompt.request(request.question, request.locale) }],
@@ -223,7 +232,7 @@ export function createCoach({ provider, usage, now = () => new Date() }: CoachDe
             type: 'done',
             reply: reply.data,
             model: config.model,
-            promptVersion: config.promptVersion,
+            promptVersion,
           })
           finish('ok')
           return

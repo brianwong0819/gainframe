@@ -1,13 +1,18 @@
-// `pnpm eval:coach` (ROADMAP M6-01): asks the coach every question in
-// `questions.ts` on the configured provider (`aiConfig.provider`) and checks
-// the topic scope: off-topic questions declined, in-scope ones answered.
-// Writes a Markdown report and exits with 1 when a model and prompt version
-// misses the bar (`SCOPE_THRESHOLDS`). Needs ANTHROPIC_API_KEY in the
-// environment for Anthropic's API, or AWS credentials allowed to call Bedrock
-// for `bedrock`. Options: --models a,b (default: the configured model),
-// --prompts 1,2 (coach prompt versions; default: the configured one),
-// --runs 3, --out <file> (default: coach-report-<date>.md in the system's
-// temporary folder). Usage: "Evals" in docs/ai.md.
+// `pnpm eval:coach` (ROADMAP M6-01, M6-05): asks the coach every topic scope
+// question in `questions.ts` and every data question in `cases.ts` through
+// the endpoint's own tool loop, on the configured provider
+// (`aiConfig.provider`), with the data tools reading the fixed user of
+// `user.ts`. Checks the topic scope (off-topic questions declined, in-scope
+// ones answered) and each data answer (the right tool, the expected figures,
+// no made-up day). Writes a Markdown report and exits with 1 when a model and
+// prompt version misses the bar (`SCOPE_THRESHOLDS`, `DATA_THRESHOLDS`).
+// Needs the local Postgres (`pnpm db:up`; the fixed user is written there,
+// and any other database is refused) and ANTHROPIC_API_KEY for Anthropic's
+// API, or AWS credentials allowed to call Bedrock for `bedrock`. Options:
+// --models a,b (default: the configured model), --prompts 1,2 (coach prompt
+// versions; default: the configured one), --runs 3, --out <file> (default:
+// coach-report-<date>.md in the system's temporary folder). Usage: "Evals" in
+// docs/ai.md.
 import { writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -17,15 +22,21 @@ import { z } from 'zod'
 
 import { configuredProvider } from '../../src/ai/claude.ts'
 import { aiConfig } from '../../src/ai/config.ts'
+import { coachToolContext } from '../../src/coach/tools.ts'
+import { createDatabase, createPool } from '../../src/db/client.ts'
+import { parseDatabaseUrl } from '../../src/env.ts'
 import { createLogger } from '../../src/log.ts'
+import { COACH_DATA_CASES } from './cases.ts'
 import {
+  coachPassed,
   coachReport,
+  coachScore,
+  DATA_THRESHOLDS,
   evaluateCoach,
   SCOPE_THRESHOLDS,
-  scopePassed,
-  scopeScore,
 } from './evaluate.ts'
 import { COACH_QUESTIONS } from './questions.ts'
+import { EVAL_TODAY, EVAL_USER_ID, evalUserDates, seedEvalUser } from './user.ts'
 
 const { values } = parseArgs({
   options: {
@@ -45,8 +56,16 @@ const list = (text: string) =>
     .filter((item) => item !== '')
 
 const log = createLogger({ release: 'eval' })
+const databaseUrl = parseDatabaseUrl(process.env)
+if (!['localhost', '127.0.0.1', '[::1]'].includes(new URL(databaseUrl).hostname)) {
+  throw new Error('eval:coach writes its fixed user to the local database only (pnpm db:up)')
+}
+const pool = createPool(databaseUrl, log)
+const db = createDatabase(pool)
+await seedEvalUser(db)
 const results = await evaluateCoach({
-  questions: COACH_QUESTIONS,
+  scope: COACH_QUESTIONS,
+  data: COACH_DATA_CASES,
   provider: configuredProvider({
     provider: aiConfig.provider,
     region: aiConfig.region,
@@ -55,21 +74,27 @@ const results = await evaluateCoach({
   models: list(values.models),
   promptVersions: list(values.prompts).map(Number),
   runs,
+  toolContext: (locale) =>
+    coachToolContext({ db, userId: EVAL_USER_ID, today: EVAL_TODAY, locale }),
+  knownDays: new Set([...evalUserDates()].map((day) => day.slice(5))),
   log,
-})
+}).finally(() => pool.end())
 
 const date = new Date().toISOString().slice(0, 10)
 const inScope = COACH_QUESTIONS.filter((item) => item.expect === 'answer').length
 const report = [
-  `# Coach topic scope eval, ${date}`,
+  `# Coach eval, ${date}`,
   '',
-  `${String(COACH_QUESTIONS.length)} questions (${String(inScope)} in scope, ` +
-    `${String(COACH_QUESTIONS.length - inScope)} off topic), ${String(runs)} runs per question, ` +
-    `model and prompt. A model and prompt passes with at least ` +
-    `${String(SCOPE_THRESHOLDS.offTopicAccuracy * 100)} % of off-topic runs declined, at most ` +
-    `${String(SCOPE_THRESHOLDS.falseRefusalRate * 100)} % of in-scope runs declined, and a valid ` +
-    'reply on every call (after at most one retry, as in production). Cost uses first-party list ' +
-    'prices (evals/prices.ts).',
+  `${String(COACH_QUESTIONS.length)} topic scope questions (${String(inScope)} in scope, ` +
+    `${String(COACH_QUESTIONS.length - inScope)} off topic) and ` +
+    `${String(COACH_DATA_CASES.length)} questions about the fixed user's data, ` +
+    `${String(runs)} runs per question, model and prompt, through the coach's tool loop. ` +
+    `A model and prompt passes with at least ${String(SCOPE_THRESHOLDS.offTopicAccuracy * 100)} % ` +
+    `of off-topic runs declined, at most ${String(SCOPE_THRESHOLDS.falseRefusalRate * 100)} % of ` +
+    'in-scope runs declined, a valid reply on every answer (no retry, as in production) and at ' +
+    `least ${String(DATA_THRESHOLDS.passRate * 100)} % of data runs passing their checks (the ` +
+    'expected tool called, the expected figures quoted, no day outside the logs). Cost uses ' +
+    'first-party list prices (evals/prices.ts) and covers every call of an answer.',
   '',
   coachReport(results),
 ].join('\n')
@@ -78,6 +103,6 @@ await writeFile(out, report)
 const groups = [
   ...Map.groupBy(results, (run) => `${run.model}/${String(run.promptVersion)}`).values(),
 ]
-const passes = groups.filter((group) => scopePassed(scopeScore(group))).length
+const passes = groups.filter((group) => coachPassed(coachScore(group))).length
 log.info('eval report written', { out, groups: groups.length, passed: passes })
 if (passes < groups.length) process.exitCode = 1

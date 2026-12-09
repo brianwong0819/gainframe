@@ -99,7 +99,7 @@ test('a suggested question tapped as soon as it shows is asked', async ({ page }
 })
 
 // bw's iPhone, keyboard open (2026-12-08): the field floated mid-screen and
-// the page had scrolled the back link and header away (L-066). The page now
+// the page had scrolled the back link and header away (L-067). The page now
 // follows the visual viewport: the back link stays at the top, the field ends
 // on the keyboard, the conversation scrolls on its own and ends in view. The
 // keyboard is stood in for by a shorter visual viewport, as in sheet.spec.ts.

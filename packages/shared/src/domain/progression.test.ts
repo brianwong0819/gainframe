@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { WorkoutSet } from '../schemas/workout.ts'
-import { progressedSets, progressionFor } from './progression.ts'
+import { type Progression, progressedSets, progressionFor } from './progression.ts'
 
 const range = { repsMin: 8, repsMax: 12 }
 
@@ -26,7 +26,7 @@ function set(fields: Partial<WorkoutSet> & Pick<WorkoutSet, 'weightKg' | 'reps'>
   }
 }
 
-const barbell = { range, bodyweight: false, step: 2.5, unit: 'kg' } as const
+const barbell = { range, bodyweight: false, step: 2.5, unit: 'kg', topWorkouts: 1 } as const
 
 describe('progressionFor', () => {
   it('adds one step when every working set reached the top of the range', () => {
@@ -41,6 +41,7 @@ describe('progressionFor', () => {
       kind: 'heavier',
       sets: 3,
       reps: 12,
+      workouts: 1,
       step: 2.5,
       unit: 'kg',
     })
@@ -88,7 +89,62 @@ describe('progressionFor', () => {
       kind: 'moreReps',
       sets: 2,
       reps: 12,
+      workouts: 1,
       addReps: 1,
+    })
+  })
+
+  describe('with two workouts at the top required', () => {
+    const twice = { ...barbell, topWorkouts: 2 }
+    const top = (weightKg: number, reps = 12) => [set({ weightKg, reps }), set({ weightKg, reps })]
+
+    it('waits after the first workout at the top and says how many are done', () => {
+      const lastTime = top(60)
+      const before = [set({ weightKg: 60, reps: 12 }), set({ weightKg: 60, reps: 10 })]
+      expect(progressionFor({ ...twice, performances: [lastTime, before] })).toEqual({
+        kind: 'building',
+        sets: 2,
+        reps: 12,
+        done: 1,
+        workouts: 2,
+        then: 'heavier',
+      })
+    })
+
+    it('adds weight after two workouts in a row at the top', () => {
+      expect(progressionFor({ ...twice, performances: [top(60), top(60)] })).toMatchObject({
+        kind: 'heavier',
+        workouts: 2,
+      })
+    })
+
+    it('does not count a top reached at a lighter weight', () => {
+      // 57.5 kg was done twice, then 60 kg once: 60 kg needs its own second time.
+      const performances = [top(60), top(57.5), top(57.5)]
+      expect(progressionFor({ ...twice, performances })).toMatchObject({
+        kind: 'building',
+        done: 1,
+      })
+    })
+
+    it('counts a heavier earlier workout', () => {
+      expect(progressionFor({ ...twice, performances: [top(60), top(62.5)] })).toMatchObject({
+        kind: 'heavier',
+      })
+    })
+
+    it('counts reps for a bodyweight exercise, which rise after each step', () => {
+      const bodyweight = { ...twice, bodyweight: true }
+      // 13 reps once after two workouts of 12: 13 needs its own second time.
+      const performances = [top(0, 13), top(0, 12), top(0, 12)]
+      expect(progressionFor({ ...bodyweight, performances })).toMatchObject({
+        kind: 'building',
+        done: 1,
+        then: 'moreReps',
+      })
+      expect(
+        progressionFor({ ...bodyweight, performances: [top(0, 13), top(0, 13)] }),
+      ).toMatchObject({ kind: 'moreReps', workouts: 2 })
     })
   })
 
@@ -131,11 +187,20 @@ describe('progressedSets', () => {
     expect(progressedSets(lastTime, progression, range)[0]).toMatchObject({ weightKg: 5, reps: 13 })
   })
 
-  it('returns last time unchanged when the weight is held or nothing changes', () => {
+  it('returns last time unchanged when the weight is held, building or nothing changes', () => {
     const lastTime = [set({ weightKg: 60, reps: 7 })]
     expect(progressedSets(lastTime, { kind: 'hold', reps: 8, workouts: 2 }, range)).toEqual(
       lastTime,
     )
+    const building: Progression = {
+      kind: 'building',
+      sets: 1,
+      reps: 12,
+      done: 1,
+      workouts: 2,
+      then: 'heavier',
+    }
+    expect(progressedSets(lastTime, building, range)).toEqual(lastTime)
     expect(progressedSets(lastTime, null, range)).toEqual(lastTime)
   })
 })

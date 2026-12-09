@@ -8,7 +8,7 @@ import { BackLink } from '@/ui/back-link'
 import { useVisualViewport } from '@/ui/use-visual-viewport'
 
 // The coach, below Today (M6-04). The page follows the visual viewport, so the
-// keyboard shortens it instead of covering its field (L-066).
+// keyboard shortens it instead of covering its field (L-067).
 export default function CoachPage() {
   const tToday = useTranslations('today')
   const screen = useRef<HTMLElement>(null)

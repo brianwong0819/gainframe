@@ -40,7 +40,7 @@ const deps = {
  * The coach (/coach, M6-04; "Coach" in docs/design-system.md): the
  * conversation kept on this device, newest at the bottom, and a field docked
  * above the keyboard. Rendered in a `.viewport-screen`: the back link and
- * header stay at the top while the conversation scrolls on its own (L-066).
+ * header stay at the top while the conversation scrolls on its own (L-067).
  * One question at a time; the field stays closed while an answer streams,
  * offline, and for an account outside the AI group.
  */

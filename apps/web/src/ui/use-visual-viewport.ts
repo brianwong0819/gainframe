@@ -6,7 +6,7 @@ import { type RefObject, useEffect } from 'react'
  * `active`, this sets `--viewport-top`, `--viewport-height` and
  * `--viewport-below` (the height hidden below the visual viewport) on the
  * element from `window.visualViewport`, which the keyboard does shrink, so a
- * fixed element can follow it (L-035, L-066). The values stay after it ends,
+ * fixed element can follow it (L-035, L-067). The values stay after it ends,
  * so a closing sheet does not jump during its exit.
  */
 export function useVisualViewport(target: RefObject<HTMLElement | null>, active = true) {

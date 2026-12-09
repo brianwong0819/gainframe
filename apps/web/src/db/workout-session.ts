@@ -115,7 +115,8 @@ export function createWorkoutSession(
     const earlier = sets.filter((set) => earlierIds.has(set.workoutId) && set.completedAt !== null)
     const performances: WorkoutSet[][] = []
     let before = workout.startedAt
-    while (performances.length < domainConfig.progression.missedWorkouts) {
+    const { missedWorkouts, topWorkouts } = domainConfig.progression
+    while (performances.length < Math.max(missedWorkouts, topWorkouts)) {
       const performance = previousPerformance({ exerciseId, before, workouts, sets })
       const from = workouts.find(({ id }) => id === performance[0]?.workoutId)
       if (from === undefined) break
@@ -148,6 +149,7 @@ export function createWorkoutSession(
       bodyweight: equipment === 'bodyweight',
       step: weightStepFor(equipment, unit, await weightSteps.all()),
       unit,
+      topWorkouts: domainConfig.progression.topWorkouts,
     })
   }
 
@@ -164,8 +166,15 @@ export function createWorkoutSession(
     return repos.workoutSets.update(set.id, { weightKg })
   }
 
+  // moreReps sets the reps itself, and building aims to repeat last time's
+  // top of the range, so both start from last time's reps.
+  function keepsReps(progression: Progression | null): boolean {
+    return progression?.kind === 'moreReps' || progression?.kind === 'building'
+  }
+
   // A set starts from last time's, after the progression: one step heavier
-  // when every working set reached the top of the range, or with more reps
+  // when every working set reached the top of the range in enough workouts
+  // in a row, or with more reps
   // for a bodyweight exercise. Otherwise a slot from a plan prefills the low
   // end of its rep range; the weight and kind still come from last time.
   async function createSet(slot: WorkoutExercise, workout: Workout): Promise<WorkoutSet> {
@@ -184,7 +193,7 @@ export function createWorkoutSession(
       exerciseId: slot.exerciseId,
       position: nextPosition(all),
       ...values,
-      reps: progression?.kind === 'moreReps' ? values.reps : (slot.repsMin ?? values.reps),
+      reps: keepsReps(progression) ? values.reps : (slot.repsMin ?? values.reps),
       rpe: null,
       completedAt: null,
     })
