@@ -91,6 +91,7 @@ describe('exportData', () => {
       'planItems',
       'plans',
       'profiles',
+      'progressionSettings',
       'settings',
       'weightSteps',
       'workoutExercises',

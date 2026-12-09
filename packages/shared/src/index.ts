@@ -225,7 +225,9 @@ export {
 } from './schemas/weekly-summary.ts'
 export {
   defaultRepRange,
+  latestProgressionSetting,
   type Progression,
+  type ProgressionChoice,
   progressedSets,
   progressionFor,
   type RepRange,
@@ -376,6 +378,7 @@ export {
 export { type ExerciseUnit, exerciseUnitSchema } from './schemas/exercise-unit.ts'
 export { type WeightStep, weightStepSchema } from './schemas/weight-step.ts'
 export { type Dismissal, dismissalSchema } from './schemas/dismissal.ts'
+export { type ProgressionSetting, progressionSettingSchema } from './schemas/progression-setting.ts'
 export {
   type PullResponse,
   type PulledTableName,

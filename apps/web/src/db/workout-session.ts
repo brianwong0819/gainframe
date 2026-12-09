@@ -31,6 +31,7 @@ import {
 } from '@gainframe/shared'
 
 import { restResolver } from './exercise-rest'
+import { createProgressionSettingStore } from './progression-settings'
 import type { Repositories } from './repositories'
 import type { GainframeDb } from './schema'
 import { createWeightStepStore } from './weight-steps'
@@ -93,6 +94,7 @@ export function createWorkoutSession(
 ) {
   const weightUnits = createWeightUnitStore(db, repos)
   const weightSteps = createWeightStepStore(db, repos)
+  const progressionSettings = createProgressionSettingStore(db, repos)
   // The latest workout that has not ended. Only one is started at a time; if a
   // second ever appears (two devices after sync), the latest one is resumed.
   async function findActive(): Promise<Workout | undefined> {
@@ -115,8 +117,8 @@ export function createWorkoutSession(
     const earlier = sets.filter((set) => earlierIds.has(set.workoutId) && set.completedAt !== null)
     const performances: WorkoutSet[][] = []
     let before = workout.startedAt
-    const { missedWorkouts, topWorkouts } = domainConfig.progression
-    while (performances.length < Math.max(missedWorkouts, topWorkouts)) {
+    const { missedWorkouts, topWorkoutsMax } = domainConfig.progression
+    while (performances.length < Math.max(missedWorkouts, topWorkoutsMax)) {
       const performance = previousPerformance({ exerciseId, before, workouts, sets })
       const from = workouts.find(({ id }) => id === performance[0]?.workoutId)
       if (from === undefined) break
@@ -132,12 +134,15 @@ export function createWorkoutSession(
   }
 
   // What a slot's earlier workouts suggest for its sets today, in the
-  // exercise's unit and with the user's weight step for its equipment.
+  // exercise's unit and with the user's weight step for its equipment; null
+  // when the user turned the suggestion off.
   async function slotProgression(
     slot: WorkoutExercise,
     history: ExerciseHistory,
   ): Promise<Progression | null> {
     if (history.performances.length === 0) return null
+    const setting = await progressionSettings.get()
+    if (!setting.enabled) return null
     const equipment =
       builtInEquipment.get(slot.exerciseId) ??
       (await db.exercises.get(slot.exerciseId))?.equipment ??
@@ -149,7 +154,7 @@ export function createWorkoutSession(
       bodyweight: equipment === 'bodyweight',
       step: weightStepFor(equipment, unit, await weightSteps.all()),
       unit,
-      topWorkouts: domainConfig.progression.topWorkouts,
+      topWorkouts: setting.topWorkouts,
     })
   }
 
@@ -213,7 +218,13 @@ export function createWorkoutSession(
 
   const writeTables = [db.workouts, db.workoutExercises, db.workoutSets, db.outbox]
   // The tables `createSet` reads besides those it writes.
-  const prefillTables = [...writeTables, db.exercises, db.exerciseUnits, db.weightSteps]
+  const prefillTables = [
+    ...writeTables,
+    db.exercises,
+    db.exerciseUnits,
+    db.weightSteps,
+    db.progressionSettings,
+  ]
 
   // The rest after a set of `slot`, in seconds (0 for none).
   async function restAfter(slot: WorkoutExercise): Promise<number> {

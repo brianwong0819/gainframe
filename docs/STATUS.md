@@ -4,7 +4,7 @@ The handover note between sessions: where the project is now, what waits on bw, 
 
 - **Milestone:** M5 Insights is done apart from M5-07's first real run (retro 2026-12-06, `docs/LESSONS.md`); M6 AI coach is next. M2, M3 and M5 wait only on bw's device and computer checks below.
 - **Current task:** M6 is built: M6-05 (the coach eval with a fixed user's data, `pnpm eval:coach`) is merged and is ticked with M6-01 after bw's first real run (below); M6-03 and M6-04 are ticked after bw's phone check (below). Next is the M6 retro. Motion 15 is still to do in its own PR after reading its upgrade notes, TypeScript 7 stays blocked by typescript-eslint, `@types/node` stays on 24 to match the Lambda runtime.
-- **Last updated:** 2026-12-09
+- **Last updated:** 2026-12-09 (M4-15 progression setting, added by bw between M6-05 and the M6 retro)
 
 ## Now
 
@@ -36,7 +36,7 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 - History: the swipe to delete does not fight vertical scrolling; editing a past set updates its figures.
 - Design review: the workout header and finish prompt, the Workout and Today tabs, the summary's comparison with last time, the compact history, the rest sheet's next set, the plan editor's pencil and day menu, and the library's best sets all read well and nothing is cut off.
 - Plateau (M5-04): a stalled lift's card names the weeks since its best and the muscle's sets a week in them; a bodyweight exercise stuck at its most reps suggests added load or a harder variant.
-- M4 smart rules: a full rep range reached twice in a row prefills one step heavier with its reason line, and once shows "下次再做满就加重量" (M4-15); the energy target card, "再记一次" and "跟昨天早餐一样？", the amber plateau verdict and the evening protein line read well and are right for real data.
+- M4 smart rules: a full rep range reached twice in a row prefills one step heavier with its reason line, and once shows "下次再做满就加重量"; Settings → 每次加多少 → 自动加重量 turns it off or sets 1 to 3 workouts (M4-15); the energy target card, "再记一次" and "跟昨天早餐一样？", the amber plateau verdict and the evening protein line read well and are right for real data.
 - Settings: Diagnostics shows errors and copies a report; the export saves to Files; "A new version is ready" appears after a deploy and updates.
 
 ## Blocked on bw

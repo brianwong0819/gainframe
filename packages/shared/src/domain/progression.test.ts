@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
 import type { WorkoutSet } from '../schemas/workout.ts'
-import { type Progression, progressedSets, progressionFor } from './progression.ts'
+import type { ProgressionSetting } from '../schemas/progression-setting.ts'
+import {
+  latestProgressionSetting,
+  type Progression,
+  progressedSets,
+  progressionFor,
+} from './progression.ts'
 
 const range = { repsMin: 8, repsMax: 12 }
 
@@ -202,5 +208,35 @@ describe('progressedSets', () => {
     }
     expect(progressedSets(lastTime, building, range)).toEqual(lastTime)
     expect(progressedSets(lastTime, null, range)).toEqual(lastTime)
+  })
+})
+
+describe('latestProgressionSetting', () => {
+  const row = (fields: Partial<ProgressionSetting>): ProgressionSetting => ({
+    userId: null,
+    createdAt: '2026-12-01T10:00:00.000Z',
+    updatedAt: '2026-12-01T10:00:00.000Z',
+    deletedAt: null,
+    id: '01960000-0000-7000-8000-0000000000e1',
+    enabled: true,
+    topWorkouts: 2,
+    ...fields,
+  })
+
+  it('is on with two workouts without a row', () => {
+    expect(latestProgressionSetting([])).toEqual({ enabled: true, topWorkouts: 2 })
+  })
+
+  it('reads the most recently updated live row', () => {
+    const rows = [
+      row({ enabled: false, updatedAt: '2026-12-03T10:00:00.000Z' }),
+      row({ topWorkouts: 3, updatedAt: '2026-12-02T10:00:00.000Z' }),
+      row({
+        topWorkouts: 1,
+        updatedAt: '2026-12-04T10:00:00.000Z',
+        deletedAt: '2026-12-04T10:00:00.000Z',
+      }),
+    ]
+    expect(latestProgressionSetting(rows)).toEqual({ enabled: false, topWorkouts: 2 })
   })
 })

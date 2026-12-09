@@ -460,7 +460,7 @@
     "diagnostics": "诊断",
     "diagnosticsHint": "版本、存储、备份、错误记录和清空数据",
     "weightSteps": "每次加多少",
-    "weightStepsHint": "训练时点 + / − 加减的重量，按器械设",
+    "weightStepsHint": "加减的重量，和要不要自动加重量",
     "account": "登录并备份",
     "accountHint": "记录目前只存在这台手机",
     "accountSignedIn": "已登录 · {email}",
@@ -495,6 +495,14 @@
     "up": "{equipment}加大一档",
     "down": "{equipment}减小一档",
     "default": "默认 {step}"
+  },
+  "progressionSetting": {
+    "title": "自动加重量",
+    "hintOn": "每组都做满目标上限，下次训练自动加一档",
+    "hintOff": "已关闭：重量按上次的开始，不会自动加",
+    "count": "连续做满几次训练才加",
+    "times": "{count} 次",
+    "countHint": "{count, plural, =1 {做满一次就加，进步最快，但可能是勉强做完的} =2 {再做满一次，确认不是勉强做完才加（推荐）} other {连续 # 次都做满才加，最稳，适合大重量动作}}"
   },
   "signIn": {
     "title": "登录",

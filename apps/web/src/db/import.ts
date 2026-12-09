@@ -11,6 +11,7 @@ import {
   planSchema,
   profileSchema,
   type SyncedTableName,
+  progressionSettingSchema,
   weightStepSchema,
   workoutExerciseSchema,
   workoutSchema,
@@ -50,6 +51,8 @@ const fileTablesSchema = z.object({
   weightSteps: z.array(weightStepSchema).default([]),
   // A file exported before the dismissals (database version 20) has none.
   dismissals: z.array(dismissalSchema).default([]),
+  // A file exported before the progression setting (database version 24) has none.
+  progressionSettings: z.array(progressionSettingSchema).default([]),
 })
 
 const exportFileSchema = z.object({

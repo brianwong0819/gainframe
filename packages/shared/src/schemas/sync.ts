@@ -9,6 +9,7 @@ import { foodSchema, mealItemSchema, mealSchema } from './food.ts'
 import { planDaySchema, planItemSchema, planSchema } from './plan.ts'
 import { plateauAnalysisRowSchema } from './plateau-analysis.ts'
 import { profileSchema } from './profile.ts'
+import { progressionSettingSchema } from './progression-setting.ts'
 import { weeklySummaryRowSchema } from './weekly-summary.ts'
 import { weightStepSchema } from './weight-step.ts'
 import { workoutExerciseSchema, workoutSchema, workoutSetSchema } from './workout.ts'
@@ -30,8 +31,9 @@ import { workoutExerciseSchema, workoutSchema, workoutSetSchema } from './workou
 // Version 12 (M5-03) adds the dismissed cards, which an older app fails to
 // parse in a pull. Version 13 (M5-05) adds the plateau analyses, which an
 // older app fails to parse in a pull. Version 14 (M5-06) adds the weekly
-// summaries, which an older app fails to parse in a pull.
-export const SYNC_VERSION = 14
+// summaries, which an older app fails to parse in a pull. Version 15 (M4-15)
+// adds the progression setting, which an older app fails to parse in a pull.
+export const SYNC_VERSION = 15
 export const SYNC_VERSION_HEADER = 'x-gainframe-sync-version'
 
 // Synced tables by their Dexie names; the server's Drizzle tables use the same keys.
@@ -51,6 +53,7 @@ export const syncedRowSchemas = {
   exerciseUnits: exerciseUnitSchema,
   weightSteps: weightStepSchema,
   dismissals: dismissalSchema,
+  progressionSettings: progressionSettingSchema,
 }
 
 export const syncedTableNameSchema = z.object(syncedRowSchemas).keyof()

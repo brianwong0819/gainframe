@@ -6,6 +6,7 @@ import { useState } from 'react'
 
 import { Pressable } from '@/ui/pressable'
 import { Sheet } from '@/ui/sheet'
+import { Switch } from '@/ui/switch'
 
 // Matches listed for a typed name.
 const MATCHES_MAX = 5
@@ -117,25 +118,12 @@ export function CorrectionSheet({
               )}
             </div>
           )}
-          <Pressable
-            role="switch"
-            aria-checked={remember}
-            onClick={() => {
-              setRemember((current) => !current)
-            }}
-            className="flex items-center justify-between gap-12 py-4 text-left"
-          >
-            <span className="flex flex-col">
-              <span className="text-body text-ink">{t('remember')}</span>
-              <span className="text-label text-ink-3">{t('rememberHint')}</span>
-            </span>
-            <span
-              aria-hidden
-              className={`flex h-28 w-40 shrink-0 items-center rounded-full p-4 ${remember ? 'justify-end bg-accent' : 'justify-start bg-sunk'}`}
-            >
-              <span className="size-20 rounded-full bg-surface" />
-            </span>
-          </Pressable>
+          <Switch
+            checked={remember}
+            onChange={setRemember}
+            label={t('remember')}
+            hint={t('rememberHint')}
+          />
           <Pressable
             disabled={choice === null}
             onClick={() => {
