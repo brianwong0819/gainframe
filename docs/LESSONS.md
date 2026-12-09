@@ -68,6 +68,12 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-066 · 2026-12-09 · ci · The plateau job's test saw a weekly summary it did not write
+- **What happened:** CI's integration tests failed once on PR #295: `plateau.int.test.ts` pulled its user's rows and found a `weeklySummaries` row next to the plateau analysis. The PR only added test files that ran alongside.
+- **Root cause:** `weekly.int.test.ts` runs the weekly job, which covers every user with a profile in the shared test database, so it wrote a summary for the plateau test's user whenever the two files overlapped. The plateau test asserted the exact list a pull returns and that the analysis held the user's latest version, which only holds while no other job touches the user. New files changed the timing and exposed it.
+- **Fix:** the plateau test checks that a pull from the analysis's version contains it (PR #295).
+- **Prevention:** "Integration" in `docs/conventions.md`: a test whose user another file's job can reach (the weekly job runs over every user) asserts on its own rows, not on everything the user has.
+
 ### L-065 · 2026-12-08 · ci · Two e2e specs failed only in the first hour after midnight
 - **What happened:** CI's Device layout job failed on PR #289 at 00:35 UTC in `plateau.spec.ts` and `strength-chart.spec.ts` on every engine; the same specs had passed on that branch hours earlier, and failed on `main` too when run then.
 - **Root cause:** the seeds counted back from one hour before now, so during the first hour of the day every seeded workout landed one local day earlier than intended ("今天" read "12月7日", the plateau span changed). The convention "no tests that depend on the current date" was followed for unit tests with a clock, but these e2e seeds read the real time.
