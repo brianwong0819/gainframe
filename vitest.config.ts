@@ -23,7 +23,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'integration',
-          include: ['apps/*/src/**/*.int.test.ts'],
+          include: ['apps/*/src/**/*.int.test.ts', 'apps/*/evals/**/*.int.test.ts'],
           globalSetup: ['apps/api/src/db/integration-setup.ts'],
         },
       },
