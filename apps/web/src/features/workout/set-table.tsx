@@ -105,11 +105,24 @@ export function SetTable({
         return t('progressionHeavier', {
           sets: p.sets,
           reps: p.reps,
+          workouts: p.workouts,
           step: String(p.step),
           unit: t(`unit.${p.unit}`),
         })
       case 'moreReps':
-        return t('progressionMoreReps', { sets: p.sets, reps: p.reps, add: p.addReps })
+        return t('progressionMoreReps', {
+          sets: p.sets,
+          reps: p.reps,
+          workouts: p.workouts,
+          add: p.addReps,
+        })
+      case 'building':
+        return t('progressionBuilding', {
+          sets: p.sets,
+          reps: p.reps,
+          left: p.workouts - p.done,
+          then: p.then,
+        })
       case 'hold':
         return t('progressionHold', { reps: p.reps, workouts: p.workouts })
     }

@@ -8,16 +8,34 @@ export interface RepRange {
 }
 
 // What earlier workouts of an exercise suggest for its sets today, by double
-// progression. heavier: every working set reached the top of the range, so
-// each one goes up one weight step (`step`, in `unit`) and back to the bottom
-// of the range. moreReps: the same for a bodyweight exercise, which adds reps
-// instead of load. hold: a set missed the bottom of the range in each of the
-// last `domainConfig.progression.missedWorkouts` workouts, so the weight is
-// kept. `sets` is last time's number of working sets, `reps` the rep count
-// the reason names and `workouts` the number of workouts it looked back on.
+// progression. heavier: every working set reached the top of the range in
+// each of the last `workouts` workouts at no lighter weight, so each one goes
+// up one weight step (`step`, in `unit`) and back to the bottom of the range.
+// moreReps: the same for a bodyweight exercise, which adds reps instead of
+// load. building: last time reached the top, but only `done` of the `workouts`
+// workouts in a row that confirm it, so nothing changes yet and the reason
+// says how many are left; `then` is what follows once they are done. hold: a
+// set missed the bottom of the range in each of the last `workouts` workouts,
+// so the weight is kept. `sets` is last time's number of working sets and
+// `reps` the rep count the reason names.
 export type Progression =
-  | { kind: 'heavier'; sets: number; reps: number; step: number; unit: WeightUnit }
-  | { kind: 'moreReps'; sets: number; reps: number; addReps: number }
+  | {
+      kind: 'heavier'
+      sets: number
+      reps: number
+      workouts: number
+      step: number
+      unit: WeightUnit
+    }
+  | { kind: 'moreReps'; sets: number; reps: number; workouts: number; addReps: number }
+  | {
+      kind: 'building'
+      sets: number
+      reps: number
+      done: number
+      workouts: number
+      then: 'heavier' | 'moreReps'
+    }
   | { kind: 'hold'; reps: number; workouts: number }
 
 // Warm-up and drop sets are not held to the rep range.
@@ -40,6 +58,37 @@ function missedBottom(sets: readonly WorkoutSet[], range: RepRange): boolean {
   return workingSets(sets).some((set) => set.reps < range.repsMin)
 }
 
+function heaviestKg(sets: readonly WorkoutSet[]): number {
+  return Math.max(...sets.map((set) => set.weightKg))
+}
+
+function fewestReps(sets: readonly WorkoutSet[]): number {
+  return Math.min(...sets.map((set) => set.reps))
+}
+
+// How many of `performances`, from the latest back, reached the top of the
+// range with every working set in a row, each one at least as hard as the
+// latest: no lighter, and for a bodyweight exercise no fewer reps, since its
+// reps keep rising after each progression. A workout before the last weight
+// increase is lighter, so it does not count towards the new weight.
+function workoutsAtTop(
+  performances: readonly (readonly WorkoutSet[])[],
+  range: RepRange,
+  bodyweight: boolean,
+): number {
+  const latest = workingSets(performances[0] ?? [])
+  if (latest.length === 0) return 0
+  let count = 0
+  for (const performance of performances) {
+    const working = workingSets(performance)
+    if (working.length === 0 || working.some((set) => set.reps < range.repsMax)) break
+    if (heaviestKg(working) < heaviestKg(latest)) break
+    if (bodyweight && fewestReps(working) < fewestReps(latest)) break
+    count += 1
+  }
+  return count
+}
+
 // The rep range of an exercise without a plan's: the range a new plan item
 // starts with.
 export function defaultRepRange(): RepRange {
@@ -48,32 +97,37 @@ export function defaultRepRange(): RepRange {
 }
 
 // `performances` are the completed sets of the exercise in its latest
-// workouts, the latest first (each one from `previousPerformance`). `range` is
-// the plan's rep range, null outside a plan: the default range then decides
-// when to add weight, but a missed bottom is not held against a target the
-// user never set. Null when nothing changes from last time: no earlier
-// workout, no working set, or only some sets at the top of the range.
+// workouts, the latest first (each one from `previousPerformance`); at least
+// `topWorkouts` of them are needed to add weight. `range` is the plan's rep
+// range, null outside a plan: the default range then decides when to add
+// weight, but a missed bottom is not held against a target the user never
+// set. `topWorkouts` is how many workouts in a row must reach the top before
+// the weight goes up, so one barely finished workout does not add weight.
+// Null when nothing changes from last time: no earlier workout, no working
+// set, or only some sets at the top of the range.
 export function progressionFor(input: {
   performances: readonly (readonly WorkoutSet[])[]
   range: RepRange | null
   bodyweight: boolean
   step: number
   unit: WeightUnit
+  topWorkouts: number
 }): Progression | null {
-  const { performances } = input
+  const { performances, topWorkouts: workouts } = input
   const range = input.range ?? defaultRepRange()
   const working = workingSets(performances[0] ?? [])
   if (working.length === 0) return null
-  if (working.every((set) => set.reps >= range.repsMax)) {
+  const done = workoutsAtTop(performances, range, input.bodyweight)
+  if (done > 0) {
     const sets = working.length
+    const reps = range.repsMax
+    if (done < workouts) {
+      const then = input.bodyweight ? 'moreReps' : 'heavier'
+      return { kind: 'building', sets, reps, done, workouts, then }
+    }
     return input.bodyweight
-      ? {
-          kind: 'moreReps',
-          sets,
-          reps: range.repsMax,
-          addReps: domainConfig.progression.bodyweightReps,
-        }
-      : { kind: 'heavier', sets, reps: range.repsMax, step: input.step, unit: input.unit }
+      ? { kind: 'moreReps', sets, reps, workouts, addReps: domainConfig.progression.bodyweightReps }
+      : { kind: 'heavier', sets, reps, workouts, step: input.step, unit: input.unit }
   }
   const { missedWorkouts } = domainConfig.progression
   const recent = performances.slice(0, missedWorkouts)
@@ -104,6 +158,7 @@ export function progressedSets(
       }
       case 'moreReps':
         return { ...set, reps: set.reps + progression.addReps }
+      case 'building':
       case 'hold':
         return set
     }
