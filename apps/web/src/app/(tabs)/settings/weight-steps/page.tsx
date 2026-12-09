@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 
+import { ProgressionSetting } from '@/features/settings/progression-setting'
 import { WeightSteps } from '@/features/settings/weight-steps'
 import { BackLink } from '@/ui/back-link'
 
@@ -15,6 +16,7 @@ export default function WeightStepsPage() {
         <h1 className="text-title">{tSteps('title')}</h1>
       </header>
       <WeightSteps />
+      <ProgressionSetting />
     </main>
   )
 }

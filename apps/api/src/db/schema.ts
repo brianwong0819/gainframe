@@ -8,6 +8,7 @@
 import {
   type AnyPgColumn,
   bigint,
+  boolean,
   customType,
   date,
   doublePrecision,
@@ -254,6 +255,16 @@ export const dismissals = pgTable(
   pullIndex('dismissals'),
 )
 
+export const progressionSettings = pgTable(
+  'progression_settings',
+  {
+    ...syncedColumns,
+    enabled: boolean('enabled').notNull(),
+    topWorkouts: integer('top_workouts').notNull(),
+  },
+  pullIndex('progression_settings'),
+)
+
 // The plateau analysis (M5-05), written by the plateau job
 // (apps/api/src/jobs/plateau.ts) and never pushed by a client: one row per
 // exercise and plateau, keyed by the day of the best workout, so a stalled
@@ -405,6 +416,7 @@ export const syncedTables = {
   exerciseUnits,
   weightSteps,
   dismissals,
+  progressionSettings,
 }
 
 // Every table a pull reads (`pulledRowSchemas` in @gainframe/shared): the

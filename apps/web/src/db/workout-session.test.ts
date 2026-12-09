@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { fromKg, toKg } from '@gainframe/shared'
 
+import { createProgressionSettingStore } from './progression-settings'
 import { createRepositories, type Repositories } from './repositories'
 import { GainframeDb } from './schema'
 import { createWorkoutSession, type WorkoutSession } from './workout-session'
@@ -14,6 +15,7 @@ const ZONE = 'Asia/Kuala_Lumpur'
 let db: GainframeDb
 let repos: Repositories
 let session: WorkoutSession
+let progressionSettings: ReturnType<typeof createProgressionSettingStore>
 let clock: Date
 
 beforeEach(() => {
@@ -21,6 +23,7 @@ beforeEach(() => {
   clock = new Date('2026-11-08T10:00:00.000Z')
   repos = createRepositories(db, () => clock)
   session = createWorkoutSession(db, repos, () => clock)
+  progressionSettings = createProgressionSettingStore(db, repos)
 })
 
 afterEach(() => {
@@ -558,6 +561,25 @@ describe('progression', () => {
     })
     // The last-time column still shows what was done.
     expect(slot.previous.map((set) => set.weightKg)).toEqual([20, 20, 20])
+  })
+
+  it('adds weight after one workout at the top when the user chose one', async () => {
+    const day = await planDay(DUMBBELL_PRESS)
+    await progressionSettings.set({ topWorkouts: 1 })
+    await logDay(day.id, 20, [12, 12, 12])
+    const slot = await nextDay(day.id)
+    expect(slot.progression).toMatchObject({ kind: 'heavier', workouts: 1 })
+    expect(slot.sets.map((set) => set.weightKg)).toEqual([22, 22, 22])
+  })
+
+  it('starts as last time with the suggestion turned off', async () => {
+    const day = await planDay(DUMBBELL_PRESS)
+    await progressionSettings.set({ enabled: false })
+    await logDay(day.id, 20, [12, 12, 12])
+    await logDay(day.id, 20, [12, 12, 12])
+    const slot = await nextDay(day.id)
+    expect(slot.progression).toBeNull()
+    expect(slot.sets.map((set) => set.weightKg)).toEqual([20, 20, 20])
   })
 
   it('keeps the weight when only some sets reached the top', async () => {

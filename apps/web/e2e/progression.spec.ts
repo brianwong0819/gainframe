@@ -5,7 +5,7 @@ import { DAY_MS, earlierToday, put, uuidv7 } from './seed'
 // ROADMAP M4-10 and M4-15: after every set of an exercise reached the top of
 // its plan range in two workouts in a row, its next plan day starts one weight
 // step heavier and says why; after only one, the weight stays and the line
-// says one more is needed.
+// says one more is needed. The user can turn the suggestion off in Settings.
 test.use({ locale: 'zh-CN' })
 
 const BENCH = '00000000-0000-7000-8000-000000000001'
@@ -119,4 +119,21 @@ test('a plan day after two full-range workouts starts one step heavier, with the
   await expect(card.getByText('连续 2 次训练 3 组都做满 12 次 → 加 2.5 kg')).toBeVisible()
   await expect(page.getByRole('textbox', { name: '第 1 组重量' })).toHaveValue('62.5')
   await expect(page.getByRole('textbox', { name: '第 1 组次数' })).toHaveValue('8')
+})
+
+test('turned off in Settings, a plan day after two full-range workouts keeps the weight', async ({
+  page,
+}) => {
+  await seed(page, [4, 2])
+  await page.goto('/settings/weight-steps')
+  const auto = page.getByRole('switch', { name: /^自动加重量/ })
+  await expect(auto).toHaveAttribute('aria-checked', 'true')
+  await expect(page.getByRole('button', { name: '2 次' })).toHaveAttribute('aria-pressed', 'true')
+  await auto.click()
+  await expect(auto).toHaveAttribute('aria-checked', 'false')
+  await expect(page.getByRole('button', { name: '2 次' })).toBeHidden()
+
+  const card = await startDay(page)
+  await expect(card.getByText(/做满/)).toBeHidden()
+  await expect(page.getByRole('textbox', { name: '第 1 组重量' })).toHaveValue('60')
 })

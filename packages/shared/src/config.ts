@@ -43,8 +43,9 @@ export const domainConfig = {
   // instead. Two, not one: a top reached once may have been barely finished,
   // and a second workout shows the reps are owned before the load goes up.
   // After `missedWorkouts` workouts in a row with a set below the bottom of
-  // the range, the weight is kept and the reason shown.
-  progression: { bodyweightReps: 1, missedWorkouts: 2, topWorkouts: 2 },
+  // the range, the weight is kept and the reason shown. `topWorkouts` is the
+  // default of the user's setting (M4-15), which goes up to `topWorkoutsMax`.
+  progression: { bodyweightReps: 1, missedWorkouts: 2, topWorkouts: 2, topWorkoutsMax: 3 },
   // The rest timer: one tap on -15 s / +15 s, and the rest for an exercise
   // that cannot be found (its default rest is unknown).
   rest: { stepS: 15, fallbackS: 90 },

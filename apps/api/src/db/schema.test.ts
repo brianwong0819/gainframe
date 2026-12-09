@@ -12,6 +12,7 @@ import {
   plateauAnalysisRowSchema,
   weeklySummaryRowSchema,
   profileSchema,
+  progressionSettingSchema,
   weightStepSchema,
   workoutExerciseSchema,
   workoutSchema,
@@ -49,6 +50,11 @@ const mirrors = [
   },
   { name: 'weightSteps', table: pulledTables.weightSteps, schema: weightStepSchema },
   { name: 'dismissals', table: pulledTables.dismissals, schema: dismissalSchema },
+  {
+    name: 'progressionSettings',
+    table: pulledTables.progressionSettings,
+    schema: progressionSettingSchema,
+  },
   {
     name: 'plateauAnalyses',
     table: pulledTables.plateauAnalyses,

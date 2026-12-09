@@ -460,7 +460,7 @@
     "diagnostics": "Diagnostics",
     "diagnosticsHint": "Version, storage, backup, error log and clearing data",
     "weightSteps": "Weight steps",
-    "weightStepsHint": "How much + and − add in a workout, per equipment",
+    "weightStepsHint": "How much + and − add, and automatic weight increases",
     "account": "Sign in and back up",
     "accountHint": "Your records are only on this device",
     "accountSignedIn": "Signed in · {email}",
@@ -495,6 +495,14 @@
     "up": "Larger {equipment} step",
     "down": "Smaller {equipment} step",
     "default": "Default {step}"
+  },
+  "progressionSetting": {
+    "title": "Add weight automatically",
+    "hintOn": "When every set reaches the top of the target, the next workout goes up one step",
+    "hintOff": "Off: each workout starts at last time's weight, never heavier",
+    "count": "Workouts in a row at the top before adding",
+    "times": "{count, plural, =1 {Once} other {# times}}",
+    "countHint": "{count, plural, =1 {Adds after one workout: fastest, but it may have been a grind} =2 {One more workout at the top first, so it was not a grind (recommended)} other {# workouts in a row first: the steadiest, for heavy lifts}}"
   },
   "signIn": {
     "title": "Sign in",

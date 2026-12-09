@@ -22,6 +22,7 @@ import {
   sharedValueChanges,
   type SyncedTableName,
   type WeeklySummaryRow,
+  type ProgressionSetting,
   type WeightStep,
   weightUnitSchema,
   type Workout,
@@ -130,6 +131,7 @@ export class GainframeDb extends Dexie {
   exerciseUnits!: Table<ExerciseUnit, string>
   weightSteps!: Table<WeightStep, string>
   dismissals!: Table<Dismissal, string>
+  progressionSettings!: Table<ProgressionSetting, string>
   // Written by the server and only pulled (M5-05).
   plateauAnalyses!: Table<PlateauAnalysisRow, string>
   // Written by the server and only pulled (M5-06).
@@ -294,6 +296,8 @@ export class GainframeDb extends Dexie {
     // M6-04: the coach conversation, on this device only. UUIDv7 IDs sort by
     // the time of the question.
     this.version(23).stores({ coachTurns: 'id' })
+    // M4-15: whether and when the workout suggests adding weight.
+    this.version(24).stores({ progressionSettings: 'id' })
   }
 }
 
