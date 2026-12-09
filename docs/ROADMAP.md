@@ -234,6 +234,7 @@ Checked against the code at the M5 retro (2026-12-06). Open points for the tasks
   Verify: 👤 three questions on the phone feel smooth.
 - [ ] **M6-05 Coach eval**: fixed user data and questions; checks tool choice and refusals.
   Verify: `pnpm eval:coach` passes.
+  Built (2026-12-09, PRs `m6/05-coach-eval-user` and `m6/05-coach-eval`, tested with the fake provider and real Postgres; ticked with M6-01 after the first real run on bw's computer): a fixed user seeded into the local Postgres (`apps/api/evals/coach/user.ts`, figures pinned by `user.int.test.ts`), 14 data questions with their tools and figures (`cases.ts`, `checks.ts`), and every question asked through `createCoach`'s tool loop.
 
 ## M7 Polish and showcase (weeks 17–18)
 

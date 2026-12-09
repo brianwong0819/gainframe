@@ -84,16 +84,7 @@ const DAY_MEALS = [
 const FOOD_DAYS = 14
 
 const id = () => uuidv7(Date.parse(CREATED_AT), randomBytes(10))
-const base = () => ({
-  id: id(),
-  userId: EVAL_USER_ID,
-  createdAt: CREATED_AT,
-  updatedAt: CREATED_AT,
-  deletedAt: null,
-  serverVersion: 1,
-})
-
-/** Every day the fixed user has a row for: what a date in an answer may name. */
+/** The days from the first log to today: the days an answer may name. */
 export function evalUserDates(): Set<LocalDate> {
   const dates = new Set<LocalDate>()
   for (let day = FIRST_DAY; day <= EVAL_TODAY; day = addDays(day, 1)) dates.add(day)
@@ -101,11 +92,19 @@ export function evalUserDates(): Set<LocalDate> {
 }
 
 /**
- * Replaces the fixed user's rows in `db` with the story above. Only the
- * eval's own user is touched.
+ * Replaces the rows of `userId`, the eval's own user unless a test names
+ * another, with the story above. No other user is touched.
  */
-export async function seedEvalUser(db: Database): Promise<void> {
-  await deleteUserRows(db, EVAL_USER_ID, new Date())
+export async function seedEvalUser(db: Database, userId = EVAL_USER_ID): Promise<void> {
+  await deleteUserRows(db, userId, new Date())
+  const base = () => ({
+    id: id(),
+    userId,
+    createdAt: CREATED_AT,
+    updatedAt: CREATED_AT,
+    deletedAt: null,
+    serverVersion: 1,
+  })
 
   const plan = { ...base(), name: 'Upper / Lower', activatedAt: CREATED_AT }
   const upper = { ...base(), planId: plan.id, name: 'Upper', position: 0 }
