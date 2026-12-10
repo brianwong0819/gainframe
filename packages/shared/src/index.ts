@@ -324,6 +324,7 @@ export {
   foodEstimateResponseSchema,
   type VisionItem,
   type VisionReply,
+  visionLabelledReplySchema,
   visionNamedReplySchema,
   visionReplySchema,
 } from './schemas/food-estimate.ts'

@@ -8,7 +8,7 @@ import {
   TEXT_MEAL_CHARS_MAX,
   textEstimateResponseSchema,
   TOKEN_HEADER,
-  type visionNamedReplySchema,
+  type visionLabelledReplySchema,
 } from '@gainframe/shared'
 import { FOOD_TABLE } from '@gainframe/shared/food-table'
 import type { MiddlewareHandler } from 'hono'
@@ -75,10 +75,12 @@ if (rice === undefined || egg === undefined) throw new Error('food table is empt
 
 // An item as the model returns it, naming entries as the served prompts do
 // (by position since vision v3 and text-meal v2, with the entry's name since
-// vision v4; the text reply's schema drops the name).
-type ModelItem = z.infer<typeof visionNamedReplySchema>['items'][number]
+// vision v4 and the package label since v5; the text reply's schema drops
+// both).
+type ModelItem = z.infer<typeof visionLabelledReplySchema>['items'][number]
 const item = (overrides: Partial<ModelItem>): ModelItem => ({
   seen: 'white rice',
+  label: null,
   entryName: rice.nameEn,
   entryId: visionIds.toPrompt(rice.id),
   grams: 200,
@@ -193,6 +195,41 @@ describe('POST /api/food/estimate', () => {
     expect(JSON.stringify(provider.requests[1]?.messages.at(-1))).toContain(
       `Entry ${visionIds.toPrompt(rice.id)} is`,
     )
+    expect(aiLine()).toMatchObject({ outcome: 'retried' })
+  })
+
+  it("counts a packaged food from its nutrition label's figures", async () => {
+    const label = { servingG: 116, proteinG: 5.2, kcal: 193 }
+    const onigiri = item({
+      seen: 'Onigiri Ayam Teriyaki',
+      label,
+      entryName: null,
+      entryId: null,
+      grams: 116,
+    })
+    const { app } = setup([modelReply(onigiri)])
+    const res = await estimate(app, newUser())
+
+    expect(res.status).toBe(200)
+    const body = foodEstimateResponseSchema.parse(await res.json())
+    expect(body.items).toEqual([
+      expect.objectContaining({ name: 'Onigiri Ayam Teriyaki', entryId: null, nutrients: 'label' }),
+    ])
+    expect(body.items[0]?.kcal).toBeCloseTo(193, 6)
+    expect(body.items[0]?.proteinG).toBeCloseTo(5.2, 6)
+    expect(body.items[0]?.raw).toMatchObject({ label })
+  })
+
+  it('retries once when a labelled item also names a table entry', async () => {
+    const label = { servingG: 116, proteinG: 5.2, kcal: 193 }
+    const { app, provider, aiLine } = setup([
+      modelReply(item({ label })),
+      modelReply(item({ label, entryName: null, entryId: null })),
+    ])
+    const res = await estimate(app, newUser())
+
+    expect(res.status).toBe(200)
+    expect(JSON.stringify(provider.requests[1]?.messages.at(-1))).toContain('takes no entry')
     expect(aiLine()).toMatchObject({ outcome: 'retried' })
   })
 

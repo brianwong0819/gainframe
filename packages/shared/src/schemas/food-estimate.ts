@@ -75,6 +75,35 @@ export const visionNamedReplySchema = visionReplySchema.extend({
   items: z.array(visionNamedItemSchema).max(ESTIMATE_ITEMS_MAX),
 })
 
+// The figures printed on a packaged food's nutrition label, copied as printed:
+// one column, per serving with its serving size or per 100 g with a serving
+// of 100 g. The model copies them; code divides (`resolveEstimate`).
+const packageLabelSchema = z.object({
+  servingG: z.number().positive().max(3000),
+  proteinG: z.number().min(0).max(300),
+  kcal: z.number().min(0).max(5000),
+})
+
+// The reply of photo prompt v5 and later: each item also carries `label`, the
+// nutrition label it was read from, or null for food without a legible label.
+// The label comes before the entry, so the model reads it before choosing one.
+const visionLabelledItemSchema = z.object({
+  seen,
+  label: packageLabelSchema.nullable(),
+  entryName: visionNamedItemSchema.shape.entryName,
+  ...visionItemRest,
+})
+
+export const visionLabelledReplySchema = visionReplySchema.extend({
+  items: z.array(visionLabelledItemSchema).max(ESTIMATE_ITEMS_MAX),
+})
+
+// The model's item as stored and resolved: a v5 item keeps its label, so the
+// figures can be counted from it again; earlier items have none.
+const storedVisionItemSchema = visionItemSchema.extend({
+  label: packageLabelSchema.nullable().optional(),
+})
+
 // The oil and sauce choice on the confirm screen (M3-06): the model cannot see
 // either, so the user says whether the dish had less, the usual or more.
 export const oilSauceSchema = z.enum(['less', 'usual', 'more'])
@@ -88,13 +117,13 @@ const ASSUMPTIONS_MAX_CHARS = 240
 // estimates as reference. `assumptions` is a text estimate's assumptions line
 // (M3-10), kept so the meal sheet can show it after saving; null for a photo,
 // and absent on items saved before it was stored.
-export const estimateAiRawSchema = visionItemSchema.extend({
+export const estimateAiRawSchema = storedVisionItemSchema.extend({
   remember: z.boolean(),
   oilSauce: oilSauceSchema,
   assumptions: z.string().min(1).max(ASSUMPTIONS_MAX_CHARS).nullable().optional(),
 })
 
-export type VisionItem = z.infer<typeof visionItemSchema>
+export type VisionItem = z.infer<typeof storedVisionItemSchema>
 export type EstimateAiRaw = z.infer<typeof estimateAiRawSchema>
 export type OilSauce = z.infer<typeof oilSauceSchema>
 export type VisionReply = z.infer<typeof visionReplySchema>
@@ -102,8 +131,9 @@ export type PhotoIssue = z.infer<typeof photoIssueSchema>
 
 // One estimated item as the endpoint returns it: protein and energy for the
 // estimated grams, computed in code. `nutrients` says where the figures came
-// from: `table` (the entry's per-100 g values) or `model` (no entry fitted, so
-// the model's own figures, tagged as such on the confirm screen). `raw` is the
+// from: `table` (the entry's per-100 g values), `label` (the package's
+// nutrition label, since vision v5) or `model` (no entry fitted, so the
+// model's own figures); the confirm screen tags the last two. `raw` is the
 // model's item unchanged; the confirm screen stores it, with `remember`, as
 // the meal item's `aiRaw`.
 const foodEstimateItemSchema = z.object({
@@ -112,10 +142,10 @@ const foodEstimateItemSchema = z.object({
   grams: z.number().positive(),
   proteinG: z.number().min(0),
   kcal: z.number().min(0),
-  nutrients: z.enum(['table', 'model']),
+  nutrients: z.enum(['table', 'label', 'model']),
   confidence: estimateConfidenceSchema,
   alternativeIds: z.array(z.string()),
-  raw: visionItemSchema,
+  raw: storedVisionItemSchema,
 })
 
 export const foodEstimateResponseSchema = z.object({

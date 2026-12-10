@@ -227,7 +227,14 @@ export function EstimateConfirm({
         proteinG: item.proteinG,
         kcal: item.kcal,
         source: 'ai',
-        aiRaw: { ...item.raw, remember: item.remember, oilSauce, assumptions },
+        // JSON has no undefined: an item from before vision v5 stores a null label.
+        aiRaw: {
+          ...item.raw,
+          label: item.raw.label ?? null,
+          remember: item.remember,
+          oilSauce,
+          assumptions,
+        },
       })),
       ...(kept === undefined ? {} : { pendingPhotoId: kept.id }),
     })
@@ -301,6 +308,7 @@ export function EstimateConfirm({
                       {' · '}
                       {t('kcal', { value: whole.format(item.kcal) })}
                       {item.nutrients === 'model' && ` · ${t('modelFigures')}`}
+                      {item.nutrients === 'label' && ` · ${t('labelFigures')}`}
                     </span>
                   )}
                   {(item.refigure === 'done' || item.refigure === 'failed') && (
