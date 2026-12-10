@@ -13,3 +13,7 @@ pnpm db:down                              # stop the database (data is kept in a
 ```
 
 `pnpm check` runs lint, typecheck and unit tests. `pnpm test:integration` runs the tests that need the database (start it with `pnpm db:up` first). CI (`.github/workflows/ci.yml`) runs both, builds every app and scans the git history for secrets with gitleaks.
+
+## Design decisions
+
+`docs/architecture.md` describes the system as built. The decisions behind it, with the options weighed, are the architecture decision records listed in [docs/adr](docs/adr/README.md).

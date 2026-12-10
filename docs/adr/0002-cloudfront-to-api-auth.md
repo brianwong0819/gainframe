@@ -19,7 +19,7 @@ Option 1: OAC with signing behaviour `always`, plus two Lambda permissions for `
 ## Consequences
 
 - The `/api/*` behaviour forwards viewer headers except `Host` (managed policy `AllViewerExceptHostHeader`); forwarding `Host` would break the signature.
-- The web app calls the API through one fetch wrapper (M2, `src/sync` and the API client). It sends the Cognito ID token in `x-gainframe-token`, never in `Authorization`, and adds `x-amz-content-sha256` (Web Crypto `SHA-256` of the exact body bytes) to every `PUT` and `POST`. The API's auth middleware (M2-02) reads the token from that header.
-- Meal photos go to S3 with presigned URLs, not through the API, so body hashing stays limited to small JSON bodies.
-- Response streaming for the coach (M6-03) through OAC must be checked when that task starts.
+- The web app calls the API through one fetch wrapper (`apps/web/src/api/client.ts`). It sends the Cognito access token in `x-gainframe-token`, never in `Authorization`, and adds `x-amz-content-sha256` (Web Crypto `SHA-256` of the exact body bytes) to every `PUT` and `POST`. The API's auth middleware (`apps/api/src/auth.ts`, M2-03) reads the token from that header and accepts only access tokens. Amended 2026-12-10 (M7-04): this ADR first named the ID token; the access token has been used since M2-03 ([ADR-0007](0007-sign-in-flow.md)).
+- Meal photos travel in the body of `POST /api/food/estimate` as base64 JSON, so the client hashes bodies up to `FOOD_ESTIMATE_BODY_BYTES_MAX` (a shrunk JPEG plus about 1 KB). Amended 2026-12-10 (M7-04): this ADR first planned presigned S3 uploads; bw dropped them on 2026-11-24 (M3-03), since the estimate takes the photo in its request and no meal photo is kept on the server.
+- Response streaming through OAC was checked at M6-03: it does not depend on the invoke mode, and the coach has a streaming function URL of its own behind the same OAC ([ADR-0012](0012-coach-streaming-function.md)), with its own pair of permissions.
 - Verification: a request to the function URL itself returns 403; the same path through CloudFront returns 200.

@@ -21,6 +21,7 @@ Option 1. `aiConfig.provider` selects `anthropic` or `bedrock`; both run through
 ## Consequences
 
 - One more external service and secret: `/gainframe/<env>/anthropic-api-key` (SecureString, placeholder written by Terraform, value set by the owner), read at cold start like the database URL. No CSP change: the call is server-side.
+- Every AI feature built since uses the same provider: the food estimates, the plateau analysis (M5-05), the weekly report (M5-06) and the coach (M6-03), all on Claude Haiku 5.5 (`apps/api/src/ai/config.ts`). Only members of the Cognito group `ai` get them: requests are checked against the access token's `cognito:groups` (`apps/api/src/auth.ts`), and scheduled jobs, which have no token, ask the user pool (`apps/api/src/ai/members.ts`).
 - Spend is bounded twice: the per-user daily caps in `ai_usage`, and the prepaid credit balance with auto-reload off, so a bug cannot run up a bill. AWS Budgets do not see this spend; the Anthropic Console's usage page does.
 - Photos and descriptions go to Anthropic instead of AWS. Under Anthropic's commercial terms API inputs are not used for training. Nothing is stored on our side beyond what the product already keeps.
 - `pnpm eval:vision` (M3-08) reports the provider with the model, so results from the two endpoints are not mixed.
