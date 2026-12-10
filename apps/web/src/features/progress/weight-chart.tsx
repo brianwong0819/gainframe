@@ -8,6 +8,7 @@ import { useCallback } from 'react'
 import { niceDomain, Plot, type Scales } from '@/ui/plot'
 
 const HEIGHT = 190
+const NO_MARKS: readonly LocalDate[] = []
 
 // A local date as a position on the time axis. Noon UTC keeps every day a
 // whole day apart whatever the device's time zone.
@@ -24,7 +25,8 @@ const endDotClass: Record<RateStatus, string> = {
  * The weight chart ("Progress charts" in docs/design-system.md): each
  * weigh-in as a small dot, the 7-day average as the line and the target range
  * as a wedge. Before the average can be shown (`range` is null) only the dots
- * are drawn. `reading` is the index into `points` that the hairline is on.
+ * are drawn. `reading` is the index into `points` that the hairline is on;
+ * `marks` are days drawn as hollow points on the average (milestones).
  */
 export function WeightChart({
   points,
@@ -37,6 +39,7 @@ export function WeightChart({
   reading,
   onRead,
   draw,
+  marks = NO_MARKS,
 }: {
   points: readonly TrendPoint[]
   range: readonly RangePoint[] | null
@@ -48,6 +51,7 @@ export function WeightChart({
   reading: number | null
   onRead: (index: number | null) => void
   draw: boolean
+  marks?: readonly LocalDate[]
 }) {
   const t = useTranslations('progress.weight')
   const showTrend = range !== null
@@ -100,6 +104,19 @@ export function WeightChart({
               strokeLinejoin="round"
             />
           )}
+          {showTrend &&
+            points
+              .filter(({ localDate }) => marks.includes(localDate))
+              .map(({ localDate, averageKg }) => (
+                <circle
+                  key={`mark-${localDate}`}
+                  cx={x(at(localDate))}
+                  cy={y(averageKg)}
+                  r={4}
+                  className="fill-surface stroke-ink"
+                  strokeWidth={2}
+                />
+              ))}
           {latest !== undefined && (
             <circle
               cx={x(at(latest.localDate))}
@@ -112,7 +129,7 @@ export function WeightChart({
         </>
       )
     },
-    [points, range, showTrend, status, draw],
+    [points, range, showTrend, status, draw, marks],
   )
 
   return (

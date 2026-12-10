@@ -1352,5 +1352,84 @@
     "builtCloud": "AWS 新加坡区，只用按次计费的服务：Lambda、CloudFront、Cognito、EventBridge，全部用 Terraform 管理，由 GitHub Actions 部署。",
     "builtAi": "数据库是 Neon 上的 Postgres；拍照估算、每周总结和教练用 Claude，每个提示词都有版本和评测。",
     "source": "GitHub 上的源码和设计记录"
+  },
+  "journey": {
+    "title": "从第一天起",
+    "since": "从 {date}，第一次训练",
+    "day": "第 {day} 天",
+    "dayBefore": "第",
+    "dayAfter": "天",
+    "empty": "还没有完成的训练。练完第一次，这里就从第 1 天开始记：体重、力量、坚持和里程碑。",
+    "start": "去训练",
+    "weight": {
+      "heading": "体重 · 7 日平均，比第一天",
+      "headingLatest": "体重 · 7 日平均",
+      "span": "{from} → {to} kg",
+      "perWeek": "平均每周 {change} kg",
+      "needWeek": "称满 7 天，就能和第一周比较。",
+      "empty": "还没称过体重。称一次，这里就会画出从第一天起的变化。",
+      "log": "去记体重",
+      "legendMilestone": "里程碑"
+    },
+    "compare": {
+      "heading": "第一周和最近 7 天",
+      "first": "第一周",
+      "last": "最近 7 天",
+      "weight": "体重",
+      "protein": "每天蛋白质",
+      "kcal": "每天热量",
+      "sets": "正式组",
+      "session": "一次训练",
+      "minutes": "{count} 分钟",
+      "wait": "第 14 天起，这里会把第一周和最近 7 天放在一起比。还有 {count} 天。",
+      "note": "饮食按记了的日子平均，今天还没过完，不算进来。"
+    },
+    "lifts": {
+      "heading": "力量 · 第一次到最好的一次",
+      "empty": "同一个动作练两次，这里就会显示从第一次到最好的一次。",
+      "rowLabel": "{name}：从 {from} 到 {best}",
+      "repsUnit": "次"
+    },
+    "consistency": {
+      "heading": "坚持",
+      "show": "显示",
+      "trained": "练了",
+      "protein": "蛋白达标",
+      "weeksUnit": "周",
+      "daysUnit": "天",
+      "streak": "连续每周练 {count} 次以上",
+      "workouts": "一共 {count} 次训练",
+      "proteinMet": "蛋白质达标的天数",
+      "proteinLogged": "{count} 天记了饮食",
+      "noTarget": "设好每天的蛋白质目标，这里就能看哪天达标。",
+      "setTarget": "去设目标",
+      "trainedLabel": "从第一天起每天有没有训练：{weeks} 周里练了 {days} 天",
+      "proteinLabel": "从第一天起每天蛋白质有没有达标：{days} 天达标"
+    },
+    "milestones": {
+      "heading": "里程碑",
+      "next": "下一个",
+      "showAll": "全部里程碑（{count}）",
+      "goal": {
+        "firstWorkout": "第一次训练",
+        "workouts": "第 {count} 次训练",
+        "streak": "连续 {weeks} 周，每周练 {per} 次以上",
+        "weightGain": "体重比第一天多 {kg} kg",
+        "lift": "{name} 估算 1RM 到 {weight} {unit}"
+      },
+      "remaining": {
+        "workouts": "还差 {count} 次",
+        "streak": "还差 {count} 周",
+        "weight": "还差 {value} {unit}"
+      }
+    },
+    "card": {
+      "label": "从第一天起",
+      "open": "打开从第一天起",
+      "weight": "体重",
+      "workouts": "训练",
+      "workoutsValue": "{count} 次",
+      "latest": "最新里程碑"
+    }
   }
 }
