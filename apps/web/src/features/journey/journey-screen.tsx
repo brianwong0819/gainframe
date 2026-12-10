@@ -10,6 +10,7 @@ import { PressableLink } from '@/ui/pressable'
 import { RollingNumber } from '@/ui/rolling-number'
 
 import { ConsistencyGrid } from './consistency-grid'
+import { FunFactCard } from './fun-fact-card'
 import { CompareTable, LiftList } from './journey-sections'
 import { JourneyWeight } from './journey-weight'
 import { MilestoneList } from './milestone-list'
@@ -73,6 +74,7 @@ export function JourneyScreen() {
       </div>
       <JourneyWeight weight={journey.weight} phase={view.phase} today={today} marks={weightMarks} />
       <CompareTable journey={journey} />
+      <FunFactCard view={view} />
       <LiftList view={view} />
       <ConsistencyGrid journey={journey} today={today} />
       <MilestoneList view={view} />

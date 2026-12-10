@@ -5,7 +5,8 @@ import { earlierToday, put, uuidv7 } from './seed'
 // M7-09 "Since day one": the card on Progress opens the page; with the sample
 // data every section shows; with one workout and nothing else each section
 // says what will appear instead; before any workout the page sends the user
-// to train.
+// to train. The fun-fact card (M7-10) changes its fact on "换一个" and says
+// what brings more when none holds yet.
 test.use({ locale: 'zh-CN' })
 
 const BENCH = '00000000-0000-7000-8000-000000000001'
@@ -80,6 +81,13 @@ test('the sample opens from the Progress card with every section', async ({ page
   await expect(page.getByRole('heading', { name: '体重 · 7 日平均，比第一天' })).toBeVisible()
   await expect(page.getByRole('table', { name: '第一周和最近 7 天' })).toBeVisible()
   await expect(page.getByRole('link', { name: /^杠铃卧推：从/ })).toBeVisible()
+
+  // "换个说法" shows a fact and "换一个" shows a different one.
+  const funFact = page.getByTestId('fun-fact-title')
+  await expect(page.getByRole('heading', { name: '换个说法' })).toBeVisible()
+  const first = await funFact.textContent()
+  await page.getByRole('button', { name: '换一个' }).click()
+  await expect(funFact).not.toHaveText(first ?? '')
   await page.getByRole('button', { name: /^全部里程碑/ }).click()
   await expect(page.getByText('第一次训练', { exact: true })).toBeVisible()
 
@@ -97,6 +105,7 @@ test('one workout without weigh-ins or meals says what each section needs', asyn
   await expect(page.getByText(/^第 14 天起/)).toBeVisible()
   await expect(page.getByText(/^同一个动作练两次/)).toBeVisible()
   await expect(page.getByText(/^设好每天的蛋白质目标/)).toBeVisible()
+  await expect(page.getByText(/^练得越久、记得越多/)).toBeVisible()
   await expect(page.getByRole('heading', { name: '下一个' })).toBeVisible()
 })
 

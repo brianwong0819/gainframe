@@ -216,7 +216,7 @@ export {
   type FunUnit,
   type FunValues,
 } from './domain/fun-fact-kit.ts'
-export { funFacts, pickFunFact } from './domain/fun-facts.ts'
+export { FUN_FACT_IDS, funFacts, pickFunFact } from './domain/fun-facts.ts'
 export {
   type Fact,
   type FactUnit,

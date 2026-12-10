@@ -1430,6 +1430,325 @@
       "workouts": "Workouts",
       "workoutsValue": "{count}",
       "latest": "Latest milestone"
+    },
+    "funFacts": {
+      "heading": "Put another way",
+      "next": "Another",
+      "basis": "How it's worked out · {basis}",
+      "empty": "The longer you train and log, the more ways this card finds to put it.",
+      "group": {
+        "body": "Body",
+        "strength": "Strength",
+        "volume": "Volume",
+        "time": "Time",
+        "food": "Food",
+        "habit": "Habit"
+      },
+      "barUnit": {
+        "kg": "{value, number} {unit}",
+        "percent": "+{value, number}%",
+        "ratio": "{value, number}×",
+        "count": "{value, number}",
+        "days": "{value, number} {value, plural, one {day} other {days}}",
+        "g": "{value, number} g",
+        "hours": "{value, number} h",
+        "minutes": "{value, number} min"
+      },
+      "labels": {
+        "youGained": "You gained",
+        "plate": "A {kg} kg plate",
+        "bodyWeight": "Body weight",
+        "exercise": "{name}",
+        "firstBodyWeight": "Day one · weight",
+        "firstLift": "Day one · {name}",
+        "nowBodyWeight": "Now · weight",
+        "nowLift": "Now · {name}",
+        "firstDay": "Day one",
+        "now": "Now",
+        "firstSession": "First",
+        "bestSession": "Biggest",
+        "trained": "Training",
+        "sinceDayOne": "Since day one",
+        "longest": "Longest",
+        "average": "Average",
+        "food": "{name}",
+        "firstMonth": "First month",
+        "last30": "Last 30 days",
+        "trainingDays": "Training days",
+        "restDays": "Rest days",
+        "weekday": "{weekday}",
+        "firstWeeks": "First 4 weeks",
+        "lastWeeks": "Last 4 weeks"
+      },
+      "plates": {
+        "first": "First",
+        "now": "Now",
+        "legendFirst": "Plates then",
+        "legendNow": "Plates now"
+      },
+      "day": {
+        "legend": "Each dot = when a workout started"
+      },
+      "fact": {
+        "gainWater": {
+          "title": "About {litres, number} litre bottles of water",
+          "body": "Since day one you've gained {kg, number} kg, about the weight of {litres, number} one-litre bottles of water. Eaten one meal at a time.",
+          "basis": "7-day average weight, today against day one; a litre of water is about 1 kg",
+          "unit": "Each cell = {perCell, number} one-litre bottle(s)",
+          "soft": "Less than one"
+        },
+        "gainPlate": {
+          "title": "Heavier than a {plate, number} kg plate",
+          "body": "The {kg, number} kg you've gained outweighs a {plate, number} kg plate. This one you carry everywhere.",
+          "basis": "7-day average weight, today against day one"
+        },
+        "gainEggsPerWeek": {
+          "title": "{eggs, number} eggs a week",
+          "body": "You gain {grams, number} g a week on average, about the weight of {eggs, number} large eggs. Steady.",
+          "basis": "Weekly change of the 7-day average weight; a large egg is about 50 g",
+          "unit": "Each dot = {perCell, number} egg(s)",
+          "soft": "Less than one"
+        },
+        "strengthOutpacesWeight": {
+          "title": "Strength is outpacing weight",
+          "body": "Your weight is up {weight, number}%, your {name} {lift, number}%. The weight you're adding is turning into strength.",
+          "basis": "Now against day one; strength by estimated 1RM"
+        },
+        "liftsYourself": {
+          "title": "Your {name} lifts you now",
+          "body": "On day one your {name} estimated 1RM was {firstKg, number} {unit}, {firstRatio, number}× your weight. Now it's {nowKg, number} {unit}: you, plus {extraKg, number} {unit}.",
+          "basis": "Estimated 1RM and 7-day average weight"
+        },
+        "bodyweightMultiple": {
+          "title": "{name}: {ratio, number}× your weight",
+          "body": "Your {name} estimated 1RM is {kg, number} {unit}, {ratio, number}× your weight now. On day one it was {firstRatio, number}×.",
+          "basis": "Estimated 1RM ÷ the 7-day average weight at the time"
+        },
+        "platesAdded": {
+          "title": "{name}: {perSideKg, number} kg more a side",
+          "body": "Your first {name} top set was {firstKg, number} kg, now it's {nowKg, number} kg: {perSideKg, number} kg more plates on each side.",
+          "basis": "A 20 kg bar plus the plates, from each workout's heaviest set"
+        },
+        "biggestGain": {
+          "title": "{name} up {percent, number}%",
+          "body": "Your {name} estimated 1RM went from {firstKg, number} {unit} to {nowKg, number} {unit}, your biggest gain.",
+          "basis": "Best against first, by estimated 1RM"
+        },
+        "doubled": {
+          "title": "{name}: {times, number}× day one",
+          "body": "Your {name} estimated 1RM was {firstKg, number} {unit} on day one and is {nowKg, number} {unit} now, {times, number}× where you started.",
+          "basis": "Best ÷ first, by estimated 1RM",
+          "unit": "Each cell = your day-one {name}",
+          "soft": "Less than one"
+        },
+        "moreReps": {
+          "title": "{name}: {first, number} to {best, number} reps",
+          "body": "Your first {name} set topped out at {first, number} reps; now it's {best, number}. All body weight.",
+          "basis": "The set with the most reps in each workout"
+        },
+        "records": {
+          "title": "{count, number} records",
+          "body": "In {workouts, number} workouts you've set {count, number} personal records.",
+          "basis": "New estimated 1RM, weight or rep records; warm-ups don't count",
+          "unit": "Each cell = {perCell, number} record(s)",
+          "soft": "Less than one"
+        },
+        "recentRecords": {
+          "title": "{withRecord, number} record workouts in 30 days",
+          "body": "Of your {workouts, number} workouts in the last 30 days, {withRecord, number} set at least one record.",
+          "basis": "Whether each workout set a record",
+          "unit": "A workout with a record",
+          "soft": "A workout without one"
+        },
+        "totalMyvi": {
+          "title": "About {cars, number} Myvis",
+          "body": "In {workouts, number} workouts your working sets add up to {tonnes, number} tonnes, about {cars, number} Myvis. Lifted a little at a time.",
+          "basis": "Weight × reps of every set, warm-ups left out; a Myvi weighs about 1,025 kg",
+          "unit": "Each cell = {perCell, number} Myvi(s)",
+          "soft": "Less than one"
+        },
+        "total737": {
+          "title": "{planes, number} Boeing 737s",
+          "body": "You've lifted {tonnes, number} tonnes, as much as {planes, number} empty Boeing 737-800s.",
+          "basis": "Weight × reps of every set; an empty 737-800 is about 41.4 t",
+          "unit": "Each cell = {perCell, number} plane(s)",
+          "soft": "Less than one"
+        },
+        "totalYou": {
+          "title": "You, lifted {times, number} times",
+          "body": "You've lifted {tonnes, number} tonnes, the same as lifting today's you {times, number} times.",
+          "basis": "Total weight ÷ today's 7-day average weight",
+          "unit": "Each dot = {perCell, number} of you",
+          "soft": "Less than one"
+        },
+        "bestSession": {
+          "title": "{cars, number} Myvis in one workout",
+          "body": "On {date} you lifted {kg, number} kg in a single workout, your biggest yet.",
+          "basis": "Weight × reps of that workout's sets; a Myvi weighs about 1,025 kg",
+          "unit": "Each cell = {perCell, number} Myvi(s)",
+          "soft": "Less than one"
+        },
+        "firstVsBestSession": {
+          "title": "Your biggest workout: {times, number}× the first",
+          "body": "Your first workout moved {firstKg, number} kg; your biggest moved {bestKg, number} kg.",
+          "basis": "Weight × reps of each workout's sets"
+        },
+        "totalReps": {
+          "title": "{reps, number} reps",
+          "body": "{reps, number} reps in all, {perWorkout, number} a workout on average. Every one counts.",
+          "basis": "Reps of every working set",
+          "unit": "Each dot = {perCell, number} reps",
+          "soft": "Less than one"
+        },
+        "batuCaves": {
+          "title": "{climbs, number} climbs of Batu Caves",
+          "body": "Count each of your {reps, number} reps as a step and you've climbed the 272 steps of Batu Caves {climbs, number} times.",
+          "basis": "Working-set reps ÷ the 272 steps of Batu Caves",
+          "unit": "Each cell = {perCell, number} climb(s)",
+          "soft": "Less than one"
+        },
+        "totalSets": {
+          "title": "{sets, number} sets",
+          "body": "{sets, number} working sets in all, {perWorkout, number} a workout on average.",
+          "basis": "Completed working sets; warm-ups don't count",
+          "unit": "Each cell = {perCell, number} sets",
+          "soft": "Less than one"
+        },
+        "hoursTrained": {
+          "title": "{hours, number} hours of training",
+          "body": "Since day one you've spent {hours, number} hours training, about {restHours, number} of them resting between sets.",
+          "basis": "Each workout's length from start to finish",
+          "unit": "Each cell = {perCell, number} h training",
+          "soft": "Rest between sets"
+        },
+        "restFootball": {
+          "title": "{matches, number} football matches of rest",
+          "body": "Your rests between sets add up to about {hours, number} hours, enough for {matches, number} 90-minute football matches.",
+          "basis": "The gaps between sets; gaps over 10 minutes don't count",
+          "unit": "Each cell = {perCell, number} match(es)",
+          "soft": "Less than one"
+        },
+        "shareOfTime": {
+          "title": "Just {percent, number}% of your time",
+          "body": "In {days, number} days you've trained for {hours, number} hours, only {percent, number}% of all the time.",
+          "basis": "Hours trained ÷ all hours since day one"
+        },
+        "startHabit": {
+          "title": "{period, select, morning {You train in the morning} afternoon {You train in the afternoon} other {You train in the evening}}",
+          "body": "{count, number} of your {total, number} workouts started {period, select, morning {before noon} afternoon {between noon and 6 pm} other {after 6 pm}}.",
+          "basis": "When each workout started"
+        },
+        "earliestStart": {
+          "title": "Your earliest: {time}",
+          "body": "Your earliest workout started at {time}.",
+          "basis": "When each workout started"
+        },
+        "latestStart": {
+          "title": "Your latest: {time}",
+          "body": "Your latest workout started at {time}, and you still finished it.",
+          "basis": "When each workout started"
+        },
+        "longestSession": {
+          "title": "Your longest: {minutes, number} minutes",
+          "body": "On {date} you trained for {minutes, number} minutes; your average is {average, number}.",
+          "basis": "Each workout's length from start to finish"
+        },
+        "proteinEggs": {
+          "title": "{eggs, number} eggs",
+          "body": "In {days, number} days you've eaten {kg, number} kg of protein, the protein of {eggs, number} eggs. Don't worry, you didn't actually eat them.",
+          "basis": "Logged protein ÷ about {perEgg, number} g in a large egg",
+          "unit": "Each dot = the protein of {perCell, number} eggs",
+          "soft": "Less than one"
+        },
+        "proteinChicken": {
+          "title": "{chickenKg, number} kg of chicken breast",
+          "body": "That {proteinKg, number} kg of protein is {chickenKg, number} kg of cooked chicken breast.",
+          "basis": "Protein per 100 g of cooked chicken breast in the food library",
+          "unit": "Each cell = {perCell, number} kg of chicken breast",
+          "soft": "Less than one"
+        },
+        "kcalNasiLemak": {
+          "title": "{plates, number} plates of nasi lemak",
+          "body": "You've logged {kcal, number} kcal, as much as {plates, number} plates of nasi lemak.",
+          "basis": "Energy of a 230 g plate of nasi lemak in the food library",
+          "unit": "Each cell = {perCell, number} plates",
+          "soft": "Less than one"
+        },
+        "kcalRice": {
+          "title": "{bowls, number} bowls of rice",
+          "body": "{kcal, number} kcal is {bowls, number} bowls of white rice. Gaining means eating enough.",
+          "basis": "Energy of a bowl of about 159 g of rice in the food library",
+          "unit": "Each dot = {perCell, number} bowls",
+          "soft": "Less than one"
+        },
+        "favoriteFood": {
+          "title": "{name} is your staple",
+          "body": "You've logged {name} {count, number} times, more than anything else.",
+          "basis": "How often each food appears in your log"
+        },
+        "bestProteinDay": {
+          "title": "Best day: {g, number} g of protein",
+          "body": "On {date} you ate {g, number} g of protein, your most in a day, the protein of {eggs, number} eggs.",
+          "basis": "Logged protein on finished days; a large egg has about 6.3 g",
+          "unit": "Each dot = the protein of {perCell, number} eggs",
+          "soft": "Less than one"
+        },
+        "proteinSteadier": {
+          "title": "Protein, more and more often",
+          "body": "You met your protein target on {first, number} of your first 30 days, and on {last, number} of the last 30.",
+          "basis": "Days with protein at or above the target"
+        },
+        "trainingDayProtein": {
+          "title": "More protein on training days",
+          "body": "On training days you eat {trainingG, number} g of protein on average; on rest days {restG, number} g.",
+          "basis": "Days with food logged, split by whether you trained"
+        },
+        "streak": {
+          "title": "{weeks, number} weeks unbroken",
+          "body": "{weeks, number} weeks in a row with {per, number} or more workouts each.",
+          "basis": "Weeks run Monday to Sunday",
+          "unit": "A week with {per, number}+ workouts",
+          "soft": "Fewer than {per, number}"
+        },
+        "longestStreak": {
+          "title": "Longest run: {weeks, number} weeks",
+          "body": "Your longest run is {weeks, number} weeks of {per, number} or more workouts. You're on {current, number} now, keep going.",
+          "basis": "Weeks run Monday to Sunday",
+          "unit": "Each cell = {perCell, number} week(s)",
+          "soft": "Less than one"
+        },
+        "favoriteWeekday": {
+          "title": "You're a {weekday} person",
+          "body": "You trained on {count, number} {weekday}s, more than any other day.",
+          "basis": "Training days counted by weekday"
+        },
+        "foodLogged": {
+          "title": "{logged, number} of {days, number} days logged",
+          "body": "From day one to yesterday, you logged food on {logged, number} of {days, number} days.",
+          "basis": "Days with at least one food entry, today left out",
+          "unit": "Each cell = {perCell, number} day(s) logged",
+          "soft": "Not logged"
+        },
+        "moreOften": {
+          "title": "Training more often",
+          "body": "{first, number} workouts a week in your first 4 weeks, {last, number} in the last 4.",
+          "basis": "Full weeks, Monday to Sunday"
+        },
+        "workoutCount": {
+          "title": "{count, number} workouts",
+          "body": "{count, number} workouts in {weeks, number} weeks, {perWeek, number} a week on average.",
+          "basis": "Finished workouts",
+          "unit": "Each cell = {perCell, number} workout(s)",
+          "soft": "Less than one"
+        },
+        "proteinDays": {
+          "title": "{met, number} days on protein",
+          "body": "Of the {logged, number} days you logged food, {met, number} met your protein target.",
+          "basis": "Days with protein at or above the target",
+          "unit": "Each cell = {perCell, number} day(s) on target",
+          "soft": "Below target"
+        }
+      }
     }
   }
 }
