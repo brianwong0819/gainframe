@@ -2,6 +2,7 @@ import { domainConfig, type funFactReferences } from '../config.ts'
 import type { LocalDate } from '../schemas/row.ts'
 import type { WorkoutSet } from '../schemas/workout.ts'
 import type { Journey } from './journey.ts'
+import { localHour } from './local-date.ts'
 import type { WorkoutSummaryEntry } from './workout-summary.ts'
 
 const config = domainConfig.funFacts
@@ -53,6 +54,7 @@ export interface FunFactInput {
   // The finished workouts, as `summarizeHistory` returns them.
   entries: readonly WorkoutSummaryEntry[]
   isBarbell: (exerciseId: string) => boolean
+  timeZone: string
   today: LocalDate
 }
 
@@ -67,6 +69,8 @@ export interface FunTemplate {
 }
 
 export const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0)
+export const mean = (values: readonly number[]) =>
+  values.length === 0 ? null : sum(values) / values.length
 export const round = (value: number, places = 0) => Math.round(value * 10 ** places) / 10 ** places
 
 export const counted = (set: WorkoutSet) =>
@@ -120,16 +124,42 @@ export const bar = (
 
 export type Stats = ReturnType<typeof statsOf>
 
+// The time between consecutive sets of a workout, in seconds, leaving out
+// gaps longer than `restMaxS`.
+function restS({ summary }: WorkoutSummaryEntry): number {
+  const times = summary.exercises
+    .flatMap((each) => each.sets)
+    .flatMap(({ completedAt }) => (completedAt === null ? [] : [Date.parse(completedAt)]))
+    .toSorted((a, b) => a - b)
+  return sum(
+    times.slice(1).map((time, index) => {
+      const gap = (time - (times[index] ?? time)) / 1000
+      return gap <= config.restMaxS ? gap : 0
+    }),
+  )
+}
+
 export function statsOf(input: FunFactInput) {
   const { journey } = input
+  const entries = input.entries.toSorted(
+    (a, b) => Date.parse(a.workout.startedAt) - Date.parse(b.workout.startedAt),
+  )
+  const working = entries
+    .flatMap(({ summary }) => summary.exercises.flatMap((each) => each.sets))
+    .filter(counted)
   const weight = journey.weight
   const gainKg = weight?.changeKg ?? null
   return {
     input,
     journey,
-    entries: input.entries.toSorted(
-      (a, b) => Date.parse(a.workout.startedAt) - Date.parse(b.workout.startedAt),
-    ),
+    entries,
+    working,
+    volumeKg: sum(entries.map(({ summary }) => summary.volumeKg)),
+    reps: sum(working.map(({ reps }) => reps)),
+    hours: sum(entries.map(({ summary }) => summary.durationS ?? 0)) / 3600,
+    restHours: sum(entries.map(restS)) / 3600,
+    // Local start times, from 0 to 24.
+    starts: entries.map(({ workout }) => localHour(workout.startedAt, input.timeZone)),
     weightNow: weight?.latest.averageKg ?? null,
     firstKg: weight?.firstKg ?? null,
     // Null unless the seven-day average rose since day one.

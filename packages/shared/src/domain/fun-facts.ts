@@ -1,11 +1,12 @@
 import { domainConfig } from '../config.ts'
 import { type FunFact, type FunFactInput, type FunTemplate, statsOf } from './fun-fact-kit.ts'
-import { body, strength } from './fun-facts-training.ts'
+import { time } from './fun-facts-daily.ts'
+import { body, strength, volume } from './fun-facts-training.ts'
 
 const config = domainConfig.funFacts
 
 /** Every fun fact template, in its group's order. */
-export const FUN_FACT_TEMPLATES: readonly FunTemplate[] = [...body, ...strength]
+export const FUN_FACT_TEMPLATES: readonly FunTemplate[] = [...body, ...strength, ...volume, ...time]
 
 /**
  * The fun facts of "换个说法" ("Since day one" in docs/design-system.md)

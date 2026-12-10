@@ -257,16 +257,30 @@ export const domainConfig = {
   // "换个说法" on the same page (M7-10): one fact at a time from the user's
   // eligible templates, never one of the last `noRepeat` shown. A unit grid
   // draws at most `maxCells` cells, choosing the smallest `cellSizes` step
-  // that fits.
+  // that fits. A gap between two sets of a workout longer than `restMaxS` is
+  // a break, not a rest, and is left out of the rest time. A start-time habit
+  // needs `habitShare` of at least `habitMinWorkouts` workouts.
   funFacts: {
     noRepeat: 8,
     maxCells: 60,
     cellSizes: [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000],
+    restMaxS: 600,
+    habitShare: 0.6,
+    habitMinWorkouts: 6,
   },
 } as const
 
 // The things fun facts compare the user's figures with, each with its source.
 export const funFactReferences = {
+  myviKg: {
+    value: 1025,
+    source: 'Perodua Myvi 1.5 AV (D51A) kerb weight, paultan.org car specifications',
+  },
+  boeing737Kg: {
+    value: 41412,
+    source:
+      'Boeing 737-800 operating empty weight, Boeing 737NG Airplane Characteristics for Airport Planning, rev. C, section 2.1.3',
+  },
   barbellKg: {
     value: 20,
     source: "Men's barbell, IWF Technical and Competition Rules & Regulations",
@@ -280,6 +294,14 @@ export const funFactReferences = {
     value: 1,
     source:
       'One litre of water has a mass of about 1 kg (BIPM SI Brochure, 9th edition, the litre)',
+  },
+  batuCavesSteps: {
+    value: 272,
+    source: 'The 272 steps up to the Temple Cave at Batu Caves (Wikipedia, "Batu Caves")',
+  },
+  footballMatchMin: {
+    value: 90,
+    source: 'Two halves of 45 minutes, IFAB Laws of the Game, Law 7',
   },
   egg: {
     grams: 50,

@@ -294,3 +294,128 @@ export const strength: FunTemplate[] = [
     },
   },
 ]
+
+export const volume: FunTemplate[] = [
+  {
+    id: 'totalMyvi',
+    group: 'volume',
+    uses: ['myviKg'],
+    fact: ({ volumeKg, entries }) => {
+      const cars = volumeKg / refs.myviKg.value
+      return cars < 1
+        ? null
+        : {
+            values: {
+              tonnes: round(volumeKg / 1000, 1),
+              cars: round(cars),
+              workouts: entries.length,
+            },
+            graphic: units(cars, 'wide'),
+          }
+    },
+  },
+  {
+    id: 'total737',
+    group: 'volume',
+    uses: ['boeing737Kg'],
+    fact: ({ volumeKg }) => {
+      const planes = volumeKg / refs.boeing737Kg.value
+      return planes < 1
+        ? null
+        : {
+            values: { tonnes: round(volumeKg / 1000), planes: round(planes, 1) },
+            graphic: units(planes, 'wide'),
+          }
+    },
+  },
+  {
+    id: 'totalYou',
+    group: 'volume',
+    uses: [],
+    fact: ({ volumeKg, weightNow }) => {
+      if (weightNow === null) return null
+      const times = volumeKg / weightNow
+      return times < 100
+        ? null
+        : {
+            values: { tonnes: round(volumeKg / 1000, 1), times: round(times) },
+            graphic: units(times, 'dot'),
+          }
+    },
+  },
+  {
+    id: 'bestSession',
+    group: 'volume',
+    uses: ['myviKg'],
+    fact: ({ entries }) => {
+      const best = entries.toSorted((a, b) => b.summary.volumeKg - a.summary.volumeKg)[0]
+      if (best === undefined) return null
+      const cars = best.summary.volumeKg / refs.myviKg.value
+      return cars < 1
+        ? null
+        : {
+            values: {
+              kg: round(best.summary.volumeKg),
+              date: best.workout.localDate,
+              cars: round(cars, 1),
+            },
+            graphic: units(cars, 'wide'),
+          }
+    },
+  },
+  {
+    id: 'firstVsBestSession',
+    group: 'volume',
+    uses: [],
+    fact: ({ entries }) => {
+      const first = entries[0]?.summary.volumeKg ?? 0
+      const best = Math.max(0, ...entries.map(({ summary }) => summary.volumeKg))
+      if (first <= 0 || best / first < 1.5) return null
+      return {
+        values: { firstKg: round(first), bestKg: round(best), times: round(best / first, 1) },
+        graphic: {
+          kind: 'bars',
+          rows: [
+            bar('firstSession', round(first), 'kg', false),
+            bar('bestSession', round(best), 'kg', true),
+          ],
+        },
+      }
+    },
+  },
+  {
+    id: 'totalReps',
+    group: 'volume',
+    uses: [],
+    fact: ({ reps, entries }) =>
+      reps < 1000
+        ? null
+        : {
+            values: { reps, perWorkout: round(reps / entries.length) },
+            graphic: units(reps, 'dot'),
+          },
+  },
+  {
+    id: 'batuCaves',
+    group: 'volume',
+    uses: ['batuCavesSteps'],
+    fact: ({ reps }) => {
+      const climbs = reps / refs.batuCavesSteps.value
+      return climbs < 1
+        ? null
+        : { values: { reps, climbs: round(climbs, 1) }, graphic: units(climbs, 'tall') }
+    },
+  },
+  {
+    id: 'totalSets',
+    group: 'volume',
+    uses: [],
+    fact: ({ working, entries }) =>
+      working.length < 50
+        ? null
+        : {
+            values: { sets: working.length, perWorkout: round(working.length / entries.length, 1) },
+            graphic: units(working.length, 'square'),
+          },
+  },
+]

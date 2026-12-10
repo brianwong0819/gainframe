@@ -46,6 +46,7 @@ interface Session {
   lifts: readonly (readonly [string, number, number])[]
 }
 
+const TZ = 'Asia/Kuala_Lumpur'
 const REST_S = 120
 
 function training(sessions: readonly Session[]) {
@@ -133,6 +134,7 @@ function inputOf(fixture: Fixture): FunFactInput {
     journey: path,
     entries,
     isBarbell: (exerciseId) => barbells.has(exerciseId),
+    timeZone: TZ,
     today: fixture.today,
   }
 }
@@ -313,6 +315,101 @@ describe('strength', () => {
     const recent = rich_('recentRecords')
     // The last 30 days hold weeks 9 to 12: twelve workouts, each heavier than the last.
     expect(recent?.values).toEqual({ withRecord: 12, workouts: 12 })
+  })
+})
+
+describe('volume', () => {
+  // Each workout: 15 squat reps and 15 bench press reps at its weights.
+  const volumeKg = Array.from(
+    { length: 36 },
+    (_, index) => 15 * (40 + 2.5 * index) + 15 * (30 + 1.25 * index),
+  ).reduce((a, b) => a + b)
+
+  it('totalMyvi, total737 and totalYou: the total in cars, planes and body weights', () => {
+    expect(rich_('totalMyvi')?.values).toEqual({
+      tonnes: Math.round(volumeKg / 100) / 10,
+      cars: Math.round(volumeKg / 1025),
+      workouts: 36,
+    })
+    expect(rich_('total737')?.values).toEqual({
+      tonnes: Math.round(volumeKg / 1000),
+      planes: Math.round((volumeKg / 41412) * 10) / 10,
+    })
+    expect(rich_('totalYou')?.values.times).toBe(Math.round(volumeKg / 62))
+  })
+
+  it('bestSession and firstVsBestSession: the heaviest workout', () => {
+    const best = 15 * 127.5 + 15 * 73.75
+    expect(rich_('bestSession')?.values).toEqual({
+      kg: Math.round(best),
+      date: richSessions[35]?.day,
+      cars: Math.round((best / 1025) * 10) / 10,
+    })
+    expect(rich_('firstVsBestSession')?.values).toEqual({
+      firstKg: 1050,
+      bestKg: Math.round(best),
+      times: 2.9,
+    })
+  })
+
+  it('totalReps, batuCaves and totalSets: reps and working sets', () => {
+    const pullUps = Array.from(
+      { length: 36 },
+      (_, index) => 3 * (5 + Math.floor(index / 6)),
+    ).reduce((a, b) => a + b)
+    const reps = 36 * 30 + pullUps
+    expect(rich_('totalReps')?.values).toEqual({ reps, perWorkout: Math.round(reps / 36) })
+    expect(rich_('batuCaves')?.values).toEqual({ reps, climbs: Math.round((reps / 272) * 10) / 10 })
+    expect(rich_('totalSets')?.values).toEqual({ sets: 324, perWorkout: 9 })
+  })
+})
+
+describe('time', () => {
+  it('hoursTrained and restFootball: time in workouts and between sets', () => {
+    // 35 workouts of 25 minutes with eight two-minute rests, and one of 95
+    // minutes with eight ten-minute rests.
+    const restMin = 35 * 16 + 80
+    expect(rich_('hoursTrained')?.values).toEqual({
+      hours: Math.round((35 * 25 + 95) / 60),
+      restHours: Math.round(restMin / 60),
+    })
+    expect(rich_('restFootball')?.values).toEqual({
+      hours: Math.round(restMin / 6) / 10,
+      matches: Math.round(restMin / 9) / 10,
+    })
+  })
+
+  it('leaves a gap longer than ten minutes out of the rest', () => {
+    const facts = funFacts(
+      inputOf({
+        today: addDays(dayOne, 11),
+        sessions: Array.from({ length: 12 }, (_, day) => ({
+          day: addDays(dayOne, day),
+          minutes: 35,
+          restS: 900,
+          lifts: [[squat.id, 40, 5]],
+        })),
+      }),
+    )
+    expect(factOf(facts, 'hoursTrained')?.values).toEqual({ hours: 7, restHours: 0 })
+  })
+
+  it('shareOfTime: the hours trained of all hours since day one', () => {
+    expect(rich_('shareOfTime')?.values).toEqual({ hours: 16, days: 84, percent: 0.8 })
+  })
+
+  it('startHabit, earliestStart and latestStart: when workouts start', () => {
+    expect(rich_('startHabit')?.values).toEqual({ period: 'evening', count: 35, total: 36 })
+    expect(rich_('earliestStart')?.values).toEqual({ hour: 8, minute: 40 })
+    expect(rich_('latestStart')?.values).toEqual({ hour: 21, minute: 30 })
+  })
+
+  it('longestSession: the longest workout against the average', () => {
+    expect(rich_('longestSession')?.values).toEqual({
+      minutes: 95,
+      date: richSessions[10]?.day,
+      average: Math.round((35 * 25 + 95) / 36),
+    })
   })
 })
 
