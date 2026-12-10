@@ -6,7 +6,7 @@ The project's memory of mistakes. Read "Active rules" before every task. Add an 
 
 Rules from recent lessons that have not yet moved into `CLAUDE.md`, a `docs/*` file or an automated check. Each links to the lesson that created it. At each milestone retro, rules that have proved themselves move into the matching doc (and leave this list); rules that turned out wrong are deleted.
 
-- e2e seeds that count days back from now start from `earlierToday()` in `e2e/seed.ts`, never from now minus a fixed offset ([L-065](#l-065--2026-12-08--ci--two-e2e-specs-failed-only-in-the-first-hour-after-midnight)).
+None at the moment: the M6 retro (2026-12-10) found every rule from L-065 to L-067 already in its doc.
 
 Promoted at the M1 retro (2026-11-16), so read them where they now live:
 
@@ -48,6 +48,13 @@ Promoted at the M5 retro (2026-12-06), covering L-060 to L-064:
 | A rule reads the time of one choice from its own field, not `updatedAt` | L-060 | "TypeScript" in `docs/conventions.md` (guarded for the energy target by `profile.test.ts`) |
 | Workout state outlives the page that shows it | L-064 | "React" in `docs/conventions.md` (guarded by `screen-on.test.ts`) |
 | Food estimates: the named dish only, local food first, entry names checked in code | L-061, L-062, L-063 | "Food estimates" and "Evals" in `docs/ai.md` (L-061 guarded by `nameIssues`) |
+
+Promoted at the M6 retro (2026-12-10), covering L-065 to L-067:
+
+| Area | Lessons | Now in |
+|---|---|---|
+| Tests that read something outside the test: the real clock in e2e seeds, another file's job in the shared database | L-065, L-066 | "Tests" and "Integration" in `docs/conventions.md` |
+| A page whose own text field sits in its bottom dock is fixed to the visual viewport | L-067 | "Coach" in `docs/design-system.md` (guarded by `e2e/coach.spec.ts`) |
 
 ## How to write a lesson
 
@@ -572,3 +579,13 @@ M2 and M3 had no retro of their own (both still wait on bw's device checks), so 
 - **Dependencies (`pnpm outdated -r`):** patch and minor (Next 16.5, `@anthropic-ai/sdk` 1.17, rolldown 1.4, the AWS SDK clients, next-intl, Prettier). Majors: Motion 15 (released 2026-12-04; read its upgrade notes before bumping, every spring and `Pressable` uses it), TypeScript 7 (still blocked: typescript-eslint 8.74 accepts `<6.1`), `@types/node` 26 (stays on 24 to match the Node 24 runtime). One bump PR at the start of M6; Motion 15 in its own PR after the notes are read.
 - **Cost:** AWS month-to-date is in bw's Billing console (the cloud container has no AWS credentials). Anthropic: the USD 5 balance of 2026-11-25 now also pays for the plateau analysis (Haiku 5.5, at most 5 a day) and one weekly report per `ai` member; the first real eval run costs about USD 0.03.
 - **How the work went:** M5 shipped 25 PRs in three days with automatic merges and no review comments. CI on `main` cancelled eleven runs superseded by the next merge, so only each burst's last commit deployed, which is intended. Open costs: the M5-07 eval and every M5 push wait on bw's iPhone and computer (STATUS "Blocked on bw"), so nothing in M5 has been seen working end to end; the WebKit fail-then-pass superset test recurred on `main` (#263) and is still unmeasured.
+
+### Retro M6 · 2026-12-10
+- **Lessons:** three since the M5 retro (L-065 to L-067). Two share one root cause: a test that depends on something outside itself, the real clock in an e2e seed (L-065) or another file's job in the shared test database (L-066); both failed CI on a PR that did not touch them. The third is the iPhone keyboard on the first page with its own text field in its dock (L-067), which the sheet rule (L-035) did not cover.
+- **Promoted to rules:** none new; each lesson's PR had already written its rule into `docs/conventions.md` or `docs/design-system.md` (table above), so "Active rules" is empty again.
+- **Removed or rewritten:** `docs/ROADMAP.md` M7-04 asked to "complete the set to 5–8" ADRs, but twelve exist; it now asks for an audit of their status against the code. M6's open points list is closed (every point was settled by its task).
+- **Guards:** none new. The remaining e2e seeds that subtract a fixed offset from `Date.now()` subtract whole days and are safe; one (`food.spec.ts`, a photo taken a minute ago) runs inside the page, where `earlierToday()` cannot be imported, and can fail only in the first minute after midnight. Candidate: a lint rule against `Date.now() -` in `e2e/` if a third case appears.
+- **Plan check:** walked M7 against the code. M7-01's demo account conflicts with the AI allow list (only the Cognito group `ai` may call a model, 2026-11-24) and would need public credentials and a nightly reset job; M7-02's landing page cannot be `/`, which is Today and where the installed app opens; M7-03's "AI eval results" wait on the first real runs of `eval:vision`, `eval:summary` and `eval:coach`; M7-05's sign-in runs only through Cognito's hosted pages, so e2e can cover sync but not the real sign-in; M7-06's Strix scan cannot reach dev from the cloud container. These are open points at the top of M7 in `docs/ROADMAP.md`, for bw to choose before each task. No task dropped.
+- **Dependencies (`pnpm outdated -r`):** patch and minor (Next 16.5.1, `@anthropic-ai/sdk` 1.18, next-intl 4.17, the AWS SDK clients, typescript-eslint 8.75, eslint-config-prettier). Majors: Motion 15 (still to do in its own PR), Hono 5 (released 2026-12-08; every API route uses it, so its own PR after reading the migration guide), TypeScript 7 (still blocked: typescript-eslint 8.75 accepts `<6.1`), `@types/node` 26 (stays on 24 to match the Node 24 runtime). One bump PR before M7-01, then Motion 15 and Hono 5 in a PR each.
+- **Cost:** AWS month-to-date is in bw's Billing console (the cloud container has no AWS credentials). Anthropic: the coach adds Haiku 5.5 calls for `ai` members only, at most 30 answers a day each; one `pnpm eval:coach` run is about USD 0.2.
+- **How the work went:** M6 shipped 13 PRs in four days (2026-12-06 to 12-09), plus M1-15 and M4-15 that bw added on the way. Three passed 400 lines of code besides tests (#283, #286, #289: 464 to 504), each one tool set, endpoint or screen with its wiring; the split by layer (provider, endpoint, function; store, screen, starters) kept the rest under it. Costs: the coach keyboard needed a second PR after bw's phone (L-067); M6-05's stacked PRs needed a merge of `main` and a base change after each squash; every merge needed a decision card because the auto-mode check blocks squash merges. The largest open cost is unchanged from M5: nothing built in M5 or M6 has been seen working end to end. The coach on the phone and the three eval runs (STATUS "Blocked on bw") decide whether M6's "Done when" holds, and M7's README quotes their results.
