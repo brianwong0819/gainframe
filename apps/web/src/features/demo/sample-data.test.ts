@@ -100,29 +100,35 @@ describe('demoData', () => {
     expect(facts.sets_week_chest?.value).toBeLessThan(facts.zone_target_min?.value ?? 0)
   })
 
-  it('keeps the report and the plateau true on whichever day and hour it is loaded', () => {
-    for (let hours = 0; hours < 14 * 24; hours += 5) {
-      const now = new Date(NOW.getTime() + hours * 3600 * 1000)
-      const sample = demoData({ now, timeZone: TIME_ZONE, locale: 'en' })
-      const facts = sample.weeklySummaries[0]?.snapshot.facts ?? {}
-      const label = now.toISOString()
-      expect(facts.workouts?.value, label).toBe(3)
-      const change = facts.weight_change_pct?.value ?? Number.NaN
-      expect(change, label).toBeGreaterThanOrEqual(facts.target_rate_min_pct?.value ?? Number.NaN)
-      expect(change, label).toBeLessThanOrEqual(facts.target_rate_max_pct?.value ?? Number.NaN)
-      expect(facts.on_target_days?.value, label).toBeGreaterThanOrEqual(3)
-      const [analysis] = sample.plateauAnalyses
-      expect(analysis?.snapshot.advice, label).toBe('moreSets')
-      const plateau = analysis?.snapshot.facts ?? {}
-      // "Body weight is rising as planned."
-      const rate = plateau.weight_change_pct_week?.value ?? Number.NaN
-      expect(rate, label).toBeGreaterThanOrEqual(plateau.target_rate_min_pct?.value ?? Number.NaN)
-      expect(rate, label).toBeLessThanOrEqual(plateau.target_rate_max_pct?.value ?? Number.NaN)
-      for (const text of Object.values(analysis?.analysis ?? {})) {
-        expect(referenceIssues(text.why, plateau), label).toEqual([])
+  // Builds the sample 68 times, about 3.5 s alone and over the 5 s default on
+  // CI's shared runner.
+  it(
+    'keeps the report and the plateau true on whichever day and hour it is loaded',
+    { timeout: 30_000 },
+    () => {
+      for (let hours = 0; hours < 14 * 24; hours += 5) {
+        const now = new Date(NOW.getTime() + hours * 3600 * 1000)
+        const sample = demoData({ now, timeZone: TIME_ZONE, locale: 'en' })
+        const facts = sample.weeklySummaries[0]?.snapshot.facts ?? {}
+        const label = now.toISOString()
+        expect(facts.workouts?.value, label).toBe(3)
+        const change = facts.weight_change_pct?.value ?? Number.NaN
+        expect(change, label).toBeGreaterThanOrEqual(facts.target_rate_min_pct?.value ?? Number.NaN)
+        expect(change, label).toBeLessThanOrEqual(facts.target_rate_max_pct?.value ?? Number.NaN)
+        expect(facts.on_target_days?.value, label).toBeGreaterThanOrEqual(3)
+        const [analysis] = sample.plateauAnalyses
+        expect(analysis?.snapshot.advice, label).toBe('moreSets')
+        const plateau = analysis?.snapshot.facts ?? {}
+        // "Body weight is rising as planned."
+        const rate = plateau.weight_change_pct_week?.value ?? Number.NaN
+        expect(rate, label).toBeGreaterThanOrEqual(plateau.target_rate_min_pct?.value ?? Number.NaN)
+        expect(rate, label).toBeLessThanOrEqual(plateau.target_rate_max_pct?.value ?? Number.NaN)
+        for (const text of Object.values(analysis?.analysis ?? {})) {
+          expect(referenceIssues(text.why, plateau), label).toEqual([])
+        }
       }
-    }
-  })
+    },
+  )
 
   it('reads naturally once the figures are filled in, without a unit twice', () => {
     const texts = [

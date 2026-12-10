@@ -75,6 +75,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-068 · 2026-12-10 · ci · Two CI failures after the sample data: columns measured in two frames, a sweep test over its timeout
+- **What happened:** main's Device layout job failed after PR #301 on iPhone 17 Pro Max: Today's two columns stood 153 px apart in height at 1440 px. PR #302's Check and build then failed when `sample-data.test.ts`'s day-and-hour sweep took more than Vitest's 5 s default on CI (3.5 s alone in the container).
+- **Root cause:** `wide-layout.spec.ts` read each column's box with its own `boundingBox` call; Today's sample offer loads asynchronously above the columns and appeared between the two reads. The sweep builds the sample 68 times and had no timeout of its own.
+- **Fix:** PR #302 reads both columns in one `evaluateAll` and gives the sweep a 30 s timeout.
+- **Prevention:** two rules under "Tests" in `docs/conventions.md` (positions compared in one frame; sweeps set their own timeout).
+- **Status:** documented
+
 ### L-067 · 2026-12-08 · ui · The coach's field floated mid-screen and the page lost its header with the keyboard open
 - **What happened:** bw opened the keyboard on the coach page on the iPhone: the question field stood in the middle of the screen with an empty gap above the keyboard, and the page had scrolled up, so the back link and header were gone and an answer was cut off under the status bar.
 - **Root cause:** the field sat in a sticky dock at the end of a page sized with `100svh` (`.fill-screen`). iOS lays the keyboard over the page without shrinking the layout viewport and scrolls the whole page to reveal the focused field, so neither the dock nor the header kept its place. L-035 had solved this for sheets, but the rule was written for sheets only, and the coach was the first page whose own field lives in its dock.
