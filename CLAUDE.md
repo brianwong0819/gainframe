@@ -15,6 +15,7 @@ All repository content — code, comments, commit messages, branch names, PR tit
 | Anything AI (prompts, models, evals) | `docs/ai.md` |
 | Terraform, CI/CD, AWS | `docs/infra.md` |
 | A bug report, an alarm email, a failed request | `docs/debugging.md` |
+| Auth, access to user data, dependency advisories, a security scan | `docs/security.md` |
 | Past decisions | `docs/adr/` — never contradict an accepted ADR silently |
 | Choosing a model, saving tokens | `docs/working-with-claude.md` |
 
