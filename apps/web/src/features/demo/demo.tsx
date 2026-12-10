@@ -21,9 +21,11 @@ const DISMISSED = 'demoOfferDismissed'
 const readOffer = async () =>
   (await db.settings.get(DISMISSED)) === undefined && (await canLoadDemo(db))
 
+const readDemoLoaded = async () => (await demoLoadedAt(db)) !== null
+
 /** Whether this device holds the sample data; undefined while it is read. */
 export function useDemo(): boolean | undefined {
-  return useLiveQuery(async () => (await demoLoadedAt(db)) !== null)
+  return useLiveQuery(readDemoLoaded)
 }
 
 /**

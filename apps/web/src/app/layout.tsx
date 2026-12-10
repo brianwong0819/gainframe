@@ -12,12 +12,17 @@ import { release } from '@/release'
 import { martianMono } from '@/styles/fonts'
 import { MotionProvider } from '@/ui/motion-provider'
 
+import zh from '../../messages/zh.json'
+
 import '@/styles/globals.css'
 
 const colors = loadThemeColors()
 
 export const metadata: Metadata = {
   title: 'Gainframe',
+  // The export renders the default locale, so search results and link
+  // previews show the Chinese pitch of the intro page.
+  description: zh.about.pitch,
   // Home-screen launch on iOS: full screen, the status bar over --bg (via
   // theme-color below) and a splash screen per device size and colour scheme.
   appleWebApp: {

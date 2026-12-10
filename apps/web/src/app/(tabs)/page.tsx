@@ -22,6 +22,7 @@ import { RecentRecords } from '@/features/workout/recent-records'
 import { TodayWorkout } from '@/features/workout/today-workout'
 import { WeekCard } from '@/features/workout/week-card'
 import { UpdatePrompt } from '@/pwa/update-prompt'
+import { SettleGate } from '@/ui/settle-gate'
 import { WideColumns } from '@/ui/wide-columns'
 
 import { TabScreen } from './tab-screen'
@@ -52,7 +53,8 @@ function trainedToday(history: WorkoutSummaryState[], today: string) {
 // workout to do now as one row, a muscle group left under-trained, body
 // weight with a suggested energy target when the trend is off, this week and
 // the latest records. On a wide screen the day's tasks and the trends take a
-// column each.
+// column each. The cards appear together once their reads have returned
+// (`SettleGate`), not one by one.
 export default function TodayPage() {
   const t = useTranslations('today')
   const locale = useLocale()
@@ -68,43 +70,45 @@ export default function TodayPage() {
         </div>
       }
     >
-      <BackupCard />
-      <UpdatePrompt />
-      <DemoOffer />
-      <DemoNotice />
-      {overview && (
-        <WideColumns
-          start={
-            <>
-              <WeeklyReportCard today={overview.today} />
-              <TodayProteinCard trained={trainedToday(overview.history, overview.today)} />
-              <TodayWorkout overview={overview} />
-              <LowMuscleCard today={overview.today} />
-            </>
-          }
-          end={
-            <>
-              <WeightCard />
-              <EnergyCalibrationCard today={overview.today} suggestionOnly />
-              <ProgressRow />
-              <CoachRow />
-              {overview.history.length === 0 ? (
-                <p className="text-body text-ink-2">{t('empty')}</p>
-              ) : (
-                <WeekCard
-                  week={summarizeWeek(overview.history, overview.today)}
-                  today={overview.today}
+      <SettleGate ready={overview !== undefined}>
+        <BackupCard />
+        <UpdatePrompt />
+        <DemoOffer />
+        <DemoNotice />
+        {overview && (
+          <WideColumns
+            start={
+              <>
+                <WeeklyReportCard today={overview.today} />
+                <TodayProteinCard trained={trainedToday(overview.history, overview.today)} />
+                <TodayWorkout overview={overview} />
+                <LowMuscleCard today={overview.today} />
+              </>
+            }
+            end={
+              <>
+                <WeightCard />
+                <EnergyCalibrationCard today={overview.today} suggestionOnly />
+                <ProgressRow />
+                <CoachRow />
+                {overview.history.length === 0 ? (
+                  <p className="text-body text-ink-2">{t('empty')}</p>
+                ) : (
+                  <WeekCard
+                    week={summarizeWeek(overview.history, overview.today)}
+                    today={overview.today}
+                  />
+                )}
+                <RecentRecords
+                  records={recentRecords(overview.history, domainConfig.recentRecords)}
+                  custom={overview.custom}
                 />
-              )}
-              <RecentRecords
-                records={recentRecords(overview.history, domainConfig.recentRecords)}
-                custom={overview.custom}
-              />
-              <SignInCard />
-            </>
-          }
-        />
-      )}
+                <SignInCard />
+              </>
+            }
+          />
+        )}
+      </SettleGate>
       {process.env.NEXT_PUBLIC_DEV_PAGES === '1' && (
         <nav aria-label="Dev pages" className="flex flex-col">
           {devPages.map((page) => (

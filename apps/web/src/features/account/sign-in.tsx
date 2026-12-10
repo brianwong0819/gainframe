@@ -176,12 +176,15 @@ function stakeText(
   return t('stakeBoth', counts)
 }
 
+const readSession = () => loadSession(db)
+const readCounts = () => countLocalRecords(db)
+
 // The sign-in page (docs/design-system.md, "Accounts and backup"). Cognito's
 // redirect back also lands here (ADR-0007).
 export function SignIn() {
   const t = useTranslations('signIn')
-  const session = useLiveQuery(() => loadSession(db))
-  const counts = useLiveQuery(() => countLocalRecords(db))
+  const session = useLiveQuery(readSession)
+  const counts = useLiveQuery(readCounts)
   const online = useOnline()
   const redirect = useSyncExternalStore(subscribeRedirect, redirectSnapshot, () => null)
   const [leaving, setLeaving] = useState(false)

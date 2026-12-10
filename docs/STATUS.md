@@ -3,7 +3,7 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** M6 AI coach is built (retro 2026-12-10, `docs/LESSONS.md`); its "Done when" holds once bw's phone check and first real `pnpm eval:coach` run below pass. M7 Polish and showcase is next. M2, M3, M5 and M6 wait only on bw's device and computer checks below.
-- **Current task:** M7-06 Security and performance (2026-12-10). The code review and dependency audit are done (`docs/security.md`); the Lighthouse findings (Today's layout shift, text contrast, page descriptions) follow in the next PR; the Strix scan waits on bw (below). Then M7-03 Bilingual README, after the real eval runs under "Blocked on bw" (open point at the top of M7 in `docs/ROADMAP.md`). Motion 15 and Hono 5 each get a PR of their own after reading their upgrade notes; TypeScript 7 stays blocked by typescript-eslint (8.75 accepts `<6.1`); `@types/node` stays on 24 to match the Lambda runtime.
+- **Current task:** M7-06 Security and performance (2026-12-10). The code review and dependency audit are merged (`docs/security.md`); Today's and Progress's cards now appear together (no layout shift) and Today no longer re-reads Dexie in a loop (L-069, L-070). Left: bw's choice on the `--ink-3` contrast, then the Strix scan (below). Then M7-03 Bilingual README, after the real eval runs under "Blocked on bw" (open point at the top of M7 in `docs/ROADMAP.md`).
 - **Last updated:** 2026-12-10 (M7-06)
 
 ## Now
@@ -68,6 +68,7 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 
 ## Follow-ups (noticed, not in scope yet)
 
+- Script size (M7-06): every page loads 410 to 475 KB of compressed script; the shared chunk holds the plan templates and the exercise library, which Settings and `/about` do not use. On Lighthouse's slow phone, a first visit takes 4.5 to 5 s to the largest paint, mostly opening the database and running script. Split the templates into `/workout/templates`'s own chunk and measure again. `/about` (0.044) and Settings (0.012) still shift a little, under Lighthouse's 0.1; not gated, since a gate would delay their largest paint.
 - The sample's report and plateau analysis text (`sample-content.ts`) was written by hand in the prompts' style. Once `pnpm eval:summary` has run with a real model, consider replacing it with a real model reply for the same snapshot.
 - The coach function has no `Errors` and `Throttles` alarms (ADR-0012): the account's ten free alarms are used by dev and prod. If coach crashes or timeouts are missed, replace two alarms with one metric-math alarm per environment over all functions, which frees room without extra cost.
 - The coach endpoint's per-call timeout path (`timeout` outcome) is covered only by reading the code; `createAi`'s test of the same pattern uses fake timers. Add one with fake timers if the loop changes.
@@ -95,6 +96,5 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 - Motion 15 was released on 2026-12-04. Read its upgrade notes and bump it in a PR of its own (every spring, `Pressable` and the tab bar use it), with CI's WebKit devices green.
 - TypeScript is pinned to 6.0 because `typescript-eslint` 8.74 supports `<6.1`; move to TypeScript 7 once it does.
 - `eslint-config-next` bundles plugins whose peer ranges stop at ESLint 9, so `pnpm install` prints a peer warning; lint runs clean. Re-check on each Next upgrade.
-- The health response shape is declared in `apps/api`, not as a schema in `packages/shared`; move it there when the web app first consumes an API response.
 - The two search fields (library page, exercise picker) repeat the same input markup with different backgrounds. Extract a `SearchField` in `src/ui` if a third one appears (M3-02 frequent foods).
-- The dev site and function URLs appear in the dev deploy's public Actions logs (Terraform outputs). Nothing secret; `/api/health` no longer queries the database, and every other API route will require a token (M2-03).
+- The health response shape is declared in `apps/api`, not as a schema in `packages/shared`; move it there when the web app first consumes an API response.
