@@ -1,6 +1,7 @@
 {
   "pages": [
     "/",
+    "/about",
     "/coach",
     "/food",
     "/food/add",

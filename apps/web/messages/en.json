@@ -467,7 +467,9 @@
     "dataSources": "Food data",
     "sourceMyfcd": "Malaysian Food Composition Database (MyFCD), Ministry of Health Malaysia",
     "sourceUsda": "U.S. Department of Agriculture, Agricultural Research Service. FoodData Central, 2019",
-    "sourceSgfoodid": "Contains information from Singapore Food Insights Database (SG FoodID) accessed on 23 November 2026 from Health Promotion Board, which is made available under the terms of use of SG FoodID"
+    "sourceSgfoodid": "Contains information from Singapore Food Insights Database (SG FoodID) accessed on 23 November 2026 from Health Promotion Board, which is made available under the terms of use of SG FoodID",
+    "about": "About Gainframe",
+    "aboutHint": "What the app does and how it is built"
   },
   "notifications": {
     "title": "Lock-screen notifications",
@@ -1319,6 +1321,35 @@
     "clear": "Clear the sample and start",
     "clearConfirm": "Tap again to clear",
     "clearFailed": "The sample could not be cleared. Please try again.",
-    "signInBlocked": "Clear the sample data before signing in, so it never reaches your backup."
+    "signInBlocked": "Clear the sample data before signing in, so it never reaches your backup.",
+    "loadFailed": "The sample could not be loaded. Please try again.",
+    "try": "Try it with sample data",
+    "tryText": "Loads eight weeks of sample training, meals and weigh-ins on this device. Nothing is uploaded, no sign-in is needed, and it clears in one step. The AI text in the sample is stored in advance.",
+    "openSample": "Open the sample",
+    "openApp": "Open the app",
+    "ownRecords": "This device already holds your own records, so the sample is not loaded."
+  },
+  "about": {
+    "title": "Gainframe",
+    "pitch": "A training and food log for people who find it hard to gain muscle: it puts what you trained next to what you ate, and tells you what to change next.",
+    "shotsHeading": "Screens",
+    "shotToday": "Today: the calorie surplus, the protein still to eat, today's workout and last week's summary",
+    "shotProgress": "Progress: weight trend, strength, weekly volume and protein",
+    "shotPlateau": "Bench press progress: weeks without a new best, and why",
+    "shotFood": "Food: today's meals and protein",
+    "featuresHeading": "What it does",
+    "trainEatTitle": "Training and food in one log",
+    "trainEatText": "Protein follows your training: after a workout, Today shows how much is still to eat, and Monday's summary puts training, food and weight in one paragraph.",
+    "surplusTitle": "A calorie surplus you can measure",
+    "surplusText": "Calorie and protein targets from your body weight, recalibrated from what you actually eat and how your weight moves. Log a meal from a photo or a sentence.",
+    "plateauTitle": "Plateau detection",
+    "plateauText": "Rules on the phone find a lift that has not moved for weeks and name the likely cause from your own sets and volume; the AI adds a short analysis.",
+    "coachTitle": "A coach that reads your log",
+    "coachText": "Ask about your training and the coach answers from your own records, saying what it read. It answers fitness questions only.",
+    "builtHeading": "How it is built",
+    "builtApp": "Offline-first PWA: a Next.js static export whose data lives on the phone in IndexedDB (Dexie) and syncs when online.",
+    "builtCloud": "AWS in Singapore, pay-per-request only: Lambda, CloudFront, Cognito and EventBridge, all in Terraform and deployed by GitHub Actions.",
+    "builtAi": "Postgres on Neon; Claude for photo estimates, weekly summaries and the coach, each prompt versioned and evaluated.",
+    "source": "Source code and design records on GitHub"
   }
 }

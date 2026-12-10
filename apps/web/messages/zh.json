@@ -467,7 +467,9 @@
     "dataSources": "食物营养数据",
     "sourceMyfcd": "马来西亚食物成分数据库（MyFCD），马来西亚卫生部",
     "sourceUsda": "美国农业部农业研究局 FoodData Central（2019）",
-    "sourceSgfoodid": "Contains information from Singapore Food Insights Database (SG FoodID) accessed on 23 November 2026 from Health Promotion Board, which is made available under the terms of use of SG FoodID"
+    "sourceSgfoodid": "Contains information from Singapore Food Insights Database (SG FoodID) accessed on 23 November 2026 from Health Promotion Board, which is made available under the terms of use of SG FoodID",
+    "about": "关于积肌",
+    "aboutHint": "这个 App 做什么、怎么做的"
   },
   "notifications": {
     "title": "锁屏通知",
@@ -1319,6 +1321,35 @@
     "clear": "清空示例，开始自己用",
     "clearConfirm": "再点一次清空",
     "clearFailed": "没能清空，请再试一次。",
-    "signInBlocked": "登录前先清空示例数据，免得示例混进你的备份。"
+    "signInBlocked": "登录前先清空示例数据，免得示例混进你的备份。",
+    "loadFailed": "没能载入示例，请再试一次。",
+    "try": "用示例数据试试",
+    "tryText": "在这台设备上载入 8 周的示例训练、饮食和体重，不上传、不用登录，一步就能清空。示例里的 AI 文字是预先存好的。",
+    "openSample": "打开示例",
+    "openApp": "打开 App",
+    "ownRecords": "这台设备已经有你自己的记录，所以不载入示例。"
+  },
+  "about": {
+    "title": "积肌 Gainframe",
+    "pitch": "给吃不胖、练不大的人用的训练和饮食记录：把练了什么和吃了什么放在一起看，告诉你下一步该改什么。",
+    "shotsHeading": "画面",
+    "shotToday": "今天页：热量盈余、蛋白质还差多少、今天的训练和上周总结",
+    "shotProgress": "进度页：体重趋势、力量、每周训练量和蛋白质",
+    "shotPlateau": "卧推的进度：几周没涨，以及原因",
+    "shotFood": "饮食页：今天每一餐和蛋白质",
+    "featuresHeading": "它做什么",
+    "trainEatTitle": "练和吃记在一起",
+    "trainEatText": "蛋白质跟着训练走：练完一场，今天页告诉你还差多少要吃；周一的总结把训练、饮食和体重放在同一段话里。",
+    "surplusTitle": "热量盈余有数可依",
+    "surplusText": "按体重算出热量和蛋白质目标，再用你真实的饮食和体重趋势校准。拍张照或说一句话就能记一餐。",
+    "plateauTitle": "停滞检测",
+    "plateauText": "手机上的规则找出几周没涨的动作，用你自己的组数和训练量说明可能的原因，再由 AI 补一段分析。",
+    "coachTitle": "看得懂你记录的教练",
+    "coachText": "问训练上的问题，教练用你自己的记录回答，并写明它看了哪些数据。只回答健身相关的问题。",
+    "builtHeading": "怎么做的",
+    "builtApp": "离线优先的 PWA：Next.js 静态导出，数据先存在手机的 IndexedDB（Dexie），有网时再同步。",
+    "builtCloud": "AWS 新加坡区，只用按次计费的服务：Lambda、CloudFront、Cognito、EventBridge，全部用 Terraform 管理，由 GitHub Actions 部署。",
+    "builtAi": "数据库是 Neon 上的 Postgres；拍照估算、每周总结和教练用 Claude，每个提示词都有版本和评测。",
+    "source": "GitHub 上的源码和设计记录"
   }
 }

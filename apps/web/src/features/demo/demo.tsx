@@ -1,6 +1,7 @@
 'use client'
 
 import { useLocale, useTranslations } from 'next-intl'
+import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
 import { clearAllData } from '@/db/clear'
@@ -11,7 +12,7 @@ import { localeSchema } from '@/i18n/locale'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { CloseIcon } from '@/ui/close-icon'
 import { ConfirmButton } from '@/ui/confirm-button'
-import { Pressable } from '@/ui/pressable'
+import { Pressable, PressableLink } from '@/ui/pressable'
 
 import { canLoadDemo, demoLoadedAt, loadDemo } from './load'
 
@@ -25,18 +26,18 @@ export function useDemo(): boolean | undefined {
   return useLiveQuery(async () => (await demoLoadedAt(db)) !== null)
 }
 
-// The offer at the top of an empty Today (M7-01): one tap loads the sample,
-// the cross hides the offer for good. Shown only while `canLoadDemo`, so it
-// goes away by itself once the user logs anything of their own.
-export function DemoOffer() {
-  const t = useTranslations('demo')
+/**
+ * Loads the sample on this device, then calls `onLoaded`. A failure is
+ * reported to Diagnostics and leaves `failed` set, so the button can say so.
+ */
+function useLoadDemo(onLoaded?: () => void) {
   const locale = useLocale()
-  const offered = useLiveQuery(readOffer)
   const [loading, setLoading] = useState(false)
-  if (offered !== true) return null
+  const [failed, setFailed] = useState(false)
 
   function load() {
     setLoading(true)
+    setFailed(false)
     loadDemo(db, {
       now: new Date(),
       timeZone: deviceTimeZone(),
@@ -44,13 +45,27 @@ export function DemoOffer() {
     }).then(
       () => {
         setLoading(false)
+        onLoaded?.()
       },
       (reason: unknown) => {
         setLoading(false)
+        setFailed(true)
         reportError('unhandledrejection', reason)
       },
     )
   }
+
+  return { load, loading, failed }
+}
+
+// The offer at the top of an empty Today (M7-01): one tap loads the sample,
+// the cross hides the offer for good. Shown only while `canLoadDemo`, so it
+// goes away by itself once the user logs anything of their own.
+export function DemoOffer() {
+  const t = useTranslations('demo')
+  const offered = useLiveQuery(readOffer)
+  const { load, loading, failed } = useLoadDemo()
+  if (offered !== true) return null
 
   return (
     <section
@@ -81,7 +96,52 @@ export function DemoOffer() {
       >
         {loading ? t('loading') : t('load')}
       </Pressable>
+      {failed && <p className="text-label text-ink-2">{t('loadFailed')}</p>}
     </section>
+  )
+}
+
+/** What this device can do with the sample: load it, open it, or neither, because it holds the user's own records. */
+type DemoState = 'offer' | 'loaded' | 'own'
+
+const readDemoState = async (): Promise<DemoState> => {
+  if ((await demoLoadedAt(db)) !== null) return 'loaded'
+  return (await canLoadDemo(db)) ? 'offer' : 'own'
+}
+
+// The intro page's main button (M7-02): on an empty device it loads the
+// sample and opens Today in one tap; with the sample loaded it opens Today;
+// on a device with the user's own records it only opens the app and says why,
+// so the sample never mixes with real data. It waits for the device's state
+// before it can be tapped (L-026).
+export function DemoTry() {
+  const t = useTranslations('demo')
+  const router = useRouter()
+  const state = useLiveQuery(readDemoState)
+  const { load, loading, failed } = useLoadDemo(() => {
+    router.push('/')
+  })
+  const button = 'flex justify-center rounded-ctl bg-ink py-12 text-body font-semibold text-bg'
+
+  return (
+    <div className="flex flex-col gap-8">
+      {state === 'offer' || state === undefined ? (
+        <Pressable
+          onClick={load}
+          disabled={state === undefined || loading}
+          className={`${button} disabled:opacity-40`}
+        >
+          {loading ? t('loading') : t('try')}
+        </Pressable>
+      ) : (
+        <PressableLink href="/" className={button}>
+          {state === 'loaded' ? t('openSample') : t('openApp')}
+        </PressableLink>
+      )}
+      <p className="text-label text-ink-2">
+        {failed ? t('loadFailed') : state === 'own' ? t('ownRecords') : t('tryText')}
+      </p>
+    </div>
   )
 }
 
