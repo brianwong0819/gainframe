@@ -39,8 +39,14 @@ for (const { name, path } of pages) {
     if (twoColumnPages.has(path)) {
       const columns = page.locator('.wide-column')
       await expect(columns).toHaveCount(2)
-      const start = await columns.nth(0).boundingBox()
-      const end = await columns.nth(1).boundingBox()
+      // Both boxes from one frame: a card that appears above the columns
+      // between two separate reads (Today's sample offer) moves only one.
+      const [start, end] = await columns.evaluateAll((elements) =>
+        elements.map((element) => {
+          const { x, y, width } = element.getBoundingClientRect()
+          return { x, y, width }
+        }),
+      )
       if (!start || !end) throw new Error('a column has no box')
       expect(end.x, 'the columns stand side by side').toBeGreaterThan(start.x + start.width)
       expect(end.y).toBe(start.y)

@@ -595,6 +595,40 @@
     display: contents;
   }
 
+  /* The intro page (/about). The mark sits small above the name. The
+     screenshots are a row that scrolls sideways from edge to edge on a
+     phone, each showing most of its width so the next one peeks in. */
+  .about-mark {
+    width: calc(var(--space-40) * 2);
+  }
+
+  .about-shots {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 62%;
+    gap: var(--space-12);
+    margin-inline: calc(-1 * max(var(--space-20), var(--safe-left)))
+      calc(-1 * max(var(--space-20), var(--safe-right)));
+    padding-inline: max(var(--space-20), var(--safe-left)) max(var(--space-20), var(--safe-right));
+    scroll-padding-inline: max(var(--space-20), var(--safe-left));
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+
+    & > li {
+      scroll-snap-align: start;
+    }
+  }
+
+  .about-shot {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-media);
+    box-shadow: 0 0 0 1px var(--line);
+  }
+
   /* Wide layout ("Wide layout" in docs/design-system.md): from 64rem the tab
      bar stands upright at the left edge, the same capsule turned on its side,
      and pages keep a readable width centred on the screen. */
@@ -619,6 +653,14 @@
 
     main:has(> .wide-columns) {
       max-width: var(--measure-wide);
+    }
+
+    .about-shots {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-inline: 0;
+      padding-inline: 0;
+      overflow-x: visible;
     }
 
     .wide-columns {

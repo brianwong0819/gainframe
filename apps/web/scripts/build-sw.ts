@@ -20,8 +20,9 @@ const { warnings } = await injectManifest({
   globDirectory: 'out',
   globPatterns: ['**/*'],
   // Icons and splash screens are read by iOS when the app is installed or
-  // launched, never by the app itself.
-  globIgnores: [`${pwaImageDir}/**`],
+  // launched, never by the app itself. The intro page's screenshots are for
+  // a first visit in a browser, not worth downloading into every install.
+  globIgnores: [`${pwaImageDir}/**`, 'about/**'],
   // Content-hashed file names: the URL already changes with the content.
   dontCacheBustURLsMatching: /^_next\/static\//,
 })

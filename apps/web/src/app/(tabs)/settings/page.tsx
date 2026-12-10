@@ -58,6 +58,18 @@ export default function SettingsPage() {
           <Chevron direction="right" />
         </span>
       </PressableLink>
+      <PressableLink
+        href="/about"
+        className="flex items-center justify-between gap-12 rounded-group bg-surface p-16"
+      >
+        <span className="flex flex-col">
+          <span className="text-body text-ink">{t('about')}</span>
+          <span className="text-label text-ink-3">{t('aboutHint')}</span>
+        </span>
+        <span className="text-ink-3">
+          <Chevron direction="right" />
+        </span>
+      </PressableLink>
       <details className="group rounded-group bg-surface">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-12 p-16 text-body text-ink [&::-webkit-details-marker]:hidden">
           {t('dataSources')}

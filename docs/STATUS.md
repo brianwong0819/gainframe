@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** M6 AI coach is built (retro 2026-12-10, `docs/LESSONS.md`); its "Done when" holds once bw's phone check and first real `pnpm eval:coach` run below pass. M7 Polish and showcase is next. M2, M3, M5 and M6 wait only on bw's device and computer checks below.
-- **Current task:** M7-01 Sample data is done (2026-12-10, two PRs). Next: M7-02 once bw has chosen where a stranger arrives first (open point at the top of M7 in `docs/ROADMAP.md`). Motion 15 and Hono 5 each get a PR of their own after reading their upgrade notes; TypeScript 7 stays blocked by typescript-eslint (8.75 accepts `<6.1`); `@types/node` stays on 24 to match the Lambda runtime.
-- **Last updated:** 2026-12-10 (M7-01)
+- **Current task:** M7-02 Intro page is done (2026-12-10). Next: M7-03 Bilingual README, after the real eval runs under "Blocked on bw" (open point at the top of M7 in `docs/ROADMAP.md`); M7-04 ADR audit needs nothing from bw and can go first. Motion 15 and Hono 5 each get a PR of their own after reading their upgrade notes; TypeScript 7 stays blocked by typescript-eslint (8.75 accepts `<6.1`); `@types/node` stays on 24 to match the Lambda runtime.
+- **Last updated:** 2026-12-10 (M7-02)
 
 ## Now
 
@@ -21,6 +21,7 @@ State on 2026-12-10, after the M6 retro. What each task built is in its PR and R
 - **M4-15** (bw, 2026-12-09): the weight suggestion waits for the top of the range in 1 to 3 workouts in a row (default 2) and can be turned off, a synced `progression_settings` row.
 - **M1-15 Plan templates** (bw, 2026-12-06): eight ready-made plans on `/workout/templates`, reached from the plans page and from the Workout tab while there is no plan; "用这个计划" copies one into a new current plan.
 - **M7-01 Sample data** (bw, 2026-12-10): a signed-out device with no records offers "看示例数据" on Today; eight weeks of sample rows go into Dexie with no outbox entries, with last week's report and a bench press plateau analysis (figures from the snapshot rules, wording stored in `packages/shared/src/sample-content.ts`). Today shows a notice with "清空示例" while it is loaded, and sign-in waits until it is cleared.
+- **M7-02 Intro page** (bw, 2026-12-10): `/about`, outside the tabs and linked from Settings, for someone new to the project: pitch, one-tap "用示例数据试试" into the sample, screenshots of the sample (`scripts/about-shots.ts`, rerun after a pictured screen changes), highlights and how it is built.
 - **Thread rules**: one project thread per small task, with a short handoff once the context grows ("Project threads" in `docs/working-with-claude.md`).
 
 ## Field week checklist (pending iPhone checks)
@@ -41,6 +42,7 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 - Plateau (M5-04): a stalled lift's card names the weeks since its best and the muscle's sets a week in them; a bodyweight exercise stuck at its most reps suggests added load or a harder variant.
 - M4 smart rules: a full rep range reached twice in a row prefills one step heavier with its reason line, and once shows "下次再做满就加重量"; Settings → 每次加多少 → 自动加重量 turns it off or sets 1 to 3 workouts (M4-15); the energy target card, "再记一次" and "跟昨天早餐一样？", the amber plateau verdict and the evening protein line read well and are right for real data.
 - Sample data (M7-01): in a private Safari tab on the prod URL (signed out, empty), "看示例数据" fills Today, Progress and History within a second or two; the report and the bench press card read well; "清空示例" (two taps) returns to the empty Today.
+- Intro page (M7-02): in a private Safari tab, open the prod URL with `/about`; the screenshots follow light and dark, scroll sideways with a snap, and "用示例数据试试" lands on Today with the sample.
 - Settings: Diagnostics shows errors and copies a report; the export saves to Files; "A new version is ready" appears after a deploy and updates.
 
 ## Blocked on bw
