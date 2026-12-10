@@ -270,7 +270,9 @@ export const domainConfig = {
   },
 } as const
 
-// The things fun facts compare the user's figures with, each with its source.
+// The things fun facts compare the user's figures with. Every value names
+// its source; a food names its bundled food table entry, and the user's own
+// edit of that entry, when there is one, replaces its figures.
 export const funFactReferences = {
   myviKg: {
     value: 1025,
@@ -304,9 +306,32 @@ export const funFactReferences = {
     source: 'Two halves of 45 minutes, IFAB Laws of the Game, Law 7',
   },
   egg: {
+    tableId: 'usda-173424',
     grams: 50,
-    source:
-      'One large egg, USDA FoodData Central 173424 (egg, whole, hard-boiled), portion of 50 g',
+    proteinPer100G: 12.6,
+    kcalPer100G: 155,
+    source: 'USDA FoodData Central 173424 (egg, whole, hard-boiled); one large egg is 50 g',
+  },
+  chickenBreast: {
+    tableId: 'usda-171477',
+    grams: 1000,
+    proteinPer100G: 31,
+    kcalPer100G: 165,
+    source: 'USDA FoodData Central 171477 (chicken breast, meat only, roasted)',
+  },
+  riceBowl: {
+    tableId: 'myfcd-101014',
+    grams: 158.8,
+    proteinPer100G: 2.3,
+    kcalPer100G: 130,
+    source: 'MyFCD 101014 (rice, cooked); one bowl of 10.5 × 5.3 cm is 158.8 g',
+  },
+  nasiLemak: {
+    tableId: 'myfcd-221019',
+    grams: 230,
+    proteinPer100G: 4.2,
+    kcalPer100G: 169,
+    source: 'MyFCD 221019 (rice, coconut milk, nasi lemak); one plate is 230 g',
   },
 } as const
 

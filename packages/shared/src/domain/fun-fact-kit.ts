@@ -1,7 +1,9 @@
 import { domainConfig, type funFactReferences } from '../config.ts'
+import type { Food } from '../schemas/food.ts'
 import type { LocalDate } from '../schemas/row.ts'
 import type { WorkoutSet } from '../schemas/workout.ts'
-import type { Journey } from './journey.ts'
+import { daysBetween } from './body-weight.ts'
+import type { Journey, JourneyFoodDay } from './journey.ts'
 import { localHour } from './local-date.ts'
 import type { WorkoutSummaryEntry } from './workout-summary.ts'
 
@@ -53,6 +55,12 @@ export interface FunFactInput {
   journey: Journey
   // The finished workouts, as `summarizeHistory` returns them.
   entries: readonly WorkoutSummaryEntry[]
+  foodDays: readonly JourneyFoodDay[]
+  // One name per logged meal item.
+  foodNames: readonly string[]
+  // The user's food rows; an edit of a reference food's table entry replaces
+  // its figures.
+  foods: readonly Food[]
   isBarbell: (exerciseId: string) => boolean
   timeZone: string
   today: LocalDate
@@ -140,7 +148,7 @@ function restS({ summary }: WorkoutSummaryEntry): number {
 }
 
 export function statsOf(input: FunFactInput) {
-  const { journey } = input
+  const { journey, today } = input
   const entries = input.entries.toSorted(
     (a, b) => Date.parse(a.workout.startedAt) - Date.parse(b.workout.startedAt),
   )
@@ -149,6 +157,10 @@ export function statsOf(input: FunFactInput) {
     .filter(counted)
   const weight = journey.weight
   const gainKg = weight?.changeKg ?? null
+  // Finished days only: today is not over.
+  const foodDays = input.foodDays.filter(
+    ({ localDate, meals }) => meals > 0 && localDate >= journey.dayOne && localDate < today,
+  )
   return {
     input,
     journey,
@@ -165,5 +177,10 @@ export function statsOf(input: FunFactInput) {
     // Null unless the seven-day average rose since day one.
     gainKg: gainKg !== null && gainKg > 0 ? gainKg : null,
     lifts: journey.lifts.filter(({ measure }) => measure === 'e1rm'),
+    foodDays,
+    proteinG: sum(foodDays.map(({ proteinG }) => proteinG)),
+    kcal: sum(foodDays.map(({ kcal }) => kcal)),
+    // From day one to yesterday.
+    pastDays: daysBetween(journey.dayOne, today),
   }
 }

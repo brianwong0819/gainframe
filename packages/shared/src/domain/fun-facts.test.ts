@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import { BUILT_IN_EXERCISES } from '../built-in-exercises.ts'
 import { funFactReferences } from '../config.ts'
+import { FOOD_TABLE } from '../food-table/food-table.ts'
+import type { Food } from '../schemas/food.ts'
 import { type LocalDate, localDateSchema } from '../schemas/row.ts'
 import type { Workout, WorkoutExercise, WorkoutSet } from '../schemas/workout.ts'
 import type { FunFact, FunFactInput } from './fun-fact-kit.ts'
@@ -117,6 +119,8 @@ interface Fixture {
   weights?: readonly { localDate: LocalDate; weightKg: number }[]
   foodDays?: readonly JourneyFoodDay[]
   proteinTargetG?: number | null
+  foodNames?: readonly string[]
+  foods?: readonly Food[]
 }
 
 function inputOf(fixture: Fixture): FunFactInput {
@@ -133,6 +137,9 @@ function inputOf(fixture: Fixture): FunFactInput {
   return {
     journey: path,
     entries,
+    foodDays: fixture.foodDays ?? [],
+    foodNames: fixture.foodNames ?? [],
+    foods: fixture.foods ?? [],
     isBarbell: (exerciseId) => barbells.has(exerciseId),
     timeZone: TZ,
     today: fixture.today,
@@ -176,6 +183,7 @@ const rich: Fixture = {
     return { localDate, meals: 3, proteinG, kcal: 2500 }
   }),
   proteinTargetG: 90,
+  foodNames: [...Array<string>(20).fill('Egg'), 'egg ', ...Array<string>(10).fill('Oats'), 'Milk'],
 }
 const richFacts = funFacts(inputOf(rich))
 const rich_ = (id: string) => factOf(richFacts, id)
@@ -185,9 +193,13 @@ const firstDay: Fixture = { today: dayOne, sessions: [{ day: dayOne, lifts: [[sq
 const firstDayFacts = funFacts(inputOf(firstDay))
 
 describe('fun facts', () => {
-  it('has unique ids', () => {
+  it('has about forty templates in six groups, with unique ids', () => {
     const ids = FUN_FACT_TEMPLATES.map(({ id }) => id)
     expect(new Set(ids).size).toBe(ids.length)
+    expect(ids.length).toBeGreaterThanOrEqual(38)
+    expect(new Set(FUN_FACT_TEMPLATES.map(({ group }) => group))).toEqual(
+      new Set(['body', 'strength', 'volume', 'time', 'food', 'habit']),
+    )
   })
 
   it('names a source for every reference a template uses', () => {
@@ -195,6 +207,16 @@ describe('fun facts', () => {
       for (const name of template.uses) {
         expect(funFactReferences[name].source.length, `${template.id}: ${name}`).toBeGreaterThan(20)
       }
+    }
+  })
+
+  it('keeps each reference food equal to its bundled food table entry', () => {
+    const { egg, chickenBreast, riceBowl, nasiLemak } = funFactReferences
+    for (const food of [egg, chickenBreast, riceBowl, nasiLemak]) {
+      const entry = FOOD_TABLE.find(({ id }) => id === food.tableId)
+      expect(entry, food.tableId).toBeDefined()
+      expect(entry?.proteinPer100G).toBeCloseTo(food.proteinPer100G, 1)
+      expect(entry?.kcalPer100G).toBeCloseTo(food.kcalPer100G, 0)
     }
   })
 
@@ -410,6 +432,129 @@ describe('time', () => {
       date: richSessions[10]?.day,
       average: Math.round((35 * 25 + 95) / 36),
     })
+  })
+})
+
+describe('food', () => {
+  // Today's meals are left out: 83 finished days.
+  const days = rich.foodDays?.slice(0, 83) ?? []
+  const proteinG = days.reduce((total, day) => total + day.proteinG, 0)
+
+  it('proteinEggs and proteinChicken: the protein eaten as eggs and chicken breast', () => {
+    expect(rich_('proteinEggs')?.values).toEqual({
+      kg: Math.round(proteinG / 100) / 10,
+      eggs: Math.round(proteinG / 6.3),
+      days: 83,
+      perEgg: 6.3,
+    })
+    expect(rich_('proteinChicken')?.values.chickenKg).toBe(Math.round((proteinG / 310) * 10) / 10)
+  })
+
+  it('prefers the user’s own edit of a reference food', () => {
+    const edit: Food = {
+      ...row,
+      id: uuid(),
+      tableId: 'usda-173424',
+      name: 'Egg',
+      proteinPer100G: 14,
+      kcalPer100G: 150,
+      servings: [{ label: null, grams: 60 }],
+    }
+    const facts = funFacts(inputOf({ ...rich, foods: [edit] }))
+    expect(factOf(facts, 'proteinEggs')?.values).toMatchObject({
+      eggs: Math.round(proteinG / 7),
+      perEgg: 7,
+    })
+  })
+
+  it('kcalNasiLemak and kcalRice: the energy eaten as plates and bowls', () => {
+    const kcal = 83 * 2500
+    expect(rich_('kcalNasiLemak')?.values).toEqual({
+      kcal,
+      plates: Math.round(kcal / (1.69 * 230)),
+    })
+    expect(rich_('kcalRice')?.values).toEqual({ kcal, bowls: Math.round(kcal / (1.3 * 158.8)) })
+  })
+
+  it('favoriteFood: the most logged food by name, ignoring case and spaces', () => {
+    expect(rich_('favoriteFood')).toMatchObject({
+      values: { name: 'Egg', count: 21 },
+      graphic: { kind: 'bars', rows: [{ value: 21 }, { value: 10 }, { value: 1 }] },
+    })
+    const tied = funFacts(
+      inputOf({
+        ...rich,
+        foodNames: ['Egg', 'Egg', 'Egg', 'Egg', 'Egg', 'Oats', 'Oats', 'Oats', 'Oats', 'Oats'],
+      }),
+    )
+    expect(factOf(tied, 'favoriteFood')).toBeUndefined()
+  })
+
+  it('bestProteinDay: the day with the most protein', () => {
+    expect(rich_('bestProteinDay')?.values).toEqual({
+      g: 120,
+      date: richSessions[13]?.day,
+      eggs: 19,
+    })
+  })
+
+  it('proteinSteadier: the first 30 days against the last 30', () => {
+    const firstMonth = richSessions.filter(({ day }) => day < addDays(dayOne, 30)).length
+    expect(rich_('proteinSteadier')?.values).toEqual({ first: firstMonth, last: 30 })
+  })
+
+  it('trainingDayProtein: protein on training days against rest days', () => {
+    const fact = rich_('trainingDayProtein')
+    expect(Number(fact?.values.trainingG)).toBeGreaterThan(Number(fact?.values.restG))
+  })
+
+  it('needs a food log', () => {
+    const facts = funFacts(inputOf({ ...rich, foodDays: [], foodNames: [] }))
+    expect(facts.filter(({ group }) => group === 'food')).toEqual([])
+  })
+})
+
+describe('habit', () => {
+  it('streak and workoutCount: weeks in a row and workouts', () => {
+    expect(rich_('streak')?.values).toEqual({ weeks: 12 })
+    expect(rich_('workoutCount')?.values).toEqual({ count: 36, weeks: 12, perWeek: 3 })
+  })
+
+  it('longestStreak: only when longer than the current one', () => {
+    expect(rich_('longestStreak')).toBeUndefined()
+    // Weeks 1 to 8 full, week 9 empty, weeks 10 to 12 full.
+    const broken = {
+      ...rich,
+      sessions: richSessions.filter((_, index) => Math.floor(index / 3) !== 8),
+    }
+    expect(factOf(funFacts(inputOf(broken)), 'longestStreak')?.values).toEqual({
+      weeks: 8,
+      current: 3,
+    })
+  })
+
+  it('favoriteWeekday: needs one day ahead of the others', () => {
+    expect(rich_('favoriteWeekday')).toBeUndefined()
+    // Without the first Wednesday and Friday, Monday leads.
+    const mondays = funFacts(
+      inputOf({ ...rich, sessions: richSessions.slice(3).concat(richSessions[0] ?? []) }),
+    )
+    expect(factOf(mondays, 'favoriteWeekday')?.values).toMatchObject({ day: 1, count: 12 })
+  })
+
+  it('foodLogged and proteinDays: days with a meal and days on target', () => {
+    expect(rich_('foodLogged')?.values).toEqual({ logged: 83, days: 83 })
+    const firstMonth = richSessions.filter(({ day }) => day < addDays(dayOne, 30)).length
+    expect(rich_('proteinDays')?.values).toEqual({ met: 84 - (30 - firstMonth), logged: 84 })
+  })
+
+  it('moreOften: the first four full weeks against the last four', () => {
+    expect(rich_('moreOften')).toBeUndefined()
+    const sparse = {
+      ...rich,
+      sessions: richSessions.filter((_, index) => index >= 15 || index % 3 === 0),
+    }
+    expect(factOf(funFacts(inputOf(sparse)), 'moreOften')?.values).toEqual({ first: 1, last: 3 })
   })
 })
 
