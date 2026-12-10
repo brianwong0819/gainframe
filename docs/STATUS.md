@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** M6 AI coach is built (retro 2026-12-10, `docs/LESSONS.md`); its "Done when" holds once bw's phone check and first real `pnpm eval:coach` run below pass. M7 Polish and showcase is next. M2, M3, M5 and M6 wait only on bw's device and computer checks below.
-- **Current task:** M7-09 Since day one is built (2026-12-10): `/progress/journey` and its card at the top of `/progress`. M7-10 is in progress: the 42 fun-fact rules are built (three `m7/10-fun-facts-*` PRs); the "换个说法" card and the summary's milestone line are next. M7-06 waits only on the Strix scan (below); M7-03 Bilingual README waits on the real eval runs under "Blocked on bw" (open point at the top of M7 in `docs/ROADMAP.md`).
-- **Last updated:** 2026-12-10 (M7-10 domain)
+- **Current task:** M7-09 Since day one is built (2026-12-10): `/progress/journey` and its card at the top of `/progress`. M7-10 Milestones and fun facts is done (2026-12-10): the "换个说法" card on `/progress/journey` with 42 fact rules, and the milestone line in the workout summary. M7-06 waits only on the Strix scan (below); M7-03 Bilingual README waits on the real eval runs under "Blocked on bw" (open point at the top of M7 in `docs/ROADMAP.md`).
+- **Last updated:** 2026-12-10 (M7-10 done)
 
 ## Now
 
@@ -43,6 +43,7 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 - M4 smart rules: a full rep range reached twice in a row prefills one step heavier with its reason line, and once shows "下次再做满就加重量"; Settings → 每次加多少 → 自动加重量 turns it off or sets 1 to 3 workouts (M4-15); the energy target card, "再记一次" and "跟昨天早餐一样？", the amber plateau verdict and the evening protein line read well and are right for real data.
 - Sample data (M7-01): in a private Safari tab on the prod URL (signed out, empty), "看示例数据" fills Today, Progress and History within a second or two; the report and the bench press card read well; "清空示例" (two taps) returns to the empty Today.
 - Since day one (M7-09): Progress → the "从第一天起" card; the day count and weight change roll in once, the lifts' lines draw, the grid opens on the latest week and switches to "蛋白达标", and the figures match your own log.
+- Fun facts and milestones (M7-10): Progress → 从第一天起 → "换个说法": the figures are true for your own log, "换一个" does not repeat soon, and the graphic fits the card; after a workout that reaches a milestone, the summary shows the "里程碑" line under its figures and a tap opens 从第一天起.
 - Intro page (M7-02): in a private Safari tab, open the prod URL with `/about`; the screenshots follow light and dark, scroll sideways with a snap, and "用示例数据试试" lands on Today with the sample.
 - Settings: Diagnostics shows errors and copies a report; the export saves to Files; "A new version is ready" appears after a deploy and updates.
 
