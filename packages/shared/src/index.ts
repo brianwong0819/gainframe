@@ -17,7 +17,7 @@ export {
   clientErrorSourceSchema,
 } from './schemas/client-error.ts'
 export { builtInExerciseCues } from './built-in-exercise-cues.ts'
-export { BUILT_IN_EXERCISES } from './built-in-exercises.ts'
+export { BUILT_IN_EXERCISES, builtInId } from './built-in-exercises.ts'
 export { domainConfig, syncConfig } from './config.ts'
 export {
   oilSauceKcal,
@@ -349,6 +349,7 @@ export {
   type PlanTemplateSplit,
 } from './schemas/plan-template.ts'
 export { PLAN_TEMPLATES } from './plan-templates.ts'
+export { SAMPLE_MENU, SAMPLE_PLATEAU_ANALYSIS, SAMPLE_REPORT } from './sample-content.ts'
 export { planTemplateEquipment, planTemplateWeeklySets } from './domain/plan-template.ts'
 export {
   type ActivityLevel,

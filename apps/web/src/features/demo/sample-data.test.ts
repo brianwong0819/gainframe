@@ -1,0 +1,126 @@
+import {
+  bodyMetricSchema,
+  localDateSchema,
+  mealItemSchema,
+  mealSchema,
+  planDaySchema,
+  planItemSchema,
+  planSchema,
+  plateauAnalysisRowSchema,
+  profileSchema,
+  referenceIssues,
+  reportWeekStart,
+  toLocalDate,
+  weeklySummaryRowSchema,
+  workoutExerciseSchema,
+  workoutSchema,
+  workoutSetSchema,
+} from '@gainframe/shared'
+import { describe, expect, it } from 'vitest'
+
+import { demoConfig, demoData } from './sample-data'
+
+const TIME_ZONE = 'Asia/Kuala_Lumpur'
+// A Wednesday, 15:20 in Kuala Lumpur.
+const NOW = new Date('2026-12-09T07:20:00.000Z')
+const TODAY = localDateSchema.parse('2026-12-09')
+
+const data = demoData({ now: NOW, timeZone: TIME_ZONE, locale: 'zh' })
+
+describe('demoData', () => {
+  it('writes rows every synced schema accepts, unsynced and live', () => {
+    const schemas = {
+      plans: planSchema,
+      planDays: planDaySchema,
+      planItems: planItemSchema,
+      workouts: workoutSchema,
+      workoutExercises: workoutExerciseSchema,
+      workoutSets: workoutSetSchema,
+      meals: mealSchema,
+      mealItems: mealItemSchema,
+      profiles: profileSchema,
+      bodyMetrics: bodyMetricSchema,
+      weeklySummaries: weeklySummaryRowSchema,
+      plateauAnalyses: plateauAnalysisRowSchema,
+    }
+    for (const [table, schema] of Object.entries(schemas)) {
+      const rows: unknown[] = data[table as keyof typeof schemas]
+      expect(rows.length, table).toBeGreaterThan(0)
+      for (const row of rows) expect(schema.safeParse(row).success, table).toBe(true)
+    }
+    const all = Object.values(data).flatMap(
+      (rows: readonly { id: string; userId: string | null; deletedAt: string | null }[]) => rows,
+    )
+    expect(all.every((row) => row.userId === null && row.deletedAt === null)).toBe(true)
+    expect(new Set(all.map(({ id }) => id)).size).toBe(all.length)
+  })
+
+  it('dates every row on its local day and nothing after now', () => {
+    for (const workout of data.workouts) {
+      expect(workout.localDate).toBe(toLocalDate(workout.startedAt, TIME_ZONE))
+      expect(workout.localDate < TODAY).toBe(true)
+      expect(workout.endedAt).not.toBeNull()
+    }
+    for (const meal of data.meals) {
+      expect(meal.localDate).toBe(toLocalDate(meal.eatenAt, TIME_ZONE))
+      expect(Date.parse(meal.eatenAt)).toBeLessThanOrEqual(NOW.getTime())
+    }
+    expect(
+      data.meals.filter((meal) => meal.localDate === TODAY).map((meal) => meal.mealType),
+    ).toEqual(['breakfast', 'lunch'])
+    expect(data.bodyMetrics.at(-1)?.localDate).toBe(TODAY)
+    expect(data.workouts).toHaveLength(demoConfig.weeks * 3)
+  })
+
+  it('stores last week report with every reference in its snapshot and a weight change in range', () => {
+    const [weekly] = data.weeklySummaries
+    expect(weekly?.weekStart).toBe(reportWeekStart(TODAY))
+    const facts = weekly?.snapshot.facts ?? {}
+    for (const text of Object.values(weekly?.report ?? {})) {
+      expect(referenceIssues(text.summary, facts)).toEqual([])
+      expect(referenceIssues(text.next, facts)).toEqual([])
+    }
+    expect(facts.workouts?.value).toBe(3)
+    const change = facts.weight_change_pct?.value ?? Number.NaN
+    expect(change).toBeGreaterThanOrEqual(facts.target_rate_min_pct?.value ?? Number.NaN)
+    expect(change).toBeLessThanOrEqual(facts.target_rate_max_pct?.value ?? Number.NaN)
+  })
+
+  it('stalls the bench press alone, with an analysis that matches the rule advice', () => {
+    const [analysis] = data.plateauAnalyses
+    expect(data.plateauAnalyses).toHaveLength(1)
+    expect(analysis?.snapshot.advice).toBe('moreSets')
+    const facts = analysis?.snapshot.facts ?? {}
+    for (const text of Object.values(analysis?.analysis ?? {})) {
+      expect(referenceIssues(text.why, facts)).toEqual([])
+      expect(referenceIssues(text.next, facts)).toEqual([])
+    }
+    expect(facts.sets_week_chest?.value).toBeLessThan(facts.zone_target_min?.value ?? 0)
+  })
+
+  it('keeps the report and the plateau true on whichever day and hour it is loaded', () => {
+    for (let hours = 0; hours < 14 * 24; hours += 5) {
+      const now = new Date(NOW.getTime() + hours * 3600 * 1000)
+      const sample = demoData({ now, timeZone: TIME_ZONE, locale: 'en' })
+      const facts = sample.weeklySummaries[0]?.snapshot.facts ?? {}
+      const label = now.toISOString()
+      expect(facts.workouts?.value, label).toBe(3)
+      const change = facts.weight_change_pct?.value ?? Number.NaN
+      expect(change, label).toBeGreaterThanOrEqual(facts.target_rate_min_pct?.value ?? Number.NaN)
+      expect(change, label).toBeLessThanOrEqual(facts.target_rate_max_pct?.value ?? Number.NaN)
+      const [analysis] = sample.plateauAnalyses
+      expect(analysis?.snapshot.advice, label).toBe('moreSets')
+      const plateau = analysis?.snapshot.facts ?? {}
+      for (const text of Object.values(analysis?.analysis ?? {})) {
+        expect(referenceIssues(text.why, plateau), label).toEqual([])
+      }
+    }
+  })
+
+  it('names the plan and the foods in the chosen language', () => {
+    const english = demoData({ now: NOW, timeZone: TIME_ZONE, locale: 'en' })
+    expect(data.plans[0]?.name).toBe('新手全身 A/B')
+    expect(english.plans[0]?.name).toBe('Beginner full body A/B')
+    expect(english.mealItems.every(({ name }) => /^[\x20-\x7e]+$/.test(name))).toBe(true)
+  })
+})
