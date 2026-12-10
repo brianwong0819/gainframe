@@ -15,8 +15,10 @@ import type { ReactNode } from 'react'
 import { db, weightUnits } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 import type { WorkoutSummaryDetail } from '@/db/workout-summary'
+import { SettleGate } from '@/ui/settle-gate'
 
 import { exerciseName } from '../exercises/library'
+import { WorkoutMilestones } from '../journey/workout-milestones'
 import { useDurationText } from './duration'
 import { findExercise, formatSetWeight, formatWeight, isBodyweight } from './exercise-info'
 
@@ -59,8 +61,10 @@ export function WorkoutSummaryView({
   ]
 
   const exercises = summary.exercises.filter(({ setsDone }) => setsDone > 0)
+  // The gate shows the figures, the milestone line and the exercises
+  // together once their reads return, so the line does not push the rest down.
   return (
-    <>
+    <SettleGate>
       <dl className="flex flex-wrap gap-x-28 gap-y-16 rounded-group bg-surface p-16">
         <div className="flex w-full flex-col gap-4">
           <dt className="text-label text-ink-3">{t('volume')}</dt>
@@ -92,6 +96,7 @@ export function WorkoutSummaryView({
           </div>
         ))}
       </dl>
+      <WorkoutMilestones workoutId={state.workout.id} />
       {exercises.length === 0 && <p className="text-body text-ink-2">{t('none')}</p>}
       <ul className="flex flex-col gap-8">
         {exercises.map((exerciseSummary) => {
@@ -160,7 +165,7 @@ export function WorkoutSummaryView({
           )
         })}
       </ul>
-    </>
+    </SettleGate>
   )
 
   function recordText(

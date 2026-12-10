@@ -35,6 +35,8 @@ test('the summary totals the workout and lists a new record', async ({ page }) =
   await expect(page.getByRole('heading', { name: '训练完成' })).toBeVisible()
   // The first workout of an exercise sets no record.
   await expect(page.getByRole('definition').nth(3)).toHaveText('0')
+  // It is the first workout: a milestone line opens "Since day one" (M7-10).
+  await expect(page.getByRole('link', { name: /^这次达成的里程碑：第一次训练/ })).toBeVisible()
 
   await benchWorkout(page, '85')
   const figures = page.getByRole('definition')
@@ -45,6 +47,7 @@ test('the summary totals the workout and lists a new record', async ({ page }) =
   await expect(exercise).toContainText('新纪录')
   await expect(exercise).toContainText('85 kg × 5')
   await expect(exercise).toContainText('估算 1RM 99.2 kg')
+  await expect(page.getByRole('link', { name: /^这次达成的里程碑/ })).toHaveCount(0)
 
   await page.getByRole('link', { name: '完成', exact: true }).click()
   await expect(page).toHaveURL(/\/workout\/?$/)

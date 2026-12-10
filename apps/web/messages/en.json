@@ -160,7 +160,10 @@
     "none": "No sets were ticked, so nothing was recorded.",
     "missing": "This workout no longer exists.",
     "done": "Done",
-    "underMinute": "< 1 min"
+    "underMinute": "< 1 min",
+    "milestone": "Milestone",
+    "milestoneJoin": " · ",
+    "milestoneLabel": "Milestones reached: {goals}. Open Since day one"
   },
   "history": {
     "title": "History",

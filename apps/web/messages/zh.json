@@ -160,7 +160,10 @@
     "none": "没有打勾的组，这次没有记录。",
     "missing": "这次训练已不存在。",
     "done": "完成",
-    "underMinute": "不到 1 分钟"
+    "underMinute": "不到 1 分钟",
+    "milestone": "里程碑",
+    "milestoneJoin": "、",
+    "milestoneLabel": "这次达成的里程碑：{goals}。打开从第一天起"
   },
   "history": {
     "title": "训练历史",
