@@ -25,6 +25,7 @@ import { pendingRowCount } from '@/db/sync'
 import { useLiveQuery } from '@/db/use-live-query'
 import { reportError } from '@/diagnostics/report'
 import { Pressable } from '@/ui/pressable'
+import { DemoNotice, useDemo } from '@/features/demo/demo'
 
 import { FirstBackup } from './first-backup'
 import { useOnline } from './use-online'
@@ -184,6 +185,8 @@ export function SignIn() {
   const online = useOnline()
   const redirect = useSyncExternalStore(subscribeRedirect, redirectSnapshot, () => null)
   const [leaving, setLeaving] = useState(false)
+  const tDemo = useTranslations('demo')
+  const demo = useDemo()
 
   useEffect(() => {
     if (config !== null) finishRedirect(config)
@@ -210,6 +213,11 @@ export function SignIn() {
         <p className="text-label text-ink-2">{session.email}</p>
       </section>
     )
+  }
+
+  // The sample data is never backed up: it is cleared before a sign-in (M7-01).
+  if (demo !== false) {
+    return demo === undefined ? null : <DemoNotice reason={tDemo('signInBlocked')} />
   }
 
   const signIn = (method: SignInMethod) => {

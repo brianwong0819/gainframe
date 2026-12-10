@@ -1307,5 +1307,18 @@
     "clear": "Clear",
     "clearConfirm": "Tap again to clear",
     "askAbout": "Ask the coach"
+  },
+  "demo": {
+    "offerTitle": "New here? Try the sample first",
+    "offerText": "Load eight weeks of sample training, meals and weigh-ins to see what Gainframe does for you. The sample is never backed up and can be cleared at any time.",
+    "load": "Load sample data",
+    "loading": "Loading…",
+    "dismiss": "No thanks",
+    "bannerTitle": "You are viewing sample data",
+    "bannerText": "These records are a sample and are not backed up. The AI report and plateau analysis are stored example text.",
+    "clear": "Clear the sample and start",
+    "clearConfirm": "Tap again to clear",
+    "clearFailed": "The sample could not be cleared. Please try again.",
+    "signInBlocked": "Clear the sample data before signing in, so it never reaches your backup."
   }
 }
