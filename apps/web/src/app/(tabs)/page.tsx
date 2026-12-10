@@ -108,16 +108,16 @@ export default function TodayPage() {
             }
           />
         )}
+        {process.env.NEXT_PUBLIC_DEV_PAGES === '1' && (
+          <nav aria-label="Dev pages" className="flex flex-col">
+            {devPages.map((page) => (
+              <Link key={page.href} href={page.href} className="py-12 text-body text-accent">
+                {page.label}
+              </Link>
+            ))}
+          </nav>
+        )}
       </SettleGate>
-      {process.env.NEXT_PUBLIC_DEV_PAGES === '1' && (
-        <nav aria-label="Dev pages" className="flex flex-col">
-          {devPages.map((page) => (
-            <Link key={page.href} href={page.href} className="py-12 text-body text-accent">
-              {page.label}
-            </Link>
-          ))}
-        </nav>
-      )}
     </TabScreen>
   )
 }
