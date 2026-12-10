@@ -254,6 +254,38 @@ export const domainConfig = {
     weightGainStepKg: 1,
     liftStepKg: 10,
   },
+  // "换个说法" on the same page (M7-10): one fact at a time from the user's
+  // eligible templates, never one of the last `noRepeat` shown. A unit grid
+  // draws at most `maxCells` cells, choosing the smallest `cellSizes` step
+  // that fits.
+  funFacts: {
+    noRepeat: 8,
+    maxCells: 60,
+    cellSizes: [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000],
+  },
+} as const
+
+// The things fun facts compare the user's figures with, each with its source.
+export const funFactReferences = {
+  barbellKg: {
+    value: 20,
+    source: "Men's barbell, IWF Technical and Competition Rules & Regulations",
+  },
+  platesKg: {
+    value: [20, 15, 10, 5, 2.5, 1.25],
+    source:
+      'Disc weights of the IWF Technical and Competition Rules & Regulations, with the 1.25 kg disc of common gym sets',
+  },
+  litreOfWaterKg: {
+    value: 1,
+    source:
+      'One litre of water has a mass of about 1 kg (BIPM SI Brochure, 9th edition, the litre)',
+  },
+  egg: {
+    grams: 50,
+    source:
+      'One large egg, USDA FoodData Central 173424 (egg, whole, hard-boiled), portion of 50 g',
+  },
 } as const
 
 // Sync limits (ADR-0003), shared so the client batches to what the server accepts.
