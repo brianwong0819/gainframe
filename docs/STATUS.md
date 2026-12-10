@@ -3,7 +3,7 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** M6 AI coach is built (retro 2026-12-10, `docs/LESSONS.md`); its "Done when" holds once bw's phone check and first real `pnpm eval:coach` run below pass. M7 Polish and showcase is next. M2, M3, M5 and M6 wait only on bw's device and computer checks below.
-- **Current task:** M7-06 Security and performance (2026-12-10). The code review and dependency audit are merged (`docs/security.md`); Today's and Progress's cards now appear together (no layout shift) and Today no longer re-reads Dexie in a loop (L-069, L-070). Left: bw's choice on the `--ink-3` contrast, then the Strix scan (below). Then M7-03 Bilingual README, after the real eval runs under "Blocked on bw" (open point at the top of M7 in `docs/ROADMAP.md`).
+- **Current task:** M7-06 Security and performance (2026-12-10). The code review and dependency audit are merged (`docs/security.md`); Today's and Progress's cards now appear together (no layout shift) and Today no longer re-reads Dexie in a loop (L-069, L-070). `--ink-3` text now meets WCAG AA (bw's choice; `src/styles/contrast.test.ts`), so Lighthouse accessibility is 100 on the six main pages. Left: the Strix scan (below). Then M7-03 Bilingual README, after the real eval runs under "Blocked on bw" (open point at the top of M7 in `docs/ROADMAP.md`).
 - **Last updated:** 2026-12-10 (M7-06)
 
 ## Now

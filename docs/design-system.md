@@ -34,7 +34,7 @@ Defined once in `apps/web/src/styles/tokens.css` as CSS variables. `apps/web/src
 | `--sunk` | `#E3E5E0` | white at 7% | tracks, steppers |
 | `--surface-opaque` / `--sunk-opaque` | `#FFFFFF` / `#E3E5E0` | `#141619` / `#1D2024` | what `--surface` / `--sunk` become on a layer above other content (see "Dark glow" below) |
 | `--glow` | none | cobalt radial gradient | the page ground's one glow (see "Dark glow" below) |
-| `--ink` / `--ink-2` / `--ink-3` | `#0D0F11` / `#575E66` / `#8E949B` | `#F0F1EE` / `#9BA1A9` / `#5E646C` | text levels |
+| `--ink` / `--ink-2` / `--ink-3` | `#0D0F11` / `#575E66` / `#656B72` | `#F0F1EE` / `#9BA1A9` / `#7E848C` | text levels, each at least 4.5:1 on `--bg` and on a group (WCAG AA; `src/styles/contrast.test.ts`, M7-06) |
 | `--line` | `#DADDD7` | `#25282D` | hairlines |
 | `--accent` | `#2340E0` | `#7389FF` | toward-goal only |
 | `--short` | `#A85A14` | `#E39A54` | below target only |
