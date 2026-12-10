@@ -1430,6 +1430,325 @@
       "workouts": "训练",
       "workoutsValue": "{count} 次",
       "latest": "最新里程碑"
+    },
+    "funFacts": {
+      "heading": "换个说法",
+      "next": "换一个",
+      "basis": "怎么算的 · {basis}",
+      "empty": "练得越久、记得越多，这里能换的说法就越多。",
+      "group": {
+        "body": "身体",
+        "strength": "力量",
+        "volume": "总量",
+        "time": "时间",
+        "food": "吃",
+        "habit": "坚持"
+      },
+      "barUnit": {
+        "kg": "{value, number} {unit}",
+        "percent": "+{value, number}%",
+        "ratio": "{value, number} 倍",
+        "count": "{value, number}",
+        "days": "{value, number} 天",
+        "g": "{value, number} g",
+        "hours": "{value, number} 小时",
+        "minutes": "{value, number} 分钟"
+      },
+      "labels": {
+        "youGained": "你多长的",
+        "plate": "一片 {kg} kg 杠铃片",
+        "bodyWeight": "体重",
+        "exercise": "{name}",
+        "firstBodyWeight": "第一天 · 体重",
+        "firstLift": "第一天 · {name}",
+        "nowBodyWeight": "现在 · 体重",
+        "nowLift": "现在 · {name}",
+        "firstDay": "第一天",
+        "now": "现在",
+        "firstSession": "第一次",
+        "bestSession": "最多的一次",
+        "trained": "训练",
+        "sinceDayOne": "从第一天起",
+        "longest": "最长",
+        "average": "平均",
+        "food": "{name}",
+        "firstMonth": "第一个月",
+        "last30": "最近 30 天",
+        "trainingDays": "练的日子",
+        "restDays": "休息日",
+        "weekday": "{weekday}",
+        "firstWeeks": "前 4 周",
+        "lastWeeks": "最近 4 周"
+      },
+      "plates": {
+        "first": "第一次",
+        "now": "现在",
+        "legendFirst": "第一次的片",
+        "legendNow": "现在的片"
+      },
+      "day": {
+        "legend": "每点 = 一次训练开始的时间"
+      },
+      "fact": {
+        "gainWater": {
+          "title": "差不多 {litres, number} 瓶 1 升装的水",
+          "body": "从第一天起多长了 {kg, number} kg，差不多是 {litres, number} 瓶 1 升装水的重量。是一口一口吃出来的。",
+          "basis": "7 日平均体重，今天比第一天；1 升水约 1 kg",
+          "unit": "每格 = {perCell, number} 瓶 1 升装的水",
+          "soft": "不到一瓶"
+        },
+        "gainPlate": {
+          "title": "比一片 {plate, number} kg 杠铃片还重",
+          "body": "你多长的 {kg, number} kg，比一片 {plate, number} kg 的杠铃片还重。只不过这片长在你身上。",
+          "basis": "7 日平均体重，今天比第一天"
+        },
+        "gainEggsPerWeek": {
+          "title": "每周多 {eggs, number} 个鸡蛋重",
+          "body": "平均每周多长 {grams, number} g，大约是 {eggs, number} 个大鸡蛋的重量。稳稳地在长。",
+          "basis": "7 日平均体重的每周变化；一个大鸡蛋约 50 g",
+          "unit": "每点 = {perCell, number} 个鸡蛋",
+          "soft": "不到一个"
+        },
+        "strengthOutpacesWeight": {
+          "title": "力气长得比体重快",
+          "body": "体重涨了 {weight, number}%，{name}涨了 {lift, number}%。多出来的体重，正在变成力气。",
+          "basis": "都是现在比第一天，力量按估算 1RM"
+        },
+        "liftsYourself": {
+          "title": "{name}能扛起你自己了",
+          "body": "第一天{name}估算 1RM {firstKg, number} {unit}，是你体重的 {firstRatio, number} 倍。现在 {nowKg, number} {unit}：扛起你自己，还能再加 {extraKg, number} {unit}。",
+          "basis": "估算 1RM 和 7 日平均体重"
+        },
+        "bodyweightMultiple": {
+          "title": "{name}是你体重的 {ratio, number} 倍",
+          "body": "{name}估算 1RM {kg, number} {unit}，是你现在体重的 {ratio, number} 倍。第一天是 {firstRatio, number} 倍。",
+          "basis": "估算 1RM ÷ 当时的 7 日平均体重"
+        },
+        "platesAdded": {
+          "title": "{name}每边多挂了 {perSideKg, number} kg",
+          "body": "第一次{name}最重一组 {firstKg, number} kg，现在 {nowKg, number} kg。杠两边各多挂了 {perSideKg, number} kg 的片。",
+          "basis": "20 kg 的杠加两边的片，按每次训练最重的一组"
+        },
+        "biggestGain": {
+          "title": "{name}涨了 {percent, number}%",
+          "body": "{name}估算 1RM 从 {firstKg, number} {unit} 到 {nowKg, number} {unit}，是你涨得最多的动作。",
+          "basis": "最好的一次比第一次，按估算 1RM"
+        },
+        "doubled": {
+          "title": "{name}是第一天的 {times, number} 倍",
+          "body": "{name}第一天估算 1RM {firstKg, number} {unit}，现在 {nowKg, number} {unit}，是当初的 {times, number} 倍。",
+          "basis": "最好的一次 ÷ 第一次，按估算 1RM",
+          "unit": "每格 = 第一天的{name}",
+          "soft": "不到一格"
+        },
+        "moreReps": {
+          "title": "{name}从 {first, number} 次到 {best, number} 次",
+          "body": "第一次{name}一组最多 {first, number} 次，现在最多 {best, number} 次。全靠自己的体重。",
+          "basis": "每次训练里次数最多的一组"
+        },
+        "records": {
+          "title": "破了 {count, number} 次纪录",
+          "body": "{workouts, number} 次训练里，你一共破了 {count, number} 次个人纪录。",
+          "basis": "新的估算 1RM、重量或次数纪录，热身组不算",
+          "unit": "每格 = {perCell, number} 次纪录",
+          "soft": "不到一格"
+        },
+        "recentRecords": {
+          "title": "最近 30 天，{withRecord, number} 次有新纪录",
+          "body": "最近 30 天练了 {workouts, number} 次，其中 {withRecord, number} 次至少破了一项纪录。",
+          "basis": "每次训练有没有新纪录",
+          "unit": "有新纪录的训练",
+          "soft": "没破纪录的训练"
+        },
+        "totalMyvi": {
+          "title": "大约 {cars, number} 辆 Myvi",
+          "body": "{workouts, number} 次训练，正式组加起来一共举了 {tonnes, number} 吨，大约 {cars, number} 辆 Myvi。只不过是一点一点举的。",
+          "basis": "每组 重量 × 次数 相加，热身组不算；一辆 Myvi 约 1,025 kg",
+          "unit": "每格 = {perCell, number} 辆 Myvi",
+          "soft": "不到一格"
+        },
+        "total737": {
+          "title": "{planes, number} 架波音 737",
+          "body": "一共举了 {tonnes, number} 吨，相当于 {planes, number} 架空的波音 737-800。",
+          "basis": "每组 重量 × 次数 相加；一架空的 737-800 约 41.4 吨",
+          "unit": "每格 = {perCell, number} 架",
+          "soft": "不到一架"
+        },
+        "totalYou": {
+          "title": "把你举起来 {times, number} 次",
+          "body": "一共举了 {tonnes, number} 吨，等于把现在的你举起来 {times, number} 次。",
+          "basis": "总重量 ÷ 今天的 7 日平均体重",
+          "unit": "每点 = {perCell, number} 个你",
+          "soft": "不到一点"
+        },
+        "bestSession": {
+          "title": "一次练出 {cars, number} 辆 Myvi",
+          "body": "{date}那次训练，一次就举了 {kg, number} kg，是你单次的最高。",
+          "basis": "那次训练每组 重量 × 次数 相加；一辆 Myvi 约 1,025 kg",
+          "unit": "每格 = {perCell, number} 辆 Myvi",
+          "soft": "不到一辆"
+        },
+        "firstVsBestSession": {
+          "title": "最多的一次，是第一次的 {times, number} 倍",
+          "body": "第一次训练一共举了 {firstKg, number} kg，最多的一次 {bestKg, number} kg。",
+          "basis": "每次训练每组 重量 × 次数 相加"
+        },
+        "totalReps": {
+          "title": "做了 {reps, number} 次",
+          "body": "一共做了 {reps, number} 次，平均每次训练 {perWorkout, number} 次。每一次都算数。",
+          "basis": "所有正式组的次数相加",
+          "unit": "每点 = {perCell, number} 次",
+          "soft": "不到一点"
+        },
+        "batuCaves": {
+          "title": "够爬 {climbs, number} 遍黑风洞",
+          "body": "{reps, number} 次，一次算一级台阶，够爬 {climbs, number} 遍黑风洞的 272 级台阶。",
+          "basis": "正式组次数相加 ÷ 黑风洞 272 级台阶",
+          "unit": "每格 = {perCell, number} 遍",
+          "soft": "不到一遍"
+        },
+        "totalSets": {
+          "title": "练了 {sets, number} 组",
+          "body": "一共 {sets, number} 个正式组，平均每次训练 {perWorkout, number} 组。",
+          "basis": "完成的正式组，热身组不算",
+          "unit": "每格 = {perCell, number} 组",
+          "soft": "不到一格"
+        },
+        "hoursTrained": {
+          "title": "在训练里待了 {hours, number} 小时",
+          "body": "从第一天起，你在训练里一共待了 {hours, number} 小时，其中约 {restHours, number} 小时是组间休息。",
+          "basis": "每次训练从开始到结束的时长相加",
+          "unit": "每格 = {perCell, number} 小时 · 在练",
+          "soft": "组间休息"
+        },
+        "restFootball": {
+          "title": "休息够看 {matches, number} 场球",
+          "body": "组间休息加起来约 {hours, number} 小时，够看 {matches, number} 场 90 分钟的足球赛。",
+          "basis": "每组之间的间隔相加，超过 10 分钟的不算",
+          "unit": "每格 = {perCell, number} 场",
+          "soft": "不到一场"
+        },
+        "shareOfTime": {
+          "title": "只用了 {percent, number}% 的时间",
+          "body": "{days, number} 天里，你花了 {hours, number} 小时在训练上，只是全部时间的 {percent, number}%。",
+          "basis": "训练时长相加 ÷ 从第一天起的总小时数"
+        },
+        "startHabit": {
+          "title": "{period, select, morning {你是早上练的人} afternoon {你是下午练的人} other {你是晚上练的人}}",
+          "body": "{total, number} 次训练里有 {count, number} 次在{period, select, morning {中午 12 点以前} afternoon {12 点到 18 点之间} other {18 点以后}}开始。",
+          "basis": "每次训练开始的时间"
+        },
+        "earliestStart": {
+          "title": "最早一次，{time} 就开练了",
+          "body": "你最早的一次训练在 {time} 开始。",
+          "basis": "每次训练开始的时间"
+        },
+        "latestStart": {
+          "title": "最晚一次，{time} 才开始",
+          "body": "最晚的一次训练 {time} 才开始，也照样练完了。",
+          "basis": "每次训练开始的时间"
+        },
+        "longestSession": {
+          "title": "最长一次练了 {minutes, number} 分钟",
+          "body": "{date}那次练了 {minutes, number} 分钟，你平均一次 {average, number} 分钟。",
+          "basis": "每次训练从开始到结束的时长"
+        },
+        "proteinEggs": {
+          "title": "{eggs, number} 个鸡蛋",
+          "body": "{days, number} 天里你一共吃了 {kg, number} kg 蛋白质，等于 {eggs, number} 个鸡蛋里的蛋白质。放心，你并没有真的吃那么多鸡蛋。",
+          "basis": "记下的蛋白质相加 ÷ 一个大鸡蛋约 {perEgg, number} g",
+          "unit": "每点 = {perCell, number} 个鸡蛋的蛋白质",
+          "soft": "不到一点"
+        },
+        "proteinChicken": {
+          "title": "{chickenKg, number} kg 鸡胸肉",
+          "body": "同样 {proteinKg, number} kg 蛋白质，换成熟鸡胸肉要 {chickenKg, number} kg。",
+          "basis": "按食物库里熟鸡胸肉每 100 g 的蛋白质",
+          "unit": "每格 = {perCell, number} kg 熟鸡胸肉",
+          "soft": "不到一格"
+        },
+        "kcalNasiLemak": {
+          "title": "{plates, number} 盘椰浆饭",
+          "body": "记下的热量一共 {kcal, number} kcal，等于 {plates, number} 盘椰浆饭。",
+          "basis": "按食物库里一盘 230 g 椰浆饭的热量",
+          "unit": "每格 = {perCell, number} 盘",
+          "soft": "不到一格"
+        },
+        "kcalRice": {
+          "title": "{bowls, number} 碗白饭",
+          "body": "{kcal, number} kcal 的热量，换成白饭是 {bowls, number} 碗。增肌就是要吃够。",
+          "basis": "按食物库里一碗约 159 g 白饭的热量",
+          "unit": "每点 = {perCell, number} 碗",
+          "soft": "不到一点"
+        },
+        "favoriteFood": {
+          "title": "{name}是你最常吃的",
+          "body": "你一共记了 {count, number} 次{name}，比其他食物都多。",
+          "basis": "饮食记录里每种食物出现的次数"
+        },
+        "bestProteinDay": {
+          "title": "单日最高 {g, number} g 蛋白质",
+          "body": "{date}那天吃了 {g, number} g 蛋白质，是你吃得最多的一天，相当于 {eggs, number} 个鸡蛋。",
+          "basis": "过完的日子里记下的蛋白质；一个大鸡蛋约 6.3 g",
+          "unit": "每点 = {perCell, number} 个鸡蛋的蛋白质",
+          "soft": "不到一点"
+        },
+        "proteinSteadier": {
+          "title": "蛋白质越吃越稳",
+          "body": "第一个月 30 天里有 {first, number} 天达标，最近 30 天有 {last, number} 天。",
+          "basis": "每天蛋白质达到目标的天数"
+        },
+        "trainingDayProtein": {
+          "title": "练的日子吃得更多",
+          "body": "练的日子平均吃 {trainingG, number} g 蛋白质，休息日平均 {restG, number} g。",
+          "basis": "记了饮食的日子，按当天有没有训练分开平均"
+        },
+        "streak": {
+          "title": "{weeks, number} 周没断过",
+          "body": "连续 {weeks, number} 周，每周都练了 {per, number} 次以上。",
+          "basis": "周一到周日为一周",
+          "unit": "练满 {per, number} 次的周",
+          "soft": "少于 {per, number} 次"
+        },
+        "longestStreak": {
+          "title": "最长连续 {weeks, number} 周",
+          "body": "你最长连续 {weeks, number} 周每周练 {per, number} 次以上。现在是 {current, number} 周，接着来。",
+          "basis": "周一到周日为一周",
+          "unit": "每格 = {perCell, number} 周",
+          "soft": "不到一格"
+        },
+        "favoriteWeekday": {
+          "title": "你是{weekday}派",
+          "body": "{total, number} 次训练里，{weekday}练了 {count, number} 次，是你最常练的一天。",
+          "basis": "按星期几数练了的日子"
+        },
+        "foodLogged": {
+          "title": "{days, number} 天，记了 {logged, number} 天",
+          "body": "从第一天到昨天的 {days, number} 天里，有 {logged, number} 天记了饮食。",
+          "basis": "有至少一条饮食记录的天数，今天不算",
+          "unit": "每格 = {perCell, number} 天 · 记了",
+          "soft": "没记"
+        },
+        "moreOften": {
+          "title": "练得越来越勤",
+          "body": "前 4 周平均每周练 {first, number} 次，最近 4 周 {last, number} 次。",
+          "basis": "完整的周，周一到周日"
+        },
+        "workoutCount": {
+          "title": "{count, number} 次训练",
+          "body": "{weeks, number} 周里练了 {count, number} 次，平均每周 {perWeek, number} 次。",
+          "basis": "完成的训练",
+          "unit": "每格 = {perCell, number} 次训练",
+          "soft": "不到一格"
+        },
+        "proteinDays": {
+          "title": "{met, number} 天蛋白质达标",
+          "body": "记了饮食的 {logged, number} 天里，有 {met, number} 天蛋白质达标。",
+          "basis": "每天蛋白质达到目标的天数",
+          "unit": "每格 = {perCell, number} 天 · 达标",
+          "soft": "没达标"
+        }
+      }
     }
   }
 }

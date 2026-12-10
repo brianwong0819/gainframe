@@ -2,6 +2,7 @@
 
 import {
   dailyWeights,
+  funFacts,
   journey,
   type JourneyFoodDay,
   type JourneyLift,
@@ -19,9 +20,10 @@ import { currentProfile, currentTargets } from '@/db/profile'
 import { useLiveQuery } from '@/db/use-live-query'
 import { findLibraryEntry, type LibraryEntry } from '@/features/exercises/library'
 import { isBodyweight } from '@/features/workout/exercise-info'
+import { deviceTimeZone } from '@/i18n/time-zone'
 
 async function readJourney(today: LocalDate) {
-  const [workouts, slots, sets, custom, metrics, meals, items, units, profile, targets] =
+  const [workouts, slots, sets, custom, metrics, meals, items, foods, units, profile, targets] =
     await Promise.all([
       db.workouts.filter((workout) => workout.deletedAt === null).toArray(),
       db.workoutExercises.filter((slot) => slot.deletedAt === null).toArray(),
@@ -30,6 +32,7 @@ async function readJourney(today: LocalDate) {
       db.bodyMetrics.filter((metric) => metric.deletedAt === null).toArray(),
       db.meals.filter((meal) => meal.deletedAt === null).toArray(),
       db.mealItems.filter((item) => item.deletedAt === null).toArray(),
+      db.foods.toArray(),
       weightUnits.all(),
       currentProfile(db),
       currentTargets(db),
@@ -49,6 +52,7 @@ async function readJourney(today: LocalDate) {
     },
   )
 
+  const liveMeals = new Set(meals.map(({ id }) => id))
   const itemsByMeal = Map.groupBy(items, ({ mealId }) => mealId)
   const foodDays: JourneyFoodDay[] = [...Map.groupBy(meals, ({ localDate }) => localDate)].map(
     ([localDate, day]) => ({
@@ -73,6 +77,16 @@ async function readJourney(today: LocalDate) {
   return {
     journey: path,
     milestones: milestones({ journey: path, entries, phase, today }),
+    funFacts: funFacts({
+      journey: path,
+      entries,
+      foodDays,
+      foodNames: items.filter(({ mealId }) => liveMeals.has(mealId)).map(({ name }) => name),
+      foods,
+      isBarbell: (exerciseId) => findLibraryEntry(exerciseId, custom)?.equipment === 'barbell',
+      timeZone: profile?.timeZone ?? deviceTimeZone(),
+      today,
+    }),
     exercises,
     units,
     phase,
