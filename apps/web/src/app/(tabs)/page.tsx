@@ -9,6 +9,7 @@ import { WeightCard } from '@/features/body/weight-card'
 import { BackupCard, BackupStatus } from '@/features/account/backup-status'
 import { SignInCard } from '@/features/account/sign-in-card'
 import { CoachRow } from '@/features/coach/coach-row'
+import { DemoNotice, DemoOffer } from '@/features/demo/demo'
 import { formatDay } from '@/features/history/dates'
 import { TodayProteinCard } from '@/features/food/today-protein-card'
 import { SettingsLink } from '@/features/settings/settings-link'
@@ -45,7 +46,8 @@ function trainedToday(history: WorkoutSummaryState[], today: string) {
   }
 }
 
-// Today: last week's report until it is put away (M5-06), the day's protein
+// Today: the sample data's offer on an empty device or its notice once
+// loaded (M7-01), last week's report until it is put away (M5-06), the day's protein
 // (with the foods that would fill the gap), the
 // workout to do now as one row, a muscle group left under-trained, body
 // weight with a suggested energy target when the trend is off, this week and
@@ -68,6 +70,8 @@ export default function TodayPage() {
     >
       <BackupCard />
       <UpdatePrompt />
+      <DemoOffer />
+      <DemoNotice />
       {overview && (
         <WideColumns
           start={

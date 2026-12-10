@@ -57,7 +57,8 @@ export interface ErrorLogEntry extends ClientError {
 // (db/sync.ts). `signInCardDismissed` hides Today's sign-in card for good.
 // `errorsReportedSeq` is the last error log entry sent to the API
 // (diagnostics/error-reports.ts). `demo` marks a device holding the sample
-// data (features/demo), with when it was loaded.
+// data (features/demo), with when it was loaded; `demoOfferDismissed` hides
+// Today's offer of it.
 export type DeviceSetting =
   | { key: 'authSession'; value: string }
   | { key: 'syncCursor'; value: string }
@@ -65,6 +66,7 @@ export type DeviceSetting =
   | { key: 'signInCardDismissed'; value: string }
   | { key: 'errorsReportedSeq'; value: string }
   | { key: 'demo'; value: string }
+  | { key: 'demoOfferDismissed'; value: string }
 
 // A meal photo taken while offline (M3-03), kept on this device only and never
 // synced or exported: the photo is personal and only the estimate needs it. It

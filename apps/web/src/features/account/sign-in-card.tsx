@@ -6,6 +6,7 @@ import { readAuthConfig } from '@/auth/config'
 import { loadSession } from '@/db/auth-session'
 import { db } from '@/db/client'
 import { countLocalRecords } from '@/db/local-records'
+import { demoLoadedAt } from '@/features/demo/load'
 import { useLiveQuery } from '@/db/use-live-query'
 import { CloseIcon } from '@/ui/close-icon'
 import { Pressable, PressableLink } from '@/ui/pressable'
@@ -15,11 +16,12 @@ const DISMISSED = 'signInCardDismissed'
 
 const loadSignedIn = async () => (await loadSession(db)) !== null
 const loadCounts = () => countLocalRecords(db)
-const loadDismissed = async () => (await db.settings.get(DISMISSED)) !== undefined
+const loadDismissed = async () =>
+  (await db.settings.get(DISMISSED)) !== undefined || (await demoLoadedAt(db)) !== null
 
 // The one-line card at the end of Today ("Accounts and backup"): shown signed
 // out once the device holds a finished workout, until signed in or dismissed;
-// a dismissal is for good.
+// a dismissal is for good. Not over the sample data, which cannot be backed up.
 export function SignInCard() {
   const t = useTranslations('account')
   const signedIn = useLiveQuery(loadSignedIn)

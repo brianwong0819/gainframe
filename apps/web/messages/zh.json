@@ -1307,5 +1307,18 @@
     "clear": "清空",
     "clearConfirm": "再点一次清空",
     "askAbout": "问教练"
+  },
+  "demo": {
+    "offerTitle": "第一次用？先看看示例",
+    "offerText": "载入 8 周的示例训练、饮食和体重，看看积肌会怎样帮你。示例不会备份，随时可以清空。",
+    "load": "看示例数据",
+    "loading": "正在载入…",
+    "dismiss": "不用了",
+    "bannerTitle": "正在看示例数据",
+    "bannerText": "这些记录是示例，不会备份。AI 报告和停滞分析是预先存好的示例文字。",
+    "clear": "清空示例，开始自己用",
+    "clearConfirm": "再点一次清空",
+    "clearFailed": "没能清空，请再试一次。",
+    "signInBlocked": "登录前先清空示例数据，免得示例混进你的备份。"
   }
 }
