@@ -231,6 +231,29 @@ export const domainConfig = {
   // within `kcalTolerance` of it (either side when maintaining). The report
   // is written only for a week with a finished workout or a logged meal.
   weeklyReport: { kcalTolerance: 0.05 },
+  // "Since day one" (M7-09, docs/design-system.md). Day one is the first
+  // finished workout; weigh-ins up to `weighInLeadDays` before it count as its
+  // weight. The first week is compared with the last seven days only once
+  // they no longer overlap (`compareMinDays`). The strength section lists up
+  // to `lifts` exercises with at least `liftMinWorkouts` workouts. A week
+  // continues the streak with at least `streakWorkouts` workouts (three full
+  // body sessions a week is the usual beginner frequency).
+  journey: {
+    weighInLeadDays: 7,
+    compareMinDays: 14,
+    lifts: 5,
+    liftMinWorkouts: 2,
+    streakWorkouts: 3,
+  },
+  // Milestones on the same page: workout counts, whole weeks of the streak,
+  // each `weightGainStepKg` of the seven-day average above day one (only
+  // while gaining), and each `liftStepKg` of a lift's estimated 1RM.
+  milestones: {
+    workouts: [10, 25, 50, 100, 150, 200, 300, 500],
+    streakWeeks: [4, 8, 12, 26, 52],
+    weightGainStepKg: 1,
+    liftStepKg: 10,
+  },
 } as const
 
 // Sync limits (ADR-0003), shared so the client batches to what the server accepts.

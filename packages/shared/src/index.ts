@@ -186,6 +186,26 @@ export {
 } from './domain/plateau.ts'
 export { fillFacts, plateauSnapshot } from './domain/plateau-snapshot.ts'
 export {
+  type GridDay,
+  type GridWeek,
+  journey,
+  type Journey,
+  type JourneyFoodDay,
+  type JourneyInput,
+  type JourneyLift,
+  type LiftJourney,
+  type ProteinDay,
+  type WeekFigures,
+  type WeightJourney,
+} from './domain/journey.ts'
+export {
+  type Milestone,
+  type MilestoneGoal,
+  milestones,
+  type Milestones,
+  type NextMilestone,
+} from './domain/milestones.ts'
+export {
   type Fact,
   type FactUnit,
   type PlateauAnalysis,
