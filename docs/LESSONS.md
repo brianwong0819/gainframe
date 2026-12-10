@@ -34,7 +34,7 @@ Promoted at the M4 retro (2026-12-03), covering L-034 to L-059:
 | gitleaks before a branch's first push; `**/` deny patterns | L-006, L-050 | "Git" in `docs/conventions.md`, `/finish-task` step 7 |
 | Frame-time tests: a percentile plus a stall limit, sampled from the DOM change | L-034, L-054, L-056 | "Tests" in `docs/conventions.md` |
 | e2e on card pages, catalog changes, delayed chunks, shared test database | L-036, L-040, L-043, L-058 | "Tests" in `docs/conventions.md` |
-| Keyboard-open screens, units on steppers, back links | L-035, L-045, L-046, L-059 | `docs/design-system.md` (L-035, L-059 test-guarded) |
+| Keyboard-open screens, units on steppers, back links | L-035, L-045, L-046, L-059, L-067 | `docs/design-system.md` (L-035, L-059 test-guarded) |
 | Token counts measured, provider schema transforms | L-047, L-057 | "Models and cost" and "Rules" in `docs/ai.md` |
 | Dexie upgrades name their own tables | L-048 | "Tests" in `docs/conventions.md` (upgrade tests) |
 | Conflict markers, main's run after a merge | L-044, L-049 | "Git" in `docs/conventions.md`; L-049 stays a habit (see the retro) |
@@ -67,6 +67,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 ## Log
 
 _Newest first._
+
+### L-067 · 2026-12-08 · ui · The coach's field floated mid-screen and the page lost its header with the keyboard open
+- **What happened:** bw opened the keyboard on the coach page on the iPhone: the question field stood in the middle of the screen with an empty gap above the keyboard, and the page had scrolled up, so the back link and header were gone and an answer was cut off under the status bar.
+- **Root cause:** the field sat in a sticky dock at the end of a page sized with `100svh` (`.fill-screen`). iOS lays the keyboard over the page without shrinking the layout viewport and scrolls the whole page to reveal the focused field, so neither the dock nor the header kept its place. L-035 had solved this for sheets, but the rule was written for sheets only, and the coach was the first page whose own field lives in its dock.
+- **Fix:** PR `m6/04-coach-keyboard`: the visual viewport code moved from `sheet.tsx` to `src/ui/use-visual-viewport.ts`; the coach page is a `.viewport-screen` fixed to the visual viewport, with its conversation in its own scroll box (`overflow-anchor: none`, since Chromium's scroll anchoring otherwise read the shortening as the person scrolling back; a scroll that comes with a new box height is not counted as the person's, since it runs before the ResizeObserver in the same frame, which failed once on CI).
+- **Prevention:** "Coach" in `docs/design-system.md` states when a page uses `.viewport-screen`; `e2e/coach.spec.ts` shortens the visual viewport and checks the back link and header stay, the field ends on the keyboard and the last answer ends above it (fails without the fix, checked).
+- **Status:** guarded
 
 ### L-066 · 2026-12-09 · ci · The plateau job's test saw a weekly summary it did not write
 - **What happened:** CI's integration tests failed once on PR #295: `plateau.int.test.ts` pulled its user's rows and found a `weeklySummaries` row next to the plateau analysis. The PR only added test files that ran alongside.
