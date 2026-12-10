@@ -58,9 +58,7 @@ test('Today and Progress show their cards in place on an empty device', async ({
   expect(await movesAfterLoad(page)).toEqual([])
 })
 
-test('Today and Progress show their cards in place with eight weeks of data', async ({
-  page,
-}) => {
+test('Today and Progress show their cards in place with eight weeks of data', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: '看示例数据' }).click()
   await expect(page.getByTestId('demo-notice')).toBeVisible()
