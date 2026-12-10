@@ -345,7 +345,7 @@ export function demoData({
     ...row(planStart),
     proteinMode: 'perKg',
     proteinValue: 1.8,
-    kcalTarget: 2600,
+    kcalTarget: 2500,
     sex: 'male',
     birthYear: 2001,
     heightCm: 172,

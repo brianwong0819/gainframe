@@ -1,6 +1,8 @@
 import {
   bodyMetricSchema,
+  fillFacts,
   localDateSchema,
+  localeSchema,
   mealItemSchema,
   mealSchema,
   planDaySchema,
@@ -108,12 +110,43 @@ describe('demoData', () => {
       const change = facts.weight_change_pct?.value ?? Number.NaN
       expect(change, label).toBeGreaterThanOrEqual(facts.target_rate_min_pct?.value ?? Number.NaN)
       expect(change, label).toBeLessThanOrEqual(facts.target_rate_max_pct?.value ?? Number.NaN)
+      expect(facts.on_target_days?.value, label).toBeGreaterThanOrEqual(3)
       const [analysis] = sample.plateauAnalyses
       expect(analysis?.snapshot.advice, label).toBe('moreSets')
       const plateau = analysis?.snapshot.facts ?? {}
+      // "Body weight is rising as planned."
+      const rate = plateau.weight_change_pct_week?.value ?? Number.NaN
+      expect(rate, label).toBeGreaterThanOrEqual(plateau.target_rate_min_pct?.value ?? Number.NaN)
+      expect(rate, label).toBeLessThanOrEqual(plateau.target_rate_max_pct?.value ?? Number.NaN)
       for (const text of Object.values(analysis?.analysis ?? {})) {
         expect(referenceIssues(text.why, plateau), label).toEqual([])
       }
+    }
+  })
+
+  it('reads naturally once the figures are filled in, without a unit twice', () => {
+    const texts = [
+      ...Object.entries(data.weeklySummaries[0]?.report ?? {}).flatMap(([locale, text]) =>
+        [text.summary, text.next].map((part) => ({
+          locale,
+          part,
+          facts: data.weeklySummaries[0]?.snapshot.facts,
+        })),
+      ),
+      ...Object.entries(data.plateauAnalyses[0]?.analysis ?? {}).flatMap(([locale, text]) =>
+        [text.why, text.next].map((part) => ({
+          locale,
+          part,
+          facts: data.plateauAnalyses[0]?.snapshot.facts,
+        })),
+      ),
+    ]
+    for (const { locale, part, facts } of texts) {
+      const filled = fillFacts(part, facts ?? {}, localeSchema.parse(locale)) ?? ''
+      expect(filled, part).not.toMatch(/(组|天|次训练|周|次) ?(组|天|次|周)/)
+      expect(filled, part).not.toMatch(
+        /\b(sets|days|workouts|weeks|times) (sets|days|workouts|weeks|times)\b/,
+      )
     }
   })
 
