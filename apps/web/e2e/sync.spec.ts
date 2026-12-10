@@ -1,0 +1,152 @@
+import { spawn, type ChildProcess } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
+import { createInterface } from 'node:readline'
+
+import { expect, test, type Browser, type Page, type TestInfo } from '@playwright/test'
+
+import {
+  pullResponseSchema,
+  SYNC_VERSION,
+  SYNC_VERSION_HEADER,
+  TOKEN_HEADER,
+  tokenHeaderValue,
+} from '@gainframe/shared'
+
+import { z } from 'zod'
+
+import { deviceMatrix } from './devices.ts'
+import { signInAs, tokenFor } from './seed.ts'
+import { createSiteServer } from './site-server.ts'
+
+// ROADMAP M7-05: sync between two devices of one account, through the real API
+// on a real Postgres. The page is the `sync` build (sign-in configured, see
+// scripts/build-sync.ts) behind a server that forwards `/api/*` to the API,
+// as CloudFront does. Cognito's hosted pages are out of reach, so the session
+// is set directly (`signInAs`); the sign-in itself stays an iPhone check.
+test.use({ locale: 'zh-CN' })
+
+// The API's log line that names its port (apps/api/src/e2e/sync-server.ts).
+const listeningSchema = z.object({ msg: z.literal('api listening'), port: z.number() })
+
+const databaseUrl = process.env.DATABASE_URL
+if (databaseUrl === undefined && process.env.CI) {
+  throw new Error('DATABASE_URL is required in CI: the sync spec needs the API database')
+}
+test.skip(databaseUrl === undefined, 'needs DATABASE_URL (pnpm db:up, then db:migrate)')
+
+let api: ChildProcess
+let origin: string
+let closeSite: () => Promise<void>
+
+test.beforeAll(async () => {
+  if (databaseUrl === undefined) return
+  if (!existsSync(join(import.meta.dirname, '../out-sync'))) {
+    throw new Error('out-sync is missing: run `pnpm --filter @gainframe/web build:sync` first')
+  }
+  api = spawn('node', [join(import.meta.dirname, '../../api/src/e2e/sync-server.ts')], {
+    env: { ...process.env, DATABASE_URL: databaseUrl },
+    stdio: ['ignore', 'pipe', 'inherit'],
+  })
+  if (api.stdout === null) throw new Error('no API output')
+  const lines = createInterface({ input: api.stdout })
+  const port = await new Promise<number>((resolve, reject) => {
+    api.once('exit', () => {
+      reject(new Error('the API process stopped before it listened'))
+    })
+    lines.on('line', (line) => {
+      const listening = listeningSchema.safeParse(JSON.parse(line))
+      if (listening.success) resolve(listening.data.port)
+    })
+  })
+  const site = createSiteServer({ build: 'sync', apiPort: port })
+  await new Promise<void>((resolve) => site.listen(0, resolve))
+  const address = site.address()
+  if (address === null || typeof address === 'string') throw new Error('no port')
+  origin = `http://localhost:${String(address.port)}`
+  closeSite = async () => {
+    site.closeAllConnections()
+    await new Promise((resolve) => site.close(resolve))
+  }
+})
+
+test.afterAll(async () => {
+  if (databaseUrl === undefined) return
+  await closeSite()
+  api.kill()
+})
+
+// A second device: its own context, so it has its own IndexedDB.
+async function device(browser: Browser, info: TestInfo, userId: string): Promise<Page> {
+  const emulated = deviceMatrix.find((candidate) => candidate.name === info.project.name)
+  if (emulated === undefined) throw new Error(`no device named ${info.project.name}`)
+  const context = await browser.newContext({
+    ...emulated.descriptor,
+    viewport: emulated.viewport,
+    locale: 'zh-CN',
+    reducedMotion: 'reduce',
+    serviceWorkers: 'block',
+  })
+  const page = await context.newPage()
+  await page.goto(`${origin}/`)
+  await signInAs(page, [], userId)
+  return page
+}
+
+// The rows the server holds for a user, to wait for a push before another
+// device signs in.
+async function serverTables(userId: string): Promise<string[]> {
+  const response = await fetch(`${origin}/api/sync/pull?cursor=0`, {
+    headers: {
+      [TOKEN_HEADER]: tokenHeaderValue(tokenFor(userId, [])),
+      [SYNC_VERSION_HEADER]: String(SYNC_VERSION),
+    },
+  })
+  return pullResponseSchema.parse(await response.json()).rows.map(({ table }) => table)
+}
+
+async function weigh(page: Page, step: '加 0.1 公斤' | '减 0.1 公斤') {
+  const card = page.locator('section').filter({ has: page.getByRole('heading', { name: '体重' }) })
+  await card.getByRole('button', { name: /^记体重|^修改/ }).click()
+  const sheet = page.getByRole('dialog', { name: '记体重' })
+  await sheet.getByRole('button', { name: step }).click()
+  await sheet.getByRole('button', { name: /^记下 / }).click()
+  await expect(sheet).toBeHidden()
+}
+
+function weightCard(page: Page) {
+  return page.locator('section').filter({ has: page.getByRole('heading', { name: '体重' }) })
+}
+
+test('a weigh-in on one device reaches the same account on another, and not another account', async ({
+  browser,
+}, info) => {
+  // Three devices sign in and wait on pushes; a slow runner needs more than 30 s.
+  test.setTimeout(90_000)
+  const user = `e2e-${randomUUID()}`
+  const first = await device(browser, info, user)
+  await weigh(first, '加 0.1 公斤')
+  await expect(weightCard(first)).toContainText('今天 65.1 kg')
+
+  await expect.poll(() => serverTables(user)).toContain('bodyMetrics')
+
+  // The second device downloads the account when it signs in.
+  const second = await device(browser, info, user)
+  await expect(weightCard(second)).toContainText('今天 65.1 kg')
+
+  // Someone else's account does not see it.
+  const stranger = await device(browser, info, `e2e-${randomUUID()}`)
+  await expect(weightCard(stranger)).toContainText('今天还没称')
+
+  // A correction on the second device returns to the first when it comes back
+  // to the foreground.
+  await weigh(second, '减 0.1 公斤')
+  await expect(weightCard(second)).toContainText('今天 65.0 kg')
+  await expect
+    .poll(async () => {
+      await first.evaluate(() => window.dispatchEvent(new Event('online')))
+      return weightCard(first).innerText()
+    })
+    .toContain('今天 65.0 kg')
+})

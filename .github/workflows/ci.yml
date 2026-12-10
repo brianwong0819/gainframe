@@ -74,6 +74,24 @@ jobs:
     # 2026-11-23) after a browser install that took from 1 to 11 minutes; a
     # timeout cancels the run and skips the deploy (L-049).
     timeout-minutes: 25
+    services:
+      # The API database for sync.spec.ts (same image as the check job).
+      postgres:
+        image: postgres:18.6-alpine
+        env:
+          POSTGRES_USER: gainframe
+          POSTGRES_PASSWORD: gainframe
+          POSTGRES_DB: gainframe
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U gainframe -d gainframe"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 15
+    env:
+      # Throwaway credentials for the service container above.
+      DATABASE_URL: postgres://gainframe:gainframe@localhost:5432/gainframe
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -104,6 +122,12 @@ jobs:
         if: steps.scope.outputs.app != 'false'
         # WebKit stands in for iOS Safari, Chromium for Android Chrome.
         run: pnpm --filter @gainframe/web exec playwright install --with-deps chromium webkit
+      - name: Migrate the API database
+        if: steps.scope.outputs.app != 'false'
+        run: pnpm --filter @gainframe/api db:migrate
+      - name: Build the web app with sign-in configured, for the sync spec
+        if: steps.scope.outputs.app != 'false'
+        run: pnpm --filter @gainframe/web build:sync
       - name: Build the web app with the dev pages
         if: steps.scope.outputs.app != 'false'
         run: pnpm --filter @gainframe/web build

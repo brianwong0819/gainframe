@@ -2,6 +2,8 @@ pnpm-lock.yaml
 docs/design/prototype.html
 .next/
 out/
+out-sync/
+out-app/
 dist/
 coverage/
 next-env.d.ts

@@ -48,15 +48,20 @@ export async function put(page: Page, tables: Record<string, unknown[]>) {
 
 // Stores a session whose access token is in the given Cognito groups, as the
 // app does after sign-in, then reloads so the screens read it. The token is
-// not signed: only the API verifies tokens, and this build has no API.
-export async function signInAs(page: Page, groups: string[]) {
+// not signed: only the API verifies tokens, and the specs that reach an
+// API (`sync.spec.ts`) run one that reads the user from the payload.
+export function tokenFor(userId: string, groups: string[]): string {
+  const payload = Buffer.from(JSON.stringify({ sub: userId, 'cognito:groups': groups }))
+  return `header.${payload.toString('base64url')}.signature`
+}
+
+export async function signInAs(page: Page, groups: string[], userId = 'e2e-user') {
   // The note appears once the app has opened its database and read the session.
   await expect(page.getByText(/AI 功能/)).toBeVisible()
-  const payload = Buffer.from(JSON.stringify({ sub: 'e2e-user', 'cognito:groups': groups }))
   const session = {
-    userId: 'e2e-user',
+    userId,
     email: 'e2e@example.com',
-    accessToken: `header.${payload.toString('base64url')}.signature`,
+    accessToken: tokenFor(userId, groups),
     accessExpiresAt: '2099-01-01T00:00:00.000Z',
     refreshToken: 'refresh',
   }
