@@ -95,6 +95,24 @@ describe('resolveEstimate', () => {
     })
   })
 
+  it("counts a packaged food from its label's serving, tagged as the label", () => {
+    // A 7-Eleven onigiri: 116 g serving, 193 kcal, 5.2 g protein on the label.
+    const label = { servingG: 116, proteinG: 5.2, kcal: 193 }
+    const [onigiri] = resolveEstimate(
+      reply(item({ seen: 'Onigiri Ayam Teriyaki', entryId: null, grams: 116, label })),
+      table,
+    )
+    expect(onigiri).toMatchObject({
+      name: 'Onigiri Ayam Teriyaki',
+      entryId: null,
+      nutrients: 'label',
+    })
+    expect(onigiri?.proteinG).toBeCloseTo(5.2, 6)
+    expect(onigiri?.kcal).toBeCloseTo(193, 6)
+    const [twoPacks] = resolveEstimate(reply(item({ entryId: null, grams: 232, label })), table)
+    expect(twoPacks?.kcal).toBeCloseTo(386, 6)
+  })
+
   it('keeps only known alternatives, without the chosen entry or repeats', () => {
     const [rice] = resolveEstimate(
       reply(item({ alternativeIds: [egg.id, 'usda-999', chickenRice.id, egg.id] })),
@@ -130,6 +148,14 @@ describe('visionReplyIssues', () => {
     ])
     expect(issues[0]?.message).toContain('not a food table id')
     expect(issues[1]?.message).toContain('needs proteinPer100G')
+  })
+
+  it('accepts a labelled item without figures and names one that also has an entry', () => {
+    const label = { servingG: 116, proteinG: 5.2, kcal: 193 }
+    expect(visionReplyIssues(reply(item({ entryId: null, label })), has)).toEqual([])
+    const issues = visionReplyIssues(reply(item({ label })), has)
+    expect(issues.map((issue) => issue.path)).toEqual([['items', 0, 'entryId']])
+    expect(issues[0]?.message).toContain('takes no entry')
   })
 })
 

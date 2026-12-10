@@ -718,6 +718,7 @@
     "reaches": "记入后今天蛋白质 {value} / {target} g，达标",
     "short": "记入后今天蛋白质 {value} / {target} g，还差 {gap} g",
     "modelFigures": "AI 数据",
+    "labelFigures": "包装标签",
     "remove": "去掉{name}",
     "removeShort": "去掉",
     "nothingLeft": "没有食物了",

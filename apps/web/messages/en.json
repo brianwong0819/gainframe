@@ -718,6 +718,7 @@
     "reaches": "After logging, today's protein is {value} / {target} g, on target.",
     "short": "After logging, today's protein is {value} / {target} g, {gap} g to go.",
     "modelFigures": "AI figures",
+    "labelFigures": "Pack label",
     "remove": "Remove {name}",
     "removeShort": "Remove",
     "nothingLeft": "No foods left",

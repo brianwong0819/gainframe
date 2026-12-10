@@ -75,6 +75,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-071 · 2026-12-10 · ai · A 7-Eleven onigiri with a legible nutrition label was logged as plain white rice
+- **What happened:** bw photographed a 7-Eleven "Onigiri Ayam Teriyaki" pack. Vision v4 saw "triangular wrapped onigiri with teriyaki chicken filling" but chose the table's "Cooked white rice", so the item was logged as 白饭, 116 g, 3 g protein, 151 kcal. The pack's label read 116 g per serving, 193 kcal, 5.2 g protein.
+- **Root cause:** the table has no onigiri, and v4 said to use null "only when no entry is close", so the rice inside counted as close and the filling and sauce were dropped (L-062's cause, in the photo prompt). No prompt said what to do with a nutrition label, and the reply had no place for its figures, so the most accurate source in the photo was ignored.
+- **Fix:** PR `m3/vision-v5-pack-label`: vision prompt v5 copies a legible label's column into `label` (serving grams, protein, kcal), and `resolveEstimate` divides it in code; the item takes no entry and the confirm screen tags it "包装标签". A food made as one piece with a filling or sauce (onigiri, sandwich, bun) never takes an ingredient's entry; without an entry for the whole food it gets the model's own figures. The photo is case `m02-onigiri-label` (dev split).
+- **Prevention:** `visionReplyIssues` sends a labelled item that also names an entry back for the retry (unit and integration tests); "Food estimates" in `docs/ai.md` states the label and whole-food rules.
+- **Status:** guarded
+
 ### L-070 · 2026-12-10 · ui · Today's cards pushed each other down as they loaded
 - **What happened:** Lighthouse on the local build (M7-06) measured a cumulative layout shift of 0.48 on Today, with the CPU unthrottled; the design system's "no layout shift" rule had no check. The sample offer, the protein card and the rest each appeared when their own Dexie read returned, above cards already shown. L-068's column failure was the same cause seen from a test.
 - **Root cause:** every card reads Dexie on its own and renders nothing until its result arrives, so a screen of such cards assembles over several frames.

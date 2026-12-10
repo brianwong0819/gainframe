@@ -8,6 +8,7 @@ import {
   type TextMealReply,
   textMealReplySchema,
   type VisionItem,
+  visionLabelledReplySchema,
   type VisionReply,
   visionNamedReplySchema,
   visionReplyIssues,
@@ -25,6 +26,7 @@ import * as textMealV4 from '../../prompts/text-meal/v4.ts'
 import * as visionV2 from '../../prompts/vision/v2.ts'
 import * as visionV3 from '../../prompts/vision/v3.ts'
 import * as visionV4 from '../../prompts/vision/v4.ts'
+import * as visionV5 from '../../prompts/vision/v5.ts'
 import { aiConfig } from '../ai/config.ts'
 import type { Database } from '../db/client.ts'
 import { foods, mealItems } from '../db/schema.ts'
@@ -80,7 +82,7 @@ const tableLines = (ids: PromptIds, chineseNames = false) =>
 // The reply format, plus the checks against the table that the output format
 // cannot express; a failed check goes back to the model for its one retry.
 function tableIssues(ids: PromptIds) {
-  return (reply: Pick<VisionReply, 'items'>, ctx: z.RefinementCtx) => {
+  return (reply: { items: readonly VisionItem[] }, ctx: z.RefinementCtx) => {
     for (const issue of visionReplyIssues(reply, (id) => ids.toTable(id) !== undefined)) {
       ctx.addIssue({ code: 'custom', path: issue.path, message: issue.message })
     }
@@ -112,8 +114,8 @@ function nameIssues(ids: PromptIds) {
 
 // A checked reply with the prompt's names replaced by table ids, so the
 // stored `aiRaw` and the figures use the table's own ids. Only the fields of
-// a stored item are kept, so v4's entry name is dropped.
-function withTableIds<R extends Pick<VisionReply, 'items'>>(ids: PromptIds) {
+// a stored item are kept, so v4's entry name is dropped and v5's label kept.
+function withTableIds<R extends { items: readonly VisionItem[] }>(ids: PromptIds) {
   return (reply: R): R => ({
     ...reply,
     items: reply.items.map((item): VisionItem => ({
@@ -125,6 +127,7 @@ function withTableIds<R extends Pick<VisionReply, 'items'>>(ids: PromptIds) {
       alternativeIds: item.alternativeIds.flatMap((id) => ids.toTable(id) ?? []),
       proteinPer100G: item.proteinPer100G,
       kcalPer100G: item.kcalPer100G,
+      ...(item.label === undefined ? {} : { label: item.label }),
     })),
   })
 }
@@ -138,7 +141,7 @@ function versionOf<P>(prompts: Readonly<Record<number, P>>, version: number, fea
 // The prompt versions of the photo estimate and the reply each one asks for;
 // config chooses one.
 interface VisionPrompt {
-  prompt: typeof visionV4
+  prompt: typeof visionV5
   ids: PromptIds
   schema: z.ZodType<VisionReply>
 }
@@ -158,6 +161,13 @@ const VISION_PROMPTS: Readonly<Record<number, VisionPrompt>> = {
     prompt: visionV4,
     ids: POSITION_IDS,
     schema: visionNamedReplySchema
+      .superRefine(tableIssues(POSITION_IDS))
+      .superRefine(nameIssues(POSITION_IDS)),
+  },
+  5: {
+    prompt: visionV5,
+    ids: POSITION_IDS,
+    schema: visionLabelledReplySchema
       .superRefine(tableIssues(POSITION_IDS))
       .superRefine(nameIssues(POSITION_IDS)),
   },
