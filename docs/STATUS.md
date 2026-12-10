@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** M6 AI coach is built (retro 2026-12-10, `docs/LESSONS.md`); its "Done when" holds once bw's phone check and first real `pnpm eval:coach` run below pass. M7 Polish and showcase is next. M2, M3, M5 and M6 wait only on bw's device and computer checks below.
-- **Current task:** M7-09 Since day one is built (2026-12-10): `/progress/journey` and its card at the top of `/progress`. Next is M7-10 (milestones in the workout summary and the fun-fact pool). M7-06 waits only on the Strix scan (below); M7-03 Bilingual README waits on the real eval runs under "Blocked on bw" (open point at the top of M7 in `docs/ROADMAP.md`).
-- **Last updated:** 2026-12-10 (M7-09)
+- **Current task:** M7-09 Since day one is built (2026-12-10): `/progress/journey` and its card at the top of `/progress`. M7-10 is in progress: the fun-fact rules are built (`m7/10-fun-facts-domain`); the "换个说法" card and the summary's milestone line are next. M7-06 waits only on the Strix scan (below); M7-03 Bilingual README waits on the real eval runs under "Blocked on bw" (open point at the top of M7 in `docs/ROADMAP.md`).
+- **Last updated:** 2026-12-10 (M7-10 domain)
 
 ## Now
 

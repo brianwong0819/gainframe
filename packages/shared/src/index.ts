@@ -206,6 +206,18 @@ export {
   type NextMilestone,
 } from './domain/milestones.ts'
 export {
+  type FunBar,
+  type FunFact,
+  type FunFactGroup,
+  type FunFactInput,
+  type FunGraphic,
+  type FunLabel,
+  type FunTone,
+  type FunUnit,
+  type FunValues,
+} from './domain/fun-fact-kit.ts'
+export { funFacts, pickFunFact } from './domain/fun-facts.ts'
+export {
   type Fact,
   type FactUnit,
   type PlateauAnalysis,
