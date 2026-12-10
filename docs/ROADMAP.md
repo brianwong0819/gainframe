@@ -215,12 +215,7 @@ Checked against the code at the M4 retro (2026-12-03). Three gaps apply to every
 
 Done when: "Why has my bench stalled?" is answered with the user's own data, and off-topic questions are declined.
 
-Checked against the code at the M5 retro (2026-12-06). Open points for the tasks below:
-- **Streaming.** Settled in M6-03 (bw, 2026-12-07): answers stream as server-sent events from a coach function of its own ([ADR-0012](adr/0012-coach-streaming-function.md)).
-- **Conversation.** Settled in M6-03 (bw, 2026-12-07): the conversation is kept on the device only, in Dexie, not synced (a synced table can come later, following ADR-0003); the device sends the last `COACH_HISTORY_TURNS_MAX` answered turns with each question.
-- **Data tools.** Settled in M6-02: the tools read through `apps/api/src/jobs/user-data.ts` and compute with the device's domain functions; `get_plateaus` returns the stored `plateau_analyses` text filled in the user's language.
-- **Coach screen.** `docs/design-system.md` has no coach design: its entry point (no tab is planned), the answer card, and the empty, loading, error, offline and outside-`ai` states are designed before M6-04 is built, with a route in `infra/modules/site/routes.json`.
-- **Evals.** `pnpm eval:coach` reuses `apps/api/evals/eval-ai.ts` and `evals/prices.ts`; the plateau prompt's missing eval (STATUS follow-up) can join `eval:summary`'s checks at the same time.
+Checked against the code at the M5 retro (2026-12-06); every open point was settled by its task: streaming from a function of its own ([ADR-0012](adr/0012-coach-streaming-function.md)), the conversation kept on the device only, the tools reading through `apps/api/src/jobs/user-data.ts`, the coach page designed in "Coach" in [design-system.md](design-system.md), and `pnpm eval:coach` with a fixed user's data. The plateau prompt's eval stays a STATUS follow-up.
 
 - [ ] **M6-01 Topic scope** (changed 2026-11-22: part of the coach prompt, not a separate classifier call): the coach's system prompt limits it to training, nutrition and recovery, and an off-topic question returns a structured decline; ≥ 50 in- and out-of-scope test questions in `pnpm eval:coach`.
   Verify: `pnpm eval:coach` reports ≥ 95% off-topic accuracy and its false-refusal rate.
@@ -243,10 +238,17 @@ Checked against the code at the M5 retro (2026-12-06). Open points for the tasks
 
 Done when: a stranger understands the project and tries it within 5 minutes.
 
+Checked against the code at the M6 retro (2026-12-10). Open points for bw to settle before the task they name:
+- **Demo (M7-01).** A shared demo account conflicts with the AI allow list (only the Cognito group `ai` may call a model, bw 2026-11-24), would publish its password, and needs a nightly reset job. The app already works without an account, so a demo could instead load sample data into the device's own Dexie from an empty Today ("看示例数据"), with stored AI outputs (a weekly report, a plateau analysis) as the AI examples, and leave through the existing clear-data step. Choose one before M7-01 starts.
+- **Landing page (M7-02).** `/` is Today and the installed app opens there (L-017), so the landing page needs a route of its own in `infra/modules/site/routes.json`, or lives in the README only. Decide where a stranger arrives first.
+- **Eval results (M7-03).** The README quotes AI eval results; `eval:vision` (M3-08), `eval:summary` (M5-07) and `eval:coach` (M6-01, M6-05) have not had a real run yet (STATUS "Blocked on bw"). Those runs come before M7-03.
+- **Sign-in in e2e (M7-05).** Sign-in goes through Cognito's hosted pages, which CI cannot reach; e2e sets tokens with `signInAs` (`e2e/seed.ts`). M7-05 covers sync with the API running against CI's Postgres (two browser contexts, one user), and the real sign-in stays an iPhone check.
+- **Security scan (M7-06).** The cloud container cannot reach dev (the egress proxy blocks it), so Strix runs in a manual workflow or on bw's computer; read Strix's current docs first for what it needs (a model key is a cost).
+
 - [ ] **M7-01 Demo account**: seed script with sample data; daily AI cap; nightly reset.
 - [ ] **M7-02 Landing page**: one-line pitch, animated GIF, "Try it" button.
 - [ ] **M7-03 Bilingual README**: pitch, demo link, GIFs, architecture diagram, real usage data, AI eval results, cost.
-- [ ] **M7-04 ADRs**: complete the set to 5–8.
+- [ ] **M7-04 ADR audit** (changed 2026-12-10: twelve ADRs exist): each ADR's status and text match the code as built (ADR-0006 stays proposed until M8-01), superseded ones link their successor, and `docs/adr/` gets an index the README links to.
 - [ ] **M7-05 Playwright coverage**: workout, food confirmation, sign-in and sync.
 - [ ] **M7-06 Security and performance**: Strix scan of dev before release; Lighthouse PWA and performance reports; findings resolved.
 - [ ] **M7-07 Demo media**: GIFs and screenshots of the Terraform plan comment, deploys and alarms.

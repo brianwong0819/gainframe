@@ -2,21 +2,23 @@
 
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
-- **Milestone:** M5 Insights is done apart from M5-07's first real run (retro 2026-12-06, `docs/LESSONS.md`); M6 AI coach is next. M2, M3 and M5 wait only on bw's device and computer checks below.
-- **Current task:** M6 is built: M6-05 (the coach eval with a fixed user's data, `pnpm eval:coach`) is merged and is ticked with M6-01 after bw's first real run (below); M6-03 and M6-04 are ticked after bw's phone check (below). Next is the M6 retro. Motion 15 is still to do in its own PR after reading its upgrade notes, TypeScript 7 stays blocked by typescript-eslint, `@types/node` stays on 24 to match the Lambda runtime.
-- **Last updated:** 2026-12-09 (M4-15 progression setting, added by bw between M6-05 and the M6 retro)
+- **Milestone:** M6 AI coach is built (retro 2026-12-10, `docs/LESSONS.md`); its "Done when" holds once bw's phone check and first real `pnpm eval:coach` run below pass. M7 Polish and showcase is next. M2, M3, M5 and M6 wait only on bw's device and computer checks below.
+- **Current task:** the M6 retro is merged. Next: a patch and minor dependency bump, then M7-01 once bw has chosen how the demo works (open points at the top of M7 in `docs/ROADMAP.md`). Motion 15 and Hono 5 each get a PR of their own after reading their upgrade notes; TypeScript 7 stays blocked by typescript-eslint (8.75 accepts `<6.1`); `@types/node` stays on 24 to match the Lambda runtime.
+- **Last updated:** 2026-12-10 (M6 retro)
 
 ## Now
 
-State on 2026-12-06, after the M5 retro. What each task built is in its PR and ROADMAP entry.
+State on 2026-12-10, after the M6 retro. What each task built is in its PR and ROADMAP entry.
 
-- **M0, M1 (except M1-13 and M1-14), M2, M4 and M5 (except M5-07's real run)** are merged. The app works offline, with optional sign-in (email or Google, ADR-0007) and backup through `/api/sync/push` and `/api/sync/pull` (ADR-0003). Prod deploys automatically after dev (ADR-0009).
+- **M0, M1 (except M1-13 and M1-14), M2, M4, M5 and M6 (except the first real eval runs and the coach phone check)** are merged. The app works offline, with optional sign-in (email or Google, ADR-0007) and backup through `/api/sync/push` and `/api/sync/pull` (ADR-0003). Prod deploys automatically after dev (ADR-0009).
 - **M1-13** ended on 2026-11-22 by bw's choice: problems found in daily use are fixed as they come up; the field week checklist below stays as the open iPhone checks. **M1-14** (timed and cardio logging) is still to do.
 - **M3**: M3-03, M3-05, M3-06 and M3-10 are built and ticked after bw logs real meals. M3-08 `pnpm eval:vision` is built; its first real run waits on the M3-09 photos. AI calls go to Anthropic's API (ADR-0008), only for the Cognito group `ai`.
 - **M4** added the Progress pages and charts, goals and weigh-ins, the smart rules (Usability rule 8 in `docs/design-system.md`), the Today energy gauge and the wide layout.
 - **M5** added Web Push (ADR-0010) with the profile's synced time zone, the lock-screen rest alert from the jobs function (ADR-0011), the evening protein push and the low-volume card (EventBridge Scheduler, synced `dismissals`), the plateau rules and AI analysis, and the Monday report. Server AI text follows one pattern: code computes a snapshot, the model words it with `{fact}` references, code fills the numbers ("Prompts" in `docs/ai.md`); `pnpm eval:summary` checks the report's text.
 - **M6-02 Coach data tools**: `get_workouts`, `get_exercise_progress`, `get_plans`, `get_nutrition_summary`, `get_weight_trend` and `get_plateaus`, strict Zod parameters, `userId` only from the server context.
 - **M6-03 Coach endpoint** (2026-12-07): `POST /api/coach` runs the tool loop over those tools and streams the answer as server-sent events from the coach function (ADR-0012); bw chose streaming and a conversation kept on the device only.
+- **M6-04 Coach page** (2026-12-08): `/coach` below Today, answers as data cards with what the coach read, starter questions from the user's data, "问教练" on the plateau card; fixed to the visual viewport with the keyboard open (L-067). **M6-05** (2026-12-09): `pnpm eval:coach` asks 58 scope and 14 data questions of a fixed user in the local Postgres through the real tool loop.
+- **M4-15** (bw, 2026-12-09): the weight suggestion waits for the top of the range in 1 to 3 workouts in a row (default 2) and can be turned off, a synced `progression_settings` row.
 - **M1-15 Plan templates** (bw, 2026-12-06): eight ready-made plans on `/workout/templates`, reached from the plans page and from the Workout tab while there is no plan; "用这个计划" copies one into a new current plan.
 - **Thread rules**: one project thread per small task, with a short handoff once the context grows ("Project threads" in `docs/working-with-claude.md`).
 
