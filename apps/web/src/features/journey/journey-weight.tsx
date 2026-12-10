@@ -1,0 +1,148 @@
+'use client'
+
+import {
+  addDays,
+  type LocalDate,
+  type Phase,
+  rateStatus,
+  targetRange,
+  type WeightJourney,
+} from '@gainframe/shared'
+import { useLocale, useTranslations } from 'next-intl'
+import { useState } from 'react'
+
+import { formatDay, formatShortDay } from '@/features/history/dates'
+import { WeightChart } from '@/features/progress/weight-chart'
+import { PressableLink } from '@/ui/pressable'
+import { RollingNumber } from '@/ui/rolling-number'
+
+import { useArrived } from './use-arrived'
+
+/**
+ * Weight since day one, the page's hero ("Since day one" in
+ * docs/design-system.md): the change of the 7-day average from the first
+ * week, the first and latest averages, the average rate, and the chart with
+ * the target range and the weight milestones as hollow points.
+ */
+export function JourneyWeight({
+  weight,
+  phase,
+  today,
+  marks,
+}: {
+  weight: WeightJourney | null
+  phase: Phase | null
+  today: LocalDate
+  marks: readonly LocalDate[]
+}) {
+  const t = useTranslations('journey.weight')
+  const tWeight = useTranslations('progress.weight')
+  const locale = useLocale()
+  const arrived = useArrived()
+  const [reading, setReading] = useState<number | null>(null)
+  const [tenth] = useState(
+    () => new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+  )
+  const [signed] = useState(
+    () =>
+      new Intl.NumberFormat(locale, {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+        signDisplay: 'exceptZero',
+      }),
+  )
+  const [signedRate] = useState(
+    () =>
+      new Intl.NumberFormat(locale, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+        signDisplay: 'exceptZero',
+      }),
+  )
+  const [yFormat] = useState(() => (value: number) => tenth.format(value))
+
+  if (weight === null) {
+    return (
+      <section className="flex flex-col gap-12 rounded-group bg-surface p-16">
+        <h2 className="text-label text-ink-2">{t('headingLatest')}</h2>
+        <p className="text-body text-ink-2">{t('empty')}</p>
+        <PressableLink
+          href="/progress/weight"
+          className="rounded-full bg-sunk px-16 py-12 text-center text-body font-semibold text-ink"
+        >
+          {t('log')}
+        </PressableLink>
+      </section>
+    )
+  }
+
+  const { trend, firstDate, firstKg, latest, changeKg, kgPerWeek } = weight
+  const status = kgPerWeek === null ? null : rateStatus((kgPerWeek / firstKg) * 100, phase)
+  const span =
+    (Date.parse(`${today}T12:00:00Z`) - Date.parse(`${firstDate}T12:00:00Z`)) / 86_400_000
+  const xLabels = [
+    formatShortDay(firstDate, locale),
+    formatShortDay(addDays(firstDate, Math.round(span / 2)), locale),
+    tWeight('today'),
+  ] as const
+  const read = reading === null ? undefined : trend[reading]
+  const shown = changeKg ?? latest.averageKg
+  const format = changeKg === null ? tenth : signed
+  let heading = changeKg === null ? t('headingLatest') : t('heading')
+  let figure = <RollingNumber value={format.format(arrived ? shown : 0)} />
+  if (read !== undefined) {
+    heading = tWeight('readingLabel', { date: formatDay(read.localDate, locale) })
+    figure = <>{tenth.format(read.averageKg)}</>
+  }
+
+  return (
+    <section className="flex flex-col gap-4 rounded-group bg-surface p-16">
+      <h2 className="text-label text-ink-2">{heading}</h2>
+      <p className="flex items-baseline gap-4 pt-4">
+        <span className="num text-title">{figure}</span>
+        <span className="text-label text-ink-2">kg</span>
+        {changeKg !== null && read === undefined && (
+          <span className="num ml-auto text-label text-ink-2">
+            {t('span', { from: tenth.format(firstKg), to: tenth.format(latest.averageKg) })}
+          </span>
+        )}
+      </p>
+      <p className="text-label text-ink-2">
+        {kgPerWeek === null
+          ? t('needWeek')
+          : t('perWeek', { change: signedRate.format(kgPerWeek) })}
+      </p>
+      <div className="pt-8">
+        <WeightChart
+          points={trend}
+          range={targetRange(firstKg, firstDate, [firstDate, today], phase)}
+          status={status}
+          from={firstDate}
+          to={today}
+          xLabels={xLabels}
+          yFormat={yFormat}
+          reading={reading}
+          onRead={setReading}
+          draw
+          marks={marks}
+        />
+      </div>
+      <div className="flex flex-wrap gap-16 pt-8 text-label text-ink-2">
+        <span className="flex items-center gap-4">
+          <svg width="14" height="10" aria-hidden>
+            <rect width="14" height="10" rx="2" className="fill-accent-soft" />
+          </svg>
+          {tWeight('legendRange')}
+        </span>
+        {marks.length > 0 && (
+          <span className="flex items-center gap-4">
+            <svg width="10" height="10" aria-hidden>
+              <circle cx="5" cy="5" r="3.5" className="fill-none stroke-ink" strokeWidth={2} />
+            </svg>
+            {t('legendMilestone')}
+          </span>
+        )}
+      </div>
+    </section>
+  )
+}

@@ -1352,5 +1352,84 @@
     "builtCloud": "AWS in Singapore, pay-per-request only: Lambda, CloudFront, Cognito and EventBridge, all in Terraform and deployed by GitHub Actions.",
     "builtAi": "Postgres on Neon; Claude for photo estimates, weekly summaries and the coach, each prompt versioned and evaluated.",
     "source": "Source code and design records on GitHub"
+  },
+  "journey": {
+    "title": "Since day one",
+    "since": "From {date}, your first workout",
+    "day": "Day {day}",
+    "dayBefore": "Day",
+    "dayAfter": "",
+    "empty": "No finished workout yet. After your first one, this starts at day 1: weight, strength, consistency and milestones.",
+    "start": "Start a workout",
+    "weight": {
+      "heading": "Weight · 7-day average, against day one",
+      "headingLatest": "Weight · 7-day average",
+      "span": "{from} → {to} kg",
+      "perWeek": "{change} kg a week on average",
+      "needWeek": "Once you have weighed in for 7 days, this compares with the first week.",
+      "empty": "No weigh-in yet. Log one and this draws your weight since day one.",
+      "log": "Log weight",
+      "legendMilestone": "Milestone"
+    },
+    "compare": {
+      "heading": "First week and the last 7 days",
+      "first": "First week",
+      "last": "Last 7 days",
+      "weight": "Weight",
+      "protein": "Protein a day",
+      "kcal": "Energy a day",
+      "sets": "Working sets",
+      "session": "A workout",
+      "minutes": "{count} min",
+      "wait": "From day 14 this puts your first week beside the last 7 days. {count, plural, one {# day} other {# days}} to go.",
+      "note": "Food averages the days you logged; today is not over, so it is left out."
+    },
+    "lifts": {
+      "heading": "Strength · first time to best",
+      "empty": "Do an exercise twice and this shows your first time against your best.",
+      "rowLabel": "{name}: from {from} to {best}",
+      "repsUnit": "reps"
+    },
+    "consistency": {
+      "heading": "Consistency",
+      "show": "Show",
+      "trained": "Trained",
+      "protein": "Protein met",
+      "weeksUnit": "{count, plural, one {week} other {weeks}}",
+      "daysUnit": "{count, plural, one {day} other {days}}",
+      "streak": "In a row with {count}+ workouts a week",
+      "workouts": "{count, plural, one {# workout} other {# workouts}} in all",
+      "proteinMet": "Days with protein met",
+      "proteinLogged": "{count, plural, one {# day} other {# days}} with food logged",
+      "noTarget": "Set a daily protein target to see which days met it.",
+      "setTarget": "Set targets",
+      "trainedLabel": "Whether you trained each day since day one: {days} days in {weeks} weeks",
+      "proteinLabel": "Whether you met protein each day since day one: {days} days met"
+    },
+    "milestones": {
+      "heading": "Milestones",
+      "next": "Next",
+      "showAll": "All milestones ({count})",
+      "goal": {
+        "firstWorkout": "First workout",
+        "workouts": "Workout {count}",
+        "streak": "{weeks} weeks in a row with {per}+ workouts",
+        "weightGain": "{kg} kg above day one",
+        "lift": "{name} estimated 1RM at {weight} {unit}"
+      },
+      "remaining": {
+        "workouts": "{count, plural, one {# to go} other {# to go}}",
+        "streak": "{count, plural, one {# week to go} other {# weeks to go}}",
+        "weight": "{value} {unit} to go"
+      }
+    },
+    "card": {
+      "label": "Since day one",
+      "open": "Open Since day one",
+      "weight": "Weight",
+      "workouts": "Workouts",
+      "workoutsValue": "{count}",
+      "latest": "Latest milestone"
+    }
   }
 }

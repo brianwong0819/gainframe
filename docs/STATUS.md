@@ -3,7 +3,7 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** M6 AI coach is built (retro 2026-12-10, `docs/LESSONS.md`); its "Done when" holds once bw's phone check and first real `pnpm eval:coach` run below pass. M7 Polish and showcase is next. M2, M3, M5 and M6 wait only on bw's device and computer checks below.
-- **Current task:** M7-09 Since day one (2026-12-10). The domain functions are in the first PR (`packages/shared/src/domain/journey.ts`, `milestones.ts`); next is the page `/progress/journey` and its card on `/progress`. M7-06 waits only on the Strix scan (below); M7-03 Bilingual README waits on the real eval runs under "Blocked on bw" (open point at the top of M7 in `docs/ROADMAP.md`).
+- **Current task:** M7-09 Since day one is built (2026-12-10): `/progress/journey` and its card at the top of `/progress`. Next is M7-10 (milestones in the workout summary and the fun-fact pool). M7-06 waits only on the Strix scan (below); M7-03 Bilingual README waits on the real eval runs under "Blocked on bw" (open point at the top of M7 in `docs/ROADMAP.md`).
 - **Last updated:** 2026-12-10 (M7-09)
 
 ## Now
@@ -42,6 +42,7 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 - Plateau (M5-04): a stalled lift's card names the weeks since its best and the muscle's sets a week in them; a bodyweight exercise stuck at its most reps suggests added load or a harder variant.
 - M4 smart rules: a full rep range reached twice in a row prefills one step heavier with its reason line, and once shows "下次再做满就加重量"; Settings → 每次加多少 → 自动加重量 turns it off or sets 1 to 3 workouts (M4-15); the energy target card, "再记一次" and "跟昨天早餐一样？", the amber plateau verdict and the evening protein line read well and are right for real data.
 - Sample data (M7-01): in a private Safari tab on the prod URL (signed out, empty), "看示例数据" fills Today, Progress and History within a second or two; the report and the bench press card read well; "清空示例" (two taps) returns to the empty Today.
+- Since day one (M7-09): Progress → the "从第一天起" card; the day count and weight change roll in once, the lifts' lines draw, the grid opens on the latest week and switches to "蛋白达标", and the figures match your own log.
 - Intro page (M7-02): in a private Safari tab, open the prod URL with `/about`; the screenshots follow light and dark, scroll sideways with a snap, and "用示例数据试试" lands on Today with the sample.
 - Settings: Diagnostics shows errors and copies a report; the export saves to Files; "A new version is ready" appears after a deploy and updates.
 
@@ -69,6 +70,7 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 ## Follow-ups (noticed, not in scope yet)
 
 - Script size (M7-06): every page loads 410 to 475 KB of compressed script; the shared chunk holds the plan templates and the exercise library, which Settings and `/about` do not use. On Lighthouse's slow phone, a first visit takes 4.5 to 5 s to the largest paint, mostly opening the database and running script. Split the templates into `/workout/templates`'s own chunk and measure again. `/about` (0.044) and Settings (0.012) still shift a little, under Lighthouse's 0.1; not gated, since a gate would delay their largest paint.
+- `/about`'s Progress screenshots predate the "Since day one" card at the top of `/progress` (M7-09): rerun `scripts/about-shots.ts` in M7-07.
 - The sample's report and plateau analysis text (`sample-content.ts`) was written by hand in the prompts' style. Once `pnpm eval:summary` has run with a real model, consider replacing it with a real model reply for the same snapshot.
 - The coach function has no `Errors` and `Throttles` alarms (ADR-0012): the account's ten free alarms are used by dev and prod. If coach crashes or timeouts are missed, replace two alarms with one metric-math alarm per environment over all functions, which frees room without extra cost.
 - The coach endpoint's per-call timeout path (`timeout` outcome) is covered only by reading the code; `createAi`'s test of the same pattern uses fake timers. Add one with fake timers if the loop changes.
