@@ -75,6 +75,20 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-070 · 2026-12-10 · ui · Today's cards pushed each other down as they loaded
+- **What happened:** Lighthouse on the local build (M7-06) measured a cumulative layout shift of 0.48 on Today, with the CPU unthrottled; the design system's "no layout shift" rule had no check. The sample offer, the protein card and the rest each appeared when their own Dexie read returned, above cards already shown. L-068's column failure was the same cause seen from a test.
+- **Root cause:** every card reads Dexie on its own and renders nothing until its result arrives, so a screen of such cards assembles over several frames.
+- **Fix:** M7-06 PR 2: `SettleGate` keeps Today's cards hidden until every read inside it has returned once (`useLiveQuery` reports to it), then shows them in one frame.
+- **Prevention:** `e2e/layout-shift.spec.ts` samples every card's position each frame while Today loads, empty and with eight weeks of data, on every CI device (WebKit has no layout-shift entries). A screen whose cards read Dexie above other cards wraps them in `SettleGate` ("React" in `docs/conventions.md`).
+- **Status:** guarded
+
+### L-069 · 2026-12-10 · ui · Today re-read the settings table 750 times a second, forever
+- **What happened:** a CPU profile of Today (M7-06) showed about 1 s of script on a warm load of an empty device; counting IndexedDB transactions found `settings` read 3,700 times in 5 s after the page had settled, without end. The sign-in page had the same loop from two reads.
+- **Root cause:** `useDemo` (M7-01) and `SignIn` passed `useLiveQuery` an inline function. `useLiveQuery` resubscribes when its query changes, and each result renders again, which made a new function: a read loop. The rule "query must be stable" was a comment in `use-live-query.ts` only.
+- **Fix:** M7-06 PR 2 moves the three queries to module level.
+- **Prevention:** an ESLint `no-restricted-syntax` rule refuses an inline function as `useLiveQuery`'s argument (`eslint.config.js`).
+- **Status:** guarded
+
 ### L-068 · 2026-12-10 · ci · Two CI failures after the sample data: columns measured in two frames, a sweep test over its timeout
 - **What happened:** main's Device layout job failed after PR #301 on iPhone 17 Pro Max: Today's two columns stood 153 px apart in height at 1440 px. PR #302's Check and build then failed when `sample-data.test.ts`'s day-and-hour sweep took more than Vitest's 5 s default on CI (3.5 s alone in the container).
 - **Root cause:** `wide-layout.spec.ts` read each column's box with its own `boundingBox` call; Today's sample offer loads asynchronously above the columns and appeared between the two reads. The sweep builds the sample 68 times and had no timeout of its own.

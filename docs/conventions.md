@@ -18,6 +18,7 @@ Short on purpose. If a rule here is enforceable by ESLint, TypeScript or CI, it 
 
 - Feature code lives in `src/features/<feature>`. A component used by two features moves to `src/ui`.
 - Components read data through hooks that wrap Dexie live queries (`useLiveQuery`). No fetching in components. A query run by `useLiveQuery` calls Dexie directly for every read; awaiting one of our own async helpers first loses the context Dexie uses to observe the later reads, and the screen stops updating (L-026).
+- `useLiveQuery` takes a module-level or memoised function; an inline one re-reads forever (L-069, lint-guarded). Cards that each read Dexie and stand above other cards are wrapped in `SettleGate` (`src/ui/settle-gate.tsx`), which shows them together once every read has returned, so none pushes another down (L-070; Today, measured by `e2e/layout-shift.spec.ts`).
 - Local UI state with `useState`/`useReducer`; cross-screen state (active workout, rest timer) in one small store per concern. No global state library.
 - State that belongs to the workout rather than to one screen (the wake lock, the rest alarm) lives in the tabs layout and follows the workout's row in Dexie, from its start to its end, never a page component's lifetime (L-064).
 - Unexpected errors are recorded through `src/diagnostics`, never `console.*` (which nobody can read on the iPhone).
