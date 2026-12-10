@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** M6 AI coach is built (retro 2026-12-10, `docs/LESSONS.md`); its "Done when" holds once bw's phone check and first real `pnpm eval:coach` run below pass. M7 Polish and showcase is next. M2, M3, M5 and M6 wait only on bw's device and computer checks below.
-- **Current task:** M7-04 ADR audit is done (2026-12-10). Next: M7-03 Bilingual README, after the real eval runs under "Blocked on bw" (open point at the top of M7 in `docs/ROADMAP.md`); until then M7-05 Playwright coverage needs nothing from bw. Motion 15 and Hono 5 each get a PR of their own after reading their upgrade notes; TypeScript 7 stays blocked by typescript-eslint (8.75 accepts `<6.1`); `@types/node` stays on 24 to match the Lambda runtime.
-- **Last updated:** 2026-12-10 (M7-04)
+- **Current task:** M7-05 Playwright coverage is done (2026-12-10): `e2e/sync.spec.ts` syncs two devices through the real API. Next: M7-03 Bilingual README, after the real eval runs under "Blocked on bw" (open point at the top of M7 in `docs/ROADMAP.md`); M7-06 Security and performance needs nothing from bw to start. Motion 15 and Hono 5 each get a PR of their own after reading their upgrade notes; TypeScript 7 stays blocked by typescript-eslint (8.75 accepts `<6.1`); `@types/node` stays on 24 to match the Lambda runtime.
+- **Last updated:** 2026-12-10 (M7-05)
 
 ## Now
 
@@ -22,6 +22,7 @@ State on 2026-12-10, after the M6 retro. What each task built is in its PR and R
 - **M1-15 Plan templates** (bw, 2026-12-06): eight ready-made plans on `/workout/templates`, reached from the plans page and from the Workout tab while there is no plan; "用这个计划" copies one into a new current plan.
 - **M7-01 Sample data** (bw, 2026-12-10): a signed-out device with no records offers "看示例数据" on Today; eight weeks of sample rows go into Dexie with no outbox entries, with last week's report and a bench press plateau analysis (figures from the snapshot rules, wording stored in `packages/shared/src/sample-content.ts`). Today shows a notice with "清空示例" while it is loaded, and sign-in waits until it is cleared.
 - **M7-02 Intro page** (bw, 2026-12-10): `/about`, outside the tabs and linked from Settings, for someone new to the project: pitch, one-tap "用示例数据试试" into the sample, screenshots of the sample (`scripts/about-shots.ts`, rerun after a pictured screen changes), highlights and how it is built.
+- **M7-05 Sync e2e** (2026-12-10): `e2e/sync.spec.ts` runs the real API on Postgres behind the site server (`build:sync` makes the build with sign-in configured; `docs/conventions.md` "Tests"). The Device layout job now has a Postgres service. Sign-in through Cognito's hosted pages is still checked on the iPhone.
 - **Thread rules**: one project thread per small task, with a short handoff once the context grows ("Project threads" in `docs/working-with-claude.md`).
 
 ## Field week checklist (pending iPhone checks)

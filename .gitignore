@@ -5,6 +5,8 @@ node_modules/
 # builds
 .next/
 out/
+out-sync/
+out-app/
 dist/
 build/
 coverage/

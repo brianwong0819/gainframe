@@ -6,12 +6,12 @@
  */
 import { readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
-import { createServer, type Server } from 'node:http'
+import { createServer, request as httpRequest, type Server } from 'node:http'
 import { extname, join, normalize } from 'node:path'
 
 import { loadRouteFunction, siteRoutes } from './route-function.ts'
 
-const root = join(import.meta.dirname, '..', 'out')
+const outDirs = { app: 'out', sync: 'out-sync' } as const
 
 // The policy text the CloudFront response headers policy is built from.
 const contentSecurityPolicy = readFileSync(
@@ -39,7 +39,10 @@ const types: Record<string, string> = {
 // The e2e build includes the developer pages (GAINFRAME_DEV_PAGES=1).
 const route = loadRouteFunction([...siteRoutes.pages, ...siteRoutes.devPages])
 
-async function load(pathname: string): Promise<{ body: Buffer; file: string } | undefined> {
+async function load(
+  root: string,
+  pathname: string,
+): Promise<{ body: Buffer; file: string } | undefined> {
   const file = normalize(join(root, decodeURIComponent(route(pathname))))
   if (!file.startsWith(root)) return undefined
   try {
@@ -50,11 +53,39 @@ async function load(pathname: string): Promise<{ body: Buffer; file: string } | 
   }
 }
 
+export interface SiteServerOptions {
+  // The build to serve: `app` is the ordinary export, `sync` the one built with
+  // sign-in configured (scripts/build-sync.ts). Default `app`.
+  build?: keyof typeof outDirs
+  // A server that answers `/api/*` as CloudFront does for the API function.
+  apiPort?: number
+}
+
 /** A server for the static export; the caller decides when to listen and close. */
-export function createSiteServer(): Server {
+export function createSiteServer({ build = 'app', apiPort }: SiteServerOptions = {}): Server {
+  const root = join(import.meta.dirname, '..', outDirs[build])
   return createServer((request, response) => {
     const { pathname } = new URL(request.url ?? '/', 'http://localhost')
-    void load(pathname).then((found) => {
+    if (apiPort !== undefined && pathname.startsWith('/api/')) {
+      const upstream = httpRequest(
+        {
+          port: apiPort,
+          path: request.url,
+          method: request.method,
+          headers: request.headers,
+        },
+        (answer) => {
+          response.writeHead(answer.statusCode ?? 502, answer.headers)
+          answer.pipe(response)
+        },
+      )
+      upstream.on('error', () => {
+        response.writeHead(502).end()
+      })
+      request.pipe(upstream)
+      return
+    }
+    void load(root, pathname).then((found) => {
       if (!found) {
         response.writeHead(404).end()
         return

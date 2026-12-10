@@ -11,6 +11,8 @@ export default defineConfig([
     '**/node_modules/',
     '**/.next/',
     '**/out/',
+    '**/out-sync/',
+    '**/out-app/',
     '**/dist/',
     '**/coverage/',
     '**/next-env.d.ts',
