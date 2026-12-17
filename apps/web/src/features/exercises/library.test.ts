@@ -4,7 +4,9 @@ import type { Exercise } from '@gainframe/shared'
 import { BUILT_IN_EXERCISES, muscleGroupSchema } from '@gainframe/shared'
 
 import {
+  customCues,
   draftToExercise,
+  exerciseDraft,
   exerciseName,
   findLibraryEntry,
   formatRest,
@@ -25,6 +27,7 @@ function custom(fields: Partial<Exercise> & Pick<Exercise, 'id' | 'createdAt'>):
     secondaryMuscles: [],
     equipment: 'barbell',
     defaultRestS: 90,
+    cues: null,
     ...fields,
   }
 }
@@ -93,9 +96,48 @@ describe('draftToExercise', () => {
       secondaryMuscles: ['triceps'],
       equipment: 'barbell',
       defaultRestS: 90,
+      cuesZh: '',
+      cuesEn: '',
     })
     expect(values.nameZh).toBeNull()
     expect(values.nameEn).toBe('Landmine press')
+    expect(values.cues).toBeNull()
+  })
+
+  it('keeps up to three trimmed, non-blank cue lines per language', () => {
+    const values = draftToExercise({
+      ...newDraft('Landmine press', 'shoulders'),
+      muscle: 'shoulders',
+      cuesZh: ' 核心收紧 \n\n 推到手臂伸直\n肘不外翻\n第四条',
+      cuesEn: `${'x'.repeat(90)}\n`,
+    })
+    expect(values.cues).toEqual({
+      zh: ['核心收紧', '推到手臂伸直', '肘不外翻'],
+      en: ['x'.repeat(80)],
+    })
+  })
+})
+
+describe('exerciseDraft', () => {
+  it('turns stored cues into one line each and back unchanged', () => {
+    const exercise = custom({
+      id: '01960000-0000-7000-8000-000000000010',
+      createdAt: '2026-12-01T00:00:00.000Z',
+      cues: { zh: ['胸贴靠垫', '肘往后拉'], en: [] },
+    })
+    const draft = exerciseDraft(exercise)
+    expect(draft.cuesZh).toBe('胸贴靠垫\n肘往后拉')
+    expect(draft.cuesEn).toBe('')
+    expect(draftToExercise({ ...draft, muscle: exercise.muscle }).cues).toEqual(exercise.cues)
+  })
+})
+
+describe('customCues', () => {
+  it('reads the app language first and falls back to the other one', () => {
+    const cues = { zh: ['胸贴靠垫'], en: ['Chest on the pad'] }
+    expect(customCues(cues, 'en')).toEqual(['Chest on the pad'])
+    expect(customCues({ ...cues, zh: [] }, 'zh')).toEqual(['Chest on the pad'])
+    expect(customCues(null, 'zh')).toEqual([])
   })
 })
 

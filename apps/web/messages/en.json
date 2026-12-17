@@ -336,7 +336,10 @@
     "muscleRequired": "Pick a main muscle.",
     "mapLabel": "Muscle map; tap a muscle to pick it.",
     "primary": "main",
-    "secondary": "secondary"
+    "secondary": "secondary",
+    "cuesZh": "Form cues (Chinese)",
+    "cuesEn": "Form cues (English)",
+    "cuesHint": "One per line, up to {max}. Optional."
   },
   "muscle": {
     "chest": "Chest",

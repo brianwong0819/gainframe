@@ -57,6 +57,7 @@ export const exercises = pgTable(
     secondaryMuscles: text('secondary_muscles').array().notNull(),
     equipment: text('equipment').notNull(),
     defaultRestS: integer('default_rest_s').notNull(),
+    cues: jsonb('cues'),
   },
   pullIndex('exercises'),
 )

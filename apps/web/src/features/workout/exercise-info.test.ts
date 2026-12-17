@@ -16,6 +16,7 @@ describe('findExercise', () => {
     secondaryMuscles: [],
     equipment: 'barbell',
     defaultRestS: 90,
+    cues: null,
   }
 
   it('finds built-in exercises and deleted custom ones', () => {

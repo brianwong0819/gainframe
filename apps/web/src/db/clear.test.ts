@@ -25,6 +25,7 @@ describe('clearAllData', () => {
       secondaryMuscles: [],
       equipment: 'dumbbell',
       defaultRestS: 120,
+      cues: null,
     })
     await db.settings.put({ key: 'signInCardDismissed', value: 'true' })
     await db.errors.add({

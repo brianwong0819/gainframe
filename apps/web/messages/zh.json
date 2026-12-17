@@ -336,7 +336,10 @@
     "muscleRequired": "选一个主要部位。",
     "mapLabel": "肌肉示意图，点部位来选择。",
     "primary": "主要",
-    "secondary": "辅助"
+    "secondary": "辅助",
+    "cuesZh": "动作要点（中文）",
+    "cuesEn": "动作要点（英文）",
+    "cuesHint": "每行一条，最多 {max} 条。可以不填。"
   },
   "muscle": {
     "chest": "胸",

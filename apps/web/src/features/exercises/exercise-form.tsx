@@ -15,6 +15,7 @@ import { ChoiceGroup } from '@/ui/choice-group'
 import { Pressable } from '@/ui/pressable'
 
 import {
+  CUES_MAX,
   draftToExercise,
   type ExerciseDraft,
   formatRest,
@@ -123,6 +124,9 @@ export function ExerciseForm({
   const [saving, setSaving] = useState(false)
   const nameZhId = useId()
   const nameEnId = useId()
+  const cuesZhId = useId()
+  const cuesEnId = useId()
+  const cuesHintId = useId()
   const errorId = useId()
   const muscleErrorId = useId()
 
@@ -168,6 +172,27 @@ export function ExerciseForm({
           setMissingName(false)
         }}
         className={fieldClass}
+      />
+    </div>
+  )
+
+  // One cue per line; the hint below both fields says so.
+  const cuesField = (id: string, key: 'cuesZh' | 'cuesEn', lang: string) => (
+    <div className="flex flex-col gap-8">
+      <label htmlFor={id} className={groupLabelClass}>
+        {t(key)}
+      </label>
+      <textarea
+        id={id}
+        lang={lang}
+        value={draft[key]}
+        rows={CUES_MAX}
+        autoComplete="off"
+        aria-describedby={cuesHintId}
+        onChange={(event) => {
+          set(key, event.target.value)
+        }}
+        className={`${fieldClass} resize-none`}
       />
     </div>
   )
@@ -234,6 +259,14 @@ export function ExerciseForm({
             +15s
           </Pressable>
         </div>
+      </div>
+
+      <div className="flex flex-col gap-8">
+        {cuesField(cuesZhId, 'cuesZh', 'zh-Hans')}
+        {cuesField(cuesEnId, 'cuesEn', 'en')}
+        <p id={cuesHintId} className="text-label text-ink-3">
+          {t('cuesHint', { max: CUES_MAX })}
+        </p>
       </div>
 
       <Pressable

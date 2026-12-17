@@ -74,6 +74,9 @@ export interface ExerciseDraft extends MuscleSelection {
   nameEn: string
   equipment: Exercise['equipment']
   defaultRestS: number
+  // Form cues as typed, one per line.
+  cuesZh: string
+  cuesEn: string
 }
 
 // One tap on a muscle in the form. The first muscle tapped becomes the primary
@@ -111,11 +114,47 @@ export function newDraft(name: string, muscle: MuscleGroup | null): ExerciseDraf
     secondaryMuscles: [],
     equipment: 'barbell',
     defaultRestS: 90,
+    cuesZh: '',
+    cuesEn: '',
   }
+}
+
+// The form's starting values for editing a custom exercise.
+export function exerciseDraft(exercise: Exercise): ExerciseDraft {
+  return {
+    nameZh: exercise.nameZh ?? '',
+    nameEn: exercise.nameEn ?? '',
+    muscle: exercise.muscle,
+    secondaryMuscles: exercise.secondaryMuscles,
+    equipment: exercise.equipment,
+    defaultRestS: exercise.defaultRestS,
+    cuesZh: exercise.cues?.zh.join('\n') ?? '',
+    cuesEn: exercise.cues?.en.join('\n') ?? '',
+  }
+}
+
+// Typed cue lines: blank lines dropped, each line trimmed and cut to the
+// schema's length, at most CUES_MAX of them.
+export const CUES_MAX = 3
+export const CUE_LENGTH_MAX = 80
+function cueLines(text: string): string[] {
+  return text
+    .split('\n')
+    .map((line) => line.trim().slice(0, CUE_LENGTH_MAX).trim())
+    .filter((line) => line !== '')
+    .slice(0, CUES_MAX)
+}
+
+// The cues of a custom exercise in the app's language, else the other one.
+export function customCues(cues: Exercise['cues'], locale: Locale): string[] {
+  if (cues === null) return []
+  const [first, second] = locale === 'zh' ? [cues.zh, cues.en] : [cues.en, cues.zh]
+  return first.length > 0 ? first : second
 }
 
 export function draftToExercise(draft: ExerciseDraft & { muscle: MuscleGroup }): NewRow<Exercise> {
   const name = (value: string) => (value.trim() === '' ? null : value.trim())
+  const cues = { zh: cueLines(draft.cuesZh), en: cueLines(draft.cuesEn) }
   return {
     nameZh: name(draft.nameZh),
     nameEn: name(draft.nameEn),
@@ -123,5 +162,6 @@ export function draftToExercise(draft: ExerciseDraft & { muscle: MuscleGroup }):
     secondaryMuscles: draft.secondaryMuscles,
     equipment: draft.equipment,
     defaultRestS: draft.defaultRestS,
+    cues: cues.zh.length + cues.en.length > 0 ? cues : null,
   }
 }

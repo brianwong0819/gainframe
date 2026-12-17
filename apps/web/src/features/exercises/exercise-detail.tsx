@@ -7,13 +7,14 @@ import type { ReactNode } from 'react'
 import { Chevron } from '@/ui/chevron'
 import { PressableLink } from '@/ui/pressable'
 
-import { formatRest, type LibraryEntry } from './library'
+import { customCues, formatRest, type LibraryEntry } from './library'
 import { MuscleMap, roleLevels } from './muscle-map'
 import { useBestSets } from './use-best-sets'
 
 // The detail of an exercise: where it works and how it is set up, a link to
 // its strength chart once it has been done, then the caller's actions
-// (`children`). A custom exercise has no mechanic or cues.
+// (`children`). A custom exercise has no mechanic, and cues only when the user
+// or the exercise lookup gave it some.
 export function ExerciseDetail({
   exercise,
   children,
@@ -26,7 +27,9 @@ export function ExerciseDetail({
   const tEquipment = useTranslations('equipment')
   const locale = useLocale()
   const done = useBestSets()?.has(exercise.id) ?? false
-  const cues = builtInExerciseCues(exercise.id)?.[locale] ?? []
+  const cues = exercise.custom
+    ? customCues(exercise.cues, locale)
+    : (builtInExerciseCues(exercise.id)?.[locale] ?? [])
   const primary = tMuscle(exercise.muscle)
   const { secondaryMuscles } = exercise
   const secondary =

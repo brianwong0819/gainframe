@@ -24,6 +24,7 @@ import { ExerciseDetail } from './exercise-detail'
 import { ExerciseForm } from './exercise-form'
 import {
   type ExerciseDraft,
+  exerciseDraft,
   exerciseName,
   formatRest,
   type LibraryEntry,
@@ -140,14 +141,7 @@ export function ExerciseLibrary() {
     open({
       kind: 'form',
       exercise,
-      initial: {
-        nameZh: exercise.nameZh ?? '',
-        nameEn: exercise.nameEn ?? '',
-        muscle: exercise.muscle,
-        secondaryMuscles: exercise.secondaryMuscles,
-        equipment: exercise.equipment,
-        defaultRestS: exercise.defaultRestS,
-      },
+      initial: exerciseDraft(exercise),
     })
   }
 

@@ -139,6 +139,7 @@ describe('exerciseSchema', () => {
     secondaryMuscles: ['shoulders', 'triceps'],
     equipment: 'dumbbell',
     defaultRestS: 120,
+    cues: null,
   }
 
   it('accepts an exercise named in one language', () => {

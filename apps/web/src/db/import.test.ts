@@ -37,6 +37,7 @@ async function seed(db: GainframeDb) {
     secondaryMuscles: [],
     equipment: 'dumbbell',
     defaultRestS: 120,
+    cues: null,
   })
   const plan = await repos.plans.create({ name: 'PPL', activatedAt: clock.toISOString() })
   await repos.exerciseUnits.create({ exerciseId: exercise.id, weightUnit: 'lb' })
@@ -115,6 +116,18 @@ describe('checkImport', () => {
     ])
   })
 
+  it('reads an exercise exported before version 25 as having no cues', async () => {
+    await seed(source)
+    const data = await exportData(source, 'abc1234', '2026-11-27T03:05:00.000Z')
+    const exercises = data.tables.exercises.map((exercise) =>
+      Object.fromEntries(Object.entries(exercise).filter(([key]) => key !== 'cues')),
+    )
+    const text = JSON.stringify({ ...data, tables: { ...data.tables, exercises } })
+    expect((await readyFile(text)).tables.exercises).toEqual([
+      expect.objectContaining({ nameZh: '上斜哑铃卧推', cues: null }),
+    ])
+  })
+
   it('refuses a file that is not a Gainframe export', async () => {
     expect(await checkImport(target, 'not json')).toEqual({ status: 'notExport' })
     expect(await checkImport(target, '{"format":"other"}')).toEqual({ status: 'notExport' })
@@ -173,6 +186,7 @@ describe('importData', () => {
       secondaryMuscles: [],
       equipment: 'dumbbell',
       defaultRestS: 90,
+      cues: null,
     })
     clock = new Date('2026-11-27T04:00:00.000Z')
     const renamedInFile = await repos.plans.update(plan.id, { name: 'Push Pull Legs' })

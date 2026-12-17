@@ -308,6 +308,8 @@ export {
   type Equipment,
   equipmentSchema,
   type Exercise,
+  type CustomExerciseCues,
+  customExerciseCuesSchema,
   type ExerciseCues,
   exerciseCuesSchema,
   exerciseSchema,
