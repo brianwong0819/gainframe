@@ -302,6 +302,17 @@ export class GainframeDb extends Dexie {
     this.version(23).stores({ coachTurns: 'id' })
     // M4-15: whether and when the workout suggests adding weight.
     this.version(24).stores({ progressionSettings: 'id' })
+    // Custom exercises gain form cues, none until the user or the lookup adds them.
+    this.version(25)
+      .stores({})
+      .upgrade((tx) =>
+        tx
+          .table<Exercise>('exercises')
+          .toCollection()
+          .modify((exercise) => {
+            exercise.cues ??= null
+          }),
+      )
   }
 }
 

@@ -27,7 +27,13 @@ import type { GainframeDb } from './schema'
 // custom exercise only once it holds that exercise. The file's device settings
 // are not read: they belong to the device that wrote it.
 const fileTablesSchema = z.object({
-  exercises: z.array(exerciseSchema),
+  // A file exported before database version 25 has exercises without cues.
+  exercises: z.array(
+    z.preprocess(
+      (row) => (typeof row === 'object' && row !== null ? { cues: null, ...row } : row),
+      exerciseSchema,
+    ),
+  ),
   plans: z.array(planSchema),
   planDays: z.array(planDaySchema),
   planItems: z.array(planItemSchema),

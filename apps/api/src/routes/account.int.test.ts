@@ -170,6 +170,7 @@ describe('DELETE /api/account', () => {
               secondaryMuscles: [],
               equipment: 'barbell',
               defaultRestS: 90,
+              cues: null,
             },
           },
         ],

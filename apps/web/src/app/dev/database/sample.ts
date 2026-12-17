@@ -14,6 +14,7 @@ const sampleExercise: NewRow<Exercise> = {
   secondaryMuscles: ['shoulders', 'triceps'],
   equipment: 'barbell',
   defaultRestS: 120,
+  cues: null,
 }
 
 export async function logSampleWorkout(repos: Repositories, now: Date): Promise<void> {

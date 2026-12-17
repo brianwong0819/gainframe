@@ -38,6 +38,7 @@ const exercise: NewRow<Exercise> = {
   secondaryMuscles: [],
   equipment: 'dumbbell',
   defaultRestS: 120,
+  cues: null,
 }
 
 function tick() {

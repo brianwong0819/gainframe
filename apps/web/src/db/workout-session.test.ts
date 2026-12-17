@@ -383,6 +383,7 @@ describe('rest', () => {
       secondaryMuscles: [],
       equipment: 'barbell',
       defaultRestS: 75,
+      cues: null,
     })
     const { slot, sets } = await workoutWithSets(custom.id, 3)
     expect((await session.completeSet(sets[0]?.id ?? '')).restEndsAt).toBe(

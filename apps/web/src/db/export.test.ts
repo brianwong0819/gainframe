@@ -26,6 +26,7 @@ function newExercise(nameZh: string) {
     secondaryMuscles: [],
     equipment: 'dumbbell',
     defaultRestS: 120,
+    cues: null,
   })
 }
 

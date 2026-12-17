@@ -140,6 +140,7 @@ function customExercise(id: string) {
       secondaryMuscles: ['triceps'],
       equipment: 'barbell',
       defaultRestS: 90,
+      cues: null,
     },
   }
 }

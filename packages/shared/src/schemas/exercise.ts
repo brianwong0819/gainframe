@@ -50,6 +50,16 @@ const secondaryIssue = {
   path: ['secondaryMuscles'],
 }
 
+const cueSchema = z.string().trim().min(1).max(80)
+
+// Form cues for a custom exercise: up to three short lines in each language,
+// written by the user or prefilled by the exercise lookup. A language may have
+// none, as a custom exercise may have a name in one language only.
+export const customExerciseCuesSchema = z.object({
+  zh: z.array(cueSchema).max(3),
+  en: z.array(cueSchema).max(3),
+})
+
 // A custom exercise. Built-in exercises are a constant with fixed IDs, not rows
 // (ADR-0003). A custom exercise needs a name in at least one language.
 export const exerciseSchema = syncedRowSchema
@@ -60,6 +70,7 @@ export const exerciseSchema = syncedRowSchema
     secondaryMuscles: secondaryMusclesSchema,
     equipment: equipmentSchema,
     defaultRestS: restSecondsSchema,
+    cues: customExerciseCuesSchema.nullable(),
   })
   .refine((exercise) => exercise.nameZh !== null || exercise.nameEn !== null, {
     error: 'An exercise needs a Chinese or an English name',
@@ -85,7 +96,7 @@ export const builtInExerciseSchema = z
 
 // Form cues for a built-in exercise: two or three short lines, the same ones in
 // each language.
-const cueListSchema = z.array(z.string().trim().min(1).max(80)).min(2).max(3)
+const cueListSchema = z.array(cueSchema).min(2).max(3)
 export const exerciseCuesSchema = z
   .object({ zh: cueListSchema, en: cueListSchema })
   .refine((cues) => cues.zh.length === cues.en.length, {
@@ -99,3 +110,4 @@ export type Exercise = z.infer<typeof exerciseSchema>
 export type Mechanic = z.infer<typeof mechanicSchema>
 export type BuiltInExercise = z.infer<typeof builtInExerciseSchema>
 export type ExerciseCues = z.infer<typeof exerciseCuesSchema>
+export type CustomExerciseCues = z.infer<typeof customExerciseCuesSchema>
