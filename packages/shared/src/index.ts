@@ -411,6 +411,16 @@ export {
   type WeightUnit,
   weightUnitSchema,
 } from './schemas/workout.ts'
+export {
+  EXERCISE_LOOKUPS_PER_DAY,
+  type ExerciseLookupAnswer,
+  exerciseLookupAnswerSchema,
+  type ExerciseLookupRequest,
+  exerciseLookupRequestSchema,
+  type ExerciseLookupResponse,
+  exerciseLookupResponseSchema,
+  lookupConfidenceSchema,
+} from './schemas/exercise-lookup.ts'
 export { type ExerciseUnit, exerciseUnitSchema } from './schemas/exercise-unit.ts'
 export { type WeightStep, weightStepSchema } from './schemas/weight-step.ts'
 export { type Dismissal, dismissalSchema } from './schemas/dismissal.ts'
