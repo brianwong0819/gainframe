@@ -15,6 +15,7 @@ import type { Notifier } from './notifications/web-push.ts'
 import { accountRoutes, type DeleteIdentity } from './routes/account.ts'
 import { clientErrorRoutes } from './routes/client-errors.ts'
 import { coachRoutes } from './routes/coach.ts'
+import { exerciseRoutes } from './routes/exercises.ts'
 import { foodRoutes } from './routes/food.ts'
 import { healthRoutes } from './routes/health.ts'
 import { notificationRoutes } from './routes/notifications.ts'
@@ -106,6 +107,7 @@ export function createApp({
   app.route('/api/account', accountRoutes(db, deleteIdentity, now))
   app.route('/api/client-errors', clientErrorRoutes())
   app.route('/api/food', foodRoutes(db, generate))
+  app.route('/api/exercises', exerciseRoutes(generate))
   app.route('/api/coach', coachRoutes(db, coach))
   app.route('/api/notifications', notificationRoutes(db, notifier, startRestAlarm, now))
 

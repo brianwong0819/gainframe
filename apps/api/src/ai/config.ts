@@ -1,4 +1,4 @@
-import { FOOD_ESTIMATES_PER_DAY } from '@gainframe/shared'
+import { EXERCISE_LOOKUPS_PER_DAY, FOOD_ESTIMATES_PER_DAY } from '@gainframe/shared'
 import { z } from 'zod'
 
 // Per-feature model settings ("Models and cost" in docs/ai.md). Each feature's
@@ -40,6 +40,7 @@ export const aiConfig = z
       plateau: featureSchema,
       weekly: featureSchema,
       coach: featureSchema,
+      exerciseLookup: featureSchema,
       check: featureSchema,
     }),
   })
@@ -95,6 +96,16 @@ export const aiConfig = z
         timeoutMs: 20_000,
         dailyCap: 30,
         promptVersion: 2,
+      },
+      // A name the library search did not find (M1-16), from the model's own
+      // knowledge without web search (bw, 2026-12-17).
+      exerciseLookup: {
+        model: 'claude-haiku-5-5',
+        effort: 'low',
+        maxTokens: 1024,
+        timeoutMs: 12_000,
+        dailyCap: EXERCISE_LOOKUPS_PER_DAY,
+        promptVersion: 1,
       },
       // The deploy's one real call (ai-check.ts); its cap covers a busy day of deploys.
       check: {
