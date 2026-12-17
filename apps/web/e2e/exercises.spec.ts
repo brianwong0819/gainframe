@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { signInAs } from './seed.ts'
+
 // The library shows the user's best set of an exercise and can be narrowed to
 // the exercises they have done. The test runs in Chinese, the language the
 // static export renders.
@@ -41,4 +43,33 @@ test('a done exercise shows its best set and passes the "done" filter', async ({
   // With a muscle group nothing was done for, the list says so.
   await page.getByRole('button', { name: '背', exact: true }).click()
   await expect(page.getByText('这个筛选下还没有练过的动作。')).toBeVisible()
+})
+
+// M1-16: a search that finds nothing offers the AI lookup to members of the AI
+// group only. This build has no API, so the lookup ends with the sign-in line;
+// the answers are covered by the endpoint's tests and `lookupDraft`.
+test('a name the library lacks can be looked up by an AI member, and created by anyone', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await signInAs(page, [])
+  await page.goto('/workout/exercises')
+  const search = page.getByRole('searchbox', { name: '搜索' })
+  await search.fill('double track row pull back')
+  await expect(page.getByText('没有找到“double track row pull back”。')).toBeVisible()
+  await expect(page.getByRole('button', { name: '新建“double track row pull back”' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /让 AI 查一下/ })).toHaveCount(0)
+
+  await page.goto('/')
+  await signInAs(page, ['ai'])
+  await page.goto('/workout/exercises')
+  await search.fill('double track row pull back')
+  await page.getByRole('button', { name: /让 AI 查一下/ }).click()
+  await expect(page.getByText('登录后才能用 AI 查询。')).toBeVisible()
+
+  await page.getByRole('button', { name: '新建“double track row pull back”' }).click()
+  await expect(page.getByRole('textbox', { name: '英文名称' })).toHaveValue(
+    'double track row pull back',
+  )
+  await expect(page.getByRole('textbox', { name: '动作要点（中文）' })).toHaveValue('')
 })

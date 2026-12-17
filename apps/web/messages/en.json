@@ -1756,5 +1756,20 @@
         }
       }
     }
+  },
+  "exerciseLookup": {
+    "aiTag": "AI",
+    "ask": "Look it up",
+    "busy": "Looking it up…",
+    "builtIn": "thinks “{query}” is this exercise in the library:",
+    "use": "Use this",
+    "createAnyway": "Create anyway",
+    "unknown": "The AI does not recognise this name either. You can create it yourself.",
+    "offline": "No connection, so the AI cannot look it up. You can create it yourself.",
+    "capped": "Today's AI lookups are used up. Try again tomorrow, or create it yourself.",
+    "signIn": "Sign in to use the AI lookup.",
+    "failed": "The lookup did not work this time. Try again, or create it yourself.",
+    "filled": "filled this in from the lookup. Check it before saving.",
+    "filledUnsure": "is not sure what this exercise is. Check each field before saving."
   }
 }

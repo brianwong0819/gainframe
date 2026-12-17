@@ -7,12 +7,12 @@ import { Pressable } from '@/ui/pressable'
 import { SheetBack } from '@/ui/sheet-back'
 
 import { ExerciseForm } from '../exercises/exercise-form'
+import { type LookupConfidence, NoExerciseFound } from '../exercises/exercise-lookup'
 import {
   type ExerciseDraft,
   exerciseName,
   type LibraryEntry,
   libraryEntries,
-  newDraft,
 } from '../exercises/library'
 import { useCustomExercises } from '../exercises/use-custom-exercises'
 
@@ -32,7 +32,10 @@ export function ExercisePicker({
   const locale = useLocale()
   const custom = useCustomExercises()
   const [query, setQuery] = useState('')
-  const [creating, setCreating] = useState<ExerciseDraft | null>(null)
+  const [creating, setCreating] = useState<{
+    draft: ExerciseDraft
+    lookup: LookupConfidence | null
+  } | null>(null)
   const entries = libraryEntries(custom ?? [], null, query)
   const named = query.trim()
 
@@ -71,14 +74,15 @@ export function ExercisePicker({
           <p className="text-body text-ink-2">{t('empty', { query: named })}</p>
         )}
         {named !== '' && (
-          <Pressable
-            onClick={() => {
-              setCreating(newDraft(named, null))
+          <NoExerciseFound
+            key={named}
+            query={named}
+            muscle={null}
+            onCreate={(draft, lookup) => {
+              setCreating({ draft, lookup })
             }}
-            className="self-start rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink"
-          >
-            {t('createNamed', { query: named })}
-          </Pressable>
+            onUse={onPick}
+          />
         )}
       </div>
       {creating && (
@@ -91,7 +95,8 @@ export function ExercisePicker({
           />
           <ExerciseForm
             editing={null}
-            initial={creating}
+            initial={creating.draft}
+            lookup={creating.lookup}
             onDone={(exercise) => {
               setCreating(null)
               onCreated({ ...exercise, custom: true })
