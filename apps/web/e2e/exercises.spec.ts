@@ -53,7 +53,11 @@ test('a name the library lacks can be looked up by an AI member, and created by 
 }) => {
   await page.goto('/')
   await signInAs(page, [])
+  // The list appears once the page has read the database, so the search
+  // below reaches React rather than the prerendered input.
+  const list = page.getByRole('list', { name: '动作' })
   await page.goto('/workout/exercises')
+  await expect(list.getByRole('listitem').first()).toBeVisible()
   const search = page.getByRole('searchbox', { name: '搜索' })
   await search.fill('double track row pull back')
   await expect(page.getByText('没有找到“double track row pull back”。')).toBeVisible()
@@ -63,6 +67,7 @@ test('a name the library lacks can be looked up by an AI member, and created by 
   await page.goto('/')
   await signInAs(page, ['ai'])
   await page.goto('/workout/exercises')
+  await expect(list.getByRole('listitem').first()).toBeVisible()
   await search.fill('double track row pull back')
   await page.getByRole('button', { name: /让 AI 查一下/ }).click()
   await expect(page.getByText('登录后才能用 AI 查询。')).toBeVisible()
