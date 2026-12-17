@@ -1756,5 +1756,20 @@
         }
       }
     }
+  },
+  "exerciseLookup": {
+    "aiTag": "AI",
+    "ask": "让 AI 查一下",
+    "busy": "AI 正在查…",
+    "builtIn": "认为“{query}”就是库里的这个动作：",
+    "use": "用这个",
+    "createAnyway": "仍然新建",
+    "unknown": "AI 也认不出这个名字，可以自己新建。",
+    "offline": "没有网络，AI 查不了。可以先自己新建。",
+    "capped": "今天的 AI 查询次数用完了，明天再试，或自己新建。",
+    "signIn": "登录后才能用 AI 查询。",
+    "failed": "AI 这次没查到，可以再试一次或自己新建。",
+    "filled": "已经帮你填好，保存前看一眼。",
+    "filledUnsure": "不太确定是哪个动作，保存前请逐项检查。"
   }
 }

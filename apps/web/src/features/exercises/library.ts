@@ -1,4 +1,9 @@
-import type { BuiltInExercise, Exercise, MuscleGroup } from '@gainframe/shared'
+import type {
+  BuiltInExercise,
+  Exercise,
+  ExerciseLookupAnswer,
+  MuscleGroup,
+} from '@gainframe/shared'
 import { BUILT_IN_EXERCISES, muscleGroupSchema, searchByName } from '@gainframe/shared'
 
 import type { NewRow } from '@/db/repositories'
@@ -130,6 +135,22 @@ export function exerciseDraft(exercise: Exercise): ExerciseDraft {
     defaultRestS: exercise.defaultRestS,
     cuesZh: exercise.cues?.zh.join('\n') ?? '',
     cuesEn: exercise.cues?.en.join('\n') ?? '',
+  }
+}
+
+// The new exercise form's starting values from the lookup, cues one per line.
+export function lookupDraft(
+  exercise: Extract<ExerciseLookupAnswer, { kind: 'new' }>['exercise'],
+): ExerciseDraft {
+  return {
+    nameZh: exercise.nameZh ?? '',
+    nameEn: exercise.nameEn ?? '',
+    muscle: exercise.muscle,
+    secondaryMuscles: exercise.secondaryMuscles,
+    equipment: exercise.equipment,
+    defaultRestS: exercise.defaultRestS,
+    cuesZh: exercise.cues.zh.join('\n'),
+    cuesEn: exercise.cues.en.join('\n'),
   }
 }
 

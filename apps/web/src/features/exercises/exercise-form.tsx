@@ -23,6 +23,7 @@ import {
   REST_MAX_S,
   REST_STEP_S,
 } from './library'
+import type { LookupConfidence } from './exercise-lookup'
 import { MuscleMap, roleLevels } from './muscle-map'
 
 const fieldClass =
@@ -106,17 +107,21 @@ function MusclePicker({
 }
 
 // The new / edit form for a custom exercise. `initial` is the exercise being
-// edited, or the starting values of a new one.
+// edited, or the starting values of a new one; `lookup` is the confidence of
+// the exercise lookup that filled them, shown above the form.
 export function ExerciseForm({
   editing,
   initial,
+  lookup = null,
   onDone,
 }: {
   editing: Exercise | null
   initial: ExerciseDraft
+  lookup?: LookupConfidence | null
   onDone: (exercise: Exercise) => void
 }) {
   const t = useTranslations('exerciseForm')
+  const tLookup = useTranslations('exerciseLookup')
   const tEquipment = useTranslations('equipment')
   const [draft, setDraft] = useState(initial)
   const [missingName, setMissingName] = useState(false)
@@ -205,6 +210,12 @@ export function ExerciseForm({
         void save()
       }}
     >
+      {lookup !== null && (
+        <p className="text-label text-ink-2">
+          <span className="text-accent">{tLookup('aiTag')}</span>{' '}
+          {tLookup(lookup === 'high' ? 'filled' : 'filledUnsure')}
+        </p>
+      )}
       {nameField(nameZhId, 'nameZh', 'zh-Hans')}
       {nameField(nameEnId, 'nameEn', 'en')}
       {missingName && (

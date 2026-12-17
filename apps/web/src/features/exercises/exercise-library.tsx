@@ -22,6 +22,7 @@ import { AddToPlan } from '../plans/add-to-plan'
 import { formatSetWeight, isBodyweight } from '../workout/exercise-info'
 import { ExerciseDetail } from './exercise-detail'
 import { ExerciseForm } from './exercise-form'
+import { type LookupConfidence, NoExerciseFound } from './exercise-lookup'
 import {
   type ExerciseDraft,
   exerciseDraft,
@@ -42,6 +43,8 @@ const chipClass =
 interface Editing {
   exercise: Exercise | null
   initial: ExerciseDraft
+  // The exercise lookup's confidence when it filled a new exercise.
+  lookup: LookupConfidence | null
 }
 
 // What the sheet shows: the detail of an exercise, or the form for a new or
@@ -142,6 +145,7 @@ export function ExerciseLibrary() {
       kind: 'form',
       exercise,
       initial: exerciseDraft(exercise),
+      lookup: null,
     })
   }
 
@@ -160,7 +164,7 @@ export function ExerciseLibrary() {
           </div>
           <Pressable
             onClick={() => {
-              open({ kind: 'form', exercise: null, initial: newDraft('', muscle) })
+              open({ kind: 'form', exercise: null, initial: newDraft('', muscle), lookup: null })
             }}
             className="rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink"
           >
@@ -229,14 +233,17 @@ export function ExerciseLibrary() {
               {query.trim() === '' ? t('emptyDone') : t('empty', { query: query.trim() })}
             </p>
             {query.trim() !== '' && (
-              <Pressable
-                onClick={() => {
-                  open({ kind: 'form', exercise: null, initial: newDraft(query, muscle) })
+              <NoExerciseFound
+                key={query.trim()}
+                query={query.trim()}
+                muscle={muscle}
+                onCreate={(initial, lookup) => {
+                  open({ kind: 'form', exercise: null, initial, lookup })
                 }}
-                className="rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink"
-              >
-                {t('createNamed', { query: query.trim() })}
-              </Pressable>
+                onUse={(entry) => {
+                  open({ kind: 'detail', exercise: entry })
+                }}
+              />
             )}
           </div>
         ))}
@@ -276,6 +283,7 @@ export function ExerciseLibrary() {
             key={content.exercise?.id ?? 'new'}
             editing={content.exercise}
             initial={content.initial}
+            lookup={content.lookup}
             onDone={() => {
               setSheetOpen(false)
             }}
