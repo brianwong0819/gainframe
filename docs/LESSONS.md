@@ -75,6 +75,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-072 · 2026-12-17 · workout · Reps reset to the bottom of the range after a workout at the top
+- **What happened:** bw did dumbbell bench 22.5 kg × 8 on all four sets (plan range 6–8); the next workout prefilled 6 reps on every set. Seen on bw's phone.
+- **Root cause:** `createSet` replaced last time's reps with the plan's `repsMin` whenever the progression was not `building` or `moreReps`: with the suggestion turned off, with only some sets at the top, or after a held weight. M4-15's ROADMAP entry said that with the suggestion off "sets start exactly as last time", but its test checked only the weights, so the reps went unchecked.
+- **Fix:** PR for M4-16: a set starts from last time's reps; the range's low end is used only for an exercise with no earlier sets and after a weight increase.
+- **Prevention:** every prefill test in `workout-session.test.ts` now asserts weight and reps together.
+- **Status:** guarded
+
 ### L-071 · 2026-12-10 · ai · A 7-Eleven onigiri with a legible nutrition label was logged as plain white rice
 - **What happened:** bw photographed a 7-Eleven "Onigiri Ayam Teriyaki" pack. Vision v4 saw "triangular wrapped onigiri with teriyaki chicken filling" but chose the table's "Cooked white rice", so the item was logged as 白饭, 116 g, 3 g protein, 151 kcal. The pack's label read 116 g per serving, 193 kcal, 5.2 g protein.
 - **Root cause:** the table has no onigiri, and v4 said to use null "only when no entry is close", so the rice inside counted as close and the filling and sauce were dropped (L-062's cause, in the photo prompt). No prompt said what to do with a nutrition label, and the reply had no place for its figures, so the most accurate source in the photo was ignored.
