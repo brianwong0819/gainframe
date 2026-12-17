@@ -171,17 +171,11 @@ export function createWorkoutSession(
     return repos.workoutSets.update(set.id, { weightKg })
   }
 
-  // moreReps sets the reps itself, and building aims to repeat last time's
-  // top of the range, so both start from last time's reps.
-  function keepsReps(progression: Progression | null): boolean {
-    return progression?.kind === 'moreReps' || progression?.kind === 'building'
-  }
-
   // A set starts from last time's, after the progression: one step heavier
-  // when every working set reached the top of the range in enough workouts
-  // in a row, or with more reps
-  // for a bodyweight exercise. Otherwise a slot from a plan prefills the low
-  // end of its rep range; the weight and kind still come from last time.
+  // at the bottom of the rep range when every working set reached the top in
+  // enough workouts in a row, or with more reps for a bodyweight exercise;
+  // otherwise last time's weight and reps, so the user repeats or beats them.
+  // An exercise never done before starts at the low end of its plan's range.
   async function createSet(slot: WorkoutExercise, workout: Workout): Promise<WorkoutSet> {
     const all = await slotSets(slot.id)
     const history = await exerciseHistory(slot.exerciseId, workout)
@@ -198,7 +192,7 @@ export function createWorkoutSession(
       exerciseId: slot.exerciseId,
       position: nextPosition(all),
       ...values,
-      reps: keepsReps(progression) ? values.reps : (slot.repsMin ?? values.reps),
+      reps: history.previous.length > 0 ? values.reps : (slot.repsMin ?? values.reps),
       rpe: null,
       completedAt: null,
     })

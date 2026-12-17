@@ -284,7 +284,7 @@ describe('startFromPlanDay', () => {
     ])
   })
 
-  it("prefills last time's weights and shows the best weight of earlier workouts", async () => {
+  it("prefills last time's weights and reps and shows the best weight of earlier workouts", async () => {
     const day = await pushDay()
     const first = await session.startFromPlanDay(day.id, ZONE)
     const firstState = await session.loadActive()
@@ -297,10 +297,11 @@ describe('startFromPlanDay', () => {
     advance(86_400_000)
     await session.startFromPlanDay(day.id, ZONE)
     const state = await session.loadActive()
+    // The third set had no match last time, so it repeats the last one.
     expect(state?.slots[0]?.sets.map((set) => [set.weightKg, set.reps])).toEqual([
-      [70, 8],
-      [65, 8],
-      [65, 8],
+      [70, 9],
+      [65, 11],
+      [65, 11],
     ])
     expect(state?.slots[0]?.bestKg).toBe(70)
     expect(state?.slots[1]?.bestKg).toBeNull()
@@ -579,14 +580,23 @@ describe('progression', () => {
     await logDay(day.id, 20, [12, 12, 12])
     const slot = await nextDay(day.id)
     expect(slot.progression).toBeNull()
-    expect(slot.sets.map((set) => set.weightKg)).toEqual([20, 20, 20])
+    expect(slot.sets.map((set) => [set.weightKg, set.reps])).toEqual([
+      [20, 12],
+      [20, 12],
+      [20, 12],
+    ])
   })
 
   it('keeps the weight when only some sets reached the top', async () => {
     const day = await planDay(DUMBBELL_PRESS)
     await logDay(day.id, 20, [12, 11, 10])
     const slot = await nextDay(day.id)
-    expect(slot.sets.map((set) => set.weightKg)).toEqual([20, 20, 20])
+    // Each set aims at what it did last time, not the bottom of the range.
+    expect(slot.sets.map((set) => [set.weightKg, set.reps])).toEqual([
+      [20, 12],
+      [20, 11],
+      [20, 10],
+    ])
     expect(slot.progression).toBeNull()
   })
 
@@ -595,7 +605,11 @@ describe('progression', () => {
     await logDay(day.id, 20, [9, 8, 7])
     await logDay(day.id, 20, [8, 7, 6])
     const slot = await nextDay(day.id)
-    expect(slot.sets.map((set) => set.weightKg)).toEqual([20, 20, 20])
+    expect(slot.sets.map((set) => [set.weightKg, set.reps])).toEqual([
+      [20, 8],
+      [20, 7],
+      [20, 6],
+    ])
     expect(slot.progression).toEqual({ kind: 'hold', reps: 8, workouts: 2 })
   })
 
