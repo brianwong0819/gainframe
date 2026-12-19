@@ -13,6 +13,7 @@ Short on purpose. If a rule here is enforceable by ESLint, TypeScript or CI, it 
 - A `local_date` has the branded type `LocalDate`; outside tests it comes only from `toLocalDate`.
 - A rule that needs the time of one choice (when a target was set) reads a field written with that choice, never a row's `updatedAt`, which moves with every change. Before adding a write to an existing row, search for readers of its `updatedAt` (L-060).
 - No barrel files (`index.ts` re-exporting everything) except the public entry of `packages/shared`.
+- `packages/shared` declares `"sideEffects": false`, so a page bundles only the exports it imports: a module there must not run code when imported (no registration or global setup at the top level). Data a page needs only after a tap, such as the sample (`features/demo/load.ts`), is loaded with `import()` at that tap.
 
 ## React (apps/web)
 

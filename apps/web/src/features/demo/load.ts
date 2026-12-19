@@ -1,6 +1,5 @@
 import type { GainframeDb } from '../../db/schema'
 import type { Locale } from '../../i18n/locale'
-import { demoData } from './sample-data'
 
 // The tables the sample fills. Each would hold the user's own records once
 // they start, so the sample loads only while every one of them is empty.
@@ -48,6 +47,10 @@ export async function loadDemo(
   db: GainframeDb,
   { now, timeZone, locale }: { now: Date; timeZone: string; locale: Locale },
 ): Promise<boolean> {
+  // Imported on use: the sample and the plan templates it copies are only
+  // needed after the tap, so the pages that import this module do not load
+  // them. Outside the transaction, which ends at an await that is not Dexie's.
+  const { demoData } = await import('./sample-data')
   return db.transaction('rw', [...SAMPLE_TABLES, 'exercises', 'settings'], async () => {
     if (!(await canLoadDemo(db))) return false
     const data = demoData({ now, timeZone, locale })
