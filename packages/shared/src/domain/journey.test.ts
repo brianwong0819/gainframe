@@ -72,6 +72,10 @@ function training(days: readonly (readonly [LocalDate, number])[], sets = 3) {
         reps: 1,
         kind: position === 0 ? 'warmup' : 'working',
         rpe: null,
+        durationS: null,
+        distanceM: null,
+        level: null,
+        energyKcal: null,
         completedAt: `${day}T10:30:00.000Z`,
       })
     }

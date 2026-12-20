@@ -22,24 +22,35 @@ import { z } from 'zod'
 import { EXPORT_FORMAT, EXPORT_FORMAT_VERSION } from './export'
 import type { GainframeDb } from './schema'
 
+// Reads a row from an older export with `defaults` for the fields it lacks.
+function withDefaults<T extends z.ZodType>(defaults: Record<string, unknown>, schema: T) {
+  return z.preprocess(
+    (row) => (typeof row === 'object' && row !== null ? { ...defaults, ...row } : row),
+    schema,
+  )
+}
+
 // The synced tables of an export file (db/export.ts). Exercises come first: the
 // outbox is pushed in this order, and the server accepts a row that refers to a
 // custom exercise only once it holds that exercise. The file's device settings
 // are not read: they belong to the device that wrote it.
 const fileTablesSchema = z.object({
-  // A file exported before database version 25 has exercises without cues.
-  exercises: z.array(
-    z.preprocess(
-      (row) => (typeof row === 'object' && row !== null ? { cues: null, ...row } : row),
-      exerciseSchema,
-    ),
-  ),
+  // A file exported before database version 25 has exercises without cues,
+  // and before version 26 without a log type.
+  exercises: z.array(withDefaults({ cues: null, logType: 'weight_reps' }, exerciseSchema)),
   plans: z.array(planSchema),
   planDays: z.array(planDaySchema),
   planItems: z.array(planItemSchema),
   workouts: z.array(workoutSchema),
   workoutExercises: z.array(workoutExerciseSchema),
-  workoutSets: z.array(workoutSetSchema),
+  // A file exported before database version 26 has sets without time,
+  // distance, level or energy.
+  workoutSets: z.array(
+    withDefaults(
+      { durationS: null, distanceM: null, level: null, energyKcal: null },
+      workoutSetSchema,
+    ),
+  ),
   meals: z.array(mealSchema),
   mealItems: z.array(mealItemSchema),
   // A file exported before database version 19 has profiles without a time

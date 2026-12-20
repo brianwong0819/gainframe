@@ -17,6 +17,7 @@ describe('findExercise', () => {
     equipment: 'barbell',
     defaultRestS: 90,
     cues: null,
+    logType: 'weight_reps',
   }
 
   it('finds built-in exercises and deleted custom ones', () => {

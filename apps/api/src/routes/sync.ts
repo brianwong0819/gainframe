@@ -27,8 +27,10 @@ import { AccountDeletedError, pushRows } from '../sync/push.ts'
 // dismissals table, version 13 the plateau analyses and version 14 the weekly
 // summaries, which an older app fails to parse in a pull; version 15 the
 // progression setting, which an older app fails to parse in a pull; version 16
-// the custom exercise's `cues`, which an older app would clear in a push.
-const MIN_SYNC_VERSION = 16
+// the custom exercise's `cues`, which an older app would clear in a push;
+// version 17 the exercise's `logType` and the set's time, distance, level and
+// energy (M1-14), which an older app would clear in a push.
+const MIN_SYNC_VERSION = 17
 
 // Distinct rejection paths kept in a push log line, enough to spot a pattern.
 const LOGGED_ISSUES_MAX = 20

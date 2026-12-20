@@ -313,6 +313,27 @@ export class GainframeDb extends Dexie {
             exercise.cues ??= null
           }),
       )
+    // M1-14: exercises gain a log type and sets the fields of timed and cardio
+    // sets. Every existing exercise and set is weight and reps.
+    this.version(26)
+      .stores({})
+      .upgrade(async (tx) => {
+        await tx
+          .table<Omit<Exercise, 'logType'> & Partial<Pick<Exercise, 'logType'>>>('exercises')
+          .toCollection()
+          .modify((exercise) => {
+            exercise.logType ??= 'weight_reps'
+          })
+        await tx
+          .table<WorkoutSet>('workoutSets')
+          .toCollection()
+          .modify((set) => {
+            set.durationS ??= null
+            set.distanceM ??= null
+            set.level ??= null
+            set.energyKcal ??= null
+          })
+      })
   }
 }
 

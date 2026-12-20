@@ -79,6 +79,10 @@ async function seedBench(page: Page) {
         weightKg: 60 + Math.floor(index / 3) * 2.5,
         reps: 8 - position,
         rpe: null,
+        durationS: null,
+        distanceM: null,
+        level: null,
+        energyKcal: null,
         completedAt: new Date(at.getTime() + (5 + position * 4) * 60 * 1000).toISOString(),
       })
     }

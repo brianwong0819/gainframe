@@ -27,6 +27,10 @@ function set(fields: Partial<WorkoutSet> & Pick<WorkoutSet, 'weightKg' | 'reps'>
     position: nextId,
     kind: 'working',
     rpe: null,
+    durationS: null,
+    distanceM: null,
+    level: null,
+    energyKcal: null,
     completedAt: '2026-11-02T10:30:00.000Z',
     ...fields,
   }

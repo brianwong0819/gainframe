@@ -38,6 +38,7 @@ async function seed(db: GainframeDb) {
     equipment: 'dumbbell',
     defaultRestS: 120,
     cues: null,
+    logType: 'weight_reps',
   })
   const plan = await repos.plans.create({ name: 'PPL', activatedAt: clock.toISOString() })
   await repos.exerciseUnits.create({ exerciseId: exercise.id, weightUnit: 'lb' })
@@ -128,6 +129,40 @@ describe('checkImport', () => {
     ])
   })
 
+  it('reads exercises and sets exported before version 26 as weight and reps', async () => {
+    const { exercise } = await seed(source)
+    const data = await exportData(source, 'abc1234', '2026-11-27T03:05:00.000Z')
+    const at = '2026-11-27T03:00:00.000Z'
+    const oldSet = {
+      id: '01960000-0000-7000-8000-0000000000f1',
+      userId: null,
+      createdAt: at,
+      updatedAt: at,
+      deletedAt: null,
+      workoutExerciseId: '01960000-0000-7000-8000-0000000000f2',
+      workoutId: '01960000-0000-7000-8000-0000000000f3',
+      exerciseId: exercise.id,
+      position: 0,
+      kind: 'working',
+      weightKg: 20,
+      reps: 10,
+      rpe: null,
+      completedAt: at,
+    }
+    const oldExercise = Object.fromEntries(
+      Object.entries(exercise).filter(([key]) => key !== 'logType'),
+    )
+    const text = JSON.stringify({
+      ...data,
+      tables: { ...data.tables, exercises: [oldExercise], workoutSets: [oldSet] },
+    })
+    const tables = (await readyFile(text)).tables
+    expect(tables.exercises).toEqual([{ ...exercise, logType: 'weight_reps' }])
+    expect(tables.workoutSets).toEqual([
+      { ...oldSet, durationS: null, distanceM: null, level: null, energyKcal: null },
+    ])
+  })
+
   it('refuses a file that is not a Gainframe export', async () => {
     expect(await checkImport(target, 'not json')).toEqual({ status: 'notExport' })
     expect(await checkImport(target, '{"format":"other"}')).toEqual({ status: 'notExport' })
@@ -187,6 +222,7 @@ describe('importData', () => {
       equipment: 'dumbbell',
       defaultRestS: 90,
       cues: null,
+      logType: 'weight_reps',
     })
     clock = new Date('2026-11-27T04:00:00.000Z')
     const renamedInFile = await repos.plans.update(plan.id, { name: 'Push Pull Legs' })

@@ -61,6 +61,10 @@ async function seed(page: Page, daysAgo: readonly number[]) {
         weightKg: 60,
         reps: 12,
         rpe: null,
+        durationS: null,
+        distanceM: null,
+        level: null,
+        energyKcal: null,
         completedAt: new Date(start + (5 + position * 4) * 60 * 1000).toISOString(),
       })),
     }

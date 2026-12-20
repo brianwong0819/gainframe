@@ -39,6 +39,10 @@ async function seed(page: Page, workingSets: number) {
       weightKg: position < 2 ? 40 : 60,
       reps: 8,
       rpe: null,
+      durationS: null,
+      distanceM: null,
+      level: null,
+      energyKcal: null,
       completedAt: done.toISOString(),
     }
   })

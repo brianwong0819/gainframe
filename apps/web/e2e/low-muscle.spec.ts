@@ -78,6 +78,10 @@ async function seed(page: Page) {
           weightKg: 60,
           reps: 8,
           rpe: null,
+          durationS: null,
+          distanceM: null,
+          level: null,
+          energyKcal: null,
           completedAt: done.createdAt,
         })
       }

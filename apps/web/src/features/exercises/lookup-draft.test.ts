@@ -23,6 +23,7 @@ describe('lookupDraft', () => {
       defaultRestS: 90,
       cuesZh: '胸口贴紧靠垫\n手肘往后拉',
       cuesEn: 'Keep your chest on the pad',
+      logType: 'weight_reps',
     })
     expect(draftToExercise({ ...draft, muscle: 'back' }).cues).toEqual(exercise.cues)
   })

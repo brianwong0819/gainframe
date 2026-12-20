@@ -1,6 +1,6 @@
 import { BUILT_IN_EXERCISES } from '../built-in-exercises.ts'
 import { domainConfig } from '../config.ts'
-import type { Exercise } from '../schemas/exercise.ts'
+import type { Exercise, LogType } from '../schemas/exercise.ts'
 import type { SetKind, Workout, WorkoutSet } from '../schemas/workout.ts'
 
 // Warm-ups are excluded everywhere; drop sets add volume but are too fatigued to
@@ -29,6 +29,46 @@ function countsTowardRecords(kind: SetKind): boolean {
 
 function isDone(set: WorkoutSet): boolean {
   return set.deletedAt === null && set.completedAt !== null
+}
+
+// A weight-and-reps set, read from the set itself rather than its exercise, so
+// a set keeps its meaning if the exercise's log type is changed later. Volume,
+// best weights and records count only these; the estimated 1RM, the strength
+// chart and the plateau rules already need at least one rep, which a timed or
+// cardio set never has.
+function isWeightReps(set: WorkoutSet): boolean {
+  return set.durationS === null
+}
+
+// Whether a set holds the values its exercise's log type records (M1-14): a
+// weight-and-reps set has no time, distance, level or energy; a timed set has
+// a time, 0 reps and no distance, level or energy; a cardio set has a time,
+// 0 kg and 0 reps.
+export function setFitsLogType(
+  set: Pick<WorkoutSet, 'weightKg' | 'reps' | 'durationS' | 'distanceM' | 'level' | 'energyKcal'>,
+  logType: LogType,
+): boolean {
+  const { durationS, distanceM, level, energyKcal } = set
+  switch (logType) {
+    case 'weight_reps':
+      return durationS === null && distanceM === null && level === null && energyKcal === null
+    case 'duration':
+      return (
+        durationS !== null &&
+        set.reps === 0 &&
+        distanceM === null &&
+        level === null &&
+        energyKcal === null
+      )
+    case 'cardio':
+      return durationS !== null && set.reps === 0 && set.weightKg === 0
+  }
+}
+
+// The log type of a built-in or custom exercise; a built-in entry leaves it out
+// for weight and reps.
+export function exerciseLogType(exercise: { logType?: LogType | undefined }): LogType {
+  return exercise.logType ?? 'weight_reps'
 }
 
 // Estimated one-rep max (Epley: weight × (1 + reps / 30)), in kg. A single is its
@@ -64,7 +104,7 @@ export function loadRules(custom: readonly Exercise[]): LoadRules {
 // Total load × reps of completed, non-deleted sets, warm-ups excluded, in kg.
 export function totalVolumeKg(sets: readonly WorkoutSet[], rules: LoadRules): number {
   return sets
-    .filter((set) => isDone(set) && countsTowardVolume(set.kind))
+    .filter((set) => isDone(set) && isWeightReps(set) && countsTowardVolume(set.kind))
     .reduce((sum, set) => {
       const bodyKg = rules.isBodyweight(set.exerciseId) ? (rules.bodyWeightKg ?? 0) : 0
       return sum + (set.weightKg + bodyKg) * set.reps
@@ -113,7 +153,7 @@ export type SetValues = Pick<WorkoutSet, 'kind' | 'weightKg' | 'reps'>
 // workout shows it beside the exercise as a target to beat.
 export function bestWeightKg(sets: readonly WorkoutSet[]): number | null {
   return sets
-    .filter((set) => isDone(set) && countsTowardRecords(set.kind))
+    .filter((set) => isDone(set) && isWeightReps(set) && countsTowardRecords(set.kind))
     .reduce<number | null>((best, set) => Math.max(best ?? 0, set.weightKg), null)
 }
 
@@ -205,7 +245,7 @@ export function findPersonalRecords(
 }
 
 function countsAsRecord(set: WorkoutSet): boolean {
-  return isDone(set) && countsTowardRecords(set.kind) && set.reps > 0
+  return isDone(set) && isWeightReps(set) && countsTowardRecords(set.kind) && set.reps > 0
 }
 
 function positiveE1rm(set: WorkoutSet): number | null {

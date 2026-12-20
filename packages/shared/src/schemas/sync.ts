@@ -34,8 +34,10 @@ import { workoutExerciseSchema, workoutSchema, workoutSetSchema } from './workou
 // summaries, which an older app fails to parse in a pull. Version 15 (M4-15)
 // adds the progression setting, which an older app fails to parse in a pull.
 // Version 16 adds the custom exercise's `cues`, which an older app would clear
-// in a push.
-export const SYNC_VERSION = 16
+// in a push. Version 17 (M1-14) adds the exercise's `logType` and the set's
+// `durationS`, `distanceM`, `level` and `energyKcal`, which an older app would
+// clear in a push.
+export const SYNC_VERSION = 17
 export const SYNC_VERSION_HEADER = 'x-gainframe-sync-version'
 
 // Synced tables by their Dexie names; the server's Drizzle tables use the same keys.

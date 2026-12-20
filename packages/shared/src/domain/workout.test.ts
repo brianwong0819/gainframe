@@ -5,9 +5,11 @@ import type { Workout, WorkoutSet } from '../schemas/workout.ts'
 import {
   bestWeightKg,
   estimateOneRepMax,
+  exerciseLogType,
   findPersonalRecords,
   nextSetValues,
   previousPerformance,
+  setFitsLogType,
   setsFollowingWeight,
   setsTakingWeight,
   totalVolumeKg,
@@ -43,6 +45,10 @@ function set(fields: Partial<WorkoutSet> & Pick<WorkoutSet, 'weightKg' | 'reps'>
     position: nextId,
     kind: 'working',
     rpe: null,
+    durationS: null,
+    distanceM: null,
+    level: null,
+    energyKcal: null,
     completedAt: `2026-11-02T10:${String(nextId % 60).padStart(2, '0')}:00.000Z`,
     ...fields,
   }
@@ -111,6 +117,15 @@ describe('totalVolumeKg', () => {
       set({ exerciseId: DIP, weightKg: 10, reps: 5 }),
     ]
     expect(totalVolumeKg(sets, { isBodyweight: isDip, bodyWeightKg: null })).toBe(50)
+  })
+
+  it('leaves out timed and cardio sets', () => {
+    const sets = [
+      set({ weightKg: 20, reps: 0, durationS: 60 }),
+      set({ weightKg: 0, reps: 0, durationS: 1200, level: 8 }),
+      set({ weightKg: 60, reps: 5 }),
+    ]
+    expect(totalVolumeKg(sets, barbellOnly)).toBe(300)
   })
 
   it('adds the body weight to a bodyweight set once it is known', () => {
@@ -273,6 +288,12 @@ describe('findPersonalRecords', () => {
     expect(records([failure])).toEqual(new Map([[failure.id, ['e1rm', 'reps']]]))
   })
 
+  it('ignores timed sets', () => {
+    const history = [set({ weightKg: 20, reps: 0, durationS: 30 }), set({ weightKg: 60, reps: 5 })]
+    const hold = set({ weightKg: 40, reps: 0, durationS: 60 })
+    expect(records([hold], history)).toEqual(new Map())
+  })
+
   it('ignores 0-rep sets', () => {
     expect(records([set({ workoutId: THURSDAY, weightKg: 200, reps: 0 })]).size).toBe(0)
   })
@@ -352,9 +373,57 @@ describe('bestWeightKg', () => {
     expect(bestWeightKg(sets)).toBe(70)
   })
 
+  it('leaves out a timed set with added load', () => {
+    const carry = set({ weightKg: 40, reps: 0, durationS: 45 })
+    expect(bestWeightKg([carry, set({ weightKg: 30, reps: 8 })])).toBe(30)
+  })
+
   it('has no best weight without a counted set', () => {
     expect(bestWeightKg([])).toBeNull()
     expect(bestWeightKg([set({ weightKg: 40, reps: 10, kind: 'warmup' })])).toBeNull()
+  })
+})
+
+describe('setFitsLogType', () => {
+  const none = { durationS: null, distanceM: null, level: null, energyKcal: null }
+
+  it('takes a weight-and-reps set with no time, distance, level or energy', () => {
+    expect(setFitsLogType({ weightKg: 60, reps: 8, ...none }, 'weight_reps')).toBe(true)
+    expect(setFitsLogType({ weightKg: 60, reps: 8, ...none, durationS: 30 }, 'weight_reps')).toBe(
+      false,
+    )
+  })
+
+  it('takes a timed set with a time, 0 reps and any added load', () => {
+    expect(setFitsLogType({ weightKg: 20, reps: 0, ...none, durationS: 60 }, 'duration')).toBe(true)
+    expect(setFitsLogType({ weightKg: 0, reps: 0, ...none }, 'duration')).toBe(false)
+    expect(setFitsLogType({ weightKg: 0, reps: 5, ...none, durationS: 60 }, 'duration')).toBe(false)
+    expect(
+      setFitsLogType({ weightKg: 0, reps: 0, ...none, durationS: 60, distanceM: 50 }, 'duration'),
+    ).toBe(false)
+  })
+
+  it('takes a cardio set with a time, 0 kg and 0 reps, and optional distance, level and energy', () => {
+    const climb = {
+      weightKg: 0,
+      reps: 0,
+      durationS: 1200,
+      distanceM: null,
+      level: 8,
+      energyKcal: 210,
+    }
+    expect(setFitsLogType(climb, 'cardio')).toBe(true)
+    expect(setFitsLogType({ ...climb, level: null, energyKcal: null }, 'cardio')).toBe(true)
+    expect(setFitsLogType({ ...climb, durationS: null }, 'cardio')).toBe(false)
+    expect(setFitsLogType({ ...climb, weightKg: 10 }, 'cardio')).toBe(false)
+    expect(setFitsLogType({ ...climb, reps: 1 }, 'cardio')).toBe(false)
+  })
+})
+
+describe('exerciseLogType', () => {
+  it('reads a built-in entry without a log type as weight and reps', () => {
+    expect(exerciseLogType({})).toBe('weight_reps')
+    expect(exerciseLogType({ logType: 'cardio' })).toBe('cardio')
   })
 })
 

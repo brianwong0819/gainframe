@@ -64,6 +64,10 @@ async function seedFlat(page: Page, exerciseId: string, weightKg: number) {
         weightKg,
         reps: index === 0 ? 10 : 8,
         rpe: null,
+        durationS: null,
+        distanceM: null,
+        level: null,
+        energyKcal: null,
         completedAt: new Date(at.getTime() + (5 + position * 4) * 60 * 1000).toISOString(),
       })
     }

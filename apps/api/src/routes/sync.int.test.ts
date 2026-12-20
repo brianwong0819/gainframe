@@ -102,6 +102,10 @@ function workoutSet(updatedAt: string, values: { id?: string; reps?: number } = 
       weightKg: 60,
       reps: values.reps ?? 8,
       rpe: null,
+      durationS: null,
+      distanceM: null,
+      level: null,
+      energyKcal: null,
       completedAt: updatedAt,
     },
   }
@@ -141,6 +145,7 @@ function customExercise(id: string) {
       equipment: 'barbell',
       defaultRestS: 90,
       cues: null,
+      logType: 'weight_reps',
     },
   }
 }

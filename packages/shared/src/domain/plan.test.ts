@@ -125,6 +125,10 @@ describe('planItemsFromWorkout', () => {
       weightKg: 60,
       reps,
       rpe: null,
+      durationS: null,
+      distanceM: null,
+      level: null,
+      energyKcal: null,
       completedAt: '2026-11-02T10:30:00.000Z',
       ...fields,
     }
