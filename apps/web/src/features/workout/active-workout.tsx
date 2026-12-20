@@ -166,6 +166,7 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
     state.slots.map(({ slot, sets }) => ({
       sets: sets.filter((set) => set.completedAt === null).length,
       restS: itemRestS(slot, custom),
+      supersetGroup: slot.supersetGroup,
     })),
   )
   const recordIds = new Set(findPersonalRecords(doneSets, earlier, isBodyweight).keys())

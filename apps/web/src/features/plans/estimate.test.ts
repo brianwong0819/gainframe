@@ -15,9 +15,19 @@ describe('plan day estimate', () => {
 
   it('rounds a day to five minutes, with five as the least', () => {
     // 3 × (45 + 180) s = 11 min 15 s.
-    expect(estimateDayS([{ exerciseId: BENCH, restS: null, targetSets: 3 }], [])).toBe(600)
-    expect(estimateDayS([{ exerciseId: BENCH, restS: 0, targetSets: 1 }], [])).toBe(300)
+    expect(
+      estimateDayS([{ exerciseId: BENCH, restS: null, targetSets: 3, supersetGroup: null }], []),
+    ).toBe(600)
+    expect(
+      estimateDayS([{ exerciseId: BENCH, restS: 0, targetSets: 1, supersetGroup: null }], []),
+    ).toBe(300)
     expect(estimateDayS([], [])).toBe(0)
+  })
+
+  it('rests once per round of a superset', () => {
+    // 6 × 45 s of work and 3 rests of 90 s = 9 min, rounded to 10.
+    const member = { exerciseId: BENCH, restS: 90, targetSets: 3, supersetGroup: 0 }
+    expect(estimateDayS([member, member], [])).toBe(600)
   })
 })
 
