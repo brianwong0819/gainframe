@@ -104,12 +104,12 @@ describe('demoData', () => {
     expect(facts.sets_week_chest?.value).toBeLessThan(facts.zone_target_min?.value ?? 0)
   })
 
-  it('answers the coach question with the bench press figures, in both languages', () => {
+  it("answers the coach question with last week's figures, in both languages", () => {
     const [turn] = data.coachTurns
     expect(data.coachTurns).toHaveLength(1)
     expect(turn?.status).toBe('answered')
     expect(turn?.answer).not.toMatch(/[{}]/)
-    const facts = data.plateauAnalyses[0]?.snapshot.facts ?? {}
+    const facts = data.weeklySummaries[0]?.snapshot.facts ?? {}
     for (const { answer } of [SAMPLE_COACH_TURN.zh, SAMPLE_COACH_TURN.en]) {
       expect(referenceIssues(answer, facts)).toEqual([])
     }

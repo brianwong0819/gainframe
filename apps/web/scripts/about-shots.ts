@@ -20,35 +20,48 @@ const BENCH = '00000000-0000-7000-8000-000000000001'
 const cardOf = (locator: Locator) =>
   locator.first().locator('xpath=ancestor::*[contains(@class, "rounded-group")][1]')
 
-const shots: { name: string; path: string; cards: (page: Page) => Promise<Locator[]> }[] = [
+const shots: {
+  name: string
+  path: string
+  cards: (page: Page) => Promise<Locator[]>
+  // Where the picture stops, when it ends inside its last card.
+  end?: (page: Page) => Locator
+  // Room around the cards, for content that sits outside a card's corners.
+  pad?: number
+}[] = [
   {
     name: 'workout-card',
     path: '/workout',
     cards: async (page) => {
       await page.getByRole('button', { name: /^开始「|^Start / }).click()
-      const name = page.getByText(/^(杠铃深蹲|Back squat)$/)
-      await name.first().waitFor()
-      return [cardOf(name)]
+      // An exercise whose last sets all hit the top of the range, so its card
+      // says when the weight goes up.
+      const hint = page.getByText(/做满 \d+ 次|hit \d+ reps/)
+      await hint.first().waitFor()
+      return [cardOf(hint)]
     },
   },
   {
     name: 'plateau',
     path: `/progress/exercise#${BENCH}`,
     cards: async (page) => {
+      // The chart and the rule's advice; the AI paragraph under it is story 05's.
       const advice = page.getByText(/^怎么突破|^What to try/)
       await advice.first().waitFor()
       return [cardOf(page.getByText(/^(估算 1RM|Estimated 1RM) · /)), cardOf(advice)]
     },
+    end: (page) => page.getByText(/为什么停滞$|Why it stalled$/).first(),
   },
   {
     name: 'coach',
     path: '/coach',
     cards: async (page) => {
-      // The answer card; the question above it is the story's to tell.
+      // The question and its answer card.
       const turn = page.locator('main article').first()
       await turn.waitFor()
-      return [cardOf(turn.locator('p').first())]
+      return [turn]
     },
+    pad: 12,
   },
 ]
 
@@ -97,28 +110,35 @@ try {
       for (const shot of shots) {
         await page.goto(shot.path)
         const cards = await shot.cards(page)
-        // A card stands alone in the picture: no tab bar or sample notice over it.
+        // A card stands alone in the picture: no tab bar, workout dock or sample notice over it.
         await page.addStyleTag({
-          content: '.tab-bar, [data-testid="demo-notice"] { display: none }',
+          content: '.tab-bar, .dock-panel, [data-testid="demo-notice"] { display: none }',
         })
         await page.mouse.move(0, 0)
         // Charts draw in with `soft`; Reduce Motion fades them in 200 ms.
         await page.waitForTimeout(600)
         const boxes = await Promise.all(cards.map((card) => card.boundingBox()))
         const scroll = await page.evaluate(() => window.scrollY)
-        const top = Math.min(...boxes.map((box) => box?.y ?? Infinity))
-        const bottom = Math.max(...boxes.map((box) => (box ? box.y + box.height : 0)))
         const [first] = boxes
         if (first === undefined || first === null) throw new Error(`${shot.name}: no card`)
+        const pad = shot.pad ?? 0
+        const end = shot.end ? await shot.end(page).boundingBox() : null
+        const top = Math.min(...boxes.map((box) => box?.y ?? Infinity)) - pad
+        const bottom =
+          end === null
+            ? Math.max(...boxes.map((box) => (box ? box.y + box.height : 0))) + pad
+            : end.y - 12
         const height = bottom - top
-        if (colorScheme === 'light')
-          sizes[`${shot.name}-${locale}`] = [Math.round(first.width), Math.round(height)]
+        const width = first.width + 2 * pad
+        if (colorScheme === 'light') {
+          sizes[`${shot.name}-${locale}`] = [Math.round(width), Math.round(height)]
+        }
         await page.screenshot({
           path: path.join(out, `${shot.name}-${locale}-${colorScheme}.jpg`),
           type: 'jpeg',
           quality: 82,
           fullPage: true,
-          clip: { x: first.x, y: top + scroll, width: first.width, height },
+          clip: { x: first.x - pad, y: top + scroll, width, height },
         })
       }
       await context.close()

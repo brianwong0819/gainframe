@@ -455,11 +455,9 @@ export function demoData({
           },
         ]
 
-  // The coach's answer about the stalled bench press, asked an hour ago.
+  // The coach's answer about last week, asked an hour ago.
   const HOUR_MS = 3_600_000
-  const facts = plateauAnalyses[0]?.snapshot.facts
-  const coachAnswer =
-    facts === undefined ? null : fillFacts(SAMPLE_COACH_TURN[locale].answer, facts, locale)
+  const coachAnswer = fillFacts(SAMPLE_COACH_TURN[locale].answer, weekly.snapshot.facts, locale)
   const coachTurns: CoachTurn[] =
     coachAnswer === null
       ? []

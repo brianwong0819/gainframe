@@ -97,19 +97,19 @@ export const SAMPLE_PLATEAU_ANALYSIS: PlateauAnalysis = {
 }
 
 // One question to the coach and its answer, as the coach screen would keep
-// them after a real call (M6-04), with the bench press analysis's `{fact}`
+// them after a real call (M6-04), with last week's report `{fact}`
 // references, filled in when the sample loads. `reading` names the data tools
 // the answer was based on.
 export const SAMPLE_COACH_TURN = {
   zh: {
-    question: '我的卧推为什么停了？',
+    question: '上周练得怎么样？这周要改什么？',
     answer:
-      '你的卧推最好的一次是 {best_set_weight} × {best_set_reps}，之后 {workouts_since}都没超过。这段时间胸部每周只有 {sets_week_chest}，低于 {zone_target_min}的增长区间，而体重在按计划增长，所以多半是胸的训练量不够。这周开始每周给胸部加 {add_sets}，比如在 B 天加一个推胸动作，两三周后再看卧推。',
+      '上周你完成 {workouts}，共 {sets_done}，节奏很稳。蛋白质平均每天 {protein_avg}，{protein_days_met}达到 {protein_target} 的目标；体重变化 {weight_change}，正好在增肌期每周 {target_rate_min_pct} 到 {target_rate_max_pct} 的范围里，说明吃的量合适。这周照旧练三次、照旧吃，只有卧推要改：它已经几周没涨，按停滞卡的建议给胸部加组。',
   },
   en: {
-    question: 'Why has my bench press stalled?',
+    question: 'How did last week go, and what should I change this week?',
     answer:
-      'Your best bench press was {best_set_weight} × {best_set_reps}, and the {workouts_since} since have not beaten it. Chest got only {sets_week_chest} a week in that time, under the {zone_target_min} growth range, while body weight is rising as planned, so chest volume is the likely cause. From this week, add {add_sets} of chest a week, for example one more press on day B, and check the bench press again in two or three weeks.',
+      'You trained {workouts} last week, {sets_done} in all, a steady rhythm. Protein averaged {protein_avg} a day and met the {protein_target} target on {protein_days_met}; body weight changed by {weight_change}, right inside the bulking range of {target_rate_min_pct} to {target_rate_max_pct} a week, so you are eating the right amount. Keep the three workouts and the same meals this week. The one change is the bench press: it has been flat for weeks, so add the chest sets its plateau card suggests.',
   },
-  reading: ['get_plateaus', 'get_exercise_progress', 'get_workouts'],
+  reading: ['get_workouts', 'get_nutrition_summary', 'get_weight_trend'],
 } as const
