@@ -5,10 +5,13 @@ import {
   defaultRepRange,
   domainConfig,
   type Equipment,
+  exerciseLogType,
   fromKg,
   linkWithNext,
+  type LogType,
   moveItem,
   nextSetValues,
+  nextTimedValues,
   previousPerformance,
   type Progression,
   progressedSets,
@@ -60,9 +63,7 @@ interface ExerciseHistory {
   earlier: WorkoutSet[]
 }
 
-const builtInEquipment = new Map<string, Equipment>(
-  BUILT_IN_EXERCISES.map(({ id, equipment }) => [id, equipment]),
-)
+const builtIns = new Map(BUILT_IN_EXERCISES.map((exercise) => [exercise.id, exercise]))
 
 // A slot's rep range from its plan; null for a slot added outside a plan.
 function planRange(slot: WorkoutExercise): RepRange | null {
@@ -143,10 +144,8 @@ export function createWorkoutSession(
     if (history.performances.length === 0) return null
     const setting = await progressionSettings.get()
     if (!setting.enabled) return null
-    const equipment =
-      builtInEquipment.get(slot.exerciseId) ??
-      (await db.exercises.get(slot.exerciseId))?.equipment ??
-      'other'
+    const { equipment, logType } = await exerciseFacts(slot.exerciseId)
+    if (logType !== 'weight_reps') return null
     const unit = (await weightUnits.all()).get(slot.exerciseId) ?? 'kg'
     return progressionFor({
       performances: history.performances,
@@ -156,6 +155,18 @@ export function createWorkoutSession(
       unit,
       topWorkouts: setting.topWorkouts,
     })
+  }
+
+  // A built-in or custom exercise's equipment and log type; an exercise that
+  // cannot be found counts as other equipment logged with weight and reps.
+  async function exerciseFacts(
+    exerciseId: string,
+  ): Promise<{ equipment: Equipment; logType: LogType }> {
+    const exercise = builtIns.get(exerciseId) ?? (await db.exercises.get(exerciseId))
+    return {
+      equipment: exercise?.equipment ?? 'other',
+      logType: exercise === undefined ? 'weight_reps' : exerciseLogType(exercise),
+    }
   }
 
   async function slotSets(slotId: string): Promise<WorkoutSet[]> {
@@ -176,9 +187,25 @@ export function createWorkoutSession(
   // enough workouts in a row, or with more reps for a bodyweight exercise;
   // otherwise last time's weight and reps, so the user repeats or beats them.
   // An exercise never done before starts at the low end of its plan's range.
+  // A timed or cardio set starts from `nextTimedValues` instead.
   async function createSet(slot: WorkoutExercise, workout: Workout): Promise<WorkoutSet> {
     const all = await slotSets(slot.id)
     const history = await exerciseHistory(slot.exerciseId, workout)
+    const { logType } = await exerciseFacts(slot.exerciseId)
+    const slotFields = {
+      workoutExerciseId: slot.id,
+      workoutId: slot.workoutId,
+      exerciseId: slot.exerciseId,
+      position: nextPosition(all),
+      rpe: null,
+      completedAt: null,
+    }
+    if (logType !== 'weight_reps') {
+      return repos.workoutSets.create({
+        ...slotFields,
+        ...nextTimedValues(logType, history.previous, all.filter(live)),
+      })
+    }
     const progression = await slotProgression(slot, history)
     const start = progressedSets(
       history.previous,
@@ -187,18 +214,13 @@ export function createWorkoutSession(
     )
     const values = nextSetValues(start, all.filter(live))
     return repos.workoutSets.create({
-      workoutExerciseId: slot.id,
-      workoutId: slot.workoutId,
-      exerciseId: slot.exerciseId,
-      position: nextPosition(all),
+      ...slotFields,
       ...values,
       reps: history.previous.length > 0 ? values.reps : (slot.repsMin ?? values.reps),
-      rpe: null,
       durationS: null,
       distanceM: null,
       level: null,
       energyKcal: null,
-      completedAt: null,
     })
   }
 
@@ -388,6 +410,18 @@ export function createWorkoutSession(
         const set = await getSet(setId)
         return writeWeight(set, toKg(stepToGrid(fromKg(set.weightKg, unit), step, direction), unit))
       })
+    },
+
+    // Changes a timed or cardio set's time, distance or level from its stored
+    // values (`stepClock`, `stepDistance`, `stepLevel`), read in the same
+    // transaction so quick taps all count.
+    async adjustSet(
+      setId: string,
+      change: (set: WorkoutSet) => Partial<Pick<WorkoutSet, 'durationS' | 'distanceM' | 'level'>>,
+    ): Promise<WorkoutSet> {
+      return db.transaction('rw', db.workoutSets, db.outbox, async () =>
+        repos.workoutSets.update(setId, change(await getSet(setId))),
+      )
     },
 
     // Stores a typed weight. When the set is done, its later sets not done yet

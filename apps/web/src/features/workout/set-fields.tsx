@@ -1,6 +1,16 @@
 'use client'
 
 import {
+  clockDigits,
+  distanceUnitFor,
+  exerciseLogType,
+  formatClock,
+  fromMeters,
+  parseClock,
+  stepClock,
+  stepDistance,
+  stepLevel,
+  toMeters,
   type WeightUnit,
   weightStepFor,
   weightUnitSchema,
@@ -13,7 +23,7 @@ import { useLiveQuery } from '@/db/use-live-query'
 import { Pressable } from '@/ui/pressable'
 import { Stepper } from '@/ui/stepper'
 
-import { parseReps, parseWeight } from './entry'
+import { parseDecimal, parseReps, parseWeight } from './entry'
 import { type ExerciseInfo, formatWeight, isBodyweight } from './exercise-info'
 
 interface SetFieldsProps {
@@ -28,42 +38,100 @@ interface SetFieldsProps {
 
 const loadWeightSteps = () => weightSteps.all()
 
-// A set's weight and reps with big steppers, for the set panel of the workout
-// in progress and for editing a set in history. Every tap is written to the
-// device database. The weight is shown and typed in the exercise's unit;
-// tapping the weight label, which names both units with the current one in ink,
-// switches it between kg and lb for this exercise,
-// and a weight in pounds shows its kg beneath.
-export function SetFields({ set, n, exerciseId, exercise, unit, repRange = null }: SetFieldsProps) {
+// A set's values with big steppers, for the set panel of the workout in
+// progress and for editing a set in history. Every tap is written to the
+// device database. The rows follow the exercise's log type: weight and reps;
+// added load and time for a hold; time, distance and machine level for cardio
+// (M1-14). Times show as m:ss and are typed as digits filling from the right.
+export function SetFields(props: SetFieldsProps) {
+  switch (exerciseLogType(props.exercise)) {
+    case 'weight_reps':
+      return (
+        <div className={grid}>
+          <WeightRow {...props} />
+          <RepsRow {...props} />
+        </div>
+      )
+    case 'duration':
+      return (
+        <div className={grid}>
+          <WeightRow {...props} />
+          <TimeRow {...props} />
+        </div>
+      )
+    case 'cardio':
+      return (
+        <div className={grid}>
+          <TimeRow {...props} />
+          <DistanceRow {...props} />
+          <LevelRow {...props} />
+        </div>
+      )
+  }
+}
+
+const grid = 'grid grid-cols-[auto_1fr] items-center gap-x-12 gap-y-8'
+
+// A row label that names both units with the current one in ink; a tap
+// switches the exercise to the other unit.
+function UnitSwitch({
+  exerciseId,
+  word,
+  units,
+  current,
+  switchLabel,
+}: {
+  exerciseId: string
+  word: string
+  units: readonly [string, string]
+  current: WeightUnit
+  switchLabel: string
+}) {
+  const otherUnit = current === 'kg' ? 'lb' : 'kg'
+  return (
+    <Pressable
+      onClick={() => {
+        void weightUnits.set(exerciseId, otherUnit)
+      }}
+      aria-label={switchLabel}
+      className="flex flex-col items-start py-4 text-label"
+    >
+      <span className="text-ink-3">{word}</span>
+      <span className="flex gap-4" aria-hidden>
+        {weightUnitSchema.options.map((option, index) => (
+          <span
+            key={option}
+            className={option === current ? 'font-semibold text-ink' : 'text-ink-3'}
+          >
+            {units[index]}
+          </span>
+        ))}
+      </span>
+    </Pressable>
+  )
+}
+
+// The weight is shown and typed in the exercise's unit; tapping the weight
+// label switches it between kg and lb for this exercise, and a weight in
+// pounds shows its kg beneath.
+function WeightRow({ set, n, exerciseId, exercise, unit }: SetFieldsProps) {
   const t = useTranslations('workout')
   // The user's step for this equipment (Settings, M4-09), else the default.
   const customSteps = useLiveQuery(loadWeightSteps)
   const step = weightStepFor(exercise.equipment, unit, customSteps)
-  const bodyweight = isBodyweight(exercise.equipment)
+  const bodyweight = isBodyweight(exercise.equipment) || exerciseLogType(exercise) === 'duration'
   const bodyweightOnly = bodyweight && set.weightKg === 0
   const otherUnit = unit === 'kg' ? 'lb' : 'kg'
 
   return (
-    <div className="grid grid-cols-[auto_1fr] items-center gap-x-12 gap-y-8">
-      <Pressable
-        onClick={() => {
-          void weightUnits.set(exerciseId, otherUnit)
-        }}
-        aria-label={t('unitSwitch', { unit: t(`unit.${otherUnit}`) })}
-        className="flex flex-col items-start py-4 text-label"
-      >
-        <span className="text-ink-3">{bodyweight ? t('colLoad') : t('colWeight')}</span>
-        <span className="flex gap-4" aria-hidden>
-          {weightUnitSchema.options.map((option) => (
-            <span
-              key={option}
-              className={option === unit ? 'font-semibold text-ink' : 'text-ink-3'}
-            >
-              {t(`unit.${option}`)}
-            </span>
-          ))}
-        </span>
-      </Pressable>
+    <>
+      <UnitSwitch
+        exerciseId={exerciseId}
+        word={bodyweight ? t('colLoad') : t('colWeight')}
+        units={[t('unit.kg'), t('unit.lb')]}
+        current={unit}
+        switchLabel={t('unitSwitch', { unit: t(`unit.${otherUnit}`) })}
+      />
       <Stepper
         value={bodyweightOnly ? t('bodyweight') : formatWeight(set.weightKg, unit)}
         editValue={bodyweightOnly ? '' : formatWeight(set.weightKg, unit)}
@@ -85,6 +153,14 @@ export function SetFields({ set, n, exerciseId, exercise, unit, repRange = null 
           {t('inKg', { weight: formatWeight(set.weightKg, 'kg') })}
         </p>
       )}
+    </>
+  )
+}
+
+function RepsRow({ set, n, repRange = null }: SetFieldsProps) {
+  const t = useTranslations('workout')
+  return (
+    <>
       <span className="flex flex-col items-start py-4 text-label text-ink-3">
         {t('colReps')}
         {repRange !== null && <span className="num">{t('targetShort', { reps: repRange })}</span>}
@@ -105,6 +181,110 @@ export function SetFields({ set, n, exerciseId, exercise, unit, repRange = null 
           void workoutSession.stepReps(set.id, direction)
         }}
       />
-    </div>
+    </>
+  )
+}
+
+function TimeRow({ set, n, exercise }: SetFieldsProps) {
+  const t = useTranslations('workout')
+  const logType = exerciseLogType(exercise)
+  const seconds = set.durationS ?? 0
+  return (
+    <>
+      <span className="flex flex-col items-start py-4 text-label text-ink-3">
+        {t('colTime')}
+        <span>{t('clockHint')}</span>
+      </span>
+      <Stepper
+        value={formatClock(seconds)}
+        editValue={clockDigits(seconds)}
+        inputMode="numeric"
+        label={t('timeLabel', { n })}
+        onEnter={(text) => {
+          const durationS = parseClock(text)
+          if (durationS !== null) void repositories.workoutSets.update(set.id, { durationS })
+        }}
+        canDecrease={seconds > stepClock(0, logType, 1)}
+        decreaseLabel={t('timeDown', { n })}
+        increaseLabel={t('timeUp', { n })}
+        onStep={(direction) => {
+          void workoutSession.adjustSet(set.id, (stored) => ({
+            durationS: stepClock(stored.durationS ?? 0, logType, direction),
+          }))
+        }}
+      />
+    </>
+  )
+}
+
+// Distance is optional: "—" until set, and stepping below 0.1 clears it. It
+// follows the exercise's unit system, so the same label switch as weight
+// turns km into miles.
+function DistanceRow({ set, n, exerciseId, unit }: SetFieldsProps) {
+  const t = useTranslations('workout')
+  const distanceUnit = distanceUnitFor(unit)
+  const other = distanceUnitFor(unit === 'kg' ? 'lb' : 'kg')
+  const shown = set.distanceM === null ? '' : String(fromMeters(set.distanceM, distanceUnit))
+  return (
+    <>
+      <UnitSwitch
+        exerciseId={exerciseId}
+        word={t('colDistance')}
+        units={[t('distanceUnit.km'), t('distanceUnit.mi')]}
+        current={unit}
+        switchLabel={t('distanceSwitch', { unit: t(`distanceUnit.${other}`) })}
+      />
+      <Stepper
+        value={shown === '' ? t('lastNone') : shown}
+        editValue={shown}
+        inputMode="decimal"
+        label={t('distanceLabel', { n })}
+        onEnter={(text) => {
+          // 600 mi is still under the schema's 1000 km and far above any set.
+          const value = parseDecimal(text, 600)
+          if (value === null) return
+          const distanceM = value === 0 ? null : toMeters(value, distanceUnit)
+          void repositories.workoutSets.update(set.id, { distanceM })
+        }}
+        canDecrease={set.distanceM !== null}
+        decreaseLabel={t('distanceDown', { n })}
+        increaseLabel={t('distanceUp', { n })}
+        onStep={(direction) => {
+          void workoutSession.adjustSet(set.id, (stored) => ({
+            distanceM: stepDistance(stored.distanceM, distanceUnit, direction),
+          }))
+        }}
+      />
+    </>
+  )
+}
+
+// The machine's level, optional like distance.
+function LevelRow({ set, n }: SetFieldsProps) {
+  const t = useTranslations('workout')
+  const shown = set.level === null ? '' : String(set.level)
+  return (
+    <>
+      <span className="py-4 text-label text-ink-3">{t('colLevel')}</span>
+      <Stepper
+        value={shown === '' ? t('lastNone') : shown}
+        editValue={shown}
+        inputMode="decimal"
+        label={t('levelLabel', { n })}
+        onEnter={(text) => {
+          const value = parseDecimal(text, 100)
+          if (value === null) return
+          void repositories.workoutSets.update(set.id, { level: value === 0 ? null : value })
+        }}
+        canDecrease={set.level !== null}
+        decreaseLabel={t('levelDown', { n })}
+        increaseLabel={t('levelUp', { n })}
+        onStep={(direction) => {
+          void workoutSession.adjustSet(set.id, (stored) => ({
+            level: stepLevel(stored.level, direction),
+          }))
+        }}
+      />
+    </>
   )
 }

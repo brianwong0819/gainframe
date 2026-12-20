@@ -273,6 +273,20 @@ export {
   weightStepFor,
 } from './domain/weight-step.ts'
 export {
+  clockDigits,
+  type DistanceUnit,
+  distanceUnitFor,
+  formatClock,
+  fromMeters,
+  nextTimedValues,
+  parseClock,
+  stepClock,
+  stepDistance,
+  stepLevel,
+  type TimedSetValues,
+  toMeters,
+} from './domain/timed-set.ts'
+export {
   bestWeightKg,
   estimateOneRepMax,
   exerciseLogType,

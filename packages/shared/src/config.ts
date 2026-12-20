@@ -35,6 +35,17 @@ export const domainConfig = {
   },
   // The first set of an exercise never done before.
   firstSet: { weightKg: 0, reps: 8 },
+  // Timed and cardio sets (M1-14): the first set of an exercise never done
+  // before, and one stepper tap. A hold moves 5 s at a time, a cardio machine a
+  // minute; distance moves 0.1 km or mi, the machine level one level.
+  timedSet: {
+    firstHoldS: 30,
+    firstCardioS: 20 * 60,
+    holdStepS: 5,
+    cardioStepS: 60,
+    distanceStep: 0.1,
+    levelStep: 1,
+  },
   // An exercise added to a plan day: the common hypertrophy range.
   newPlanItem: { targetSets: 3, repsMin: 8, repsMax: 12 },
   // Double progression (M4-10): after every working set reached the top of

@@ -6,8 +6,9 @@ import { useLocale, useTranslations } from 'next-intl'
 import { Pressable } from '@/ui/pressable'
 
 import { exerciseName } from '../exercises/library'
-import { type ExerciseInfo, formatSetWeight, isBodyweight } from './exercise-info'
+import type { ExerciseInfo } from './exercise-info'
 import { SetFields } from './set-fields'
+import { useSetText } from './set-text'
 
 interface SetPanelProps {
   set: WorkoutSet
@@ -27,8 +28,8 @@ interface SetPanelProps {
   onComplete: (anchor: Element) => void
 }
 
-// The selected set's weight and reps (`SetFields`), with the complete button
-// in the thumb zone. The button spells out what it will log ("62.5 kg × 8").
+// The selected set's values (`SetFields`), with the complete button in the
+// thumb zone. The button spells out what it will log ("62.5 kg × 8", "0:45").
 export function SetPanel({
   set,
   n,
@@ -44,12 +45,7 @@ export function SetPanel({
   const t = useTranslations('workout')
   const tKind = useTranslations('setKind')
   const locale = useLocale()
-  const weight = formatSetWeight(
-    set.weightKg,
-    unit,
-    isBodyweight(exercise.equipment),
-    t('bodyweight'),
-  )
+  const text = useSetText(exercise, unit)
 
   return (
     <div className="set-panel dock-panel flex flex-col gap-12 rounded-group bg-surface p-16">
@@ -84,8 +80,7 @@ export function SetPanel({
         {t('completeValues')}
         <span className="num">
           {' · '}
-          {weight}
-          {set.weightKg > 0 && ` ${t(`unit.${unit}`)}`} × {set.reps}
+          {text.full(set)}
         </span>
       </Pressable>
     </div>

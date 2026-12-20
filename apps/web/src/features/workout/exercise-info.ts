@@ -2,14 +2,17 @@ import {
   BUILT_IN_EXERCISES,
   type Equipment,
   type Exercise,
+  type LogType,
   displayWeight,
   type MuscleGroup,
   type WeightUnit,
 } from '@gainframe/shared'
 
-// `muscle` is null only for an exercise that cannot be found.
+// `muscle` is null only for an exercise that cannot be found. `logType` is
+// left out for weight and reps (`exerciseLogType`).
 export type ExerciseInfo = Pick<Exercise, 'nameZh' | 'nameEn' | 'equipment'> & {
   muscle: MuscleGroup | null
+  logType?: LogType | undefined
 }
 
 const builtIns = new Map<string, ExerciseInfo>(

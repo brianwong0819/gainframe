@@ -1,6 +1,11 @@
 'use client'
 
-import type { Progression, WeightUnit, WorkoutSet } from '@gainframe/shared'
+import {
+  exerciseLogType,
+  type Progression,
+  type WeightUnit,
+  type WorkoutSet,
+} from '@gainframe/shared'
 import { motion } from 'motion/react'
 import { useLocale, useTranslations } from 'next-intl'
 
@@ -13,6 +18,7 @@ import { ExerciseInfoButton } from '../exercises/exercise-info-button'
 import { exerciseName } from '../exercises/library'
 import { formatRepRange } from '../plans/item-edit'
 import { type ExerciseInfo, formatSetWeight, isBodyweight } from './exercise-info'
+import { useSetText } from './set-text'
 
 interface SetTableProps {
   state: SlotState
@@ -33,7 +39,16 @@ interface SetTableProps {
   supersetLabel: string | null
 }
 
-const columns = 'grid grid-cols-[2fr_3fr_3fr_3fr_auto] items-center gap-8'
+// Weight and reps, or load and time, take two figure columns; cardio takes
+// three (time, distance, level), with narrower gaps so a 320 px screen still
+// holds the check. The row's button spans all but the check.
+const layouts = {
+  2: { columns: 'grid grid-cols-[2fr_3fr_3fr_3fr_auto] items-center gap-8', span: 'col-span-4' },
+  3: {
+    columns: 'grid grid-cols-[2fr_4fr_3fr_3fr_2fr_auto] items-center gap-4',
+    span: 'col-span-5',
+  },
+} as const
 
 // The prototype's check: the accent disc pops in with `pop` and the tick draws
 // itself. The tick also fades, because a zero-length path with round caps
@@ -88,10 +103,13 @@ export function SetTable({
   const bodyweight = isBodyweight(exercise.equipment)
   const unitLabel = t(`unit.${unit}`)
   const weight = (kg: number) => formatSetWeight(kg, unit, bodyweight, t('bodyweight'))
+  const text = useSetText(exercise, unit)
+  const { columns, span } = text.headings.length === 3 ? layouts[3] : layouts[2]
   // The plan's rep range and the heaviest weight so far, as targets to beat.
+  // A timed or cardio exercise has no rep range.
   const { slot, bestKg } = state
   const hints = [
-    slot.repsMin !== null && slot.repsMax !== null
+    slot.repsMin !== null && slot.repsMax !== null && exerciseLogType(exercise) === 'weight_reps'
       ? t('target', { reps: formatRepRange({ repsMin: slot.repsMin, repsMax: slot.repsMax }) })
       : null,
     bestKg !== null && bestKg > 0 ? t('best', { weight: `${weight(bestKg)} ${unitLabel}` }) : null,
@@ -175,13 +193,12 @@ export function SetTable({
           </svg>
         </Pressable>
       </div>
-      <div className={`${columns} text-label text-ink-3`} aria-hidden>
+      <div className={`${columns} text-label whitespace-nowrap text-ink-3`} aria-hidden>
         <span>{t('colSet')}</span>
         <span>{t('colLast')}</span>
-        <span>
-          {bodyweight ? t('colLoad') : t('colWeight')} {unitLabel}
-        </span>
-        <span>{t('colReps')}</span>
+        {text.headings.map((heading) => (
+          <span key={heading}>{heading}</span>
+        ))}
         <span className="box-content w-40 px-4" />
       </div>
       <ol className="flex flex-col">
@@ -189,13 +206,14 @@ export function SetTable({
           const n = index + 1
           const last = state.previous[index]
           const done = set.completedAt !== null
+          const cells = text.cells(set)
           return (
             <li
               key={set.id}
               className={`${columns} rounded-ctl ${set.id === selectedId ? 'bg-accent-wash' : ''}`}
             >
               <Pressable
-                className="col-span-4 grid grid-cols-subgrid items-center py-4 text-left"
+                className={`${span} grid grid-cols-subgrid items-center py-4 text-left`}
                 aria-pressed={set.id === selectedId}
                 aria-label={`${t('colSet')} ${String(n)}`}
                 onClick={() => {
@@ -209,15 +227,17 @@ export function SetTable({
                   <span className="text-label font-semibold text-accent">{t('newRecord')}</span>
                 ) : (
                   <span className="num text-label text-ink-3">
-                    {last ? `${weight(last.weightKg)}×${String(last.reps)}` : t('lastNone')}
+                    {last ? text.compact(last) : t('lastNone')}
                   </span>
                 )}
-                <span className={`num text-body ${done ? 'text-ink' : 'text-ink-2'}`}>
-                  <RollingNumber value={weight(set.weightKg)} />
-                </span>
-                <span className={`num text-body ${done ? 'text-ink' : 'text-ink-2'}`}>
-                  <RollingNumber value={String(set.reps)} />
-                </span>
+                {text.headings.map((heading, column) => (
+                  <span
+                    key={heading}
+                    className={`num text-body ${done ? 'text-ink' : 'text-ink-2'}`}
+                  >
+                    <RollingNumber value={cells[column] ?? ''} />
+                  </span>
+                ))}
               </Pressable>
               <Pressable
                 className="p-4"
