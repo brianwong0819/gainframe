@@ -11,7 +11,7 @@ import { findLibraryEntry } from '../exercises/library'
 // A planned day is estimated to the nearest five minutes.
 const ESTIMATE_STEP_S = 5 * 60
 
-type EstimatedItem = Pick<PlanItem, 'exerciseId' | 'restS' | 'targetSets'>
+type EstimatedItem = Pick<PlanItem, 'exerciseId' | 'restS' | 'targetSets' | 'supersetGroup'>
 
 // The rest a plan item gets in a workout: its own, else its exercise's default.
 export function itemRestS(
@@ -25,18 +25,22 @@ export function itemRestS(
 // at least five; 0 for a day without exercises.
 export function estimateDayS(items: readonly EstimatedItem[], custom: readonly Exercise[]): number {
   const seconds = estimateDurationS(
-    items.map((item) => ({ sets: item.targetSets, restS: itemRestS(item, custom) })),
+    items.map((item) => ({
+      sets: item.targetSets,
+      restS: itemRestS(item, custom),
+      supersetGroup: item.supersetGroup,
+    })),
   )
   if (seconds === 0) return 0
   return Math.max(1, Math.round(seconds / ESTIMATE_STEP_S)) * ESTIMATE_STEP_S
 }
 
 // The shortest and longest estimated day of a template, in seconds. Template
-// items take their exercise's default rest.
+// items take their exercise's default rest and form no supersets.
 export function estimateTemplateS(template: PlanTemplate): { min: number; max: number } {
   const days = template.days.map((day) =>
     estimateDayS(
-      day.items.map((item) => ({ ...item, restS: null })),
+      day.items.map((item) => ({ ...item, restS: null, supersetGroup: null })),
       [],
     ),
   )

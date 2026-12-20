@@ -70,10 +70,33 @@ export function lastOfPlanDay(
   )
 }
 
-// A rough length for a planned day: each set takes `domainConfig.setWorkS` and
-// is followed by its rest.
-export function estimateDurationS(items: readonly { sets: number; restS: number }[]): number {
-  return items.reduce((sum, { sets, restS }) => sum + sets * (domainConfig.setWorkS + restS), 0)
+interface DurationItem {
+  sets: number
+  restS: number
+  supersetGroup: number | null
+}
+
+// A rough length for a planned day: each set takes `domainConfig.setWorkS`. A
+// standalone exercise rests after each of its sets; a superset rests once
+// after each round, as many rounds as its member with the most sets, for the
+// longest of its members' rests (`supersetValue`). A group with one member
+// stands alone.
+export function estimateDurationS(items: readonly DurationItem[]): number {
+  const groups = new Map<number, DurationItem[]>()
+  for (const item of items) {
+    if (item.supersetGroup === null) continue
+    groups.set(item.supersetGroup, [...(groups.get(item.supersetGroup) ?? []), item])
+  }
+  const blocks = [
+    ...items.filter(({ supersetGroup }) => supersetGroup === null).map((item) => [item]),
+    ...groups.values(),
+  ]
+  return blocks.reduce((sum, members) => {
+    const work = members.reduce((total, { sets }) => total + sets * domainConfig.setWorkS, 0)
+    const rounds = Math.max(...members.map(({ sets }) => sets))
+    const rest = Math.max(...members.map(({ restS }) => restS))
+    return sum + work + rounds * rest
+  }, 0)
 }
 
 export interface WeekVolume {

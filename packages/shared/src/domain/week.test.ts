@@ -122,10 +122,33 @@ describe('estimateDurationS', () => {
   it('counts each set and the rest after it', () => {
     expect(
       estimateDurationS([
-        { sets: 3, restS: 180 },
-        { sets: 3, restS: 90 },
+        { sets: 3, restS: 180, supersetGroup: null },
+        { sets: 3, restS: 90, supersetGroup: null },
       ]),
     ).toBe(3 * (45 + 180) + 3 * (45 + 90))
+  })
+
+  it('rests once after each round of a superset, for its longest rest', () => {
+    expect(
+      estimateDurationS([
+        { sets: 3, restS: 90, supersetGroup: 0 },
+        { sets: 3, restS: 120, supersetGroup: 0 },
+        { sets: 2, restS: 60, supersetGroup: null },
+      ]),
+    ).toBe(6 * 45 + 3 * 120 + 2 * (45 + 60))
+  })
+
+  it('counts as many rounds as the member with the most sets', () => {
+    expect(
+      estimateDurationS([
+        { sets: 4, restS: 90, supersetGroup: 1 },
+        { sets: 2, restS: 90, supersetGroup: 1 },
+      ]),
+    ).toBe(6 * 45 + 4 * 90)
+  })
+
+  it('treats a group with one member as standalone', () => {
+    expect(estimateDurationS([{ sets: 3, restS: 90, supersetGroup: 2 }])).toBe(3 * (45 + 90))
   })
 
   it('is zero for a day without exercises', () => {
