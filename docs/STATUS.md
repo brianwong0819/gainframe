@@ -4,7 +4,7 @@ The handover note between sessions: where the project is now, what waits on bw, 
 
 - **Milestone:** M6 AI coach is built (retro 2026-12-10, `docs/LESSONS.md`); its "Done when" holds once bw's phone check and first real `pnpm eval:coach` run below pass. M7 Polish and showcase is next. M2, M3, M5 and M6 wait only on bw's device and computer checks below.
 - **Current task:** M1-16 Exercise lookup is done (bw, 2026-12-17): "让 AI 查一下" when a library search finds nothing. Before it: M7-09 Since day one is built (2026-12-10): `/progress/journey` and its card at the top of `/progress`. M7-10 Milestones and fun facts is done (2026-12-10): the "换个说法" card on `/progress/journey` with 42 fact rules, and the milestone line in the workout summary. M7-06 waits only on the Strix scan (below); M7-03 Bilingual README waits on the real eval runs under "Blocked on bw" (open point at the top of M7 in `docs/ROADMAP.md`).
-- **Last updated:** 2026-12-19 (shared package tree-shaken, M7-06 follow-up)
+- **Last updated:** 2026-12-20 (M7-07 started: `/about` screenshots retaken; the GIFs are next)
 
 ## Now
 
@@ -74,7 +74,6 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 - The exercise lookup prompt (M1-16) has no eval. A small `pnpm eval:lookup` could hold about 20 names with the expected answer: other names for built-in exercises (a gym's machine label, a brand, a Malay or Chinese name), real exercises missing from the library, and words that are not exercises.
 
 - Script size (M7-06): `packages/shared` now declares `"sideEffects": false` and the sample loads on its tap, which took 12 to 35 KB of compressed script off every page (now 390 to 478 KB; Settings 398 KB, `/about` 390 KB, Today 478 KB). The plan templates now load only on `/workout/templates`. The built-in exercise list is still in a 50 KB chunk every page loads; measure with Lighthouse again before deciding whether to split it. `/about` (0.044) and Settings (0.012) still shift a little, under Lighthouse's 0.1; not gated, since a gate would delay their largest paint.
-- `/about`'s Progress screenshots predate the "Since day one" card at the top of `/progress` (M7-09): rerun `scripts/about-shots.ts` in M7-07.
 - The sample's report and plateau analysis text (`sample-content.ts`) was written by hand in the prompts' style. Once `pnpm eval:summary` has run with a real model, consider replacing it with a real model reply for the same snapshot.
 - The coach function has no `Errors` and `Throttles` alarms (ADR-0012): the account's ten free alarms are used by dev and prod. If coach crashes or timeouts are missed, replace two alarms with one metric-math alarm per environment over all functions, which frees room without extra cost.
 - The coach endpoint's per-call timeout path (`timeout` outcome) is covered only by reading the code; `createAi`'s test of the same pattern uses fake timers. Add one with fake timers if the loop changes.
