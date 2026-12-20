@@ -43,6 +43,7 @@ apps/
     src/sw/           the service worker (Serwist); its own tsconfig with the WebWorker lib
     src/csp/          the per-page inline-script hash policy added to the static export
     scripts/          build steps: render PWA images before `next build`; after it, add the hash policy, then bundle the service worker
+                      and the intro page's media, run by hand after a build: `about-shots.ts` (screenshots) and `demo-clips.ts` (clips and README GIFs, encoded with the dev dependency `ffmpeg-static`, bw 2026-12-20)
     e2e/              Playwright tests over the static export (device layout matrix; critical flows from M1-12)
     messages/         i18n catalogs: zh.json, en.json
   api/                Hono on AWS Lambda
@@ -64,7 +65,7 @@ infra/
   bootstrap/          state bucket, GitHub OIDC, CI roles (applied once by bw)
   modules/            site, api (API, coach and jobs functions), auth, monitoring, scheduler
   envs/dev, envs/prod
-docs/                 this folder
+docs/                 this folder; docs/media/ holds the README's GIFs
 ```
 
 Dependency direction: `web` → `shared`, `api` → `shared`. `shared` depends on nothing but Zod. `web` and `api` never import each other.

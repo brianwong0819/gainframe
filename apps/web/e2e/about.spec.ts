@@ -6,7 +6,7 @@ test.use({ locale: 'zh-CN' })
 
 test('one tap on the intro page loads the sample and opens Today', async ({ page }) => {
   await page.goto('/about')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('积肌 Gainframe')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^练了什么，吃了什么，/)
   await page.getByRole('button', { name: '用示例数据试试' }).click()
 
   await expect(page).toHaveURL(/\/$/)

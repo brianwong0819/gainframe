@@ -595,11 +595,40 @@
     display: contents;
   }
 
-  /* The intro page (/about). The mark sits small above the name. The
-     screenshots are a row that scrolls sideways from edge to edge on a
-     phone, each showing most of its width so the next one peeks in. */
+  /* The intro page (/about): a hero with the first clip, then one story per
+     feature, each a text block over its clip or screenshot in a phone-sized
+     frame. The extra screenshots are a row that scrolls sideways from edge
+     to edge on a phone, each showing most of its width so the next one
+     peeks in. */
   .about-mark {
-    width: calc(var(--space-40) * 2);
+    width: var(--space-40);
+  }
+
+  .about-hero,
+  .about-story {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-28);
+  }
+
+  .about-frame {
+    width: 70%;
+    margin-inline: auto;
+  }
+
+  /* A clip plays over its first frame, which holds its place until it loads. */
+  .about-clip {
+    display: grid;
+
+    & > * {
+      grid-area: 1 / 1;
+    }
+
+    & > video {
+      width: 100%;
+      height: 100%;
+      border-radius: var(--radius-media);
+    }
   }
 
   .about-shots {
@@ -655,9 +684,30 @@
       max-width: var(--measure-wide);
     }
 
+    main.about {
+      max-width: var(--measure-wide);
+    }
+
+    /* Story text beside its picture, the sides taking turns. */
+    .about-hero,
+    .about-story {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: center;
+      gap: var(--space-40);
+    }
+
+    .about-story:nth-of-type(even) > :first-child {
+      order: 1;
+    }
+
+    .about-frame {
+      width: 72%;
+    }
+
     .about-shots {
       grid-auto-flow: row;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       margin-inline: 0;
       padding-inline: 0;
       overflow-x: visible;
