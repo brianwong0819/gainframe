@@ -1,10 +1,12 @@
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
-import { chromium, type BrowserContextOptions, type Page } from '@playwright/test'
+import { chromium, type BrowserContextOptions, type Locator, type Page } from '@playwright/test'
 import ffmpeg from 'ffmpeg-static'
+
+import { z } from 'zod'
 
 import { createSiteServer } from '../e2e/site-server.ts'
 
@@ -21,7 +23,15 @@ interface Clip {
   // Waits for the screen, and leaves it where the clip starts.
   ready: (page: Page) => Promise<unknown>
   play: (page: Page) => Promise<unknown>
+  // The card the clip is cut to, for a story; the hero's clip is the whole screen.
+  card?: (page: Page) => Locator
+  // The frame shown while the clip loads: the hero waits on its last one.
+  poster: 'first' | 'last'
 }
+
+/** The group (`rounded-group`) that holds a locator, as a story pictures it. */
+const cardOf = (locator: Locator) =>
+  locator.first().locator('xpath=ancestor::*[contains(@class, "rounded-group")][1]')
 
 const START = /^开始「|^Start /
 const LOG_PORTION = /^记一份|^Log a portion/
@@ -40,6 +50,7 @@ const clips: Clip[] = [
         .click()
       await page.waitForTimeout(3500)
     },
+    poster: 'last',
   },
   {
     name: 'protein',
@@ -58,21 +69,61 @@ const clips: Clip[] = [
       await page.getByRole('button', { name: LOG_PORTION }).first().click()
       await page.waitForTimeout(2500)
     },
+    card: (page) => cardOf(page.getByText(/^还差$|^To go$/)),
+    poster: 'first',
+  },
+  {
+    name: 'muscles',
+    path: '/progress/volume',
+    ready: async (page) => {
+      const heading = page.locator('#muscles-heading')
+      await heading.waitFor()
+      await heading.evaluate((element) => {
+        window.scrollBy(0, element.getBoundingClientRect().top - 70)
+      })
+    },
+    play: async (page) => {
+      for (const muscle of ['chest', 'back', 'quads']) {
+        // The figure's paths never count as stable to Playwright, and a
+        // path's box may cover its neighbours: find a point the path owns.
+        const point = await page.evaluate((name) => {
+          for (const path of document.querySelectorAll(`path[data-muscle="${name}"]`)) {
+            const box = path.getBoundingClientRect()
+            for (let y = 0.3; y < 0.8; y += 0.1) {
+              for (let x = 0.3; x < 0.8; x += 0.1) {
+                const at = { x: box.left + box.width * x, y: box.top + box.height * y }
+                if (document.elementFromPoint(at.x, at.y) === path) return at
+              }
+            }
+          }
+          return null
+        }, muscle)
+        if (point === null) throw new Error(`no ${muscle} on the figure`)
+        await page.mouse.click(point.x, point.y)
+        await page.waitForTimeout(1300)
+      }
+    },
+    card: (page) => cardOf(page.locator('svg.muscle-map')),
+    poster: 'first',
   },
   {
     name: 'journey',
-    path: '/progress',
-    ready: (page) => page.locator('svg').first().waitFor(),
-    play: async (page) => {
-      await page.getByRole('link', { name: /从第一天起|Since day one/ }).click()
-      await page.waitForTimeout(2500)
-      await page.getByTestId('fun-fact-title').evaluate((title) => {
-        window.scrollBy({ top: title.getBoundingClientRect().top - 200, behavior: 'smooth' })
+    path: '/progress/journey',
+    ready: async (page) => {
+      const title = page.getByTestId('fun-fact-title')
+      await title.waitFor()
+      await title.evaluate((element) => {
+        window.scrollBy(0, element.getBoundingClientRect().top - 200)
       })
-      await page.waitForTimeout(1800)
-      await page.getByRole('button', { name: /^换一个|^Another/ }).click()
-      await page.waitForTimeout(2200)
     },
+    play: async (page) => {
+      for (let tap = 0; tap < 2; tap += 1) {
+        await page.getByRole('button', { name: /^换一个|^Another/ }).click()
+        await page.waitForTimeout(2200)
+      }
+    },
+    card: (page) => cardOf(page.getByTestId('fun-fact-title')),
+    poster: 'first',
   },
 ]
 
@@ -99,6 +150,14 @@ if (ffmpeg === null) throw new Error('ffmpeg-static has no binary for this platf
 const ffmpegPath = ffmpeg
 const encode = (args: string[]) => execFileSync(ffmpegPath, ['-loglevel', 'error', '-y', ...args])
 
+// Each picture's size in CSS pixels, by name and language, for the page's
+// width and height attributes, so nothing shifts while it loads. Written for
+// the light pictures; the dark ones are cut from the same cards.
+const SIZES = path.join('src', 'features', 'about', 'media-sizes.json')
+const sizes = z
+  .record(z.string(), z.tuple([z.number(), z.number()]))
+  .parse(existsSync(SIZES) ? JSON.parse(readFileSync(SIZES, 'utf8')) : {})
+
 const clipsOut = path.join('public', 'about')
 const gifsOut = path.join('..', '..', 'docs', 'media')
 mkdirSync(clipsOut, { recursive: true })
@@ -109,7 +168,11 @@ const port = Number(process.env.PORT ?? '4191')
 const server = createSiteServer().listen(port)
 // CHROMIUM_PATH points at a Chromium other than Playwright's own download.
 const executablePath = process.env.CHROMIUM_PATH
-const browser = await chromium.launch(executablePath === undefined ? {} : { executablePath })
+const browser = await chromium.launch({
+  ...(executablePath === undefined ? {} : { executablePath }),
+  // Screencast frames follow the browser's own scale, not the page's emulated one.
+  args: ['--force-device-scale-factor=2'],
+})
 try {
   for (const [locale, browserLocale] of Object.entries(locales)) {
     for (const colorScheme of ['light', 'dark'] as const) {
@@ -138,7 +201,9 @@ try {
         await context.addInitScript(TOUCH_MARK)
         const page = await context.newPage()
         await page.goto(clip.path)
-        await page.addStyleTag({ content: '[data-testid="demo-notice"] { display: none }' })
+        await page.addStyleTag({
+          content: `[data-testid="demo-notice"]${clip.card ? ', .tab-bar' : ''} { display: none }`,
+        })
         await clip.ready(page)
         await page.waitForTimeout(800)
 
@@ -157,8 +222,10 @@ try {
           maxHeight: 1688,
         })
         await page.waitForTimeout(800)
+        const before = clip.card ? await clip.card(page).boundingBox() : null
         await clip.play(page)
         const stoppedAt = Date.now() / 1000
+        const after = clip.card ? await clip.card(page).boundingBox() : null
         await cdp.send('Page.stopScreencast')
         await context.close()
 
@@ -178,23 +245,46 @@ try {
 
         const base = path.join(clipsOut, `clip-${clip.name}-${locale}-${colorScheme}`)
         const input = ['-f', 'concat', '-safe', '0', '-i', listFile]
+        // A story's clip is cut to its card at its tallest, within the screen.
+        const screenHeight = options.viewport?.height ?? 844
+        const size: [number, number] =
+          before === null || after === null
+            ? [390, screenHeight]
+            : [
+                Math.floor(before.width),
+                Math.floor(
+                  Math.min(
+                    Math.max(before.y + before.height, after.y + after.height),
+                    screenHeight,
+                  ) - before.y,
+                ),
+              ]
+        if (colorScheme === 'light') sizes[`clip-${clip.name}-${locale}`] = size
+        const crop =
+          before === null || after === null
+            ? ''
+            : `crop=${String(2 * size[0])}:${String(2 * size[1])}:${String(
+                2 * Math.floor(before.x),
+              )}:${String(2 * Math.floor(before.y))},`
         encode([
           ...input,
-          ...['-vf', 'fps=30,format=yuv420p', '-c:v', 'libx264', '-crf', '28', '-an'],
+          ...['-vf', `${crop}fps=30,format=yuv420p`, '-c:v', 'libx264', '-crf', '28', '-an'],
           ...['-movflags', '+faststart', `${base}.mp4`],
         ])
-        encode([...input, '-frames:v', '1', '-q:v', '4', `${base}.jpg`])
+        const poster = clip.poster === 'last' ? ['-sseof', '-0.1'] : []
+        encode([...poster, '-i', `${base}.mp4`, '-frames:v', '1', '-q:v', '4', `${base}.jpg`])
         if (colorScheme === 'light') {
           encode([
             ...input,
             '-vf',
-            'fps=12,scale=360:-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4',
+            `${crop}fps=12,scale=360:-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4`,
             path.join(gifsOut, `${clip.name}-${locale}.gif`),
           ])
         }
       }
     }
   }
+  writeFileSync(SIZES, `${JSON.stringify(sizes, null, 2)}\n`)
 } finally {
   await browser.close()
   server.close()

@@ -1,42 +1,40 @@
 'use client'
 
-import { motion } from 'motion/react'
+import { motion, useInView } from 'motion/react'
 import { useLocale, useTranslations } from 'next-intl'
-import type { ReactNode } from 'react'
+import { type ReactNode, useRef } from 'react'
 
 import { AboutClip, AboutShot } from '@/features/about/about-media'
 import { DemoTry } from '@/features/demo/demo'
 import { Mark } from '@/pwa/mark-svg'
 import { BackLink } from '@/ui/back-link'
 import { std } from '@/ui/motion'
+import { RollingNumber } from '@/ui/rolling-number'
 
 // The intro page for someone new to the project (M7-02, M7-07): what the app
-// is, one tap into the sample (M7-01), then one story per thing it does well,
-// each with a clip or a screenshot of the sample. It lives outside the tabs,
-// because `/` is Today and the installed app opens there (L-017).
+// is, one tap into the sample (M7-01), three figures from the sample, then
+// one story per thing it does well, each with the card it is about, and the
+// sample button again at the end. It lives outside the tabs, because `/` is
+// Today and the installed app opens there (L-017).
 
 const REPOSITORY = 'https://github.com/brianwong0819/gainframe'
 
-interface Media {
-  kind: 'clip' | 'shot'
-  name: string
-  label: string
-}
-
-const STORIES = [
-  { key: 'Protein', media: { kind: 'clip', name: 'protein', label: 'clipProtein' } },
-  { key: 'Workout', media: { kind: 'clip', name: 'workout', label: 'clipWorkout' } },
-  { key: 'Plateau', media: { kind: 'shot', name: 'plateau', label: 'shotPlateau' } },
-  { key: 'Journey', media: { kind: 'clip', name: 'journey', label: 'clipJourney' } },
-  { key: 'Ai', media: { kind: 'shot', name: 'today', label: 'shotToday' } },
-] as const satisfies readonly { key: string; media: Media }[]
-
-const MORE = [
-  { name: 'progress', label: 'shotProgress' },
-  { name: 'food', label: 'shotFood' },
+// The sample user's figures on "Since day one" (M7-09), the same on any day
+// the sample is loaded; e2e/about.spec.ts checks them against that page.
+const STATS = [
+  { value: '56', zero: '00', unit: 'dayUnit', label: 'statDays', gain: false },
+  { value: '+2.0', zero: '+0.0', unit: 'kg', label: 'statWeight', gain: true },
+  { value: '+25%', zero: '+00%', unit: null, label: 'statSquat', gain: true },
 ] as const
 
-const BUILT = ['builtApp', 'builtCloud', 'builtAi'] as const
+const STORIES = [
+  { key: 'Protein', kind: 'clip', name: 'protein', label: 'clipProtein' },
+  { key: 'Workout', kind: 'shot', name: 'workout-card', label: 'shotWorkout' },
+  { key: 'Muscles', kind: 'clip', name: 'muscles', label: 'clipMuscles' },
+  { key: 'Plateau', kind: 'shot', name: 'plateau', label: 'shotPlateau' },
+  { key: 'Coach', kind: 'shot', name: 'coach', label: 'shotCoach' },
+  { key: 'Journey', kind: 'clip', name: 'journey', label: 'clipJourney' },
+] as const
 
 /** Rises into place once, the first time a third of it is on screen. */
 function Reveal({ children, className }: { children: ReactNode; className?: string }) {
@@ -50,6 +48,33 @@ function Reveal({ children, className }: { children: ReactNode; className?: stri
     >
       {children}
     </motion.div>
+  )
+}
+
+/** The sample's three figures, which roll up from zero once they come into view. */
+function Stats() {
+  const t = useTranslations('about')
+  const strip = useRef<HTMLDListElement>(null)
+  const seen = useInView(strip, { once: true, amount: 0.6 })
+  return (
+    <section aria-label={t('statsLabel')} className="flex flex-col gap-12">
+      <dl ref={strip} className="about-stats">
+        {STATS.map(({ value, zero, unit, label, gain }) => (
+          <div key={label} className="flex flex-col gap-4">
+            <dt className="order-last text-label text-ink-2">{t(label)}</dt>
+            <dd className={`flex items-baseline gap-4 ${gain ? 'text-accent' : 'text-ink'}`}>
+              <span className="num text-title" aria-label={value}>
+                <RollingNumber value={seen ? value : zero} />
+              </span>
+              {unit !== null && (
+                <span className="text-label text-ink-2">{unit === 'kg' ? unit : t(unit)}</span>
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className="text-label text-ink-3">{t('statsNote')}</p>
+    </section>
   )
 }
 
@@ -70,12 +95,14 @@ export default function AboutPage() {
           <p className="text-body text-ink-2">{t('pitch')}</p>
           <DemoTry />
         </div>
-        <div className="about-frame">
+        <div className="about-phone">
           <AboutClip name="workout" locale={locale} label={t('clipWorkout')} />
         </div>
       </header>
 
-      {STORIES.map(({ key, media }, index) => (
+      <Stats />
+
+      {STORIES.map(({ key, kind, name, label }, index) => (
         <Reveal key={key} className="about-story">
           <section aria-labelledby={`about-${key}`} className="flex flex-col gap-12">
             <p className="flex items-baseline gap-8 text-label text-ink-3">
@@ -87,36 +114,20 @@ export default function AboutPage() {
             </h2>
             <p className="text-body text-ink-2">{t(`story${key}Text`)}</p>
           </section>
-          <div className="about-frame">
-            {media.kind === 'clip' ? (
-              <AboutClip name={media.name} locale={locale} label={t(media.label)} />
+          <div className="about-card">
+            {kind === 'clip' ? (
+              <AboutClip name={name} locale={locale} label={t(label)} />
             ) : (
-              <AboutShot name={media.name} locale={locale} label={t(media.label)} />
+              <AboutShot name={name} locale={locale} label={t(label)} />
             )}
           </div>
         </Reveal>
       ))}
 
-      <Reveal className="flex flex-col gap-12">
-        <h2 className="text-label text-ink-3">{t('moreHeading')}</h2>
-        <ul className="about-shots">
-          {MORE.map(({ name, label }) => (
-            <li key={name}>
-              <AboutShot name={name} locale={locale} label={t(label)} />
-            </li>
-          ))}
-        </ul>
-      </Reveal>
-
-      <Reveal className="flex flex-col gap-12">
-        <h2 className="text-label text-ink-3">{t('builtHeading')}</h2>
-        <ul className="flex flex-col gap-12 rounded-group bg-surface p-16">
-          {BUILT.map((key) => (
-            <li key={key} className="text-label text-ink-2">
-              {t(key)}
-            </li>
-          ))}
-        </ul>
+      <Reveal className="about-end">
+        <h2 className="text-title whitespace-pre-line">{t('endTitle')}</h2>
+        <DemoTry />
+        <p className="text-label text-ink-2">{t('endTags')}</p>
         <a
           href={REPOSITORY}
           target="_blank"

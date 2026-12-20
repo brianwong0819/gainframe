@@ -595,11 +595,10 @@
     display: contents;
   }
 
-  /* The intro page (/about): a hero with the first clip, then one story per
-     feature, each a text block over its clip or screenshot in a phone-sized
-     frame. The extra screenshots are a row that scrolls sideways from edge
-     to edge on a phone, each showing most of its width so the next one
-     peeks in. */
+  /* The intro page (/about): a hero with the workout clip in a phone frame,
+     the sample's figures, then one story per feature, each a text block over
+     the card it is about, cut from its screen at full width; stories are
+     parted by a hairline. */
   .about-mark {
     width: var(--space-40);
   }
@@ -611,51 +610,55 @@
     gap: var(--space-28);
   }
 
-  .about-frame {
-    width: 70%;
-    margin-inline: auto;
+  .about-story,
+  .about-end {
+    padding-top: var(--space-40);
+    border-top: 1px solid var(--line);
   }
 
-  /* A clip plays over its first frame, which holds its place until it loads. */
+  .about-end {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-20);
+  }
+
+  .about-phone {
+    width: 86%;
+    margin-inline: auto;
+    padding: var(--space-8);
+    border-radius: var(--radius-sheet);
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--line);
+
+    & .about-media {
+      border-radius: var(--radius-media);
+    }
+  }
+
+  .about-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-12);
+  }
+
+  .about-media {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-group);
+  }
+
+  .about-card .about-media {
+    box-shadow: 0 0 0 1px var(--line);
+  }
+
+  /* A clip plays over its poster, which holds its place until it loads. */
   .about-clip {
     display: grid;
 
     & > * {
       grid-area: 1 / 1;
     }
-
-    & > video {
-      width: 100%;
-      height: 100%;
-      border-radius: var(--radius-media);
-    }
-  }
-
-  .about-shots {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 62%;
-    gap: var(--space-12);
-    margin-inline: calc(-1 * max(var(--space-20), var(--safe-left)))
-      calc(-1 * max(var(--space-20), var(--safe-right)));
-    padding-inline: max(var(--space-20), var(--safe-left)) max(var(--space-20), var(--safe-right));
-    scroll-padding-inline: max(var(--space-20), var(--safe-left));
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-
-    & > li {
-      scroll-snap-align: start;
-    }
-  }
-
-  .about-shot {
-    display: block;
-    width: 100%;
-    height: auto;
-    border-radius: var(--radius-media);
-    box-shadow: 0 0 0 1px var(--line);
   }
 
   /* Wide layout ("Wide layout" in docs/design-system.md): from 64rem the tab
@@ -688,7 +691,7 @@
       max-width: var(--measure-wide);
     }
 
-    /* Story text beside its picture, the sides taking turns. */
+    /* Story text beside its card, the sides taking turns. */
     .about-hero,
     .about-story {
       display: grid;
@@ -701,16 +704,11 @@
       order: 1;
     }
 
-    .about-frame {
-      width: 72%;
-    }
-
-    .about-shots {
-      grid-auto-flow: row;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      margin-inline: 0;
-      padding-inline: 0;
-      overflow-x: visible;
+    .about-phone,
+    .about-card {
+      width: 100%;
+      max-width: calc(var(--measure) * 0.7);
+      margin-inline: auto;
     }
 
     .wide-columns {

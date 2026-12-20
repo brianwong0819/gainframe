@@ -6,16 +6,30 @@ test.use({ locale: 'zh-CN' })
 
 test('one tap on the intro page loads the sample and opens Today', async ({ page }) => {
   await page.goto('/about')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^练了什么，吃了什么，/)
-  await page.getByRole('button', { name: '用示例数据试试' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^练了什么，\s*吃了什么，/)
+  await page.getByRole('button', { name: '用示例数据试试' }).first().click()
 
   await expect(page).toHaveURL(/\/$/)
   await expect(page.getByTestId('demo-notice')).toBeVisible()
   await expect(page.getByRole('heading', { name: /^上周总结/ })).toBeVisible()
 
   await page.goto('/about')
-  await page.getByRole('link', { name: '打开示例' }).click()
+  await page.getByRole('link', { name: '打开示例' }).first().click()
   await expect(page.getByTestId('demo-notice')).toBeVisible()
+})
+
+test("the intro page's figures are the sample's own", async ({ page }) => {
+  await page.goto('/about')
+  const figures = page.getByRole('region', { name: '示例用户的 8 周' })
+  await figures.scrollIntoViewIfNeeded()
+  const values = ['56', '+2.0', '+25%']
+  for (const value of values) await expect(figures.getByLabel(value)).toBeVisible()
+
+  await page.getByRole('button', { name: '用示例数据试试' }).first().click()
+  await expect(page.getByTestId('demo-notice')).toBeVisible()
+  await page.goto('/progress')
+  const card = page.getByRole('link', { name: /从第一天起/ })
+  for (const value of values) await expect(card).toContainText(value)
 })
 
 test('Settings links to the intro page, and its back link returns', async ({ page }) => {

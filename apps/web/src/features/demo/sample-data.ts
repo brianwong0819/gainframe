@@ -7,6 +7,7 @@ import {
   dailyWeights,
   exerciseMuscles,
   type FoodDay,
+  fillFacts,
   type LocalDate,
   loadRules,
   type Meal,
@@ -21,6 +22,7 @@ import {
   type Profile,
   reportWeekStart,
   SAMPLE_MENU,
+  SAMPLE_COACH_TURN,
   SAMPLE_PLATEAU_ANALYSIS,
   SAMPLE_REPORT,
   strengthHistory,
@@ -35,6 +37,7 @@ import {
 } from '@gainframe/shared'
 
 import { newId } from '../../db/id'
+import type { CoachTurn } from '../../db/schema'
 import type { Locale } from '../../i18n/locale'
 
 // The sample data a stranger can load on an empty device (M7-01): eight weeks
@@ -104,6 +107,7 @@ export interface DemoData {
   bodyMetrics: BodyMetric[]
   weeklySummaries: WeeklySummaryRow[]
   plateauAnalyses: PlateauAnalysisRow[]
+  coachTurns: CoachTurn[]
 }
 
 // A small seeded generator (mulberry32), so the same day always gives the
@@ -451,6 +455,26 @@ export function demoData({
           },
         ]
 
+  // The coach's answer about the stalled bench press, asked an hour ago.
+  const HOUR_MS = 3_600_000
+  const facts = plateauAnalyses[0]?.snapshot.facts
+  const coachAnswer =
+    facts === undefined ? null : fillFacts(SAMPLE_COACH_TURN[locale].answer, facts, locale)
+  const coachTurns: CoachTurn[] =
+    coachAnswer === null
+      ? []
+      : [
+          {
+            id: newId(stamp - HOUR_MS),
+            askedAt: new Date(stamp - HOUR_MS).toISOString(),
+            question: SAMPLE_COACH_TURN[locale].question,
+            status: 'answered',
+            answer: coachAnswer,
+            reading: [...SAMPLE_COACH_TURN.reading],
+            failure: null,
+          },
+        ]
+
   return {
     plans: [plan],
     planDays,
@@ -464,5 +488,6 @@ export function demoData({
     bodyMetrics,
     weeklySummaries: [weekly],
     plateauAnalyses,
+    coachTurns,
   }
 }

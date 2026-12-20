@@ -5,7 +5,7 @@ import type { WeeklyReport } from './schemas/weekly-summary.ts'
 // The bilingual content of the sample data a stranger can load on an empty
 // device (M7-01, apps/web/src/features/demo): the foods a sample day is drawn
 // from, with typical figures for the portion, and the stored wording of the
-// sample's weekly report and plateau analysis.
+// sample's weekly report, plateau analysis and one question to the coach.
 
 interface SampleFood {
   zh: string
@@ -95,3 +95,21 @@ export const SAMPLE_PLATEAU_ANALYSIS: PlateauAnalysis = {
     next: 'Add {add_sets} of chest a week, for example one more press on day B.',
   },
 }
+
+// One question to the coach and its answer, as the coach screen would keep
+// them after a real call (M6-04), with the bench press analysis's `{fact}`
+// references, filled in when the sample loads. `reading` names the data tools
+// the answer was based on.
+export const SAMPLE_COACH_TURN = {
+  zh: {
+    question: '我的卧推为什么停了？',
+    answer:
+      '你的卧推最好的一次是 {best_set_weight} × {best_set_reps}，之后 {workouts_since}都没超过。这段时间胸部每周只有 {sets_week_chest}，低于 {zone_target_min}的增长区间，而体重在按计划增长，所以多半是胸的训练量不够。这周开始每周给胸部加 {add_sets}，比如在 B 天加一个推胸动作，两三周后再看卧推。',
+  },
+  en: {
+    question: 'Why has my bench press stalled?',
+    answer:
+      'Your best bench press was {best_set_weight} × {best_set_reps}, and the {workouts_since} since have not beaten it. Chest got only {sets_week_chest} a week in that time, under the {zone_target_min} growth range, while body weight is rising as planned, so chest volume is the likely cause. From this week, add {add_sets} of chest a week, for example one more press on day B, and check the bench press again in two or three weeks.',
+  },
+  reading: ['get_plateaus', 'get_exercise_progress', 'get_workouts'],
+} as const
