@@ -45,6 +45,7 @@ describe('removeSamplesFromAppDb', () => {
       equipment: 'barbell',
       defaultRestS: 90,
       cues: null,
+      logType: 'weight_reps',
     })
     const sampleSet = (await db.workoutSets.toArray())[0]
     if (sampleSet === undefined) throw new Error('no sample set')

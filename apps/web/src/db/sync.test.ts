@@ -39,6 +39,7 @@ const exercise: NewRow<Exercise> = {
   equipment: 'dumbbell',
   defaultRestS: 120,
   cues: null,
+  logType: 'weight_reps',
 }
 
 function tick() {

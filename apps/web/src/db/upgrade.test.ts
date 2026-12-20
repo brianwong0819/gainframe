@@ -47,7 +47,7 @@ describe('Dexie schema upgrades', () => {
     expect(await current.weeklySummaries.count()).toBe(0)
     expect(await current.coachTurns.count()).toBe(0)
     expect(await current.progressionSettings.count()).toBe(0)
-    expect(current.verno).toBe(25)
+    expect(current.verno).toBe(26)
     current.close()
   })
 
@@ -79,9 +79,11 @@ describe('Dexie schema upgrades', () => {
       secondaryMuscles: [],
       // Version 25.
       cues: null,
+      // Version 26.
+      logType: 'weight_reps',
     })
     expect(await v3.outbox.count()).toBe(0)
-    expect(v3.verno).toBe(25)
+    expect(v3.verno).toBe(26)
     v3.close()
   })
 
@@ -185,7 +187,7 @@ describe('Dexie schema upgrades', () => {
     expect(v5.tables.map((table) => table.name)).not.toContain('templates')
     expect(await v5.settings.count()).toBe(0)
     expect(await v5.outbox.count()).toBe(0)
-    expect(v5.verno).toBe(25)
+    expect(v5.verno).toBe(26)
     v5.close()
   })
 
@@ -234,7 +236,7 @@ describe('Dexie schema upgrades', () => {
       planNote: null,
     })
     expect(await v6.outbox.count()).toBe(0)
-    expect(v6.verno).toBe(25)
+    expect(v6.verno).toBe(26)
     v6.close()
   })
 
@@ -299,7 +301,7 @@ describe('Dexie schema upgrades', () => {
     expect(await v7.planItems.get(item.id)).toEqual({ ...item, note: null })
     expect(await v7.workoutExercises.get(slot.id)).toEqual({ ...slot, planNote: null })
     expect(await v7.outbox.count()).toBe(0)
-    expect(v7.verno).toBe(25)
+    expect(v7.verno).toBe(26)
     v7.close()
   })
 
@@ -348,7 +350,7 @@ describe('Dexie schema upgrades', () => {
       restEndsAt: null,
     })
     expect(await v8.outbox.count()).toBe(0)
-    expect(v8.verno).toBe(25)
+    expect(v8.verno).toBe(26)
     v8.close()
   })
 
@@ -436,7 +438,7 @@ describe('Dexie schema upgrades', () => {
       slot(1, 0).id,
       slot(2, 0).id,
     ])
-    expect(v9.verno).toBe(25)
+    expect(v9.verno).toBe(26)
     v9.close()
   })
 
@@ -473,7 +475,7 @@ describe('Dexie schema upgrades', () => {
     expect(await v10.meals.where('localDate').equals('2026-11-22').count()).toBe(0)
     expect(await v10.profiles.count()).toBe(0)
     expect(await v10.outbox.count()).toBe(1)
-    expect(v10.verno).toBe(25)
+    expect(v10.verno).toBe(26)
     v10.close()
   })
 
@@ -528,7 +530,7 @@ describe('Dexie schema upgrades', () => {
     })
     expect(await v12.bodyMetrics.where('localDate').equals('2026-11-23').count()).toBe(0)
     expect(await v12.outbox.count()).toBe(0)
-    expect(v12.verno).toBe(25)
+    expect(v12.verno).toBe(26)
     v12.close()
   })
 
@@ -620,7 +622,7 @@ describe('Dexie schema upgrades', () => {
     const v15 = new GainframeDb('upgrade', options)
     expect(await v15.pendingPhotos.where('localDate').equals('2026-11-24').count()).toBe(0)
     expect(await v15.foods.count()).toBe(1)
-    expect(v15.verno).toBe(25)
+    expect(v15.verno).toBe(26)
     v15.close()
   })
 
@@ -780,7 +782,7 @@ describe('Dexie schema upgrades', () => {
       kcalTargetSetAt: goals.updatedAt,
     })
     expect(await v19.outbox.count()).toBe(0)
-    expect(v19.verno).toBe(25)
+    expect(v19.verno).toBe(26)
     v19.close()
   })
 
@@ -860,8 +862,73 @@ describe('Dexie schema upgrades', () => {
     v24.close()
 
     const v25 = new GainframeDb('upgrade', options)
-    expect(await v25.exercises.get(exercise.id)).toEqual({ ...exercise, cues: null })
+    expect(await v25.exercises.get(exercise.id)).toEqual({
+      ...exercise,
+      cues: null,
+      logType: 'weight_reps',
+    })
     expect(await v25.outbox.count()).toBe(0)
     v25.close()
+  })
+
+  it('makes version 25 exercises and sets weight and reps in version 26, without queuing them', async () => {
+    const indexedDB = new IDBFactory()
+    const options = { indexedDB, IDBKeyRange }
+    const row = {
+      createdAt: '2026-12-01T10:00:00.000Z',
+      updatedAt: '2026-12-01T10:00:00.000Z',
+      deletedAt: null,
+      userId: null,
+    }
+    const exercise = {
+      ...row,
+      id: '01960000-0000-7000-8000-000000000007',
+      nameZh: null,
+      nameEn: 'Seal row',
+      muscle: 'back',
+      secondaryMuscles: [],
+      equipment: 'barbell',
+      defaultRestS: 90,
+      cues: null,
+    }
+    const set = {
+      ...row,
+      id: '01960000-0000-7000-8000-000000000008',
+      workoutExerciseId: '01960000-0000-7000-8000-000000000009',
+      workoutId: '01960000-0000-7000-8000-00000000000a',
+      exerciseId: exercise.id,
+      position: 0,
+      kind: 'working',
+      weightKg: 60,
+      reps: 8,
+      rpe: null,
+      completedAt: '2026-12-01T10:05:00.000Z',
+    }
+
+    const v25 = new Dexie('upgrade', options)
+    v25.version(1).stores(STORES_V1)
+    v25.version(2).stores({ errors: '++seq' })
+    for (const version of [3, 4]) v25.version(version).stores({})
+    v25.version(5).stores({ templates: null, templateItems: null, plans: 'id', settings: 'key' })
+    for (const version of [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]) {
+      v25.version(version).stores({})
+    }
+    v25.version(24).stores({ progressionSettings: 'id' })
+    v25.version(25).stores({})
+    await v25.table('exercises').add(exercise)
+    await v25.table('workoutSets').add(set)
+    v25.close()
+
+    const v26 = new GainframeDb('upgrade', options)
+    expect(await v26.exercises.get(exercise.id)).toEqual({ ...exercise, logType: 'weight_reps' })
+    expect(await v26.workoutSets.get(set.id)).toEqual({
+      ...set,
+      durationS: null,
+      distanceM: null,
+      level: null,
+      energyKcal: null,
+    })
+    expect(await v26.outbox.count()).toBe(0)
+    v26.close()
   })
 })

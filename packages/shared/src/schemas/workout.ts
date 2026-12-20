@@ -72,7 +72,10 @@ export const workoutExerciseSchema = syncedRowSchema
 // `workoutId` and `exerciseId` copy the slot's values when the set is created and
 // never change, so history and "last time" can query sets by exercise directly.
 // `position` orders the sets within their slot. For a bodyweight exercise
-// `weightKg` is the added load (0 = bodyweight only).
+// `weightKg` is the added load (0 = bodyweight only). A timed or cardio set
+// (M1-14) has 0 reps and its time in `durationS`; a cardio set also has 0 kg
+// and may have a distance, the machine's level and the machine's energy
+// figure. All four are null on a weight-and-reps set (`setFitsLogType`).
 export const workoutSetSchema = syncedRowSchema.extend({
   workoutExerciseId: z.uuid(),
   workoutId: z.uuid(),
@@ -83,6 +86,10 @@ export const workoutSetSchema = syncedRowSchema.extend({
   reps: z.int().min(0).max(1000),
   rpe: z.number().min(1).max(10).multipleOf(0.5).nullable(),
   completedAt: instantSchema.nullable(),
+  durationS: z.int().min(1).max(86_400).nullable(),
+  distanceM: z.number().positive().max(1_000_000).nullable(),
+  level: z.number().min(0).max(100).nullable(),
+  energyKcal: z.int().min(0).max(10_000).nullable(),
 })
 
 export type Workout = z.infer<typeof workoutSchema>

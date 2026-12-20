@@ -35,6 +35,7 @@ const exercise: NewRow<Exercise> = {
   equipment: 'dumbbell',
   defaultRestS: 120,
   cues: null,
+  logType: 'weight_reps',
 }
 
 function newWorkout() {
@@ -75,6 +76,10 @@ function newSet(workoutId: string, position: number, workoutExerciseId = BENCH) 
     weightKg: 60,
     reps: 8,
     rpe: null,
+    durationS: null,
+    distanceM: null,
+    level: null,
+    energyKcal: null,
     completedAt: clock.toISOString(),
   })
 }

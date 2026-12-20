@@ -15,6 +15,7 @@ const sampleExercise: NewRow<Exercise> = {
   equipment: 'barbell',
   defaultRestS: 120,
   cues: null,
+  logType: 'weight_reps',
 }
 
 export async function logSampleWorkout(repos: Repositories, now: Date): Promise<void> {
@@ -51,6 +52,10 @@ export async function logSampleWorkout(repos: Repositories, now: Date): Promise<
       weightKg,
       reps: 8,
       rpe: null,
+      durationS: null,
+      distanceM: null,
+      level: null,
+      energyKcal: null,
       completedAt: at,
     })
   }

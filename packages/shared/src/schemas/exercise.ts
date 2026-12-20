@@ -31,6 +31,12 @@ export const equipmentSchema = z.enum([
 // Compound exercises move several joints and get longer default rests.
 export const mechanicSchema = z.enum(['compound', 'isolation'])
 
+// What a set of the exercise records (M1-14). weight_reps: load and reps, every
+// exercise before M1-14. duration: a hold or carry timed in seconds, its
+// `weightKg` the added load as for a bodyweight exercise. cardio: time, with an
+// optional distance, machine level and the machine's own energy figure.
+export const logTypeSchema = z.enum(['weight_reps', 'duration', 'cardio'])
+
 const exerciseNameSchema = z.string().trim().min(1).max(80)
 export const restSecondsSchema = z.int().min(0).max(3600)
 
@@ -71,6 +77,7 @@ export const exerciseSchema = syncedRowSchema
     equipment: equipmentSchema,
     defaultRestS: restSecondsSchema,
     cues: customExerciseCuesSchema.nullable(),
+    logType: logTypeSchema,
   })
   .refine((exercise) => exercise.nameZh !== null || exercise.nameEn !== null, {
     error: 'An exercise needs a Chinese or an English name',
@@ -80,6 +87,7 @@ export const exerciseSchema = syncedRowSchema
 
 // A built-in exercise: shipped as a constant with a fixed ID, never stored or synced
 // (ADR-0003). `aliases` are extra search terms such as abbreviations ("RDL").
+// `logType` is left out for a weight-and-reps exercise, which most are.
 export const builtInExerciseSchema = z
   .object({
     id: z.uuidv7(),
@@ -91,6 +99,7 @@ export const builtInExerciseSchema = z
     equipment: equipmentSchema,
     mechanic: mechanicSchema,
     defaultRestS: restSecondsSchema,
+    logType: logTypeSchema.optional(),
   })
   .refine(secondaryAreDistinct, secondaryIssue)
 
@@ -108,6 +117,7 @@ export type MuscleGroup = z.infer<typeof muscleGroupSchema>
 export type Equipment = z.infer<typeof equipmentSchema>
 export type Exercise = z.infer<typeof exerciseSchema>
 export type Mechanic = z.infer<typeof mechanicSchema>
+export type LogType = z.infer<typeof logTypeSchema>
 export type BuiltInExercise = z.infer<typeof builtInExerciseSchema>
 export type ExerciseCues = z.infer<typeof exerciseCuesSchema>
 export type CustomExerciseCues = z.infer<typeof customExerciseCuesSchema>

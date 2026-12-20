@@ -284,6 +284,10 @@ export function demoData({
           weightKg: target.kg,
           reps: short ? target.reps - 1 : target.reps,
           rpe: null,
+          durationS: null,
+          distanceM: null,
+          level: null,
+          energyKcal: null,
           completedAt: new Date(clock).toISOString(),
         })
       }

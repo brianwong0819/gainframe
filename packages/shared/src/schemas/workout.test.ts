@@ -22,6 +22,10 @@ const validSet = {
   reps: 8,
   rpe: 8.5,
   completedAt: '2026-11-08T10:05:00.000Z',
+  durationS: null,
+  distanceM: null,
+  level: null,
+  energyKcal: null,
 }
 
 describe('workoutSetSchema', () => {
@@ -38,6 +42,14 @@ describe('workoutSetSchema', () => {
     expect(workoutSetSchema.safeParse({ ...validSet, weightKg: -1 }).success).toBe(false)
     expect(workoutSetSchema.safeParse({ ...validSet, reps: 7.5 }).success).toBe(false)
     expect(workoutSetSchema.safeParse({ ...validSet, rpe: 8.25 }).success).toBe(false)
+  })
+
+  it('accepts a cardio set and rejects a zero time, a zero distance or a fractional energy', () => {
+    const climb = { ...validSet, weightKg: 0, reps: 0, durationS: 1200, level: 8, energyKcal: 210 }
+    expect(workoutSetSchema.safeParse(climb).success).toBe(true)
+    expect(workoutSetSchema.safeParse({ ...climb, durationS: 0 }).success).toBe(false)
+    expect(workoutSetSchema.safeParse({ ...climb, distanceM: 0 }).success).toBe(false)
+    expect(workoutSetSchema.safeParse({ ...climb, energyKcal: 210.5 }).success).toBe(false)
   })
 
   it('requires optional fields to be present as null, not omitted', () => {
@@ -140,6 +152,7 @@ describe('exerciseSchema', () => {
     equipment: 'dumbbell',
     defaultRestS: 120,
     cues: null,
+    logType: 'weight_reps',
   }
 
   it('accepts an exercise named in one language', () => {

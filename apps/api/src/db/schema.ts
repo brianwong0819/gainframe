@@ -58,6 +58,7 @@ export const exercises = pgTable(
     equipment: text('equipment').notNull(),
     defaultRestS: integer('default_rest_s').notNull(),
     cues: jsonb('cues'),
+    logType: text('log_type').notNull().default('weight_reps'),
   },
   pullIndex('exercises'),
 )
@@ -146,6 +147,10 @@ export const workoutSets = pgTable(
     reps: integer('reps').notNull(),
     rpe: doublePrecision('rpe'),
     completedAt: instant('completed_at'),
+    durationS: integer('duration_s'),
+    distanceM: doublePrecision('distance_m'),
+    level: doublePrecision('level'),
+    energyKcal: integer('energy_kcal'),
   },
   pullIndex('workout_sets'),
 )

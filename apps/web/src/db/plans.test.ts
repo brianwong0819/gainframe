@@ -288,6 +288,10 @@ describe('plan store', () => {
         weightKg: 60,
         reps,
         rpe: null,
+        durationS: null,
+        distanceM: null,
+        level: null,
+        energyKcal: null,
         completedAt: workout.startedAt,
       })
     }

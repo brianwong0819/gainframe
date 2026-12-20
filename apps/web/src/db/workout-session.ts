@@ -194,6 +194,10 @@ export function createWorkoutSession(
       ...values,
       reps: history.previous.length > 0 ? values.reps : (slot.repsMin ?? values.reps),
       rpe: null,
+      durationS: null,
+      distanceM: null,
+      level: null,
+      energyKcal: null,
       completedAt: null,
     })
   }

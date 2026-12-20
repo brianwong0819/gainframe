@@ -66,6 +66,10 @@ function set(fields: Partial<WorkoutSet> & Pick<WorkoutSet, 'weightKg' | 'reps'>
     position: nextId,
     kind: 'working',
     rpe: null,
+    durationS: null,
+    distanceM: null,
+    level: null,
+    energyKcal: null,
     completedAt: `2026-11-05T10:${String(nextId % 60).padStart(2, '0')}:00.000Z`,
     ...fields,
   }

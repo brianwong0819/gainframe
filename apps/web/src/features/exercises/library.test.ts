@@ -28,6 +28,7 @@ function custom(fields: Partial<Exercise> & Pick<Exercise, 'id' | 'createdAt'>):
     equipment: 'barbell',
     defaultRestS: 90,
     cues: null,
+    logType: 'weight_reps',
     ...fields,
   }
 }
@@ -98,6 +99,7 @@ describe('draftToExercise', () => {
       defaultRestS: 90,
       cuesZh: '',
       cuesEn: '',
+      logType: 'weight_reps',
     })
     expect(values.nameZh).toBeNull()
     expect(values.nameEn).toBe('Landmine press')
@@ -129,6 +131,16 @@ describe('exerciseDraft', () => {
     expect(draft.cuesZh).toBe('胸贴靠垫\n肘往后拉')
     expect(draft.cuesEn).toBe('')
     expect(draftToExercise({ ...draft, muscle: exercise.muscle }).cues).toEqual(exercise.cues)
+  })
+
+  it('keeps the log type through an edit', () => {
+    const exercise = custom({
+      id: '01960000-0000-7000-8000-000000000011',
+      createdAt: '2026-12-01T00:00:00.000Z',
+      logType: 'duration',
+    })
+    const draft = exerciseDraft(exercise)
+    expect(draftToExercise({ ...draft, muscle: exercise.muscle }).logType).toBe('duration')
   })
 })
 

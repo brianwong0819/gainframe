@@ -27,6 +27,7 @@ function newExercise(nameZh: string) {
     equipment: 'dumbbell',
     defaultRestS: 120,
     cues: null,
+    logType: 'weight_reps',
   })
 }
 

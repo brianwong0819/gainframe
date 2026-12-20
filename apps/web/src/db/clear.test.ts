@@ -26,6 +26,7 @@ describe('clearAllData', () => {
       equipment: 'dumbbell',
       defaultRestS: 120,
       cues: null,
+      logType: 'weight_reps',
     })
     await db.settings.put({ key: 'signInCardDismissed', value: 'true' })
     await db.errors.add({

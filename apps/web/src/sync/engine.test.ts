@@ -38,6 +38,7 @@ const exercise: NewRow<Exercise> = {
   equipment: 'dumbbell',
   defaultRestS: 120,
   cues: null,
+  logType: 'weight_reps',
 }
 
 const idOf = z.object({ id: z.string() })

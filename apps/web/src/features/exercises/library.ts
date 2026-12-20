@@ -82,6 +82,8 @@ export interface ExerciseDraft extends MuscleSelection {
   // Form cues as typed, one per line.
   cuesZh: string
   cuesEn: string
+  // Kept as it is: the form does not offer a choice yet (M1-14).
+  logType: Exercise['logType']
 }
 
 // One tap on a muscle in the form. The first muscle tapped becomes the primary
@@ -121,6 +123,7 @@ export function newDraft(name: string, muscle: MuscleGroup | null): ExerciseDraf
     defaultRestS: 90,
     cuesZh: '',
     cuesEn: '',
+    logType: 'weight_reps',
   }
 }
 
@@ -135,6 +138,7 @@ export function exerciseDraft(exercise: Exercise): ExerciseDraft {
     defaultRestS: exercise.defaultRestS,
     cuesZh: exercise.cues?.zh.join('\n') ?? '',
     cuesEn: exercise.cues?.en.join('\n') ?? '',
+    logType: exercise.logType,
   }
 }
 
@@ -151,6 +155,7 @@ export function lookupDraft(
     defaultRestS: exercise.defaultRestS,
     cuesZh: exercise.cues.zh.join('\n'),
     cuesEn: exercise.cues.en.join('\n'),
+    logType: 'weight_reps',
   }
 }
 
@@ -184,5 +189,6 @@ export function draftToExercise(draft: ExerciseDraft & { muscle: MuscleGroup }):
     equipment: draft.equipment,
     defaultRestS: draft.defaultRestS,
     cues: cues.zh.length + cues.en.length > 0 ? cues : null,
+    logType: draft.logType,
   }
 }

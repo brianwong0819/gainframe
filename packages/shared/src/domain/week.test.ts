@@ -188,6 +188,10 @@ describe('weeklyVolume', () => {
       weightKg: 50,
       reps: 10,
       rpe: null,
+      durationS: null,
+      distanceM: null,
+      level: null,
+      energyKcal: null,
       completedAt: '2026-11-01T10:00:00.000Z',
       ...fields,
     }
