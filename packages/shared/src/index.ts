@@ -384,7 +384,12 @@ export {
   type PlanTemplateSplit,
 } from './schemas/plan-template.ts'
 export { PLAN_TEMPLATES } from './plan-templates.ts'
-export { SAMPLE_MENU, SAMPLE_PLATEAU_ANALYSIS, SAMPLE_REPORT } from './sample-content.ts'
+export {
+  SAMPLE_COACH_TURN,
+  SAMPLE_MENU,
+  SAMPLE_PLATEAU_ANALYSIS,
+  SAMPLE_REPORT,
+} from './sample-content.ts'
 export { planTemplateEquipment, planTemplateWeeklySets } from './domain/plan-template.ts'
 export {
   type ActivityLevel,

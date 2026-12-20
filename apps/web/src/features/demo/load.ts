@@ -16,6 +16,7 @@ const SAMPLE_TABLES = [
   'bodyMetrics',
   'weeklySummaries',
   'plateauAnalyses',
+  'coachTurns',
 ] as const
 
 /**

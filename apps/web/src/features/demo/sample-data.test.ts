@@ -11,6 +11,7 @@ import {
   plateauAnalysisRowSchema,
   profileSchema,
   referenceIssues,
+  SAMPLE_COACH_TURN,
   reportWeekStart,
   toLocalDate,
   weeklySummaryRowSchema,
@@ -50,7 +51,10 @@ describe('demoData', () => {
       expect(rows.length, table).toBeGreaterThan(0)
       for (const row of rows) expect(schema.safeParse(row).success, table).toBe(true)
     }
-    const all = Object.values(data).flatMap(
+    // Coach turns stay on the device (ADR-0012), so they carry no sync fields.
+    const { coachTurns, ...synced } = data
+    expect(coachTurns.length).toBe(1)
+    const all = Object.values(synced).flatMap(
       (rows: readonly { id: string; userId: string | null; deletedAt: string | null }[]) => rows,
     )
     expect(all.every((row) => row.userId === null && row.deletedAt === null)).toBe(true)
@@ -98,6 +102,17 @@ describe('demoData', () => {
       expect(referenceIssues(text.next, facts)).toEqual([])
     }
     expect(facts.sets_week_chest?.value).toBeLessThan(facts.zone_target_min?.value ?? 0)
+  })
+
+  it("answers the coach question with last week's figures, in both languages", () => {
+    const [turn] = data.coachTurns
+    expect(data.coachTurns).toHaveLength(1)
+    expect(turn?.status).toBe('answered')
+    expect(turn?.answer).not.toMatch(/[{}]/)
+    const facts = data.weeklySummaries[0]?.snapshot.facts ?? {}
+    for (const { answer } of [SAMPLE_COACH_TURN.zh, SAMPLE_COACH_TURN.en]) {
+      expect(referenceIssues(answer, facts)).toEqual([])
+    }
   })
 
   // Builds the sample 68 times, about 3.5 s alone and over the 5 s default on

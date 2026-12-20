@@ -5,7 +5,7 @@ import type { WeeklyReport } from './schemas/weekly-summary.ts'
 // The bilingual content of the sample data a stranger can load on an empty
 // device (M7-01, apps/web/src/features/demo): the foods a sample day is drawn
 // from, with typical figures for the portion, and the stored wording of the
-// sample's weekly report and plateau analysis.
+// sample's weekly report, plateau analysis and one question to the coach.
 
 interface SampleFood {
   zh: string
@@ -95,3 +95,21 @@ export const SAMPLE_PLATEAU_ANALYSIS: PlateauAnalysis = {
     next: 'Add {add_sets} of chest a week, for example one more press on day B.',
   },
 }
+
+// One question to the coach and its answer, as the coach screen would keep
+// them after a real call (M6-04), with last week's report `{fact}`
+// references, filled in when the sample loads. `reading` names the data tools
+// the answer was based on.
+export const SAMPLE_COACH_TURN = {
+  zh: {
+    question: '上周练得怎么样？这周要改什么？',
+    answer:
+      '上周你完成 {workouts}，共 {sets_done}，节奏很稳。蛋白质平均每天 {protein_avg}，{protein_days_met}达到 {protein_target} 的目标；体重变化 {weight_change}，正好在增肌期每周 {target_rate_min_pct} 到 {target_rate_max_pct} 的范围里，说明吃的量合适。这周照旧练三次、照旧吃，只有卧推要改：它已经几周没涨，按停滞卡的建议给胸部加组。',
+  },
+  en: {
+    question: 'How did last week go, and what should I change this week?',
+    answer:
+      'You trained {workouts} last week, {sets_done} in all, a steady rhythm. Protein averaged {protein_avg} a day and met the {protein_target} target on {protein_days_met}; body weight changed by {weight_change}, right inside the bulking range of {target_rate_min_pct} to {target_rate_max_pct} a week, so you are eating the right amount. Keep the three workouts and the same meals this week. The one change is the bench press: it has been flat for weeks, so add the chest sets its plateau card suggests.',
+  },
+  reading: ['get_workouts', 'get_nutrition_summary', 'get_weight_trend'],
+} as const
