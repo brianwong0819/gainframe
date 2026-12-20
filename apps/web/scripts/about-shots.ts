@@ -26,6 +26,12 @@ const shots: { name: string; path: string; ready: (page: Page) => Promise<unknow
 
 const locales = { zh: 'zh-CN', en: 'en-GB' } as const
 
+// The pictures show today at 12:30 in Kuala Lumpur, whenever the script runs,
+// so the two foods logged below carry a lunchtime rather than the run's clock.
+const timezoneId = 'Asia/Kuala_Lumpur'
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: timezoneId }).format(new Date())
+const lunchtime = new Date(`${today}T12:30:00+08:00`)
+
 const out = path.join('public', 'about')
 mkdirSync(out, { recursive: true })
 
@@ -45,7 +51,9 @@ try {
         colorScheme,
         reducedMotion: 'reduce',
         serviceWorkers: 'block',
+        timezoneId,
       })
+      await context.clock.setFixedTime(lunchtime)
       const page = await context.newPage()
       await page.goto('/')
       await page.getByRole('button', { name: /示例数据|sample data/i }).click()
