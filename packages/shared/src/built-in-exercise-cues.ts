@@ -1284,6 +1284,138 @@ export const BUILT_IN_EXERCISE_CUES: readonly ExerciseCues[] = [
       'Lower slowly, keeping the lower back down',
     ],
   },
+  {
+    zh: ['手肘在肩膀正下方', '从头到脚跟保持一条直线，臀部不塌不翘', '收紧腹部和臀部，正常呼吸'],
+    en: [
+      'Elbows directly under the shoulders',
+      'Hold a straight line from head to heels; hips neither sag nor pike',
+      'Brace the abs and glutes and keep breathing',
+    ],
+  },
+  {
+    zh: ['手肘在肩膀正下方，双脚叠放', '髋部抬高，身体成一条直线', '做完一侧再换另一侧，时间相同'],
+    en: [
+      'Elbow under the shoulder, feet stacked',
+      'Lift the hips so the body forms a straight line',
+      'Hold each side for the same time',
+    ],
+  },
+  {
+    zh: ['全握单杠，双手比肩稍宽', '肩膀放松下沉，身体自然伸直', '握不住时再松手，不要甩动'],
+    en: [
+      'Full grip on the bar, hands slightly wider than the shoulders',
+      'Let the body hang long without swinging',
+      'Let go only when the grip gives out',
+    ],
+  },
+  {
+    zh: ['背部贴墙，大腿与地面平行', '膝盖在脚踝正上方，不超过脚尖', '重心放在脚跟，双手不要压腿'],
+    en: [
+      'Back flat on the wall, thighs parallel to the floor',
+      'Knees over the ankles, not past the toes',
+      'Weight in the heels; keep the hands off the legs',
+    ],
+  },
+  {
+    zh: [
+      '双手各提一个重物，站直挺胸',
+      '肩膀下沉，核心收紧，身体不晃',
+      '小步快走，负重写单手的重量',
+    ],
+    en: [
+      'Hold a weight in each hand, stand tall',
+      'Shoulders down, core braced, no leaning',
+      'Walk with short quick steps; log the load per hand',
+    ],
+  },
+  {
+    zh: ['下背压紧地面', '双腿和肩膀离地，手臂伸过头顶', '下背离地时把腿抬高一点'],
+    en: [
+      'Press the lower back into the floor',
+      'Lift the legs and shoulders, arms overhead',
+      'Raise the legs if the lower back lifts',
+    ],
+  },
+  {
+    zh: ['站直，不要趴在扶手上撑体重', '整只脚踩上台阶，脚跟发力', '选能说短句的档位'],
+    en: [
+      'Stand tall; do not lean on the rails',
+      'Step with the whole foot and drive through the heel',
+      'Pick a level where you can still speak in short sentences',
+    ],
+  },
+  {
+    zh: ['步幅自然，脚跟先着地', '手臂自然摆动，不抓扶手', '坡度可以记在详情里'],
+    en: [
+      'Natural stride, heel first',
+      'Swing the arms; keep the hands off the rails',
+      'Log the incline in the details if the machine shows it',
+    ],
+  },
+  {
+    zh: ['坡度通常设 8–15%', '身体略微前倾，不抓扶手', '坡度记在详情里，下次可以比较'],
+    en: [
+      'Set the incline to about 8–15%',
+      'Lean slightly forward; keep the hands off the rails',
+      'Log the incline in the details to compare next time',
+    ],
+  },
+  {
+    zh: ['步频快一点，落地在身体正下方', '上身放松，肩膀不耸', '坡度设 1% 更接近户外跑'],
+    en: [
+      'Quick cadence, feet landing under the body',
+      'Relax the upper body; keep the shoulders down',
+      'A 1% incline is closer to running outdoors',
+    ],
+  },
+  {
+    zh: [
+      '座椅高度：踩到最低点时膝盖微弯',
+      '膝盖对准脚尖，不向内扣',
+      '档位和平均心率可以记在详情里',
+    ],
+    en: [
+      'Seat height: a slight knee bend at the bottom of the stroke',
+      'Keep the knees in line with the toes',
+      'Log the level and average heart rate in the details',
+    ],
+  },
+  {
+    zh: ['手推脚踩同时发力', '越用力阻力越大，冲刺要短', '机器上的热量可以记在详情里'],
+    en: [
+      'Push with the arms and drive with the legs together',
+      'Resistance rises with effort; keep sprints short',
+      "Log the machine's calories in the details",
+    ],
+  },
+  {
+    zh: [
+      '顺序：腿蹬、身体后仰、手拉',
+      '回程反过来：手先出、身体前倾、再屈膝',
+      '阻力 4–6 通常就够，靠蹬腿加快',
+    ],
+    en: [
+      'Order: legs, then body, then arms',
+      'Return in reverse: arms, body, then bend the knees',
+      'A damper of 4–6 is enough; go faster by driving the legs',
+    ],
+  },
+  {
+    zh: ['站直，脚跟不离开踏板', '手臂和腿一起用力', '档位可以记在详情里'],
+    en: [
+      'Stand tall with the heels on the pedals',
+      'Work the arms and legs together',
+      'Log the level in the details',
+    ],
+  },
+  {
+    zh: ['用手腕转绳，手肘贴近身体', '前脚掌轻跳，离地不用高', '绳长：踩住中间，手柄到腋下'],
+    en: [
+      'Turn the rope with the wrists, elbows close to the body',
+      'Bounce lightly on the balls of the feet',
+      'Rope length: stand on the middle, handles reach the armpits',
+    ],
+  },
 ]
 
 // The cues of a built-in exercise; undefined for any other ID.
