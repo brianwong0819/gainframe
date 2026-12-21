@@ -1,6 +1,6 @@
 'use client'
 
-import { builtInExerciseCues } from '@gainframe/shared'
+import { builtInExerciseCues, exerciseLogType } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 
@@ -25,6 +25,8 @@ export function ExerciseDetail({
   const t = useTranslations('exerciseDetail')
   const tMuscle = useTranslations('muscle')
   const tEquipment = useTranslations('equipment')
+  const tLogType = useTranslations('logType')
+  const logType = exerciseLogType(exercise)
   const locale = useLocale()
   const done = useBestSets()?.has(exercise.id) ?? false
   const cues = exercise.custom
@@ -40,7 +42,11 @@ export function ExerciseDetail({
     { label: t('primary'), value: primary },
     { label: t('secondary'), value: secondary },
     { label: t('equipment'), value: tEquipment(exercise.equipment) },
-    ...(exercise.custom ? [] : [{ label: t('mechanic'), value: t(exercise.mechanic) }]),
+    ...(logType === 'weight_reps' ? [] : [{ label: t('logType'), value: tLogType(logType) }]),
+    // Compound or isolation says nothing about a cardio bout.
+    ...(exercise.custom || logType === 'cardio'
+      ? []
+      : [{ label: t('mechanic'), value: t(exercise.mechanic) }]),
   ]
 
   return (
@@ -82,10 +88,13 @@ export function ExerciseDetail({
             <dd className="text-right text-body text-ink">{value}</dd>
           </div>
         ))}
-        <div className="flex items-baseline justify-between gap-12 border-t border-line py-12">
-          <dt className="text-label text-ink-2">{t('rest')}</dt>
-          <dd className="num text-body text-ink">{formatRest(exercise.defaultRestS)}</dd>
-        </div>
+        {/* Cardio starts no rest timer, so it has no rest to show. */}
+        {logType !== 'cardio' && (
+          <div className="flex items-baseline justify-between gap-12 border-t border-line py-12">
+            <dt className="text-label text-ink-2">{t('rest')}</dt>
+            <dd className="num text-body text-ink">{formatRest(exercise.defaultRestS)}</dd>
+          </div>
+        )}
       </dl>
       {done && (
         <PressableLink

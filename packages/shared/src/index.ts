@@ -334,6 +334,7 @@ export {
   exerciseCuesSchema,
   exerciseSchema,
   type LogType,
+  logTypeSchema,
   type Mechanic,
   mechanicSchema,
   type MuscleGroup,

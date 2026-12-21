@@ -4,6 +4,8 @@ import {
   type Equipment,
   equipmentSchema,
   type Exercise,
+  type LogType,
+  logTypeSchema,
   type MuscleGroup,
   muscleGroupSchema,
 } from '@gainframe/shared'
@@ -123,6 +125,7 @@ export function ExerciseForm({
   const t = useTranslations('exerciseForm')
   const tLookup = useTranslations('exerciseLookup')
   const tEquipment = useTranslations('equipment')
+  const tLogType = useTranslations('logType')
   const [draft, setDraft] = useState(initial)
   const [missingName, setMissingName] = useState(false)
   const [missingMuscle, setMissingMuscle] = useState(false)
@@ -224,6 +227,28 @@ export function ExerciseForm({
         </p>
       )}
 
+      <ChoiceGroup<LogType>
+        label={t('logType')}
+        options={logTypeSchema.options}
+        value={draft.logType}
+        onChange={(value) => {
+          // Cardio is mostly a machine working the whole body: a new exercise
+          // takes those unless the user already chose a muscle or equipment.
+          const fresh = editing === null
+          setDraft((current) => ({
+            ...current,
+            logType: value,
+            muscle: value === 'cardio' && current.muscle === null ? 'full_body' : current.muscle,
+            equipment:
+              fresh && value === 'cardio' && current.equipment === initial.equipment
+                ? 'machine'
+                : current.equipment,
+          }))
+          setMissingMuscle(false)
+        }}
+        optionLabel={(option) => tLogType(option)}
+      />
+
       <MusclePicker
         draft={draft}
         missing={missingMuscle}
@@ -243,34 +268,37 @@ export function ExerciseForm({
         optionLabel={(option) => tEquipment(option)}
       />
 
-      <div className="flex items-center justify-between gap-12">
-        <span className={groupLabelClass}>{t('rest')}</span>
-        <div className="flex items-center gap-8">
-          <Pressable
-            aria-label={t('restLess')}
-            disabled={draft.defaultRestS <= 0}
-            onClick={() => {
-              set('defaultRestS', Math.max(0, draft.defaultRestS - REST_STEP_S))
-            }}
-            className="num rounded-full bg-sunk px-16 py-12 text-label disabled:text-ink-3"
-          >
-            −15s
-          </Pressable>
-          <output aria-live="polite" className="num min-w-0 px-8 text-section">
-            {formatRest(draft.defaultRestS)}
-          </output>
-          <Pressable
-            aria-label={t('restMore')}
-            disabled={draft.defaultRestS >= REST_MAX_S}
-            onClick={() => {
-              set('defaultRestS', Math.min(REST_MAX_S, draft.defaultRestS + REST_STEP_S))
-            }}
-            className="num rounded-full bg-sunk px-16 py-12 text-label disabled:text-ink-3"
-          >
-            +15s
-          </Pressable>
+      {/* Cardio starts no rest timer, so it has no rest to set. */}
+      {draft.logType !== 'cardio' && (
+        <div className="flex items-center justify-between gap-12">
+          <span className={groupLabelClass}>{t('rest')}</span>
+          <div className="flex items-center gap-8">
+            <Pressable
+              aria-label={t('restLess')}
+              disabled={draft.defaultRestS <= 0}
+              onClick={() => {
+                set('defaultRestS', Math.max(0, draft.defaultRestS - REST_STEP_S))
+              }}
+              className="num rounded-full bg-sunk px-16 py-12 text-label disabled:text-ink-3"
+            >
+              −15s
+            </Pressable>
+            <output aria-live="polite" className="num min-w-0 px-8 text-section">
+              {formatRest(draft.defaultRestS)}
+            </output>
+            <Pressable
+              aria-label={t('restMore')}
+              disabled={draft.defaultRestS >= REST_MAX_S}
+              onClick={() => {
+                set('defaultRestS', Math.min(REST_MAX_S, draft.defaultRestS + REST_STEP_S))
+              }}
+              className="num rounded-full bg-sunk px-16 py-12 text-label disabled:text-ink-3"
+            >
+              +15s
+            </Pressable>
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="flex flex-col gap-8">
         {cuesField(cuesZhId, 'cuesZh', 'zh-Hans')}

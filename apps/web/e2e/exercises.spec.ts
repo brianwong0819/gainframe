@@ -78,3 +78,21 @@ test('a name the library lacks can be looked up by an AI member, and created by 
   )
   await expect(page.getByRole('textbox', { name: '动作要点（中文）' })).toHaveValue('')
 })
+
+test('a new exercise can be logged as cardio, which shows no rest', async ({ page }) => {
+  const list = page.getByRole('list', { name: '动作' })
+  await page.goto('/workout/exercises')
+  await expect(list.getByRole('listitem').first()).toBeVisible()
+  await page.getByRole('searchbox', { name: '搜索' }).fill('测试登山机')
+  await page.getByRole('button', { name: '新建“测试登山机”' }).click()
+  const form = page.getByRole('dialog')
+  await expect(form.getByText('默认休息')).toBeVisible()
+  await form.getByRole('button', { name: '有氧', exact: true }).click()
+  // Cardio starts no rest timer, and a new one takes the whole body on a machine.
+  await expect(form.getByText('默认休息')).toBeHidden()
+  await expect(form.getByRole('button', { name: '全身' })).toHaveAttribute('aria-pressed', 'true')
+  await form.getByRole('button', { name: '保存' }).click()
+  await expect(list.getByRole('listitem').filter({ hasText: '测试登山机' })).toContainText(
+    '全身 · 器械 · 有氧',
+  )
+})

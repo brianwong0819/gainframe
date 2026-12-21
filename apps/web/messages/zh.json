@@ -392,6 +392,7 @@
     "nameZhPlaceholder": "例如：地雷管推举",
     "nameEnPlaceholder": "例如：Landmine press",
     "nameRequired": "至少填写一个名称。",
+    "logType": "记录方式",
     "muscle": "部位",
     "equipment": "器械",
     "rest": "默认休息",
@@ -421,6 +422,11 @@
     "core": "核心",
     "full_body": "全身"
   },
+  "logType": {
+    "weight_reps": "重量 × 次数",
+    "duration": "计时",
+    "cardio": "有氧"
+  },
   "equipment": {
     "barbell": "杠铃",
     "dumbbell": "哑铃",
@@ -435,6 +441,7 @@
     "primary": "主要肌群",
     "secondary": "辅助肌群",
     "equipment": "器械",
+    "logType": "记录方式",
     "mechanic": "类型",
     "rest": "默认休息",
     "compound": "复合动作",
