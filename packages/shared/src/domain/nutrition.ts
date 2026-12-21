@@ -2,6 +2,7 @@ import { domainConfig } from '../config.ts'
 import type { MealItem, MealType } from '../schemas/food.ts'
 import type { FoodEstimateItem } from '../schemas/food-estimate.ts'
 import { type LocalDate, localDateSchema } from '../schemas/row.ts'
+import { instantAt, toLocalDate } from './local-date.ts'
 
 export interface NutritionTotals {
   proteinG: number
@@ -22,6 +23,19 @@ export function nutritionTotals(
     kcal += item.kcal
   }
   return { proteinG, kcal }
+}
+
+// When a meal logged for `day` was eaten: `now` when `day` is today in
+// `timeZone`, otherwise the usual time of its meal type on that day, so a meal
+// logged late counts for the day the user picked.
+export function mealTimeOn(
+  day: LocalDate,
+  mealType: MealType,
+  timeZone: string,
+  now: string,
+): string {
+  if (toLocalDate(now, timeZone) === day) return now
+  return instantAt(day, domainConfig.pastMealHours[mealType], timeZone)
 }
 
 // The meal type for a meal logged at `hour` (0 to 23) on the device's clock.

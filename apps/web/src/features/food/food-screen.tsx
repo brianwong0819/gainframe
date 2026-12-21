@@ -20,6 +20,7 @@ import { formatDay } from '../history/dates'
 import { DayCard } from './day-card'
 import { FrequentFoods } from './frequent-foods'
 import { KeptPhotos } from './kept-photos'
+import { dayHash, LogDayNote, useLogDay } from './log-day'
 import { MealList } from './meal-list'
 import { AiLockedNote, useAiAccess } from './ai-access'
 import { setPendingPhoto } from './photo'
@@ -30,13 +31,23 @@ import { TargetsSheet } from './targets-sheet'
 const readTargets = () => currentTargets(db)
 
 // The Food tab: one day's protein and energy against the targets and its
-// meals. The header steps between days; the next day stops at today.
+// meals. The header steps between days; the next day stops at today. An
+// earlier day keeps the photo and manual entries, which log for that day;
+// `/food#<date>` opens on that day, where a meal logged for it returns.
 export function FoodScreen() {
   const t = useTranslations('food')
   const locale = useLocale()
   const router = useRouter()
   const [today] = useState(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
   const [date, setDate] = useState<LocalDate>(today)
+  const hashDay = useLogDay()
+  // The day in the URL is applied once per change, then the arrows step on.
+  const [openedDay, setOpenedDay] = useState<LocalDate | null | undefined>(undefined)
+  if (hashDay !== openedDay) {
+    setOpenedDay(hashDay)
+    if (hashDay !== undefined) setDate(hashDay ?? today)
+  }
+  const pastDay = date < today ? date : null
   const readDay = useCallback(() => foodDay(db, date), [date])
   const day = useLiveQuery(readDay)
   const readKept = useCallback(() => pendingPhotosOn(db, date), [date])
@@ -107,30 +118,29 @@ export function FoodScreen() {
                     }}
                   />
                 )}
-                {date === today && (
-                  <div className="flex flex-col gap-8">
-                    <div className="flex gap-8">
-                      <PhotoPicker
-                        disabled={aiAccess !== 'allowed'}
-                        describedBy="photo-locked"
-                        onPick={(photo) => {
-                          setPendingPhoto(photo)
-                          router.push('/food/photo')
-                        }}
-                        className={`min-w-0 flex-1 rounded-full px-16 py-12 text-center text-body font-semibold ${aiAccess === 'allowed' ? 'bg-accent text-accent-ink' : 'bg-surface text-ink-3'}`}
-                      >
-                        {t('addPhoto')}
-                      </PhotoPicker>
-                      <PressableLink
-                        href="/food/add"
-                        className="min-w-0 flex-1 rounded-full bg-surface px-16 py-12 text-center text-body font-semibold text-ink"
-                      >
-                        {t('addManual')}
-                      </PressableLink>
-                    </div>
-                    <AiLockedNote access={aiAccess} id="photo-locked" />
+                <div className="flex flex-col gap-8">
+                  <LogDayNote day={pastDay} />
+                  <div className="flex gap-8">
+                    <PhotoPicker
+                      disabled={aiAccess !== 'allowed'}
+                      describedBy="photo-locked"
+                      onPick={(photo) => {
+                        setPendingPhoto({ photo, day: pastDay })
+                        router.push('/food/photo')
+                      }}
+                      className={`min-w-0 flex-1 rounded-full px-16 py-12 text-center text-body font-semibold ${aiAccess === 'allowed' ? 'bg-accent text-accent-ink' : 'bg-surface text-ink-3'}`}
+                    >
+                      {t('addPhoto')}
+                    </PhotoPicker>
+                    <PressableLink
+                      href={`/food/add${dayHash(pastDay)}`}
+                      className="min-w-0 flex-1 rounded-full bg-surface px-16 py-12 text-center text-body font-semibold text-ink"
+                    >
+                      {t('addManual')}
+                    </PressableLink>
                   </div>
-                )}
+                  <AiLockedNote access={aiAccess} id="photo-locked" />
+                </div>
               </>
             }
             end={

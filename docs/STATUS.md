@@ -4,7 +4,7 @@ The handover note between sessions: where the project is now, what waits on bw, 
 
 - **Milestone:** M6 AI coach is built (retro 2026-12-10, `docs/LESSONS.md`); its "Done when" holds once bw's phone check and first real `pnpm eval:coach` run below pass. M7 Polish and showcase is next. M2, M3, M5 and M6 wait only on bw's device and computer checks below.
 - **Current task:** M9-01 Learned facts (started 2026-12-21; needs nothing from bw): the training rules are in `learned-facts.ts`; next the food rules (maintenance energy, weekend protein, usual breakfast), then the page (ROADMAP entry). M1-14 Timed and cardio logging is done (2026-12-21): holds and cardio in the set row, the hold timer, the machine's optional figures, hold records, cardio energy, the log type in the exercise form, 15 built-in entries, plans, and the summary and history text (ROADMAP entry); its iPhone check is in the field week checklist. M1-16 Exercise lookup is done (bw, 2026-12-17). M7-06 waits only on the Strix scan (below); M7-03 Bilingual README waits on the real eval runs under "Blocked on bw" (open point at the top of M7 in `docs/ROADMAP.md`).
-- **Last updated:** 2026-12-21 (M9-01 started: training facts)
+- **Last updated:** 2026-12-21 (M9-01 started: training facts; M3-14 food logged for an earlier day)
 
 ## Now
 

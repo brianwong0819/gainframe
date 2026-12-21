@@ -6,6 +6,7 @@ import {
   type FoodTableEntry,
   type LibraryFood,
   type MealItemSource,
+  mealTimeOn,
   type MealType,
   mealTypeAt,
   mealTypeSchema,
@@ -30,6 +31,7 @@ import { AiLockedNote, useAiAccess } from './ai-access'
 import { setPendingText } from './describe'
 import { FoodSheet, type FoodToEdit } from './food-sheet'
 import { loadFoodTable } from './food-table'
+import { dayHash, LogDayNote, useLogDay } from './log-day'
 import { type NewFood, NewFoodSheet } from './new-food-sheet'
 
 interface Pick {
@@ -101,6 +103,7 @@ export function ManualEntry() {
   const saved = useLiveQuery(readSaved)
   const [editing, setEditing] = useState<FoodToEdit | null>(null)
   const [mealType, setMealType] = useState<MealType>(() => mealTypeAt(new Date().getHours()))
+  const logDay = useLogDay()
   const [query, setQuery] = useState('')
   const [picks, setPicks] = useState<Map<string, Pick>>(new Map())
   const [creating, setCreating] = useState(false)
@@ -134,7 +137,10 @@ export function ManualEntry() {
   const save = async () => {
     setSaving(true)
     await logMeal(db, repositories, {
-      eatenAt: new Date().toISOString(),
+      eatenAt:
+        logDay === null || logDay === undefined
+          ? new Date().toISOString()
+          : mealTimeOn(logDay, mealType, deviceTimeZone(), new Date().toISOString()),
       timeZone: deviceTimeZone(),
       mealType,
       items: chosen.map(({ food, count, source }) => ({
@@ -146,7 +152,7 @@ export function ManualEntry() {
         aiRaw: null,
       })),
     })
-    router.push('/food')
+    router.push(`/food${dayHash(logDay)}`)
   }
 
   const row = (food: NewFood, source: MealItemSource, edit: FoodToEdit) => {
@@ -268,6 +274,7 @@ export function ManualEntry() {
   return (
     <div className="flex flex-col gap-20">
       <h1 className="text-title">{t('title')}</h1>
+      <LogDayNote day={logDay} />
       <ChoiceGroup
         label={t('mealType')}
         options={mealTypeSchema.options}
@@ -297,7 +304,7 @@ export function ManualEntry() {
         aria-describedby="describe-locked"
         onClick={() => {
           setPendingText(query.trim())
-          router.push('/food/describe')
+          router.push(`/food/describe${dayHash(logDay)}`)
         }}
         className="flex items-center justify-between gap-12 rounded-group bg-surface px-16 py-12 text-left disabled:text-ink-3"
       >
