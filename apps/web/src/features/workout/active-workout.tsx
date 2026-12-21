@@ -2,7 +2,6 @@
 
 import {
   earlierRoundToDo,
-  estimateDurationS,
   type Exercise,
   exerciseLogType,
   findPersonalRecords,
@@ -31,7 +30,7 @@ import { SupersetBlock } from '@/ui/superset-block'
 
 import { ExerciseDetail } from '../exercises/exercise-detail'
 import { exerciseName, findLibraryEntry, formatRest } from '../exercises/library'
-import { itemRestS } from '../plans/estimate'
+import { estimateRemainingS, itemRestS } from '../plans/estimate'
 import { formatRepRange } from '../plans/item-edit'
 import { findExercise } from './exercise-info'
 import { ExercisePicker } from './exercise-picker'
@@ -162,13 +161,7 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
   )
   const doneSets = state.slots.flatMap(({ sets }) => sets.filter((set) => set.completedAt !== null))
   const done = doneSets.length
-  const remainingS = estimateDurationS(
-    state.slots.map(({ slot, sets }) => ({
-      sets: sets.filter((set) => set.completedAt === null).length,
-      restS: itemRestS(slot, custom),
-      supersetGroup: slot.supersetGroup,
-    })),
-  )
+  const remainingS = estimateRemainingS(state.slots, custom)
   const recordIds = new Set(findPersonalRecords(doneSets, earlier, rules).keys())
   const wouldBeRecord = (set: WorkoutSet) =>
     findPersonalRecords(
