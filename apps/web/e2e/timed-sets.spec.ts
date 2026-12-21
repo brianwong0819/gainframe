@@ -13,6 +13,20 @@ async function seedExercises(page: Page) {
   const row = { userId: null, deletedAt: null, createdAt: created, updatedAt: created }
   const exercise = { secondaryMuscles: [], defaultRestS: 60, cues: null, nameEn: null }
   await put(page, {
+    // A weigh-in, so a built-in cardio set gets an energy estimate.
+    bodyMetrics: [
+      {
+        ...row,
+        id: uuidv7(at - 1),
+        measuredAt: created,
+        localDate: new Date(at).toLocaleDateString('en-CA'),
+        weightKg: 60,
+        bodyFatPct: null,
+        skeletalMuscleKg: null,
+        fatMassKg: null,
+        source: 'manual',
+      },
+    ],
     exercises: [
       {
         ...row,
@@ -159,7 +173,10 @@ test('built-in holds and cardio: a longer hold is a record, and the summary read
   await expect(hold).toContainText('新纪录')
   await expect(hold).toContainText('最佳 1:00')
   await expect(hold).toContainText('1 组 · 共 1:00 · 同负重坚持最久')
-  await expect(page.getByRole('listitem').filter({ hasText: '爬楼机' })).toContainText('20:00')
+  // 20 minutes at 9.3 MET and 60 kg.
+  await expect(page.getByRole('listitem').filter({ hasText: '爬楼机' })).toContainText(
+    '20:00约 186 kcal',
+  )
   // Neither adds volume, so the summary leaves it out.
   await expect(page.getByText('容量')).toBeHidden()
 })
