@@ -4,6 +4,8 @@ import {
   type FoodEstimateItem,
   foodLibrary,
   type FoodTableEntry,
+  type LocalDate,
+  mealTimeOn,
   type MealType,
   type OilSauce,
   oilSauceKcal,
@@ -30,6 +32,7 @@ import { Stepper } from '@/ui/stepper'
 import { AiConfidence } from './ai-confidence'
 import { type Correction, CorrectionSheet, type ItemToCorrect } from './correction-sheet'
 import { loadFoodTable } from './food-table'
+import { dayHash } from './log-day'
 import { GRAM_STEP, parseGrams } from './grams'
 import { reestimateByName, type Refigured } from './reestimate'
 
@@ -77,6 +80,7 @@ export function EstimateConfirm({
   notice,
   assumptions = null,
   kept,
+  logDay = null,
 }: {
   dishName: string | null
   items: readonly EstimateRow[]
@@ -90,6 +94,9 @@ export function EstimateConfirm({
   // A photo kept while offline: the meal is logged at the time it was taken
   // and replaces it.
   kept?: { id: string; takenAt: string }
+  // The earlier day the meal is logged for, at its meal type's usual time;
+  // null for today.
+  logDay?: LocalDate | null
 }) {
   const t = useTranslations('estimate')
   const tFood = useTranslations('food')
@@ -108,8 +115,11 @@ export function EstimateConfirm({
   })
   const saved = useLiveQuery(readSaved)
   const proteinTarget = useLiveQuery(readProteinTarget)
+  const [today] = useState(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
   const [mealDay] = useState(() =>
-    toLocalDate(kept?.takenAt ?? new Date().toISOString(), deviceTimeZone()),
+    logDay === null && kept !== undefined
+      ? toLocalDate(kept.takenAt, deviceTimeZone())
+      : (logDay ?? today),
   )
   const readToday = useCallback(() => foodDay(db, mealDay), [mealDay])
   const day = useLiveQuery(readToday)
@@ -217,7 +227,10 @@ export function EstimateConfirm({
   const save = async () => {
     setSaving(true)
     await logMeal(db, repositories, {
-      eatenAt: kept?.takenAt ?? new Date().toISOString(),
+      eatenAt:
+        logDay === null
+          ? (kept?.takenAt ?? new Date().toISOString())
+          : mealTimeOn(logDay, mealType, deviceTimeZone(), new Date().toISOString()),
       timeZone: deviceTimeZone(),
       mealType,
       name: dishName,
@@ -238,7 +251,7 @@ export function EstimateConfirm({
       })),
       ...(kept === undefined ? {} : { pendingPhotoId: kept.id }),
     })
-    router.push('/food')
+    router.push(`/food${dayHash(logDay)}`)
   }
 
   const afterToday = (day?.totals.proteinG ?? 0) + totals.proteinG
@@ -268,10 +281,12 @@ export function EstimateConfirm({
           <p className="text-body text-ink-2">
             {afterToday >= proteinTarget
               ? t('reaches', {
+                  past: String(mealDay < today),
                   value: whole.format(afterToday),
                   target: whole.format(proteinTarget),
                 })
               : t('short', {
+                  past: String(mealDay < today),
                   value: whole.format(afterToday),
                   target: whole.format(proteinTarget),
                   gap: whole.format(proteinTarget - afterToday),

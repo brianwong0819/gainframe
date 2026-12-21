@@ -3,13 +3,15 @@
 import { useTranslations } from 'next-intl'
 
 import { ManualEntry } from '@/features/food/manual-entry'
+import { dayHash, useLogDay } from '@/features/food/log-day'
 import { BackLink } from '@/ui/back-link'
 
 export default function ManualEntryPage() {
+  const logDay = useLogDay()
   const t = useTranslations('food')
   return (
     <main className="flex flex-col gap-20">
-      <BackLink href="/food" label={t('title')} />
+      <BackLink href={`/food${dayHash(logDay)}`} label={t('title')} />
       <ManualEntry />
     </main>
   )

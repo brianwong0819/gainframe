@@ -17,6 +17,7 @@ import { ChoiceGroup } from '@/ui/choice-group'
 import { Pressable } from '@/ui/pressable'
 
 import { pendingText, setPendingText } from './describe'
+import { LogDayNote, useLogDay } from './log-day'
 import { EstimateConfirm, type EstimateRow, toRows } from './estimate-confirm'
 import { type EstimateProblem, problemOf } from './estimate-error'
 import { ProblemNotice, problemActionClass } from './estimate-problem'
@@ -79,6 +80,7 @@ export function TextEstimate() {
   const [result, setResult] = useState<{ run: number; phase: Phase } | null>(null)
   const [picked, setPicked] = useState<ReadonlyMap<number, string>>(new Map())
   const [mealType, setMealType] = useState<MealType>(() => mealTypeAt(new Date().getHours()))
+  const logDay = useLogDay()
   const phase: Phase | null =
     request === null ? null : result?.run === request.run ? result.phase : { kind: 'estimating' }
 
@@ -176,6 +178,7 @@ export function TextEstimate() {
   return (
     <div className="flex flex-col gap-20">
       <h1 className="text-title">{t('title')}</h1>
+      <LogDayNote day={logDay} />
       <ChoiceGroup
         label={tEstimate('mealType')}
         options={mealTypeSchema.options}
@@ -229,7 +232,11 @@ export function TextEstimate() {
         </>
       )}
       {phase?.kind === 'problem' && (
-        <ProblemNotice problem={phase.problem} action={problemAction(phase.problem)} />
+        <ProblemNotice
+          problem={phase.problem}
+          action={problemAction(phase.problem)}
+          day={logDay ?? null}
+        />
       )}
       {phase?.kind === 'ready' && request !== null && (
         <EstimateConfirm
@@ -239,6 +246,7 @@ export function TextEstimate() {
             setResult({ run: request.run, phase: { ...phase, items } })
           }}
           mealType={mealType}
+          logDay={logDay ?? null}
           assumptions={phase.assumptions}
           notice={
             <>

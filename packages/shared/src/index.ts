@@ -38,6 +38,7 @@ export {
   type EatenFood,
   type GapFood,
   habitualFoods,
+  mealTimeOn,
   mealTypeAt,
   nutritionTotals,
   type NutritionTotals,
@@ -80,7 +81,7 @@ export {
 } from './schemas/notification.ts'
 export { TOKEN_HEADER, tokenFromHeader, tokenHeaderValue } from './token-header.ts'
 export { repeatOffer } from './domain/meal-repeat.ts'
-export { localHour, toLocalDate } from './domain/local-date.ts'
+export { instantAt, localHour, toLocalDate } from './domain/local-date.ts'
 export {
   type EstimateInput,
   dailyProteinG,
