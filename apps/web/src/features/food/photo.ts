@@ -1,14 +1,24 @@
-import { type FoodEstimateRequest, FOOD_PHOTO_LONG_EDGE_PX } from '@gainframe/shared'
+import {
+  type FoodEstimateRequest,
+  FOOD_PHOTO_LONG_EDGE_PX,
+  type LocalDate,
+} from '@gainframe/shared'
 
 // The photo the user just chose on the Food tab, handed to the estimate screen
-// (/food/photo). Kept in memory only: a reload starts over at the picker.
-let pending: Blob | null = null
-
-export function setPendingPhoto(photo: Blob | null): void {
-  pending = photo
+// (/food/photo), with the earlier day it is logged for (null for today). Kept
+// in memory only: a reload starts over at the picker.
+export interface PhotoHandoff {
+  photo: Blob
+  day: LocalDate | null
 }
 
-export function pendingPhoto(): Blob | null {
+let pending: PhotoHandoff | null = null
+
+export function setPendingPhoto(next: PhotoHandoff | null): void {
+  pending = next
+}
+
+export function pendingPhoto(): PhotoHandoff | null {
   return pending
 }
 

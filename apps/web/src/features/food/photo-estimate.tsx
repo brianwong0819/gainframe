@@ -2,6 +2,8 @@
 
 import {
   type FoodEstimateResponse,
+  type LocalDate,
+  mealTimeOn,
   type MealType,
   mealTypeAt,
   mealTypeSchema,
@@ -28,6 +30,7 @@ import { ProblemNotice, problemActionClass } from './estimate-problem'
 import { type EncodedPhoto, encodePhoto, pendingPhoto, setPendingPhoto } from './photo'
 import { PhotoPicker } from './photo-picker'
 import { requestPhotoEstimate } from './photo-request'
+import { dayHash, LogDayNote } from './log-day'
 
 type Phase =
   | { kind: 'estimating' }
@@ -77,8 +80,10 @@ function NewPhotoEstimate() {
   const router = useRouter()
   // The photo, when it was chosen and the run of its estimate: a retake or a
   // retry starts a new run, and only the current run's result is shown.
+  const [handoff] = useState(pendingPhoto)
+  const day = handoff?.day ?? null
   const [shot, setShot] = useState(() => ({
-    photo: pendingPhoto(),
+    photo: handoff?.photo ?? null,
     takenAt: new Date().toISOString(),
     run: 0,
   }))
@@ -157,14 +162,17 @@ function NewPhotoEstimate() {
         void encodeOnce(photo)
           .then((jpeg) =>
             keepPhoto(db, {
-              takenAt: shot.takenAt,
+              takenAt:
+                day === null
+                  ? shot.takenAt
+                  : mealTimeOn(day, mealType, deviceTimeZone(), shot.takenAt),
               timeZone: deviceTimeZone(),
               mealType,
               photo: jpeg,
             }),
           )
           .then(() => {
-            router.push('/food')
+            router.push(`/food${dayHash(day)}`)
           })
       }}
       className={problemActionClass}
@@ -194,6 +202,7 @@ function NewPhotoEstimate() {
       }}
       mealType={mealType}
       onMealType={setMealType}
+      day={day}
       headerAction={
         <PhotoPicker
           onPick={retake}
@@ -309,6 +318,7 @@ function PhotoEstimateView({
   headerAction,
   problemAction,
   kept,
+  day = null,
   footer,
 }: {
   previewUrl: string | null
@@ -319,6 +329,8 @@ function PhotoEstimateView({
   headerAction?: ReactNode
   problemAction: (problem: EstimateProblem) => ReactNode
   kept?: { id: string; takenAt: string }
+  // The earlier day a new photo's meal is logged for; null for today.
+  day?: LocalDate | null
   footer?: ReactNode
 }) {
   const t = useTranslations('estimate')
@@ -329,6 +341,7 @@ function PhotoEstimateView({
         <h1 className="text-title">{t('title')}</h1>
         {phase.kind !== 'estimating' && headerAction}
       </header>
+      <LogDayNote day={day} />
       <div className="relative aspect-video overflow-hidden rounded-group bg-sunk">
         {previewUrl !== null && (
           <div
@@ -363,7 +376,7 @@ function PhotoEstimateView({
             {t('wait')}
           </p>
           <PressableLink
-            href="/food/add"
+            href={`/food/add${dayHash(day)}`}
             className="rounded-full bg-sunk px-16 py-12 text-center text-body font-semibold text-ink"
           >
             {t('byHand')}
@@ -371,7 +384,7 @@ function PhotoEstimateView({
         </>
       )}
       {phase.kind === 'problem' && (
-        <ProblemNotice problem={phase.problem} action={problemAction(phase.problem)} />
+        <ProblemNotice problem={phase.problem} action={problemAction(phase.problem)} day={day} />
       )}
       {phase.kind === 'ready' && (
         <EstimateConfirm
@@ -379,6 +392,7 @@ function PhotoEstimateView({
           items={phase.items}
           onItemsChange={onItemsChange}
           mealType={mealType}
+          logDay={day}
           notice={
             phase.photoIssue !== null &&
             phase.photoIssue !== 'no_food' && (

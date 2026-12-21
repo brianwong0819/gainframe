@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { localHour, toLocalDate } from './local-date.ts'
+import { localDateSchema } from '../schemas/row.ts'
+import { instantAt, localHour, toLocalDate } from './local-date.ts'
 
 describe('toLocalDate', () => {
   it('keeps a 23:30 set on the same day and moves a 00:30 set to the next (UTC+8)', () => {
@@ -47,5 +48,33 @@ describe('localHour', () => {
   it('rejects an invalid instant and an unknown time zone', () => {
     expect(() => localHour('not a date', 'UTC')).toThrow(RangeError)
     expect(() => localHour('2026-11-08T00:00:00Z', 'Mars/Olympus')).toThrow(RangeError)
+  })
+})
+
+describe('instantAt', () => {
+  it('turns a day and an hour in the zone into the UTC instant', () => {
+    expect(instantAt(localDateSchema.parse('2026-12-20'), 13, 'Asia/Kuala_Lumpur')).toBe(
+      '2026-12-20T05:00:00.000Z',
+    )
+    expect(instantAt(localDateSchema.parse('2026-12-20'), 8, 'UTC')).toBe(
+      '2026-12-20T08:00:00.000Z',
+    )
+  })
+
+  it('keeps an evening hour west of UTC on its own day', () => {
+    const instant = instantAt(localDateSchema.parse('2026-12-20'), 19, 'America/Los_Angeles')
+    expect(instant).toBe('2026-12-21T03:00:00.000Z')
+    expect(toLocalDate(instant, 'America/Los_Angeles')).toBe('2026-12-20')
+  })
+
+  it('uses the offset after a daylight saving change earlier that day', () => {
+    // Spring forward at 02:00: 13:00 is already UTC-7.
+    expect(instantAt(localDateSchema.parse('2026-03-08'), 13, 'America/Los_Angeles')).toBe(
+      '2026-03-08T20:00:00.000Z',
+    )
+    // Fall back at 02:00: 19:00 is UTC-8.
+    expect(instantAt(localDateSchema.parse('2026-11-01'), 19, 'America/Los_Angeles')).toBe(
+      '2026-11-02T03:00:00.000Z',
+    )
   })
 })

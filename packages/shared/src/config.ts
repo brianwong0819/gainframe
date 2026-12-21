@@ -116,6 +116,9 @@ export const domainConfig = {
   // clock: each type starts at its hour and runs to the next. Hours before
   // breakfast count as a snack (supper).
   mealHours: { breakfast: 5, lunch: 11, snack: 15, dinner: 17, supper: 22 },
+  // The clock time a meal logged for an earlier day gets, by its meal type:
+  // a usual time for that meal, inside the type's hours above.
+  pastMealHours: { breakfast: 8, lunch: 13, snack: 16, dinner: 19 },
   // Foods listed as frequent: one-tap pills on the Food tab and the lists on
   // the manual screen.
   frequentFoods: 8,

@@ -1,12 +1,13 @@
 'use client'
 
-import { FOOD_ESTIMATES_PER_DAY } from '@gainframe/shared'
+import { FOOD_ESTIMATES_PER_DAY, type LocalDate } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 
 import { PressableLink } from '@/ui/pressable'
 
 import type { EstimateProblem } from './estimate-error'
+import { dayHash } from './log-day'
 
 // When the daily estimate count starts again: the next midnight UTC, the
 // server's day for `ai_usage`.
@@ -19,13 +20,16 @@ export const problemActionClass =
   'rounded-full bg-ink px-16 py-12 text-center text-body font-semibold text-bg'
 
 // The problem's title and sentence, its own action (`action`, or the shared
-// one for signing in and for the daily cap) and the way to manual entry.
+// one for signing in and for the daily cap) and the way to manual entry, for
+// the same earlier day (`day`) when there is one.
 export function ProblemNotice({
   problem,
   action,
+  day,
 }: {
   problem: EstimateProblem
   action: ReactNode
+  day: LocalDate | null
 }) {
   const t = useTranslations('estimate')
   const locale = useLocale()
@@ -36,7 +40,7 @@ export function ProblemNotice({
         {t('signInAction')}
       </PressableLink>
     ) : problem === 'capped' ? (
-      <PressableLink href="/food/add" className={problemActionClass}>
+      <PressableLink href={`/food/add${dayHash(day)}`} className={problemActionClass}>
         {t('frequent')}
       </PressableLink>
     ) : null
@@ -53,7 +57,7 @@ export function ProblemNotice({
       </p>
       {shared ?? (problem === 'unavailable' ? null : action)}
       <PressableLink
-        href="/food/add"
+        href={`/food/add${dayHash(day)}`}
         className="rounded-full bg-sunk px-16 py-12 text-center text-body font-semibold text-ink"
       >
         {t('byHand')}

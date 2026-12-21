@@ -6,6 +6,7 @@ import { localDateSchema } from '../schemas/row.ts'
 import {
   addDays,
   habitualFoods,
+  mealTimeOn,
   mealTypeAt,
   nutritionTotals,
   pastFoods,
@@ -34,6 +35,31 @@ describe('nutritionTotals', () => {
       { proteinG: 0.4, kcal: 1.4, deletedAt: null },
     ]
     expect(nutritionTotals(items)).toEqual({ proteinG: 0.8, kcal: 2.8 })
+  })
+})
+
+describe('mealTimeOn', () => {
+  const zone = 'Asia/Kuala_Lumpur'
+  const now = '2026-12-21T12:34:00.000Z' // 20:34 on 21 December in Kuala Lumpur
+
+  it('is now for a meal logged today', () => {
+    expect(mealTimeOn(localDateSchema.parse('2026-12-21'), 'breakfast', zone, now)).toBe(now)
+  })
+
+  it('is the usual time of the meal type on an earlier day', () => {
+    expect(mealTimeOn(localDateSchema.parse('2026-12-20'), 'breakfast', zone, now)).toBe(
+      '2026-12-20T00:00:00.000Z',
+    )
+    expect(mealTimeOn(localDateSchema.parse('2026-12-20'), 'dinner', zone, now)).toBe(
+      '2026-12-20T11:00:00.000Z',
+    )
+  })
+
+  it('names the same meal type from the usual time it gives', () => {
+    for (const type of ['breakfast', 'lunch', 'snack', 'dinner'] as const) {
+      const instant = mealTimeOn(localDateSchema.parse('2026-12-19'), type, 'UTC', now)
+      expect(mealTypeAt(new Date(instant).getUTCHours())).toBe(type)
+    }
   })
 })
 
