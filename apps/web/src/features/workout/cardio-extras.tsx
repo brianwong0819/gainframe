@@ -32,11 +32,11 @@ export function CardioExtras({ set, n }: { set: WorkoutSet; n: number }) {
             </span>,
             <Stepper
               key={field}
-              value={shown === '' ? '—' : shown}
+              value={shown}
               editValue={shown}
               inputMode={field === 'inclinePct' ? 'decimal' : 'numeric'}
               label={t(`${field}.input`, { n })}
-              {...(value === null ? {} : { unit: t(`${field}.unit`) })}
+              unit={t(`${field}.unit`)}
               onEnter={(text) => {
                 const typed = parseCardioExtra(field, text)
                 if (typed !== undefined)
