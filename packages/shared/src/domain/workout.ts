@@ -41,25 +41,38 @@ function isWeightReps(set: WorkoutSet): boolean {
 }
 
 // Whether a set holds the values its exercise's log type records (M1-14): a
-// weight-and-reps set has no time, distance, level or energy; a timed set has
-// a time, 0 reps and no distance, level or energy; a cardio set has a time,
-// 0 kg and 0 reps.
+// weight-and-reps set has no time and none of the cardio figures (distance,
+// level, energy, heart rate, incline, floors); a timed set has a time, 0 reps
+// and none of the cardio figures; a cardio set has a time, 0 kg and 0 reps.
 export function setFitsLogType(
-  set: Pick<WorkoutSet, 'weightKg' | 'reps' | 'durationS' | 'distanceM' | 'level' | 'energyKcal'>,
+  set: Pick<
+    WorkoutSet,
+    | 'weightKg'
+    | 'reps'
+    | 'durationS'
+    | 'distanceM'
+    | 'level'
+    | 'energyKcal'
+    | 'avgHeartRateBpm'
+    | 'inclinePct'
+    | 'floors'
+  >,
   logType: LogType,
 ): boolean {
-  const { durationS, distanceM, level, energyKcal } = set
+  const { durationS } = set
+  const noCardio = [
+    set.distanceM,
+    set.level,
+    set.energyKcal,
+    set.avgHeartRateBpm,
+    set.inclinePct,
+    set.floors,
+  ].every((value) => value === null)
   switch (logType) {
     case 'weight_reps':
-      return durationS === null && distanceM === null && level === null && energyKcal === null
+      return durationS === null && noCardio
     case 'duration':
-      return (
-        durationS !== null &&
-        set.reps === 0 &&
-        distanceM === null &&
-        level === null &&
-        energyKcal === null
-      )
+      return durationS !== null && set.reps === 0 && noCardio
     case 'cardio':
       return durationS !== null && set.reps === 0 && set.weightKg === 0
   }

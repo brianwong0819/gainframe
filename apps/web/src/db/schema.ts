@@ -334,6 +334,19 @@ export class GainframeDb extends Dexie {
             set.energyKcal ??= null
           })
       })
+    // M1-14: cardio sets gain the average heart rate, incline and floors.
+    this.version(27)
+      .stores({})
+      .upgrade(async (tx) => {
+        await tx
+          .table<WorkoutSet>('workoutSets')
+          .toCollection()
+          .modify((set) => {
+            set.avgHeartRateBpm ??= null
+            set.inclinePct ??= null
+            set.floors ??= null
+          })
+      })
   }
 }
 

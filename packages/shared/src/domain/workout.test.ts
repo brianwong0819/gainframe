@@ -49,6 +49,9 @@ function set(fields: Partial<WorkoutSet> & Pick<WorkoutSet, 'weightKg' | 'reps'>
     distanceM: null,
     level: null,
     energyKcal: null,
+    avgHeartRateBpm: null,
+    inclinePct: null,
+    floors: null,
     completedAt: `2026-11-02T10:${String(nextId % 60).padStart(2, '0')}:00.000Z`,
     ...fields,
   }
@@ -385,7 +388,15 @@ describe('bestWeightKg', () => {
 })
 
 describe('setFitsLogType', () => {
-  const none = { durationS: null, distanceM: null, level: null, energyKcal: null }
+  const none = {
+    durationS: null,
+    distanceM: null,
+    level: null,
+    energyKcal: null,
+    avgHeartRateBpm: null,
+    inclinePct: null,
+    floors: null,
+  }
 
   it('takes a weight-and-reps set with no time, distance, level or energy', () => {
     expect(setFitsLogType({ weightKg: 60, reps: 8, ...none }, 'weight_reps')).toBe(true)
@@ -401,9 +412,12 @@ describe('setFitsLogType', () => {
     expect(
       setFitsLogType({ weightKg: 0, reps: 0, ...none, durationS: 60, distanceM: 50 }, 'duration'),
     ).toBe(false)
+    expect(
+      setFitsLogType({ weightKg: 0, reps: 0, ...none, durationS: 60, floors: 3 }, 'duration'),
+    ).toBe(false)
   })
 
-  it('takes a cardio set with a time, 0 kg and 0 reps, and optional distance, level and energy', () => {
+  it('takes a cardio set with a time, 0 kg and 0 reps, and optional machine figures', () => {
     const climb = {
       weightKg: 0,
       reps: 0,
@@ -411,9 +425,24 @@ describe('setFitsLogType', () => {
       distanceM: null,
       level: 8,
       energyKcal: 210,
+      avgHeartRateBpm: 142,
+      inclinePct: null,
+      floors: 95,
     }
     expect(setFitsLogType(climb, 'cardio')).toBe(true)
-    expect(setFitsLogType({ ...climb, level: null, energyKcal: null }, 'cardio')).toBe(true)
+    expect(
+      setFitsLogType(
+        {
+          ...climb,
+          level: null,
+          energyKcal: null,
+          avgHeartRateBpm: null,
+          inclinePct: null,
+          floors: null,
+        },
+        'cardio',
+      ),
+    ).toBe(true)
     expect(setFitsLogType({ ...climb, durationS: null }, 'cardio')).toBe(false)
     expect(setFitsLogType({ ...climb, weightKg: 10 }, 'cardio')).toBe(false)
     expect(setFitsLogType({ ...climb, reps: 1 }, 'cardio')).toBe(false)

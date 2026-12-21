@@ -151,6 +151,9 @@ export const workoutSets = pgTable(
     distanceM: doublePrecision('distance_m'),
     level: doublePrecision('level'),
     energyKcal: integer('energy_kcal'),
+    avgHeartRateBpm: integer('avg_heart_rate_bpm'),
+    inclinePct: doublePrecision('incline_pct'),
+    floors: integer('floors'),
   },
   pullIndex('workout_sets'),
 )

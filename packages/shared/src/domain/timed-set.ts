@@ -94,17 +94,56 @@ export function stepLevel(level: number | null, direction: -1 | 1): number | nul
   return next < step ? null : Math.min(100, next)
 }
 
+export type CardioExtra = keyof typeof domainConfig.cardioExtras
+
+// One tap of an optional machine figure's stepper (`domainConfig.cardioExtras`):
+// the first tap gives its start value; below its minimum it is cleared.
+export function stepCardioExtra(
+  field: CardioExtra,
+  value: number | null,
+  direction: -1 | 1,
+): number | null {
+  const { step, start, min, max } = domainConfig.cardioExtras[field]
+  if (value === null) return direction === 1 ? start : null
+  const next = Math.round((value + direction * step) * 10) / 10
+  return next < min ? null : Math.min(max, next)
+}
+
+// A typed machine figure: null (cleared) for an empty field or 0, undefined
+// for text outside the figure's range, which is ignored. Whole numbers except
+// the incline, which takes a decimal point or comma.
+export function parseCardioExtra(field: CardioExtra, text: string): number | null | undefined {
+  const trimmed = text.trim()
+  if (trimmed === '' || Number(trimmed) === 0) return null
+  const value = Number(trimmed.replace(',', '.'))
+  const { min, max } = domainConfig.cardioExtras[field]
+  const whole = field !== 'inclinePct'
+  if (!Number.isFinite(value) || value < min || value > max) return undefined
+  if (whole && !Number.isInteger(value)) return undefined
+  return value
+}
+
 export type TimedSetValues = Pick<
   WorkoutSet,
-  'kind' | 'weightKg' | 'reps' | 'durationS' | 'distanceM' | 'level' | 'energyKcal'
+  | 'kind'
+  | 'weightKg'
+  | 'reps'
+  | 'durationS'
+  | 'distanceM'
+  | 'level'
+  | 'energyKcal'
+  | 'avgHeartRateBpm'
+  | 'inclinePct'
+  | 'floors'
 >
 
 // Values for the next timed or cardio set of a slot, chosen as `nextSetValues`
 // chooses them: the Nth set of last time, else the slot's own last set, else
 // last time's last set. Only timed sets are read, so a set logged before the
 // exercise changed log type is skipped. A hold keeps its added load; cardio
-// keeps its distance and level. The machine's energy figure is typed for each
-// set, so it never carries over.
+// keeps its distance, level and incline, the machine's settings. The energy,
+// heart rate and floors are read off the machine after each set, so they never
+// carry over.
 export function nextTimedValues(
   logType: Exclude<LogType, 'weight_reps'>,
   previous: readonly WorkoutSet[],
@@ -124,5 +163,8 @@ export function nextTimedValues(
     distanceM: cardio ? (source?.distanceM ?? null) : null,
     level: cardio ? (source?.level ?? null) : null,
     energyKcal: null,
+    avgHeartRateBpm: null,
+    inclinePct: cardio ? (source?.inclinePct ?? null) : null,
+    floors: null,
   }
 }

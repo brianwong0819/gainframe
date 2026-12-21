@@ -4,6 +4,7 @@ import {
   earlierRoundToDo,
   estimateDurationS,
   type Exercise,
+  exerciseLogType,
   findPersonalRecords,
   setOrder,
   supersetBlocks,
@@ -440,7 +441,12 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
                 repRange={rangeOf(sheetSet.workoutExerciseId)}
               />
             )}
-            <SetDetails set={sheetSet} onDeleted={close} />
+            <SetDetails
+              set={sheetSet}
+              n={sheet.n}
+              cardio={exerciseLogType(findExercise(sheetSet.exerciseId, custom)) === 'cardio'}
+              onDeleted={close}
+            />
           </div>
         )}
         {sheetSlot && (

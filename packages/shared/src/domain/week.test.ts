@@ -192,6 +192,9 @@ describe('weeklyVolume', () => {
       distanceM: null,
       level: null,
       energyKcal: null,
+      avgHeartRateBpm: null,
+      inclinePct: null,
+      floors: null,
       completedAt: '2026-11-01T10:00:00.000Z',
       ...fields,
     }

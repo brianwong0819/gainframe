@@ -97,6 +97,21 @@ test('a cardio set logs time, distance and level, and its row fits', async ({ pa
   }
 })
 
+test('a cardio set takes the machine figures in its details sheet', async ({ page }) => {
+  await addExercise(page, '测试爬楼机')
+  await page.getByRole('button', { name: '心率 · 热量' }).click()
+  const sheet = page.getByRole('dialog')
+  const heartRate = sheet.getByRole('textbox', { name: '第 1 组平均心率' })
+  await expect(heartRate).toHaveValue('—')
+  await heartRate.fill('142')
+  await heartRate.press('Enter')
+  await expect(heartRate).toHaveValue('142')
+  await sheet.getByRole('button', { name: '第 1 组加层数' }).click()
+  await expect(sheet.getByRole('textbox', { name: '第 1 组层数' })).toHaveValue('1')
+  await sheet.getByRole('button', { name: '第 1 组减层数' }).click()
+  await expect(sheet.getByRole('textbox', { name: '第 1 组层数' })).toHaveValue('—')
+})
+
 test('a hold timed by the app stores the time held and completes the set', async ({ page }) => {
   await addExercise(page, '测试平板支撑')
   await page.getByRole('button', { name: '第 1 组开始计时' }).click()

@@ -43,6 +43,9 @@ async function seed(page: Page, workingSets: number) {
       distanceM: null,
       level: null,
       energyKcal: null,
+      avgHeartRateBpm: null,
+      inclinePct: null,
+      floors: null,
       completedAt: done.toISOString(),
     }
   })

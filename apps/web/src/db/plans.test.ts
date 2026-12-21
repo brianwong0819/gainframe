@@ -292,6 +292,9 @@ describe('plan store', () => {
         distanceM: null,
         level: null,
         energyKcal: null,
+        avgHeartRateBpm: null,
+        inclinePct: null,
+        floors: null,
         completedAt: workout.startedAt,
       })
     }

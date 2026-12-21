@@ -46,6 +46,15 @@ export const domainConfig = {
     distanceStep: 0.1,
     levelStep: 1,
   },
+  // The optional machine figures of a cardio set: one stepper tap, the value
+  // the first tap gives, and the range (below `min` the figure is cleared).
+  // Heart rate starts at a moderate 120 bpm so a few taps reach a real one.
+  cardioExtras: {
+    avgHeartRateBpm: { step: 1, start: 120, min: 30, max: 250 },
+    inclinePct: { step: 0.5, start: 0.5, min: 0.5, max: 40 },
+    floors: { step: 1, start: 1, min: 1, max: 10_000 },
+    energyKcal: { step: 10, start: 10, min: 1, max: 10_000 },
+  },
   // An exercise added to a plan day: the common hypertrophy range.
   newPlanItem: { targetSets: 3, repsMin: 8, repsMax: 12 },
   // Double progression (M4-10): after every working set reached the top of

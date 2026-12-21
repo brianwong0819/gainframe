@@ -221,6 +221,9 @@ export function createWorkoutSession(
       distanceM: null,
       level: null,
       energyKcal: null,
+      avgHeartRateBpm: null,
+      inclinePct: null,
+      floors: null,
     })
   }
 
@@ -415,12 +418,26 @@ export function createWorkoutSession(
       })
     },
 
-    // Changes a timed or cardio set's time, distance or level from its stored
-    // values (`stepClock`, `stepDistance`, `stepLevel`), read in the same
+    // Changes a timed or cardio set's time, distance, level or machine figures
+    // from its stored values (`stepClock`, `stepDistance`, `stepLevel`,
+    // `stepCardioExtra`), read in the same
     // transaction so quick taps all count.
     async adjustSet(
       setId: string,
-      change: (set: WorkoutSet) => Partial<Pick<WorkoutSet, 'durationS' | 'distanceM' | 'level'>>,
+      change: (
+        set: WorkoutSet,
+      ) => Partial<
+        Pick<
+          WorkoutSet,
+          | 'durationS'
+          | 'distanceM'
+          | 'level'
+          | 'avgHeartRateBpm'
+          | 'inclinePct'
+          | 'floors'
+          | 'energyKcal'
+        >
+      >,
     ): Promise<WorkoutSet> {
       return db.transaction('rw', db.workoutSets, db.outbox, async () =>
         repos.workoutSets.update(setId, change(await getSet(setId))),

@@ -56,6 +56,9 @@ export async function logSampleWorkout(repos: Repositories, now: Date): Promise<
       distanceM: null,
       level: null,
       energyKcal: null,
+      avgHeartRateBpm: null,
+      inclinePct: null,
+      floors: null,
       completedAt: at,
     })
   }

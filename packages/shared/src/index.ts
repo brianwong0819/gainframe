@@ -273,13 +273,16 @@ export {
   weightStepFor,
 } from './domain/weight-step.ts'
 export {
+  type CardioExtra,
   clockDigits,
   type DistanceUnit,
   distanceUnitFor,
   formatClock,
   fromMeters,
   nextTimedValues,
+  parseCardioExtra,
   parseClock,
+  stepCardioExtra,
   stepClock,
   stepDistance,
   stepLevel,

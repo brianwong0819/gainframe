@@ -26,6 +26,9 @@ const validSet = {
   distanceM: null,
   level: null,
   energyKcal: null,
+  avgHeartRateBpm: null,
+  inclinePct: null,
+  floors: null,
 }
 
 describe('workoutSetSchema', () => {

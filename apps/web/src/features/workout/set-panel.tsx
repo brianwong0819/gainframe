@@ -66,7 +66,7 @@ export function SetPanel({
           onClick={onDetails}
           className="shrink-0 rounded-full bg-sunk px-12 py-8 text-label font-semibold text-ink"
         >
-          {t('details')}
+          {t(exerciseLogType(exercise) === 'cardio' ? 'detailsCardio' : 'details')}
         </Pressable>
       </div>
       {timerStart === null ? (
