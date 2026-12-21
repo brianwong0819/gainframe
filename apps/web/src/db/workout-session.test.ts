@@ -696,4 +696,16 @@ describe('timed and cardio sets', () => {
     await session.adjustSet(today?.id ?? '', ({ level }) => ({ level: (level ?? 0) + 1 }))
     expect((await db.workoutSets.get(today?.id ?? ''))?.level).toBe(10)
   })
+
+  it('starts no rest after a cardio set, but does after a hold', async () => {
+    const workout = await session.start(ZONE)
+    const climber = await session.addExercise(workout.id, (await customExercise('cardio')).id)
+    const plank = await session.addExercise(workout.id, (await customExercise('duration')).id)
+    await session.addSet(climber.id)
+    await session.addSet(plank.id)
+    const setOf = async (slotId: string) =>
+      (await db.workoutSets.where('workoutExerciseId').equals(slotId).sortBy('position'))[0]
+    expect((await session.completeSet((await setOf(climber.id))?.id ?? '')).restEndsAt).toBeNull()
+    expect((await session.completeSet((await setOf(plank.id))?.id ?? '')).restEndsAt).not.toBeNull()
+  })
 })
