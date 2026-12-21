@@ -7,7 +7,10 @@ import { Pressable } from './pressable'
 import { RollingNumber } from './rolling-number'
 
 interface StepperProps {
-  /** What the stepper shows, e.g. "62.5" or the bodyweight label. */
+  /**
+   * What the stepper shows, e.g. "62.5" or the bodyweight label. An empty
+   * string is an optional value not set yet: a muted dash stands in for it.
+   */
   value: string
   /** The value as typed text when the field is focused, e.g. "" for bodyweight. */
   editValue: string
@@ -98,8 +101,16 @@ export function Stepper(props: StepperProps) {
           aria-hidden
           className="num pointer-events-none flex items-baseline justify-center gap-4 text-section peer-focus:opacity-0"
         >
-          <RollingNumber value={value} />
-          {props.unit !== undefined && <span className="text-label text-ink-3">{props.unit}</span>}
+          {value === '' ? (
+            <span className="text-ink-3">—</span>
+          ) : (
+            <>
+              <RollingNumber value={value} />
+              {props.unit !== undefined && (
+                <span className="text-label text-ink-3">{props.unit}</span>
+              )}
+            </>
+          )}
         </span>
       </span>
       {button(1, props.increaseLabel, false)}

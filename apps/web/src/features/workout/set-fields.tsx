@@ -235,7 +235,7 @@ function DistanceRow({ set, n, exerciseId, unit }: SetFieldsProps) {
         switchLabel={t('distanceSwitch', { unit: t(`distanceUnit.${other}`) })}
       />
       <Stepper
-        value={shown === '' ? t('lastNone') : shown}
+        value={shown}
         editValue={shown}
         inputMode="decimal"
         label={t('distanceLabel', { n })}
@@ -267,7 +267,7 @@ function LevelRow({ set, n }: SetFieldsProps) {
     <>
       <span className="py-4 text-label text-ink-3">{t('colLevel')}</span>
       <Stepper
-        value={shown === '' ? t('lastNone') : shown}
+        value={shown}
         editValue={shown}
         inputMode="decimal"
         label={t('levelLabel', { n })}
