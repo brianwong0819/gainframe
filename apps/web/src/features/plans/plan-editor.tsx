@@ -1,6 +1,7 @@
 'use client'
 
 import {
+  exerciseLogType,
   type Exercise,
   type PlanDay,
   type PlanItem,
@@ -65,6 +66,17 @@ function Day({
   const { day, items } = state
   const labels = supersetLabels(items)
   const nameOf = (exerciseId: string) => exerciseName(findExercise(exerciseId, custom), locale)
+  // Sets × reps and rest; a hold has no reps, and cardio no rest either.
+  const itemSummary = (item: PlanItem) => {
+    const logType = exerciseLogType(findExercise(item.exerciseId, custom))
+    const sets =
+      logType === 'weight_reps'
+        ? t('itemSummary', { sets: item.targetSets, reps: formatRepRange(item) })
+        : t('itemSets', { sets: item.targetSets })
+    return logType === 'cardio'
+      ? sets
+      : `${sets} · ${t('rest', { time: formatRest(itemRestS(item, custom)) })}`
+  }
   const row = (item: PlanItem) => (
     <Pressable
       key={item.id}
@@ -83,15 +95,9 @@ function Day({
           {nameOf(item.exerciseId)}
         </span>
         <span className="text-label text-ink-3">
-          {labels.has(item.id) ? (
-            t('memberSummary', { reps: formatRepRange(item) })
-          ) : (
-            <>
-              {t('itemSummary', { sets: item.targetSets, reps: formatRepRange(item) })}
-              {' · '}
-              {t('rest', { time: formatRest(itemRestS(item, custom)) })}
-            </>
-          )}
+          {labels.has(item.id)
+            ? t('memberSummary', { reps: formatRepRange(item) })
+            : itemSummary(item)}
         </span>
         {item.note !== null && <span className="truncate text-label text-ink-2">{item.note}</span>}
       </span>

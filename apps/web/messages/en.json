@@ -482,6 +482,7 @@
     "addDay": "Add a day",
     "addExercise": "Add exercise",
     "noItems": "No exercises on this day yet.",
+    "itemSets": "{sets, plural, one {# set} other {# sets}}",
     "itemSummary": "{sets} × {reps} reps",
     "rest": "rest {time}",
     "memberSummary": "{reps} reps",

@@ -151,6 +151,15 @@ describe('estimateDurationS', () => {
     expect(estimateDurationS([{ sets: 3, restS: 90, supersetGroup: 2 }])).toBe(3 * (45 + 90))
   })
 
+  it("takes a set's own time when it has one", () => {
+    expect(
+      estimateDurationS([
+        { sets: 1, restS: 0, supersetGroup: null, workS: 1200 },
+        { sets: 3, restS: 60, supersetGroup: null, workS: 30 },
+      ]),
+    ).toBe(1200 + 3 * (30 + 60))
+  })
+
   it('is zero for a day without exercises', () => {
     expect(estimateDurationS([])).toBe(0)
   })

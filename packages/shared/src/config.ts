@@ -73,6 +73,8 @@ export const domainConfig = {
   } as Readonly<Record<number, number>>,
   // An exercise added to a plan day: the common hypertrophy range.
   newPlanItem: { targetSets: 3, repsMin: 8, repsMax: 12 },
+  // A cardio exercise added to a plan day: one bout (M1-14).
+  newCardioPlanItemSets: 1,
   // Double progression (M4-10): after every working set reached the top of
   // its rep range in `topWorkouts` workouts in a row, the next workout adds
   // one weight step; a bodyweight exercise adds `bodyweightReps` to each set
