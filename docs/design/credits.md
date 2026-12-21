@@ -19,6 +19,12 @@ The bundled food table (`packages/shared/src/food-table`). Each entry keeps its 
 | Singapore Food Insights Database (SG FoodID), Health Promotion Board, Singapore, https://pphtpc.hpb.gov.sg/web/sgfoodid | Hawker dishes, economy rice, noodles, porridge, kopitiam drinks and kueh (`sources/sgfoodid.json`) | Terms of use https://go.gov.sg/termsofuse-hpbsgfoodid: free use, change and redistribution, commercial included, with a visible attribution notice and a link to the terms, and no implied endorsement | Read on 2026-11-23 from the site's public food pages (2,692 foods). English names only; the Chinese names are ours. A food the table already has from MyFCD or USDA is left out. Drinks are per 100 ml and taken as grams. |
 | USDA FoodData Central, SR Legacy (April 2018), https://fdc.nal.usda.gov/ | Cooked meats, dairy and gym staples (`sources/usda.json`) | US public domain (CC0 1.0) | The citation USDA asks for is in the app's data sources line. |
 
+## Cardio energy
+
+| Source | Used for | Terms | Notes |
+|---|---|---|---|
+| 2024 Adult Compendium of Physical Activities, Herrmann et al. 2024, J Sport Health Sci, https://pubmed.ncbi.nlm.nih.gov/38242596/ (tables at https://pacompendium.com/) | MET values of the built-in cardio entries (`domainConfig.cardioMet`), for MET × body weight × hours | Published reference values | Read on 2026-12-21. Moderate effort where the Compendium splits by effort; the activity code is beside each value. |
+
 ## Plan templates
 
 The ready-made plans (`packages/shared/src/plan-templates.ts`) are original layouts: no named or paid programme is copied. They follow these findings.

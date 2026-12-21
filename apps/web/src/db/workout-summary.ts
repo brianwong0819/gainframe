@@ -1,4 +1,5 @@
 import {
+  bodyWeightOn,
   type LoadRules,
   loadRules,
   summarizeWorkout,
@@ -6,6 +7,7 @@ import {
   type WorkoutSummary,
 } from '@gainframe/shared'
 
+import { liveBodyMetrics } from './body-metrics'
 import type { GainframeDb } from './schema'
 
 const live = (row: { deletedAt: string | null }) => row.deletedAt === null
@@ -24,6 +26,8 @@ export interface WorkoutSummaryState {
 // day's first time.
 export interface WorkoutSummaryDetail extends WorkoutSummaryState {
   previous: WorkoutSummary | null
+  // For the cardio energy estimate (`bodyWeightOn`); null with no weigh-in.
+  bodyWeightKg: number | null
 }
 
 // The latest finished workout of the same plan day that started before
@@ -87,5 +91,6 @@ export async function loadWorkoutSummary(
     planName: plan?.name ?? null,
     dayName: day?.name ?? null,
     previous: await previousOfDay(db, workout, load),
+    bodyWeightKg: bodyWeightOn(await liveBodyMetrics(db), workout.localDate),
   }
 }

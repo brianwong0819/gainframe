@@ -210,6 +210,8 @@
     "holdLine": "{sets, plural, one {# set} other {# sets}} · {time} in all",
     "cardioSets": "{sets, plural, one {# set} other {# sets}}",
     "heartRate": "Avg heart rate {bpm}",
+    "energy": "{kcal} kcal",
+    "energyEstimated": "about {kcal} kcal",
     "top": "Top",
     "best": "Best",
     "vsLast": "vs last time",

@@ -210,6 +210,8 @@
     "holdLine": "{sets} 组 · 共 {time}",
     "cardioSets": "{sets} 组",
     "heartRate": "平均心率 {bpm}",
+    "energy": "{kcal} kcal",
+    "energyEstimated": "约 {kcal} kcal",
     "top": "最重",
     "best": "最佳",
     "vsLast": "比上次",

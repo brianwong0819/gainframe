@@ -289,6 +289,7 @@ export {
   type TimedSetValues,
   toMeters,
 } from './domain/timed-set.ts'
+export { bodyWeightOn, type CardioEnergy, cardioEnergy, cardioMet } from './domain/cardio-energy.ts'
 export {
   bestWeightKg,
   estimateOneRepMax,

@@ -55,6 +55,22 @@ export const domainConfig = {
     floors: { step: 1, start: 1, min: 1, max: 10_000 },
     energyKcal: { step: 10, start: 10, min: 1, max: 10_000 },
   },
+  // Cardio energy (M1-14): MET values of the built-in cardio entries, by
+  // built-in number, from the 2024 Adult Compendium of Physical Activities
+  // (code in each comment; moderate effort where the Compendium splits by
+  // effort). A custom cardio exercise has none and shows only the machine's
+  // own figure.
+  cardioMet: {
+    164: 9.3, // 02065 stair treadmill ergometer, general
+    165: 4.8, // 17354 walking, treadmill, 3.5 to 3.9 mph, 0% grade
+    166: 8.8, // 17036 climbing hills, no load, 11 to 20% grade
+    167: 9.3, // 12050 running, 6 to 6.3 mph
+    168: 6.8, // 01200 bicycling, stationary, general
+    169: 6.8, // 01200 (no entry for an arm and leg air bike)
+    170: 5.0, // 02071 rowing, stationary ergometer, moderate effort
+    171: 5.0, // 02048 elliptical trainer, moderate effort
+    172: 11.0, // 02068 rope skipping, general
+  } as Readonly<Record<number, number>>,
   // An exercise added to a plan day: the common hypertrophy range.
   newPlanItem: { targetSets: 3, repsMin: 8, repsMax: 12 },
   // Double progression (M4-10): after every working set reached the top of

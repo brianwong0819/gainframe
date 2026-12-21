@@ -1,6 +1,7 @@
 'use client'
 
 import {
+  cardioEnergy,
   compareSummaries,
   estimateOneRepMax,
   type Exercise,
@@ -209,7 +210,8 @@ export function WorkoutSummaryView({
   }
 
   // The line under an exercise's name: sets and volume, a hold's time in all,
-  // or cardio's set count (when more than one), level and heart rate.
+  // or cardio's set count (when more than one), level, heart rate and energy
+  // (the machine's figure, else an estimate marked as one).
   function exerciseLine(
     { setsDone, volumeKg, sets }: ExerciseSummary,
     logType: LogType,
@@ -223,10 +225,18 @@ export function WorkoutSummaryView({
       case 'cardio': {
         const levels = sets.flatMap((set) => (set.level === null ? [] : [set.level]))
         const heartRate = averageOrNull(sets.map((set) => set.avgHeartRateBpm))
+        const energy = cardioEnergy(sets, state.bodyWeightKg)
         return [
           ...(setsDone > 1 ? [t('cardioSets', { sets: setsDone })] : []),
           ...(levels.length > 0 ? [tWorkout('levelValue', { level: Math.max(...levels) })] : []),
           ...(heartRate === null ? [] : [t('heartRate', { bpm: Math.round(heartRate) })]),
+          ...(energy === null
+            ? []
+            : [
+                t(energy.estimated ? 'energyEstimated' : 'energy', {
+                  kcal: number.format(energy.kcal),
+                }),
+              ]),
         ]
       }
     }
