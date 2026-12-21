@@ -218,6 +218,19 @@ export {
 } from './domain/fun-fact-kit.ts'
 export { FUN_FACT_IDS, funFacts, pickFunFact } from './domain/fun-facts.ts'
 export {
+  type FactBasis,
+  type FactNeeds,
+  type FactUse,
+  type LearnedFact,
+  liftPace,
+  type LiftPace,
+  type RestGap,
+  restGaps,
+  restHabit,
+  startTime,
+  trainingDays,
+} from './domain/learned-facts.ts'
+export {
   type Fact,
   type FactUnit,
   type PlateauAnalysis,

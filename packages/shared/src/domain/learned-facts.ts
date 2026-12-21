@@ -1,0 +1,282 @@
+import { domainConfig } from '../config.ts'
+import type { LocalDate } from '../schemas/row.ts'
+import { slopeKgPerDay } from './energy-calibration.ts'
+import type { JourneyLift } from './journey.ts'
+import { localHour, toLocalDate } from './local-date.ts'
+import { addDays } from './nutrition.ts'
+import { restSeconds } from './rest.ts'
+import { weekDates } from './week.ts'
+import type { WorkoutSummaryEntry } from './workout-summary.ts'
+
+const config = domainConfig.learnedFacts
+const DAYS_PER_MONTH = 30.44
+
+// Where a fact is, or could be, put to use, so the page can say why it matters.
+export type FactUse = 'nudgeHour' | 'proteinNudge' | 'restTimer' | 'plateau'
+
+// What a fact still needs before the rules can tell: `have` of `need`.
+export interface FactNeeds {
+  unit: 'workouts' | 'weeks' | 'rests' | 'lifts'
+  have: number
+  need: number
+}
+
+// What a known fact rests on: `count` of `unit` from `from` to `to`.
+export interface FactBasis {
+  unit: 'workouts' | 'weeks' | 'rests'
+  count: number
+  from: LocalDate
+  to: LocalDate
+}
+
+export type LearnedFact<Value, Action = never> =
+  | { status: 'learning'; uses: readonly FactUse[]; needs: FactNeeds }
+  | {
+      status: 'known'
+      uses: readonly FactUse[]
+      basis: FactBasis
+      value: Value
+      // A change the fact suggests, which the page offers as one tap; null
+      // when the user's habit and the app's setting already agree.
+      action: Action | null
+    }
+
+const learning = (uses: readonly FactUse[], needs: FactNeeds) =>
+  ({ status: 'learning', uses, needs }) as const
+
+const median = (values: readonly number[]) => {
+  const sorted = values.toSorted((a, b) => a - b)
+  const middle = Math.floor(sorted.length / 2)
+  return sorted.length % 2 === 1
+    ? (sorted[middle] ?? 0)
+    : ((sorted[middle - 1] ?? 0) + (sorted[middle] ?? 0)) / 2
+}
+
+// Monday 1 to Sunday 7.
+const weekday = (date: LocalDate) => weekDates(date).indexOf(date) + 1
+
+/**
+ * The weekdays the user usually trains on (1 is Monday): those trained in at
+ * least `dayShare` of the last `dayWeeks` full weeks. The current week is
+ * left out, since it is not over; the weeks before the first workout's week
+ * do not count. An empty list means no weekday is regular yet.
+ */
+export function trainingDays(input: {
+  today: LocalDate
+  workoutDates: readonly LocalDate[]
+}): LearnedFact<{ weekdays: number[] }> {
+  const uses: FactUse[] = ['proteinNudge']
+  const first = input.workoutDates.toSorted()[0]
+  const thisMonday = weekDates(input.today)[0] ?? input.today
+  const firstMonday = first === undefined ? thisMonday : (weekDates(first)[0] ?? first)
+  const fullWeeks = Math.round(
+    (Date.parse(thisMonday) - Date.parse(firstMonday)) / (7 * 24 * 60 * 60 * 1000),
+  )
+  if (first === undefined || fullWeeks < config.dayMinWeeks) {
+    return learning(uses, { unit: 'weeks', have: Math.max(fullWeeks, 0), need: config.dayMinWeeks })
+  }
+  const weeks = Math.min(fullWeeks, config.dayWeeks)
+  const from = addDays(thisMonday, -7 * weeks)
+  const dates = new Set(input.workoutDates.filter((date) => date >= from && date < thisMonday))
+  const counts = Array.from({ length: 7 }, () => 0)
+  for (const date of dates) counts[weekday(date) - 1] = (counts[weekday(date) - 1] ?? 0) + 1
+  return {
+    status: 'known',
+    uses,
+    basis: { unit: 'weeks', count: weeks, from, to: addDays(thisMonday, -1) },
+    value: {
+      weekdays: counts.flatMap((count, index) =>
+        count / weeks >= config.dayShare ? [index + 1] : [],
+      ),
+    },
+    action: null,
+  }
+}
+
+/**
+ * The usual start time of the last `startWorkouts` workouts, as the local
+ * hour and minute of their median start; `steady` when `startSteadyShare` of
+ * them start within `startSteadyHours` of it.
+ */
+export function startTime(input: {
+  entries: readonly WorkoutSummaryEntry[]
+  timeZone: string
+}): LearnedFact<{ hour: number; minute: number; steady: boolean }> {
+  const uses: FactUse[] = ['nudgeHour']
+  const recent = input.entries
+    .toSorted((a, b) => Date.parse(b.workout.startedAt) - Date.parse(a.workout.startedAt))
+    .slice(0, config.startWorkouts)
+  const last = recent[0]
+  const oldest = recent.at(-1)
+  if (last === undefined || oldest === undefined || recent.length < config.startMinWorkouts) {
+    return learning(uses, {
+      unit: 'workouts',
+      have: recent.length,
+      need: config.startMinWorkouts,
+    })
+  }
+  const starts = recent.map(({ workout }) => localHour(workout.startedAt, input.timeZone))
+  const middle = median(starts)
+  const near = starts.filter((start) => Math.abs(start - middle) <= config.startSteadyHours)
+  const minutes = Math.round(middle * 60)
+  return {
+    status: 'known',
+    uses,
+    basis: {
+      unit: 'workouts',
+      count: recent.length,
+      from: toLocalDate(oldest.workout.startedAt, input.timeZone),
+      to: toLocalDate(last.workout.startedAt, input.timeZone),
+    },
+    value: {
+      hour: Math.floor(minutes / 60) % 24,
+      minute: minutes % 60,
+      steady: near.length / starts.length >= config.startSteadyShare,
+    },
+    action: null,
+  }
+}
+
+export interface RestGap {
+  localDate: LocalDate
+  plannedS: number
+  actualS: number
+}
+
+/**
+ * The rests between consecutive working sets of one slot, weight and reps
+ * only, outside supersets (whose rest falls between rounds): the time from
+ * one set's completion to the next less `repS` a rep of the later set, and the
+ * rest the slot planned. Gaps longer than the fun facts' `restMaxS` are
+ * breaks, not rests.
+ */
+export function restGaps(input: {
+  entries: readonly WorkoutSummaryEntry[]
+  exerciseRestS: (exerciseId: string) => number | null
+  timeZone: string
+}): RestGap[] {
+  return input.entries.flatMap(({ workout, summary }) =>
+    summary.exercises.flatMap(({ slot, sets }) => {
+      if (slot.supersetGroup !== null) return []
+      const plannedS = restSeconds(slot.restS, input.exerciseRestS(slot.exerciseId))
+      const working = sets.filter(
+        (set) => set.kind !== 'warmup' && set.durationS === null && set.completedAt !== null,
+      )
+      return working.slice(1).flatMap((set, index) => {
+        const before = working[index]?.completedAt ?? null
+        if (before === null || set.completedAt === null) return []
+        const gapS = (Date.parse(set.completedAt) - Date.parse(before)) / 1000
+        if (gapS > domainConfig.funFacts.restMaxS) return []
+        return [
+          {
+            localDate: toLocalDate(workout.startedAt, input.timeZone),
+            plannedS,
+            actualS: Math.max(gapS - set.reps * config.repS, 0),
+          },
+        ]
+      })
+    }),
+  )
+}
+
+/**
+ * How long the user really rests against the planned rest, over the rests of
+ * the last `restWorkouts` workouts (`restGaps`, any order). Suggests moving
+ * every rest by the median difference when it is at least `restChangeS` and
+ * `restChangeShare` of the planned rest.
+ */
+export function restHabit(
+  gaps: readonly RestGap[],
+): LearnedFact<{ plannedS: number; actualS: number }, { kind: 'shiftRest'; byS: number }> {
+  const uses: FactUse[] = ['restTimer']
+  const days = [...new Set(gaps.map(({ localDate }) => localDate))]
+    .toSorted()
+    .slice(-config.restWorkouts)
+  const recent = gaps.filter(({ localDate }) => days.includes(localDate))
+  const from = days[0]
+  const to = days.at(-1)
+  if (from === undefined || to === undefined || recent.length < config.restMinGaps) {
+    return learning(uses, { unit: 'rests', have: recent.length, need: config.restMinGaps })
+  }
+  const plannedS = median(recent.map((gap) => gap.plannedS))
+  const differenceS = median(recent.map((gap) => gap.actualS - gap.plannedS))
+  const byS = Math.round(differenceS / config.restRoundS) * config.restRoundS
+  const worthIt =
+    Math.abs(differenceS) >= config.restChangeS &&
+    Math.abs(differenceS) >= plannedS * config.restChangeShare &&
+    byS !== 0
+  return {
+    status: 'known',
+    uses,
+    basis: { unit: 'rests', count: recent.length, from, to },
+    value: { plannedS, actualS: Math.round(plannedS + differenceS) },
+    action: worthIt ? { kind: 'shiftRest', byS } : null,
+  }
+}
+
+export interface LiftPace {
+  exerciseId: string
+  kgPerMonth: number
+  // `kgPerMonth` as a share of the lift's mean estimated 1RM, in percent.
+  pctPerMonth: number
+}
+
+/**
+ * The fastest and the slowest of the lifts measured by estimated 1RM, by the
+ * least-squares trend of the last `paceWeeks` weeks as a share of each
+ * lift's level. A lift counts with `paceMinPoints` workouts over at least
+ * `paceMinDays`; it takes two such lifts to compare.
+ */
+export function liftPace(input: {
+  today: LocalDate
+  lifts: readonly JourneyLift[]
+}): LearnedFact<{ fastest: LiftPace; slowest: LiftPace }> {
+  const uses: FactUse[] = ['plateau']
+  const from = addDays(input.today, -7 * config.paceWeeks)
+  const counted = input.lifts.flatMap(({ exerciseId, measure, points }) => {
+    const recent = points.filter(({ localDate }) => localDate >= from)
+    const first = recent[0]
+    const last = recent.at(-1)
+    if (measure !== 'e1rm' || first === undefined || last === undefined) return []
+    if (recent.length < config.paceMinPoints) return []
+    if (
+      (Date.parse(last.localDate) - Date.parse(first.localDate)) / 86_400_000 <
+      config.paceMinDays
+    )
+      return []
+    const kgPerMonth =
+      slopeKgPerDay(recent.map(({ localDate, value }) => ({ localDate, weightKg: value }))) *
+      DAYS_PER_MONTH
+    const meanKg = recent.reduce((total, { value }) => total + value, 0) / recent.length
+    return [
+      {
+        pace: { exerciseId, kgPerMonth, pctPerMonth: (kgPerMonth / meanKg) * 100 },
+        from: first.localDate,
+        to: last.localDate,
+        workouts: recent.map(({ workoutId }) => workoutId),
+      },
+    ]
+  })
+  const sorted = counted.toSorted((a, b) => b.pace.pctPerMonth - a.pace.pctPerMonth)
+  const fastest = sorted[0]
+  const slowest = sorted.at(-1)
+  if (fastest === undefined || slowest === undefined || sorted.length < 2) {
+    return learning(uses, { unit: 'lifts', have: sorted.length, need: 2 })
+  }
+  return {
+    status: 'known',
+    uses,
+    basis: {
+      unit: 'workouts',
+      count: new Set(sorted.flatMap(({ workouts }) => workouts)).size,
+      from: sorted.map((each) => each.from).toSorted()[0] ?? fastest.from,
+      to:
+        sorted
+          .map((each) => each.to)
+          .toSorted()
+          .at(-1) ?? fastest.to,
+    },
+    value: { fastest: fastest.pace, slowest: slowest.pace },
+    action: null,
+  }
+}
