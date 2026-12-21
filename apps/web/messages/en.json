@@ -190,7 +190,13 @@
         "down": "Fewer floors, set {n}"
       }
     },
-    "detailsCardio": "Heart rate · kcal"
+    "detailsCardio": "Heart rate · kcal",
+    "holdTimer": "Time it",
+    "holdStart": "Start timing set {n}",
+    "holdTarget": "goal {time}",
+    "holdCancel": "Cancel",
+    "holdStop": "Stop timing and complete set {n}",
+    "holdStopValues": "Stop and complete"
   },
   "summary": {
     "title": "Workout done",

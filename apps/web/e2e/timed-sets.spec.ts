@@ -111,3 +111,15 @@ test('a cardio set takes the machine figures in its details sheet', async ({ pag
   await sheet.getByRole('button', { name: '第 1 组减层数' }).click()
   await expect(sheet.getByRole('textbox', { name: '第 1 组层数' })).toHaveValue('—')
 })
+
+test('a hold timed by the app stores the time held and completes the set', async ({ page }) => {
+  await addExercise(page, '测试平板支撑')
+  await page.getByRole('button', { name: '第 1 组开始计时' }).click()
+  const timer = page.locator('.set-panel').getByRole('timer')
+  await expect(timer).toContainText('目标 0:30')
+  await expect(timer).toContainText('0:02')
+  await page.getByRole('button', { name: '第 1 组停止计时并完成' }).click()
+  await expect(page.getByRole('button', { name: '取消完成第 1 组' })).toBeVisible()
+  const held = page.getByRole('main').getByRole('button', { name: '组 1' })
+  await expect(held).toContainText(/0:0[2-9]/)
+})

@@ -249,8 +249,11 @@ export function createWorkoutSession(
     db.progressionSettings,
   ]
 
-  // The rest after a set of `slot`, in seconds (0 for none).
+  // The rest after a set of `slot`, in seconds (0 for none). A cardio
+  // machine needs no rest timer (M1-14): the next set, if any, starts when
+  // the user is ready.
   async function restAfter(slot: WorkoutExercise): Promise<number> {
+    if ((await exerciseFacts(slot.exerciseId)).logType === 'cardio') return 0
     return (await restResolver(db.exercises))(slot)
   }
 

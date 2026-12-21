@@ -54,6 +54,11 @@ describe('formatClock', () => {
     expect(formatClock(1200)).toBe('20:00')
     expect(formatClock(3900)).toBe('1:05:00')
   })
+
+  it('drops fractions and never goes below zero', () => {
+    expect(formatClock(59.9)).toBe('0:59')
+    expect(formatClock(-5)).toBe('0:00')
+  })
 })
 
 describe('parseClock', () => {

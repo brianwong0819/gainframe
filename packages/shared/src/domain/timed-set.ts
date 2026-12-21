@@ -13,8 +13,10 @@ const M_PER_MI = 1609.344
 
 const pad = (value: number) => String(value).padStart(2, '0')
 
-// A time as a set shows it: "0:45", "20:00", "1:05:00".
-export function formatClock(seconds: number): string {
+// A time as a set or a running clock shows it: "0:45", "20:00", "1:05:00".
+// Fractions are dropped and anything below 0 reads 0:00.
+export function formatClock(totalSeconds: number): string {
+  const seconds = Math.max(0, Math.floor(totalSeconds))
   const h = Math.floor(seconds / 3600)
   const m = Math.floor((seconds % 3600) / 60)
   const s = seconds % 60

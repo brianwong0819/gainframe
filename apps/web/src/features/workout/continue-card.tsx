@@ -1,6 +1,6 @@
 'use client'
 
-import type { Exercise } from '@gainframe/shared'
+import { formatClock, type Exercise } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 
 import type { ActiveWorkoutState } from '@/db/workout-session'
@@ -8,7 +8,6 @@ import { PressableLink } from '@/ui/pressable'
 
 import { exerciseName } from '../exercises/library'
 import { selectedSet } from './active-workout'
-import { formatClock } from './clock'
 import { findExercise } from './exercise-info'
 import { SetProgress, useElapsedS, useWorkoutDay } from './session-header'
 

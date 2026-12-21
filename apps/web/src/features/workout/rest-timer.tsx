@@ -1,6 +1,7 @@
 'use client'
 
 import {
+  formatClock,
   domainConfig,
   type RestState,
   restState,
@@ -16,7 +17,6 @@ import { workoutSession } from '@/db/client'
 import { fade, pop, reducedFade, soft } from '@/ui/motion'
 import { Pressable } from '@/ui/pressable'
 
-import { formatClock } from './clock'
 import { formatSetWeight } from './exercise-info'
 import { playRestCue } from './rest-cue'
 

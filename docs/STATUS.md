@@ -71,7 +71,6 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 
 ## Follow-ups (noticed, not in scope yet)
 
-- A timed hold could count itself: a start button on the time row that runs a stopwatch and fills the time, instead of reading a clock and typing it (Usability rule 8). Decide with bw after M1-14.
 
 - The exercise lookup prompt (M1-16) has no eval. A small `pnpm eval:lookup` could hold about 20 names with the expected answer: other names for built-in exercises (a gym's machine label, a brand, a Malay or Chinese name), real exercises missing from the library, and words that are not exercises.
 
