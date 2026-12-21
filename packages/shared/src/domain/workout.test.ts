@@ -30,7 +30,8 @@ const row = {
 }
 
 const isDip = (exerciseId: string) => exerciseId === DIP
-const barbellOnly = { isBodyweight: isDip, bodyWeightKg: null }
+const noCardio = () => false
+const barbellOnly = { isBodyweight: isDip, isCardio: noCardio, bodyWeightKg: null }
 
 let nextId = 0
 
@@ -119,7 +120,7 @@ describe('totalVolumeKg', () => {
       set({ exerciseId: DIP, weightKg: 0, reps: 10 }),
       set({ exerciseId: DIP, weightKg: 10, reps: 5 }),
     ]
-    expect(totalVolumeKg(sets, { isBodyweight: isDip, bodyWeightKg: null })).toBe(50)
+    expect(totalVolumeKg(sets, { ...barbellOnly, bodyWeightKg: null })).toBe(50)
   })
 
   it('leaves out timed and cardio sets', () => {
@@ -133,7 +134,7 @@ describe('totalVolumeKg', () => {
 
   it('adds the body weight to a bodyweight set once it is known', () => {
     const sets = [set({ exerciseId: DIP, weightKg: 10, reps: 5 }), set({ weightKg: 60, reps: 10 })]
-    expect(totalVolumeKg(sets, { isBodyweight: isDip, bodyWeightKg: 70 })).toBe(80 * 5 + 600)
+    expect(totalVolumeKg(sets, { ...barbellOnly, bodyWeightKg: 70 })).toBe(80 * 5 + 600)
   })
 })
 
@@ -236,7 +237,7 @@ describe('nextSetValues', () => {
 describe('findPersonalRecords', () => {
   const history = [set({ weightKg: 80, reps: 5 })] // e1RM 93.3
   const records = (current: WorkoutSet[], earlier: WorkoutSet[] = history) =>
-    findPersonalRecords(current, earlier, isDip)
+    findPersonalRecords(current, earlier, barbellOnly)
 
   it('marks a working set that beats the best earlier e1RM', () => {
     const record = set({ workoutId: THURSDAY, weightKg: 85, reps: 5 }) // 99.2
@@ -291,10 +292,44 @@ describe('findPersonalRecords', () => {
     expect(records([failure])).toEqual(new Map([[failure.id, ['e1rm', 'reps']]]))
   })
 
-  it('ignores timed sets', () => {
-    const history = [set({ weightKg: 20, reps: 0, durationS: 30 }), set({ weightKg: 60, reps: 5 })]
+  it('marks a longer hold at the same or a higher load as a hold record', () => {
+    const earlier = [set({ weightKg: 0, reps: 0, durationS: 45 })]
+    const longer = set({ workoutId: THURSDAY, weightKg: 0, reps: 0, durationS: 60 })
+    const heavier = set({ workoutId: THURSDAY, weightKg: 10, reps: 0, durationS: 20 })
+    const equal = set({ workoutId: THURSDAY, weightKg: 0, reps: 0, durationS: 60 })
+    expect(records([longer, heavier, equal], earlier)).toEqual(
+      new Map([
+        [longer.id, ['hold']],
+        [heavier.id, ['hold']],
+      ]),
+    )
+  })
+
+  it('does not count a longer hold at a lower load', () => {
+    const earlier = [set({ weightKg: 10, reps: 0, durationS: 45 })]
+    const lighter = set({ workoutId: THURSDAY, weightKg: 0, reps: 0, durationS: 30 })
+    expect(records([lighter], earlier).size).toBe(0)
+  })
+
+  it('keeps holds and weight-and-reps sets apart', () => {
+    // A first hold has no earlier hold to beat, and does not beat the reps sets.
     const hold = set({ weightKg: 40, reps: 0, durationS: 60 })
-    expect(records([hold], history)).toEqual(new Map())
+    expect(records([hold])).toEqual(new Map())
+    const reps = set({ workoutId: THURSDAY, weightKg: 85, reps: 5 })
+    expect(records([reps], [...history, hold])).toEqual(new Map([[reps.id, ['e1rm', 'reps']]]))
+  })
+
+  it('never records a cardio set', () => {
+    const cardio = { ...barbellOnly, isCardio: (id: string) => id === SQUAT }
+    const earlier = [set({ exerciseId: SQUAT, weightKg: 0, reps: 0, durationS: 600 })]
+    const longer = set({
+      workoutId: THURSDAY,
+      exerciseId: SQUAT,
+      weightKg: 0,
+      reps: 0,
+      durationS: 1200,
+    })
+    expect(findPersonalRecords([longer], earlier, cardio).size).toBe(0)
   })
 
   it('ignores 0-rep sets', () => {

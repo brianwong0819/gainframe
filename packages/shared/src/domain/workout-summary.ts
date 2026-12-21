@@ -48,7 +48,7 @@ export function summarizeWorkout(input: {
     .filter((slot) => slot.deletedAt === null)
     .toSorted((a, b) => a.position - b.position)
   const done = input.sets.filter((set) => set.deletedAt === null && set.completedAt !== null)
-  const records = findPersonalRecords(done, input.history, load.isBodyweight)
+  const records = findPersonalRecords(done, input.history, load)
   const exercises = liveSlots.map((slot): ExerciseSummary => {
     const sets = done
       .filter((set) => set.workoutExerciseId === slot.id)
@@ -218,16 +218,25 @@ export function bestSets(sets: readonly WorkoutSet[]): Map<string, WorkoutSet> {
   return best
 }
 
+// The heaviest set, then the most reps; for a timed set (0 reps) the longest
+// time, then the furthest distance, so a hold's top set is its heaviest load
+// held longest and a cardio exercise's is its longest bout.
 function topSet(sets: readonly WorkoutSet[]): WorkoutSet | null {
+  const order = (set: WorkoutSet) => [
+    set.weightKg,
+    set.reps,
+    set.durationS ?? 0,
+    set.distanceM ?? 0,
+  ]
+  const beats = (set: WorkoutSet, best: WorkoutSet) => {
+    const [a, b] = [order(set), order(best)]
+    const differs = a.findIndex((value, i) => value !== b[i])
+    return differs !== -1 && (a[differs] ?? 0) > (b[differs] ?? 0)
+  }
   return sets
     .filter((set) => set.kind === 'working' || set.kind === 'failure')
     .reduce<WorkoutSet | null>(
-      (best, set) =>
-        best === null ||
-        set.weightKg > best.weightKg ||
-        (set.weightKg === best.weightKg && set.reps > best.reps)
-          ? set
-          : best,
+      (best, set) => (best === null || beats(set, best) ? set : best),
       null,
     )
 }

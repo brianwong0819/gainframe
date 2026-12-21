@@ -97,6 +97,8 @@ export function estimateOneRepMax(weightKg: number, reps: number): number | null
 // is known (M4-02) and counts the added load alone until then.
 export interface LoadRules {
   isBodyweight: (exerciseId: string) => boolean
+  // Cardio sets have no record (M1-14); a hold's is its longest time.
+  isCardio: (exerciseId: string) => boolean
   bodyWeightKg: number | null
 }
 
@@ -104,14 +106,27 @@ const builtInBodyweight = BUILT_IN_EXERCISES.filter(
   ({ equipment }) => equipment === 'bodyweight',
 ).map(({ id }) => id)
 
-// Which exercises are bodyweight, built-in or custom (`custom` includes deleted
-// ones, since past workouts keep them). The body weight is not counted yet.
+const builtInCardio = BUILT_IN_EXERCISES.filter(
+  (exercise) => exerciseLogType(exercise) === 'cardio',
+).map(({ id }) => id)
+
+// Which exercises are bodyweight or cardio, built-in or custom (`custom`
+// includes deleted ones, since past workouts keep them). The body weight is
+// not counted yet.
 export function loadRules(custom: readonly Exercise[]): LoadRules {
   const bodyweight = new Set([
     ...builtInBodyweight,
     ...custom.filter(({ equipment }) => equipment === 'bodyweight').map(({ id }) => id),
   ])
-  return { isBodyweight: (exerciseId) => bodyweight.has(exerciseId), bodyWeightKg: null }
+  const cardio = new Set([
+    ...builtInCardio,
+    ...custom.filter((exercise) => exerciseLogType(exercise) === 'cardio').map(({ id }) => id),
+  ])
+  return {
+    isBodyweight: (exerciseId) => bodyweight.has(exerciseId),
+    isCardio: (exerciseId) => cardio.has(exerciseId),
+    bodyWeightKg: null,
+  }
 }
 
 // Total load × reps of completed, non-deleted sets, warm-ups excluded, in kg.
@@ -220,20 +235,26 @@ export function setsFollowingWeight(
 // e1rm: a higher estimated 1RM than any earlier set. reps: more reps than any
 // earlier set at the same or a higher weight, which also covers sets above
 // `domainConfig.e1rmMaxReps` (for a bodyweight exercise, the added load is the
-// weight).
-export type RecordKind = 'e1rm' | 'reps'
+// weight). hold: a longer time than any earlier hold at the same or a higher
+// added load (M1-14).
+export type RecordKind = 'e1rm' | 'reps' | 'hold'
 
 // The sets in `current` that set a new record for their exercise, with the kinds
-// they set, in that order. Each set is compared with every earlier counted set:
-// all of `history` plus the sets before it in `current` (by completion time).
-// Warm-up and drop sets never count; an exercise with no counted history has no
+// they set, in that order. Each set is compared with every earlier counted set
+// of the same kind (weight and reps, or timed): all of `history` plus the sets
+// before it in `current` (by completion time). Warm-up and drop sets never
+// count, nor do cardio sets; an exercise with no counted history has no
 // records, so a first workout is not a wall of PRs. A bodyweight exercise has
 // only rep records, since an e1RM of the added load alone means nothing.
 export function findPersonalRecords(
   current: readonly WorkoutSet[],
   history: readonly WorkoutSet[],
-  isBodyweight: (exerciseId: string) => boolean,
+  rules: Pick<LoadRules, 'isBodyweight' | 'isCardio'>,
 ): Map<string, RecordKind[]> {
+  const counts = (set: WorkoutSet) =>
+    isDone(set) &&
+    countsTowardRecords(set.kind) &&
+    (isWeightReps(set) ? set.reps > 0 : !rules.isCardio(set.exerciseId))
   const earlier = new Map<string, WorkoutSet[]>()
   // Appends in place: history summaries pass every earlier set of an exercise.
   const remember = (set: WorkoutSet) => {
@@ -241,24 +262,26 @@ export function findPersonalRecords(
     if (sets === undefined) earlier.set(set.exerciseId, [set])
     else sets.push(set)
   }
-  history.filter(countsAsRecord).forEach(remember)
+  history.filter(counts).forEach(remember)
   const records = new Map<string, RecordKind[]>()
   const ordered = current
-    .filter(countsAsRecord)
+    .filter(counts)
     .toSorted((a, b) => Date.parse(a.completedAt ?? '') - Date.parse(b.completedAt ?? ''))
   for (const set of ordered) {
-    const before = earlier.get(set.exerciseId) ?? []
+    const before = (earlier.get(set.exerciseId) ?? []).filter(
+      (other) => isWeightReps(other) === isWeightReps(set),
+    )
     const kinds: RecordKind[] = []
-    if (!isBodyweight(set.exerciseId) && beatsE1rm(set, before)) kinds.push('e1rm')
-    if (before.length > 0 && beatsReps(set, before)) kinds.push('reps')
+    if (isWeightReps(set)) {
+      if (!rules.isBodyweight(set.exerciseId) && beatsE1rm(set, before)) kinds.push('e1rm')
+      if (before.length > 0 && beatsReps(set, before)) kinds.push('reps')
+    } else if (before.length > 0 && beatsHold(set, before)) {
+      kinds.push('hold')
+    }
     if (kinds.length > 0) records.set(set.id, kinds)
     remember(set)
   }
   return records
-}
-
-function countsAsRecord(set: WorkoutSet): boolean {
-  return isDone(set) && isWeightReps(set) && countsTowardRecords(set.kind) && set.reps > 0
 }
 
 function positiveE1rm(set: WorkoutSet): number | null {
@@ -274,6 +297,11 @@ function beatsE1rm(set: WorkoutSet, before: readonly WorkoutSet[]): boolean {
     return value === null ? max : Math.max(max ?? 0, value)
   }, null)
   return e1rm !== null && best !== null && e1rm > best
+}
+
+function beatsHold(set: WorkoutSet, before: readonly WorkoutSet[]): boolean {
+  const time = set.durationS ?? 0
+  return before.every((other) => other.weightKg < set.weightKg || (other.durationS ?? 0) < time)
 }
 
 function beatsReps(set: WorkoutSet, before: readonly WorkoutSet[]): boolean {

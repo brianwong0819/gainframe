@@ -123,3 +123,41 @@ test('a hold timed by the app stores the time held and completes the set', async
   const held = page.getByRole('main').getByRole('button', { name: '组 1' })
   await expect(held).toContainText(/0:0[2-9]/)
 })
+
+test('a longer hold is a record, and the summary reads holds and cardio', async ({ page }) => {
+  const finish = async () => {
+    await page.getByRole('button', { name: '结束训练' }).first().click()
+    await page.getByRole('dialog').getByRole('button', { name: '结束', exact: true }).click()
+    await expect(page).toHaveURL(/\/workout\/summary\/?#/)
+  }
+  const holdFor = async (digits: string, shown: string) => {
+    const time = page.getByRole('textbox', { name: '第 1 组时间' })
+    await time.fill(digits)
+    await time.press('Enter')
+    await expect(time).toHaveValue(shown)
+    // The workout's last set starts no rest.
+    await page.getByRole('main').getByRole('button', { name: '完成第 1 组' }).last().click()
+    await expect(page.getByRole('button', { name: '取消完成第 1 组' })).toBeVisible()
+  }
+
+  await addExercise(page, '测试平板支撑')
+  await holdFor('45', '0:45')
+  await finish()
+
+  await page.getByRole('link', { name: '完成', exact: true }).click()
+  await page.getByRole('button', { name: '开始训练' }).click()
+  await addExercise(page, '测试平板支撑')
+  await holdFor('100', '1:00')
+  await addExercise(page, '测试爬楼机')
+  // A cardio set starts no rest, so no sheet follows it.
+  await page.getByRole('main').getByRole('button', { name: '完成第 1 组' }).last().click()
+  await finish()
+
+  const hold = page.getByRole('listitem').filter({ hasText: '测试平板支撑' })
+  await expect(hold).toContainText('新纪录')
+  await expect(hold).toContainText('最佳 1:00')
+  await expect(hold).toContainText('1 组 · 共 1:00 · 同负重坚持最久')
+  await expect(page.getByRole('listitem').filter({ hasText: '测试爬楼机' })).toContainText('20:00')
+  // Neither adds volume, so the summary leaves it out.
+  await expect(page.getByText('容量')).toBeHidden()
+})

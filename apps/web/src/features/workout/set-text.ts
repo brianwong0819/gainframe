@@ -28,7 +28,15 @@ export interface SetText {
 // bodyweight exercise; cardio has no weight, and its distance follows the
 // exercise's unit system (`distanceUnitFor`).
 export function useSetText(exercise: ExerciseInfo, unit: WeightUnit): SetText {
-  const t = useTranslations('workout')
+  return setTextFor(exercise, unit, useTranslations('workout'))
+}
+
+// `useSetText` for a list of exercises, where a hook per exercise cannot be called.
+export function setTextFor(
+  exercise: ExerciseInfo,
+  unit: WeightUnit,
+  t: ReturnType<typeof useTranslations<'workout'>>,
+): SetText {
   const logType = exerciseLogType(exercise)
   const added = isBodyweight(exercise.equipment) || logType === 'duration'
   const unitLabel = t(`unit.${unit}`)

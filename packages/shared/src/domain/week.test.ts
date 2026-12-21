@@ -199,7 +199,7 @@ describe('weeklyVolume', () => {
       ...fields,
     }
   }
-  const load = { isBodyweight: () => false, bodyWeightKg: null }
+  const load = { isBodyweight: () => false, isCardio: () => false, bodyWeightKg: null }
   // Today is Wednesday 2026-11-25; its week runs from 11-23 to 11-29.
   const today = date('2026-11-25')
   const workouts = [

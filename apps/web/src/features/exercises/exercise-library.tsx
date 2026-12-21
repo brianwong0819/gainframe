@@ -19,7 +19,7 @@ import { Sheet } from '@/ui/sheet'
 import { useIdFromHash } from '@/ui/use-id-from-hash'
 
 import { AddToPlan } from '../plans/add-to-plan'
-import { formatSetWeight, isBodyweight } from '../workout/exercise-info'
+import { setTextFor } from '../workout/set-text'
 import { ExerciseDetail } from './exercise-detail'
 import { ExerciseForm } from './exercise-form'
 import { type LookupConfidence, NoExerciseFound } from './exercise-lookup'
@@ -89,18 +89,7 @@ function EntryRow({
         {best && (
           <span className="shrink-0 text-label text-ink-3">
             {t('best')}{' '}
-            <span className="num text-ink">
-              {formatSetWeight(
-                best.weightKg,
-                unit,
-                isBodyweight(entry.equipment),
-                tWorkout('bodyweight'),
-              )}
-              {!(isBodyweight(entry.equipment) && best.weightKg === 0) &&
-                ` ${tWorkout(`unit.${unit}`)}`}
-              {' × '}
-              {best.reps}
-            </span>
+            <span className="num text-ink">{setTextFor(entry, unit, tWorkout).full(best)}</span>
           </span>
         )}
       </Pressable>
