@@ -54,6 +54,32 @@ test('a meal typed from a label is logged, and its food is then one tap away', a
   await expect(page.getByRole('button', { name: /^记入.* · 1 项 · 30 g$/ })).toBeEnabled()
 })
 
+test('a meal forgotten yesterday is logged from that day and counts for it', async ({ page }) => {
+  await page.goto('/food')
+  await page.getByRole('button', { name: '前一天' }).click()
+  await expect(page.getByText('这一天没有记录饮食。')).toBeVisible()
+  await expect(page.getByText(/^补记到 /)).toBeVisible()
+  await page.getByRole('link', { name: '手动添加' }).click()
+  await expect(page).toHaveURL(/\/food\/add\/?#\d{4}-\d{2}-\d{2}$/)
+  await expect(page.getByText(/^补记到 /)).toBeVisible()
+
+  await page.getByRole('button', { name: '新建食物' }).click()
+  const sheet = page.getByRole('dialog', { name: '新建食物' })
+  await sheet.getByLabel('名称').fill('烤鸡胸')
+  await sheet.getByLabel('每份克数').fill('120')
+  await sheet.getByLabel('蛋白质 g').fill('36')
+  await sheet.getByLabel('热量 kcal').fill('190')
+  await sheet.getByRole('button', { name: '加入这餐' }).click()
+  await expect(sheet).toBeHidden()
+  await page.getByRole('button', { name: /^记入.* · 1 项 · 36 g$/ }).click()
+
+  // Back on the same day, with the meal; today stays empty.
+  await expect(page).toHaveURL(/\/food\/?#\d{4}-\d{2}-\d{2}$/)
+  await expect(page.getByRole('listitem').filter({ hasText: '烤鸡胸' })).toBeVisible()
+  await page.getByRole('button', { name: '后一天' }).click()
+  await expect(page.getByText('今天还没有记录饮食。')).toBeVisible()
+})
+
 // ROADMAP M3-11: a search also lists the bundled food table, one tap adding a serving.
 test('a search finds a food table entry, and one tap adds its serving', async ({ page }) => {
   await page.goto('/food/add')
