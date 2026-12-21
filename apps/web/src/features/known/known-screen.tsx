@@ -1,0 +1,314 @@
+'use client'
+
+import {
+  type FactBasis,
+  type FactNeeds,
+  type FactUse,
+  formatClock,
+  type LearnedFact,
+  type LocalDate,
+  localDateSchema,
+  toLocalDate,
+} from '@gainframe/shared'
+import { motion, useReducedMotion } from 'motion/react'
+import { useLocale, useTranslations } from 'next-intl'
+import { type ReactNode, useState } from 'react'
+
+import { exerciseName } from '@/features/exercises/library'
+import { formatShortDay, formatWeekday } from '@/features/history/dates'
+import { deviceTimeZone } from '@/i18n/time-zone'
+import { Chevron } from '@/ui/chevron'
+import { fade, reducedFade, std } from '@/ui/motion'
+import { Pressable, PressableLink } from '@/ui/pressable'
+
+import { type KnownView, useKnown } from './use-known'
+
+type Group = 'body' | 'training' | 'food'
+type FactId = 'maintenance' | 'days' | 'start' | 'rest' | 'pace' | 'weekendProtein' | 'breakfast'
+
+interface Item {
+  id: FactId
+  group: Group
+  fact: LearnedFact<unknown, unknown>
+  // The fact in one sentence and an optional second line, for a known fact.
+  statement: string
+  detail: string | null
+  action: ReactNode
+}
+
+const GROUPS: readonly Group[] = ['body', 'training', 'food']
+// A Monday, to name weekdays 1 to 7 by their date.
+const MONDAY = localDateSchema.parse('2026-01-05')
+
+const clock = (hour: number, minute: number) =>
+  `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
+
+function useItems(view: KnownView): Item[] {
+  const t = useTranslations('known.fact')
+  const locale = useLocale()
+  const signed = new Intl.NumberFormat(locale, {
+    maximumFractionDigits: 1,
+    signDisplay: 'exceptZero',
+  })
+  const list = new Intl.ListFormat(locale, { type: 'conjunction' })
+  const name = (exerciseId: string) => {
+    const entry = view.exercises.get(exerciseId)
+    return entry === undefined ? '' : exerciseName(entry, locale)
+  }
+  const { body, training, food } = view
+  const known = <V, A>(fact: LearnedFact<V, A>, read: (value: V, action: A | null) => Item) =>
+    fact.status === 'known' ? read(fact.value, fact.action) : null
+  const base = { statement: '', detail: null, action: null }
+
+  const items: (Item | null)[] = [
+    known(body.maintenance, ({ kcal, intakeKcal, kgPerWeek }) => ({
+      ...base,
+      id: 'maintenance',
+      group: 'body',
+      fact: body.maintenance,
+      statement: t('maintenance', { kcal }),
+      detail: t('maintenanceDetail', { intake: intakeKcal, rate: signed.format(kgPerWeek) }),
+    })),
+    known(training.days, ({ weekdays }) => ({
+      ...base,
+      id: 'days',
+      group: 'training',
+      fact: training.days,
+      statement:
+        weekdays.length === 0
+          ? t('daysNone')
+          : t('days', {
+              days: list.format(
+                weekdays.map((day) => formatWeekday(addWeekday(day), locale, 'long')),
+              ),
+            }),
+    })),
+    known(training.start, ({ hour, minute, steady }) => ({
+      ...base,
+      id: 'start',
+      group: 'training',
+      fact: training.start,
+      statement: t(steady ? 'start' : 'startLoose', { time: clock(hour, minute) }),
+    })),
+    known(training.rest, ({ plannedS, actualS }, action) => ({
+      ...base,
+      id: 'rest',
+      group: 'training',
+      fact: training.rest,
+      statement: t('rest', { actual: formatClock(actualS), planned: formatClock(plannedS) }),
+      detail:
+        action === null
+          ? null
+          : t(action.byS > 0 ? 'restLonger' : 'restShorter', {
+              difference: formatClock(Math.abs(action.byS)),
+            }),
+      action:
+        action === null ? null : (
+          <PressableLink
+            href="/workout/plans"
+            className="self-start rounded-full bg-surface px-16 py-8 text-label font-semibold text-accent"
+          >
+            {t('restAction')}
+          </PressableLink>
+        ),
+    })),
+    known(training.pace, ({ fastest, slowest }) => ({
+      ...base,
+      id: 'pace',
+      group: 'training',
+      fact: training.pace,
+      statement: t('pace', { name: name(fastest.exerciseId) }),
+      detail: t('paceDetail', {
+        fast: signed.format(fastest.pctPerMonth),
+        slow: name(slowest.exerciseId),
+        slowPct: signed.format(slowest.pctPerMonth),
+      }),
+    })),
+    known(food.weekendProtein, ({ weekendG, weekdayG }) => ({
+      ...base,
+      id: 'weekendProtein',
+      group: 'food',
+      fact: food.weekendProtein,
+      statement: t('weekendProtein', { weekend: weekendG, weekday: weekdayG }),
+    })),
+    known(food.breakfast, ({ name: food, days }) => ({
+      ...base,
+      id: 'breakfast',
+      group: 'food',
+      fact: view.food.breakfast,
+      statement: food === null ? t('breakfastNone') : t('breakfast', { food }),
+      detail: food === null ? null : t('breakfastDetail', { days }),
+    })),
+  ]
+  return items.filter((item) => item !== null)
+}
+
+const addWeekday = (day: number): LocalDate =>
+  localDateSchema.parse(
+    new Date(Date.parse(`${MONDAY}T12:00:00.000Z`) + (day - 1) * 86_400_000)
+      .toISOString()
+      .slice(0, 10),
+  )
+
+// The facts still being learned, in the page's order, with what each needs.
+function learningOf(view: KnownView): { id: FactId; needs: FactNeeds }[] {
+  const all: [FactId, LearnedFact<unknown, unknown>][] = [
+    ['maintenance', view.body.maintenance],
+    ['days', view.training.days],
+    ['start', view.training.start],
+    ['rest', view.training.rest],
+    ['pace', view.training.pace],
+    ['weekendProtein', view.food.weekendProtein],
+    ['breakfast', view.food.breakfast],
+  ]
+  return all.flatMap(([id, fact]) =>
+    fact.status === 'learning' ? [{ id, needs: fact.needs }] : [],
+  )
+}
+
+function FactRow({ item }: { item: Item }) {
+  const t = useTranslations('known')
+  const locale = useLocale()
+  const reduce = useReducedMotion() === true
+  const [open, setOpen] = useState(false)
+  if (item.fact.status !== 'known') return null
+  const { basis, uses } = item.fact
+  return (
+    <li className="border-b border-line last:border-b-0">
+      <Pressable
+        aria-expanded={open}
+        onClick={() => {
+          setOpen(!open)
+        }}
+        className="flex w-full items-start justify-between gap-12 py-12 text-left"
+      >
+        <span className="flex flex-col gap-4">
+          <span className="text-body">{item.statement}</span>
+          <UsesLine uses={uses} />
+        </span>
+        <motion.span
+          aria-hidden
+          className="mt-4 shrink-0 text-ink-3"
+          animate={{ rotate: open ? 90 : 0 }}
+          transition={reduce ? reducedFade : std}
+        >
+          <Chevron direction="right" />
+        </motion.span>
+      </Pressable>
+      {open && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={reduce ? reducedFade : fade}
+          className="mb-12 flex flex-col gap-8 rounded-card bg-sunk p-12"
+        >
+          {item.detail !== null && <p className="text-label text-ink">{item.detail}</p>}
+          <p className="text-label text-ink-2">{basisText(t, basis, locale)}</p>
+          {item.action}
+        </motion.div>
+      )}
+    </li>
+  )
+}
+
+function basisText(
+  t: ReturnType<typeof useTranslations<'known'>>,
+  basis: FactBasis,
+  locale: string,
+): string {
+  return t(`basis.${basis.unit}`, {
+    count: basis.count,
+    from: formatShortDay(basis.from, locale),
+    to: formatShortDay(basis.to, locale),
+  })
+}
+
+function UsesLine({ uses }: { uses: readonly FactUse[] }) {
+  const t = useTranslations('known')
+  const locale = useLocale()
+  const list = new Intl.ListFormat(locale, { type: 'conjunction' })
+  return (
+    <span className="text-label text-ink-2">
+      {t('uses', { uses: list.format(uses.map((use) => t(`use.${use}`))) })}
+    </span>
+  )
+}
+
+/**
+ * "What it knows about you" (M9-01, "Since day one" in docs/design-system.md): what the
+ * rules have worked out from the user's own log, grouped by body, training
+ * and food. A meter counts the known facts; a tap on a fact shows what it is
+ * based on, and a suggested change when there is one; "Still learning" lists the rest
+ * with the data each still needs. No model is called.
+ */
+export function KnownScreen() {
+  const [today] = useState<LocalDate>(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
+  const view = useKnown(today)
+  if (view === undefined) return null
+  return <KnownList view={view} />
+}
+
+function KnownList({ view }: { view: KnownView }) {
+  const t = useTranslations('known')
+  const items = useItems(view)
+  const learning = learningOf(view)
+  const total = items.length + learning.length
+  return (
+    <>
+      <section className="flex flex-col gap-8 rounded-group bg-surface p-16">
+        <p className="flex items-baseline justify-between gap-12">
+          <span className="text-body font-semibold">{t('meter')}</span>
+          <span className="num text-label text-ink-2">
+            {t('meterCount', { known: items.length, total })}
+          </span>
+        </p>
+        <div
+          className="h-4 overflow-hidden rounded-full bg-sunk"
+          role="meter"
+          aria-label={t('meter')}
+          aria-valuemin={0}
+          aria-valuemax={total}
+          aria-valuenow={items.length}
+        >
+          <div
+            className="h-4 origin-left rounded-full bg-accent"
+            style={{ transform: `scaleX(${String(total === 0 ? 0 : items.length / total)})` }}
+          />
+        </div>
+        <p className="text-label text-ink-2">{t('intro')}</p>
+      </section>
+      {GROUPS.map((group) => {
+        const rows = items.filter((item) => item.group === group)
+        if (rows.length === 0) return null
+        return (
+          <section key={group} className="flex flex-col gap-8">
+            <h2 className="px-4 text-label font-semibold text-ink-2">{t(`group.${group}`)}</h2>
+            <ul className="flex flex-col rounded-group bg-surface px-16">
+              {rows.map((item) => (
+                <FactRow key={item.id} item={item} />
+              ))}
+            </ul>
+          </section>
+        )
+      })}
+      {learning.length > 0 && (
+        <section className="flex flex-col gap-8">
+          <h2 className="px-4 text-label font-semibold text-ink-2">{t('learning')}</h2>
+          <ul className="flex flex-col rounded-group bg-surface px-16">
+            {learning.map(({ id, needs }) => (
+              <li
+                key={id}
+                className="flex items-baseline justify-between gap-12 border-b border-line py-12 last:border-b-0"
+              >
+                <span className="text-body text-ink-2">{t(`name.${id}`)}</span>
+                <span className="num shrink-0 text-label text-ink-3">
+                  {t(`needs.${needs.unit}`, { left: needs.need - needs.have })}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  )
+}

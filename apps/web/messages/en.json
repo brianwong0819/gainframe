@@ -1861,5 +1861,70 @@
     "failed": "The lookup did not work this time. Try again, or create it yourself.",
     "filled": "filled this in from the lookup. Check it before saving.",
     "filledUnsure": "is not sure what this exercise is. Check each field before saving."
+  },
+  "known": {
+    "title": "What it knows about you",
+    "intro": "Worked out from your own log, with no AI. The more you log, the better it knows.",
+    "meter": "Known so far",
+    "meterCount": "{known} / {total}",
+    "group": {
+      "body": "Body",
+      "training": "Training",
+      "food": "Food"
+    },
+    "learning": "Still learning",
+    "uses": "Can tune: {uses}",
+    "use": {
+      "nudgeHour": "reminder times",
+      "proteinNudge": "protein reminders",
+      "restTimer": "the rest timer",
+      "plateau": "plateau checks",
+      "energyTarget": "the energy target",
+      "mealPrefill": "meal prefills"
+    },
+    "basis": {
+      "workouts": "From {count, plural, one {# workout} other {# workouts}}, {from} to {to}",
+      "weeks": "From {count, plural, one {# full week} other {# full weeks}}, {from} to {to}",
+      "rests": "From {count, plural, one {# rest} other {# rests}} between sets, {from} to {to}",
+      "foodDays": "From {count, plural, one {# day} other {# days}} of food logs, {from} to {to}"
+    },
+    "needs": {
+      "workouts": "{left, plural, one {# more workout} other {# more workouts}}",
+      "weeks": "{left, plural, one {# more week} other {# more weeks}}",
+      "rests": "{left, plural, one {# more rest} other {# more rests}}",
+      "lifts": "{left, plural, one {# more lift} other {# more lifts}} over 4 weeks",
+      "foodDays": "{left, plural, one {# more day} other {# more days}} of food",
+      "weighIns": "{left, plural, one {# more weigh-in} other {# more weigh-ins}}",
+      "days": "{left, plural, one {# more day} other {# more days}} of weigh-ins"
+    },
+    "name": {
+      "maintenance": "Maintenance energy",
+      "days": "Training days",
+      "start": "Start time",
+      "rest": "Rest between sets",
+      "pace": "Fastest-improving lift",
+      "weekendProtein": "Weekend protein",
+      "breakfast": "Usual breakfast"
+    },
+    "fact": {
+      "maintenance": "You maintain your weight on about {kcal} kcal a day",
+      "maintenanceDetail": "Lately you eat {intake} kcal a day on average, and your weight moves {rate} kg a week",
+      "days": "You usually train on {days}",
+      "daysNone": "No regular training days yet",
+      "start": "You usually start around {time}",
+      "startLoose": "Your start time varies, mostly around {time}",
+      "rest": "You rest about {actual} between sets; the plan says {planned}",
+      "restLonger": "That is {difference} longer than planned. A longer planned rest keeps the timer from going off before you are ready.",
+      "restShorter": "That is {difference} shorter than planned. A shorter planned rest saves the wait.",
+      "restAction": "Edit the plan",
+      "pace": "Your fastest-improving lift is {name}",
+      "paceDetail": "{fast}% a month; the slowest is {slow}, {slowPct}% a month (estimated 1RM, last 12 weeks)",
+      "weekendProtein": "Weekend protein {weekend} g a day, weekdays {weekday} g",
+      "breakfast": "Your usual breakfast is {food}",
+      "breakfastDetail": "On {days, plural, one {# day} other {# days}} of the last 30",
+      "breakfastNone": "No usual breakfast yet"
+    },
+    "row": "What it knows about you",
+    "rowHint": "Habits and figures worked out from your log"
   }
 }
