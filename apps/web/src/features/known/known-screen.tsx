@@ -1,19 +1,21 @@
 'use client'
 
 import {
+  type CorrectedFact,
   type FactBasis,
+  type FactCorrectionValue,
   type FactNeeds,
   type FactUse,
   formatClock,
   type LearnedFact,
   type LocalDate,
-  localDateSchema,
   toLocalDate,
 } from '@gainframe/shared'
 import { motion, useReducedMotion } from 'motion/react'
 import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode, useState } from 'react'
 
+import { factCorrections } from '@/db/client'
 import { exerciseName } from '@/features/exercises/library'
 import { formatShortDay, formatWeekday } from '@/features/history/dates'
 import { deviceTimeZone } from '@/i18n/time-zone'
@@ -21,6 +23,7 @@ import { Chevron } from '@/ui/chevron'
 import { fade, reducedFade, std } from '@/ui/motion'
 import { Pressable, PressableLink } from '@/ui/pressable'
 
+import { clock, CorrectionEditor, weekdayDate } from './correction-editor'
 import { type KnownView, useKnown } from './use-known'
 
 type Group = 'body' | 'training' | 'food'
@@ -29,19 +32,66 @@ type FactId = 'maintenance' | 'days' | 'start' | 'rest' | 'pace' | 'weekendProte
 interface Item {
   id: FactId
   group: Group
-  fact: LearnedFact<unknown, unknown>
-  // The fact in one sentence and an optional second line, for a known fact.
+  uses: readonly FactUse[]
+  // What a learned fact rests on; null for the user's own value.
+  basis: FactBasis | null
+  // The fact in one sentence and an optional second line.
   statement: string
   detail: string | null
   action: ReactNode
+  correction: Correction | null
+}
+
+// A fact the user can correct (M9-02): the value the editor starts from,
+// whether it is the user's own, and, when it is, what the rules work out.
+interface Correction {
+  value: FactCorrectionValue
+  corrected: boolean
+  learned: string | null
 }
 
 const GROUPS: readonly Group[] = ['body', 'training', 'food']
-// A Monday, to name weekdays 1 to 7 by their date.
-const MONDAY = localDateSchema.parse('2026-01-05')
 
-const clock = (hour: number, minute: number) =>
-  `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
+interface Said {
+  statement: string
+  detail: string | null
+}
+
+// The item for a fact the user can correct: the learned fact while it is not
+// corrected, else the user's value with the learned one kept for the sheet.
+function correctable<Value, Own>(
+  fact: CorrectedFact<Value, Own>,
+  head: { id: FactId; group: Group },
+  say: { learned: (value: Value) => Said; own: (value: Own) => string },
+  toValue: {
+    learned: (value: Value) => FactCorrectionValue
+    own: (value: Own) => FactCorrectionValue
+  },
+): Item | null {
+  const base = { ...head, uses: fact.uses, action: null }
+  if (fact.status === 'known') {
+    return {
+      ...base,
+      ...say.learned(fact.value),
+      basis: fact.basis,
+      correction: { value: toValue.learned(fact.value), corrected: false, learned: null },
+    }
+  }
+  if (fact.status === 'corrected') {
+    return {
+      ...base,
+      statement: say.own(fact.value),
+      detail: null,
+      basis: null,
+      correction: {
+        value: toValue.own(fact.value),
+        corrected: true,
+        learned: fact.learned.status === 'known' ? say.learned(fact.learned.value).statement : null,
+      },
+    }
+  }
+  return null
+}
 
 function useItems(view: KnownView): Item[] {
   const t = useTranslations('known.fact')
@@ -56,45 +106,68 @@ function useItems(view: KnownView): Item[] {
     return entry === undefined ? '' : exerciseName(entry, locale)
   }
   const { body, training, food } = view
-  const known = <V, A>(fact: LearnedFact<V, A>, read: (value: V, action: A | null) => Item) =>
-    fact.status === 'known' ? read(fact.value, fact.action) : null
-  const base = { statement: '', detail: null, action: null }
+  const known = <V, A>(
+    fact: LearnedFact<V, A>,
+    read: (value: V, action: A | null) => Omit<Item, 'uses' | 'basis'>,
+  ): Item | null =>
+    fact.status === 'known'
+      ? { ...read(fact.value, fact.action), uses: fact.uses, basis: fact.basis }
+      : null
+  const base = { detail: null, action: null, correction: null }
+  const daysSaid = (weekdays: readonly number[]) =>
+    weekdays.length === 0
+      ? t('daysNone')
+      : t('days', {
+          days: list.format(weekdays.map((day) => formatWeekday(weekdayDate(day), locale, 'long'))),
+        })
 
   const items: (Item | null)[] = [
-    known(body.maintenance, ({ kcal, intakeKcal, kgPerWeek }) => ({
-      ...base,
-      id: 'maintenance',
-      group: 'body',
-      fact: body.maintenance,
-      statement: t('maintenance', { kcal }),
-      detail: t('maintenanceDetail', { intake: intakeKcal, rate: signed.format(kgPerWeek) }),
-    })),
-    known(training.days, ({ weekdays }) => ({
-      ...base,
-      id: 'days',
-      group: 'training',
-      fact: training.days,
-      statement:
-        weekdays.length === 0
-          ? t('daysNone')
-          : t('days', {
-              days: list.format(
-                weekdays.map((day) => formatWeekday(addWeekday(day), locale, 'long')),
-              ),
-            }),
-    })),
-    known(training.start, ({ hour, minute, steady }) => ({
-      ...base,
-      id: 'start',
-      group: 'training',
-      fact: training.start,
-      statement: t(steady ? 'start' : 'startLoose', { time: clock(hour, minute) }),
-    })),
+    correctable(
+      body.maintenance,
+      { id: 'maintenance', group: 'body' },
+      {
+        learned: ({ kcal, intakeKcal, kgPerWeek }) => ({
+          statement: t('maintenance', { kcal }),
+          detail: t('maintenanceDetail', { intake: intakeKcal, rate: signed.format(kgPerWeek) }),
+        }),
+        own: ({ kcal }) => t('maintenance', { kcal }),
+      },
+      {
+        learned: ({ kcal }) => ({ fact: 'maintenanceEnergy', kcal }),
+        own: ({ kcal }) => ({ fact: 'maintenanceEnergy', kcal }),
+      },
+    ),
+    correctable(
+      training.days,
+      { id: 'days', group: 'training' },
+      {
+        learned: ({ weekdays }) => ({ statement: daysSaid(weekdays), detail: null }),
+        own: ({ weekdays }) => daysSaid(weekdays),
+      },
+      {
+        learned: ({ weekdays }) => ({ fact: 'trainingDays', weekdays }),
+        own: ({ weekdays }) => ({ fact: 'trainingDays', weekdays }),
+      },
+    ),
+    correctable(
+      training.start,
+      { id: 'start', group: 'training' },
+      {
+        learned: ({ hour, minute, steady }) => ({
+          statement: t(steady ? 'start' : 'startLoose', { time: clock(hour, minute) }),
+          detail: null,
+        }),
+        own: ({ hour, minute }) => t('start', { time: clock(hour, minute) }),
+      },
+      {
+        learned: ({ hour, minute }) => ({ fact: 'startTime', hour, minute }),
+        own: ({ hour, minute }) => ({ fact: 'startTime', hour, minute }),
+      },
+    ),
     known(training.rest, ({ plannedS, actualS }, action) => ({
       ...base,
       id: 'rest',
       group: 'training',
-      fact: training.rest,
       statement: t('rest', { actual: formatClock(actualS), planned: formatClock(plannedS) }),
       detail:
         action === null
@@ -116,7 +189,6 @@ function useItems(view: KnownView): Item[] {
       ...base,
       id: 'pace',
       group: 'training',
-      fact: training.pace,
       statement: t('pace', { name: name(fastest.exerciseId) }),
       detail: t('paceDetail', {
         fast: signed.format(fastest.pctPerMonth),
@@ -128,14 +200,12 @@ function useItems(view: KnownView): Item[] {
       ...base,
       id: 'weekendProtein',
       group: 'food',
-      fact: food.weekendProtein,
       statement: t('weekendProtein', { weekend: weekendG, weekday: weekdayG }),
     })),
     known(food.breakfast, ({ name: food, days }) => ({
       ...base,
       id: 'breakfast',
       group: 'food',
-      fact: view.food.breakfast,
       statement: food === null ? t('breakfastNone') : t('breakfast', { food }),
       detail: food === null ? null : t('breakfastDetail', { days }),
     })),
@@ -143,16 +213,9 @@ function useItems(view: KnownView): Item[] {
   return items.filter((item) => item !== null)
 }
 
-const addWeekday = (day: number): LocalDate =>
-  localDateSchema.parse(
-    new Date(Date.parse(`${MONDAY}T12:00:00.000Z`) + (day - 1) * 86_400_000)
-      .toISOString()
-      .slice(0, 10),
-  )
-
 // The facts still being learned, in the page's order, with what each needs.
 function learningOf(view: KnownView): { id: FactId; needs: FactNeeds }[] {
-  const all: [FactId, LearnedFact<unknown, unknown>][] = [
+  const all: [FactId, CorrectedFact<unknown, unknown, unknown>][] = [
     ['maintenance', view.body.maintenance],
     ['days', view.training.days],
     ['start', view.training.start],
@@ -171,20 +234,21 @@ function FactRow({ item }: { item: Item }) {
   const locale = useLocale()
   const reduce = useReducedMotion() === true
   const [open, setOpen] = useState(false)
-  if (item.fact.status !== 'known') return null
-  const { basis, uses } = item.fact
+  const [editing, setEditing] = useState(false)
+  const { correction } = item
   return (
     <li className="border-b border-line last:border-b-0">
       <Pressable
         aria-expanded={open}
         onClick={() => {
           setOpen(!open)
+          setEditing(false)
         }}
         className="flex w-full items-start justify-between gap-12 py-12 text-left"
       >
         <span className="flex flex-col gap-4">
           <span className="text-body">{item.statement}</span>
-          <UsesLine uses={uses} />
+          <UsesLine uses={item.uses} own={correction?.corrected === true} />
         </span>
         <motion.span
           aria-hidden
@@ -202,9 +266,51 @@ function FactRow({ item }: { item: Item }) {
           transition={reduce ? reducedFade : fade}
           className="mb-12 flex flex-col gap-8 rounded-card bg-sunk p-12"
         >
-          {item.detail !== null && <p className="text-label text-ink">{item.detail}</p>}
-          <p className="text-label text-ink-2">{basisText(t, basis, locale)}</p>
-          {item.action}
+          {editing && correction !== null ? (
+            <CorrectionEditor
+              initial={correction.value}
+              onDone={() => {
+                setEditing(false)
+              }}
+            />
+          ) : (
+            <>
+              {item.detail !== null && <p className="text-label text-ink">{item.detail}</p>}
+              {item.basis !== null && (
+                <p className="text-label text-ink-2">{basisText(t, item.basis, locale)}</p>
+              )}
+              {correction?.corrected === true && (
+                <p className="text-label text-ink-2">
+                  {correction.learned === null
+                    ? t('correct.learnedNone')
+                    : t('correct.learned', { statement: correction.learned })}
+                </p>
+              )}
+              {item.action}
+              {correction !== null && (
+                <div className="flex flex-wrap gap-8">
+                  <Pressable
+                    onClick={() => {
+                      setEditing(true)
+                    }}
+                    className="rounded-full bg-surface px-16 py-8 text-label font-semibold text-accent"
+                  >
+                    {t(correction.corrected ? 'correct.change' : 'correct.edit')}
+                  </Pressable>
+                  {correction.corrected && (
+                    <Pressable
+                      onClick={() => {
+                        void factCorrections.clear(correction.value.fact)
+                      }}
+                      className="rounded-full bg-surface px-16 py-8 text-label font-semibold text-ink-2"
+                    >
+                      {t('correct.reset')}
+                    </Pressable>
+                  )}
+                </div>
+              )}
+            </>
+          )}
         </motion.div>
       )}
     </li>
@@ -223,12 +329,13 @@ function basisText(
   })
 }
 
-function UsesLine({ uses }: { uses: readonly FactUse[] }) {
+function UsesLine({ uses, own }: { uses: readonly FactUse[]; own: boolean }) {
   const t = useTranslations('known')
   const locale = useLocale()
   const list = new Intl.ListFormat(locale, { type: 'conjunction' })
   return (
     <span className="text-label text-ink-2">
+      {own && <span className="mr-8 font-semibold text-accent">{t('correct.yours')}</span>}
       {t('uses', { uses: list.format(uses.map((use) => t(`use.${use}`))) })}
     </span>
   )

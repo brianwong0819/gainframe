@@ -4,6 +4,7 @@ import {
   BUILT_IN_EXERCISES,
   dailyWeights,
   type FactMeal,
+  latestCorrections,
   liftPace,
   type LocalDate,
   loadRules,
@@ -15,6 +16,7 @@ import {
   trainingDays,
   usualBreakfast,
   weekendProtein,
+  withCorrection,
 } from '@gainframe/shared'
 import { useCallback } from 'react'
 
@@ -27,16 +29,19 @@ import { deviceTimeZone } from '@/i18n/time-zone'
 const builtInRest = new Map(BUILT_IN_EXERCISES.map(({ id, defaultRestS }) => [id, defaultRestS]))
 
 async function readKnown(today: LocalDate) {
-  const [workouts, slots, sets, custom, metrics, meals, items, profile] = await Promise.all([
-    db.workouts.filter((workout) => workout.deletedAt === null).toArray(),
-    db.workoutExercises.filter((slot) => slot.deletedAt === null).toArray(),
-    db.workoutSets.filter((set) => set.deletedAt === null && set.completedAt !== null).toArray(),
-    db.exercises.toArray(),
-    db.bodyMetrics.filter((metric) => metric.deletedAt === null).toArray(),
-    db.meals.filter((meal) => meal.deletedAt === null).toArray(),
-    db.mealItems.filter((item) => item.deletedAt === null).toArray(),
-    currentProfile(db),
-  ])
+  const [workouts, slots, sets, custom, metrics, meals, items, profile, correctionRows] =
+    await Promise.all([
+      db.workouts.filter((workout) => workout.deletedAt === null).toArray(),
+      db.workoutExercises.filter((slot) => slot.deletedAt === null).toArray(),
+      db.workoutSets.filter((set) => set.deletedAt === null && set.completedAt !== null).toArray(),
+      db.exercises.toArray(),
+      db.bodyMetrics.filter((metric) => metric.deletedAt === null).toArray(),
+      db.meals.filter((meal) => meal.deletedAt === null).toArray(),
+      db.mealItems.filter((item) => item.deletedAt === null).toArray(),
+      currentProfile(db),
+      db.factCorrections.toArray(),
+    ])
+  const corrections = latestCorrections(correctionRows)
   const timeZone = profile?.timeZone ?? deviceTimeZone()
   const entries = summarizeHistory({ workouts, slots, sets, load: loadRules(custom) })
   const { lifts, exercises } = liftsOf({ workouts, sets, custom })
@@ -54,11 +59,17 @@ async function readKnown(today: LocalDate) {
 
   return {
     body: {
-      maintenance: maintenanceEnergy({ today, foodDays, weights }),
+      maintenance: withCorrection(
+        maintenanceEnergy({ today, foodDays, weights }),
+        corrections.maintenanceEnergy,
+      ),
     },
     training: {
-      days: trainingDays({ today, workoutDates: entries.map(({ workout }) => workout.localDate) }),
-      start: startTime({ entries, timeZone }),
+      days: withCorrection(
+        trainingDays({ today, workoutDates: entries.map(({ workout }) => workout.localDate) }),
+        corrections.trainingDays,
+      ),
+      start: withCorrection(startTime({ entries, timeZone }), corrections.startTime),
       rest: restHabit(
         restGaps({
           entries,
