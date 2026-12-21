@@ -12,18 +12,19 @@ const config = domainConfig.learnedFacts
 const DAYS_PER_MONTH = 30.44
 
 // Where a fact is, or could be, put to use, so the page can say why it matters.
-export type FactUse = 'nudgeHour' | 'proteinNudge' | 'restTimer' | 'plateau'
+export type FactUse =
+  'nudgeHour' | 'proteinNudge' | 'restTimer' | 'plateau' | 'energyTarget' | 'mealPrefill'
 
 // What a fact still needs before the rules can tell: `have` of `need`.
 export interface FactNeeds {
-  unit: 'workouts' | 'weeks' | 'rests' | 'lifts'
+  unit: 'workouts' | 'weeks' | 'rests' | 'lifts' | 'foodDays' | 'weighIns' | 'days'
   have: number
   need: number
 }
 
 // What a known fact rests on: `count` of `unit` from `from` to `to`.
 export interface FactBasis {
-  unit: 'workouts' | 'weeks' | 'rests'
+  unit: 'workouts' | 'weeks' | 'rests' | 'foodDays'
   count: number
   from: LocalDate
   to: LocalDate
@@ -41,10 +42,10 @@ export type LearnedFact<Value, Action = never> =
       action: Action | null
     }
 
-const learning = (uses: readonly FactUse[], needs: FactNeeds) =>
+export const learning = (uses: readonly FactUse[], needs: FactNeeds) =>
   ({ status: 'learning', uses, needs }) as const
 
-const median = (values: readonly number[]) => {
+export const median = (values: readonly number[]) => {
   const sorted = values.toSorted((a, b) => a - b)
   const middle = Math.floor(sorted.length / 2)
   return sorted.length % 2 === 1

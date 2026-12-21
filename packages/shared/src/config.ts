@@ -338,6 +338,25 @@ export const domainConfig = {
     paceWeeks: 12,
     paceMinPoints: 4,
     paceMinDays: 28,
+    // Maintenance energy: the mean intake of the finished days with a meal in
+    // the last `energyDays` days, less the weight trend over them at
+    // `kcalPerKg`, once `energyMinFoodDays` days are logged and the trend
+    // holds (`weightRate`). 7700 kcal a kg is the usual rule of thumb for body
+    // weight change (Hall 2008, Int J Obes 32:573), an average over fat and
+    // lean tissue. Weekend protein compares Saturday and Sunday with the
+    // weekdays over the last `proteinDays` days, needing `proteinMinWeekend`
+    // weekend days and `proteinMinWeekdays` weekdays with a meal. The usual
+    // breakfast is the food in at least `breakfastShare` of the breakfasts of
+    // the last `breakfastDays` days, from `breakfastMin` breakfasts.
+    energyDays: 28,
+    energyMinFoodDays: 14,
+    kcalPerKg: 7700,
+    proteinDays: 28,
+    proteinMinWeekend: 4,
+    proteinMinWeekdays: 8,
+    breakfastDays: 30,
+    breakfastMin: 8,
+    breakfastShare: 0.5,
   },
 } as const
 

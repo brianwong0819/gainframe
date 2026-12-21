@@ -232,6 +232,12 @@ export {
   trainingDays,
 } from './domain/learned-facts.ts'
 export {
+  type FactMeal,
+  maintenanceEnergy,
+  usualBreakfast,
+  weekendProtein,
+} from './domain/learned-facts-food.ts'
+export {
   type Fact,
   type FactUnit,
   type PlateauAnalysis,
