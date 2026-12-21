@@ -78,7 +78,11 @@ function set(fields: Partial<WorkoutSet> & Pick<WorkoutSet, 'weightKg' | 'reps'>
   }
 }
 
-const load = { isBodyweight: (id: string) => id === DIP, bodyWeightKg: null }
+const load = {
+  isBodyweight: (id: string) => id === DIP,
+  isCardio: () => false,
+  bodyWeightKg: null,
+}
 const slots = [slot(DIP_SLOT, DIP, 1), slot(BENCH_SLOT, BENCH, 0)]
 const history = [
   set({ workoutId: 'earlier', workoutExerciseId: 'earlier', weightKg: 80, reps: 5 }),
@@ -297,6 +301,18 @@ describe('bestSets', () => {
     ])
     expect(best.get(BENCH)?.id).toBe('c')
     expect(best.get(DIP)?.id).toBe('d')
+  })
+
+  it('picks a timed set by load, then time, then distance', () => {
+    const best = bestSets([
+      set({ id: 'a', weightKg: 10, reps: 0, durationS: 30 }),
+      set({ id: 'b', weightKg: 10, reps: 0, durationS: 45 }),
+      set({ id: 'c', weightKg: 0, reps: 0, durationS: 90 }),
+      set({ id: 'd', exerciseId: DIP, weightKg: 0, reps: 0, durationS: 1200, distanceM: 2000 }),
+      set({ id: 'e', exerciseId: DIP, weightKg: 0, reps: 0, durationS: 1200, distanceM: 2400 }),
+    ])
+    expect(best.get(BENCH)?.id).toBe('b')
+    expect(best.get(DIP)?.id).toBe('e')
   })
 
   it('has no entry for an exercise with only warm-ups', () => {

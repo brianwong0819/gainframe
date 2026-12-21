@@ -49,11 +49,13 @@ export function HistoryList() {
             <div className="flex items-baseline justify-between gap-8">
               <h2 className="text-label font-semibold text-ink-3">{heading}</h2>
               <p className="text-label text-ink-3">
-                {t('monthTotals', {
-                  workouts: totals.workouts,
-                  sets: totals.setsDone,
-                  volume: number.format(totals.volumeKg),
-                })}
+                {totals.volumeKg > 0
+                  ? t('monthTotals', {
+                      workouts: totals.workouts,
+                      sets: totals.setsDone,
+                      volume: number.format(totals.volumeKg),
+                    })
+                  : t('monthTotalsNoVolume', { workouts: totals.workouts, sets: totals.setsDone })}
               </p>
             </div>
             <ul className="flex flex-col gap-8">
@@ -126,11 +128,16 @@ function HistoryCard({
             <span className="truncate text-label text-ink-2">{names}</span>
           </span>
           <span className="truncate text-label text-ink">
-            {t('stats', {
-              duration: duration(summary.durationS ?? 0),
-              sets: summary.setsDone,
-              volume: number.format(summary.volumeKg),
-            })}
+            {summary.volumeKg > 0
+              ? t('stats', {
+                  duration: duration(summary.durationS ?? 0),
+                  sets: summary.setsDone,
+                  volume: number.format(summary.volumeKg),
+                })
+              : t('statsNoVolume', {
+                  duration: duration(summary.durationS ?? 0),
+                  sets: summary.setsDone,
+                })}
           </span>
         </span>
       </span>

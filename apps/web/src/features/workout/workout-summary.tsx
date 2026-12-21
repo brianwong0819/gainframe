@@ -4,6 +4,9 @@ import {
   compareSummaries,
   estimateOneRepMax,
   type Exercise,
+  exerciseLogType,
+  formatClock,
+  type LogType,
   type ExerciseSummary,
   type RecordKind,
   type WeightUnit,
@@ -20,7 +23,8 @@ import { SettleGate } from '@/ui/settle-gate'
 import { exerciseName } from '../exercises/library'
 import { WorkoutMilestones } from '../journey/workout-milestones'
 import { useDurationText } from './duration'
-import { findExercise, formatSetWeight, formatWeight, isBodyweight } from './exercise-info'
+import { findExercise, formatWeight } from './exercise-info'
+import { setTextFor } from './set-text'
 
 // Custom exercises including deleted ones, so names never go missing.
 const allCustomExercises = (): Promise<Exercise[]> => db.exercises.toArray()
@@ -66,27 +70,30 @@ export function WorkoutSummaryView({
   return (
     <SettleGate>
       <dl className="flex flex-wrap gap-x-28 gap-y-16 rounded-group bg-surface p-16">
-        <div className="flex w-full flex-col gap-4">
-          <dt className="text-label text-ink-3">{t('volume')}</dt>
-          <dd className="flex flex-wrap items-baseline gap-8">
-            <span>
-              <span className="num text-title text-ink">{number.format(summary.volumeKg)}</span>
-              <span className="text-label text-ink-3"> {tWorkout('unit.kg')}</span>
-            </span>
-            {volumeChange !== null && (
-              <span
-                className={
-                  volumeChange > 0
-                    ? 'rounded-full bg-accent px-8 text-label font-semibold text-accent-ink'
-                    : 'text-label text-ink-2'
-                }
-              >
-                <span className="num">{percent.format(volumeChange)}</span>{' '}
-                {dayName === null ? t('vsLast') : t('vsLastDay', { day: dayName })}
+        {/* Holds and cardio add no volume, so a workout of only those leaves it out. */}
+        {summary.volumeKg > 0 && (
+          <div className="flex w-full flex-col gap-4">
+            <dt className="text-label text-ink-3">{t('volume')}</dt>
+            <dd className="flex flex-wrap items-baseline gap-8">
+              <span>
+                <span className="num text-title text-ink">{number.format(summary.volumeKg)}</span>
+                <span className="text-label text-ink-3"> {tWorkout('unit.kg')}</span>
               </span>
-            )}
-          </dd>
-        </div>
+              {volumeChange !== null && (
+                <span
+                  className={
+                    volumeChange > 0
+                      ? 'rounded-full bg-accent px-8 text-label font-semibold text-accent-ink'
+                      : 'text-label text-ink-2'
+                  }
+                >
+                  <span className="num">{percent.format(volumeChange)}</span>{' '}
+                  {dayName === null ? t('vsLast') : t('vsLastDay', { day: dayName })}
+                </span>
+              )}
+            </dd>
+          </div>
+        )}
         {figures.map(({ label, value, anchor }) => (
           <div key={label} className="flex flex-col gap-4">
             <dt className="text-label text-ink-3">{label}</dt>
@@ -100,23 +107,21 @@ export function WorkoutSummaryView({
       {exercises.length === 0 && <p className="text-body text-ink-2">{t('none')}</p>}
       <ul className="flex flex-col gap-8">
         {exercises.map((exerciseSummary) => {
-          const { slot, setsDone, volumeKg, topSet, records } = exerciseSummary
+          const { slot, topSet, records } = exerciseSummary
           const exercise = findExercise(slot.exerciseId, custom)
           const unit = units?.get(slot.exerciseId) ?? 'kg'
-          const bodyweight = isBodyweight(exercise.equipment)
+          const logType = exerciseLogType(exercise)
           const unitLabel = tWorkout(`unit.${unit}`)
-          const setText = (set: WorkoutSet) => {
-            const weight = formatSetWeight(set.weightKg, unit, bodyweight, tWorkout('bodyweight'))
-            const withUnit = bodyweight && set.weightKg === 0 ? weight : `${weight} ${unitLabel}`
-            return `${withUnit} × ${String(set.reps)}`
-          }
-          const topDeltaKg = comparison?.topWeightDeltaKg.get(slot.exerciseId) ?? 0
+          const setText = setTextFor(exercise, unit, tWorkout).full
+          const topDeltaKg =
+            logType === 'cardio' ? 0 : (comparison?.topWeightDeltaKg.get(slot.exerciseId) ?? 0)
           // The top set is shown once: a record on it adds the tag beside it and
           // its reasons to the second line; records on other sets keep a row.
           const topRecord = topSet ? records.find(({ set }) => set.id === topSet.id) : undefined
           const otherRecords = records.filter(({ set }) => set.id !== topSet?.id)
+          const totalS = exerciseSummary.sets.reduce((sum, set) => sum + (set.durationS ?? 0), 0)
           const details = [
-            t('exerciseLine', { sets: setsDone, volume: number.format(volumeKg) }),
+            ...exerciseLine(exerciseSummary, logType, totalS),
             ...(topDeltaKg === 0
               ? []
               : [
@@ -127,6 +132,22 @@ export function WorkoutSummaryView({
             ...(topRecord?.kinds.map((kind) => recordText(kind, topRecord.set, unit, unitLabel)) ??
               []),
           ]
+          // Cardio reads as its totals ("25:00 · 3.2 km"), the other log
+          // types as their top set.
+          const headline =
+            topSet === null
+              ? null
+              : logType === 'cardio'
+                ? {
+                    label: null,
+                    text: setText({
+                      ...topSet,
+                      durationS: totalS,
+                      distanceM: sumOrNull(exerciseSummary.sets.map((set) => set.distanceM)),
+                      level: null,
+                    }),
+                  }
+                : { label: logType === 'duration' ? t('best') : t('top'), text: setText(topSet) }
           return (
             <li key={slot.id} className="flex flex-col gap-8 rounded-group bg-surface p-16">
               <div className="flex flex-col gap-4">
@@ -134,7 +155,7 @@ export function WorkoutSummaryView({
                   <h2 className="text-body font-semibold text-ink">
                     {exerciseName(exercise, locale)}
                   </h2>
-                  {topSet && (
+                  {headline && (
                     <p className="flex shrink-0 items-baseline gap-8 text-label text-ink-3">
                       {topRecord && (
                         <span className="rounded-full bg-accent px-8 font-semibold text-accent-ink">
@@ -142,7 +163,8 @@ export function WorkoutSummaryView({
                         </span>
                       )}
                       <span>
-                        {t('top')} <span className="num text-body text-ink">{setText(topSet)}</span>
+                        {headline.label}{' '}
+                        <span className="num text-body text-ink">{headline.text}</span>
                       </span>
                     </p>
                   )}
@@ -181,6 +203,42 @@ export function WorkoutSummaryView({
       }
       case 'reps':
         return t('recordReps')
+      case 'hold':
+        return t('recordHold')
     }
   }
+
+  // The line under an exercise's name: sets and volume, a hold's time in all,
+  // or cardio's set count (when more than one), level and heart rate.
+  function exerciseLine(
+    { setsDone, volumeKg, sets }: ExerciseSummary,
+    logType: LogType,
+    totalS: number,
+  ): string[] {
+    switch (logType) {
+      case 'weight_reps':
+        return [t('exerciseLine', { sets: setsDone, volume: number.format(volumeKg) })]
+      case 'duration':
+        return [t('holdLine', { sets: setsDone, time: formatClock(totalS) })]
+      case 'cardio': {
+        const levels = sets.flatMap((set) => (set.level === null ? [] : [set.level]))
+        const heartRate = averageOrNull(sets.map((set) => set.avgHeartRateBpm))
+        return [
+          ...(setsDone > 1 ? [t('cardioSets', { sets: setsDone })] : []),
+          ...(levels.length > 0 ? [tWorkout('levelValue', { level: Math.max(...levels) })] : []),
+          ...(heartRate === null ? [] : [t('heartRate', { bpm: Math.round(heartRate) })]),
+        ]
+      }
+    }
+  }
+}
+
+function sumOrNull(values: readonly (number | null)[]): number | null {
+  const known = values.filter((value) => value !== null)
+  return known.length === 0 ? null : known.reduce((sum, value) => sum + value, 0)
+}
+
+function averageOrNull(values: readonly (number | null)[]): number | null {
+  const known = values.filter((value) => value !== null)
+  return known.length === 0 ? null : (sumOrNull(known) ?? 0) / known.length
 }

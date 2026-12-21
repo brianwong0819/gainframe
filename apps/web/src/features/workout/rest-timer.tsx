@@ -5,7 +5,6 @@ import {
   domainConfig,
   type RestState,
   restState,
-  type WeightUnit,
   type Workout,
   type WorkoutSet,
 } from '@gainframe/shared'
@@ -17,7 +16,6 @@ import { workoutSession } from '@/db/client'
 import { fade, pop, reducedFade, soft } from '@/ui/motion'
 import { Pressable } from '@/ui/pressable'
 
-import { formatSetWeight } from './exercise-info'
 import { playRestCue } from './rest-cue'
 
 // How often the countdown redraws, and how the end-of-rest cue repeats when the
@@ -130,14 +128,8 @@ export interface NextSet {
   n: number
   // How many sets the exercise has, for "set 2/3".
   of: number
-  unit: WeightUnit
-  bodyweight: boolean
-}
-
-// The next set's weight with its unit ("60 kg", "+5 kg", "Bodyweight").
-export function setWeightText(next: NextSet, bodyweightLabel: string, unitLabel: string): string {
-  const weight = formatSetWeight(next.set.weightKg, next.unit, next.bodyweight, bodyweightLabel)
-  return next.bodyweight && next.set.weightKg === 0 ? weight : `${weight} ${unitLabel}`
+  // The set as the complete button reads it ("60 kg × 8", "+10 kg × 0:45").
+  text: string
 }
 
 // The rest sheet's content: the ring with the time left, the set that comes
@@ -180,14 +172,7 @@ export function RestPanel({
               {next.name} · {t('colSet')} {next.n}/{next.of}
             </span>
           </span>
-          <span className="num shrink-0 text-body text-ink">
-            {formatSetWeight(next.set.weightKg, next.unit, next.bodyweight, t('bodyweight'))}
-            {!(next.bodyweight && next.set.weightKg === 0) && (
-              <span className="text-label text-ink-3"> {t(`unit.${next.unit}`)}</span>
-            )}
-            {' × '}
-            {next.set.reps}
-          </span>
+          <span className="num shrink-0 text-body text-ink">{next.text}</span>
         </p>
       )}
       <div className="grid w-full grid-cols-[1fr_1fr_4fr] gap-8">

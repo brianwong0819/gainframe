@@ -38,7 +38,8 @@ import { ExercisePicker } from './exercise-picker'
 import { markJustFinished } from './just-finished'
 import { prepareRestCue, watchRestCue } from './rest-cue'
 import { createRestAlarmSender, watchRestAlarm } from './rest-alarm'
-import { type NextSet, RestPanel, RestPill, setWeightText, useRest } from './rest-timer'
+import { type NextSet, RestPanel, RestPill, useRest } from './rest-timer'
+import { setTextFor } from './set-text'
 import { SessionHeader } from './session-header'
 import { SetDetails } from './set-details'
 import { SetFields } from './set-fields'
@@ -123,7 +124,6 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
   // The records of this workout so far, and whether completing `set` now
   // would set one.
   const rules = useMemo(() => loadRules(custom), [custom])
-  const { isBodyweight } = rules
   // The set the panel shows, which the rest sheet and the lock-screen alert name.
   const nextSet: NextSet | null = selected
     ? {
@@ -131,18 +131,17 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
         name: nameOf(selected.exerciseId),
         n: selected.n,
         of: state.slots.find(({ slot }) => slot.id === selected.slotId)?.sets.length ?? selected.n,
-        unit: unitOf(selected.exerciseId),
-        bodyweight: isBodyweight(selected.exerciseId),
+        text: setTextFor(
+          findExercise(selected.exerciseId, custom),
+          unitOf(selected.exerciseId),
+          t,
+        ).full(selected.set),
       }
     : null
   const alarmBody =
     nextSet === null
       ? t('restAlarmBodyAny')
-      : t('restAlarmBody', {
-          name: nextSet.name,
-          weight: setWeightText(nextSet, t('bodyweight'), t(`unit.${nextSet.unit}`)),
-          reps: nextSet.set.reps,
-        })
+      : t('restAlarmBody', { name: nextSet.name, set: nextSet.text })
   // Read when the alert is sent, so editing the next set does not restart the watch.
   const alarmMessage = useEffectEvent(() => ({ title: t('restOver'), body: alarmBody }))
   const { restEndsAt } = workout
@@ -170,12 +169,12 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
       supersetGroup: slot.supersetGroup,
     })),
   )
-  const recordIds = new Set(findPersonalRecords(doneSets, earlier, isBodyweight).keys())
+  const recordIds = new Set(findPersonalRecords(doneSets, earlier, rules).keys())
   const wouldBeRecord = (set: WorkoutSet) =>
     findPersonalRecords(
       [...doneSets, { ...set, completedAt: new Date().toISOString() }],
       earlier,
-      isBodyweight,
+      rules,
     ).has(set.id)
 
   function open(content: SheetContent) {

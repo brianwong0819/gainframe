@@ -8,12 +8,13 @@ import { useLiveQuery } from '@/db/use-live-query'
 
 import { exerciseName } from '../exercises/library'
 import { formatDay } from '../history/dates'
-import { findExercise, formatSetWeight, isBodyweight } from './exercise-info'
+import { findExercise } from './exercise-info'
+import { setTextFor } from './set-text'
 
 const loadWeightUnits = () => weightUnits.all()
 
 // The latest record of each exercise: its name and day, and the set in the
-// number face with the unit set small beside it.
+// number face as the workout reads it ("80 kg × 5", "+10 kg × 1:00").
 export function RecentRecords({
   records,
   custom,
@@ -33,7 +34,6 @@ export function RecentRecords({
         {records.map(({ set, workout }) => {
           const exercise = findExercise(set.exerciseId, custom)
           const unit = units?.get(set.exerciseId) ?? 'kg'
-          const bodyweight = isBodyweight(exercise.equipment)
           return (
             <li
               key={set.id}
@@ -47,13 +47,8 @@ export function RecentRecords({
                   {formatDay(workout.localDate, locale)}
                 </span>
               </span>
-              <span className="shrink-0 text-label text-ink-3">
-                <span className="num text-body font-semibold text-ink">
-                  {formatSetWeight(set.weightKg, unit, bodyweight, tWorkout('bodyweight'))}
-                </span>
-                {!(bodyweight && set.weightKg === 0) && ` ${tWorkout(`unit.${unit}`)}`}
-                {' × '}
-                <span className="num text-body font-semibold text-ink">{set.reps}</span>
+              <span className="num shrink-0 text-body font-semibold text-ink">
+                {setTextFor(exercise, unit, tWorkout).full(set)}
               </span>
             </li>
           )
