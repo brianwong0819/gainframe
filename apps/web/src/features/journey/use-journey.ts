@@ -4,13 +4,9 @@ import {
   dailyWeights,
   funFacts,
   journey,
-  type JourneyFoodDay,
-  type JourneyLift,
   type LocalDate,
   loadRules,
   milestones,
-  nutritionTotals,
-  strengthHistory,
   summarizeHistory,
 } from '@gainframe/shared'
 import { useCallback } from 'react'
@@ -18,9 +14,10 @@ import { useCallback } from 'react'
 import { db, weightUnits } from '@/db/client'
 import { currentProfile, currentTargets } from '@/db/profile'
 import { useLiveQuery } from '@/db/use-live-query'
-import { findLibraryEntry, type LibraryEntry } from '@/features/exercises/library'
-import { isBodyweight } from '@/features/workout/exercise-info'
+import { findLibraryEntry } from '@/features/exercises/library'
 import { deviceTimeZone } from '@/i18n/time-zone'
+
+import { foodDaysOf, liftsOf } from './journey-data'
 
 async function readJourney(today: LocalDate) {
   const [workouts, slots, sets, custom, metrics, meals, items, foods, units, profile, targets] =
@@ -39,28 +36,9 @@ async function readJourney(today: LocalDate) {
     ])
 
   const entries = summarizeHistory({ workouts, slots, sets, load: loadRules(custom) })
-  const finished = workouts.filter(({ endedAt }) => endedAt !== null)
-  const exercises = new Map<string, LibraryEntry>()
-  const lifts = [...new Set(sets.map(({ exerciseId }) => exerciseId))].flatMap(
-    (exerciseId): JourneyLift[] => {
-      const entry = findLibraryEntry(exerciseId, custom)
-      if (entry === undefined) return []
-      exercises.set(exerciseId, entry)
-      const measure = isBodyweight(entry.equipment) ? 'reps' : 'e1rm'
-      const points = strengthHistory({ exerciseId, workouts: finished, sets, measure })
-      return [{ exerciseId, measure, points }]
-    },
-  )
-
+  const { lifts, exercises } = liftsOf({ workouts, sets, custom })
   const liveMeals = new Set(meals.map(({ id }) => id))
-  const itemsByMeal = Map.groupBy(items, ({ mealId }) => mealId)
-  const foodDays: JourneyFoodDay[] = [...Map.groupBy(meals, ({ localDate }) => localDate)].map(
-    ([localDate, day]) => ({
-      localDate,
-      meals: day.length,
-      ...nutritionTotals(day.flatMap(({ id }) => itemsByMeal.get(id) ?? [])),
-    }),
-  )
+  const foodDays = foodDaysOf(meals, items)
 
   const path = journey({
     today,
