@@ -139,7 +139,26 @@
     "nextSet": "下一组：{name} · 组 {n}",
     "remainingSets": "还剩 {count} 组",
     "remainingTime": "约 {minutes} 分钟",
-    "pickTemplate": "还没有计划？从现成的模板里挑一个"
+    "pickTemplate": "还没有计划？从现成的模板里挑一个",
+    "colTime": "时间",
+    "colDistance": "距离",
+    "colLevel": "档位",
+    "clockHint": "分:秒",
+    "timeLabel": "第 {n} 组时间",
+    "timeUp": "第 {n} 组加时间",
+    "timeDown": "第 {n} 组减时间",
+    "distanceLabel": "第 {n} 组距离",
+    "distanceUp": "第 {n} 组加距离",
+    "distanceDown": "第 {n} 组减距离",
+    "levelLabel": "第 {n} 组档位",
+    "levelUp": "第 {n} 组加档位",
+    "levelDown": "第 {n} 组减档位",
+    "levelValue": "{level} 档",
+    "distanceSwitch": "这个动作改用 {unit} 显示和输入距离",
+    "distanceUnit": {
+      "km": "km",
+      "mi": "mi"
+    }
   },
   "summary": {
     "title": "训练完成",

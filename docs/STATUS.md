@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** M6 AI coach is built (retro 2026-12-10, `docs/LESSONS.md`); its "Done when" holds once bw's phone check and first real `pnpm eval:coach` run below pass. M7 Polish and showcase is next. M2, M3, M5 and M6 wait only on bw's device and computer checks below.
-- **Current task:** M1-14 Timed and cardio logging, started 2026-12-20: the schema and rules PR is done (ROADMAP entry); next is the set row design (minutes:seconds, distance, level), shown to bw as screenshots for an OK before building. M1-16 Exercise lookup is done (bw, 2026-12-17): "让 AI 查一下" when a library search finds nothing. Before it: M7-09 Since day one is built (2026-12-10): `/progress/journey` and its card at the top of `/progress`. M7-10 Milestones and fun facts is done (2026-12-10): the "换个说法" card on `/progress/journey` with 42 fact rules, and the milestone line in the workout summary. M7-06 waits only on the Strix scan (below); M7-03 Bilingual README waits on the real eval runs under "Blocked on bw" (open point at the top of M7 in `docs/ROADMAP.md`).
-- **Last updated:** 2026-12-20 (M1-14: log types and timed and cardio set fields in the schema)
+- **Current task:** M1-14 Timed and cardio logging, started 2026-12-20: the schema and rules PR is done, and the set row PR (time as m:ss, distance in km or mi, machine level) waits for bw's OK on its screenshots before merging (ROADMAP entry); next is the custom exercise form and library. M1-16 Exercise lookup is done (bw, 2026-12-17): "让 AI 查一下" when a library search finds nothing. Before it: M7-09 Since day one is built (2026-12-10): `/progress/journey` and its card at the top of `/progress`. M7-10 Milestones and fun facts is done (2026-12-10): the "换个说法" card on `/progress/journey` with 42 fact rules, and the milestone line in the workout summary. M7-06 waits only on the Strix scan (below); M7-03 Bilingual README waits on the real eval runs under "Blocked on bw" (open point at the top of M7 in `docs/ROADMAP.md`).
+- **Last updated:** 2026-12-20 (M1-14: the set row for timed and cardio exercises)
 
 ## Now
 
@@ -70,6 +70,8 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 - Settings → Code security: enable Dependabot alerts and Dependabot security updates.
 
 ## Follow-ups (noticed, not in scope yet)
+
+- A timed hold could count itself: a start button on the time row that runs a stopwatch and fills the time, instead of reading a clock and typing it (Usability rule 8). Decide with bw after M1-14.
 
 - The exercise lookup prompt (M1-16) has no eval. A small `pnpm eval:lookup` could hold about 20 names with the expected answer: other names for built-in exercises (a gym's machine label, a brand, a Malay or Chinese name), real exercises missing from the library, and words that are not exercises.
 

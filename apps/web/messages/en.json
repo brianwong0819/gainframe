@@ -139,7 +139,26 @@
     "nextSet": "Next: {name} · set {n}",
     "remainingSets": "{count, plural, one {# set} other {# sets}} left",
     "remainingTime": "about {minutes} min",
-    "pickTemplate": "No plan yet? Pick a ready-made one"
+    "pickTemplate": "No plan yet? Pick a ready-made one",
+    "colTime": "Time",
+    "colDistance": "Distance",
+    "colLevel": "Level",
+    "clockHint": "m:ss",
+    "timeLabel": "Time, set {n}",
+    "timeUp": "More time, set {n}",
+    "timeDown": "Less time, set {n}",
+    "distanceLabel": "Distance, set {n}",
+    "distanceUp": "More distance, set {n}",
+    "distanceDown": "Less distance, set {n}",
+    "levelLabel": "Level, set {n}",
+    "levelUp": "Higher level, set {n}",
+    "levelDown": "Lower level, set {n}",
+    "levelValue": "L{level}",
+    "distanceSwitch": "Show and enter this exercise’s distance in {unit}",
+    "distanceUnit": {
+      "km": "km",
+      "mi": "mi"
+    }
   },
   "summary": {
     "title": "Workout done",

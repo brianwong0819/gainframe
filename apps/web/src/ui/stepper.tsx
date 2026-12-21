@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { flushSync } from 'react-dom'
 
 import { Pressable } from './pressable'
 import { RollingNumber } from './rolling-number'
@@ -71,8 +72,15 @@ export function Stepper(props: StepperProps) {
           autoComplete="off"
           value={draft ?? value}
           onFocus={(event) => {
-            setDraft(editValue)
-            event.currentTarget.select()
+            // Render the edit value before selecting it: when it differs from
+            // the shown value ("130" for "1:30", "" for bodyweight), a later
+            // render would replace the text and drop the selection, so typed
+            // digits were appended instead of replacing it.
+            const field = event.currentTarget
+            flushSync(() => {
+              setDraft(editValue)
+            })
+            field.select()
           }}
           onChange={(event) => {
             setDraft(event.target.value)

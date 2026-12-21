@@ -1,0 +1,126 @@
+import { domainConfig } from '../config.ts'
+import type { LogType } from '../schemas/exercise.ts'
+import type { WeightUnit, WorkoutSet } from '../schemas/workout.ts'
+import { stepToGrid } from './weight-unit.ts'
+
+// Timed and cardio sets (M1-14): their clock text, typed time, stepper taps,
+// distance units and the values a new set starts from.
+
+export type DistanceUnit = 'km' | 'mi'
+
+// The international mile, exactly.
+const M_PER_MI = 1609.344
+
+const pad = (value: number) => String(value).padStart(2, '0')
+
+// A time as a set shows it: "0:45", "20:00", "1:05:00".
+export function formatClock(seconds: number): string {
+  const h = Math.floor(seconds / 3600)
+  const m = Math.floor((seconds % 3600) / 60)
+  const s = seconds % 60
+  return h > 0 ? `${String(h)}:${pad(m)}:${pad(s)}` : `${String(m)}:${pad(s)}`
+}
+
+// The time as typed digits, the form the keypad edits: 45 s is "45", 20 min
+// is "2000" (`parseClock`).
+export function clockDigits(seconds: number): string {
+  return formatClock(seconds)
+    .replaceAll(':', '')
+    .replace(/^0+(?=\d)/, '')
+}
+
+// A typed time in seconds. Digits fill from the right, as on a timer: the
+// last two are seconds and the two before them minutes ("45" is 0:45, "130"
+// is 1:30, "2000" is 20:00); a time with colons ("1:30", "1:05:00") is read as
+// written. Seconds or minutes past 59 carry over ("90" is 1:30). Null for
+// anything else, and for a time outside 1 s to 24 h.
+export function parseClock(text: string): number | null {
+  const trimmed = text.trim()
+  let parts: number[]
+  if (/^\d{1,6}$/.test(trimmed)) {
+    const digits = trimmed.padStart(6, '0')
+    parts = [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4)].map(Number)
+  } else if (/^\d{1,3}(:\d{1,2}){1,2}$/.test(trimmed)) {
+    parts = trimmed.split(':').map(Number)
+  } else {
+    return null
+  }
+  const seconds = parts.reduce((total, part) => total * 60 + part, 0)
+  return seconds >= 1 && seconds <= 86_400 ? seconds : null
+}
+
+// One tap of the time stepper: the next multiple of the step for the log type
+// (5 s for a hold, a minute for cardio), never below one step.
+export function stepClock(seconds: number, logType: LogType, direction: -1 | 1): number {
+  const step =
+    logType === 'cardio' ? domainConfig.timedSet.cardioStepS : domainConfig.timedSet.holdStepS
+  return Math.max(step, stepToGrid(seconds, step, direction))
+}
+
+// Distance follows the exercise's unit system: an exercise logged in pounds
+// shows miles, as US gyms' machines do.
+export function distanceUnitFor(unit: WeightUnit): DistanceUnit {
+  return unit === 'kg' ? 'km' : 'mi'
+}
+
+// A stored distance (metres) in `unit`, to 0.01.
+export function fromMeters(meters: number, unit: DistanceUnit): number {
+  return Math.round((unit === 'km' ? meters / 1000 : meters / M_PER_MI) * 100) / 100
+}
+
+// A distance in `unit` as stored: metres, to the nearest metre.
+export function toMeters(value: number, unit: DistanceUnit): number {
+  return Math.round(unit === 'km' ? value * 1000 : value * M_PER_MI)
+}
+
+// One tap of the distance stepper, in `unit`; null once it steps below the
+// first step, so a distance can be cleared with the minus button.
+export function stepDistance(
+  meters: number | null,
+  unit: DistanceUnit,
+  direction: -1 | 1,
+): number | null {
+  const step = domainConfig.timedSet.distanceStep
+  const next = stepToGrid(meters === null ? 0 : fromMeters(meters, unit), step, direction)
+  return next < step ? null : toMeters(next, unit)
+}
+
+// One tap of the machine level stepper; null below level 1.
+export function stepLevel(level: number | null, direction: -1 | 1): number | null {
+  const step = domainConfig.timedSet.levelStep
+  const next = stepToGrid(level ?? 0, step, direction)
+  return next < step ? null : Math.min(100, next)
+}
+
+export type TimedSetValues = Pick<
+  WorkoutSet,
+  'kind' | 'weightKg' | 'reps' | 'durationS' | 'distanceM' | 'level' | 'energyKcal'
+>
+
+// Values for the next timed or cardio set of a slot, chosen as `nextSetValues`
+// chooses them: the Nth set of last time, else the slot's own last set, else
+// last time's last set. Only timed sets are read, so a set logged before the
+// exercise changed log type is skipped. A hold keeps its added load; cardio
+// keeps its distance and level. The machine's energy figure is typed for each
+// set, so it never carries over.
+export function nextTimedValues(
+  logType: Exclude<LogType, 'weight_reps'>,
+  previous: readonly WorkoutSet[],
+  current: readonly WorkoutSet[],
+): TimedSetValues {
+  const timed = (sets: readonly WorkoutSet[]) => sets.filter((set) => set.durationS !== null)
+  const last = timed(previous)
+  const mine = timed(current)
+  const source = last[mine.length] ?? mine.at(-1) ?? last.at(-1)
+  const cardio = logType === 'cardio'
+  const { firstHoldS, firstCardioS } = domainConfig.timedSet
+  return {
+    kind: source?.kind ?? 'working',
+    weightKg: cardio ? 0 : (source?.weightKg ?? 0),
+    reps: 0,
+    durationS: source?.durationS ?? (cardio ? firstCardioS : firstHoldS),
+    distanceM: cardio ? (source?.distanceM ?? null) : null,
+    level: cardio ? (source?.level ?? null) : null,
+    energyKcal: null,
+  }
+}

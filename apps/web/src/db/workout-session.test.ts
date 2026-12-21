@@ -652,3 +652,48 @@ describe('progression', () => {
     expect(next?.reps).toBe(8)
   })
 })
+
+describe('timed and cardio sets', () => {
+  async function customExercise(logType: 'duration' | 'cardio') {
+    return repos.exercises.create({
+      nameZh: logType === 'cardio' ? '爬楼机' : '平板支撑',
+      nameEn: null,
+      muscle: logType === 'cardio' ? 'quads' : 'core',
+      secondaryMuscles: [],
+      equipment: logType === 'cardio' ? 'machine' : 'bodyweight',
+      defaultRestS: 60,
+      cues: null,
+      logType,
+    })
+  }
+
+  it('starts a new exercise from the first hold and cardio times', async () => {
+    const workout = await session.start(ZONE)
+    const plank = await session.addExercise(workout.id, (await customExercise('duration')).id)
+    const climber = await session.addExercise(workout.id, (await customExercise('cardio')).id)
+    const [hold] = await db.workoutSets.where('workoutExerciseId').equals(plank.id).toArray()
+    const [cardio] = await db.workoutSets.where('workoutExerciseId').equals(climber.id).toArray()
+    expect(hold).toMatchObject({ weightKg: 0, reps: 0, durationS: 30, distanceM: null })
+    expect(cardio).toMatchObject({ weightKg: 0, reps: 0, durationS: 1200, level: null })
+  })
+
+  it('prefills from last time and adjusts from the stored value', async () => {
+    const climber = await customExercise('cardio')
+    const first = await session.start(ZONE)
+    const slot = await session.addExercise(first.id, climber.id)
+    const [set] = await db.workoutSets.where('workoutExerciseId').equals(slot.id).toArray()
+    await repos.workoutSets.update(set?.id ?? '', { distanceM: 2100, level: 8, energyKcal: 210 })
+    await session.completeSet(set?.id ?? '')
+    advance(60_000)
+    await session.finish(first.id)
+    advance(86_400_000)
+
+    const second = await session.start(ZONE)
+    const next = await session.addExercise(second.id, climber.id)
+    const [today] = await db.workoutSets.where('workoutExerciseId').equals(next.id).toArray()
+    expect(today).toMatchObject({ durationS: 1200, distanceM: 2100, level: 8, energyKcal: null })
+    await session.adjustSet(today?.id ?? '', ({ level }) => ({ level: (level ?? 0) + 1 }))
+    await session.adjustSet(today?.id ?? '', ({ level }) => ({ level: (level ?? 0) + 1 }))
+    expect((await db.workoutSets.get(today?.id ?? ''))?.level).toBe(10)
+  })
+})
