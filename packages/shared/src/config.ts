@@ -306,6 +306,36 @@ export const domainConfig = {
     habitShare: 0.6,
     habitMinWorkouts: 6,
   },
+  // "它对你的了解" (M9-01): what the rules work out from the user's own log.
+  // Usual training days: the weekdays trained in at least `dayShare` of the
+  // last `dayWeeks` full weeks, once there are `dayMinWeeks` full weeks since
+  // the first workout. Usual start: the median of the last `startWorkouts`
+  // starts once there are `startMinWorkouts`, steady when `startSteadyShare`
+  // of them lie within `startSteadyHours` of it. Rest: the gap between two
+  // working sets of one slot less `repS` a rep of the later set (a 2-0-1
+  // tempo), from the last `restWorkouts` workouts, needing `restMinGaps` gaps;
+  // a change is suggested when the median differs from the planned rest by
+  // `restChangeS` and `restChangeShare` of it, rounded to `restRoundS`. Lift
+  // pace: the trend of each lift's estimated 1RM over the last `paceWeeks`
+  // weeks, for lifts with `paceMinPoints` workouts spanning `paceMinDays`.
+  learnedFacts: {
+    dayWeeks: 8,
+    dayMinWeeks: 3,
+    dayShare: 0.5,
+    startWorkouts: 20,
+    startMinWorkouts: 6,
+    startSteadyHours: 1,
+    startSteadyShare: 0.6,
+    repS: 3,
+    restWorkouts: 10,
+    restMinGaps: 20,
+    restChangeS: 30,
+    restChangeShare: 0.2,
+    restRoundS: 15,
+    paceWeeks: 12,
+    paceMinPoints: 4,
+    paceMinDays: 28,
+  },
 } as const
 
 // The things fun facts compare the user's figures with. Every value names

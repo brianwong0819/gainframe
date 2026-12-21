@@ -37,8 +37,9 @@ const dayNumber = (date: LocalDate) => Date.parse(`${date}T12:00:00.000Z`) / DAY
 
 // The least-squares slope of weight over days, in kg a day. Every weigh-in
 // counts, so one heavy or light morning moves it less than a difference of
-// two weekly averages would.
-function slopeKgPerDay(points: readonly DailyWeight[]): number {
+// two weekly averages would. A lift's pace (M9-01) reads the same slope of its
+// estimated 1RM.
+export function slopeKgPerDay(points: readonly DailyWeight[]): number {
   const pairs = points.map(({ localDate, weightKg }) => ({ x: dayNumber(localDate), y: weightKg }))
   const meanX = pairs.reduce((sum, { x }) => sum + x, 0) / pairs.length
   const meanY = pairs.reduce((sum, { y }) => sum + y, 0) / pairs.length
