@@ -74,6 +74,9 @@ interface DurationItem {
   sets: number
   restS: number
   supersetGroup: number | null
+  // A set's own time when it is not `domainConfig.setWorkS`: a hold's or a
+  // cardio bout's planned time (M1-14).
+  workS?: number
 }
 
 // A rough length for a planned day: each set takes `domainConfig.setWorkS`. A
@@ -92,7 +95,10 @@ export function estimateDurationS(items: readonly DurationItem[]): number {
     ...groups.values(),
   ]
   return blocks.reduce((sum, members) => {
-    const work = members.reduce((total, { sets }) => total + sets * domainConfig.setWorkS, 0)
+    const work = members.reduce(
+      (total, { sets, workS }) => total + sets * (workS ?? domainConfig.setWorkS),
+      0,
+    )
     const rounds = Math.max(...members.map(({ sets }) => sets))
     const rest = Math.max(...members.map(({ restS }) => restS))
     return sum + work + rounds * rest

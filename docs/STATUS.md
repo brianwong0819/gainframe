@@ -3,15 +3,15 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** M6 AI coach is built (retro 2026-12-10, `docs/LESSONS.md`); its "Done when" holds once bw's phone check and first real `pnpm eval:coach` run below pass. M7 Polish and showcase is next. M2, M3, M5 and M6 wait only on bw's device and computer checks below.
-- **Current task:** M1-14 Timed and cardio logging, started 2026-12-20: schema, set row, hold timer, cardio machine figures, hold records and the summary and history text are merged (ROADMAP entry); next are the cardio energy estimate, the log type in the exercise form, and the built-in cardio and hold entries. M1-16 Exercise lookup is done (bw, 2026-12-17): "让 AI 查一下" when a library search finds nothing. Before it: M7-09 Since day one is built (2026-12-10): `/progress/journey` and its card at the top of `/progress`. M7-10 Milestones and fun facts is done (2026-12-10): the "换个说法" card on `/progress/journey` with 42 fact rules, and the milestone line in the workout summary. M7-06 waits only on the Strix scan (below); M7-03 Bilingual README waits on the real eval runs under "Blocked on bw" (open point at the top of M7 in `docs/ROADMAP.md`).
-- **Last updated:** 2026-12-21 (M1-14: hold records, summary and history text)
+- **Current task:** none picked. M1-14 Timed and cardio logging is done (2026-12-21): holds and cardio in the set row, the hold timer, the machine's optional figures, hold records, cardio energy, the log type in the exercise form, 15 built-in entries, plans, and the summary and history text (ROADMAP entry); its iPhone check is in the field week checklist. M1-16 Exercise lookup is done (bw, 2026-12-17). M7-06 waits only on the Strix scan (below); M7-03 Bilingual README waits on the real eval runs under "Blocked on bw" (open point at the top of M7 in `docs/ROADMAP.md`).
+- **Last updated:** 2026-12-21 (M1-14 done)
 
 ## Now
 
 State on 2026-12-10, after the M6 retro. What each task built is in its PR and ROADMAP entry.
 
 - **M0, M1 (except M1-13 and M1-14), M2, M4, M5 and M6 (except the first real eval runs and the coach phone check)** are merged. The app works offline, with optional sign-in (email or Google, ADR-0007) and backup through `/api/sync/push` and `/api/sync/pull` (ADR-0003). Prod deploys automatically after dev (ADR-0009).
-- **M1-13** ended on 2026-11-22 by bw's choice: problems found in daily use are fixed as they come up; the field week checklist below stays as the open iPhone checks. **M1-14** (timed and cardio logging) is still to do.
+- **M1-13** ended on 2026-11-22 by bw's choice: problems found in daily use are fixed as they come up; the field week checklist below stays as the open iPhone checks. **M1-14** (timed and cardio logging) is done.
 - **M3**: M3-03, M3-05, M3-06 and M3-10 are built and ticked after bw logs real meals. M3-08 `pnpm eval:vision` is built; its first real run waits on the M3-09 photos. AI calls go to Anthropic's API (ADR-0008), only for the Cognito group `ai`.
 - **M4** added the Progress pages and charts, goals and weigh-ins, the smart rules (Usability rule 8 in `docs/design-system.md`), the Today energy gauge and the wide layout.
 - **M5** added Web Push (ADR-0010) with the profile's synced time zone, the lock-screen rest alert from the jobs function (ADR-0011), the evening protein push and the low-volume card (EventBridge Scheduler, synced `dismissals`), the plateau rules and AI analysis, and the Monday report. Server AI text follows one pattern: code computes a snapshot, the model words it with `{fact}` references, code fills the numbers ("Prompts" in `docs/ai.md`); `pnpm eval:summary` checks the report's text.
@@ -46,6 +46,7 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 - Fun facts and milestones (M7-10): Progress → 从第一天起 → "换个说法": the figures are true for your own log, "换一个" does not repeat soon, and the graphic fits the card; after a workout that reaches a milestone, the summary shows the "里程碑" line under its figures and a tap opens 从第一天起.
 - Exercise lookup (M1-16): signed in to prod as a member of `ai`, 训练 → 添加动作, search "double track row pull back", tap "让 AI 查一下": it should offer 器械划船 with "用这个"; then search an exercise the library lacks ("seal row") and check the prefilled form, its cues and the AI line before saving.
 - Intro page (M7-02, M7-07): in a private Safari tab, open the prod URL with `/about`; the clips play on their own as each comes on screen (Low Power Mode may keep them on their first frame), pictures follow light and dark, the stories rise in once, and "用示例数据试试" lands on Today with the sample.
+- Timed and cardio (M1-14): in a workout add 平板支撑, type 100 for 1:00 or use 计时, complete; add 爬楼机, set level and distance, open 心率 · 热量 and type the machine's figures; finish. The summary shows the hold's best and "同负重坚持最久" when it beats an earlier hold, and the climber's time, distance, level and energy ("约 … kcal" with a weigh-in, or the machine's figure). A plan with 爬楼机 starts it as one 20:00 set.
 - Settings: Diagnostics shows errors and copies a report; the export saves to Files; "A new version is ready" appears after a deploy and updates.
 
 ## Blocked on bw
@@ -70,6 +71,8 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 - Settings → Code security: enable Dependabot alerts and Dependabot security updates.
 
 ## Follow-ups (noticed, not in scope yet)
+
+- Timed and cardio (M1-14): the workout's "about N minutes left" (`estimateDurationS` in `active-workout.tsx`) still counts a hold or cardio set as 45 s plus rest; the plan estimate already uses the set's time. A custom cardio exercise has no MET, so it shows only the machine's energy figure; a MET choice in the form could close that if bw wants it.
 
 
 - The exercise lookup prompt (M1-16) has no eval. A small `pnpm eval:lookup` could hold about 20 names with the expected answer: other names for built-in exercises (a gym's machine label, a brand, a Malay or Chinese name), real exercises missing from the library, and words that are not exercises.

@@ -1,5 +1,7 @@
 import {
+  domainConfig,
   estimateDurationS,
+  exerciseLogType,
   type Exercise,
   type PlanItem,
   type PlanTemplate,
@@ -25,11 +27,21 @@ export function itemRestS(
 // at least five; 0 for a day without exercises.
 export function estimateDayS(items: readonly EstimatedItem[], custom: readonly Exercise[]): number {
   const seconds = estimateDurationS(
-    items.map((item) => ({
-      sets: item.targetSets,
-      restS: itemRestS(item, custom),
-      supersetGroup: item.supersetGroup,
-    })),
+    items.map((item) => {
+      // A hold takes its first time and a cardio bout its first time with no
+      // rest after it, as a new set starts (`nextTimedValues`).
+      const entry = findLibraryEntry(item.exerciseId, custom)
+      const logType = entry === undefined ? 'weight_reps' : exerciseLogType(entry)
+      const { firstHoldS, firstCardioS } = domainConfig.timedSet
+      return {
+        sets: item.targetSets,
+        restS: logType === 'cardio' ? 0 : itemRestS(item, custom),
+        supersetGroup: item.supersetGroup,
+        ...(logType === 'weight_reps'
+          ? {}
+          : { workS: logType === 'cardio' ? firstCardioS : firstHoldS }),
+      }
+    }),
   )
   if (seconds === 0) return 0
   return Math.max(1, Math.round(seconds / ESTIMATE_STEP_S)) * ESTIMATE_STEP_S

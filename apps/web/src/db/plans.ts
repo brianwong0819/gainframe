@@ -1,5 +1,7 @@
 import {
   activePlanOf,
+  BUILT_IN_EXERCISES,
+  exerciseLogType,
   domainConfig,
   linkWithNext,
   type Locale,
@@ -18,6 +20,8 @@ import {
 import { restResolver } from './exercise-rest'
 import { nextUpdatedAt, type Repositories } from './repositories'
 import type { GainframeDb } from './schema'
+
+const builtInsById = new Map(BUILT_IN_EXERCISES.map((exercise) => [exercise.id, exercise]))
 
 export interface PlanDayState {
   day: PlanDay
@@ -183,12 +187,14 @@ export function createPlanStore(
       })
     },
 
-    // Appends an exercise to a day with the default sets and rep range.
+    // Appends an exercise to a day with the default sets and rep range; a
+    // cardio exercise gets one set (its rep range is never shown).
     async addItem(dayId: string, exerciseId: string): Promise<PlanItem> {
-      return db.transaction('rw', db.planDays, db.planItems, db.outbox, async () => {
+      return db.transaction('rw', db.planDays, db.planItems, db.exercises, db.outbox, async () => {
         const day = await repos.planDays.get(dayId)
         if (day === undefined) throw new Error(`No plan day ${dayId}`)
         const items = await db.planItems.where('planDayId').equals(dayId).toArray()
+        const exercise = builtInsById.get(exerciseId) ?? (await db.exercises.get(exerciseId)) ?? {}
         return repos.planItems.create({
           planId: day.planId,
           planDayId: dayId,
@@ -196,6 +202,9 @@ export function createPlanStore(
           position: nextPosition(items),
           supersetGroup: null,
           ...domainConfig.newPlanItem,
+          ...(exerciseLogType(exercise) === 'cardio'
+            ? { targetSets: domainConfig.newCardioPlanItemSets }
+            : {}),
           restS: null,
           note: null,
         })

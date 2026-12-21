@@ -1,6 +1,7 @@
 'use client'
 
 import {
+  exerciseLogType,
   type Exercise,
   linkedWithNext,
   moveItem,
@@ -72,6 +73,9 @@ export function PlanItemSheet({
   )
   const exercise = findLibraryEntry(item.exerciseId, custom)
   const defaultRestS = exercise?.defaultRestS ?? 0
+  // A hold or cardio set has no reps, and cardio starts no rest (M1-14).
+  const logType = exerciseLogType(findExercise(item.exerciseId, custom))
+  const byReps = logType === 'weight_reps'
   const [showingDetail, setShowingDetail] = useState(false)
   const noteId = useId()
   const [noteDraft, setNoteDraft] = useState<string | null>(null)
@@ -183,16 +187,18 @@ export function PlanItemSheet({
           counter(t('sets'), item.targetSets, 1, 20, 'targetSets', (targetSets) => {
             save({ targetSets })
           })}
-        {counter(t('repsMin'), item.repsMin, 1, 100, 'repsMin', (repsMin) => {
-          save(withRepsMin(item, repsMin))
-        })}
-        {counter(t('repsMax'), item.repsMax, 1, 100, 'repsMax', (repsMax) => {
-          save(withRepsMax(item, repsMax))
-        })}
+        {byReps &&
+          counter(t('repsMin'), item.repsMin, 1, 100, 'repsMin', (repsMin) => {
+            save(withRepsMin(item, repsMin))
+          })}
+        {byReps &&
+          counter(t('repsMax'), item.repsMax, 1, 100, 'repsMax', (repsMax) => {
+            save(withRepsMax(item, repsMax))
+          })}
       </div>
-      <p className="-mt-12 text-label text-ink-2">{t('repsHint')}</p>
+      {byReps && <p className="-mt-12 text-label text-ink-2">{t('repsHint')}</p>}
 
-      {!superset && (
+      {!superset && logType !== 'cardio' && (
         <div className="flex flex-col gap-8">
           <RestStepper
             label={t('restLabel')}

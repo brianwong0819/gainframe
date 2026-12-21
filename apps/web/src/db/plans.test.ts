@@ -146,6 +146,17 @@ describe('plan store', () => {
     expect((await plans.upNext())?.day).toEqual(push)
   })
 
+  it('adds a cardio exercise as one set and a hold with the usual sets', async () => {
+    const plan = await plans.create('Conditioning', 'Day 1')
+    const day = (await plans.upNext())?.day
+    if (day === undefined) throw new Error('No day')
+    const stairs = await plans.addItem(day.id, '00000000-0000-7000-8000-000000000164')
+    const plank = await plans.addItem(day.id, '00000000-0000-7000-8000-000000000158')
+    expect(plan.id).toBe(stairs.planId)
+    expect(stairs.targetSets).toBe(1)
+    expect(plank.targetSets).toBe(3)
+  })
+
   it('offers nothing for a plan without days', async () => {
     const plan = await plans.create('Push Pull Legs', 'Push')
     const day = (await plans.load(plan.id))?.days[0]?.day
