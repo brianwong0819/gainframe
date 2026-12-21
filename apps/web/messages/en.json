@@ -392,6 +392,7 @@
     "nameZhPlaceholder": "e.g. 地雷管推举",
     "nameEnPlaceholder": "e.g. Landmine press",
     "nameRequired": "Enter a name in at least one language.",
+    "logType": "Logged as",
     "muscle": "Muscles",
     "equipment": "Equipment",
     "rest": "Default rest",
@@ -421,6 +422,11 @@
     "core": "Core",
     "full_body": "Full body"
   },
+  "logType": {
+    "weight_reps": "Weight × reps",
+    "duration": "Timed hold",
+    "cardio": "Cardio"
+  },
   "equipment": {
     "barbell": "Barbell",
     "dumbbell": "Dumbbell",
@@ -435,6 +441,7 @@
     "primary": "Primary",
     "secondary": "Secondary",
     "equipment": "Equipment",
+    "logType": "Logged as",
     "mechanic": "Type",
     "rest": "Default rest",
     "compound": "Compound",

@@ -3,6 +3,7 @@
 import {
   BUILT_IN_EXERCISES,
   type Exercise,
+  exerciseLogType,
   type MuscleGroup,
   muscleGroupSchema,
   type WeightUnit,
@@ -68,7 +69,9 @@ function EntryRow({
   const tWorkout = useTranslations('workout')
   const tMuscle = useTranslations('muscle')
   const tEquipment = useTranslations('equipment')
+  const tLogType = useTranslations('logType')
   const locale = useLocale()
+  const logType = exerciseLogType(entry)
   return (
     <li className="border-t border-line first:border-t-0">
       <Pressable
@@ -82,7 +85,10 @@ function EntryRow({
           <span className="text-label text-ink-3">
             {tMuscle(entry.muscle)} · {tEquipment(entry.equipment)}
             {' · '}
-            {t('restLabel', { rest: formatRest(entry.defaultRestS) })}
+            {logType === 'cardio'
+              ? tLogType('cardio')
+              : t('restLabel', { rest: formatRest(entry.defaultRestS) })}
+            {logType === 'duration' && ` · ${tLogType('duration')}`}
             {entry.custom && ` · ${t('custom')}`}
           </span>
         </span>
