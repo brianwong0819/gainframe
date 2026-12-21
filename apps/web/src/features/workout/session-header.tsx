@@ -1,6 +1,6 @@
 'use client'
 
-import type { Workout } from '@gainframe/shared'
+import { formatClock, type Workout } from '@gainframe/shared'
 import { useTranslations } from 'next-intl'
 import { useEffect, useMemo, useState } from 'react'
 
@@ -9,8 +9,6 @@ import { useLiveQuery } from '@/db/use-live-query'
 import { BackLink } from '@/ui/back-link'
 import { Pressable } from '@/ui/pressable'
 import { Verdict } from '@/ui/verdict'
-
-import { formatClock } from './clock'
 
 const TICK_MS = 1000
 

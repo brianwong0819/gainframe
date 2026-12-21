@@ -158,7 +158,13 @@
     "distanceUnit": {
       "km": "km",
       "mi": "mi"
-    }
+    },
+    "holdTimer": "Time it",
+    "holdStart": "Start timing set {n}",
+    "holdTarget": "goal {time}",
+    "holdCancel": "Cancel",
+    "holdStop": "Stop timing and complete set {n}",
+    "holdStopValues": "Stop and complete"
   },
   "summary": {
     "title": "Workout done",
