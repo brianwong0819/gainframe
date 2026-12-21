@@ -1,6 +1,6 @@
 'use client'
 
-import type { Exercise } from '@gainframe/shared'
+import { formatClock, type Exercise } from '@gainframe/shared'
 import { useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 
@@ -10,7 +10,6 @@ import { deviceTimeZone } from '@/i18n/time-zone'
 import { Pressable, PressableLink } from '@/ui/pressable'
 
 import { estimateDayS } from '../plans/estimate'
-import { formatClock } from './clock'
 import { useDurationText } from './duration'
 import type { WorkoutOverview } from './next-workout'
 import { useElapsedS, useWorkoutDay } from './session-header'

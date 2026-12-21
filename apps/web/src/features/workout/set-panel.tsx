@@ -1,12 +1,16 @@
 'use client'
 
-import type { WeightUnit, WorkoutSet } from '@gainframe/shared'
+import { exerciseLogType, formatClock, type WeightUnit, type WorkoutSet } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
+import { useState } from 'react'
+
+import { repositories } from '@/db/client'
 
 import { Pressable } from '@/ui/pressable'
 
 import { exerciseName } from '../exercises/library'
 import type { ExerciseInfo } from './exercise-info'
+import { useElapsedS } from './session-header'
 import { SetFields } from './set-fields'
 import { useSetText } from './set-text'
 
@@ -46,6 +50,9 @@ export function SetPanel({
   const tKind = useTranslations('setKind')
   const locale = useLocale()
   const text = useSetText(exercise, unit)
+  // A hold can be timed by the app; the start of the running timer, or null.
+  const hold = exerciseLogType(exercise) === 'duration'
+  const [timerStart, setTimerStart] = useState<string | null>(null)
 
   return (
     <div className="set-panel dock-panel flex flex-col gap-12 rounded-group bg-surface p-16">
@@ -62,27 +69,114 @@ export function SetPanel({
           {t('details')}
         </Pressable>
       </div>
-      <SetFields
-        set={set}
-        n={n}
-        exerciseId={exerciseId}
-        exercise={exercise}
-        unit={unit}
-        repRange={repRange}
-      />
-      <Pressable
-        onClick={(event) => {
-          onComplete(event.currentTarget)
-        }}
-        aria-label={t('complete', { n })}
-        className="rounded-ctl bg-accent py-12 text-body font-semibold text-accent-ink"
-      >
-        {t('completeValues')}
-        <span className="num">
-          {' · '}
-          {text.full(set)}
-        </span>
-      </Pressable>
+      {timerStart === null ? (
+        <>
+          <SetFields
+            set={set}
+            n={n}
+            exerciseId={exerciseId}
+            exercise={exercise}
+            unit={unit}
+            repRange={repRange}
+          />
+          <div className="flex gap-8">
+            {hold && (
+              <Pressable
+                onClick={() => {
+                  setTimerStart(new Date().toISOString())
+                }}
+                aria-label={t('holdStart', { n })}
+                className="flex items-center gap-8 rounded-ctl bg-sunk px-16 py-12 text-body font-semibold text-ink"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden className="size-16 fill-current">
+                  <path d="M8 5.5v13l10.5-6.5z" />
+                </svg>
+                {t('holdTimer')}
+              </Pressable>
+            )}
+            <Pressable
+              onClick={(event) => {
+                onComplete(event.currentTarget)
+              }}
+              aria-label={t('complete', { n })}
+              className="flex-1 rounded-ctl bg-accent py-12 text-body font-semibold text-accent-ink"
+            >
+              {t('completeValues')}
+              <span className="num">
+                {' · '}
+                {text.full(set)}
+              </span>
+            </Pressable>
+          </div>
+        </>
+      ) : (
+        <HoldTimer
+          startedAt={timerStart}
+          targetS={set.durationS}
+          n={n}
+          onCancel={() => {
+            setTimerStart(null)
+          }}
+          onStop={(durationS, anchor) => {
+            void repositories.workoutSets.update(set.id, { durationS }).then(() => {
+              setTimerStart(null)
+              onComplete(anchor)
+            })
+          }}
+        />
+      )}
     </div>
+  )
+}
+
+// A hold timed by the app (M1-14): the time counts up from the tap on
+// "Time it", against the set's prefilled time as its target; stopping stores the
+// time held and completes the set in one tap. The time is read from the
+// clock, not counted in ticks, so it stays right while the app is hidden.
+function HoldTimer({
+  startedAt,
+  targetS,
+  n,
+  onCancel,
+  onStop,
+}: {
+  startedAt: string
+  targetS: number | null
+  n: number
+  onCancel: () => void
+  onStop: (durationS: number, anchor: Element) => void
+}) {
+  const t = useTranslations('workout')
+  const elapsedS = Math.max(0, Math.floor(useElapsedS(startedAt)))
+  const reached = targetS !== null && elapsedS >= targetS
+  return (
+    <>
+      <div className="flex flex-col items-center gap-4 py-8" role="timer" aria-live="off">
+        <span className="num text-title text-ink">{formatClock(elapsedS)}</span>
+        {targetS !== null && (
+          <span className={`num text-label ${reached ? 'text-accent' : 'text-ink-3'}`}>
+            {t('holdTarget', { time: formatClock(targetS) })}
+          </span>
+        )}
+      </div>
+      <div className="flex gap-8">
+        <Pressable
+          onClick={onCancel}
+          className="rounded-ctl bg-sunk px-16 py-12 text-body font-semibold text-ink"
+        >
+          {t('holdCancel')}
+        </Pressable>
+        <Pressable
+          onClick={(event) => {
+            onStop(Math.max(1, elapsedS), event.currentTarget)
+          }}
+          aria-label={t('holdStop', { n })}
+          className="flex-1 rounded-ctl bg-accent py-12 text-body font-semibold text-accent-ink"
+        >
+          {t('holdStopValues')}
+          <span className="num"> · {formatClock(Math.max(1, elapsedS))}</span>
+        </Pressable>
+      </div>
+    </>
   )
 }

@@ -158,7 +158,13 @@
     "distanceUnit": {
       "km": "km",
       "mi": "mi"
-    }
+    },
+    "holdTimer": "计时",
+    "holdStart": "第 {n} 组开始计时",
+    "holdTarget": "目标 {time}",
+    "holdCancel": "取消",
+    "holdStop": "第 {n} 组停止计时并完成",
+    "holdStopValues": "停止并完成"
   },
   "summary": {
     "title": "训练完成",
