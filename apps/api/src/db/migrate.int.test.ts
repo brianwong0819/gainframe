@@ -25,6 +25,7 @@ describe('migrations (real Postgres)', () => {
       'dismissals',
       'exercise_units',
       'exercises',
+      'fact_corrections',
       'foods',
       'meal_items',
       'meals',

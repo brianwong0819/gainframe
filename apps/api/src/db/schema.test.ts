@@ -1,6 +1,7 @@
 import {
   bodyMetricSchema,
   dismissalSchema,
+  factCorrectionSchema,
   exerciseSchema,
   exerciseUnitSchema,
   foodSchema,
@@ -54,6 +55,11 @@ const mirrors = [
     name: 'progressionSettings',
     table: pulledTables.progressionSettings,
     schema: progressionSettingSchema,
+  },
+  {
+    name: 'factCorrections',
+    table: pulledTables.factCorrections,
+    schema: factCorrectionSchema,
   },
   {
     name: 'plateauAnalyses',
