@@ -59,8 +59,11 @@ export const demoConfig = {
   workoutStart: 19 * 60,
   weighIn: 7 * 60 + 30,
   setEveryS: 150,
-  // Monday, Wednesday and Friday (Date#getUTCDay of the local date).
-  trainingWeekdays: [1, 3, 5],
+  // Days of each week counted from day one: every other day, three times a
+  // week. Counted from day one rather than set on weekdays, so the first
+  // workout is always day one and "Since day one" reads the same day count
+  // whichever weekday the sample is loaded (the intro page quotes it).
+  trainingDays: [0, 2, 4],
   startWeightKg: 62,
   gainPerWeekKg: 0.28,
   // Day-to-day noise by weekday, Sunday first; the same every week, so each
@@ -219,12 +222,12 @@ export function demoData({
     }
   }
 
-  // The workouts: every training weekday before today, alternating the days.
+  // The workouts: the training days before today from day one, the day after
+  // the plan was made, alternating the plan's days.
+  const dayOne = firstDay - 1
   const trainingDays: number[] = []
-  for (let daysAgo = firstDay; daysAgo >= 1; daysAgo -= 1) {
-    if (
-      (demoConfig.trainingWeekdays as readonly number[]).includes(weekday(dateOf(at(daysAgo, 720))))
-    ) {
+  for (let daysAgo = dayOne; daysAgo >= 1; daysAgo -= 1) {
+    if ((demoConfig.trainingDays as readonly number[]).includes((dayOne - daysAgo) % 7)) {
       trainingDays.push(daysAgo)
     }
   }

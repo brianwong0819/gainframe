@@ -78,6 +78,19 @@ describe('demoData', () => {
     expect(data.workouts).toHaveLength(demoConfig.weeks * 3)
   })
 
+  it('starts on the same day count whichever weekday it is loaded', () => {
+    // The intro page quotes day 56 of "Since day one" (M7-09).
+    for (let offset = 0; offset < 7; offset += 1) {
+      const now = new Date(NOW.getTime() + offset * 24 * 60 * 60 * 1000)
+      const today = toLocalDate(now.toISOString(), TIME_ZONE)
+      const sample = demoData({ now, timeZone: TIME_ZONE, locale: 'zh' })
+      const first = sample.workouts.map(({ localDate }) => localDate).toSorted()[0]
+      const days = (Date.parse(today) - Date.parse(first ?? today)) / (24 * 60 * 60 * 1000)
+      expect(days + 1).toBe(demoConfig.weeks * 7)
+      expect(sample.workouts).toHaveLength(demoConfig.weeks * 3)
+    }
+  })
+
   it('stores last week report with every reference in its snapshot and a weight change in range', () => {
     const [weekly] = data.weeklySummaries
     expect(weekly?.weekStart).toBe(reportWeekStart(TODAY))
