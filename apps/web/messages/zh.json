@@ -1861,5 +1861,70 @@
     "failed": "AI 这次没查到，可以再试一次或自己新建。",
     "filled": "已经帮你填好，保存前看一眼。",
     "filledUnsure": "不太确定是哪个动作，保存前请逐项检查。"
+  },
+  "known": {
+    "title": "它对你的了解",
+    "intro": "从你自己的记录里算出来，不用 AI。记得越多，知道得越准。",
+    "meter": "已经了解",
+    "meterCount": "{known} / {total}",
+    "group": {
+      "body": "身体",
+      "training": "训练",
+      "food": "饮食"
+    },
+    "learning": "还在学",
+    "uses": "能用在：{uses}",
+    "use": {
+      "nudgeHour": "提醒的时间",
+      "proteinNudge": "蛋白质提醒",
+      "restTimer": "休息计时",
+      "plateau": "停滞判断",
+      "energyTarget": "热量目标",
+      "mealPrefill": "记饭时预填"
+    },
+    "basis": {
+      "workouts": "根据 {count} 次训练，{from} 到 {to}",
+      "weeks": "根据 {count} 个完整的周，{from} 到 {to}",
+      "rests": "根据 {count} 次组间休息，{from} 到 {to}",
+      "foodDays": "根据 {count} 天的饮食记录，{from} 到 {to}"
+    },
+    "needs": {
+      "workouts": "再练 {left} 次",
+      "weeks": "再过 {left} 周",
+      "rests": "再记 {left} 次组间休息",
+      "lifts": "再有 {left} 个动作练满 4 周",
+      "foodDays": "再记 {left} 天饮食",
+      "weighIns": "再称 {left} 次体重",
+      "days": "体重再记 {left} 天"
+    },
+    "name": {
+      "maintenance": "维持热量",
+      "days": "常练的日子",
+      "start": "开练时间",
+      "rest": "组间休息",
+      "pace": "进步最快的动作",
+      "weekendProtein": "周末的蛋白质",
+      "breakfast": "常吃的早餐"
+    },
+    "fact": {
+      "maintenance": "维持体重大约要每天 {kcal} kcal",
+      "maintenanceDetail": "最近平均每天吃 {intake} kcal，体重每周 {rate} kg",
+      "days": "你通常{days}练",
+      "daysNone": "还没有固定的训练日",
+      "start": "通常 {time} 左右开练",
+      "startLoose": "开练时间不固定，大多在 {time} 前后",
+      "rest": "组间实际休息约 {actual}，计划是 {planned}",
+      "restLonger": "比计划多 {difference}。可以把计划的休息设长一点，计时就不会总在你准备好之前响。",
+      "restShorter": "比计划少 {difference}。可以把计划的休息改短，少等一会。",
+      "restAction": "去改计划",
+      "pace": "进步最快的是{name}",
+      "paceDetail": "每月 {fast}%；最慢的是{slow}，每月 {slowPct}%（按估算 1RM，最近 12 周）",
+      "weekendProtein": "周末每天蛋白质 {weekend} g，工作日 {weekday} g",
+      "breakfast": "早餐常吃{food}",
+      "breakfastDetail": "最近 30 天里有 {days} 天",
+      "breakfastNone": "早餐还没有常吃的东西"
+    },
+    "row": "它对你的了解",
+    "rowHint": "从记录里算出的习惯和数字"
   }
 }

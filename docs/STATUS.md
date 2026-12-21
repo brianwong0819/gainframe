@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** M6 AI coach is built (retro 2026-12-10, `docs/LESSONS.md`); its "Done when" holds once bw's phone check and first real `pnpm eval:coach` run below pass. M7 Polish and showcase is next. M2, M3, M5 and M6 wait only on bw's device and computer checks below.
-- **Current task:** M9-01 Learned facts (started 2026-12-21; needs nothing from bw): the training rules (`learned-facts.ts`) and the food rules (`learned-facts-food.ts`) are built; next the "它对你的了解" page and its row on "Since day one" (ROADMAP entry). M1-14 Timed and cardio logging is done (2026-12-21): holds and cardio in the set row, the hold timer, the machine's optional figures, hold records, cardio energy, the log type in the exercise form, 15 built-in entries, plans, and the summary and history text (ROADMAP entry); its iPhone check is in the field week checklist. M1-16 Exercise lookup is done (bw, 2026-12-17). M7-06 waits only on the Strix scan (below); M7-03 Bilingual README waits on the real eval runs under "Blocked on bw" (open point at the top of M7 in `docs/ROADMAP.md`).
-- **Last updated:** 2026-12-21 (M9-01: training and food facts)
+- **Current task:** none picked. M9-01 Learned facts is done (2026-12-21): seven rules (`learned-facts.ts`, `learned-facts-food.ts`) and the page `/progress/known` from the end of "Since day one" (ROADMAP entry); M9-02 Corrections is next in M9. M1-14 Timed and cardio logging is done (2026-12-21): holds and cardio in the set row, the hold timer, the machine's optional figures, hold records, cardio energy, the log type in the exercise form, 15 built-in entries, plans, and the summary and history text (ROADMAP entry); its iPhone check is in the field week checklist. M1-16 Exercise lookup is done (bw, 2026-12-17). M7-06 waits only on the Strix scan (below); M7-03 Bilingual README waits on the real eval runs under "Blocked on bw" (open point at the top of M7 in `docs/ROADMAP.md`).
+- **Last updated:** 2026-12-21 (M9-01 done: learned facts and their page)
 
 ## Now
 
@@ -44,6 +44,7 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 - Sample data (M7-01): in a private Safari tab on the prod URL (signed out, empty), "看示例数据" fills Today, Progress and History within a second or two; the report and the bench press card read well; "清空示例" (two taps) returns to the empty Today.
 - Since day one (M7-09): Progress → the "从第一天起" card; the day count and weight change roll in once, the lifts' lines draw, the grid opens on the latest week and switches to "蛋白达标", and the figures match your own log.
 - Fun facts and milestones (M7-10): Progress → 从第一天起 → "换个说法": the figures are true for your own log, "换一个" does not repeat soon, and the graphic fits the card; after a workout that reaches a milestone, the summary shows the "里程碑" line under its figures and a tap opens 从第一天起.
+- What it knows about you (M9-01): Progress → 从第一天起 → the last row; the facts read true for your own log, and a tap shows what each is based on.
 - Exercise lookup (M1-16): signed in to prod as a member of `ai`, 训练 → 添加动作, search "double track row pull back", tap "让 AI 查一下": it should offer 器械划船 with "用这个"; then search an exercise the library lacks ("seal row") and check the prefilled form, its cues and the AI line before saving.
 - Intro page (M7-02, M7-07): in a private Safari tab, open the prod URL with `/about`; the clips play on their own as each comes on screen (Low Power Mode may keep them on their first frame), pictures follow light and dark, the stories rise in once, and "用示例数据试试" lands on Today with the sample.
 - Timed and cardio (M1-14): in a workout add 平板支撑, type 100 for 1:00 or use 计时, complete; add 爬楼机, set level and distance, open 心率 · 热量 and type the machine's figures; finish. The summary shows the hold's best and "同负重坚持最久" when it beats an earlier hold, and the climber's time, distance, level and energy ("约 … kcal" with a weigh-in, or the machine's figure). A plan with 爬楼机 starts it as one 20:00 set.
@@ -72,6 +73,7 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 
 ## Follow-ups (noticed, not in scope yet)
 
+- Learned facts (M9-01): no feature reads them yet (the nudge hour, the rest timer, meal prefills), and the rest fact's suggestion links to the plans instead of shifting every rest in one tap; wire them with M9-02, once a correction can override a fact. The sample data gives no usual breakfast; consider a regular one so the page shows that fact.
 - Timed and cardio (M1-14): a custom cardio exercise has no MET, so it shows only the machine's energy figure; a MET choice in the form could close that if bw wants it.
 
 

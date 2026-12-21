@@ -6,6 +6,7 @@ import { useState } from 'react'
 
 import { formatShortDay } from '@/features/history/dates'
 import { deviceTimeZone } from '@/i18n/time-zone'
+import { Chevron } from '@/ui/chevron'
 import { PressableLink } from '@/ui/pressable'
 import { RollingNumber } from '@/ui/rolling-number'
 
@@ -21,11 +22,12 @@ import { useJourney } from './use-journey'
  * "Since day one" (M7-09, "Since day one" in docs/design-system.md): the day
  * count from the first finished workout, weight since then as the hero, the
  * first week against the last seven days, each main lift's first and best,
- * the consistency grid and the milestones. Before the first workout it says
+ * the consistency grid, the milestones and a row to "What it knows about you". Before the first workout it says
  * what will appear and links to the Workout tab.
  */
 export function JourneyScreen() {
   const t = useTranslations('journey')
+  const tKnown = useTranslations('known')
   const locale = useLocale()
   const arrived = useArrived()
   const [today] = useState<LocalDate>(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
@@ -78,6 +80,18 @@ export function JourneyScreen() {
       <LiftList view={view} />
       <ConsistencyGrid journey={journey} today={today} />
       <MilestoneList view={view} />
+      <PressableLink
+        href="/progress/known"
+        className="flex items-center justify-between gap-12 rounded-group bg-surface p-16"
+      >
+        <span className="flex flex-col gap-4">
+          <span className="text-body font-semibold">{tKnown('row')}</span>
+          <span className="text-label text-ink-2">{tKnown('rowHint')}</span>
+        </span>
+        <span className="text-ink-3">
+          <Chevron direction="right" />
+        </span>
+      </PressableLink>
     </>
   )
 }
