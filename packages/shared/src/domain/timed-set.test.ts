@@ -7,7 +7,9 @@ import {
   formatClock,
   fromMeters,
   nextTimedValues,
+  parseCardioExtra,
   parseClock,
+  stepCardioExtra,
   stepClock,
   stepDistance,
   stepLevel,
@@ -36,6 +38,9 @@ function set(fields: Partial<WorkoutSet>): WorkoutSet {
     distanceM: null,
     level: null,
     energyKcal: null,
+    avgHeartRateBpm: null,
+    inclinePct: null,
+    floors: null,
     completedAt: '2026-12-20T10:30:00.000Z',
     ...fields,
   }
@@ -150,11 +155,41 @@ describe('nextTimedValues', () => {
       distanceM: 2100,
       level: 8,
       energyKcal: null,
+      avgHeartRateBpm: null,
+      inclinePct: null,
+      floors: null,
     })
   })
 
   it('skips sets logged with weight and reps', () => {
     const last = [set({ durationS: null, weightKg: 60, reps: 8 })]
     expect(nextTimedValues('duration', last, [])).toMatchObject({ durationS: 30, weightKg: 0 })
+  })
+})
+
+describe('cardio extras', () => {
+  it('starts each figure from its start value and clears it below its minimum', () => {
+    expect(stepCardioExtra('avgHeartRateBpm', null, 1)).toBe(120)
+    expect(stepCardioExtra('avgHeartRateBpm', null, -1)).toBeNull()
+    expect(stepCardioExtra('avgHeartRateBpm', 30, -1)).toBeNull()
+    expect(stepCardioExtra('inclinePct', 2, 1)).toBe(2.5)
+    expect(stepCardioExtra('inclinePct', 0.5, -1)).toBeNull()
+    expect(stepCardioExtra('energyKcal', 200, 1)).toBe(210)
+    expect(stepCardioExtra('floors', 10_000, 1)).toBe(10_000)
+  })
+
+  it('reads typed figures, clears on empty or 0 and ignores the rest', () => {
+    expect(parseCardioExtra('avgHeartRateBpm', ' 142 ')).toBe(142)
+    expect(parseCardioExtra('inclinePct', '7,5')).toBe(7.5)
+    expect(parseCardioExtra('floors', '')).toBeNull()
+    expect(parseCardioExtra('energyKcal', '0')).toBeNull()
+    for (const [field, text] of [
+      ['avgHeartRateBpm', '20'],
+      ['avgHeartRateBpm', '142.5'],
+      ['inclinePct', '41'],
+      ['floors', 'abc'],
+    ] as const) {
+      expect(parseCardioExtra(field, text)).toBeUndefined()
+    }
   })
 })

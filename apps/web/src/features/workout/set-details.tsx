@@ -7,6 +7,8 @@ import { repositories } from '@/db/client'
 import { ChoiceGroup } from '@/ui/choice-group'
 import { Pressable } from '@/ui/pressable'
 
+import { CardioExtras } from './cardio-extras'
+
 // RPE on the half-point scale people actually use; below 6 is a warm-up.
 const RPE_OPTIONS = ['none', '6', '6.5', '7', '7.5', '8', '8.5', '9', '9.5', '10'] as const
 type RpeOption = (typeof RPE_OPTIONS)[number]
@@ -15,8 +17,19 @@ function toOption(rpe: number | null): RpeOption {
   return RPE_OPTIONS.find((option) => option === String(rpe)) ?? 'none'
 }
 
-// The set's kind and RPE, and deleting it. Changes are saved as they are picked.
-export function SetDetails({ set, onDeleted }: { set: WorkoutSet; onDeleted: () => void }) {
+// The set's kind and RPE, a cardio set's machine figures (`CardioExtras`),
+// and deleting it. Changes are saved as they are picked.
+export function SetDetails({
+  set,
+  n,
+  cardio,
+  onDeleted,
+}: {
+  set: WorkoutSet
+  n: number
+  cardio: boolean
+  onDeleted: () => void
+}) {
   const t = useTranslations('workout')
   const tKind = useTranslations('setKind')
   const save = (changes: Partial<Pick<WorkoutSet, 'kind' | 'rpe'>>) => {
@@ -25,6 +38,7 @@ export function SetDetails({ set, onDeleted }: { set: WorkoutSet; onDeleted: () 
 
   return (
     <div className="flex flex-col gap-20">
+      {cardio && <CardioExtras set={set} n={n} />}
       <ChoiceGroup<SetKind>
         label={t('kind')}
         options={setKindSchema.options}

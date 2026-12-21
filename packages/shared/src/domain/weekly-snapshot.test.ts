@@ -94,6 +94,9 @@ function training(days: readonly [string, readonly (readonly [string, number, nu
         distanceM: null,
         level: null,
         energyKcal: null,
+        avgHeartRateBpm: null,
+        inclinePct: null,
+        floors: null,
         completedAt: `${day}T10:30:00.000Z`,
       })
     })

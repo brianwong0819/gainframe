@@ -80,6 +80,9 @@ function newSet(workoutId: string, position: number, workoutExerciseId = BENCH) 
     distanceM: null,
     level: null,
     energyKcal: null,
+    avgHeartRateBpm: null,
+    inclinePct: null,
+    floors: null,
     completedAt: clock.toISOString(),
   })
 }

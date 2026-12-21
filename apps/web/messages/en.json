@@ -158,7 +158,39 @@
     "distanceUnit": {
       "km": "km",
       "mi": "mi"
-    }
+    },
+    "cardioExtra": {
+      "title": "From the machine (optional)",
+      "avgHeartRateBpm": {
+        "label": "Avg heart rate",
+        "unit": "bpm",
+        "input": "Average heart rate, set {n}",
+        "up": "Higher heart rate, set {n}",
+        "down": "Lower heart rate, set {n}"
+      },
+      "energyKcal": {
+        "label": "Machine kcal",
+        "unit": "kcal",
+        "input": "Machine's energy, set {n}",
+        "up": "More energy, set {n}",
+        "down": "Less energy, set {n}"
+      },
+      "inclinePct": {
+        "label": "Incline",
+        "unit": "%",
+        "input": "Incline, set {n}",
+        "up": "More incline, set {n}",
+        "down": "Less incline, set {n}"
+      },
+      "floors": {
+        "label": "Floors",
+        "unit": "floors",
+        "input": "Floors, set {n}",
+        "up": "More floors, set {n}",
+        "down": "Fewer floors, set {n}"
+      }
+    },
+    "detailsCardio": "Heart rate · kcal"
   },
   "summary": {
     "title": "Workout done",

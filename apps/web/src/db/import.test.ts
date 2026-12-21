@@ -159,7 +159,16 @@ describe('checkImport', () => {
     const tables = (await readyFile(text)).tables
     expect(tables.exercises).toEqual([{ ...exercise, logType: 'weight_reps' }])
     expect(tables.workoutSets).toEqual([
-      { ...oldSet, durationS: null, distanceM: null, level: null, energyKcal: null },
+      {
+        ...oldSet,
+        durationS: null,
+        distanceM: null,
+        level: null,
+        energyKcal: null,
+        avgHeartRateBpm: null,
+        inclinePct: null,
+        floors: null,
+      },
     ])
   })
 

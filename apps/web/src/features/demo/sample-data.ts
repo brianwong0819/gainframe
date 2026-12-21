@@ -288,6 +288,9 @@ export function demoData({
           distanceM: null,
           level: null,
           energyKcal: null,
+          avgHeartRateBpm: null,
+          inclinePct: null,
+          floors: null,
           completedAt: new Date(clock).toISOString(),
         })
       }

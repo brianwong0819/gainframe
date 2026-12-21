@@ -1,6 +1,6 @@
 'use client'
 
-import type { Exercise } from '@gainframe/shared'
+import { type Exercise, exerciseLogType } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
@@ -118,7 +118,12 @@ export function PastWorkout({ state }: { state: WorkoutSummaryDetail }) {
               exercise={findExercise(editedSet.exerciseId, custom)}
               unit={units?.get(editedSet.exerciseId) ?? 'kg'}
             />
-            <SetDetails set={editedSet} onDeleted={close} />
+            <SetDetails
+              set={editedSet}
+              n={editing.n}
+              cardio={exerciseLogType(findExercise(editedSet.exerciseId, custom)) === 'cardio'}
+              onDeleted={close}
+            />
           </div>
         )}
       </Sheet>

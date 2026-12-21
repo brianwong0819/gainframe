@@ -101,6 +101,9 @@ function training(sessions: readonly Session[]) {
           distanceM: null,
           level: null,
           energyKcal: null,
+          avgHeartRateBpm: null,
+          inclinePct: null,
+          floors: null,
           completedAt: new Date(
             startedAt + 60_000 + done * (session.restS ?? REST_S) * 1000,
           ).toISOString(),

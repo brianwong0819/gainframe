@@ -129,6 +129,9 @@ describe('planItemsFromWorkout', () => {
       distanceM: null,
       level: null,
       energyKcal: null,
+      avgHeartRateBpm: null,
+      inclinePct: null,
+      floors: null,
       completedAt: '2026-11-02T10:30:00.000Z',
       ...fields,
     }

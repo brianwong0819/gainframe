@@ -44,10 +44,19 @@ const fileTablesSchema = z.object({
   workouts: z.array(workoutSchema),
   workoutExercises: z.array(workoutExerciseSchema),
   // A file exported before database version 26 has sets without time,
-  // distance, level or energy.
+  // distance, level or energy, and before version 27 without heart rate,
+  // incline or floors.
   workoutSets: z.array(
     withDefaults(
-      { durationS: null, distanceM: null, level: null, energyKcal: null },
+      {
+        durationS: null,
+        distanceM: null,
+        level: null,
+        energyKcal: null,
+        avgHeartRateBpm: null,
+        inclinePct: null,
+        floors: null,
+      },
       workoutSetSchema,
     ),
   ),

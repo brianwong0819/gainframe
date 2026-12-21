@@ -691,7 +691,15 @@ describe('timed and cardio sets', () => {
     const second = await session.start(ZONE)
     const next = await session.addExercise(second.id, climber.id)
     const [today] = await db.workoutSets.where('workoutExerciseId').equals(next.id).toArray()
-    expect(today).toMatchObject({ durationS: 1200, distanceM: 2100, level: 8, energyKcal: null })
+    expect(today).toMatchObject({
+      durationS: 1200,
+      distanceM: 2100,
+      level: 8,
+      energyKcal: null,
+      avgHeartRateBpm: null,
+      inclinePct: null,
+      floors: null,
+    })
     await session.adjustSet(today?.id ?? '', ({ level }) => ({ level: (level ?? 0) + 1 }))
     await session.adjustSet(today?.id ?? '', ({ level }) => ({ level: (level ?? 0) + 1 }))
     expect((await db.workoutSets.get(today?.id ?? ''))?.level).toBe(10)

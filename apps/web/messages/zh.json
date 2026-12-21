@@ -158,7 +158,39 @@
     "distanceUnit": {
       "km": "km",
       "mi": "mi"
-    }
+    },
+    "cardioExtra": {
+      "title": "机器上的数据（选填）",
+      "avgHeartRateBpm": {
+        "label": "平均心率",
+        "unit": "bpm",
+        "input": "第 {n} 组平均心率",
+        "up": "第 {n} 组加心率",
+        "down": "第 {n} 组减心率"
+      },
+      "energyKcal": {
+        "label": "机器热量",
+        "unit": "kcal",
+        "input": "第 {n} 组机器显示的热量",
+        "up": "第 {n} 组加热量",
+        "down": "第 {n} 组减热量"
+      },
+      "inclinePct": {
+        "label": "坡度",
+        "unit": "%",
+        "input": "第 {n} 组坡度",
+        "up": "第 {n} 组加坡度",
+        "down": "第 {n} 组减坡度"
+      },
+      "floors": {
+        "label": "层数",
+        "unit": "层",
+        "input": "第 {n} 组层数",
+        "up": "第 {n} 组加层数",
+        "down": "第 {n} 组减层数"
+      }
+    },
+    "detailsCardio": "心率 · 热量"
   },
   "summary": {
     "title": "训练完成",

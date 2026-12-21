@@ -82,6 +82,9 @@ async function seed(page: Page) {
           distanceM: null,
           level: null,
           energyKcal: null,
+          avgHeartRateBpm: null,
+          inclinePct: null,
+          floors: null,
           completedAt: done.createdAt,
         })
       }

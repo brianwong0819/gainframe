@@ -1,6 +1,6 @@
 'use client'
 
-import type { WeightUnit, WorkoutSet } from '@gainframe/shared'
+import { exerciseLogType, type WeightUnit, type WorkoutSet } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 
 import { Pressable } from '@/ui/pressable'
@@ -59,7 +59,7 @@ export function SetPanel({
           onClick={onDetails}
           className="shrink-0 rounded-full bg-sunk px-12 py-8 text-label font-semibold text-ink"
         >
-          {t('details')}
+          {t(exerciseLogType(exercise) === 'cardio' ? 'detailsCardio' : 'details')}
         </Pressable>
       </div>
       <SetFields

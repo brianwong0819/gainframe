@@ -106,6 +106,9 @@ function workoutSet(updatedAt: string, values: { id?: string; reps?: number } = 
       distanceM: null,
       level: null,
       energyKcal: null,
+      avgHeartRateBpm: null,
+      inclinePct: null,
+      floors: null,
       completedAt: updatedAt,
     },
   }

@@ -148,6 +148,13 @@
       "when": 1797781324316,
       "tag": "0020_timed_cardio_sets",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797860959534,
+      "tag": "0021_cardio_extras",
+      "breakpoints": true
     }
   ]
 }
