@@ -1925,6 +1925,19 @@
       "breakfastDetail": "最近 30 天里有 {days} 天",
       "breakfastNone": "早餐还没有常吃的东西"
     },
+    "correct": {
+      "edit": "不对，我来改",
+      "change": "再改",
+      "reset": "用回推算的",
+      "yours": "你改的",
+      "learned": "按记录算的是：{statement}",
+      "learnedNone": "记录还不够，还算不出来",
+      "save": "保存",
+      "cancel": "取消",
+      "daysLabel": "训练日",
+      "timeLabel": "开练时间",
+      "kcalLabel": "每天维持热量（kcal）"
+    },
     "row": "它对你的了解",
     "rowHint": "从记录里算出的习惯和数字"
   }

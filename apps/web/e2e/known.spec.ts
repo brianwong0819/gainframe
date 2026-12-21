@@ -30,3 +30,29 @@ test('before any record every fact says what it still needs', async ({ page }) =
   await expect(page.getByText('再练 6 次', { exact: true })).toBeVisible()
   await expect(page.getByText('再记 14 天饮食', { exact: true })).toBeVisible()
 })
+
+// M9-02: a known fact can be corrected; the page shows the user's value with
+// "你改的" and what the log says, and "用回推算的" hands it back to the rules.
+test('a corrected start time replaces the learned one until it is handed back', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: '看示例数据' }).click()
+  await expect(page.getByTestId('demo-notice')).toBeVisible()
+  await page.goto('/progress/known')
+
+  const start = page.getByRole('button', { name: /开练/ })
+  const learned = (await start.innerText()).split('\n')[0] ?? ''
+  await start.click()
+  await page.getByRole('button', { name: '不对，我来改' }).click()
+  await page.getByLabel('开练时间').fill('06:30')
+  await page.getByRole('button', { name: '保存' }).click()
+
+  await expect(page.getByRole('button', { name: /通常 06:30 左右开练/ })).toBeVisible()
+  await expect(page.getByText('你改的', { exact: true })).toBeVisible()
+  await expect(page.getByText(`按记录算的是：${learned}`, { exact: true })).toBeVisible()
+
+  await page.getByRole('button', { name: '用回推算的' }).click()
+  await expect(page.getByText('你改的', { exact: true })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /开练/ })).toContainText(learned)
+})

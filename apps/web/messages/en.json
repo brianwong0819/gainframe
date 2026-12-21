@@ -1925,6 +1925,19 @@
       "breakfastDetail": "On {days, plural, one {# day} other {# days}} of the last 30",
       "breakfastNone": "No usual breakfast yet"
     },
+    "correct": {
+      "edit": "Not right? Fix it",
+      "change": "Change",
+      "reset": "Use the worked-out value",
+      "yours": "Yours",
+      "learned": "Your log says: {statement}",
+      "learnedNone": "Not enough records to work it out yet",
+      "save": "Save",
+      "cancel": "Cancel",
+      "daysLabel": "Training days",
+      "timeLabel": "Start time",
+      "kcalLabel": "Maintenance energy a day (kcal)"
+    },
     "row": "What it knows about you",
     "rowHint": "Habits and figures worked out from your log"
   }

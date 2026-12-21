@@ -242,6 +242,7 @@ export {
   type FactCorrection,
   factCorrectionSchema,
   type FactCorrectionValue,
+  factCorrectionValueSchema,
 } from './schemas/fact-correction.ts'
 export {
   type FactMeal,
