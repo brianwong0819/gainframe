@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest'
 
 import type { PlanTemplate } from '@gainframe/shared'
 
-import { estimateDayS, estimateTemplateS, itemRestS } from './estimate'
+import { estimateDayS, estimateRemainingS, estimateTemplateS, itemRestS } from './estimate'
 
 // The built-in barbell bench press, which rests 180 s by default.
 const BENCH = '00000000-0000-7000-8000-000000000001'
+// The built-in plank (a hold, 60 s rest) and stair climber (cardio).
+const PLANK = '00000000-0000-7000-8000-000000000158'
+const CLIMBER = '00000000-0000-7000-8000-000000000164'
 
 describe('plan day estimate', () => {
   it("uses the item's rest, else the exercise's default", () => {
@@ -28,6 +31,46 @@ describe('plan day estimate', () => {
     // 6 × 45 s of work and 3 rests of 90 s = 9 min, rounded to 10.
     const member = { exerciseId: BENCH, restS: 90, targetSets: 3, supersetGroup: 0 }
     expect(estimateDayS([member, member], [])).toBe(600)
+  })
+})
+
+describe('workout time left', () => {
+  const open = (durationS: number | null) => ({ completedAt: null, durationS })
+  const done = { completedAt: '2026-12-21T10:00:00.000Z', durationS: null }
+  const slot = (exerciseId: string) => ({ exerciseId, restS: null, supersetGroup: null })
+
+  it('counts a lifting set as 45 s and its rest', () => {
+    expect(
+      estimateRemainingS([{ slot: slot(BENCH), sets: [done, open(null), open(null)] }], []),
+    ).toBe(2 * (45 + 180))
+  })
+
+  it("counts a hold's and a cardio bout's own time, cardio with no rest", () => {
+    expect(
+      estimateRemainingS(
+        [
+          { slot: slot(PLANK), sets: [open(90), open(60)] },
+          { slot: slot(CLIMBER), sets: [open(30 * 60)] },
+        ],
+        [],
+      ),
+    ).toBe(90 + 60 + 2 * 60 + 30 * 60)
+  })
+
+  it('takes the first time for a timed set without one', () => {
+    expect(
+      estimateRemainingS(
+        [
+          { slot: slot(PLANK), sets: [open(0)] },
+          { slot: slot(CLIMBER), sets: [open(null)] },
+        ],
+        [],
+      ),
+    ).toBe(30 + 60 + 20 * 60)
+  })
+
+  it('is zero once every set is done', () => {
+    expect(estimateRemainingS([{ slot: slot(PLANK), sets: [done] }], [])).toBe(0)
   })
 })
 
