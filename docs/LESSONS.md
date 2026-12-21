@@ -110,6 +110,13 @@ _Newest first._
 - **Prevention:** two rules under "Tests" in `docs/conventions.md` (positions compared in one frame; sweeps set their own timeout).
 - **Status:** documented
 
+### L-068 · 2026-12-21 · test · The intro page's day count failed on Mondays
+- **What happened:** CI's Device layout job failed on PR #326 (and on every PR that day): `e2e/about.spec.ts` expected the sample's "Since day one" card to read day 56, as the intro page quotes, and it read 57. The PR did not touch either page.
+- **Root cause:** the sample (M7-01) trained on Mondays, Wednesdays and Fridays within the last 56 days, and "Since day one" counts from the first workout, so the day count was 55, 56 or 57 by the weekday the sample was loaded. The intro page (M7-07) quoted the count from the day its figures were taken, and its test passed on the weekdays it happened to run.
+- **Fix:** PR `m7/sample-day-one`: the sample's training days are counted from day one (every other day, three a week), so its first workout is always 55 days back and day 56 holds every day; a unit test loads the sample on seven consecutive days.
+- **Prevention:** "Tests" in `docs/conventions.md`: generated sample data that a page quotes is tested on every weekday, not only on the day CI runs.
+- **Status:** guarded
+
 ### L-067 · 2026-12-08 · ui · The coach's field floated mid-screen and the page lost its header with the keyboard open
 - **What happened:** bw opened the keyboard on the coach page on the iPhone: the question field stood in the middle of the screen with an empty gap above the keyboard, and the page had scrolled up, so the back link and header were gone and an answer was cut off under the status bar.
 - **Root cause:** the field sat in a sticky dock at the end of a page sized with `100svh` (`.fill-screen`). iOS lays the keyboard over the page without shrinking the layout viewport and scrolls the whole page to reveal the focused field, so neither the dock nor the header kept its place. L-035 had solved this for sheets, but the rule was written for sheets only, and the coach was the first page whose own field lives in its dock.
