@@ -3,6 +3,7 @@ import {
   dismissalSchema,
   exerciseSchema,
   exerciseUnitSchema,
+  factCorrectionSchema,
   foodSchema,
   mealItemSchema,
   mealSchema,
@@ -79,6 +80,8 @@ const fileTablesSchema = z.object({
   dismissals: z.array(dismissalSchema).default([]),
   // A file exported before the progression setting (database version 24) has none.
   progressionSettings: z.array(progressionSettingSchema).default([]),
+  // A file exported before the fact corrections (database version 28) has none.
+  factCorrections: z.array(factCorrectionSchema).default([]),
 })
 
 const exportFileSchema = z.object({

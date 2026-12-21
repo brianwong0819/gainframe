@@ -231,6 +231,18 @@ export {
   trainingDays,
 } from './domain/learned-facts.ts'
 export {
+  type CorrectedFact,
+  type Corrections,
+  latestCorrections,
+  withCorrection,
+} from './domain/fact-corrections.ts'
+export {
+  type CorrectableFact,
+  type FactCorrection,
+  factCorrectionSchema,
+  type FactCorrectionValue,
+} from './schemas/fact-correction.ts'
+export {
   type FactMeal,
   maintenanceEnergy,
   usualBreakfast,

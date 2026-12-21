@@ -86,6 +86,7 @@ describe('exportData', () => {
       'dismissals',
       'exerciseUnits',
       'exercises',
+      'factCorrections',
       'foods',
       'mealItems',
       'meals',

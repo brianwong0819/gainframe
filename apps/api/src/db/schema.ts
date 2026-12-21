@@ -274,6 +274,17 @@ export const progressionSettings = pgTable(
   pullIndex('progression_settings'),
 )
 
+// The user's correction of a learned fact (M9-02): `correction` is the shared
+// `factCorrectionValueSchema`, tagged with the fact it corrects.
+export const factCorrections = pgTable(
+  'fact_corrections',
+  {
+    ...syncedColumns,
+    correction: jsonb('correction').notNull(),
+  },
+  pullIndex('fact_corrections'),
+)
+
 // The plateau analysis (M5-05), written by the plateau job
 // (apps/api/src/jobs/plateau.ts) and never pushed by a client: one row per
 // exercise and plateau, keyed by the day of the best workout, so a stalled
@@ -426,6 +437,7 @@ export const syncedTables = {
   weightSteps,
   dismissals,
   progressionSettings,
+  factCorrections,
 }
 
 // Every table a pull reads (`pulledRowSchemas` in @gainframe/shared): the

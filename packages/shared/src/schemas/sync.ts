@@ -5,6 +5,7 @@ import { bodyMetricSchema } from './body-metric.ts'
 import { dismissalSchema } from './dismissal.ts'
 import { exerciseSchema } from './exercise.ts'
 import { exerciseUnitSchema } from './exercise-unit.ts'
+import { factCorrectionSchema } from './fact-correction.ts'
 import { foodSchema, mealItemSchema, mealSchema } from './food.ts'
 import { planDaySchema, planItemSchema, planSchema } from './plan.ts'
 import { plateauAnalysisRowSchema } from './plateau-analysis.ts'
@@ -37,8 +38,9 @@ import { workoutExerciseSchema, workoutSchema, workoutSetSchema } from './workou
 // in a push. Version 17 (M1-14) adds the exercise's `logType` and the set's
 // `durationS`, `distanceM`, `level` and `energyKcal`, which an older app would
 // clear in a push. Version 18 adds the set's `avgHeartRateBpm`, `inclinePct`
-// and `floors`, which an older app would clear in a push.
-export const SYNC_VERSION = 18
+// and `floors`, which an older app would clear in a push. Version 19 (M9-02)
+// adds the fact corrections, which an older app fails to parse in a pull.
+export const SYNC_VERSION = 19
 export const SYNC_VERSION_HEADER = 'x-gainframe-sync-version'
 
 // Synced tables by their Dexie names; the server's Drizzle tables use the same keys.
@@ -59,6 +61,7 @@ export const syncedRowSchemas = {
   weightSteps: weightStepSchema,
   dismissals: dismissalSchema,
   progressionSettings: progressionSettingSchema,
+  factCorrections: factCorrectionSchema,
 }
 
 export const syncedTableNameSchema = z.object(syncedRowSchemas).keyof()

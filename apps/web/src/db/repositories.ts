@@ -6,6 +6,7 @@ import {
   dismissalSchema,
   exerciseSchema,
   exerciseUnitSchema,
+  factCorrectionSchema,
   foodSchema,
   mealItemSchema,
   mealSchema,
@@ -184,6 +185,12 @@ export function createRepositories(db: GainframeDb, now: () => Date = () => new 
       'progressionSettings',
       db.progressionSettings,
       progressionSettingSchema,
+    ),
+    factCorrections: repository(
+      context,
+      'factCorrections',
+      db.factCorrections,
+      factCorrectionSchema,
     ),
   }
 }

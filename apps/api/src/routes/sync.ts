@@ -30,8 +30,9 @@ import { AccountDeletedError, pushRows } from '../sync/push.ts'
 // the custom exercise's `cues`, which an older app would clear in a push;
 // version 17 the exercise's `logType` and the set's time, distance, level and
 // energy (M1-14), which an older app would clear in a push; version 18 the
-// set's heart rate, incline and floors, likewise.
-const MIN_SYNC_VERSION = 18
+// set's heart rate, incline and floors, likewise; version 19 the fact
+// corrections (M9-02), which an older app fails to parse in a pull.
+const MIN_SYNC_VERSION = 19
 
 // Distinct rejection paths kept in a push log line, enough to spot a pattern.
 const LOGGED_ISSUES_MAX = 20
