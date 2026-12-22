@@ -1,6 +1,5 @@
 import type { Food, FoodServing } from '../schemas/food.ts'
 import type { FoodTableEntry, FoodTableSource } from '../schemas/food-table.ts'
-import type { PastFood } from './nutrition.ts'
 
 // table: a bundled entry as shipped. edited: an entry with the user's edit.
 // own: a food the user created.
@@ -137,7 +136,10 @@ const nameKey = (name: string) => name.trim().toLocaleLowerCase()
 // library take that food's figures for the amount last eaten, so an edit
 // reaches the frequent and recent lists too; how much, how often and when a
 // food was eaten stay as they were.
-export function withLibraryPortions(past: readonly PastFood[], foods: readonly Food[]): PastFood[] {
+export function withLibraryPortions<T extends Portion & { name: string }>(
+  past: readonly T[],
+  foods: readonly Food[],
+): T[] {
   const byName = new Map(currentFoods(foods).map((food) => [nameKey(food.name), food]))
   return past.map((item) => {
     const food = byName.get(nameKey(item.name))

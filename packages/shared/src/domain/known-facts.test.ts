@@ -4,7 +4,12 @@ import { factCorrectionSchema } from '../schemas/fact-correction.ts'
 import { mealItemSchema, mealSchema } from '../schemas/food.ts'
 import { localDateSchema } from '../schemas/row.ts'
 import { workoutExerciseSchema, workoutSchema, workoutSetSchema } from '../schemas/workout.ts'
-import { knownFacts, measuredMaintenance, proteinNudgeEndHour } from './known-facts.ts'
+import {
+  knownFacts,
+  measuredMaintenance,
+  proteinNudgeEndHour,
+  usualBreakfastFoods,
+} from './known-facts.ts'
 import { addDays } from './nutrition.ts'
 
 const empty = {
@@ -214,5 +219,58 @@ describe('proteinNudgeEndHour', () => {
     const corrections = [correct({ fact: 'trainingDays', weekdays: [2, 4] })]
     expect(proteinNudgeEndHour({ ...evenings, today: thursday, corrections })).toBe(22.5)
     expect(proteinNudgeEndHour({ ...evenings, corrections })).toBe(21)
+  })
+})
+
+describe('usualBreakfastFoods', () => {
+  // The logged lunches as breakfasts: oats every day, more grams each day, and
+  // a banana on the last two.
+  const breakfasts = meals.map((meal) => ({ ...meal, mealType: 'breakfast' as const }))
+  const oats = items.map((item, index) => ({
+    ...item,
+    createdAt: `${breakfasts[index]?.localDate ?? ''}T00:00:00.000Z`,
+    name: 'Oats',
+    grams: 60 + index,
+  }))
+  const bananas = oats
+    .slice(-2)
+    .map((item, index) => ({ ...item, ...row(index + 201), name: 'Banana' }))
+
+  it('is empty while the fact is still being learned', () => {
+    expect(
+      usualBreakfastFoods({ ...empty, meals: breakfasts.slice(0, 7), items: oats.slice(0, 7) }),
+    ).toEqual([])
+  })
+
+  it('gives the regular foods with the portion of the latest breakfast', () => {
+    // A later snack of oats is not a breakfast, so its portion does not count.
+    const snack = { ...meals[0], ...row(301), mealType: 'snack' as const }
+    const snackOats = { ...oats[0], ...row(302), mealId: snack.id, grams: 200 }
+    const input = {
+      ...empty,
+      meals: [...breakfasts, mealSchema.parse(snack)],
+      items: [
+        ...oats,
+        ...bananas,
+        mealItemSchema.parse({ ...snackOats, createdAt: '2026-12-02T00:00:00.000Z' }),
+      ],
+    }
+    expect(usualBreakfastFoods(input)).toMatchObject([{ name: 'Oats', grams: 79 }])
+  })
+
+  it('counts a food logged twice that morning twice', () => {
+    const second = mealItemSchema.parse({ ...oats.at(-1), ...row(303) })
+    expect(usualBreakfastFoods({ ...empty, meals: breakfasts, items: [...oats, second] })).toEqual([
+      { name: 'Oats', grams: 158, proteinG: 240, kcal: 5200 },
+    ])
+  })
+
+  it('does not take the portion of an old breakfast logged late', () => {
+    const late = oats.map((item, index) =>
+      index === 0 ? { ...item, createdAt: '2026-12-02T00:00:00.000Z' } : item,
+    )
+    expect(usualBreakfastFoods({ ...empty, meals: breakfasts, items: late })).toMatchObject([
+      { grams: 79 },
+    ])
   })
 })

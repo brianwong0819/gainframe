@@ -126,12 +126,13 @@ export interface FactMeal {
 /**
  * The food in at least `breakfastShare` of the days with a breakfast in the
  * last `breakfastDays` days, with the name as last logged; null when no food
- * is that regular. It needs `breakfastMin` such days.
+ * is that regular. `foods` lists every food that regular, the most regular
+ * first. It needs `breakfastMin` such days.
  */
 export function usualBreakfast(input: {
   today: LocalDate
   meals: readonly FactMeal[]
-}): LearnedFact<{ name: string | null; days: number }> {
+}): LearnedFact<{ name: string | null; days: number; foods: string[] }> {
   const uses: FactUse[] = ['mealPrefill']
   const from = addDays(input.today, -config.breakfastDays)
   const breakfasts = input.meals
@@ -155,13 +156,19 @@ export function usualBreakfast(input: {
       foods.set(foodKey(name), food)
     }
   }
-  const top = [...foods.values()].toSorted((a, b) => b.dates.size - a.dates.size)[0]
-  const regular = top !== undefined && top.dates.size / dates.length >= config.breakfastShare
+  const regular = [...foods.values()]
+    .filter((food) => food.dates.size / dates.length >= config.breakfastShare)
+    .toSorted((a, b) => b.dates.size - a.dates.size)
+  const top = regular[0]
   return {
     status: 'known',
     uses,
     basis: { unit: 'foodDays', count: dates.length, from: first, to: last },
-    value: { name: regular ? top.name : null, days: regular ? top.dates.size : 0 },
+    value: {
+      name: top?.name ?? null,
+      days: top?.dates.size ?? 0,
+      foods: regular.map(({ name }) => name),
+    },
     action: null,
   }
 }

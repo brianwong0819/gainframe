@@ -10,6 +10,7 @@ import {
   habitFoods,
   knownFoods,
   logMeal,
+  mealToOffer,
   type NewMealItem,
   removeFood,
   saveFood,
@@ -184,5 +185,62 @@ describe('food library', () => {
       ['2026-11-20', 'lunch'],
       ['2026-11-21', 'dinner'],
     ])
+  })
+})
+
+describe('meal to offer', () => {
+  // `names` at `mealType` on `date` at 08:00 in Kuala Lumpur.
+  const eat = (date: string, names: string[], mealType: 'breakfast' | 'lunch' = 'breakfast') =>
+    logMeal(db, repos, {
+      eatenAt: `${date}T00:00:00.000Z`,
+      timeZone: KL,
+      mealType,
+      items: names.map((name) => food(name, 6, 78)),
+    })
+  // Egg and milk from the 13th to the 20th, bread on three of those days.
+  const eightBreakfasts = async () => {
+    for (let date = 13; date <= 20; date += 1) {
+      await eat(`2026-11-${String(date)}`, date > 17 ? ['Egg', 'Milk', 'Bread'] : ['Egg', 'Milk'])
+    }
+  }
+  const names = async (mealType: 'breakfast' | 'lunch') => {
+    const offer = await mealToOffer(db, day, mealType)
+    return offer === null ? null : [offer.from, ...offer.items.map((item) => item.name)]
+  }
+
+  it("offers the usual breakfast rather than yesterday's, even after a day without one", async () => {
+    await eightBreakfasts()
+    expect(await names('breakfast')).toEqual(['usual', 'Egg', 'Milk'])
+    await eat('2026-11-21', ['Bread'])
+    expect(await names('breakfast')).toEqual(['usual', 'Egg', 'Milk'])
+  })
+
+  it("offers yesterday's routine meal while no usual breakfast is known, and at other meals", async () => {
+    for (const date of ['2026-11-19', '2026-11-20', '2026-11-21']) {
+      await eat(date, ['Egg'])
+      await eat(date, ['Rice'], 'lunch')
+    }
+    expect(await names('breakfast')).toEqual(['yesterday', 'Egg'])
+    expect(await names('lunch')).toEqual(['yesterday', 'Rice'])
+  })
+
+  it('offers nothing once today has a breakfast, and again after it is deleted', async () => {
+    await eightBreakfasts()
+    const meal = await eat('2026-11-22', ['Toast'])
+    expect(await names('breakfast')).toBeNull()
+    await repos.meals.remove(meal.id)
+    expect(await names('breakfast')).toEqual(['usual', 'Egg', 'Milk'])
+  })
+
+  it('takes the figures of the saved food of that name', async () => {
+    await eightBreakfasts()
+    await saveFood(
+      db,
+      repos,
+      { id: null, tableId: null },
+      { name: 'Egg', servings: [{ label: '1', grams: 100 }], proteinPer100G: 13, kcalPer100G: 150 },
+    )
+    const offer = await mealToOffer(db, day, 'breakfast')
+    expect(offer?.items[0]).toMatchObject({ name: 'Egg', proteinG: 13, kcal: 150 })
   })
 })

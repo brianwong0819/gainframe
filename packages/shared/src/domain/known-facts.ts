@@ -15,6 +15,8 @@ import {
   usualBreakfast,
   weekendProtein,
 } from './learned-facts-food.ts'
+import type { Portion } from './food-library.ts'
+import { foodKey, nutritionTotals } from './nutrition.ts'
 import { loadRules } from './workout.ts'
 import { summarizeHistory, type WorkoutSummaryEntry } from './workout-summary.ts'
 
@@ -38,6 +40,22 @@ const routineFacts = (
   ),
   start: withCorrection(startTime(input), corrections.startTime),
 })
+
+const breakfastFact = (input: {
+  today: LocalDate
+  meals: readonly Meal[]
+  items: readonly MealItem[]
+}) => {
+  // In the order the user logged them, which orders foods equally regular.
+  const ordered = input.items.toSorted((a, b) => a.position - b.position)
+  const itemsByMeal = Map.groupBy(ordered, ({ mealId }) => mealId)
+  const meals: FactMeal[] = input.meals.map(({ id, localDate, mealType }) => ({
+    localDate,
+    mealType,
+    names: (itemsByMeal.get(id) ?? []).map(({ name }) => name),
+  }))
+  return usualBreakfast({ today: input.today, meals })
+}
 
 /**
  * Everything the app has worked out about the user (M9-01), with the user's
@@ -65,12 +83,6 @@ export function knownFacts(input: {
   const lifts = journeyLifts({ workouts, sets, custom })
   const foodDays = journeyFoodDays(meals, items)
   const customRest = new Map(custom.map(({ id, defaultRestS }) => [id, defaultRestS]))
-  const itemsByMeal = Map.groupBy(items, ({ mealId }) => mealId)
-  const factMeals: FactMeal[] = meals.map(({ id, localDate, mealType }) => ({
-    localDate,
-    mealType,
-    names: (itemsByMeal.get(id) ?? []).map(({ name }) => name),
-  }))
 
   return {
     body: {
@@ -89,7 +101,7 @@ export function knownFacts(input: {
     },
     food: {
       weekendProtein: weekendProtein({ today, foodDays }),
-      breakfast: usualBreakfast({ today, meals: factMeals }),
+      breakfast: breakfastFact({ today, meals, items }),
     },
   }
 }
@@ -129,6 +141,41 @@ export function measuredMaintenance(input: {
     case 'learning':
       return null
   }
+}
+
+/**
+ * The foods of the usual breakfast (M9-04), the most regular first, each as
+ * eaten on the latest day with it at breakfast: a food logged twice that
+ * morning counts twice. The day is the meal's `localDate`, so an old breakfast
+ * logged late does not count as the latest. Empty while the fact is being
+ * learned or no food is regular. It is the fact "What it knows about you"
+ * shows. The rows are the user's live rows.
+ */
+export function usualBreakfastFoods(input: {
+  today: LocalDate
+  meals: readonly Meal[]
+  items: readonly MealItem[]
+}): (Portion & { name: string })[] {
+  const fact = breakfastFact(input)
+  if (fact.status !== 'known') return []
+  const dayOf = new Map(
+    input.meals
+      .filter(({ mealType, localDate }) => mealType === 'breakfast' && localDate <= input.today)
+      .map(({ id, localDate }) => [id, localDate]),
+  )
+  return fact.value.foods.map((name) => {
+    const eaten = input.items.flatMap((item) => {
+      const day = dayOf.get(item.mealId)
+      return day === undefined || foodKey(item.name) !== foodKey(name) ? [] : [{ ...item, day }]
+    })
+    const latest = eaten.reduce((day, item) => (item.day > day ? item.day : day), '')
+    const rows = eaten.filter(({ day }) => day === latest)
+    return {
+      name,
+      grams: rows.reduce((total, { grams }) => total + grams, 0),
+      ...nutritionTotals(rows),
+    }
+  })
 }
 
 /**

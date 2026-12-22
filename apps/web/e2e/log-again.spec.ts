@@ -3,7 +3,8 @@ import { expect, type Page, test } from '@playwright/test'
 import { put, uuidv7 } from './seed.ts'
 
 // ROADMAP M4-12: yesterday's routine breakfast is offered in one tap, and any
-// meal can be logged again today from its sheet; both can be undone.
+// meal can be logged again today from its sheet; both can be undone. M9-04:
+// the usual breakfast takes that place once the app knows it.
 test.use({ locale: 'zh-CN', timezoneId: 'Asia/Kuala_Lumpur' })
 
 // 08:30 in Kuala Lumpur: breakfast time on 2026-12-02.
@@ -86,4 +87,33 @@ test('a meal of an earlier day is logged again today from its sheet', async ({ p
   await expect(logged).toContainText('08:30 · 午餐')
   await expect(logged).toContainText('蛋白质 12 g')
   await expect(logged).toContainText('150 kcal')
+})
+
+test('the usual breakfast is offered first, even when yesterday had none', async ({ page }) => {
+  // Five more breakfasts make eight; oats are in three of them, so not usual.
+  const earlier = ['20', '21', '22', '23', '24'].map((date, index) =>
+    meal(
+      `2026-11-${date}`,
+      '08:00',
+      'breakfast',
+      index < 3 ? ['鸡蛋', '牛奶', '燕麦'] : ['鸡蛋', '牛奶'],
+    ),
+  )
+  await put(page, {
+    meals: earlier.map((entry) => entry.meal),
+    mealItems: earlier.flatMap((entry) => entry.items),
+  })
+  await page.clock.setFixedTime(new Date('2026-12-03T08:30:00+08:00'))
+  await page.reload()
+
+  await expect(page.getByText('还是常吃的早餐？')).toBeVisible()
+  await expect(page.getByText('跟昨天早餐一样？')).toBeHidden()
+  await page.getByRole('button', { name: '按常吃的早餐记一份：鸡蛋 · 牛奶' }).click()
+  await expect(page.getByText('已记到今天：鸡蛋')).toBeVisible()
+  await expect(page.getByText('还是常吃的早餐？')).toBeHidden()
+  const logged = page.getByRole('listitem').filter({ hasText: '鸡蛋 · 牛奶' })
+  await expect(logged).toContainText('08:30 · 早餐')
+
+  await page.getByRole('button', { name: '撤销' }).click()
+  await expect(page.getByText('还是常吃的早餐？')).toBeVisible()
 })

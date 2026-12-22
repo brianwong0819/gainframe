@@ -253,6 +253,7 @@ export {
   type MeasuredMaintenance,
   measuredMaintenance,
   proteinNudgeEndHour,
+  usualBreakfastFoods,
 } from './domain/known-facts.ts'
 export {
   type FactMeal,

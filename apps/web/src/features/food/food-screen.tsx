@@ -22,10 +22,10 @@ import { FrequentFoods } from './frequent-foods'
 import { KeptPhotos } from './kept-photos'
 import { dayHash, LogDayNote, useLogDay } from './log-day'
 import { MealList } from './meal-list'
+import { MealOffer } from './meal-offer'
 import { AiLockedNote, useAiAccess } from './ai-access'
 import { setPendingPhoto } from './photo'
 import { PhotoPicker } from './photo-picker'
-import { RepeatOffer } from './repeat-offer'
 import { TargetsSheet } from './targets-sheet'
 
 const readTargets = () => currentTargets(db)
@@ -105,7 +105,7 @@ export function FoodScreen() {
                   }}
                 />
                 {date === today && (
-                  <RepeatOffer
+                  <MealOffer
                     onLogged={(mealId, name) => {
                       setLogged({ id: mealId, message: t('loggedAgain', { name }) })
                     }}
