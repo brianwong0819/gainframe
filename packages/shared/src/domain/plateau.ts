@@ -135,7 +135,8 @@ export interface SlotPerformance {
  * The exercise in its latest `count` workouts, the latest first, each with its
  * completed sets in order. A workout with two slots of the exercise (one added
  * twice, or a superset split by a swap, M9-08) counts once, with the later
- * slot's range. Deleted rows and slots with no completed set are skipped.
+ * slot's range. Deleted rows, slots with no completed set and workouts given up
+ * after the exercise's warm-up are skipped.
  */
 export function latestSlots(input: {
   exerciseId: string
@@ -163,7 +164,6 @@ export function latestSlots(input: {
   }
   return [...byWorkout]
     .toSorted(([a], [b]) => (started.get(b) ?? 0) - (started.get(a) ?? 0))
-    .slice(0, input.count)
     .map(([, slots]) => {
       const { repsMin = null, repsMax = null } = slots.at(-1) ?? {}
       return {
@@ -173,6 +173,8 @@ export function latestSlots(input: {
         ),
       }
     })
+    .filter(({ sets }) => sets.some(({ kind }) => kind !== 'warmup'))
+    .slice(0, input.count)
 }
 
 // The one suggestion a plateau gets. `weeklySets` is the primary muscle's

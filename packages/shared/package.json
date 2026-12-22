@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./awkward-log": "./src/awkward-log.ts",
     "./food-table": "./src/food-table/food-table.ts"
   },
   "scripts": {

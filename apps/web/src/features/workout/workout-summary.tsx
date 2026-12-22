@@ -120,7 +120,7 @@ export function WorkoutSummaryView({
           const unitLabel = tWorkout(`unit.${unit}`)
           const setText = setTextFor(exercise, unit, tWorkout).full
           const topDeltaKg =
-            logType === 'cardio' ? 0 : (comparison?.topWeightDeltaKg.get(slot.exerciseId) ?? 0)
+            logType === 'cardio' ? 0 : (comparison?.topWeightDeltaKg.get(slot.id) ?? 0)
           // The top set is shown once: a record on it adds the tag beside it and
           // its reasons to the second line; records on other sets keep a row.
           const topRecord = topSet ? records.find(({ set }) => set.id === topSet.id) : undefined

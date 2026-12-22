@@ -72,7 +72,7 @@ Promoted at the M8 retro (2026-12-22), covering L-082 to L-092:
 
 | Area | Lessons | Now in |
 |---|---|---|
-| Rules tested only on tidy fixtures: partly logged days, weekly sets against a plan's, odd weights, split slots, warm-ups, breaks, partial records | L-082 to L-088 | one list under "Tests" in `docs/conventions.md`; one shared log for all of them is M9-12 |
+| Rules tested only on tidy fixtures: partly logged days, weekly sets against a plan's, odd weights, split slots, warm-ups, breaks, partial records | L-082 to L-088 | "Tests" in `docs/conventions.md` (guarded by `awkward-log.test.ts` since M9-12) |
 | Outside data checked in every cell | L-089 | "Tests" in `docs/conventions.md` (guarded by `strength-norms.test.ts`) |
 | A card with its own read on a page without a gate | L-090 | "React" in `docs/conventions.md` (guarded by `e2e/layout-shift.spec.ts`) |
 | A time limit is tried by the clock | L-091 | the CI step |
@@ -96,6 +96,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 ## Log
 
 _Newest first._
+
+### L-094 · 2026-12-22 · workout · The awkward log found five more faults on its first run
+- **What happened:** M9-12 ran every rule over one log with the shapes of L-082 to L-088. With an exercise in two slots, last time's sets of both came mixed by position, the workout summary compared every slot with the earlier workout's later one, and the recent records showed the first slot's record instead of the last. A workout given up after its warm-up counted as a round of the plan with everything skipped, and as the latest workout of a plateau, which changed both suggestions.
+- **Root cause:** each earlier fix covered the rule in which its shape was met (two slots in `latestSlots`, warm-ups in the prefill), and nothing ran the same shape through the other rules.
+- **Fix:** PR `m9/12-awkward-log`: `previousPerformance`, `compareSummaries`, `recentRecords`, `planSetAdvice` and `latestSlots`.
+- **Prevention:** `awkward-log.test.ts` in `packages/shared` and `apps/web`; an exported function in no check fails it.
+- **Status:** guarded
 
 ### L-093 · 2026-12-22 · ci · A seed written behind Dexie's back was not seen
 - **What happened:** the first CI run of M7-16 failed on both devices: the weight chart test seeded 30 weigh-ins, went from Today to Progress and found the empty card.

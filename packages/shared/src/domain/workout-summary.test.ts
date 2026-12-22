@@ -396,8 +396,36 @@ describe('compareSummaries', () => {
 
   it('compares top sets only for exercises both workouts did', () => {
     const current = summarize([set({ weightKg: 82.5, reps: 5 })])
-    expect([...compareSummaries(current, earlier).topWeightDeltaKg]).toEqual([[BENCH, 2.5]])
-    expect(compareSummaries(earlier, current).topWeightDeltaKg.has(DIP)).toBe(false)
+    expect([...compareSummaries(current, earlier).topWeightDeltaKg]).toEqual([[BENCH_SLOT, 2.5]])
+    expect(compareSummaries(earlier, current).topWeightDeltaKg.has(DIP_SLOT)).toBe(false)
+  })
+
+  describe('with an exercise in two slots', () => {
+    const LATER_SLOT = '01960000-0000-7000-8000-0000000000c3'
+    const twoSlots = (weights: readonly [number, number]) =>
+      summarizeWorkout({
+        workout,
+        slots: [slot(BENCH_SLOT, BENCH, 0), slot(LATER_SLOT, BENCH, 1)],
+        sets: [
+          set({ weightKg: weights[0], reps: 5 }),
+          set({ workoutExerciseId: LATER_SLOT, weightKg: weights[1], reps: 5 }),
+        ],
+        history: [],
+        load,
+      })
+
+    it('compares slot by slot when both workouts have both', () => {
+      const { topWeightDeltaKg } = compareSummaries(twoSlots([62.5, 45]), twoSlots([60, 45]))
+      expect([...topWeightDeltaKg]).toEqual([
+        [BENCH_SLOT, 2.5],
+        [LATER_SLOT, 0],
+      ])
+    })
+
+    it('compares only the heaviest slots when one workout has one', () => {
+      const { topWeightDeltaKg } = compareSummaries(twoSlots([45, 82.5]), earlier)
+      expect([...topWeightDeltaKg]).toEqual([[LATER_SLOT, 2.5]])
+    })
   })
 })
 

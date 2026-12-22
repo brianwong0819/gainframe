@@ -140,9 +140,9 @@ export function totalVolumeKg(sets: readonly WorkoutSet[], rules: LoadRules): nu
 }
 
 // The completed sets of `exerciseId` from the latest workout that started before
-// `before` (an instant), in position order; empty if there is none. Deleted
-// workouts and sets are skipped, and so are workouts with no completed set of it
-// or only warm-ups.
+// `before` (an instant), slot by slot in the order the slots were begun, each in
+// position order; empty if there is none. Deleted workouts and sets are skipped,
+// and so are workouts with no completed set of it or only warm-ups.
 export function previousPerformance(input: {
   exerciseId: string
   before: string
@@ -172,7 +172,16 @@ export function previousPerformance(input: {
       null,
     )
   if (latest === null) return []
-  return (setsByWorkout.get(latest.id) ?? []).toSorted((a, b) => a.position - b.position)
+  // Positions count within a slot, so two slots of the exercise would mix.
+  const bySlot = Map.groupBy(
+    setsByWorkout.get(latest.id) ?? [],
+    ({ workoutExerciseId }) => workoutExerciseId,
+  )
+  const begun = (sets: readonly WorkoutSet[]) =>
+    Math.min(...sets.map(({ completedAt }) => Date.parse(completedAt ?? '')))
+  return [...bySlot.values()]
+    .toSorted((a, b) => begun(a) - begun(b))
+    .flatMap((sets) => sets.toSorted((a, b) => a.position - b.position))
 }
 
 export function withoutWarmUps(sets: readonly WorkoutSet[]): WorkoutSet[] {
