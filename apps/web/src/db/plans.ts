@@ -11,6 +11,7 @@ import {
   type PlanDay,
   type PlanItem,
   planItemsFromWorkout,
+  type PlanRestChange,
   type PlanTemplate,
   sharedValueChanges,
   supersetMembers,
@@ -51,6 +52,13 @@ export interface PlanSummary {
   plan: Plan
   active: boolean
   days: PlanDay[]
+}
+
+// An item's own rest before `applyRests` and the one it wrote, to undo it.
+export interface AppliedRest {
+  itemId: string
+  before: number | null
+  toS: number
 }
 
 const live = (row: { deletedAt: string | null }) => row.deletedAt === null
@@ -243,6 +251,34 @@ export function createPlanStore(
       await db.transaction('rw', db.planItems, db.outbox, async () => {
         for (const { id } of supersetMembers(await dayItemsOf(itemId), itemId)) {
           await repos.planItems.update(id, changes)
+        }
+      })
+    },
+
+    // Gives plan items the rests the rest habit suggests (`restHabit`) in one
+    // transaction and returns what `undoRests` needs. An item that no longer
+    // has the rest the suggestion was made from is left alone, so a second tap
+    // finds nothing to do.
+    async applyRests(changes: readonly PlanRestChange[]): Promise<AppliedRest[]> {
+      return db.transaction('rw', db.planItems, db.outbox, db.exercises, async () => {
+        const restOf = await restResolver(db.exercises)
+        const applied: AppliedRest[] = []
+        for (const { itemId, fromS, toS } of changes) {
+          const item = await repos.planItems.get(itemId)
+          if (item === undefined || restOf(item) !== fromS) continue
+          await repos.planItems.update(itemId, { restS: toS })
+          applied.push({ itemId, before: item.restS, toS })
+        }
+        return applied
+      })
+    },
+
+    // Puts back the rests `applyRests` changed, except one edited since.
+    async undoRests(applied: readonly AppliedRest[]): Promise<void> {
+      await db.transaction('rw', db.planItems, db.outbox, async () => {
+        for (const { itemId, before, toS } of applied) {
+          const item = await repos.planItems.get(itemId)
+          if (item?.restS === toS) await repos.planItems.update(itemId, { restS: before })
         }
       })
     },

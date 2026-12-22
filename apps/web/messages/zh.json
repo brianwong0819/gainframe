@@ -1928,9 +1928,10 @@
       "start": "通常 {time} 左右开练",
       "startLoose": "开练时间不固定，大多在 {time} 前后",
       "rest": "组间实际休息约 {actual}，计划是 {planned}",
-      "restLonger": "比计划多 {difference}。可以把计划的休息设长一点，计时就不会总在你准备好之前响。",
-      "restShorter": "比计划少 {difference}。可以把计划的休息改短，少等一会。",
-      "restAction": "去改计划",
+      "restLonger": "比计划多 {difference}。把计划里 {count} 个动作的休息调长，计时就不会在你准备好之前响。",
+      "restShorter": "比计划少 {difference}。把计划里 {count} 个动作的休息调短，就不用多等。",
+      "restLengthen": "计划休息加 {difference}",
+      "restShorten": "计划休息减 {difference}",
       "pace": "进步最快的是{name}",
       "paceDetail": "每月 {fast}%；最慢的是{slow}，每月 {slowPct}%（按估算 1RM，最近 12 周）",
       "weekendProtein": "周末每天蛋白质 {weekend} g，工作日 {weekday} g",
@@ -1951,6 +1952,9 @@
       "timeLabel": "开练时间",
       "kcalLabel": "每天维持热量（kcal）"
     },
+    "restLengthened": "计划休息已加 {difference}",
+    "restShortened": "计划休息已减 {difference}",
+    "undo": "撤销",
     "row": "它对你的了解",
     "rowHint": "从记录里算出的习惯和数字"
   }

@@ -75,6 +75,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-074 · 2026-12-22 · ui · The open panel on "What it knows about you" had square corners
+- **What happened:** the panel was drawn with square corners inside a rounded group since M9-01. Noticed in the screenshots for M9-04's rest habit.
+- **Root cause:** it used `rounded-card`, a radius the theme does not have. Tailwind drops an unknown class without an error, and neither lint nor a test looks for one.
+- **Fix:** PR `m9/04-rest-habit`: `rounded-ctl`.
+- **Prevention:** `apps/web/src/styles/radius.test.ts` fails on a radius class that names no theme radius.
+- **Status:** guarded
+
 ### L-073 · 2026-12-22 · food · Two quick taps on a daily target counted once
 - **What happened:** two + taps in the daily targets sheet raised 140 g to 145 g, not 150 g. Measured in Chromium while looking into a one-off iPhone SE failure of `food.spec.ts` in CI; that the two share a cause is not confirmed in WebKit.
 - **Root cause:** the stepper added its step to the value last read from Dexie, so a tap that landed before the re-read repeated the one before it.
