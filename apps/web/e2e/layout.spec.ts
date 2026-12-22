@@ -7,6 +7,10 @@ import { pages } from './pages.ts'
 
 const schemes = ['light', 'dark'] as const
 
+// The longest side, in device pixels, WebKit can take a screenshot of. The
+// exercise library is longer at 3x, so its picture ends there (L-077).
+const MAX_SCREENSHOT_PX = 32767
+
 /** Replaces the env() insets in tokens.css with the device's real values. */
 async function simulateSafeArea(page: Page, safeArea: SafeArea): Promise<void> {
   await page.addStyleTag({
@@ -107,7 +111,15 @@ for (const { name, path, parent } of pages) {
         }`,
       })
       await testInfo.attach(`${name}-${scheme}`, {
-        body: await page.screenshot({ fullPage: true }),
+        body: await page.screenshot({
+          fullPage: true,
+          clip: {
+            x: 0,
+            y: 0,
+            width: device.viewport.width,
+            height: Math.floor(MAX_SCREENSHOT_PX / device.descriptor.deviceScaleFactor),
+          },
+        }),
         contentType: 'image/png',
       })
     })

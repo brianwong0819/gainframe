@@ -9,19 +9,22 @@ import {
   formatClock,
   type LearnedFact,
   type LocalDate,
+  type PlanRestChange,
   toLocalDate,
 } from '@gainframe/shared'
 import { motion, useReducedMotion } from 'motion/react'
 import { useLocale, useTranslations } from 'next-intl'
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useCallback, useState } from 'react'
 
-import { factCorrections } from '@/db/client'
+import { factCorrections, planStore } from '@/db/client'
+import type { AppliedRest } from '@/db/plans'
 import { exerciseName, findLibraryEntry } from '@/features/exercises/library'
 import { formatShortDay, formatWeekday } from '@/features/history/dates'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { Chevron } from '@/ui/chevron'
 import { fade, reducedFade, std } from '@/ui/motion'
-import { Pressable, PressableLink } from '@/ui/pressable'
+import { Pressable } from '@/ui/pressable'
+import { Toast } from '@/ui/toast'
 
 import { clock, CorrectionEditor, weekdayDate } from './correction-editor'
 import { type KnownView, useKnown } from './use-known'
@@ -93,7 +96,10 @@ function correctable<Value, Own>(
   return null
 }
 
-function useItems(view: KnownView): Item[] {
+function useItems(
+  view: KnownView,
+  onApplyRests: (changes: PlanRestChange[], byS: number) => void,
+): Item[] {
   const t = useTranslations('known.fact')
   const locale = useLocale()
   const signed = new Intl.NumberFormat(locale, {
@@ -174,15 +180,20 @@ function useItems(view: KnownView): Item[] {
           ? null
           : t(action.byS > 0 ? 'restLonger' : 'restShorter', {
               difference: formatClock(Math.abs(action.byS)),
+              count: action.changes.length,
             }),
       action:
         action === null ? null : (
-          <PressableLink
-            href="/workout/plans"
-            className="self-start rounded-full bg-surface px-16 py-8 text-label font-semibold text-accent"
+          <Pressable
+            onClick={() => {
+              onApplyRests(action.changes, action.byS)
+            }}
+            className="self-start rounded-full bg-surface px-16 py-12 text-label font-semibold text-accent"
           >
-            {t('restAction')}
-          </PressableLink>
+            {t(action.byS > 0 ? 'restLengthen' : 'restShorten', {
+              difference: formatClock(Math.abs(action.byS)),
+            })}
+          </Pressable>
         ),
     })),
     known(training.pace, ({ fastest, slowest }) => ({
@@ -264,7 +275,7 @@ function FactRow({ item }: { item: Item }) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={reduce ? reducedFade : fade}
-          className="mb-12 flex flex-col gap-8 rounded-card bg-sunk p-12"
+          className="mb-12 flex flex-col gap-8 rounded-ctl bg-sunk p-12"
         >
           {editing && correction !== null ? (
             <CorrectionEditor
@@ -357,7 +368,27 @@ export function KnownScreen() {
 
 function KnownList({ view }: { view: KnownView }) {
   const t = useTranslations('known')
-  const items = useItems(view)
+  const [rests, setRests] = useState<{
+    id: string
+    message: string
+    applied: AppliedRest[]
+  } | null>(null)
+  const dismissToast = useCallback(() => {
+    setRests(null)
+  }, [])
+  const items = useItems(view, (changes, byS) => {
+    void planStore.applyRests(changes).then((applied) => {
+      const [first] = applied
+      if (first === undefined) return
+      setRests({
+        id: `${first.itemId}:${String(first.toS)}`,
+        message: t(byS > 0 ? 'restLengthened' : 'restShortened', {
+          difference: formatClock(Math.abs(byS)),
+        }),
+        applied,
+      })
+    })
+  })
   const learning = learningOf(view)
   const total = items.length + learning.length
   return (
@@ -416,6 +447,15 @@ function KnownList({ view }: { view: KnownView }) {
           </ul>
         </section>
       )}
+      <Toast
+        toast={rests}
+        actionLabel={t('undo')}
+        onAction={() => {
+          if (rests !== null) void planStore.undoRests(rests.applied)
+          setRests(null)
+        }}
+        onDone={dismissToast}
+      />
     </>
   )
 }

@@ -86,16 +86,17 @@ export function PastWorkout({ state }: { state: WorkoutSummaryDetail }) {
             ))}
           </ol>
         )}
-      />
-      <ConfirmButton
-        label={t('deleteWorkout')}
-        confirmLabel={t('deleteWorkoutConfirm', { sets: state.summary.setsDone })}
-        onConfirm={() => {
-          void repositories.workouts.remove(state.workout.id).then(() => {
-            router.push('/workout/history')
-          })
-        }}
-      />
+      >
+        <ConfirmButton
+          label={t('deleteWorkout')}
+          confirmLabel={t('deleteWorkoutConfirm', { sets: state.summary.setsDone })}
+          onConfirm={() => {
+            void repositories.workouts.remove(state.workout.id).then(() => {
+              router.push('/workout/history')
+            })
+          }}
+        />
+      </WorkoutSummaryView>
       <Sheet
         open={shown}
         onClose={close}

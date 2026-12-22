@@ -75,6 +75,34 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-077 · 2026-12-22 · ci · The exercise library outgrew the largest screenshot WebKit can take
+- **What happened:** `layout.spec.ts` "exercises (dark)" failed on `main` twice in two days, on iPhone 17 and iPhone 17e, with "Cannot take screenshot larger than 32767 pixels", and skipped the deploy each time.
+- **Root cause:** since the holds and cardio entries (M1-14) the loaded library is 11,407 px tall, 34,221 device pixels at 3x. The test passed only when the picture was taken before the list had loaded. Pull requests run iPhone SE, which is 2x, so none of them showed it.
+- **Fix:** PR `m7/steady-summary-button` ends every layout screenshot at the limit; the layout checks before it still cover the whole page.
+- **Prevention:** the clip holds for any page length. That the checks can run before a page's list has loaded is a follow-up in `docs/STATUS.md`.
+- **Status:** guarded
+
+### L-076 · 2026-12-22 · ui · A tap on the summary's "完成" did nothing now and then
+- **What happened:** `history.spec.ts` and `superset.spec.ts` failed about once in three runs of `main`, on a different iPhone each time, and each failure skipped the deploy. The tap on "完成" left the summary open, or the second tap on "加一组" added no set.
+- **Root cause:** measured on CI's WebKit (#352, 240 runs, 4 lost taps): the button moved between press and release, 3 to 5 ms apart, so the release landed on what took its place. On the summary the milestone line is read last and pushed "完成" down 70 px, because the button stood outside the `SettleGate`; a user's tap could be lost the same way. "加一组" moves down one row by design when a set is added, and the test tapped it again 50 ms later. Joining two exercises likewise turns the sheet to the superset and moves its close button 221 px, and "a set of a later round" tapped it at once.
+- **Fix:** PR `m7/steady-summary-button`: the buttons below a workout's summary (also "删除这次训练" in history) sit inside its gate and appear with it; the superset tests wait for each new set, and for the sheet's new content, before the next tap.
+- **Prevention:** `e2e/layout-shift.spec.ts` covers the summary and the past workout page; the gate rule in "React" of `docs/conventions.md` now names what stands below the cards.
+- **Status:** guarded
+
+### L-075 · 2026-12-22 · ai · A photo of a meal with sixteen foods could not be estimated
+- **What happened:** two photo estimates in a row answered 502 `ai_failed` on bw's phone. The meal was a buffet plate, a drink and a plate of six cut fruits: about sixteen foods.
+- **Root cause:** the prompt asked for one item per food, while the reply schema refused more than 12 items and never said so in the prompt; the reply was also limited to 2,048 tokens, thinking included. Either limit loses the whole estimate. Found by counting the photo's foods against the limits; the production log line that would say which one was hit has not been read.
+- **Fix:** PR `m3/vision-v6-many-foods`: vision prompt v6 groups cut fruit and mixed vegetables and lists at most 10 items; the schema accepts 20 and the reply 4,096 tokens.
+- **Prevention:** an integration test takes a sixteen-item reply without a retry; the `by-request-id` saved query now shows an AI call's outcome, stop reason and issue paths, so the next `ai_failed` names its cause. A limit that refuses a reply is stated in the prompt, with room above it ("Food estimates" in `docs/ai.md`).
+- **Status:** guarded for the item limit, documented elsewhere
+
+### L-074 · 2026-12-22 · ui · The open panel on "What it knows about you" had square corners
+- **What happened:** the panel was drawn with square corners inside a rounded group since M9-01. Noticed in the screenshots for M9-04's rest habit.
+- **Root cause:** it used `rounded-card`, a radius the theme does not have. Tailwind drops an unknown class without an error, and neither lint nor a test looks for one.
+- **Fix:** PR `m9/04-rest-habit`: `rounded-ctl`.
+- **Prevention:** `apps/web/src/styles/radius.test.ts` fails on a radius class that names no theme radius.
+- **Status:** guarded
+
 ### L-073 · 2026-12-22 · food · Two quick taps on a daily target counted once
 - **What happened:** two + taps in the daily targets sheet raised 140 g to 145 g, not 150 g. Measured in Chromium while looking into a one-off iPhone SE failure of `food.spec.ts` in CI; that the two share a cause is not confirmed in WebKit.
 - **Root cause:** the stepper added its step to the value last read from Dexie, so a tap that landed before the re-read repeated the one before it.

@@ -221,6 +221,7 @@ export {
   type FunValues,
 } from './domain/fun-fact-kit.ts'
 export { FUN_FACT_IDS, funFacts, pickFunFact } from './domain/fun-facts.ts'
+export type { PlanRest, PlanRestChange } from './domain/plan-rest.ts'
 export {
   type FactBasis,
   type FactNeeds,

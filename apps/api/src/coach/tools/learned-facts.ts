@@ -15,6 +15,7 @@ import { z } from 'zod'
 import { factCorrections, mealItems, meals } from '../../db/schema.ts'
 import { live, readWeights } from '../../jobs/user-data.ts'
 import { defineTool, exerciseIndex, type NamedExercise } from '../tools.ts'
+import { readPlans } from './plans.ts'
 
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
@@ -108,10 +109,11 @@ export const getLearnedFacts = defineTool({
   input: z.strictObject({}),
   run: async (context) => {
     const { db, userId } = context
-    const [{ log, custom, profile }, weights, mealRows, itemRows, correctionRows] =
+    const [{ log, custom, profile }, weights, planRows, mealRows, itemRows, correctionRows] =
       await Promise.all([
         context.user(),
         readWeights(db, userId),
+        readPlans(db, userId),
         db.select().from(meals).where(eq(meals.userId, userId)),
         db.select().from(mealItems).where(eq(mealItems.userId, userId)),
         db.select().from(factCorrections).where(eq(factCorrections.userId, userId)),
@@ -125,6 +127,8 @@ export const getLearnedFacts = defineTool({
       slots: log.slots,
       sets: log.sets,
       custom,
+      plans: planRows.plans,
+      planItems: planRows.items,
       weights,
       meals: live(z.array(mealSchema).parse(mealRows)),
       items: live(z.array(mealItemSchema).parse(itemRows)),

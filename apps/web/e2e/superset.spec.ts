@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test'
+import { expect, type Locator, type Page, test } from '@playwright/test'
 
 // A superset alternates its exercises and rests only after a full round
 // (ROADMAP M1-07 Verify: three rounds of A1/A2 start the timer only at the end
@@ -10,6 +10,15 @@ async function addExercise(page: Page, search: string, name: RegExp) {
   await page.getByRole('searchbox').fill(search)
   await page.getByRole('dialog').getByRole('button', { name }).click()
   await expect(page.getByRole('dialog')).toBeHidden()
+}
+
+// Each new set's row pushes the button down, so the next tap waits for the row;
+// a tap in the frame it lands would press the button and release on the row.
+async function addSetsUpTo(card: Locator, sets: number) {
+  for (let n = 2; n <= sets; n += 1) {
+    await card.getByRole('button', { name: '加一组' }).click()
+    await expect(card.getByRole('button', { name: `完成第 ${String(n)} 组` })).toBeVisible()
+  }
 }
 
 test('three rounds of A1/A2 rest only at the end of each round', async ({ page }) => {
@@ -24,9 +33,7 @@ test('three rounds of A1/A2 rest only at the end of each round', async ({ page }
       .last()
   const bench = card('杠铃卧推')
   const squat = card('杠铃深蹲')
-  await bench.getByRole('button', { name: '加一组' }).click()
-  await bench.getByRole('button', { name: '加一组' }).click()
-  await expect(bench.getByRole('button', { name: '完成第 3 组' })).toBeVisible()
+  await addSetsUpTo(bench, 3)
 
   // Joined from the bench press's options, the two show as one block with as
   // many sets each, and the sheet turns to the superset's one rest, starting
@@ -86,8 +93,9 @@ test('three rounds of A1/A2 rest only at the end of each round', async ({ page }
 
   // Splitting the pair makes both exercises standalone again.
   await page.getByRole('button', { name: '杠铃卧推 的选项' }).click()
-  await page.getByRole('dialog').getByRole('button', { name: '和「杠铃深蹲」拆开' }).click()
-  await page.getByRole('dialog').getByRole('button', { name: '关闭' }).click()
+  await dialog.getByRole('button', { name: '和「杠铃深蹲」拆开' }).click()
+  await expect(dialog.getByRole('button', { name: '和「杠铃深蹲」组成超级组' })).toBeVisible()
+  await dialog.getByRole('button', { name: '关闭' }).click()
   await expect(block).toBeHidden()
   await expect(bench.getByText('A1', { exact: true })).toBeHidden()
 })
@@ -106,12 +114,12 @@ test('a set of a later round asks before it is completed', async ({ page }) => {
       .last()
   const bench = card('杠铃卧推')
   const squat = card('杠铃深蹲')
-  await bench.getByRole('button', { name: '加一组' }).click()
-  await bench.getByRole('button', { name: '加一组' }).click()
-  await expect(bench.getByRole('button', { name: '完成第 3 组' })).toBeVisible()
+  await addSetsUpTo(bench, 3)
   await page.getByRole('button', { name: '杠铃卧推 的选项' }).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('button', { name: '和「杠铃深蹲」组成超级组' }).click()
+  // The sheet turns to the superset, which moves its close button.
+  await expect(dialog.getByRole('heading', { name: '超级组 A' })).toBeVisible()
   await dialog.getByRole('button', { name: '关闭' }).click()
   await expect(dialog).toBeHidden()
 
@@ -144,8 +152,11 @@ test('a standalone exercise asks before a set is skipped', async ({ page }) => {
   await page.goto('/workout')
   await page.getByRole('button', { name: '开始训练' }).click()
   await addExercise(page, '杠铃卧推', /^杠铃卧推/)
-  await page.getByRole('button', { name: '加一组' }).click()
-  await page.getByRole('button', { name: '加一组' }).click()
+  const bench = page
+    .locator('section')
+    .filter({ has: page.getByRole('heading', { name: '杠铃卧推' }) })
+    .last()
+  await addSetsUpTo(bench, 3)
   await page.getByRole('button', { name: '组 1', exact: true }).click()
 
   await page.getByRole('button', { name: '完成第 3 组' }).click()

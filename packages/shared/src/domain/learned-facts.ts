@@ -4,6 +4,7 @@ import { slopeKgPerDay } from './energy-calibration.ts'
 import type { JourneyLift } from './journey.ts'
 import { localHour, toLocalDate } from './local-date.ts'
 import { addDays } from './nutrition.ts'
+import { type PlanRest, type PlanRestChange, shiftedRests } from './plan-rest.ts'
 import { restSeconds } from './rest.ts'
 import { weekDates } from './week.ts'
 import type { WorkoutSummaryEntry } from './workout-summary.ts'
@@ -142,24 +143,33 @@ export interface RestGap {
   localDate: LocalDate
   plannedS: number
   actualS: number
+  // The exercise is in the current plan, so `plannedS` is what the plan says now.
+  inPlan: boolean
 }
 
 /**
  * The rests between consecutive working sets of one slot, weight and reps
  * only, outside supersets (whose rest falls between rounds): the time from
- * one set's completion to the next less `repS` a rep of the later set, and the
- * rest the slot planned. Gaps longer than the fun facts' `restMaxS` are
+ * one set's completion to the next less `repS` a rep of the later set, against
+ * the planned rest. That is what the current plan gives the exercise now (on
+ * the workout's own day first), not what it gave then, so a changed plan is
+ * compared with the habit at once (M9-04); for an exercise outside the plan it
+ * is the rest the slot had. Gaps longer than the fun facts' `restMaxS` are
  * breaks, not rests.
  */
 export function restGaps(input: {
   entries: readonly WorkoutSummaryEntry[]
   exerciseRestS: (exerciseId: string) => number | null
+  planRests: readonly PlanRest[]
   timeZone: string
 }): RestGap[] {
   return input.entries.flatMap(({ workout, summary }) =>
     summary.exercises.flatMap(({ slot, sets }) => {
       if (slot.supersetGroup !== null) return []
-      const plannedS = restSeconds(slot.restS, input.exerciseRestS(slot.exerciseId))
+      const inPlan = input.planRests.filter(({ exerciseId }) => exerciseId === slot.exerciseId)
+      const planned = inPlan.find(({ planDayId }) => planDayId === workout.planDayId) ?? inPlan[0]
+      const plannedS =
+        planned?.restS ?? restSeconds(slot.restS, input.exerciseRestS(slot.exerciseId))
       const working = sets.filter(
         (set) => set.kind !== 'warmup' && set.durationS === null && set.completedAt !== null,
       )
@@ -173,6 +183,7 @@ export function restGaps(input: {
             localDate: toLocalDate(workout.startedAt, input.timeZone),
             plannedS,
             actualS: Math.max(gapS - set.reps * config.repS, 0),
+            inPlan: planned !== undefined,
           },
         ]
       })
@@ -180,20 +191,35 @@ export function restGaps(input: {
   )
 }
 
-/**
- * How long the user really rests against the planned rest, over the rests of
- * the last `restWorkouts` workouts (`restGaps`, any order). Suggests moving
- * every rest by the median difference when it is at least `restChangeS` and
- * `restChangeShare` of the planned rest.
- */
-export function restHabit(
-  gaps: readonly RestGap[],
-): LearnedFact<{ plannedS: number; actualS: number }, { kind: 'shiftRest'; byS: number }> {
-  const uses: FactUse[] = ['restTimer']
+// The rests of the last `restWorkouts` workout days with one.
+function recentRests(gaps: readonly RestGap[]): RestGap[] {
   const days = [...new Set(gaps.map(({ localDate }) => localDate))]
     .toSorted()
     .slice(-config.restWorkouts)
-  const recent = gaps.filter(({ localDate }) => days.includes(localDate))
+  return gaps.filter(({ localDate }) => days.includes(localDate))
+}
+
+/**
+ * How long the user really rests against the planned rest, over the rests of
+ * the last `restWorkouts` workouts (`restGaps`, any order): those of the
+ * current plan's exercises once there are enough of them, else all. From the
+ * plan's own it suggests moving every rest of the plan (`planRests`) by the
+ * median difference when it is at least `restChangeS` and `restChangeShare` of
+ * the planned rest; `changes` are the new rests. Once they are applied the
+ * difference is gone, and so is the suggestion.
+ */
+export function restHabit(
+  gaps: readonly RestGap[],
+  planRests: readonly PlanRest[],
+): LearnedFact<
+  { plannedS: number; actualS: number },
+  { kind: 'shiftRest'; byS: number; changes: PlanRestChange[] }
+> {
+  const uses: FactUse[] = ['restTimer']
+  const ofPlan = recentRests(gaps.filter(({ inPlan }) => inPlan))
+  const enoughOfPlan = ofPlan.length >= config.restMinGaps
+  const recent = enoughOfPlan ? ofPlan : recentRests(gaps)
+  const days = recent.map(({ localDate }) => localDate).toSorted()
   const from = days[0]
   const to = days.at(-1)
   if (from === undefined || to === undefined || recent.length < config.restMinGaps) {
@@ -204,14 +230,14 @@ export function restHabit(
   const byS = Math.round(differenceS / config.restRoundS) * config.restRoundS
   const worthIt =
     Math.abs(differenceS) >= config.restChangeS &&
-    Math.abs(differenceS) >= plannedS * config.restChangeShare &&
-    byS !== 0
+    Math.abs(differenceS) >= plannedS * config.restChangeShare
+  const changes = enoughOfPlan && worthIt ? shiftedRests(planRests, byS) : []
   return {
     status: 'known',
     uses,
     basis: { unit: 'rests', count: recent.length, from, to },
     value: { plannedS, actualS: Math.round(plannedS + differenceS) },
-    action: worthIt ? { kind: 'shiftRest', byS } : null,
+    action: changes.length > 0 ? { kind: 'shiftRest', byS, changes } : null,
   }
 }
 

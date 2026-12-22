@@ -19,7 +19,7 @@ Short on purpose. If a rule here is enforceable by ESLint, TypeScript or CI, it 
 
 - Feature code lives in `src/features/<feature>`. A component used by two features moves to `src/ui`.
 - Components read data through hooks that wrap Dexie live queries (`useLiveQuery`). No fetching in components. A query run by `useLiveQuery` calls Dexie directly for every read; awaiting one of our own async helpers first loses the context Dexie uses to observe the later reads, and the screen stops updating (L-026).
-- `useLiveQuery` takes a module-level or memoised function; an inline one re-reads forever (L-069, lint-guarded). Cards that each read Dexie and stand above other cards are wrapped in `SettleGate` (`src/ui/settle-gate.tsx`), which shows them together once every read has returned, so none pushes another down (L-070; Today, measured by `e2e/layout-shift.spec.ts`).
+- `useLiveQuery` takes a module-level or memoised function; an inline one re-reads forever (L-069, lint-guarded). Cards that each read Dexie and stand above other cards are wrapped in `SettleGate` (`src/ui/settle-gate.tsx`), which shows them together once every read has returned, so none pushes another down (L-070; Today, measured by `e2e/layout-shift.spec.ts`). Buttons below such cards go inside the gate too, or they move under the tap (L-076).
 - A change relative to a stored value (a stepper's step, a toggle) is worked out from the row read inside the write transaction, not from the value on screen, which may not have been read back yet (L-073).
 - Local UI state with `useState`/`useReducer`; cross-screen state (active workout, rest timer) in one small store per concern. No global state library.
 - State that belongs to the workout rather than to one screen (the wake lock, the rest alarm) lives in the tabs layout and follows the workout's row in Dexie, from its start to its end, never a page component's lifetime (L-064).
@@ -47,6 +47,7 @@ Short on purpose. If a rule here is enforceable by ESLint, TypeScript or CI, it 
 - **E2E (Playwright, iPhone viewport):** the critical flows listed in ROADMAP. WebKit runs only in CI (the cloud container has Chromium only), so write each test for the slowest, strictest engine:
   - After a write, wait for the screen to show the stored value before navigating or reloading (L-024); assert each entered value right away (`toHaveValue`) and enter text with `fill` (L-027).
   - While a modal sheet is open, WebKit hides the page behind it from role queries: check the page after the sheet has closed (L-027).
+  - After a tap that moves the next button ("加一组" adds a row above itself, joining a superset changes the sheet's height), wait for the result before the next tap (L-076).
   - Swipes and drags dispatch touch pointer events (`swipeLeft` in `e2e/history.spec.ts`); Playwright's mouse in emulated WebKit ends a drag as a click (L-029).
   - Offline is a server the test owns being shut down (`e2e/site-server.ts`); in WebKit `context.setOffline` and `context.route` also block navigations the service worker would answer (L-033).
   - On a page made of cards from several features (Today, Progress), locate an element inside its card (a `section` filtered by its heading), not by its label on the whole page: another card may use the same label (L-058).

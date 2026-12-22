@@ -169,6 +169,16 @@ describe('POST /api/food/estimate', () => {
     expect(aiLine()).toMatchObject({ feature: 'vision', outcome: 'ok' })
   })
 
+  it('takes a meal of sixteen foods without a retry', async () => {
+    const foodsSeen = Array.from({ length: 16 }, (_, index) => item({ grams: 10 + index }))
+    const { app, aiLine } = setup([modelReply(...foodsSeen)])
+    const res = await estimate(app, newUser())
+
+    expect(res.status).toBe(200)
+    expect(foodEstimateResponseSchema.parse(await res.json()).items).toHaveLength(16)
+    expect(aiLine()).toMatchObject({ outcome: 'ok' })
+  })
+
   it('retries once when the model names an entry the table does not have', async () => {
     const { app, provider, aiLine } = setup([
       modelReply(item({ entryId: String(FOOD_TABLE.length + 1) })),
