@@ -11,6 +11,49 @@ const schemes = ['light', 'dark'] as const
 // exercise library is longer at 3x, so its picture ends there (L-077).
 const MAX_SCREENSHOT_PX = 32767
 
+// A page has loaded once no IndexedDB transaction has been open this long.
+const READS_IDLE_MS = 150
+
+/** Counts the page's open IndexedDB transactions; call before opening it. */
+async function trackReads(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const reads = { seen: 0, open: 0, lastEnd: 0 }
+    Object.assign(window, { layoutReads: reads })
+    const start: unknown = Reflect.get(IDBDatabase.prototype, 'transaction')
+    if (typeof start !== 'function') throw new Error('no IndexedDB')
+    IDBDatabase.prototype.transaction = function (...args) {
+      const transaction: unknown = Reflect.apply(start, this, args)
+      if (!(transaction instanceof IDBTransaction)) throw new Error('not a transaction')
+      reads.seen += 1
+      reads.open += 1
+      const end = () => {
+        reads.open -= 1
+        reads.lastEnd = performance.now()
+      }
+      transaction.addEventListener('complete', end)
+      transaction.addEventListener('abort', end)
+      return transaction
+    }
+  })
+}
+
+/**
+ * Waits until the page has read its data: every page reads at least the
+ * settings, and a list read later is part of what the checks look at (L-077).
+ */
+async function dataLoaded(page: Page): Promise<void> {
+  await page.waitForFunction((idleMs) => {
+    const { layoutReads } = window as unknown as {
+      layoutReads: { seen: number; open: number; lastEnd: number }
+    }
+    return (
+      layoutReads.seen > 0 &&
+      layoutReads.open === 0 &&
+      performance.now() - layoutReads.lastEnd > idleMs
+    )
+  }, READS_IDLE_MS)
+}
+
 /** Replaces the env() insets in tokens.css with the device's real values. */
 async function simulateSafeArea(page: Page, safeArea: SafeArea): Promise<void> {
   await page.addStyleTag({
@@ -88,9 +131,14 @@ for (const { name, path, parent } of pages) {
       if (!device) throw new Error(`No device named ${testInfo.project.name}`)
       const { safeArea } = device
       await page.emulateMedia({ colorScheme: scheme })
+      await trackReads(page)
       await page.goto(path)
       await simulateSafeArea(page, safeArea)
+      await dataLoaded(page)
       await page.evaluate(() => document.fonts.ready)
+      if (path === '/workout/exercises') {
+        expect(await page.locator('main li').count(), 'exercises listed').toBeGreaterThan(100)
+      }
 
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

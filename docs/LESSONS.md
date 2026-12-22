@@ -119,7 +119,7 @@ _Newest first._
 - **What happened:** `layout.spec.ts` "exercises (dark)" failed on `main` twice in two days, on iPhone 17 and iPhone 17e, with "Cannot take screenshot larger than 32767 pixels", and skipped the deploy each time.
 - **Root cause:** since the holds and cardio entries (M1-14) the loaded library is 11,407 px tall, 34,221 device pixels at 3x. The test passed only when the picture was taken before the list had loaded. Pull requests run iPhone SE, which is 2x, so none of them showed it.
 - **Fix:** PR `m7/steady-summary-button` ends every layout screenshot at the limit; the layout checks before it still cover the whole page.
-- **Prevention:** the clip holds for any page length. That the checks can run before a page's list has loaded is a follow-up in `docs/STATUS.md`.
+- **Prevention:** the clip holds for any page length. Since M4-17 the checks wait until the page has read its data (`dataLoaded` in `layout.spec.ts`).
 - **Status:** guarded
 
 ### L-076 · 2026-12-22 · ui · A tap on the summary's "完成" did nothing now and then
@@ -267,10 +267,10 @@ _Newest first._
 
 ### L-056 · 2026-11-28 · ui · The weight chart's frame test hid that every new reading is slow in WebKit
 - **What happened:** after L-054 the drag test failed main on iPhone 17 Pro Max (p95 37 ms). A diagnostic run on all six devices (#213) showed that in CI WebKit each move that changes the reading takes 25 to 60 ms, while a drag over an empty part of the page and every Chromium device stay at 16 to 17 ms. The steady frames later in the drag were moves past the last weigh-in, where the reading does not change.
-- **Root cause:** not found yet. Drawing the hairline and its dot on their own layer did not help, so it is not a repaint of the series; the header text that changes on each reading is being measured next.
-- **Fix:** none yet. bw chose to unblock main: the 95th percentile limit is 50 ms until the fix, which brings it back to 34 ms.
-- **Prevention:** a frame-time test drags only over positions where every move changes what is drawn, so its frames measure the work it is meant to measure.
-- **Status:** open
+- **Root cause:** found on 2026-12-22 (M4-17, #365), and mostly in how the test ran. Script and layout take 2 to 4 ms a reading; the rest is drawing, which CI's WebKit does in software. CI ran two browsers at once on one runner. With one browser, the same chart held a 95th percentile of 17 to 23 ms; with two, 22 to 42 ms. Within that, two parts of the app cost time: a hairline inside the `svg` made WebKit repaint the chart together with the header, and the tab bar's backdrop blur is drawn again with each repaint.
+- **Fix:** PR `m4/17-smooth-chart-reading`: the hairline and its dot are elements on their own layers, moved by `transform`, which takes about 6 ms off the 95th percentile under load on most runners. The timing tests run with one worker, and the limit is back to 34 ms. The blur stays: it is part of the design, and a phone is expected to draw it on its GPU (not measured).
+- **Prevention:** `e2e/chart-drag.ts` times both charts with a new reading on every move. "Tests" in `docs/conventions.md`: a test that times frames is tagged `@timing`, and two versions are compared only on the same runner. The first comparison ran them on different runners and pointed the wrong way for iPhone 17.
+- **Status:** guarded
 
 ### L-055 · 2026-11-28 · auth · Google sign-in on the iPhone stayed on "Signing in…" in dev and prod
 - **What happened:** bw (2026-11-28) could not sign in with Google in the installed app or in Safari, in dev or in prod: the page stayed on "Signing in…" until bw left the app, then said to check the network. Diagnostics held only `Transaction aborted` and, later, `Attempt to open a cursor in database without an in-progress transaction`. Email sign-in, which Cognito answered at once from its own session, worked.

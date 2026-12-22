@@ -20,7 +20,7 @@ Every other open task waits on bw (STATUS "Blocked on bw"). These need nothing f
 1. **M7-03 README, first version** (done 2026-12-22): the repository is public and its README was setup notes only.
 2. **M9-05 Full days only** (done 2026-12-22): a day with one logged meal counted as a full day of eating, so the learned maintenance energy, and the target built on it, came out too low.
 3. **M9-06 Advice into the plan**: "add 2 sets of chest" becomes one tap that changes the plan.
-4. **M4-17 Smooth chart reading in WebKit**: the one known slowness on the iPhone.
+4. **M4-17 Smooth chart reading in WebKit** (done 2026-12-22): the one known slowness on the iPhone.
 5. **M7-13 Operations gaps**: a coach alarm and a cap on error reports, at no cost.
 6. **M7-14 Dependency upgrades**: Hono 5, Motion 15 and the patch releases.
 
@@ -201,7 +201,8 @@ Smart defaults (bw, 2026-12-01: the first five of the ranked review, in this ord
   Verify: no stretched single-column pages at 1440 px.
   Built (PR `m4/05-wide-layout`): from 64rem the tab bar is a rail at the left edge, pages keep `--measure` (640 px) centred, Today, Progress and Food set their cards in two columns (`WideColumns`), sheets rise at the page's width; `e2e/wide-layout.spec.ts` checks every page at 1440 px.
 
-- [ ] **M4-17 Smooth chart reading in WebKit** (M9 retro, 2026-12-22; L-056): reading along the weight chart takes 25 to 60 ms a step in CI's WebKit, against a 34 ms target. Measure where the time goes on CI first (the header text that changes on each reading is the suspect), fix the cause for the weight and strength charts, set `P95_FRAME_MS` back to 34 ms in both specs and drag only over days with data. In the same area, `layout.spec.ts` waits for each page's loaded state, so a long list is always checked (L-077).
+- [x] **M4-17 Smooth chart reading in WebKit** (PR `m4/17-smooth-chart-reading`; M9 retro, 2026-12-22; L-056): reading along the weight chart takes 25 to 60 ms a step in CI's WebKit, against a 34 ms target. Measure where the time goes on CI first (the header text that changes on each reading is the suspect), fix the cause for the weight and strength charts, set `P95_FRAME_MS` back to 34 ms in both specs and drag only over days with data. In the same area, `layout.spec.ts` waits for each page's loaded state, so a long list is always checked (L-077).
+  Built: most of the time was CI drawing two browsers at once, so the timing tests now run with one worker; the hairline and its dot move by `transform` on their own layers, which saves about 6 ms a frame under load (L-056).
   Verify: both chart specs pass at 34 ms on every iPhone in CI, `--repeat-each 5`.
 
 ## M5 Insights: nudges, plateau detection and weekly report (weeks 13–14)
