@@ -16,10 +16,10 @@ import { db, repositories } from '@/db/client'
 import {
   applyEstimate,
   type CalculatorAnswers,
+  changeTargets,
   currentProfile,
   latestBodyFat,
   latestBodyMetric,
-  saveTargets,
   type StoredTargets,
 } from '@/db/profile'
 import { useLiveQuery } from '@/db/use-live-query'
@@ -36,6 +36,13 @@ import { parseKcalTarget, parseProteinPerKg, parseProteinTarget } from './target
 
 const { startProteinG, startKcal, proteinStepG, kcalStep, proteinPerKg } = domainConfig.targets
 const { start } = domainConfig.estimate
+
+// What the steppers show until the first change stores a profile.
+const UNSTORED: StoredTargets = {
+  proteinMode: 'fixed',
+  proteinValue: startProteinG,
+  kcalTarget: startKcal,
+}
 
 const readSheet = async () => {
   const [profile, weighIn, bodyFat, metrics, meals, items, corrections] = await Promise.all([
@@ -94,19 +101,15 @@ export function TargetsSheet({ open, onClose }: { open: boolean; onClose: () => 
   const [calculating, setCalculating] = useState(false)
   const sheet = useLiveQuery(readSheet)
   const year = new Date().getFullYear()
-  const shown: StoredTargets = sheet?.stored ?? {
-    proteinMode: 'fixed',
-    proteinValue: startProteinG,
-    kcalTarget: startKcal,
-  }
-  // Nothing is written before the stored targets are read (L-026).
-  const save = (changes: Partial<StoredTargets>) => {
+  const shown: StoredTargets = sheet?.stored ?? UNSTORED
+  // Nothing is written before the stored targets are read (L-026). A change is
+  // worked out from the targets as stored when it is saved, not as shown.
+  const save = (change: (current: StoredTargets) => Partial<StoredTargets>) => {
     if (sheet === undefined) return
-    void saveTargets(db, repositories, {
-      proteinMode: shown.proteinMode,
-      proteinValue: shown.proteinValue,
-      kcalTarget: shown.kcalTarget,
-      ...changes,
+    void changeTargets(db, repositories, (profile) => {
+      const { proteinMode, proteinValue, kcalTarget } = profile ?? UNSTORED
+      const current = { proteinMode, proteinValue, kcalTarget }
+      return { ...current, ...change(current) }
     })
   }
   const weightKg = sheet?.weightKg
@@ -177,7 +180,10 @@ export function TargetsSheet({ open, onClose }: { open: boolean; onClose: () => 
                 value={shown.proteinMode}
                 onChange={(proteinMode) => {
                   if (weightKg === undefined || proteinMode === shown.proteinMode) return
-                  save({ proteinMode, proteinValue: convert(shown, proteinMode, weightKg) })
+                  save((current) => ({
+                    proteinMode,
+                    proteinValue: convert(current, proteinMode, weightKg),
+                  }))
                 }}
                 optionLabel={(mode) => t(`proteinModeOption.${mode}`)}
               />
@@ -190,14 +196,18 @@ export function TargetsSheet({ open, onClose }: { open: boolean; onClose: () => 
                 label={t('proteinPerKgInput')}
                 onEnter={(text) => {
                   const proteinValue = parseProteinPerKg(text)
-                  if (proteinValue !== null) save({ proteinValue })
+                  if (proteinValue !== null) save(() => ({ proteinValue }))
                 }}
                 canDecrease={tenth(shown.proteinValue - proteinPerKg.step) >= proteinPerKg.min}
                 decreaseLabel={t('proteinDown')}
                 increaseLabel={t('proteinUp')}
                 onStep={(direction) => {
-                  const proteinValue = tenth(shown.proteinValue + direction * proteinPerKg.step)
-                  if (parseProteinPerKg(String(proteinValue)) !== null) save({ proteinValue })
+                  save((current) => {
+                    // The button belongs to the mode shown; after a switch it does nothing.
+                    if (current.proteinMode !== 'perKg') return {}
+                    const next = tenth(current.proteinValue + direction * proteinPerKg.step)
+                    return parseProteinPerKg(String(next)) === null ? {} : { proteinValue: next }
+                  })
                 }}
               />
             ) : (
@@ -208,13 +218,17 @@ export function TargetsSheet({ open, onClose }: { open: boolean; onClose: () => 
                 label={t('protein')}
                 onEnter={(text) => {
                   const proteinValue = parseProteinTarget(text)
-                  if (proteinValue !== null) save({ proteinValue })
+                  if (proteinValue !== null) save(() => ({ proteinValue }))
                 }}
                 canDecrease={shown.proteinValue > proteinStepG}
                 decreaseLabel={t('proteinDown')}
                 increaseLabel={t('proteinUp')}
                 onStep={(direction) => {
-                  save({ proteinValue: shown.proteinValue + direction * proteinStepG })
+                  save((current) => {
+                    if (current.proteinMode !== 'fixed') return {}
+                    const next = current.proteinValue + direction * proteinStepG
+                    return next > 0 ? { proteinValue: next } : {}
+                  })
                 }}
               />
             )}
@@ -233,13 +247,16 @@ export function TargetsSheet({ open, onClose }: { open: boolean; onClose: () => 
               label={t('energy')}
               onEnter={(text) => {
                 const kcal = parseKcalTarget(text)
-                if (kcal !== null) save({ kcalTarget: kcal })
+                if (kcal !== null) save(() => ({ kcalTarget: kcal }))
               }}
               canDecrease={shown.kcalTarget > kcalStep}
               decreaseLabel={t('energyDown')}
               increaseLabel={t('energyUp')}
               onStep={(direction) => {
-                save({ kcalTarget: shown.kcalTarget + direction * kcalStep })
+                save((current) => {
+                  const next = current.kcalTarget + direction * kcalStep
+                  return next > 0 ? { kcalTarget: next } : {}
+                })
               }}
             />
           </div>

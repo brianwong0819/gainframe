@@ -62,8 +62,22 @@ export async function saveTargets(
   repos: Repositories,
   targets: StoredTargets,
 ): Promise<Profile> {
+  return changeTargets(db, repos, () => targets)
+}
+
+/**
+ * Saves the targets `change` makes from the current profile, read in the same
+ * transaction: two quick taps on a stepper both count, although the screen has
+ * not read the first one back yet.
+ */
+export async function changeTargets(
+  db: GainframeDb,
+  repos: Repositories,
+  change: (profile: Profile | undefined) => StoredTargets,
+): Promise<Profile> {
   return db.transaction('rw', db.profiles, db.outbox, async () => {
     const profile = await currentProfile(db)
+    const targets = change(profile)
     return profile === undefined
       ? repos.profiles.create({
           ...targets,

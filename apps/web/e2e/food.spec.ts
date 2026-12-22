@@ -531,3 +531,21 @@ test('a photo kept offline is confirmed from the Food tab once estimated', async
   await meal.getByRole('button', { name: '增加Nasi lemak' }).click()
   await expect(meal.getByText('AI 看到的：nasi lemak with egg · AI 原估 300 g')).toBeVisible()
 })
+
+test('two taps before the targets are read again both count', async ({ page }) => {
+  await page.goto('/food')
+  await page.getByRole('button', { name: '设定每日目标' }).click()
+  const sheet = page.getByRole('dialog', { name: '每日目标' })
+  // The calculator row appears once the stored targets are read.
+  await expect(sheet.getByRole('button', { name: /帮我算/ })).toBeVisible()
+  // Both clicks run in one task, so no read can happen between them.
+  const tapTwice = (name: string) =>
+    sheet.getByRole('button', { name }).evaluate((button: HTMLElement) => {
+      button.click()
+      button.click()
+    })
+  await tapTwice('提高蛋白质目标')
+  await expect(sheet.getByRole('textbox', { name: '蛋白质目标（克）' })).toHaveValue('150')
+  await tapTwice('提高热量目标')
+  await expect(sheet.getByRole('textbox', { name: '热量目标（千卡）' })).toHaveValue('2900')
+})
