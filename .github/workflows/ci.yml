@@ -160,7 +160,7 @@ jobs:
           SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
         # iPhone SE is the smallest WebKit screen, Galaxy S24 the narrowest
         # Chromium one; names from apps/web/e2e/devices.ts.
-        run: pnpm test:e2e chart-diagnostic --repeat-each 4 --project "${{ matrix.shard }}"
+        run: pnpm test:e2e weight-chart strength-chart --repeat-each 5 --project "${{ matrix.shard }}"
       - name: Upload the report with screenshots
         if: ${{ !cancelled() && steps.scope.outputs.app != 'false' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
