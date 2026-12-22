@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { foodCheck, proteinMet } from './food-check.ts'
+import { foodCheck, intakeCheck, proteinMet } from './food-check.ts'
 
 const targets = { proteinG: 140, kcal: 2800 }
 const day = (proteinG: number, kcal: number, meals = 3) => ({ proteinG, kcal, meals })
@@ -29,6 +29,34 @@ describe('foodCheck', () => {
       proteinMetDays: 0,
       averageProteinG: null,
     })
+  })
+})
+
+describe('intakeCheck', () => {
+  const logged = (proteinG: number, kcal: number, mainMeals: number) => ({
+    ...day(proteinG, kcal, mainMeals),
+    mainMeals,
+  })
+  const full = [logged(150, 2700, 3), logged(120, 2900, 3)]
+
+  it('averages full days only and names the days left out', () => {
+    const lunchOnly = logged(40, 800, 1)
+    const check = intakeCheck([...full, lunchOnly, logged(0, 0, 0)], targets)
+    expect(check).toMatchObject({ proteinMetDays: 1, proteinDays: 2, leftOut: [lunchOnly] })
+    expect(check.full).toMatchObject({ averageProteinG: 135, kcalVsTarget: 0 })
+  })
+
+  it('counts a partly logged day that met the target, but not in the averages', () => {
+    const check = intakeCheck([...full, logged(145, 1200, 1)], targets)
+    expect(check).toMatchObject({ proteinMetDays: 2, proteinDays: 3, leftOut: [] })
+    expect(check.full).toMatchObject({ averageProteinG: 135, kcalVsTarget: 0 })
+  })
+
+  it('has no average while every day is partly logged', () => {
+    const check = intakeCheck([logged(40, 800, 1), logged(145, 1200, 1)], targets)
+    expect(check).toMatchObject({ proteinMetDays: 1, proteinDays: 1 })
+    expect(check.leftOut).toHaveLength(1)
+    expect(check.full.averageProteinG).toBeNull()
   })
 })
 

@@ -653,6 +653,10 @@ describe('the history', () => {
         })
         if (path === null) return expect.fail(`No journey on ${day}`)
         expect(path.workouts).toBe(log.workouts.length)
+        for (const week of [path.compare?.first, path.compare?.last]) {
+          expect([undefined, null, AWKWARD_FULL_DAY.proteinG]).toContain(week?.proteinG)
+          expect([undefined, null, AWKWARD_FULL_DAY.kcal]).toContain(week?.kcal)
+        }
         expect(path.grid.flatMap(({ workouts }) => workouts)).toHaveLength(path.workouts)
         for (const { change } of path.lifts) expect(change).toBeGreaterThanOrEqual(0)
         const { next } = shared.milestones({
@@ -754,6 +758,23 @@ describe('eating and body weight', () => {
         targetsSince: firstDay,
       })
       expect(calibration).toMatchObject({ kind: 'change', averageKcal: AWKWARD_FULL_DAY.kcal })
+    },
+  )
+
+  check(
+    ['intakeCheck', 'foodCheck'],
+    'judges protein by full days, and by a partial day only once it met the target',
+    () => {
+      const days = foodDaysOf(all).filter(({ localDate }) => localDate >= addDays(TODAY, -14))
+      const { proteinG, kcal } = AWKWARD_FULL_DAY
+      const lunches = days.filter(({ meals }) => meals === 1)
+      expect(lunches).toHaveLength(4)
+      const check = shared.intakeCheck(days, { proteinG, kcal })
+      expect(check).toMatchObject({ proteinMetDays: 10, proteinDays: 10, leftOut: lunches })
+      expect(check.full).toMatchObject({ averageProteinG: proteinG, kcalVsTarget: 0 })
+      const low = shared.intakeCheck(days, { proteinG: 40, kcal })
+      expect(low).toMatchObject({ proteinMetDays: 14, proteinDays: 14, leftOut: [] })
+      expect(low.full.averageProteinG).toBe(proteinG)
     },
   )
 
@@ -912,14 +933,12 @@ describe('the list of rules', () => {
     ...(['uuidv7', 'tokenHeaderValue', 'tokenFromHeader', 'builtInExerciseCues'] as const),
     ...(['plateauAnalysisReplySchema', 'weeklyReportReplySchema'] as const),
   ]
-  // Averages every logged day on purpose until M9-13.
-  const later: readonly (keyof typeof shared)[] = ['foodCheck']
 
   it('has every rule of the package', () => {
     const exported = Object.entries(shared)
       .filter(([, value]) => typeof value === 'function')
       .map(([name]) => name)
-    const listed = new Set<string>([...checked, ...notRules, ...later])
+    const listed = new Set<string>([...checked, ...notRules])
     expect(exported.filter((name) => !listed.has(name))).toEqual([])
     expect(notRules.filter((name) => checked.has(name))).toEqual([])
   })

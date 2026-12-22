@@ -4,7 +4,7 @@ import { BUILT_IN_EXERCISES } from '../built-in-exercises.ts'
 import { type LocalDate, localDateSchema } from '../schemas/row.ts'
 import type { Workout, WorkoutExercise, WorkoutSet } from '../schemas/workout.ts'
 import type { DailyWeight } from './body-weight.ts'
-import { journey, type JourneyFoodDay, type JourneyInput, streakWeeks } from './journey.ts'
+import { journey, type JourneyInput, type LoggedFoodDay, streakWeeks } from './journey.ts'
 import { milestones } from './milestones.ts'
 import { addDays } from './nutrition.ts'
 import { loadRules } from './workout.ts'
@@ -152,9 +152,10 @@ describe('journey', () => {
       weightKg: 60 + 0.045 * day,
     }))
     // Protein under the target for four weeks, then over it; today so far, 20 g.
-    const foodDays: JourneyFoodDay[] = Array.from({ length: 56 }, (_, day) => ({
+    const foodDays: LoggedFoodDay[] = Array.from({ length: 56 }, (_, day) => ({
       localDate: addDays(dayOne, day),
       meals: 3,
+      mainMeals: 3,
       proteinG: day === 55 ? 20 : day < 28 ? 100 : 130,
       kcal: day === 55 ? 400 : day < 28 ? 2500 : 2900,
     }))
@@ -176,6 +177,20 @@ describe('journey', () => {
       })
       expect(result.compare?.first.weightKg).toBeCloseTo(60.135, 6)
       expect(result.compare?.last.weightKg).toBeCloseTo(62.34, 6)
+    })
+
+    it('leaves partly logged days out of the food of both weeks', () => {
+      // Two small meals on days 2 to 7 and on five of the last seven days:
+      // judged by those weeks alone, two meals would look usual.
+      const partial = foodDays.map((food, day) =>
+        (day > 0 && day < 7) || (day > 48 && day < 54)
+          ? { ...food, meals: 2, mainMeals: 2, proteinG: 45, kcal: 900 }
+          : food,
+      )
+      expect(journey({ ...input, foodDays: partial })?.compare).toMatchObject({
+        first: { proteinG: 100, kcal: 2500 },
+        last: { proteinG: 130, kcal: 2900 },
+      })
     })
 
     it('reads the weight from the first week to the latest seven-day average', () => {

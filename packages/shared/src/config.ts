@@ -414,13 +414,16 @@ export const domainConfig = {
   // "Since day one" (M7-09, docs/design-system.md). Day one is the first
   // finished workout; weigh-ins up to `weighInLeadDays` before it count as its
   // weight. The first week is compared with the last seven days only once
-  // they no longer overlap (`compareMinDays`). The strength section lists up
+  // they no longer overlap (`compareMinDays`); the `foodHabitDays` days around
+  // each tell which of its days were fully logged (`fullDays`), since one week
+  // is too short to show how many meals are usual. The strength section lists up
   // to `lifts` exercises with at least `liftMinWorkouts` workouts. A week
   // continues the streak with at least `streakWorkouts` workouts (three full
   // body sessions a week is the usual beginner frequency).
   journey: {
     weighInLeadDays: 7,
     compareMinDays: 14,
+    foodHabitDays: 28,
     lifts: 5,
     liftMinWorkouts: 2,
     streakWorkouts: 3,

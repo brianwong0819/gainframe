@@ -4,7 +4,8 @@ import { DAY_MS, put, uuidv7 } from './seed'
 
 // ROADMAP M4-07: the protein card of the Progress page and the protein page.
 // Fourteen past days are seeded straight into IndexedDB: protein alternates
-// between 150 g and 100 g against a 140 g target, and one day has no meal.
+// between 150 g and 100 g against a 140 g target, one day has no meal and one
+// only its lunch (M9-13).
 test.use({ locale: 'zh-CN' })
 
 async function seed(page: Page, withTargets: boolean) {
@@ -14,37 +15,48 @@ async function seed(page: Page, withTargets: boolean) {
   const base = { userId: null, deletedAt: null }
   const meals = []
   const items = []
-  // Days 1 to 14 before today; day 3 has no meal.
+  // Days 1 to 14 before today; day 3 has no meal, day 5 only its lunch.
   for (let ago = 1; ago <= 14; ago += 1) {
     if (ago === 3) continue
     const at = new Date(now - ago * DAY_MS)
     const instant = at.toISOString()
-    const mealId = uuidv7(at.getTime())
-    meals.push({
-      ...base,
-      id: mealId,
-      createdAt: instant,
-      updatedAt: instant,
-      eatenAt: instant,
-      localDate: at.toLocaleDateString('en-CA'),
-      mealType: 'lunch',
-      name: null,
-      photoKey: null,
-    })
-    items.push({
-      ...base,
-      id: uuidv7(at.getTime() + 1),
-      createdAt: instant,
-      updatedAt: instant,
-      mealId,
-      position: 0,
-      name: 'Chicken rice',
-      grams: 500,
-      proteinG: ago % 2 === 0 ? 150 : 100,
-      kcal: 2600,
-      source: 'manual',
-      aiRaw: null,
-    })
+    const lunch = { mealType: 'lunch', proteinG: 40, kcal: 800 }
+    const eaten =
+      ago === 5
+        ? [lunch]
+        : [
+            { mealType: 'breakfast', proteinG: 20, kcal: 600 },
+            lunch,
+            { mealType: 'dinner', proteinG: ago % 2 === 0 ? 90 : 40, kcal: 1200 },
+          ]
+    for (const [index, { mealType, proteinG, kcal }] of eaten.entries()) {
+      const mealId = uuidv7(at.getTime() + index * 2)
+      meals.push({
+        ...base,
+        id: mealId,
+        createdAt: instant,
+        updatedAt: instant,
+        eatenAt: instant,
+        localDate: at.toLocaleDateString('en-CA'),
+        mealType,
+        name: null,
+        photoKey: null,
+      })
+      items.push({
+        ...base,
+        id: uuidv7(at.getTime() + index * 2 + 1),
+        createdAt: instant,
+        updatedAt: instant,
+        mealId,
+        position: 0,
+        name: 'Chicken rice',
+        grams: 500,
+        proteinG,
+        kcal,
+        source: 'manual',
+        aiRaw: null,
+      })
+    }
   }
   const instant = new Date(now - 20 * DAY_MS).toISOString()
   const profiles = withTargets
@@ -74,16 +86,19 @@ test('the protein card counts the days on target and opens the protein page', as
   await seed(page, true)
   await page.goto('/progress')
   const card = page.getByRole('link', { name: /蛋白质 · 近 14 天/ })
-  // Even days ago (2, 4, … 14) met the target: seven of thirteen logged days.
-  await expect(card).toContainText('7/ 13 天达标')
-  await expect(card).toContainText('每天差 13 g · 平均 127 g · 目标 140 g')
+  // Even days ago (2, 4, … 14) met the target: seven of twelve full days. The
+  // day with only its lunch counts in neither figure.
+  await expect(card).toContainText('7/ 12 天达标')
+  await expect(card).toContainText('每天差 11 g · 平均 129 g · 目标 140 g')
+  await expect(card).toContainText('另有 1 天只记了一部分，没有算进去')
   await card.click()
   await expect(page).toHaveURL(/\/progress\/protein$/)
 
   const protein = page
     .locator('section')
     .filter({ has: page.getByRole('img', { name: /每天的蛋白质/ }) })
-  await expect(protein).toContainText('每天差 13 g · 平均 127 g · 目标 140 g')
+  await expect(protein).toContainText('每天差 11 g · 平均 129 g · 目标 140 g')
+  await expect(page.getByRole('listitem').filter({ hasText: '没记全' })).toHaveCount(1)
   const bars = protein.getByRole('button', { name: /，/ })
   await expect(bars).toHaveCount(14)
   // The last column is yesterday: 100 g, short of the target.
