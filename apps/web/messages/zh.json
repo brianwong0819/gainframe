@@ -580,10 +580,11 @@
     "account": "登录并备份",
     "accountHint": "记录目前只存在这台手机",
     "accountSignedIn": "已登录 · {email}",
-    "dataSources": "食物营养数据",
+    "dataSources": "数据来源",
     "sourceMyfcd": "马来西亚食物成分数据库（MyFCD），马来西亚卫生部",
     "sourceUsda": "美国农业部农业研究局 FoodData Central（2019）",
     "sourceSgfoodid": "Contains information from Singapore Food Insights Database (SG FoodID) accessed on 23 November 2026 from Health Promotion Board, which is made available under the terms of use of SG FoodID",
+    "sourceOpenpowerlifting": "力量对比：OpenPowerlifting（公共领域）",
     "about": "关于积肌",
     "aboutHint": "这个 App 做什么、怎么做的"
   },
@@ -2083,5 +2084,40 @@
     "stopConfirm": "确定结束？",
     "cancel": "取消轻松周",
     "cancelConfirm": "确定取消？"
+  },
+  "standing": {
+    "heading": "和力量举选手比",
+    "ofGroup": "的同组选手被你超过",
+    "below": "不到",
+    "above": "超过",
+    "group": {
+      "male": "同组：不穿助力装备、参加药检比赛的男选手，体重 {band}，{from}–{to} 岁，共 {lifters} 人",
+      "female": "同组：不穿助力装备、参加药检比赛的女选手，体重 {band}，{from}–{to} 岁，共 {lifters} 人"
+    },
+    "upTo": "{kg} kg 以下",
+    "over": "{kg} kg 以上",
+    "between": "{from}–{to} kg",
+    "anyWeight": "不限",
+    "basis": "按 {date} 的 {set} 估算 1RM {e1rm}，你的体重 {bodyWeight} kg。",
+    "manyReps": "这组次数多，估算误差大一些；做一组 5 次以内的会更准。",
+    "note": "仅供参考。他们专门练这三个动作去比赛，一般健身的人大多排在中间以下；比赛对动作的要求也比平时训练严。",
+    "line": {
+      "within": "超过 {share} 的力量举选手（{band}、同年龄段）",
+      "below": "估算 1RM 到 {e1rm}，就超过 {share} 的力量举选手（{band}、同年龄段）",
+      "above": "超过 {share} 以上的力量举选手（{band}、同年龄段）"
+    },
+    "needs": "补上{missing}，就能看到你和力量举选手比排在哪里。",
+    "need": {
+      "sex": "性别",
+      "birthYear": "出生年份",
+      "bodyWeight": "最近 14 天的体重"
+    },
+    "separator": "、",
+    "profileHint": "在饮食页打开「每日目标」，点「帮我算」就能填。",
+    "weighInHint": "记一次体重就可以。",
+    "profile": "去饮食页",
+    "weighIn": "去记体重",
+    "outsideAges": "只有 14 到 75 岁选手的数据，暂时没法比较。",
+    "next": "估算 1RM 到 {e1rm}，就超过 {share}。"
   }
 }

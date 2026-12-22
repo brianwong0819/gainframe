@@ -71,6 +71,10 @@ test('Today and Progress show their cards in place with eight weeks of data', as
   await page.goto('/progress')
   await expect(page.getByRole('heading', { name: '进度', level: 1 })).toBeVisible()
   expect(await movesAfterLoad(page)).toEqual([])
+
+  await page.goto('/progress/exercise#00000000-0000-7000-8000-000000000001')
+  await expect(page.getByRole('heading', { name: '和力量举选手比' })).toBeVisible()
+  expect(await movesAfterLoad(page)).toEqual([])
 })
 
 // The first workout reaches a milestone, whose line is read last: it pushed the
