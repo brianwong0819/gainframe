@@ -114,6 +114,19 @@ describe('loadWorkoutSummary', () => {
     expect((await loadWorkoutSummary(db, empty.id))?.previous).toBeNull()
     expect((await loadWorkoutSummary(db, second.id))?.previous?.volumeKg).toBe(80 * 5)
 
+    // In a lighter week the second one is compared with nothing, and the next
+    // full workout with the first.
+    const { localDate } = second
+    const week = await repos.lighterWeeks.create({ startsOn: localDate, endsOn: localDate })
+    const third = await dayWorkout(day.id, 90)
+    expect(await loadWorkoutSummary(db, second.id)).toMatchObject({ previous: null, lighter: true })
+    expect(await loadWorkoutSummary(db, third.id)).toMatchObject({
+      previous: { volumeKg: 80 * 5 },
+      lighter: false,
+    })
+    await repos.lighterWeeks.remove(week.id)
+    expect((await loadWorkoutSummary(db, third.id))?.previous?.volumeKg).toBe(85 * 5)
+
     await repos.workouts.remove(first.id)
     expect((await loadWorkoutSummary(db, second.id))?.previous).toBeNull()
   })

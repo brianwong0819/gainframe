@@ -263,6 +263,14 @@ export {
   type FactCorrectionValue,
   factCorrectionValueSchema,
 } from './schemas/fact-correction.ts'
+export { type LighterWeek, lighterWeekSchema } from './schemas/lighter-week.ts'
+export {
+  currentLighterWeek,
+  inLighterWeek,
+  type LighterDays,
+  lighterSets,
+  newLighterWeek,
+} from './domain/lighter-week.ts'
 export {
   type KnownFacts,
   knownFacts,

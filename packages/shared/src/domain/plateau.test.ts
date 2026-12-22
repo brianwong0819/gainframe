@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { type LocalDate, localDateSchema } from '../schemas/row.ts'
 import type { WorkoutExercise, WorkoutSet } from '../schemas/workout.ts'
 import { type MuscleVolume, muscleVolume, type TrainedMuscle } from './muscle-volume.ts'
+import type { LighterDays } from './lighter-week.ts'
 import {
   hasAddedLoad,
   latestSlots,
@@ -67,8 +68,11 @@ const flat = [
 ]
 
 // Every trained day has a point, unless a test says otherwise.
-const plateauOf = (points: readonly StrengthPoint[], on: typeof today) =>
-  plateauOfDays(points, on, points.map(({ localDate }) => localDate).toReversed())
+const plateauOf = (
+  points: readonly StrengthPoint[],
+  on: typeof today,
+  lighterWeeks: readonly LighterDays[] = [],
+) => plateauOfDays(points, on, points.map(({ localDate }) => localDate).toReversed(), lighterWeeks)
 
 describe('plateauOf', () => {
   it('finds a best at least three weeks old with three workouts after it', () => {
@@ -148,7 +152,7 @@ describe('plateauOf', () => {
       const days = [...returned.map(({ localDate }) => localDate), date('2026-09-15')].toSorted(
         (a, b) => b.localeCompare(a),
       )
-      expect(plateauOfDays(returned, date('2026-10-20'), days)).toMatchObject({
+      expect(plateauOfDays(returned, date('2026-10-20'), days, [])).toMatchObject({
         flatSince: '2026-09-01',
       })
     })
@@ -157,6 +161,38 @@ describe('plateauOf', () => {
       const rare = ['2026-08-25', '2026-09-15', '2026-10-06', '2026-10-27', '2026-11-17']
       const points = rare.map((day, index) => point(day, index === 0 ? 75 : 70))
       expect(plateauOf(points, date('2026-11-20'))).toMatchObject({ workoutsSince: 4 })
+    })
+  })
+
+  describe('with a lighter week', () => {
+    const week = { startsOn: date('2026-12-02'), endsOn: date('2026-12-08'), deletedAt: null }
+    const after = ['2026-12-04', '2026-12-11', '2026-12-18', '2026-12-29']
+    const points = [...flat, ...after.map((day) => point(day, 74))]
+
+    it('is quiet from the tap until three full weeks after it', () => {
+      expect(plateauOf(flat, today)).not.toBeNull()
+      expect(plateauOf(flat, today, [week])).toBeNull()
+      expect(plateauOf(points.slice(0, 6), date('2026-12-08'), [week])).toBeNull()
+      expect(plateauOf(points, date('2026-12-29'), [week])).toBeNull()
+    })
+
+    it('holds again when the lift is still flat, without counting the lighter workouts', () => {
+      expect(plateauOf(points, date('2026-12-30'), [week])).toMatchObject({
+        best: flat[1],
+        flatSince: '2026-12-09',
+        days: 21,
+      })
+      // Only two full workouts since the week.
+      const fewer = points.filter(({ localDate }) => localDate !== '2026-12-18')
+      expect(plateauOf(fewer, date('2026-12-30'), [week])).toBeNull()
+    })
+
+    it('ignores a week taken back and one before the best', () => {
+      expect(plateauOf(flat, today, [{ ...week, deletedAt: '2026-12-02T10:00:00.000Z' }])).toEqual(
+        plateauOf(flat, today),
+      )
+      const old = { startsOn: date('2026-10-20'), endsOn: date('2026-10-26'), deletedAt: null }
+      expect(plateauOf(flat, today, [old])).toEqual(plateauOf(flat, today))
     })
   })
 

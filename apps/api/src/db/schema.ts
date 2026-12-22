@@ -298,6 +298,17 @@ export const factCorrections = pgTable(
   pullIndex('fact_corrections'),
 )
 
+// The lighter weeks (M9-10), both days included.
+export const lighterWeeks = pgTable(
+  'lighter_weeks',
+  {
+    ...syncedColumns,
+    startsOn: date('starts_on', { mode: 'string' }).notNull(),
+    endsOn: date('ends_on', { mode: 'string' }).notNull(),
+  },
+  pullIndex('lighter_weeks'),
+)
+
 // The plateau analysis (M5-05), written by the plateau job
 // (apps/api/src/jobs/plateau.ts) and never pushed by a client: one row per
 // exercise and plateau, keyed by the day of the best workout, so a stalled
@@ -464,6 +475,7 @@ export const syncedTables = {
   progressionSettings,
   factCorrections,
   bodyMeasurements,
+  lighterWeeks,
 }
 
 // Every table a pull reads (`pulledRowSchemas` in @gainframe/shared): the

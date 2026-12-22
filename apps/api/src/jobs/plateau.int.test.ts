@@ -19,6 +19,7 @@ import { createDatabase, createPool } from '../db/client.ts'
 import {
   aiUsage,
   bodyMetrics,
+  lighterWeeks,
   mealItems,
   meals,
   plateauAnalyses,
@@ -231,6 +232,28 @@ describe('plateau job (real Postgres)', () => {
 
     await deleteUserRows(db, userId, NOW)
     expect(await stored(userId)).toEqual([])
+  })
+
+  it('writes a new analysis when the lift is flat again after a lighter week', async () => {
+    const userId = await seed()
+    await job([JSON.stringify(analysis)]).run(userId)
+    const [first] = await stored(userId)
+    // Written before the week that ended on 10 November; flat again since.
+    await db
+      .update(plateauAnalyses)
+      .set({ localDate: '2026-11-04' })
+      .where(eq(plateauAnalyses.userId, userId))
+    await db
+      .insert(lighterWeeks)
+      .values({ ...row(userId), startsOn: '2026-11-05', endsOn: '2026-11-10' })
+    expect(await job([JSON.stringify(analysis)]).run(userId)).toMatchObject({ analysed: 1 })
+    const rows = await stored(userId)
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({ id: first?.id, localDate: '2026-12-02', analysis })
+    const facts = plateauSnapshotSchema.parse(rows[0]?.snapshot).facts
+    expect(facts.weeks_flat).toEqual({ value: 3, unit: 'weeks' })
+
+    expect(await job([]).run(userId)).toEqual({ plateaus: 1, analysed: 0, failed: 0 })
   })
 
   it('keeps a failed analysis without text, and drops one over the daily cap', async () => {

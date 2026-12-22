@@ -1,7 +1,7 @@
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import { fromKg, toKg } from '@gainframe/shared'
+import { fromKg, localDateSchema, toKg } from '@gainframe/shared'
 
 import { createProgressionSettingStore } from './progression-settings'
 import { createRepositories, type Repositories } from './repositories'
@@ -624,6 +624,85 @@ describe('progression', () => {
     const slot = await nextDay(day.id)
     expect(slot.progression).toMatchObject({ kind: 'easeBack', days: 22, target: 50 })
     expect(slot.sets.every((set) => set.weightKg < 50 && set.reps === 10)).toBe(true)
+  })
+
+  it('does half the sets at the same weight in a lighter week, then carries on from before', async () => {
+    const day = await planDay(DUMBBELL_PRESS)
+    await logDay(day.id, 20, [12, 12, 12])
+    await logDay(day.id, 20, [12, 12, 12])
+    // The clock stands at 11-10; the week runs from there.
+    const [startsOn, endsOn] = ['2026-11-10', '2026-11-16'].map((d) => localDateSchema.parse(d))
+    if (startsOn === undefined || endsOn === undefined) throw new Error('No days')
+    await repos.lighterWeeks.create({ startsOn, endsOn })
+
+    const lighter = await nextDay(day.id)
+    expect((await session.loadActive())?.lighter).toBe(true)
+    expect(lighter.progression).toBeNull()
+    expect(lighter.sets.map((set) => [set.weightKg, set.reps])).toEqual([
+      [20, 12],
+      [20, 12],
+    ])
+    for (const set of lighter.sets) await complete(set.id, 20, 8)
+    await session.finish(lighter.slot.workoutId)
+    advance(7 * 86_400_000)
+
+    // The two workouts before the week still confirm the weight, and the
+    // last-time column shows the last full workout.
+    const slot = await nextDay(day.id)
+    expect((await session.loadActive())?.lighter).toBe(false)
+    expect(slot.progression).toMatchObject({ kind: 'heavier', sets: 3 })
+    expect(slot.sets.map((set) => set.weightKg)).toEqual([22, 22, 22])
+    expect(slot.previous).toHaveLength(3)
+  })
+
+  it('waits with the climb after a break during a lighter week, then goes on', async () => {
+    await repos.weightSteps.create({ equipment: 'dumbbell', weightUnit: 'kg', step: 2.5 })
+    const day = await planDay(DUMBBELL_PRESS)
+    await logDay(day.id, 50, [12, 12, 12])
+    advance(42 * 86_400_000)
+    // Back on 12-21; the week runs from the day after.
+    await logDay(day.id, 40, [12, 12, 12])
+    const [startsOn, endsOn] = ['2026-12-22', '2026-12-28'].map((d) => localDateSchema.parse(d))
+    if (startsOn === undefined || endsOn === undefined) throw new Error('No days')
+    await repos.lighterWeeks.create({ startsOn, endsOn })
+    const lighter = await nextDay(day.id)
+    expect(lighter.slot.workoutId).toBeTruthy()
+    expect((await session.loadActive())?.lighter).toBe(true)
+    expect(lighter.progression).toBeNull()
+    expect(lighter.sets.map((set) => set.weightKg)).toEqual([40, 40])
+    for (const set of lighter.sets) await complete(set.id, 40, 12)
+    await session.finish(lighter.slot.workoutId)
+    advance(7 * 86_400_000)
+    const slot = await nextDay(day.id)
+    expect(slot.progression).toMatchObject({ kind: 'easeBack', target: 50 })
+    expect(slot.sets.map((set) => set.weightKg)).toEqual([45, 45, 45])
+  })
+
+  it('carries on from a weight added during a lighter week', async () => {
+    const day = await planDay(DUMBBELL_PRESS)
+    await logDay(day.id, 20, [10, 10, 10])
+    const only = localDateSchema.parse('2026-11-09')
+    await repos.lighterWeeks.create({ startsOn: only, endsOn: only })
+    await logDay(day.id, 24, [9, 9])
+    const slot = await nextDay(day.id)
+    expect(slot.sets.map((set) => [set.weightKg, set.reps])).toEqual([
+      [24, 9],
+      [24, 9],
+      [24, 9],
+    ])
+  })
+
+  it('prefills from a lighter workout when there is no other', async () => {
+    const day = await planDay(DUMBBELL_PRESS)
+    const only = localDateSchema.parse('2026-11-08')
+    await repos.lighterWeeks.create({ startsOn: only, endsOn: only })
+    await logDay(day.id, 20, [10, 9])
+    const slot = await nextDay(day.id)
+    expect(slot.sets.map((set) => [set.weightKg, set.reps])).toEqual([
+      [20, 10],
+      [20, 9],
+      [20, 9],
+    ])
   })
 
   it('keeps the weight when only some sets reached the top', async () => {

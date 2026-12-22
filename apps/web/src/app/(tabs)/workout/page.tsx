@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl'
 import { db, planStore } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 import { countHistory } from '@/db/workout-history'
+import { LighterWeekCard } from '@/features/workout/lighter-week-card'
 import { NextWorkout, useWorkoutOverview } from '@/features/workout/next-workout'
 import { WeekCard } from '@/features/workout/week-card'
 import { Chevron } from '@/ui/chevron'
@@ -26,13 +27,14 @@ export default function WorkoutPage() {
   const finished = useLiveQuery(countFinished)
 
   if (overview === undefined) return <TabScreen title={t('title')} />
-  const { active, history, today } = overview
+  const { active, history, today, lighterWeek } = overview
   // The workout in progress leads; otherwise the week comes before the start card.
   const week = history.length > 0 && <WeekCard week={summarizeWeek(history, today)} today={today} />
   return (
     <TabScreen title={t('title')}>
       {!active && week}
       <NextWorkout overview={overview} />
+      {lighterWeek !== null && <LighterWeekCard week={lighterWeek} today={today} />}
       {!active && overview.upNext === null && (
         <PressableLink
           href="/workout/templates"

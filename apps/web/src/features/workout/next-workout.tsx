@@ -1,6 +1,14 @@
 'use client'
 
-import { type Exercise, lastOfPlanDay, type LocalDate, toLocalDate } from '@gainframe/shared'
+import {
+  currentLighterWeek,
+  type Exercise,
+  inLighterWeek,
+  lastOfPlanDay,
+  type LighterWeek,
+  type LocalDate,
+  toLocalDate,
+} from '@gainframe/shared'
 import { useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
@@ -20,6 +28,7 @@ import { ContinueCard } from './continue-card'
 
 const loadHistory = () => loadWorkoutHistory(db)
 const allCustomExercises = (): Promise<Exercise[]> => db.exercises.toArray()
+const loadLighterWeeks = () => db.lighterWeeks.toArray()
 const noExercises: Exercise[] = []
 
 export interface WorkoutOverview {
@@ -29,6 +38,10 @@ export interface WorkoutOverview {
   history: WorkoutSummaryState[]
   custom: Exercise[]
   today: LocalDate
+  // The lighter week in progress or about to start (M9-10).
+  lighterWeek: LighterWeek | null
+  // Whether a workout started today is a lighter one.
+  lighter: boolean
 }
 
 // What the Today and Workout tabs lead with: the workout in progress, the
@@ -39,10 +52,20 @@ export function useWorkoutOverview(): WorkoutOverview | undefined {
   const active = useActiveWorkout()
   const upNext = useUpNext()
   const history = useLiveQuery(loadHistory)
+  const lighterWeeks = useLiveQuery(loadLighterWeeks)
   const custom = useLiveQuery(allCustomExercises) ?? noExercises
   const [today] = useState(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
-  if (active === undefined || upNext === undefined || history === undefined) return undefined
-  return { active, upNext, history, custom, today }
+  if (active === undefined || upNext === undefined) return undefined
+  if (history === undefined || lighterWeeks === undefined) return undefined
+  return {
+    active,
+    upNext,
+    history,
+    custom,
+    today,
+    lighterWeek: currentLighterWeek(lighterWeeks, today),
+    lighter: inLighterWeek(lighterWeeks, today),
+  }
 }
 
 // The one workout action of the moment: continue the workout in progress,
@@ -50,9 +73,12 @@ export function useWorkoutOverview(): WorkoutOverview | undefined {
 export function NextWorkout({ overview }: { overview: WorkoutOverview }) {
   const t = useTranslations('workout')
   const router = useRouter()
-  const { active, upNext, history, custom } = overview
+  const { active, upNext, history, custom, lighter } = overview
   if (active) return <ContinueCard state={active} custom={custom} />
-  if (upNext) return <UpNextCard upNext={upNext} last={lastOfPlanDay(history, upNext.day.id)} />
+  if (upNext) {
+    const last = lastOfPlanDay(history, upNext.day.id)
+    return <UpNextCard upNext={upNext} last={last} lighter={lighter} />
+  }
   return (
     <Pressable
       onClick={() => {

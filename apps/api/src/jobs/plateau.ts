@@ -8,10 +8,11 @@ import {
   type PlateauSnapshot,
   plateauSnapshot,
   plateauVerdict,
+  type LocalDate,
   strengthHistory,
   toLocalDate,
 } from '@gainframe/shared'
-import { and, eq } from 'drizzle-orm'
+import { and, eq, lt } from 'drizzle-orm'
 import { z } from 'zod'
 
 import * as plateauV1 from '../../prompts/plateau/v1.ts'
@@ -92,23 +93,39 @@ export function analyzePlateau(
   })
 }
 
-// Writes the row (server-rows.ts). False when the plateau already has a row,
-// or the account is gone.
+// Writes the row (server-rows.ts), or takes over the one of an earlier plateau
+// at the same best, from before `flatSince` (a break or a lighter week came
+// between). The row's ID; null when this plateau already has its row, or the
+// account is gone.
 async function claim(
   db: Database,
   row: Omit<typeof plateauAnalyses.$inferInsert, 'serverVersion'>,
-): Promise<boolean> {
+  flatSince: LocalDate,
+): Promise<string | null> {
   const insert = db.transaction(async (tx) => {
     const serverVersion = await claimServerVersion(tx, row.userId)
     const inserted = await tx
       .insert(plateauAnalyses)
       .values({ ...row, serverVersion })
-      .onConflictDoNothing()
+      .onConflictDoUpdate({
+        target: [plateauAnalyses.userId, plateauAnalyses.exerciseId, plateauAnalyses.bestDate],
+        set: {
+          updatedAt: row.updatedAt,
+          deletedAt: null,
+          localDate: row.localDate,
+          snapshot: row.snapshot,
+          analysis: null,
+          model: null,
+          promptVersion: null,
+          serverVersion,
+        },
+        setWhere: lt(plateauAnalyses.localDate, flatSince),
+      })
       .returning({ id: plateauAnalyses.id })
-    return inserted.length > 0
+    return inserted[0]?.id ?? null
   })
   return insert.catch((error: unknown) => {
-    if (error instanceof AccountGone) return false
+    if (error instanceof AccountGone) return null
     throw error
   })
 }
@@ -150,13 +167,18 @@ export async function runPlateauJob(deps: PlateauJobDeps, job: PlateauJob): Prom
   const exerciseIds = new Set(
     training.sets.filter(({ workoutId }) => recent.has(workoutId)).map((set) => set.exerciseId),
   )
-  const done = new Set(
+  // The day each plateau was analysed.
+  const done = new Map(
     (
       await db
-        .select({ exerciseId: plateauAnalyses.exerciseId, bestDate: plateauAnalyses.bestDate })
+        .select({
+          exerciseId: plateauAnalyses.exerciseId,
+          bestDate: plateauAnalyses.bestDate,
+          localDate: plateauAnalyses.localDate,
+        })
         .from(plateauAnalyses)
         .where(eq(plateauAnalyses.userId, userId))
-    ).map(({ exerciseId, bestDate }) => `${exerciseId}/${bestDate}`),
+    ).map(({ exerciseId, bestDate, localDate }) => [`${exerciseId}/${bestDate}`, localDate]),
   )
   const weights = await readWeights(db, userId)
 
@@ -174,23 +196,24 @@ export async function runPlateauJob(deps: PlateauJobDeps, job: PlateauJob): Prom
     const verdict = plateauVerdict({ log: training, exercise, points, today })
     if (verdict === null) continue
     run.plateaus += 1
-    const bestDate = verdict.plateau.best.localDate
-    if (done.has(`${exerciseId}/${bestDate}`)) continue
+    const { best, flatSince } = verdict.plateau
+    const bestDate = best.localDate
+    const analysedOn = done.get(`${exerciseId}/${bestDate}`)
+    if (analysedOn !== undefined && analysedOn >= flatSince) continue
     try {
       const proteinG = profile === null ? null : dailyProteinG(profile, weights.at(-1)?.weightKg)
       const snapshot = plateauSnapshot({
         exercise,
         verdict,
         weights,
-        foodDays: await readFoodDays(db, userId, addDays(verdict.plateau.flatSince, 1), today),
+        foodDays: await readFoodDays(db, userId, addDays(flatSince, 1), today),
         targets:
           profile === null || proteinG === null ? null : { proteinG, kcal: profile.kcalTarget },
         phase: profile?.phase ?? null,
       })
-      const id = serverRowId(now)
       const stamp = now.toISOString()
-      const claimed = await claim(db, {
-        id,
+      const row = {
+        id: serverRowId(now),
         userId,
         createdAt: stamp,
         updatedAt: stamp,
@@ -202,8 +225,9 @@ export async function runPlateauJob(deps: PlateauJobDeps, job: PlateauJob): Prom
         analysis: null,
         model: null,
         promptVersion: null,
-      })
-      if (!claimed) continue
+      }
+      const id = await claim(db, row, flatSince)
+      if (id === null) continue
       const names = {
         zh: exercise.nameZh ?? exercise.nameEn ?? '',
         en: exercise.nameEn ?? exercise.nameZh ?? '',

@@ -5,6 +5,7 @@ import {
   type CustomWeightSteps,
   type Exercise,
   exerciseMuscles,
+  type LighterWeek,
   type LocalDate,
   type StrengthMeasure,
   type StrengthPoint,
@@ -20,15 +21,25 @@ import { db, weightSteps, weightUnits } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 
 const readStrengthData = async () => {
-  const [workouts, sets, slots, custom, units, steps] = await Promise.all([
+  const [workouts, sets, slots, custom, units, steps, lighterWeeks] = await Promise.all([
     db.workouts.filter((workout) => workout.deletedAt === null).toArray(),
     db.workoutSets.filter((set) => set.deletedAt === null && set.completedAt !== null).toArray(),
     db.workoutExercises.filter((slot) => slot.deletedAt === null).toArray(),
     db.exercises.toArray(),
     weightUnits.all(),
     weightSteps.all(),
+    db.lighterWeeks.toArray(),
   ])
-  return { workouts, sets, slots, custom, muscles: exerciseMuscles(custom), units, steps }
+  return {
+    workouts,
+    sets,
+    slots,
+    custom,
+    muscles: exerciseMuscles(custom),
+    units,
+    steps,
+    lighterWeeks,
+  }
 }
 
 // Also the log `plateauVerdict` reads.
@@ -43,6 +54,7 @@ export interface StrengthData extends TrainingLog {
   units: Map<string, WeightUnit>
   // Weight steps set in Settings.
   steps: CustomWeightSteps
+  lighterWeeks: LighterWeek[]
 }
 
 // Workouts, completed sets, the user's exercises and weight units for the

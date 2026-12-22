@@ -22,6 +22,7 @@ import {
   sharedValueChanges,
   type SyncedTableName,
   type FactCorrection,
+  type LighterWeek,
   type BodyMeasurement,
   type WeeklySummaryRow,
   type ProgressionSetting,
@@ -140,6 +141,7 @@ export class GainframeDb extends Dexie {
   progressionSettings!: Table<ProgressionSetting, string>
   factCorrections!: Table<FactCorrection, string>
   bodyMeasurements!: Table<BodyMeasurement, string>
+  lighterWeeks!: Table<LighterWeek, string>
   // Written by the server and only pulled (M5-05).
   plateauAnalyses!: Table<PlateauAnalysisRow, string>
   // Written by the server and only pulled (M5-06).
@@ -355,6 +357,8 @@ export class GainframeDb extends Dexie {
     this.version(28).stores({ factCorrections: 'id' })
     // M4-18: body circumferences.
     this.version(29).stores({ bodyMeasurements: 'id, localDate' })
+    // M9-10: the lighter weeks.
+    this.version(30).stores({ lighterWeeks: 'id' })
   }
 }
 

@@ -13,8 +13,13 @@ const PULL_UP = '00000000-0000-7000-8000-000000000012'
 
 // One workout each of these days ago: 10 reps first, then 8, three sets each
 // at `weightKg` (added load for a bodyweight exercise), inside an 8 to 12 rep
-// range.
-async function seedFlat(page: Page, exerciseId: string, weightKg: number) {
+// range; `setsEach` and `laterReps` change that.
+async function seedFlat(
+  page: Page,
+  exerciseId: string,
+  weightKg: number,
+  { setsEach = 3, laterReps = 8 } = {},
+) {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: '体重' })).toBeVisible()
   const now = earlierToday()
@@ -52,7 +57,7 @@ async function seedFlat(page: Page, exerciseId: string, weightKg: number) {
       restS: null,
       planNote: null,
     })
-    for (let position = 0; position < 3; position += 1) {
+    for (let position = 0; position < setsEach; position += 1) {
       sets.push({
         ...row,
         id: uuidv7(at.getTime() + 2 + position),
@@ -62,7 +67,7 @@ async function seedFlat(page: Page, exerciseId: string, weightKg: number) {
         position,
         kind: 'working',
         weightKg,
-        reps: index === 0 ? 10 : 8,
+        reps: index === 0 ? 10 : laterReps,
         rpe: null,
         durationS: null,
         distanceM: null,
@@ -210,4 +215,29 @@ test('one tap puts the suggested sets into the plan and Undo takes them out', as
   await page.getByRole('button', { name: '撤销' }).click()
   await expect(changes.getByText('3 → 5 组')).toBeVisible()
   await expect(apply).toBeVisible()
+})
+
+test('a lighter week halves the next workout, says so, and can be cancelled', async ({ page }) => {
+  // Ten sets a workout: enough for the chest, and not stuck at the bottom of the
+  // range, so the suggestion is rest.
+  await seedFlat(page, BENCH, 60, { setsEach: 10, laterReps: 9 })
+  await putPlan(page, '推', [BENCH], 4)
+  await page.goto(`/progress/exercise#${BENCH}`)
+  const start = page.getByRole('button', { name: '开始轻松周' })
+  await start.click()
+  await expect(page.getByRole('heading', { name: '轻松周' })).toBeVisible()
+  await expect(start).toHaveCount(0)
+
+  await page.getByRole('button', { name: '提前结束' }).click()
+  await page.getByRole('button', { name: '确定结束？' }).click()
+  await start.click()
+  await expect(page.getByText(/之后自动恢复原计划/)).toBeVisible()
+
+  await page.goto('/workout')
+  await expect(page.getByText(/^轻松周 · 约/)).toBeVisible()
+  await page.getByRole('button', { name: '开始「推」' }).click()
+  await expect(page.getByText('每个动作做一半的组数，重量不变')).toBeVisible()
+  await expect(page.getByRole('button', { name: '完成第 2 组', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: '完成第 3 组', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('textbox', { name: '第 1 组重量' })).toHaveValue('60')
 })

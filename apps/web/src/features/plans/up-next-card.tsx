@@ -30,7 +30,16 @@ export function useUpNext(): UpNext | null | undefined {
 // day came to the last time it was done (`last`, null if never) and the button
 // to start it. The user can pick another day of the plan instead, or start an
 // empty workout.
-export function UpNextCard({ upNext, last }: { upNext: UpNext; last: WorkoutSummaryEntry | null }) {
+export function UpNextCard({
+  upNext,
+  last,
+  lighter,
+}: {
+  upNext: UpNext
+  last: WorkoutSummaryEntry | null
+  // In a lighter week (M9-10): half the sets, so a shorter day.
+  lighter: boolean
+}) {
   const t = useTranslations('plans')
   const tWorkout = useTranslations('workout')
   const duration = useDurationText()
@@ -40,7 +49,7 @@ export function UpNextCard({ upNext, last }: { upNext: UpNext; last: WorkoutSumm
   const [picking, setPicking] = useState(false)
   const { plan, day, n, days, items } = upNext
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 })
-  const estimateS = estimateDayS(items, custom)
+  const estimateS = estimateDayS(items, custom, lighter)
 
   const start = (write: Promise<unknown>) => {
     void write.then(() => {
@@ -58,7 +67,9 @@ export function UpNextCard({ upNext, last }: { upNext: UpNext; last: WorkoutSumm
           {t('upNext', { n, count: days.length, plan: plan.name })}
         </p>
         {estimateS > 0 && (
-          <p className="shrink-0">{t('estimate', { duration: duration(estimateS) })}</p>
+          <p className="shrink-0">
+            {t(lighter ? 'estimateLighter' : 'estimate', { duration: duration(estimateS) })}
+          </p>
         )}
       </div>
       <h2 className="text-section">{day.name}</h2>

@@ -8,6 +8,7 @@ import {
   type FoodDay,
   type LocalDate,
   latestWeightSteps,
+  lighterWeekSchema,
   profileSchema,
   type TrainingLog,
   type WeightUnit,
@@ -24,6 +25,7 @@ import {
   bodyMetrics,
   exercises,
   exerciseUnits,
+  lighterWeeks,
   mealItems,
   meals,
   profiles,
@@ -43,7 +45,7 @@ export const live = <T extends { deletedAt: string | null }>(rows: T[]) =>
 // The user's training log as the device holds it, parsed with the shared
 // schemas, and the latest profile.
 export async function readUser(db: Database, userId: string) {
-  const [workoutRows, setRows, slotRows, customRows, unitRows, stepRows, profileRows] =
+  const [workoutRows, setRows, slotRows, customRows, unitRows, stepRows, weekRows, profileRows] =
     await Promise.all([
       db.select().from(workouts).where(eq(workouts.userId, userId)),
       db
@@ -54,6 +56,7 @@ export async function readUser(db: Database, userId: string) {
       db.select().from(exercises).where(eq(exercises.userId, userId)),
       db.select().from(exerciseUnits).where(eq(exerciseUnits.userId, userId)),
       db.select().from(weightSteps).where(eq(weightSteps.userId, userId)),
+      db.select().from(lighterWeeks).where(eq(lighterWeeks.userId, userId)),
       db
         .select()
         .from(profiles)
@@ -78,6 +81,7 @@ export async function readUser(db: Database, userId: string) {
     muscles: exerciseMuscles(custom),
     units,
     steps: latestWeightSteps(z.array(weightStepSchema).parse(stepRows)),
+    lighterWeeks: live(z.array(lighterWeekSchema).parse(weekRows)),
   }
   const profile = profileRows[0] === undefined ? null : profileSchema.parse(profileRows[0])
   return { log, custom, profile }

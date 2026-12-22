@@ -87,6 +87,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-087 · 2026-12-22 · workout · A lighter week was planned without the rules already running
+- **What happened:** `/code-review` on M9-10, before the PR: with a lift still climbing back after a break (M9-07), the lighter week raised its weight under a header that says "same weight", and the workout after the week could fall back to an older weight. The server also kept the old AI analysis for a plateau that came back.
+- **Root cause:** each rule was tested alone. `easeBack`, the progression and the plateau job share the same log, and no fixture held two of them at once. The week's first day also came from the day the page was opened, not the day of the tap.
+- **Fix:** PR `m9/10-lighter-week`.
+- **Prevention:** tests for a break followed by a lighter week and for a renewed plateau (`workout-session.test.ts`, `plateau.int.test.ts`); the store takes the time zone and reads the clock itself; "Tests" in `docs/conventions.md` asks for a case with a break or lighter week for a rule that reads earlier workouts.
+- **Status:** guarded for these rules, documented for the next
+
 ### L-086 · 2026-12-22 · workout · A warm-up logged last time took a working set's place
 - **What happened:** found while planning M9-09: the next workout copied last time's sets by index, so a plan day of three sets after a workout with three warm-ups would have started with three warm-ups and no working set. A completed warm-up also gave its weight to the working sets that had none.
 - **Root cause:** `nextSetValues`, `setsTakingWeight` and the superset rounds treated every set of a slot alike. Warm-ups were rare, because each was marked by hand, so nobody met it.

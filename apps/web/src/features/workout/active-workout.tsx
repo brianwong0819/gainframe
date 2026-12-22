@@ -381,6 +381,7 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
     <>
       <SessionHeader
         workout={workout}
+        lighter={state.lighter}
         done={done}
         total={total}
         remainingS={remainingS}

@@ -12,7 +12,9 @@ import {
   type Exercise,
   exerciseLogType,
   fromKg,
+  inLighterWeek,
   leadingWarmUps,
+  lighterSets,
   linkWithNext,
   type LocalDate,
   type LogType,
@@ -72,10 +74,14 @@ export interface SlotState {
 }
 
 // `performances` are the exercise's completed sets in its latest workouts
-// before this one, the latest first; `previous` is the first of them.
+// before this one, the latest first, and `regular` those since its last break
+// that were not in a lighter week (or added weight in it), which the progression rule reads.
+// `previous` is the first of `regular`, so half the sets are never taken for
+// the usual ones; without any it is the latest performance.
 interface ExerciseHistory {
   previous: WorkoutSet[]
   performances: DatedPerformance[]
+  regular: DatedPerformance[]
   bestKg: number | null
   earlier: WorkoutSet[]
 }
@@ -114,6 +120,8 @@ export interface ExerciseSwap {
 
 export interface ActiveWorkoutState {
   workout: Workout
+  // In a lighter week (M9-10).
+  lighter: boolean
   slots: SlotState[]
 }
 
@@ -172,6 +180,8 @@ export function createWorkoutSession(
       .first()
   }
 
+  const isLighter = async (day: LocalDate) => inLighterWeek(await db.lighterWeeks.toArray(), day)
+
   // The completed sets of an exercise in its latest workouts and its best
   // weight, from the workouts other than `workout` that started before it.
   async function exerciseHistory(exerciseId: string, workout: Workout): Promise<ExerciseHistory> {
@@ -183,19 +193,30 @@ export function createWorkoutSession(
     const earlierIds = new Set(workouts.map((other) => other.id))
     const earlier = sets.filter((set) => earlierIds.has(set.workoutId) && set.completedAt !== null)
     const performances: DatedPerformance[] = []
+    const lighterWeeks = await db.lighterWeeks.toArray()
+    const isRegular = ({ localDate }: DatedPerformance) => !inLighterWeek(lighterWeeks, localDate)
     let before = workout.startedAt
     const { missedWorkouts, topWorkoutsMax } = domainConfig.progression
     const count = Math.max(missedWorkouts, topWorkoutsMax, easeBackHistory())
-    while (performances.length < count) {
+    while (performances.filter(isRegular).length < count) {
       const performance = previousPerformance({ exerciseId, before, workouts, sets })
       const from = workouts.find(({ id }) => id === performance[0]?.workoutId)
       if (from === undefined) break
       performances.push({ localDate: from.localDate, sets: performance })
       before = from.startedAt
     }
+    const since = performancesSinceBreak(performances, workout.localDate)
+    const regular = since.filter(isRegular)
+    // More weight than before in a lighter week is the new weight.
+    const [latest] = since
+    if (latest !== undefined && latest !== regular[0] && regular[0] !== undefined) {
+      const top = ({ sets }: DatedPerformance) => bestWeightKg(withoutWarmUps(sets)) ?? 0
+      if (top(latest) > top(regular[0])) regular.unshift(latest)
+    }
     return {
-      previous: [...(performances[0]?.sets ?? [])],
+      previous: [...((regular[0] ?? performances[0])?.sets ?? [])],
       performances,
+      regular,
       bestKg: bestWeightKg(earlier),
       earlier,
     }
@@ -204,6 +225,7 @@ export function createWorkoutSession(
   // What a slot's earlier workouts suggest for its sets today, in the
   // exercise's unit and with the user's weight step for its equipment. The
   // user's setting turns off adding weight, not the lighter start after a break.
+  // A lighter week keeps the last weight.
   async function slotProgression(
     slot: WorkoutExercise,
     history: ExerciseHistory,
@@ -220,12 +242,15 @@ export function createWorkoutSession(
       unit,
     }
     const back = easeBack({ ...exercise, performances: history.performances, today })
+    // The climb back waits during the week; only a first workout after the
+    // break still starts lighter.
+    if (await isLighter(today)) return back?.workout === 1 ? back : null
     if (back !== null) return back
     const setting = await progressionSettings.get()
     if (!setting.enabled) return null
     return progressionFor({
       ...exercise,
-      performances: performancesSinceBreak(history.performances, today).map(({ sets }) => sets),
+      performances: history.regular.map(({ sets }) => sets),
       topWorkouts: setting.topWorkouts,
     })
   }
@@ -361,6 +386,7 @@ export function createWorkoutSession(
     db.exerciseUnits,
     db.weightSteps,
     db.progressionSettings,
+    db.lighterWeeks,
   ]
 
   // The rest after a set of `slot`, in seconds (0 for none). A cardio
@@ -407,7 +433,7 @@ export function createWorkoutSession(
           warmUps: offers[index] ?? [],
         })
       }
-      return { workout, slots: states }
+      return { workout, lighter: await isLighter(workout.localDate), slots: states }
     },
 
     // Resumes the workout in progress, or starts an empty one.
@@ -428,7 +454,8 @@ export function createWorkoutSession(
     },
 
     // Resumes the workout in progress, or starts one from a plan day: its
-    // exercises in order, each with its target number of sets, prefilled.
+    // exercises in order, each with its target number of sets (half of them in
+    // a lighter week), prefilled.
     async startFromPlanDay(dayId: string, timeZone: string): Promise<Workout> {
       const tables = [...prefillTables, db.planDays, db.planItems]
       return db.transaction('rw', tables, async () => {
@@ -446,6 +473,7 @@ export function createWorkoutSession(
           note: null,
           ...noRest,
         })
+        const lighter = await isLighter(workout.localDate)
         const ordered = items.toSorted((a, b) => a.position - b.position)
         for (const [position, item] of ordered.entries()) {
           const slot = await repos.workoutExercises.create({
@@ -459,7 +487,8 @@ export function createWorkoutSession(
             restS: item.restS,
             planNote: item.note,
           })
-          for (let n = 0; n < item.targetSets; n += 1) await createSet(slot, workout)
+          const sets = lighter ? lighterSets(item.targetSets) : item.targetSets
+          for (let n = 0; n < sets; n += 1) await createSet(slot, workout)
         }
         return workout
       })

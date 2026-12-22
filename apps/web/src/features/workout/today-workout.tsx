@@ -24,10 +24,10 @@ const buttonClass =
 // length and one button. The exercise list, the other days and the empty
 // workout stay on the Workout tab, which leads with the full card.
 export function TodayWorkout({ overview }: { overview: WorkoutOverview }) {
-  const { active, upNext } = overview
+  const { active, upNext, lighter } = overview
   if (active)
     return <ActiveRow startedAt={active.workout.startedAt} dayId={active.workout.planDayId} />
-  if (upNext) return <UpNextRow upNext={upNext} />
+  if (upNext) return <UpNextRow upNext={upNext} lighter={lighter} />
   return <EmptyRow />
 }
 
@@ -50,20 +50,26 @@ function ActiveRow({ startedAt, dayId }: { startedAt: string; dayId: string | nu
   )
 }
 
-function UpNextRow({ upNext }: { upNext: NonNullable<WorkoutOverview['upNext']> }) {
+function UpNextRow({
+  upNext,
+  lighter,
+}: {
+  upNext: NonNullable<WorkoutOverview['upNext']>
+  lighter: boolean
+}) {
   const t = useTranslations('plans')
   const duration = useDurationText()
   const router = useRouter()
   const custom = useLiveQuery(allCustomExercises) ?? []
   const { day, items } = upNext
-  const estimateS = estimateDayS(items, custom)
+  const estimateS = estimateDayS(items, custom, lighter)
   return (
     <section className={rowClass}>
       <div className="flex min-w-0 flex-col">
         <h2 className="truncate text-body font-semibold text-ink">{day.name}</h2>
         {estimateS > 0 && (
           <p className="text-label text-ink-3">
-            {t('estimate', { duration: duration(estimateS) })}
+            {t(lighter ? 'estimateLighter' : 'estimate', { duration: duration(estimateS) })}
           </p>
         )}
       </div>

@@ -78,6 +78,8 @@ export function SetProgress({ done, total }: { done: number; total: number }) {
 
 interface SessionHeaderProps {
   workout: Workout
+  // In a lighter week (M9-10).
+  lighter: boolean
   // Completed sets out of all sets of the workout.
   done: number
   total: number
@@ -89,9 +91,17 @@ interface SessionHeaderProps {
 // The top of the workout in progress: the way back and the finish button, the
 // plan day being done (or "Workout" for one started empty), the time since it
 // started, one segment per set, filled as sets are completed, and a verdict
-// line of the sets left and about how long they take.
-export function SessionHeader({ workout, done, total, remainingS, onFinish }: SessionHeaderProps) {
+// line of the sets left and about how long they take. A lighter workout says so.
+export function SessionHeader({
+  workout,
+  lighter,
+  done,
+  total,
+  remainingS,
+  onFinish,
+}: SessionHeaderProps) {
   const t = useTranslations('workout')
+  const tLighter = useTranslations('lighterWeek')
   const elapsedS = useElapsedS(workout.startedAt)
   const day = useWorkoutDay(workout.planDayId)
 
@@ -120,6 +130,12 @@ export function SessionHeader({ workout, done, total, remainingS, onFinish }: Se
           <span className="text-label text-ink-3">{t('elapsed')}</span>
         </p>
       </div>
+      {lighter && (
+        <p className="text-label text-ink-2">
+          <span className="font-semibold text-accent">{tLighter('heading')}</span> ·{' '}
+          {tLighter('rule')}
+        </p>
+      )}
       <SetSegments done={done} total={total} />
       {done < total && (
         <Verdict tone="ok" word={t('remainingSets', { count: total - done })}>
