@@ -520,6 +520,7 @@
     "setBySuperset": "Rounds and rest are set by superset {letter}",
     "dayFigures": "{count, plural, one {# exercise} other {# exercises}} · about {duration}",
     "dayActions": "More actions for {name}",
+    "dayOrderHint": "Workouts follow this order, starting after the day you trained last.",
     "deleteDay": "Delete this day",
     "deleteDayConfirm": "Confirm: delete “{name}”",
     "deletePlan": "Delete this plan",

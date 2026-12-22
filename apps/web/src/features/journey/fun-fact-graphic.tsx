@@ -210,7 +210,7 @@ function DayStrip({ hours }: { hours: readonly number[] }) {
   const reduce = useReducedMotion() === true
   return (
     <>
-      <svg viewBox={`0 0 ${String(DAY_W)} ${String(DAY_H)}`} className="block h-24 w-full">
+      <svg viewBox={`0 0 ${String(DAY_W)} ${String(DAY_H)}`} className="block w-full">
         <rect x={0} y={DAY_H / 2 - 2} width={DAY_W} height={4} rx={2} className="fill-sunk" />
         {hours.map((hour, index) => (
           <motion.circle

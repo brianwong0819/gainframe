@@ -1,5 +1,6 @@
 import type { Plan, PlanDay, PlanItem } from '../schemas/plan.ts'
 import type { Workout, WorkoutExercise, WorkoutSet } from '../schemas/workout.ts'
+import { moveItem, type PositionChange } from './superset.ts'
 
 // The day of a plan to train next: the day after the one followed by the plan's
 // latest finished workout, wrapping round to the first day. The rotation follows
@@ -27,6 +28,20 @@ export function nextPlanDay(
   }
   if (latest === undefined) return rotation[0]
   return rotation[(latest.index + 1) % rotation.length]
+}
+
+// Moves a day of a plan one step up (-1) or down (1) in its rotation. `days` are
+// the plan's days; deleted days are skipped. Returns only the days whose
+// position changes (none when the day cannot move that way).
+export function movePlanDay(
+  days: readonly PlanDay[],
+  id: string,
+  direction: -1 | 1,
+): PositionChange[] {
+  const rotation = days
+    .filter((day) => day.deletedAt === null)
+    .map((day) => ({ id: day.id, position: day.position, supersetGroup: null }))
+  return moveItem(rotation, id, direction)
 }
 
 export type PlanItemValues = Pick<

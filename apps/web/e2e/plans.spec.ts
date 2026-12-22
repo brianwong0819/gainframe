@@ -179,6 +179,44 @@ test('a day is deleted from its menu, after a second tap', async ({ page }) => {
   await expect(page.getByRole('textbox', { name: '第 1 天的名称' })).toBeVisible()
 })
 
+test('a day is moved from its menu, and the workout follows the new order', async ({ page }) => {
+  await page.goto('/workout/plans')
+  await page.getByRole('button', { name: '新建计划' }).click()
+  // A plan of one day has no order to change.
+  await page.getByRole('button', { name: '「第 1 天」的更多操作' }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByRole('button', { name: '删除这一天' })).toBeVisible()
+  await expect(dialog.getByRole('button', { name: '上移' })).toHaveCount(0)
+  await dialog.getByRole('button', { name: '关闭' }).click()
+  await expect(dialog).toBeHidden()
+
+  for (const [n, name] of ['推', '拉', '腿'].entries()) {
+    if (n > 0) await page.getByRole('button', { name: '加一天' }).click()
+    const field = page.getByRole('textbox', { name: `第 ${String(n + 1)} 天的名称` })
+    await field.fill(name)
+    await field.press('Enter')
+    await expect(page.getByRole('button', { name: `「${name}」的更多操作` })).toBeVisible()
+  }
+
+  await page.getByRole('button', { name: '「腿」的更多操作' }).click()
+  await expect(dialog.getByText('推 / 拉 / 腿')).toBeVisible()
+  await expect(dialog.getByRole('button', { name: '下移' })).toBeDisabled()
+  await dialog.getByRole('button', { name: '上移' }).click()
+  await expect(dialog.getByText('推 / 腿 / 拉')).toBeVisible()
+  await dialog.getByRole('button', { name: '上移' }).click()
+  await expect(dialog.getByText('腿 / 推 / 拉')).toBeVisible()
+  await expect(dialog.getByRole('button', { name: '上移' })).toBeDisabled()
+  await dialog.getByRole('button', { name: '关闭' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(page.getByRole('textbox', { name: '第 1 天的名称' })).toHaveValue('腿')
+
+  await page.locator('[data-back-link]').click()
+  await page.locator('[data-back-link]').click()
+  await expect(page.getByText('第 1/3 天 · 新计划')).toBeVisible()
+  await page.getByRole('button', { name: '开始「腿」' }).click()
+  await expect(page).toHaveURL(/\/workout\/session\/?$/)
+})
+
 test('an exercise is added to a plan day from its detail, and a workout saved as a day', async ({
   page,
 }) => {

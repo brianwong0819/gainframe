@@ -520,6 +520,7 @@
     "setBySuperset": "轮数和休息由超级组 {letter} 设定",
     "dayFigures": "{count} 个动作 · 约 {duration}",
     "dayActions": "「{name}」的更多操作",
+    "dayOrderHint": "训练按这个顺序循环，下一次接着上次练的那天。",
     "deleteDay": "删除这一天",
     "deleteDayConfirm": "确认删除「{name}」",
     "deletePlan": "删除这个计划",

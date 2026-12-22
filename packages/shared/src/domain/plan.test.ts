@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { Plan, PlanDay } from '../schemas/plan.ts'
 import { localDateSchema } from '../schemas/row.ts'
 import type { Workout, WorkoutExercise, WorkoutSet } from '../schemas/workout.ts'
-import { activePlanOf, nextPlanDay, planItemsFromWorkout } from './plan.ts'
+import { activePlanOf, movePlanDay, nextPlanDay, planItemsFromWorkout } from './plan.ts'
 
 const PLAN = '01960000-0000-7000-8000-0000000000f1'
 const DELETED = '2026-11-03T09:00:00.000Z'
@@ -92,6 +92,49 @@ describe('nextPlanDay', () => {
       workout(deletedPull, '2026-11-04T10:00:00.000Z'),
     ]
     expect(nextPlanDay([push, deletedPull, legs], workouts)).toBe(legs)
+  })
+})
+
+describe('movePlanDay', () => {
+  const moved = (days: readonly PlanDay[], id: string, direction: -1 | 1): PlanDay[] => {
+    const positions = new Map(
+      movePlanDay(days, id, direction).map((change) => [change.id, change.position]),
+    )
+    return days.map((day) => ({ ...day, position: positions.get(day.id) ?? day.position }))
+  }
+  const names = (days: readonly PlanDay[]) =>
+    days
+      .filter((day) => day.deletedAt === null)
+      .toSorted((a, b) => a.position - b.position)
+      .map((day) => day.name)
+
+  it('moves the first day down and leaves it when it cannot go up', () => {
+    expect(names(moved([push, pull, legs], push.id, 1))).toEqual(['Pull', 'Push', 'Legs'])
+    expect(movePlanDay([push, pull, legs], push.id, -1)).toEqual([])
+  })
+
+  it('moves a middle day either way', () => {
+    expect(names(moved([push, pull, legs], pull.id, -1))).toEqual(['Pull', 'Push', 'Legs'])
+    expect(names(moved([push, pull, legs], pull.id, 1))).toEqual(['Push', 'Legs', 'Pull'])
+  })
+
+  it('moves the last day up and leaves it when it cannot go down', () => {
+    expect(names(moved([push, pull, legs], legs.id, -1))).toEqual(['Push', 'Legs', 'Pull'])
+    expect(movePlanDay([push, pull, legs], legs.id, 1)).toEqual([])
+  })
+
+  it('steps over a deleted day in one move', () => {
+    const days = [push, { ...pull, deletedAt: DELETED }, legs]
+    expect(names(moved(days, legs.id, -1))).toEqual(['Legs', 'Push'])
+  })
+
+  it('offers the day after the one last trained in the new order', () => {
+    const workouts = [workout(push, '2026-11-02T10:00:00.000Z')]
+    expect(nextPlanDay([push, pull, legs], workouts)?.name).toBe('Pull')
+    // Push, Legs, Pull.
+    expect(nextPlanDay(moved([push, pull, legs], legs.id, -1), workouts)?.name).toBe('Legs')
+    // Pull, Push, Legs: the day trained is the one that moved.
+    expect(nextPlanDay(moved([push, pull, legs], push.id, 1), workouts)?.name).toBe('Legs')
   })
 })
 
