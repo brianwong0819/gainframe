@@ -44,20 +44,28 @@ export function useWorkoutDay(planDayId: string | null) {
   return useLiveQuery(loadDay)
 }
 
-// One segment per set, filled as sets are completed, with the count beside it.
+// One segment per set, filled as sets are completed.
+function SetSegments({ done, total }: { done: number; total: number }) {
+  if (total === 0) return null
+  return (
+    <div className="flex grow gap-4" aria-hidden>
+      {Array.from({ length: total }, (_, index) => (
+        <span
+          key={index}
+          className={`h-4 flex-1 rounded-full ${index < done ? 'bg-accent' : 'bg-sunk'}`}
+        />
+      ))}
+    </div>
+  )
+}
+
+// The segments with the count beside them.
 export function SetProgress({ done, total }: { done: number; total: number }) {
   const t = useTranslations('workout')
   if (total === 0) return null
   return (
     <div className="flex items-center gap-12">
-      <div className="flex flex-1 gap-4" aria-hidden>
-        {Array.from({ length: total }, (_, index) => (
-          <span
-            key={index}
-            className={`h-4 flex-1 rounded-full ${index < done ? 'bg-accent' : 'bg-sunk'}`}
-          />
-        ))}
-      </div>
+      <SetSegments done={done} total={total} />
       <p className="text-label text-ink-2">
         <span className="num">
           {done}/{total}
@@ -80,8 +88,8 @@ interface SessionHeaderProps {
 
 // The top of the workout in progress: the way back and the finish button, the
 // plan day being done (or "Workout" for one started empty), the time since it
-// started with a verdict line of the sets left and about how long they take,
-// and one segment per set, filled as sets are completed.
+// started, one segment per set, filled as sets are completed, and a verdict
+// line of the sets left and about how long they take.
 export function SessionHeader({ workout, done, total, remainingS, onFinish }: SessionHeaderProps) {
   const t = useTranslations('workout')
   const elapsedS = useElapsedS(workout.startedAt)
@@ -112,16 +120,12 @@ export function SessionHeader({ workout, done, total, remainingS, onFinish }: Se
           <span className="text-label text-ink-3">{t('elapsed')}</span>
         </p>
       </div>
+      <SetSegments done={done} total={total} />
       {done < total && (
-        <Verdict
-          tone="ok"
-          word={t('remainingSets', { count: total - done })}
-          className="justify-end"
-        >
+        <Verdict tone="ok" word={t('remainingSets', { count: total - done })}>
           {t('remainingTime', { minutes: Math.max(1, Math.round(remainingS / 60)) })}
         </Verdict>
       )}
-      <SetProgress done={done} total={total} />
     </header>
   )
 }

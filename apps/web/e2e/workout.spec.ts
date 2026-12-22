@@ -188,7 +188,7 @@ test('the header counts the sets, and the finish prompt replaces the panel', asy
 
   const header = page.getByRole('main').locator('header')
   await expect(header.getByRole('timer')).toHaveText(/^\d+:\d{2}$/)
-  await expect(header).toContainText('0/1 组')
+  await expect(header).toContainText('还剩 1 组')
   // The button names the set for a screen reader and shows what it will log.
   const panel = page.locator('.set-panel')
   await expect(panel).toContainText('杠铃卧推 · 组 1/1')
@@ -198,7 +198,7 @@ test('the header counts the sets, and the finish prompt replaces the panel', asy
   await expect(panel.getByRole('button', { name: '完成第 1 组' })).toContainText('60 kg × ')
 
   await panel.getByRole('button', { name: '完成第 1 组' }).click()
-  await expect(header).toContainText('1/1 组')
+  await expect(header).not.toContainText('还剩')
   await expect(panel).toBeHidden()
   const prompt = page.locator('.dock-panel')
   await expect(prompt).toContainText('1 组全部完成')
