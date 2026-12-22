@@ -87,6 +87,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-084 · 2026-12-22 · workout · A weight rule was tested only with round weights and working sets
+- **What happened:** the first version of M9-07 passed its tests and was wrong at the edges: a 1 kg dumbbell was cut to 0 kg, a 40 kg lift climbed back to 37.5 kg and stopped, a drop set came out heavier than the sets before it, and two breaks close together raised the weight. Found by `/code-review` before the PR.
+- **Root cause:** the fixtures used 100 kg, working sets and one break, where every percentage lands on the weight step and the wrong versions agree with the right one.
+- **Fix:** PR `m9/07-back-after-break`.
+- **Prevention:** "Tests" in `docs/conventions.md`: a rule that computes a weight is tested below one step, off the grid, with warm-up and drop sets, and over the whole sequence it plans.
+- **Status:** documented
+
 ### L-083 · 2026-12-22 · data · Weekly sets were written into the plan as sets a workout
 - **What happened:** the first version of M9-06 added the card's "2 more sets a week" straight to a plan item's `targetSets`. With a one-day plan trained three times a week that is six more sets a week. It also averaged only the workouts that held the exercise, so sets planned but usually skipped looked done. Found by `/code-review` before the PR.
 - **Root cause:** both figures are called "sets", and every test fixture trained each plan day once a week and skipped nothing, where the two readings give the same answer.

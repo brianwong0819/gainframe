@@ -2,16 +2,21 @@ import {
   adjustRestEnd,
   bestWeightKg,
   BUILT_IN_EXERCISES,
+  type DatedPerformance,
   defaultRepRange,
   domainConfig,
+  easeBack,
+  easeBackHistory,
   type Equipment,
   exerciseLogType,
   fromKg,
   linkWithNext,
+  type LocalDate,
   type LogType,
   moveItem,
   nextSetValues,
   nextTimedValues,
+  performancesSinceBreak,
   previousPerformance,
   type Progression,
   progressedSets,
@@ -59,7 +64,7 @@ export interface SlotState {
 // before this one, the latest first; `previous` is the first of them.
 interface ExerciseHistory {
   previous: WorkoutSet[]
-  performances: WorkoutSet[][]
+  performances: DatedPerformance[]
   bestKg: number | null
   earlier: WorkoutSet[]
 }
@@ -117,18 +122,19 @@ export function createWorkoutSession(
       .filter((other) => other.id !== workout.id && other.startedAt < workout.startedAt)
     const earlierIds = new Set(workouts.map((other) => other.id))
     const earlier = sets.filter((set) => earlierIds.has(set.workoutId) && set.completedAt !== null)
-    const performances: WorkoutSet[][] = []
+    const performances: DatedPerformance[] = []
     let before = workout.startedAt
     const { missedWorkouts, topWorkoutsMax } = domainConfig.progression
-    while (performances.length < Math.max(missedWorkouts, topWorkoutsMax)) {
+    const count = Math.max(missedWorkouts, topWorkoutsMax, easeBackHistory())
+    while (performances.length < count) {
       const performance = previousPerformance({ exerciseId, before, workouts, sets })
       const from = workouts.find(({ id }) => id === performance[0]?.workoutId)
       if (from === undefined) break
-      performances.push(performance)
+      performances.push({ localDate: from.localDate, sets: performance })
       before = from.startedAt
     }
     return {
-      previous: performances[0] ?? [],
+      previous: [...(performances[0]?.sets ?? [])],
       performances,
       bestKg: bestWeightKg(earlier),
       earlier,
@@ -136,24 +142,30 @@ export function createWorkoutSession(
   }
 
   // What a slot's earlier workouts suggest for its sets today, in the
-  // exercise's unit and with the user's weight step for its equipment; null
-  // when the user turned the suggestion off.
+  // exercise's unit and with the user's weight step for its equipment. The
+  // user's setting turns off adding weight, not the lighter start after a break.
   async function slotProgression(
     slot: WorkoutExercise,
     history: ExerciseHistory,
+    today: LocalDate,
   ): Promise<Progression | null> {
     if (history.performances.length === 0) return null
-    const setting = await progressionSettings.get()
-    if (!setting.enabled) return null
     const { equipment, logType } = await exerciseFacts(slot.exerciseId)
     if (logType !== 'weight_reps') return null
     const unit = (await weightUnits.all()).get(slot.exerciseId) ?? 'kg'
-    return progressionFor({
-      performances: history.performances,
+    const exercise = {
       range: planRange(slot),
       bodyweight: equipment === 'bodyweight',
       step: weightStepFor(equipment, unit, await weightSteps.all()),
       unit,
+    }
+    const back = easeBack({ ...exercise, performances: history.performances, today })
+    if (back !== null) return back
+    const setting = await progressionSettings.get()
+    if (!setting.enabled) return null
+    return progressionFor({
+      ...exercise,
+      performances: performancesSinceBreak(history.performances, today).map(({ sets }) => sets),
       topWorkouts: setting.topWorkouts,
     })
   }
@@ -186,6 +198,7 @@ export function createWorkoutSession(
   // A set starts from last time's, after the progression: one step heavier
   // at the bottom of the rep range when every working set reached the top in
   // enough workouts in a row, or with more reps for a bodyweight exercise;
+  // lighter after a break (`easeBack`);
   // otherwise last time's weight and reps, so the user repeats or beats them.
   // An exercise never done before starts at the low end of its plan's range.
   // A timed or cardio set starts from `nextTimedValues` instead.
@@ -207,7 +220,7 @@ export function createWorkoutSession(
         ...nextTimedValues(logType, history.previous, all.filter(live)),
       })
     }
-    const progression = await slotProgression(slot, history)
+    const progression = await slotProgression(slot, history, workout.localDate)
     const start = progressedSets(
       history.previous,
       progression,
@@ -294,7 +307,7 @@ export function createWorkoutSession(
           previous: history.previous,
           bestKg: history.bestKg,
           earlier: history.earlier,
-          progression: await slotProgression(slot, history),
+          progression: await slotProgression(slot, history, workout.localDate),
         })
       }
       return { workout, slots: states }

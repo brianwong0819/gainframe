@@ -143,6 +143,19 @@ export function SetTable({
         })
       case 'hold':
         return t('progressionHold', { reps: p.reps, workouts: p.workouts })
+      case 'easeBack': {
+        const amount = (value: number) =>
+          p.measure === 'weight'
+            ? `${weight(value)} ${unitLabel}`
+            : t('progressionReps', { reps: value })
+        const values = { days: p.days, start: amount(p.start), target: amount(p.target) }
+        if (p.start === p.target) {
+          return p.workout === 1
+            ? t('progressionBreakSame', values)
+            : t('progressionBreakEnd', values)
+        }
+        return p.workout === 1 ? t('progressionBreak', values) : t('progressionBreakClimb', values)
+      }
     }
   }
 

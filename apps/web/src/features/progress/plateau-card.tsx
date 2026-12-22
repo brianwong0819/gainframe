@@ -131,7 +131,9 @@ export function PlateauCard({
       break
   }
 
-  const stored = usePlateauAnalysis(exerciseId, plateau.best.localDate)
+  // An analysis from before a break describes an earlier plateau at the same best.
+  const latest = usePlateauAnalysis(exerciseId, plateau.best.localDate)
+  const stored = latest && latest.localDate >= plateau.flatSince ? latest : null
   const language = localeSchema.catch('zh').parse(locale)
   const text = stored?.analysis?.[language]
   const facts = stored?.snapshot.facts ?? {}

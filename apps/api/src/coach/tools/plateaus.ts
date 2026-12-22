@@ -26,6 +26,8 @@ import {
 
 // The stored analysis of a plateau, filled in the user's language.
 interface StoredAnalysis {
+  // The user's day when it was written.
+  localDate: string
   why: string
   next: string
 }
@@ -77,6 +79,12 @@ export function plateausView(input: {
     if (verdict === null) return []
     const { plateau, unit, bodyweight } = verdict
     const { best } = plateau
+    // An analysis from before a break describes an earlier plateau.
+    const stored = input.analyses.get(`${exerciseId}/${best.localDate}`)
+    const analysis =
+      stored === undefined || stored.localDate < plateau.flatSince
+        ? null
+        : { why: stored.why, next: stored.next }
     return [
       {
         exerciseId,
@@ -92,7 +100,7 @@ export function plateausView(input: {
         weeksFlat: Math.floor(plateau.days / 7),
         workoutsSinceBest: plateau.workoutsSince,
         advice: adviceView(verdict.advice, unit),
-        analysis: input.analyses.get(`${exerciseId}/${best.localDate}`) ?? null,
+        analysis,
       },
     ]
   })
@@ -117,7 +125,7 @@ async function readAnalyses(context: CoachToolContext, locale: Locale) {
     const why = fillFacts(text.why, facts, locale)
     const next = fillFacts(text.next, facts, locale)
     if (why !== null && next !== null)
-      analyses.set(`${row.exerciseId}/${row.bestDate}`, { why, next })
+      analyses.set(`${row.exerciseId}/${row.bestDate}`, { localDate: row.localDate, why, next })
   }
   return analyses
 }

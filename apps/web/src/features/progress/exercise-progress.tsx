@@ -315,9 +315,7 @@ function StrengthReadingCard({
               reading={reading}
               onRead={setReading}
               draw={draw}
-              flatFrom={
-                flat === null ? null : flat.best.localDate > from ? flat.best.localDate : from
-              }
+              flatFrom={flat === null ? null : flat.flatSince > from ? flat.flatSince : from}
             />
           </motion.div>
           <div className="pt-8">

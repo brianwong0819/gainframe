@@ -38,6 +38,21 @@ export type Progression =
       then: 'heavier' | 'moreReps'
     }
   | { kind: 'hold'; reps: number; workouts: number }
+  | EaseBack
+
+// Back after a break of `days` days (`easeBack` in training-break.ts): the
+// `workout`th workout since then starts at `start` on the way to `target`, the
+// top set before the break, in kg or, for a bodyweight exercise, in reps.
+// `sets` are the sets before the break with that change.
+export interface EaseBack {
+  kind: 'easeBack'
+  days: number
+  workout: number
+  measure: 'weight' | 'reps'
+  start: number
+  target: number
+  sets: WorkoutSet[]
+}
 
 // Warm-up and drop sets are not held to the rep range.
 function isWorking(kind: SetKind): boolean {
@@ -51,7 +66,7 @@ function isWorking(kind: SetKind): boolean {
   }
 }
 
-function workingSets(sets: readonly WorkoutSet[]): WorkoutSet[] {
+export function workingSets(sets: readonly WorkoutSet[]): WorkoutSet[] {
   return sets.filter((set) => isWorking(set.kind))
 }
 
@@ -158,13 +173,14 @@ export function progressionFor(input: {
 // Last time's sets as today's sets start from them: with a heavier
 // progression each working set is one step heavier, on the unit's grid, at
 // the bottom of `range`; with moreReps each working set has `addReps` more.
-// Warm-up and drop sets, and every set under any other progression, are
-// returned as they were.
+// After a break they are the sets `easeBack` worked out. Warm-up and drop
+// sets, and every set under any other progression, are returned as they were.
 export function progressedSets(
   previous: readonly WorkoutSet[],
   progression: Progression | null,
   range: RepRange,
 ): WorkoutSet[] {
+  if (progression?.kind === 'easeBack') return progression.sets
   return previous.map((set) => {
     if (progression === null || !isWorking(set.kind)) return set
     switch (progression.kind) {

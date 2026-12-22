@@ -84,6 +84,25 @@ export const domainConfig = {
   // the range, the weight is kept and the reason shown. `topWorkouts` is the
   // default of the user's setting (M4-15), which goes up to `topWorkoutsMax`.
   progression: { bodyweightReps: 1, missedWorkouts: 2, topWorkouts: 2, topWorkoutsMax: 3 },
+  // Back after a break from an exercise (M9-07), by days since it was last
+  // trained: the share taken off the first workout back, and how many more
+  // workouts bring it back in equal parts. Strength holds for about three
+  // weeks without training (McMaster et al. 2013, doi:10.1007/s40279-013-0031-3)
+  // and is lost faster after four (Bosquet et al. 2013,
+  // doi:10.1111/sms.12047), so a shorter gap changes nothing. The shares are
+  // our choice, milder than a common coaching guide (20% off after less than a
+  // month, over a third after twelve weeks, strongerbyscience.com/detraining),
+  // because each step starts from what was really lifted.
+  // Lost strength returns in about half the time off (`regainShare`, same
+  // guide), so a plateau is judged only from then on.
+  trainingBreak: {
+    levels: [
+      { days: 21, share: 0.1, steps: 1 },
+      { days: 42, share: 0.2, steps: 2 },
+      { days: 84, share: 0.3, steps: 4 },
+    ],
+    regainShare: 0.5,
+  },
   // The rest timer: one tap on -15 s / +15 s, and the rest for an exercise
   // that cannot be found (its default rest is unknown).
   rest: { stepS: 15, fallbackS: 90 },

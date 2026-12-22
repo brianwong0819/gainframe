@@ -182,7 +182,7 @@ export async function runPlateauJob(deps: PlateauJobDeps, job: PlateauJob): Prom
         exercise,
         verdict,
         weights,
-        foodDays: await readFoodDays(db, userId, addDays(bestDate, 1), today),
+        foodDays: await readFoodDays(db, userId, addDays(verdict.plateau.flatSince, 1), today),
         targets:
           profile === null || proteinG === null ? null : { proteinG, kcal: profile.kcalTarget },
         phase: profile?.phase ?? null,

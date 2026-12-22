@@ -114,6 +114,11 @@
     "progressionMoreReps": "{sets, plural, =1 {The set} other {All # sets}} hit {reps} reps {workouts, plural, =1 {last time} other {# times in a row}} → {add, plural, =1 {one more rep} other {# more reps}} each",
     "progressionBuilding": "{sets, plural, =1 {The set} other {All # sets}} hit {reps} reps last time · {left, plural, =1 {once more} other {# more workouts}} and {then, select, moreReps {reps go up} other {weight goes up}}",
     "progressionHold": "A set fell short of {reps} reps in each of the last {workouts} workouts → weight stays",
+    "progressionReps": "{reps, plural, =1 {# rep} other {# reps}}",
+    "progressionBreak": "{days} days since you last did this → start at {start}, then build back to {target}",
+    "progressionBreakSame": "{days} days since you last did this → same {target} as last time",
+    "progressionBreakClimb": "Building back after your break → {start} today, {target} is the goal",
+    "progressionBreakEnd": "Building back after your break → {target} again today",
     "finishAndSave": "Finish and save as a new plan day",
     "rest": "Rest",
     "restTitle": "Rest",
@@ -1223,17 +1228,17 @@
         "heading": "What to try · from your log",
         "moreSets": {
           "title": "{muscle}: add {sets} sets a week",
-          "reason": "{muscle} averaged {sets} sets a week in the {weeks} weeks since the best, short of the {target}-set target zone. Add sets first."
+          "reason": "{muscle} averaged {sets} sets a week over the last {weeks} weeks, short of the {target}-set target zone. Add sets first."
         },
         "lighterWeek": {
           "title": "Take a lighter week",
-          "high": "{muscle} averaged {sets} sets a week in the {weeks} weeks since the best, above {high}, where more sets add little. This week do {percent}% of your sets at the same weight, then go back.",
-          "enough": "{muscle} averaged {sets} sets a week in the {weeks} weeks since the best, which is enough, yet the lift has not moved: most likely fatigue. This week do {percent}% of your sets at the same weight, then go back.",
+          "high": "{muscle} averaged {sets} sets a week over the last {weeks} weeks, above {high}, where more sets add little. This week do {percent}% of your sets at the same weight, then go back.",
+          "enough": "{muscle} averaged {sets} sets a week over the last {weeks} weeks, which is enough, yet the lift has not moved: most likely fatigue. This week do {percent}% of your sets at the same weight, then go back.",
           "enoughNoMuscle": "The lift has not moved for weeks: most likely fatigue. This week do {percent}% of your sets at the same weight, then go back."
         },
         "harder": {
           "title": "Add load or a harder variant",
-          "reason": "{muscle} averaged {sets} sets a week in the {weeks} weeks since the best, which is enough, yet the reps have not passed {reps}. Add a little load (a belt or a backpack) or move to a harder variant, starting at the bottom of your rep range.",
+          "reason": "{muscle} averaged {sets} sets a week over the last {weeks} weeks, which is enough, yet the reps have not passed {reps}. Add a little load (a belt or a backpack) or move to a harder variant, starting at the bottom of your rep range.",
           "noMuscle": "The reps have not passed {reps} for weeks. Add a little load (a belt or a backpack) or move to a harder variant, starting at the bottom of your rep range."
         },
         "dropLoad": {
