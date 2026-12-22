@@ -1,19 +1,14 @@
 import { expect, type Page, test } from '@playwright/test'
-import { z } from 'zod'
 
+import { dragAlongChart } from './chart-drag'
 import { DAY_MS, earlierToday, put, uuidv7 } from './seed'
 
 // ROADMAP M4-06: the strength card of the Progress page, the exercise page
-// with its chart, and reading along the chart. The drag is timed per
-// animation frame like the weight chart's (L-054, L-056): the 95th percentile
-// and the longest frame.
+// with its chart, and reading along the chart, timed by `dragAlongChart`.
 test.use({ locale: 'zh-CN' })
 
 const BENCH = '00000000-0000-7000-8000-000000000001'
-// The weight chart's limits; see e2e/weight-chart.spec.ts (L-056).
-const P95_FRAME_MS = 50
-const STALL_FRAME_MS = 100
-const DRAG_STEPS = 40
+const WORKOUTS = 12
 
 // Twelve bench press workouts, one every six days up to today, the top set
 // rising 2.5 kg every third workout; written straight into IndexedDB.
@@ -28,8 +23,8 @@ async function seedBench(page: Page) {
   const workouts = []
   const slots = []
   const sets = []
-  for (let index = 0; index < 12; index += 1) {
-    const at = new Date(now - (11 - index) * 6 * DAY_MS)
+  for (let index = 0; index < WORKOUTS; index += 1) {
+    const at = new Date(now - (WORKOUTS - 1 - index) * 6 * DAY_MS)
     const started = at.toISOString()
     const ended = new Date(at.getTime() + 45 * 60 * 1000).toISOString()
     const row = { ...base, createdAt: started, updatedAt: ended }
@@ -103,45 +98,12 @@ test('the exercise page charts the best set of each workout and reads it smoothl
   await expect(card.getByText('在涨')).toBeVisible()
   await expect(card).toContainText('67.5 kg × 8')
 
-  const touch = card.locator('[data-chart-touch]')
-  const box = await touch.boundingBox()
-  if (box === null) throw new Error('the chart has no touch area')
-  const y = box.y + box.height / 2
-  await page.evaluate(() => {
-    const frames: number[] = []
-    let last = performance.now()
-    const tick = (now: number) => {
-      frames.push(now - last)
-      last = now
-      requestAnimationFrame(tick)
-    }
-    requestAnimationFrame(tick)
-    window.addEventListener('pointerdown', () => frames.push(-1), { capture: true })
-    Object.assign(window, { chartFrames: frames })
-  })
-  await page.mouse.move(box.x + box.width - 2, y)
-  await page.mouse.down()
-  for (let step = 1; step <= DRAG_STEPS; step += 1) {
-    await page.mouse.move(box.x + box.width - 2 - ((box.width - 4) * step) / DRAG_STEPS, y)
-    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)))
-  }
-  // At the left edge the hairline is on the first workout: 60 kg × 8.
+  await dragAlongChart(page, WORKOUTS)
+  // The hairline is on the first workout: 60 kg × 8.
   await expect(heading).not.toHaveText('估算 1RM · 今天')
   await expect(card).toContainText('60 kg × 8')
   await page.mouse.up()
   await expect(heading).toHaveText('估算 1RM · 今天')
-
-  const frames = z
-    .array(z.number())
-    .parse(await page.evaluate((): unknown => Reflect.get(window, 'chartFrames')))
-    .slice(1)
-  const durations = frames.filter((frame) => frame >= 0)
-  expect(durations.length).toBeGreaterThanOrEqual(DRAG_STEPS)
-  const log = frames.map((frame) => (frame < 0 ? 'down' : String(Math.round(frame)))).join(' ')
-  const sorted = durations.toSorted((a, b) => a - b)
-  const p95 = sorted[Math.ceil(sorted.length * 0.95) - 1] ?? Infinity
-  expect(p95, log).toBeLessThan(P95_FRAME_MS)
-  expect(Math.max(...durations), log).toBeLessThan(STALL_FRAME_MS)
 
   await page.getByRole('button', { name: '最重一组' }).click()
   await expect(card.getByRole('heading')).toHaveText('最重一组 · 今天')

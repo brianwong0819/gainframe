@@ -1,22 +1,12 @@
 import { expect, type Page, test } from '@playwright/test'
-import { z } from 'zod'
 
+import { dragAlongChart } from './chart-drag'
 import { DAY_MS, put, uuidv7 } from './seed'
 
-// ROADMAP M4-04: reading along the weight chart. bw has no Mac for the
-// Safari timeline, so the drag is measured here: every animation frame during
-// the drag is timed (WebKit in CI). A shared CI runner drops a stray frame now
-// and then, so the test judges the 95th percentile and fails outright only on
-// a frame a person would see as a stall (L-054). A redraw of the page on each
-// move makes most frames long and fails the percentile.
+// ROADMAP M4-04: reading along the weight chart, timed by `dragAlongChart`.
 test.use({ locale: 'zh-CN' })
 
-// 50 ms, not the 34 ms target: in CI WebKit each new reading costs 25 to 60
-// ms on the larger iPhones while Chromium stays at 17 ms (measured in #213).
-// Back to 34 ms with the fix; follow-up in docs/STATUS.md (L-056).
-const P95_FRAME_MS = 50
-const STALL_FRAME_MS = 100
-const DRAG_STEPS = 40
+const WEIGH_INS = 30
 
 // Thirty mornings ending today, rising about 0.04 kg a day, written straight
 // into IndexedDB once the app has created it.
@@ -24,8 +14,8 @@ async function seedWeighIns(page: Page) {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: '体重' })).toBeVisible()
   const now = Date.now()
-  const rows = Array.from({ length: 30 }, (_, index) => {
-    const at = new Date(now - (29 - index) * DAY_MS)
+  const rows = Array.from({ length: WEIGH_INS }, (_, index) => {
+    const at = new Date(now - (WEIGH_INS - 1 - index) * DAY_MS)
     const localDate = at.toLocaleDateString('en-CA')
     const instant = at.toISOString()
     return {
@@ -55,51 +45,12 @@ test('dragging along the weight chart reads each day without a long frame', asyn
   const heading = card.getByRole('heading')
   await expect(heading).toHaveText('今天 · 7 日平均')
 
-  const touch = card.locator('[data-chart-touch]')
-  const box = await touch.boundingBox()
-  if (box === null) throw new Error('the chart has no touch area')
-  const y = box.y + box.height / 2
-
-  await page.evaluate(() => {
-    const frames: number[] = []
-    let last = performance.now()
-    const tick = (now: number) => {
-      frames.push(now - last)
-      last = now
-      requestAnimationFrame(tick)
-    }
-    requestAnimationFrame(tick)
-    // -1 marks where the finger came down, so a failure shows whether the
-    // long frame belongs to the first read or to the drag itself.
-    window.addEventListener('pointerdown', () => frames.push(-1), { capture: true })
-    Object.assign(window, { chartFrames: frames })
-  })
-  await page.mouse.move(box.x + box.width - 2, y)
-  await page.mouse.down()
-  // One move per animation frame, as a finger reports them, from the right
-  // edge to the left.
-  for (let step = 1; step <= DRAG_STEPS; step += 1) {
-    await page.mouse.move(box.x + box.width - 2 - ((box.width - 4) * step) / DRAG_STEPS, y)
-    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)))
-  }
-  // At the left edge the hairline is on the first day of the range.
+  await dragAlongChart(page, WEIGH_INS)
+  // The hairline is on the first day of the range.
   await expect(heading).not.toHaveText('今天 · 7 日平均')
   await expect(card).toContainText('当天称重')
   await page.mouse.up()
   await expect(heading).toHaveText('今天 · 7 日平均')
-
-  const frames = z
-    .array(z.number())
-    .parse(await page.evaluate((): unknown => Reflect.get(window, 'chartFrames')))
-    .slice(1)
-  const durations = frames.filter((frame) => frame >= 0)
-  expect(durations.length).toBeGreaterThanOrEqual(DRAG_STEPS)
-  // The messages list every frame, so a failure shows where the long ones fell.
-  const log = frames.map((frame) => (frame < 0 ? 'down' : String(Math.round(frame)))).join(' ')
-  const sorted = durations.toSorted((a, b) => a - b)
-  const p95 = sorted[Math.ceil(sorted.length * 0.95) - 1] ?? Infinity
-  expect(p95, log).toBeLessThan(P95_FRAME_MS)
-  expect(Math.max(...durations), log).toBeLessThan(STALL_FRAME_MS)
 })
 
 // Before seven weigh-ins the Progress page shows the first-days card: the

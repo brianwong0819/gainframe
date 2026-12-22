@@ -3,6 +3,7 @@ import type { LocalDate } from '../schemas/row.ts'
 import { slopeKgPerDay } from './energy-calibration.ts'
 import type { JourneyLift } from './journey.ts'
 import { localHour, toLocalDate } from './local-date.ts'
+import { median } from './median.ts'
 import { addDays } from './nutrition.ts'
 import { type PlanRest, type PlanRestChange, shiftedRests } from './plan-rest.ts'
 import { restSeconds } from './rest.ts'
@@ -18,17 +19,20 @@ export type FactUse =
 
 // What a fact still needs before the rules can tell: `have` of `need`.
 export interface FactNeeds {
-  unit: 'workouts' | 'weeks' | 'rests' | 'lifts' | 'foodDays' | 'weighIns' | 'days'
+  unit: 'workouts' | 'weeks' | 'rests' | 'lifts' | 'foodDays' | 'fullDays' | 'weighIns' | 'days'
   have: number
   need: number
 }
 
 // What a known fact rests on: `count` of `unit` from `from` to `to`.
 export interface FactBasis {
-  unit: 'workouts' | 'weeks' | 'rests' | 'foodDays'
+  unit: 'workouts' | 'weeks' | 'rests' | 'foodDays' | 'fullDays'
   count: number
   from: LocalDate
   to: LocalDate
+  // With `fullDays`: the logged days left out because only part of the day
+  // was logged (`fullDays` in full-days.ts).
+  partialDays?: number
 }
 
 export type LearnedFact<Value, Action = never> =
@@ -45,14 +49,6 @@ export type LearnedFact<Value, Action = never> =
 
 export const learning = (uses: readonly FactUse[], needs: FactNeeds) =>
   ({ status: 'learning', uses, needs }) as const
-
-export const median = (values: readonly number[]) => {
-  const sorted = values.toSorted((a, b) => a - b)
-  const middle = Math.floor(sorted.length / 2)
-  return sorted.length % 2 === 1
-    ? (sorted[middle] ?? 0)
-    : ((sorted[middle - 1] ?? 0) + (sorted[middle] ?? 0)) / 2
-}
 
 // Monday 1 to Sunday 7.
 export const weekday = (date: LocalDate) => weekDates(date).indexOf(date) + 1

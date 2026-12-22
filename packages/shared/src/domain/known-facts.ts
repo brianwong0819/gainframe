@@ -120,7 +120,7 @@ export type MeasuredMaintenance =
 /**
  * The maintenance energy the energy target is built on (M9-04): the user's
  * correction when there is one, else the learned figure with the number of
- * logged days behind it; null while it is still being learned. It is the same
+ * full days behind it; null while it is still being learned. It is the same
  * fact "What it knows about you" shows, so the target calculator and the page
  * never disagree.
  */

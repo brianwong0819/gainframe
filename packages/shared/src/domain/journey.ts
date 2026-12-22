@@ -6,6 +6,7 @@ import type { LocalDate } from '../schemas/row.ts'
 import type { Workout, WorkoutSet } from '../schemas/workout.ts'
 import { daysBetween, type DailyWeight, type TrendPoint, weightTrend } from './body-weight.ts'
 import { proteinMet } from './food-check.ts'
+import { mainMealCount } from './full-days.ts'
 import { addDays, nutritionTotals } from './nutrition.ts'
 import { weekDates } from './week.ts'
 import type { FoodDay } from './weekly-snapshot.ts'
@@ -52,15 +53,20 @@ export function journeyLifts(input: {
     })
 }
 
+// A day with the number of its main meals, which tells a full day from one
+// logged in part (`fullDays`).
+export type LoggedFoodDay = JourneyFoodDay & { mainMeals: number }
+
 // The protein and energy of each day with a live meal.
 export function journeyFoodDays(
   meals: readonly Meal[],
   items: readonly MealItem[],
-): JourneyFoodDay[] {
+): LoggedFoodDay[] {
   const itemsByMeal = Map.groupBy(items, ({ mealId }) => mealId)
   return [...Map.groupBy(meals, ({ localDate }) => localDate)].map(([localDate, day]) => ({
     localDate,
     meals: day.length,
+    mainMeals: mainMealCount(day.map(({ mealType }) => mealType)),
     ...nutritionTotals(day.flatMap(({ id }) => itemsByMeal.get(id) ?? [])),
   }))
 }

@@ -103,17 +103,7 @@ export function StrengthChart({
       snaps={snaps}
       reading={reading}
       onRead={onRead}
-      overlay={({ x, y }) =>
-        read !== undefined && (
-          <circle
-            cx={x(at(read.localDate))}
-            cy={y(value(read))}
-            r={7}
-            className="fill-none stroke-ink"
-            strokeWidth={2}
-          />
-        )
-      }
+      dot={read && { value: value(read), className: 'size-16 border-ink' }}
     >
       {series}
     </Plot>

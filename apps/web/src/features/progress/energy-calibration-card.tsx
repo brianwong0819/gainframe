@@ -14,7 +14,7 @@ import { type ReactNode, useCallback, useState } from 'react'
 
 import { liveBodyMetrics } from '@/db/body-metrics'
 import { db, repositories } from '@/db/client'
-import { foodDay } from '@/db/food'
+import { intakeByDay } from '@/db/food'
 import { currentProfile, saveKcalTarget } from '@/db/profile'
 import { useLiveQuery } from '@/db/use-live-query'
 import { RateVerdict } from '@/features/body/weight-card'
@@ -46,13 +46,12 @@ export function EnergyCalibrationCard({
   const read = useCallback(async () => {
     const [profile, rows] = await Promise.all([currentProfile(db), liveBodyMetrics(db)])
     if (profile === undefined) return null
-    const dates = Array.from({ length: DAYS }, (_, index) => addDays(today, index - DAYS))
-    const foodDays = await Promise.all(dates.map((date) => foodDay(db, date)))
+    const foodDays = await intakeByDay(db, addDays(today, -DAYS), addDays(today, -1))
     const weights = dailyWeights(rows)
     const calibration = energyCalibration({
       today,
       weights,
-      foodDays: foodDays.map(({ meals, totals }) => ({ ...totals, meals: meals.length })),
+      foodDays,
       kcalTarget: profile.kcalTarget,
       phase: profile.phase,
       // A profile backed up before sync version 11 arrives without the time;
@@ -114,7 +113,7 @@ export function EnergyCalibrationCard({
       <>
         {verdict}
         <p className="text-body">
-          {t('logMore', { logged: calibration.loggedDays, min: calibration.minLoggedDays })}
+          {t('logMore', { full: calibration.fullDays, min: calibration.minLoggedDays })}
         </p>
         {foodLink(t('openFood'))}
       </>,
@@ -142,7 +141,7 @@ export function EnergyCalibrationCard({
       <p className="text-body">
         {t('change', {
           average: whole.format(calibration.averageKcal),
-          logged: calibration.loggedDays,
+          full: calibration.fullDays,
           from: whole.format(kcalTarget),
           to: whole.format(toKcal),
         })}

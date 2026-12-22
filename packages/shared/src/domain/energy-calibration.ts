@@ -3,6 +3,7 @@ import type { Phase } from '../schemas/profile.ts'
 import type { LocalDate } from '../schemas/row.ts'
 import { type DailyWeight, targetRate } from './body-weight.ts'
 import { foodCheck } from './food-check.ts'
+import { fullDays, type MealDay } from './full-days.ts'
 import { addDays, type NutritionTotals } from './nutrition.ts'
 
 const {
@@ -22,11 +23,11 @@ interface CalibrationBase {
   direction: 1 | -1
   kgPerWeek: number
   pctPerWeek: number
-  loggedDays: number
+  fullDays: number
 }
 
 export type EnergyCalibration =
-  // Too few days with a meal to tell the target from the eating.
+  // Too few full days to tell the target from the eating.
   | (CalibrationBase & { kind: 'logMore'; minLoggedDays: number })
   // The intake fell short of the target in the needed direction: eat to the
   // target before changing it.
@@ -68,17 +69,17 @@ export function weightRate(
 
 /**
  * Whether the energy target should change (M4-11): when the weight trend of
- * the last three weeks is outside the phase's target rate, the food log of
- * the same span decides between asking for a fuller log, asking to eat to the
- * target, and suggesting a new target one step away. Null when there is
- * nothing to say: no phase, targets set too recently to judge, too few
- * weigh-ins, or a trend on target. `foodDays` are the `days` days before
- * today; `targetsSince` is the day the targets were last set.
+ * the last three weeks is outside the phase's target rate, the full days of
+ * food (`fullDays`) in the same span decide between asking for a fuller log,
+ * asking to eat to the target, and suggesting a new target one step away.
+ * Null when there is nothing to say: no phase, targets set too recently to
+ * judge, too few weigh-ins, or a trend on target. `foodDays` are the `days`
+ * days before today; `targetsSince` is the day the targets were last set.
  */
 export function energyCalibration(input: {
   today: LocalDate
   weights: readonly DailyWeight[]
-  foodDays: readonly (NutritionTotals & { meals: number })[]
+  foodDays: readonly (NutritionTotals & MealDay)[]
   kcalTarget: number
   phase: Phase | null
   targetsSince: LocalDate
@@ -97,8 +98,8 @@ export function energyCalibration(input: {
   if (pctPerWeek >= min && pctPerWeek <= max) return null
 
   const direction = pctPerWeek < min ? 1 : -1
-  const check = foodCheck(input.foodDays, { proteinG: 0, kcal: kcalTarget })
-  const base = { direction, kgPerWeek, pctPerWeek, loggedDays: check.loggedDays } as const
+  const check = foodCheck(fullDays(input.foodDays).full, { proteinG: 0, kcal: kcalTarget })
+  const base = { direction, kgPerWeek, pctPerWeek, fullDays: check.loggedDays } as const
   if (check.loggedDays < minLoggedDays) return { ...base, kind: 'logMore', minLoggedDays }
 
   const averageKcal = kcalTarget + check.kcalVsTarget

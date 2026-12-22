@@ -4,6 +4,7 @@ import {
   addDays,
   domainConfig,
   foodCheck,
+  fullDays,
   type LocalDate,
   type Phase,
   type RateStatus,
@@ -12,7 +13,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useCallback } from 'react'
 
 import { db } from '@/db/client'
-import { foodDay } from '@/db/food'
+import { intakeByDay } from '@/db/food'
 import { currentTargets } from '@/db/profile'
 import { useLiveQuery } from '@/db/use-live-query'
 import { Chevron } from '@/ui/chevron'
@@ -22,8 +23,8 @@ const { days: SPAN, minLoggedDays, closeKcal } = domainConfig.foodCheck
 
 /**
  * "Compare with the food log" on the weight page ("Progress charts" in
- * docs/design-system.md): over the fourteen days before today, the average
- * energy against the daily target and the days the protein target was met,
+ * docs/design-system.md): over the full days (`fullDays`) of the fourteen
+ * before today, the average energy against the daily target and the days the protein target was met,
  * and, while gaining, the likely cause when the weight moves too slowly or
  * too fast. Hidden until daily targets are set.
  */
@@ -42,13 +43,9 @@ export function FoodCheckCard({
   const read = useCallback(async () => {
     const targets = await currentTargets(db)
     if (targets === null) return null
-    const dates = Array.from({ length: SPAN }, (_, index) => addDays(today, index - SPAN))
-    const days = await Promise.all(dates.map((date) => foodDay(db, date)))
+    const days = await intakeByDay(db, addDays(today, -SPAN), addDays(today, -1))
     return {
-      check: foodCheck(
-        days.map(({ meals, totals }) => ({ ...totals, meals: meals.length })),
-        targets,
-      ),
+      check: foodCheck(fullDays(days).full, targets),
       kcalTarget: targets.kcal,
     }
   }, [today])
@@ -83,12 +80,12 @@ export function FoodCheckCard({
           {cause !== null && <p className="text-body font-semibold">{cause}</p>}
           <p className={cause === null ? 'text-body' : 'text-label text-ink-2'}>
             {t(`energy.${energy}`, { kcal: whole.format(gap) })}
-            {t('protein', { met: check.proteinMetDays, logged: check.loggedDays })}
+            {t('protein', { met: check.proteinMetDays, full: check.loggedDays })}
           </p>
         </>
       ) : (
         <p className="text-body text-ink-2">
-          {t('notEnough', { logged: check.loggedDays, min: minLoggedDays })}
+          {t('notEnough', { full: check.loggedDays, min: minLoggedDays })}
         </p>
       )}
       <PressableLink

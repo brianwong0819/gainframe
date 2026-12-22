@@ -109,9 +109,16 @@ export const domainConfig = {
   },
   // The weight page's comparison with the food log ("Progress charts" in
   // docs/design-system.md): the days it looks back over, ending yesterday; the
-  // logged days below which it asks for more instead of averaging; and the gap
-  // from the energy target that still reads as on target.
+  // full days (`fullDay`) below which it asks for more instead of averaging;
+  // and the gap from the energy target that still reads as on target.
   foodCheck: { days: 14, minLoggedDays: 4, closeKcal: 50 },
+  // Which logged days count as a full day of eating (M9-05): the user usually
+  // eats three main meals when at least `usualShare` of the logged days hold
+  // all three (more than the two weekend days of a week), else
+  // `minMainMeals`. A day with fewer than usual counts only from
+  // `fewerMealsKcalShare` of the energy of a usual day: a day without
+  // breakfast can reach it, a day without dinner rarely does.
+  fullDay: { minMainMeals: 2, usualShare: 1 / 3, fewerMealsKcalShare: 0.75 },
   // The meal type a new meal gets from the hour it is logged, on the device's
   // clock: each type starts at its hour and runs to the next. Hours before
   // breakfast count as a snack (supper).
@@ -193,8 +200,8 @@ export const domainConfig = {
   // daily weights of the last `days` days, today included; it needs
   // `minWeighIns` weigh-ins at least `minSpanDays` apart (so the latest is
   // within the last week). The food log is the `days` days before today, of which
-  // `minLoggedDays` must have a meal. Intake more than `followKcal` short of
-  // the target in the needed direction means the target was not eaten, so it
+  // `minLoggedDays` must be full days (`fullDay`). Intake more than
+  // `followKcal` short of the target in the needed direction means the target was not eaten, so it
   // is not changed. A suggestion moves the target by `stepKcal`, from the
   // target or from the intake when that is already past it, rounded to
   // `roundKcal`. Targets set within the last `days` days are left to settle.
@@ -343,14 +350,14 @@ export const domainConfig = {
     paceWeeks: 12,
     paceMinPoints: 4,
     paceMinDays: 28,
-    // Maintenance energy: the mean intake of the finished days with a meal in
+    // Maintenance energy: the mean intake of the finished full days (`fullDay`) in
     // the last `energyDays` days, less the weight trend over them at
-    // `kcalPerKg`, once `energyMinFoodDays` days are logged and the trend
+    // `kcalPerKg`, once there are `energyMinFoodDays` of them and the trend
     // holds (`weightRate`). 7700 kcal a kg is the usual rule of thumb for body
     // weight change (Hall 2008, Int J Obes 32:573), an average over fat and
     // lean tissue. Weekend protein compares Saturday and Sunday with the
-    // weekdays over the last `proteinDays` days, needing `proteinMinWeekend`
-    // weekend days and `proteinMinWeekdays` weekdays with a meal. The usual
+    // weekdays over the full days of the last `proteinDays` days, needing
+    // `proteinMinWeekend` weekend days and `proteinMinWeekdays` weekdays. The usual
     // breakfast is the food in at least `breakfastShare` of the breakfasts of
     // the last `breakfastDays` days, from `breakfastMin` breakfasts.
     energyDays: 28,
