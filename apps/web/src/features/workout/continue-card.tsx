@@ -9,6 +9,7 @@ import { PressableLink } from '@/ui/pressable'
 import { exerciseName } from '../exercises/library'
 import { selectedSet } from './active-workout'
 import { findExercise } from './exercise-info'
+import { setName } from './set-text'
 import { SetProgress, useElapsedS, useWorkoutDay } from './session-header'
 
 // The workout in progress on the Workout tab: what is being done, for how
@@ -45,7 +46,7 @@ export function ContinueCard({
           {next
             ? t('nextSet', {
                 name: exerciseName(findExercise(next.exerciseId, custom), locale),
-                n: next.n,
+                set: setName(next, t),
               })
             : t('progress', { exercises: state.slots.length, done })}
         </span>

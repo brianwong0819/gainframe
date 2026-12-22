@@ -141,7 +141,8 @@ export function totalVolumeKg(sets: readonly WorkoutSet[], rules: LoadRules): nu
 
 // The completed sets of `exerciseId` from the latest workout that started before
 // `before` (an instant), in position order; empty if there is none. Deleted
-// workouts and sets are skipped, and so are workouts with no completed set of it.
+// workouts and sets are skipped, and so are workouts with no completed set of it
+// or only warm-ups.
 export function previousPerformance(input: {
   exerciseId: string
   before: string
@@ -156,12 +157,12 @@ export function previousPerformance(input: {
     list.push(set)
     setsByWorkout.set(set.workoutId, list)
   }
+  const lifted = (workoutId: string) =>
+    withoutWarmUps(setsByWorkout.get(workoutId) ?? []).length > 0
   const latest = input.workouts
     .filter(
       (workout) =>
-        workout.deletedAt === null &&
-        Date.parse(workout.startedAt) < cutoff &&
-        setsByWorkout.has(workout.id),
+        workout.deletedAt === null && Date.parse(workout.startedAt) < cutoff && lifted(workout.id),
     )
     .reduce<Workout | null>(
       (best, workout) =>
@@ -172,6 +173,10 @@ export function previousPerformance(input: {
     )
   if (latest === null) return []
   return (setsByWorkout.get(latest.id) ?? []).toSorted((a, b) => a.position - b.position)
+}
+
+export function withoutWarmUps(sets: readonly WorkoutSet[]): WorkoutSet[] {
+  return sets.filter(({ kind }) => kind !== 'warmup')
 }
 
 export type SetValues = Pick<WorkoutSet, 'kind' | 'weightKg' | 'reps'>
@@ -189,12 +194,16 @@ export function bestWeightKg(sets: readonly WorkoutSet[]): number | null {
 // last time (`previous`, from `previousPerformance`); past last time's count it
 // repeats the slot's own last set, then last time's last set; an exercise never
 // done before starts from `domainConfig.firstSet`. `current` is the slot's sets
-// in position order, deleted ones excluded.
+// in position order, deleted ones excluded. Warm-ups are left out on both
+// sides: a plan day's sets are working sets, and a warm-up of last time must
+// not take the place of one (today's are offered anew, `warmUpOffer`).
 export function nextSetValues(
   previous: readonly WorkoutSet[],
   current: readonly WorkoutSet[],
 ): SetValues {
-  const source = previous[current.length] ?? current.at(-1) ?? previous.at(-1)
+  const last = withoutWarmUps(previous)
+  const mine = withoutWarmUps(current)
+  const source = last[mine.length] ?? mine.at(-1) ?? last.at(-1)
   if (source === undefined) return { kind: 'working', ...domainConfig.firstSet }
   return { kind: source.kind, weightKg: source.weightKg, reps: source.reps }
 }
@@ -204,10 +213,11 @@ export function nextSetValues(
 // weight a set starts at when the exercise was never done. A plan day lays
 // out all its sets before any weight is known, so without this each set of a
 // new exercise is typed again. A set that already has a weight, from last time
-// or typed by the user, is never changed. `slotSets` are the slot's live sets.
+// or typed by the user, is never changed, and a warm-up's weight is not the
+// one to lift. `slotSets` are the slot's live sets.
 export function setsTakingWeight(done: WorkoutSet, slotSets: readonly WorkoutSet[]): WorkoutSet[] {
   const unset = domainConfig.firstSet.weightKg
-  if (done.weightKg === unset) return []
+  if (done.weightKg === unset || done.kind === 'warmup') return []
   return slotSets.filter(
     (set) => set.position > done.position && set.completedAt === null && set.weightKg === unset,
   )
@@ -217,8 +227,9 @@ export function setsTakingWeight(done: WorkoutSet, slotSets: readonly WorkoutSet
 // set as stored before the edit): the later sets of its slot that are not done
 // and still at the old weight, which they were most likely prefilled with or
 // carried from it. A set with any other weight was chosen on purpose and is
-// left alone, as is everything when the edited set is not done, because its
-// later sets are then edited one by one in the set panel.
+// left alone; a warm-up is followed only by warm-ups. Nothing follows when the
+// edited set is not done, because its later sets are then edited one by one in
+// the set panel.
 export function setsFollowingWeight(
   before: WorkoutSet,
   slotSets: readonly WorkoutSet[],
@@ -228,7 +239,8 @@ export function setsFollowingWeight(
     (set) =>
       set.position > before.position &&
       set.completedAt === null &&
-      set.weightKg === before.weightKg,
+      set.weightKg === before.weightKg &&
+      (before.kind !== 'warmup' || set.kind === 'warmup'),
   )
 }
 

@@ -1,6 +1,6 @@
 'use client'
 
-import type { WeightUnit, WorkoutSet } from '@gainframe/shared'
+import { type WeightUnit, type WorkoutSet, withoutWarmUps } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 
 import type { SwapOption } from '@/db/workout-session'
@@ -32,12 +32,15 @@ export function SwapExercise({
   const tEquipment = useTranslations('equipment')
   const locale = useLocale()
   const done = sets.filter(({ completedAt }) => completedAt !== null).length
+  // The new exercise takes the sets to do without the warm-ups, at least one.
+  const toDo = sets.filter(({ completedAt }) => completedAt === null)
+  const left = Math.max(1, withoutWarmUps(toDo).length)
 
   return (
     <section className="flex flex-col gap-8">
       <h3 className="text-body font-semibold">{t('swap')}</h3>
       <p className="text-label text-ink-2">
-        {done > 0 ? t('swapHintDone', { done, name, left: sets.length - done }) : t('swapHint')}
+        {done > 0 ? t('swapHintDone', { done, name, left }) : t('swapHint')}
       </p>
       <ul className="rounded-group bg-sunk px-16">
         {options.map(({ exercise, last }) => (

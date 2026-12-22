@@ -51,12 +51,12 @@ test('a logged set and an open workout survive a reload', async ({ page }) => {
   await page.goto('/')
   await expect(page).toHaveURL(/\/workout\/session\/?$/)
   await expect(page.getByRole('heading', { name: '训练中' })).toBeVisible()
-  const row = page.getByRole('button', { name: '组 1', exact: true })
+  const row = page.getByRole('button', { name: '热身 1', exact: true })
   await expect(row).toContainText('62.5')
   await expect(row).toContainText('9')
   await expect(row).toContainText('热')
   await expect(page.getByText('座椅第 4 格')).toBeVisible()
-  await expect(page.getByRole('button', { name: '取消完成第 1 组' })).toBeVisible()
+  await expect(page.getByRole('button', { name: '取消完成热身第 1 组' })).toBeVisible()
 })
 
 test('a ticked set is corrected from its row, and later sets follow', async ({ page }) => {

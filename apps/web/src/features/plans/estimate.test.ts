@@ -35,14 +35,28 @@ describe('plan day estimate', () => {
 })
 
 describe('workout time left', () => {
-  const open = (durationS: number | null) => ({ completedAt: null, durationS })
-  const done = { completedAt: '2026-12-21T10:00:00.000Z', durationS: null }
+  const kind = 'working' as const
+  const open = (durationS: number | null) => ({ completedAt: null, durationS, kind })
+  const done = { completedAt: '2026-12-21T10:00:00.000Z', durationS: null, kind }
   const slot = (exerciseId: string) => ({ exerciseId, restS: null, supersetGroup: null })
 
   it('counts a lifting set as 45 s and its rest', () => {
     expect(
       estimateRemainingS([{ slot: slot(BENCH), sets: [done, open(null), open(null)] }], []),
     ).toBe(2 * (45 + 180))
+  })
+
+  it('counts a short rest after a warm-up', () => {
+    const warmUp = { ...open(null), kind: 'warmup' as const }
+    const sets = [warmUp, warmUp, open(null)]
+    expect(estimateRemainingS([{ slot: slot(BENCH), sets }], [])).toBe(3 * 45 + 2 * 60 + 180)
+    // In a superset they are no rounds of it.
+    const member = { ...slot(BENCH), supersetGroup: 0 }
+    const superset = [
+      { slot: member, sets },
+      { slot: member, sets: [open(null)] },
+    ]
+    expect(estimateRemainingS(superset, [])).toBe(4 * 45 + 2 * 60 + 180)
   })
 
   it("counts a hold's and a cardio bout's own time, cardio with no rest", () => {

@@ -103,6 +103,39 @@ export const domainConfig = {
     ],
     regainShare: 0.5,
   },
+  // Warm-up sets (M9-09), by the weight of the first working set: shares of it
+  // with fewer reps as they get heavier. 40, 60 and 80% is the usual ramp of
+  // logging apps; a warm-up that reaches 80% of the training load prepared
+  // trained men better than one at 40% alone (Ribeiro et al. 2020,
+  // doi:10.3390/ijerph17186882), so a muscle that is already warm keeps the
+  // heaviest set. Under the first weight a warm-up is not worth its time. `bar`
+  // is the empty bar in each unit; `bodyweightReps` the set without the added
+  // load; `restS` the most a rest after a warm-up lasts.
+  warmUp: {
+    ramps: [
+      { fromKg: 10, cold: [{ share: 0.6, reps: 8 }], warm: [] },
+      {
+        fromKg: 20,
+        cold: [
+          { share: 0.5, reps: 8 },
+          { share: 0.75, reps: 5 },
+        ],
+        warm: [{ share: 0.75, reps: 5 }],
+      },
+      {
+        fromKg: 60,
+        cold: [
+          { share: 0.4, reps: 8 },
+          { share: 0.6, reps: 5 },
+          { share: 0.8, reps: 3 },
+        ],
+        warm: [{ share: 0.8, reps: 3 }],
+      },
+    ],
+    bar: { kg: 20, lb: 45 },
+    bodyweightReps: 5,
+    restS: 60,
+  },
   // The rest timer: one tap on -15 s / +15 s, and the rest for an exercise
   // that cannot be found (its default rest is unknown).
   rest: { stepS: 15, fallbackS: 90 },

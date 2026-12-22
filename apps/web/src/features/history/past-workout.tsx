@@ -1,6 +1,6 @@
 'use client'
 
-import { type Exercise, exerciseLogType } from '@gainframe/shared'
+import { type Exercise, exerciseLogType, numberSets } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
@@ -57,7 +57,7 @@ export function PastWorkout({ state }: { state: WorkoutSummaryDetail }) {
         state={state}
         setList={({ sets: done }, setText) => (
           <ol className="flex flex-col gap-4">
-            {done.map((set, index) => (
+            {numberSets(done).map(({ set, n }) => (
               <li key={set.id}>
                 <SwipeRow
                   open={swipedId === set.id}
@@ -71,13 +71,16 @@ export function PastWorkout({ state }: { state: WorkoutSummaryDetail }) {
                   }}
                 >
                   <SetRow
-                    n={index + 1}
+                    n={n}
                     text={setText(set)}
                     kind={set.kind === 'working' ? null : tKind(set.kind)}
-                    label={t('editSet', { n: index + 1, set: setText(set) })}
+                    label={t(set.kind === 'warmup' ? 'editWarmUp' : 'editSet', {
+                      n,
+                      set: setText(set),
+                    })}
                     onEdit={() => {
                       setSwipedId(null)
-                      setEditing({ setId: set.id, n: index + 1 })
+                      setEditing({ setId: set.id, n })
                       setSheetOpen(true)
                     }}
                   />
@@ -103,7 +106,7 @@ export function PastWorkout({ state }: { state: WorkoutSummaryDetail }) {
         closeLabel={tWorkout('close')}
         title={
           editedSet && editing
-            ? t('setTitle', {
+            ? t(editedSet.kind === 'warmup' ? 'warmUpTitle' : 'setTitle', {
                 n: editing.n,
                 name: exerciseName(findExercise(editedSet.exerciseId, custom), locale),
               })

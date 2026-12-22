@@ -12,7 +12,9 @@ import {
   totalVolumeKg,
   type Workout,
   type WorkoutSet,
+  leadingWarmUps,
   loadRules,
+  numberSets,
 } from '@gainframe/shared'
 import { AnimatePresence } from 'motion/react'
 import { useLocale, useTranslations } from 'next-intl'
@@ -41,7 +43,7 @@ import { markJustFinished } from './just-finished'
 import { prepareRestCue, watchRestCue } from './rest-cue'
 import { createRestAlarmSender, watchRestAlarm } from './rest-alarm'
 import { type NextSet, RestPanel, RestPill, useRest } from './rest-timer'
-import { setTextFor } from './set-text'
+import { setName, setTextFor } from './set-text'
 import { SessionHeader } from './session-header'
 import { SetDetails } from './set-details'
 import { SetFields } from './set-fields'
@@ -88,9 +90,9 @@ export function selectedSet(state: ActiveWorkoutState, chosenId: string | null) 
   const sets = setOrder(
     state.slots.map(({ slot, sets }) => ({
       slot,
-      sets: sets.map((set, index) => ({
-        set,
-        n: index + 1,
+      sets: numberSets(sets).map((row) => ({
+        ...row,
+        kind: row.set.kind,
         exerciseId: slot.exerciseId,
         slotId: slot.id,
       })),
@@ -141,8 +143,7 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
     ? {
         set: selected.set,
         name: nameOf(selected.exerciseId),
-        n: selected.n,
-        of: state.slots.find(({ slot }) => slot.id === selected.slotId)?.sets.length ?? selected.n,
+        place: `${setName(selected, t)}/${String(selected.of)}`,
         text: setTextFor(
           findExercise(selected.exerciseId, custom),
           unitOf(selected.exerciseId),
@@ -265,7 +266,7 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
       setId: set.id,
       anchor,
       round,
-      next: sets.findIndex(({ id }) => id === set.id) + 1,
+      next: sets.findIndex(({ id }) => id === set.id) + 1 - leadingWarmUps(sets),
       superset: labels.has(set.workoutExerciseId),
     })
   }
@@ -279,6 +280,8 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
     sheet?.kind === 'set'
       ? state.slots.flatMap(({ sets }) => sets).find((set) => set.id === sheet.setId)
       : undefined
+  const sheetSetName =
+    sheet?.kind === 'set' ? setName({ warmUp: sheetSet?.kind === 'warmup', n: sheet.n }, t) : ''
   const sheetSlot =
     sheet?.kind === 'actions' ? state.slots.find(({ slot }) => slot.id === sheet.slotId) : undefined
   const sheetSuperset =
@@ -295,11 +298,9 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
     swap: t('swapTitle'),
     finish: t('finishTitle'),
     set:
-      sheet?.kind === 'set'
-        ? sheetSet !== undefined && sheetSet.completedAt !== null
-          ? `${nameOf(sheetSet.exerciseId)} · ${t('colSet')} ${String(sheet.n)}`
-          : `${t('colSet')} ${String(sheet.n)}`
-        : '',
+      sheetSet !== undefined && sheetSet.completedAt !== null
+        ? `${nameOf(sheetSet.exerciseId)} · ${sheetSetName}`
+        : sheetSetName,
     actions: sheetSlot ? nameOf(sheetSlot.slot.exerciseId) : '',
     rest: t('restTitle'),
     superset: t('supersetSheetTitle', { letter: sheetSuperset?.letter ?? '' }),
@@ -341,6 +342,23 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
             setChosenId(set.id)
           })
         }}
+        onAddWarmUps={() => {
+          // The panel turns to the warm-ups when it stands on this exercise,
+          // and stays where it is when they are for another one.
+          const here = selected?.slotId === slotId
+          void workoutSession.addWarmUps(slotId).then((first) => {
+            if (here && first !== null) setChosenId(first.id)
+          })
+        }}
+        onRemoveWarmUps={() => {
+          if (selected?.slotId === slotId && selected.warmUp) {
+            const next = slotState.sets.find(
+              ({ kind, completedAt }) => kind !== 'warmup' && completedAt === null,
+            )
+            setChosenId(next?.id ?? null)
+          }
+          void workoutSession.removeWarmUps(slotId)
+        }}
       />
     )
   }
@@ -349,11 +367,11 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
   // not finished, out of the most sets any member has.
   function roundOf(slotIds: readonly string[]): string {
     const members = state.slots.filter(({ slot }) => slotIds.includes(slot.id))
-    const rounds = Math.max(...members.map(({ sets }) => sets.length))
+    const rounds = Math.max(...members.map(({ sets }) => sets.length - leadingWarmUps(sets)))
     const finished = Math.min(
       ...members.map(({ sets }) => {
         const next = sets.findIndex((set) => set.completedAt === null)
-        return next === -1 ? sets.length : next
+        return Math.max(0, (next === -1 ? sets.length : next) - leadingWarmUps(sets))
       }),
     )
     return t('supersetRound', { round: Math.min(finished + 1, rounds), rounds })
@@ -426,9 +444,7 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
             key={selected.set.id}
             set={selected.set}
             n={selected.n}
-            of={
-              state.slots.find(({ slot }) => slot.id === selected.slotId)?.sets.length ?? selected.n
-            }
+            place={`${setName(selected, t)}/${String(selected.of)}`}
             exerciseId={selected.exerciseId}
             exercise={findExercise(selected.exerciseId, custom)}
             supersetLabel={labels.get(selected.slotId) ?? null}
@@ -542,9 +558,11 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
         {sheet?.kind === 'ahead' && (
           <AheadConfirm
             body={
-              sheet.superset
-                ? t('aheadRound', { round: sheet.round, next: sheet.next })
-                : t('aheadSet', { n: sheet.round })
+              sheet.round === 0
+                ? t('aheadWarmUp')
+                : sheet.superset
+                  ? t('aheadRound', { round: sheet.round, next: sheet.next })
+                  : t('aheadSet', { n: sheet.round })
             }
             resting={rest !== null}
             onConfirm={() => {
