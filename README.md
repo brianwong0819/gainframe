@@ -126,4 +126,3 @@ pnpm db:down                              # stop the database (data is kept in a
 | [Security](docs/security.md) | the security review and the accepted risks |
 | [Design system](docs/design-system.md) | tokens, motion, usability rules |
 | [Lessons](docs/LESSONS.md) | mistakes, their root causes and the check that prevents each one |
-| [CLAUDE.md](CLAUDE.md) | the working rules for Claude Code, the AI coding tool used on this project |
