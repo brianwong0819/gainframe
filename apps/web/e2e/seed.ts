@@ -23,6 +23,8 @@ export function uuidv7(ms: number): string {
 }
 
 // Puts the rows of each table; the page must have opened the database first.
+// Reload it afterwards: Dexie does not see this write, so a table the page has
+// already read whole is answered from Dexie's cache, without the new rows.
 export async function put(page: Page, tables: Record<string, unknown[]>) {
   await page.evaluate(
     (values) =>

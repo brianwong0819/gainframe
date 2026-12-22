@@ -34,6 +34,8 @@ async function seedWeighIns(page: Page) {
     }
   })
   await put(page, { bodyMetrics: rows })
+  // Dexie keeps the weigh-ins Today has just read and does not see this write.
+  await page.reload()
 }
 
 test('dragging along the weight chart reads each day without a long frame @timing', async ({

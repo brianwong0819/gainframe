@@ -54,7 +54,8 @@ Short on purpose. If a rule here is enforceable by ESLint, TypeScript or CI, it 
   - Swipes and drags dispatch touch pointer events (`swipeLeft` in `e2e/history.spec.ts`); Playwright's mouse in emulated WebKit ends a drag as a click (L-029).
   - Offline is a server the test owns being shut down (`e2e/site-server.ts`); in WebKit `context.setOffline` and `context.route` also block navigations the service worker would answer (L-033).
   - On a page made of cards from several features (Today, Progress), locate an element inside its card (a `section` filtered by its heading), not by its label on the whole page: another card may use the same label (L-058).
-  - Run a new or changed spec locally with `--repeat-each 5` before pushing (L-024).
+  - Reload the page after seeding it with `put` (`e2e/seed.ts`): Dexie does not see that write and may answer from its cache (L-093).
+  - Run a new or changed spec locally with `--repeat-each 5` before pushing (L-024), and the `@timing` specs of a page whose reads changed, with one worker (L-093).
   - A spec that fails and then passes on a re-run is a defect, not noise: log its requests and navigations (`page.on('request')`, `framenavigated`, `load`) to find what differed before changing the test (L-041).
   - A spec that needs an exercise missing from the library, or a set number of search results, says so in a comment; a change to the built-in catalog runs the specs that search it (`grep -l searchbox apps/web/e2e`) before pushing (L-036).
   - A test that samples an animation frame by frame takes its first sample from the DOM change that starts the animation (a `MutationObserver`), not from the first `requestAnimationFrame` after the action: on a slow runner that frame is late (L-034).
