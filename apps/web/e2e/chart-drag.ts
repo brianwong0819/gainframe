@@ -5,6 +5,7 @@ import { z } from 'zod'
 // every animation frame during the drag is timed here (WebKit in CI). A shared
 // CI runner drops a stray frame now and then, so the 95th percentile is judged,
 // and a single frame fails only when a person would see it as a stall (L-054).
+// The tests that call this are tagged @timing, which CI runs with one worker.
 const P95_FRAME_MS = 34
 const STALL_FRAME_MS = 100
 const MIN_MOVES = 40

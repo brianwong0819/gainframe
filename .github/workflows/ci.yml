@@ -163,12 +163,20 @@ jobs:
           SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
         # iPhone SE is the smallest WebKit screen, Galaxy S24 the narrowest
         # Chromium one; names from apps/web/e2e/devices.ts.
+        #
+        # The specs tagged @timing measure frames, so they run after the others
+        # with one worker: a second browser drawing on the same runner made each
+        # frame up to twice as long (L-056).
         run: |
+          projects=()
           if [ "${EVENT}" = "pull_request" ]; then
-            pnpm test:e2e --shard "${SHARD}" --project "iPhone SE" --project "Galaxy S24"
-          else
-            pnpm test:e2e --shard "${SHARD}"
+            projects=(--project "iPhone SE" --project "Galaxy S24")
           fi
+          status=0
+          pnpm test:e2e --shard "${SHARD}" "${projects[@]}" --grep-invert @timing || status=1
+          PLAYWRIGHT_HTML_OUTPUT_DIR=playwright-report/timing \
+            pnpm test:e2e --shard "${SHARD}" "${projects[@]}" --grep @timing --workers 1 || status=1
+          exit "${status}"
       - name: Upload the report with screenshots
         if: ${{ !cancelled() && steps.scope.outputs.app != 'false' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

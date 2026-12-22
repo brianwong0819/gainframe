@@ -80,7 +80,7 @@ async function seedBench(page: Page) {
   await put(page, { workouts, workoutExercises: slots, workoutSets: sets })
 }
 
-test('the exercise page charts the best set of each workout and reads it smoothly', async ({
+test('the exercise page charts the best set of each workout and reads it smoothly @timing', async ({
   page,
 }) => {
   await seedBench(page)
