@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import {
   applyEstimate,
+  changeTargets,
   currentProfile,
   currentTargets,
   latestBodyFat,
@@ -71,6 +72,18 @@ describe('daily targets', () => {
     })
     expect(await db.profiles.count()).toBe(1)
     expect(await db.outbox.count()).toBe(2)
+  })
+
+  it('works out each change from the targets the one before it stored', async () => {
+    await saveTargets(db, repos, fixed(140, 2800))
+    const raise = () =>
+      changeTargets(db, repos, (profile) => {
+        if (profile === undefined) throw new Error('expected a stored profile')
+        return fixed(profile.proteinValue + 5, profile.kcalTarget)
+      })
+    await Promise.all([raise(), raise()])
+
+    expect((await currentProfile(db))?.proteinValue).toBe(150)
   })
 
   it('reads the latest of two profiles made on two devices, and writes to it', async () => {

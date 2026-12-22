@@ -75,6 +75,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-073 · 2026-12-22 · food · Two quick taps on a daily target counted once
+- **What happened:** two + taps in the daily targets sheet raised 140 g to 145 g, not 150 g. Measured in Chromium while looking into a one-off iPhone SE failure of `food.spec.ts` in CI; that the two share a cause is not confirmed in WebKit.
+- **Root cause:** the stepper added its step to the value last read from Dexie, so a tap that landed before the re-read repeated the one before it.
+- **Fix:** PR `m9/04-target-taps`: `changeTargets` works out each step from the profile read inside the save transaction.
+- **Prevention:** `e2e/food.spec.ts` taps twice in one task; the rule is in "React" in `docs/conventions.md`.
+- **Status:** guarded for the targets sheet, documented elsewhere
+
 ### L-072 · 2026-12-17 · workout · Reps reset to the bottom of the range after a workout at the top
 - **What happened:** bw did dumbbell bench 22.5 kg × 8 on all four sets (plan range 6–8); the next workout prefilled 6 reps on every set. Seen on bw's phone.
 - **Root cause:** `createSet` replaced last time's reps with the plan's `repsMin` whenever the progression was not `building` or `moreReps`: with the suggestion turned off, with only some sets at the top, or after a held weight. M4-15's ROADMAP entry said that with the suggestion off "sets start exactly as last time", but its test checked only the weights, so the reps went unchecked.
