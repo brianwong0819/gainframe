@@ -33,12 +33,13 @@ import { messages } from './messages.ts'
 import { notifyUser } from './subscriptions.ts'
 import type { SendNotification } from './web-push.ts'
 
-// The nudge job (M5-03): EventBridge Scheduler starts it every 30 minutes
-// (infra/modules/scheduler). For each user with a device to notify and a time
-// zone, inside the evening window of that zone (longer for a user who usually
-// trains late, `proteinNudgeEndHour`), it runs the evening protein
-// rule (`proteinNudge`, the push form of Today's verdict line) on the day's
-// synced rows and pushes at most once a day, recorded in `nudges`.
+// The nudge job (M5-03): EventBridge Scheduler starts it every 30 minutes in
+// the evening, Malaysia time (infra/modules/scheduler). For each user with a
+// device to notify and a time zone, inside the evening window of that zone
+// (longer for a user who usually trains late, `proteinNudgeEndHour`), it runs
+// the evening protein rule (`proteinNudge`, the push form of Today's verdict
+// line) on the day's synced rows and pushes at most once a day, recorded in
+// `nudges`.
 export const nudgeConfig = {
   rule: 'protein_after_session',
   // Worth nothing once the evening is over: kept for a phone that is off at

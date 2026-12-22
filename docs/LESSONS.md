@@ -75,6 +75,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-080 · 2026-12-22 · infra · The nudge job could use most of the database's free hours
+- **What happened:** the M9 review counted what wakes the database. Since M5-03 the nudge job had queried it every 30 minutes, day and night, on dev and prod: about 60 of the Neon project's 100 free CU-hours a month by calculation (the console's figure has not been read). Past 100, Neon suspends the database until the next month, and sync and the AI features stop with it.
+- **Root cause:** the schedule was checked against AWS's price (Scheduler and Lambda are free at this volume) and not against Neon's compute hours, although `docs/architecture.md` already kept `GET /api/health` off the database for that reason.
+- **Fix:** PR `m5/nudge-schedule-window`: the schedule runs from 18:00 to 22:30 Malaysia time, the only hours the rule can push in for a user there: ten runs a day instead of 48.
+- **Prevention:** `nudge-schedule.test.ts` keeps the schedule's hours equal to the rule's; "Cost watch" in `docs/infra.md` states the allowance and asks each new schedule for its cost.
+- **Status:** guarded for this schedule, documented for the next
+
 ### L-079 · 2026-12-22 · ci · One slow Ubuntu mirror held up a production fix
 - **What happened:** #353's run on `main` passed on five devices while the sixth sat in "Install browsers" for 17 minutes, close to its 20 minute timeout. #325's run on `main` the day before was cancelled after 25 minutes in the same step.
 - **Root cause:** the step downloads 222 MB of system packages. `azure.archive.ubuntu.com` served those two runners at 148 and 226 kB/s, against 24 MB/s normally. The runner image moves to another mirror when one stalls, not when it is slow. It happened to 2 of the last 121 device jobs, and six jobs a run meet it more often than one did.
