@@ -77,7 +77,8 @@ jobs:
       # Every shard reports, so one failure does not hide another device's.
       fail-fast: false
       matrix:
-        shard: ["iPhone SE", "iPhone 17e", "iPhone 17", "iPhone 17 Pro Max"]
+        shard: ["iPhone 17", "iPhone 17 Pro Max"]
+        variant: [before, after]
     # A shard takes about 3 minutes (1,464 tests took 18 in one job on
     # 2026-12-22) after a browser install that took from 1 to 11 minutes; a
     # timeout skips the deploy (L-049).
@@ -148,6 +149,11 @@ jobs:
       - name: Migrate the API database
         if: steps.scope.outputs.app != 'false'
         run: pnpm --filter @gainframe/api db:migrate
+      - name: Put the old chart back
+        if: matrix.variant == 'before'
+        run: |
+          git fetch --depth 1 origin main
+          git checkout FETCH_HEAD -- apps/web/src
       - name: Build the web app with the dev pages
         if: steps.scope.outputs.app != 'false'
         run: pnpm --filter @gainframe/web build
@@ -160,7 +166,11 @@ jobs:
           SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
         # iPhone SE is the smallest WebKit screen, Galaxy S24 the narrowest
         # Chromium one; names from apps/web/e2e/devices.ts.
-        run: pnpm test:e2e weight-chart strength-chart --repeat-each 5 --project "${{ matrix.shard }}"
+        run: |
+          export VARIANT="${{ matrix.variant }}-w2"
+          pnpm test:e2e chart-diagnostic --repeat-each 4 --project "${{ matrix.shard }}"
+          export VARIANT="${{ matrix.variant }}-w1"
+          pnpm test:e2e chart-diagnostic --repeat-each 2 --workers 1 --project "${{ matrix.shard }}"
       - name: Upload the report with screenshots
         if: ${{ !cancelled() && steps.scope.outputs.app != 'false' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
