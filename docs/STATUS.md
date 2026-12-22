@@ -2,9 +2,9 @@
 
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
-- **Milestone:** every milestone up to M7 is built; M9 has four more tasks (M9-08 to M9-11) and M8 has not started. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** M9-08 (swap an exercise mid-workout), the next of the "Next batch" in `docs/ROADMAP.md`, which gives the order.
-- **Last updated:** 2026-12-22 (M9-07)
+- **Milestone:** every milestone up to M7 is built; M9 has three more tasks (M9-09 to M9-11) and M8 has not started. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
+- **Current task:** M9-09 (warm-up sets), the next of the "Next batch" in `docs/ROADMAP.md`, which gives the order.
+- **Last updated:** 2026-12-22 (M9-08)
 
 ## Now
 
@@ -25,7 +25,7 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 - Plans: make a plan, start its next day from the Workout tab, finish, see the following day offered; add an exercise from its detail.
 - Screen on: during a workout the screen stays on on every tab (Today, Food), and stops staying on after the workout ends (L-064).
 - Rest timer: the cue and the blue pill on screen; the overdue rest after locking the phone or opening another app and coming back now beeps once (L-037); the cue still plays after switching away and back earlier in the workout (L-038).
-- Supersets: link two exercises in a workout and in a plan; the superset sheet opens to set rounds and rest; the rest opens only after the last exercise of each round; "加一轮" adds a set to each exercise.
+- Supersets: link two exercises in a workout and in a plan; the superset sheet opens to set rounds and rest; the rest opens only after the last exercise of each round; "加一轮" adds a set to each exercise. Swap (M9-08): in a workout, an exercise's ⋯ → a suggested exercise takes its place with the sets left, prefilled from your last time; ticked sets stay with the old one, "撤销" puts it back, and the plan is unchanged.
 - Finish: the plates and the "新纪录" tag feel right; the rest sheet's wait after a celebration is not annoying.
 - History: the swipe to delete does not fight vertical scrolling; editing a past set updates its figures.
 - Design review: the workout header and finish prompt, the Workout and Today tabs, the summary's comparison with last time, the compact history, the rest sheet's next set, the plan editor's pencil and day menu, and the library's best sets all read well and nothing is cut off.
@@ -69,6 +69,7 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 
 ## Follow-ups (noticed, not in scope yet)
 
+- Swap suggestions (M9-08) judge a similar movement by the secondary muscles in the library, so a pulldown may be offered an inverted row, which lists only the biceps. If bw meets a poor suggestion, review those muscles in `built-in-exercises.ts` (they also feed the muscle volume) before adding a movement field.
 - Body measurements (M4-18): the coach's tools, the weekly report and "Since day one" do not read them yet. M9-11 covers the coach.
 - Full days (M9-05): the weekly report, the plateau analysis, the protein page and the coach's nutrition tool still average every logged day, so a partly logged day pulls their energy and protein down. The first, second and last build their days on the server (`readFoodDays`), and the report's facts are covered by `pnpm eval:summary`; change them after its first real run.
 - Timed and cardio (M1-14): a custom cardio exercise has no MET, so it shows only the machine's energy figure; a MET choice in the form could close that if bw wants it.

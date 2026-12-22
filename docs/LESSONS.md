@@ -87,6 +87,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-085 · 2026-12-22 · workout · Splitting a superset broke readers that took a slot for a whole workout
+- **What happened:** `/code-review` on M9-08, before the PR: a superset swapped mid-way gives its partner a second slot in the same workout. The plateau rule then counted one workout as two, and the last-time column and the prefill of the partner's later rounds started again from last time's first set.
+- **Root cause:** the schema allows an exercise twice in a workout, but `latestSlots` and the prefill were written and tested with one slot each. The swap's own tests checked its rows, not the rules that read them.
+- **Fix:** PR `m9/08-swap-exercise`: `latestSlots` merges a workout's slots of an exercise; a slot that takes over later rounds reads last time from its own round on.
+- **Prevention:** a test for each reader (`plateau.test.ts`, `workout-session.test.ts`); "Tests" in `docs/conventions.md` asks for a case with two slots of one exercise.
+- **Status:** guarded for these readers, documented for the next
+
 ### L-084 · 2026-12-22 · workout · A weight rule was tested only with round weights and working sets
 - **What happened:** the first version of M9-07 passed its tests and was wrong at the edges: a 1 kg dumbbell was cut to 0 kg, a 40 kg lift climbed back to 37.5 kg and stopped, a drop set came out heavier than the sets before it, and two breaks close together raised the weight. Found by `/code-review` before the PR.
 - **Root cause:** the fixtures used 100 kg, working sets and one break, where every percentage lands on the weight step and the wrong versions agree with the right one.

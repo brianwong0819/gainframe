@@ -493,4 +493,20 @@ describe('latestSlots', () => {
     expect(result.map(({ range }) => range)).toEqual([null, range])
     expect(result.map(({ sets: done }) => done.map((s) => s.weightKg))).toEqual([[62.5], [60]])
   })
+
+  it('counts a workout with two slots of the exercise once', () => {
+    const old = slot('w-2026-11-20')
+    const first = slot('w-2026-11-27')
+    const second = slot('w-2026-11-27', { position: 2 })
+    const done = (of: WorkoutExercise, weightKg: number) =>
+      set({ workoutExerciseId: of.id, workoutId: of.workoutId, weightKg, reps: 8 })
+    const result = latestSlots({
+      exerciseId: 'bench',
+      workouts,
+      slots: [old, second, first],
+      sets: [done(old, 60), done(second, 65), done(first, 62.5)],
+      count: 2,
+    })
+    expect(result.map(({ sets }) => sets.map((s) => s.weightKg))).toEqual([[62.5, 65], [60]])
+  })
 })

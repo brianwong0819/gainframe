@@ -70,7 +70,8 @@ export const workoutExerciseSchema = syncedRowSchema
 
 // One set. `completedAt` is null while the set is planned but not yet done.
 // `workoutId` and `exerciseId` copy the slot's values when the set is created and
-// never change, so history and "last time" can query sets by exercise directly.
+// never change, so history and "last time" can query sets by exercise directly;
+// a set may move to another slot of the same exercise (a split superset, M9-08).
 // `position` orders the sets within their slot. For a bodyweight exercise
 // `weightKg` is the added load (0 = bodyweight only). A timed or cardio set
 // (M1-14) has 0 reps and its time in `durationS`; a cardio set also has 0 kg

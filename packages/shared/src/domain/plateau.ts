@@ -114,17 +114,18 @@ export function hasAddedLoad(input: {
   )
 }
 
-// One workout's slot of the exercise: the plan's rep range it copied (null for
-// an exercise added by hand) and its completed sets.
+// One workout's sets of the exercise: the plan's rep range its slot copied (null
+// for an exercise added by hand) and its completed sets.
 export interface SlotPerformance {
   range: RepRange | null
   sets: readonly WorkoutSet[]
 }
 
 /**
- * The exercise's slots in its latest `count` workouts, the latest first, each
- * with its completed sets in order. Deleted rows and slots with no completed
- * set are skipped.
+ * The exercise in its latest `count` workouts, the latest first, each with its
+ * completed sets in order. A workout with two slots of the exercise (one added
+ * twice, or a superset split by a swap, M9-08) counts once, with the later
+ * slot's range. Deleted rows and slots with no completed set are skipped.
  */
 export function latestSlots(input: {
   exerciseId: string
@@ -144,27 +145,24 @@ export function latestSlots(input: {
     list.push(set)
     setsBySlot.set(set.workoutExerciseId, list)
   }
-  return input.slots
-    .filter(
-      (slot) =>
-        slot.exerciseId === input.exerciseId &&
-        slot.deletedAt === null &&
-        started.has(slot.workoutId) &&
-        setsBySlot.has(slot.id),
-    )
-    .toSorted(
-      (a, b) =>
-        (started.get(b.workoutId) ?? 0) - (started.get(a.workoutId) ?? 0) ||
-        b.position - a.position,
-    )
+  const byWorkout = new Map<string, WorkoutExercise[]>()
+  for (const slot of input.slots.toSorted((a, b) => a.position - b.position)) {
+    if (slot.exerciseId !== input.exerciseId || slot.deletedAt !== null) continue
+    if (!started.has(slot.workoutId) || !setsBySlot.has(slot.id)) continue
+    byWorkout.set(slot.workoutId, [...(byWorkout.get(slot.workoutId) ?? []), slot])
+  }
+  return [...byWorkout]
+    .toSorted(([a], [b]) => (started.get(b) ?? 0) - (started.get(a) ?? 0))
     .slice(0, input.count)
-    .map((slot) => ({
-      range:
-        slot.repsMin === null || slot.repsMax === null
-          ? null
-          : { repsMin: slot.repsMin, repsMax: slot.repsMax },
-      sets: (setsBySlot.get(slot.id) ?? []).toSorted((a, b) => a.position - b.position),
-    }))
+    .map(([, slots]) => {
+      const { repsMin = null, repsMax = null } = slots.at(-1) ?? {}
+      return {
+        range: repsMin === null || repsMax === null ? null : { repsMin, repsMax },
+        sets: slots.flatMap((slot) =>
+          (setsBySlot.get(slot.id) ?? []).toSorted((a, b) => a.position - b.position),
+        ),
+      }
+    })
 }
 
 // The one suggestion a plateau gets. `weeklySets` is the primary muscle's
