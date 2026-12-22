@@ -75,6 +75,14 @@ test('Today and Progress show their cards in place with eight weeks of data', as
   await page.goto('/progress/exercise#00000000-0000-7000-8000-000000000001')
   await expect(page.getByRole('heading', { name: '和力量举选手比' })).toBeVisible()
   expect(await movesAfterLoad(page)).toEqual([])
+
+  // The volume card reads on its own above the plan's days (M9-14).
+  await page.goto('/workout/plans')
+  await page.getByRole('main').getByRole('listitem').getByRole('link').first().click()
+  await expect(page).toHaveURL(/\/workout\/plan\/?#/)
+  await page.reload()
+  await expect(page.getByRole('region', { name: '每周训练量' })).toBeVisible()
+  expect(await movesAfterLoad(page)).toEqual([])
 })
 
 // The first workout reaches a milestone, whose line is read last: it pushed the

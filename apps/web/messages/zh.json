@@ -16,7 +16,8 @@
       "advice": "连续 {weeks} 周都不到 {effective} 组。这周再练 {sets} 组就回到有效区。",
       "adviceWith": "近 {directWeeks} 周主要靠{exercise}练{muscle}，但连续 {weeks} 周都不到 {effective} 组。这周再练 {sets} 组就回到有效区。",
       "figureLabel": "近 {days} 天各肌群的组数，{muscle}已标出",
-      "dismiss": "这周不再提醒"
+      "dismiss": "这周不再提醒",
+      "planEnough": "计划按一周练 {days} 天算有 {sets} 组{muscle}，已经够了。照计划练，组数就上来了。"
     },
     "weeklyReport": {
       "heading": "上周总结 · {from}–{to}",
@@ -561,7 +562,23 @@
     "estimate": "约 {duration}",
     "estimateLighter": "轻松周 · 约 {duration}",
     "lastTime": "上次 {date}",
-    "fromTemplate": "从模板开始"
+    "fromTemplate": "从模板开始",
+    "fit": {
+      "heading": "每周训练量",
+      "enough": "够练",
+      "enoughDetail": "专门练的肌群每周都有 {effective} 组以上",
+      "short": "有肌群偏少",
+      "shortDetail": "{list}，每周 {effective} 组起才有效",
+      "muscleSets": "{muscle} {sets} 组",
+      "basis": {
+        "own": "按你设的一周练 {days} 天算。",
+        "log": "按你平时一周练 {days} 天算。",
+        "assumed": "还不知道你一周练几天，先按 {days} 天算。"
+      },
+      "figureLabel": "这个计划每周练到的肌群",
+      "showAll": "看每个肌群",
+      "hideAll": "收起"
+    }
   },
   "planSets": {
     "changes": "写进当前计划的改动",

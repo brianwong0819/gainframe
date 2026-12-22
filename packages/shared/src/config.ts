@@ -383,6 +383,13 @@ export const domainConfig = {
   // better spent on another exercise. Planned sets not trained yet that cover
   // `pendingShare` of the extra sets are done first, before more are added.
   planSets: { perExercise: 2, exercises: 2, maxSets: 5, pendingShare: 0.5 },
+  // Does the plan fit (M9-14): the groups named even when a plan has no exercise
+  // for them, the ones every plan template trains, and the days a week a short
+  // plan is taken to be trained until the user's own frequency is known.
+  planFit: {
+    mainGroups: ['chest', 'back', 'shoulders', 'quads', 'hamstrings'],
+    assumedDaysPerWeek: 3,
+  },
   // Swapping an exercise mid-workout (M9-08): how many exercises are offered,
   // and the points each earns for moving like the one it replaces (its share of
   // common secondary muscles), for having been trained before, and for using

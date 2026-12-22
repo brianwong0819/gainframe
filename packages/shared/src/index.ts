@@ -241,6 +241,15 @@ export {
 export { FUN_FACT_IDS, funFacts, pickFunFact } from './domain/fun-facts.ts'
 export type { PlanRest, PlanRestChange } from './domain/plan-rest.ts'
 export {
+  lowMusclePlan,
+  type PlanEnough,
+  planFit,
+  type PlanFit,
+  type ShortMuscle,
+  trainingFrequency,
+  type TrainingFrequency,
+} from './domain/plan-fit.ts'
+export {
   type PlanSetAdvice,
   planSetAdvice,
   type PlanSetChange,
