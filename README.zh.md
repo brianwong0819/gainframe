@@ -8,7 +8,7 @@
 
 <table>
   <tr>
-    <td width="33%" valign="top">
+    <td width="33%" valign="top" rowspan="2">
       <img src="docs/media/workout-zh.gif" width="260" alt="完成一组杠铃深蹲，休息计时随即开始"><br>
       <b>点一下记好一组。</b>上次的重量已经填好，休息计时自动开始。
     </td>
@@ -19,6 +19,12 @@
     <td width="33%" valign="top">
       <img src="docs/media/muscles-zh.gif" width="260" alt="人体图显示每个肌群 7 天内的组数"><br>
       <b>看到漏练了哪里。</b>人体图显示每个肌群最近 7 天的组数。
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" valign="top">
+      <img src="docs/media/journey-zh.gif" width="260" alt="一张用自己的记录算出来的趣味数据卡片，点一下换一个"><br>
+      <b>回头看看。</b>用自己的记录算出来的趣味数据，看到走了多远。
     </td>
   </tr>
 </table>

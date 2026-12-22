@@ -8,7 +8,7 @@ Gainframe (积肌) is an offline-first web app for people who find it hard to ga
 
 <table>
   <tr>
-    <td width="33%" valign="top">
+    <td width="33%" valign="top" rowspan="2">
       <img src="docs/media/workout-en.gif" width="260" alt="Completing a set of back squats, which starts the rest timer"><br>
       <b>Log a set in one tap.</b> Last time's weights are filled in, and the rest timer starts by itself.
     </td>
@@ -19,6 +19,12 @@ Gainframe (积肌) is an offline-first web app for people who find it hard to ga
     <td width="33%" valign="top">
       <img src="docs/media/muscles-en.gif" width="260" alt="A body map showing each muscle's sets over seven days"><br>
       <b>See what you missed.</b> The body map shows each muscle's sets over the last seven days.
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" valign="top">
+      <img src="docs/media/journey-en.gif" width="260" alt="A fun fact card worked out from the log, replaced by another on a tap"><br>
+      <b>Look back.</b> Facts worked out from your own log show how far you have come.
     </td>
   </tr>
 </table>
