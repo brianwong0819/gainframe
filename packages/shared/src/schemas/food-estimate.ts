@@ -29,8 +29,10 @@ export const foodEstimateRequestSchema = z.object({
 
 const estimateConfidenceSchema = z.enum(['high', 'medium', 'low'])
 
-// The most items and alternatives one estimate holds.
-const ESTIMATE_ITEMS_MAX = 12
+// The most items and alternatives one estimate holds. Photo prompt v6 asks for
+// at most 10 items; the limit leaves room above that, because a reply over it
+// is refused whole.
+const ESTIMATE_ITEMS_MAX = 20
 const ESTIMATE_ALTERNATIVES_MAX = 4
 
 // One food as the model returns it. `entryId` is a food table id, or null when

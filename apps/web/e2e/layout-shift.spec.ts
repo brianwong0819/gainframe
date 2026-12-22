@@ -74,7 +74,7 @@ test('Today and Progress show their cards in place with eight weeks of data', as
 })
 
 // The first workout reaches a milestone, whose line is read last: it pushed the
-// summary's "完成" down 70 px between a tap's press and release (L-075).
+// summary's "完成" down 70 px between a tap's press and release (L-076).
 test('a finished workout shows its summary and buttons in place', async ({ page }) => {
   await page.goto('/workout')
   await page.getByRole('button', { name: '开始训练' }).click()

@@ -8,7 +8,7 @@ import { pages } from './pages.ts'
 const schemes = ['light', 'dark'] as const
 
 // The longest side, in device pixels, WebKit can take a screenshot of. The
-// exercise library is longer at 3x, so its picture ends there (L-076).
+// exercise library is longer at 3x, so its picture ends there (L-077).
 const MAX_SCREENSHOT_PX = 32767
 
 /** Replaces the env() insets in tokens.css with the device's real values. */
