@@ -80,3 +80,50 @@ test('the target calculator builds the energy target on the learned maintenance'
   await sheet.getByRole('button', { name: '按公式' }).click()
   await expect(sheet.getByText(/^热量 = 基础代谢 [\d,]+ × 活动系数/)).toBeVisible()
 })
+
+// M9-04: a plan that rests less than the user really does is brought in line
+// in one tap; the row then agrees with the plan, and undo brings the
+// suggestion back.
+test('the rest habit is written into the current plan in one tap and undone', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: '看示例数据' }).click()
+  await expect(page.getByTestId('demo-notice')).toBeVisible()
+  // The sample rests about two minutes between sets; plan one minute.
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open('gainframe')
+        open.onerror = () => {
+          reject(new Error('IndexedDB did not open'))
+        }
+        open.onsuccess = () => {
+          const transaction = open.result.transaction('planItems', 'readwrite')
+          const cursor = transaction.objectStore('planItems').openCursor()
+          cursor.onsuccess = () => {
+            if (cursor.result === null) return
+            cursor.result.update({ ...cursor.result.value, restS: 60 })
+            cursor.result.continue()
+          }
+          transaction.oncomplete = () => {
+            open.result.close()
+            resolve()
+          }
+        }
+      }),
+  )
+  await page.goto('/progress/known')
+
+  const rest = page.getByRole('button', { name: /^组间实际休息约/ })
+  await expect(rest).toContainText('计划是 1:00')
+  await rest.click()
+  const apply = page.getByRole('button', { name: '计划休息加 1:00' })
+  await apply.click()
+
+  await expect(rest).toContainText('计划是 2:00')
+  await expect(apply).toHaveCount(0)
+  await expect(page.getByText('计划休息已加 1:00', { exact: true })).toBeVisible()
+
+  await page.getByRole('button', { name: '撤销' }).click()
+  await expect(rest).toContainText('计划是 1:00')
+  await expect(apply).toBeVisible()
+})

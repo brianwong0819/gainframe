@@ -19,6 +19,8 @@ const empty = {
   slots: [],
   sets: [],
   custom: [],
+  plans: [],
+  planItems: [],
   weights: [],
   meals: [],
   items: [],

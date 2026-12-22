@@ -1928,9 +1928,10 @@
       "start": "You usually start around {time}",
       "startLoose": "Your start time varies, mostly around {time}",
       "rest": "You rest about {actual} between sets; the plan says {planned}",
-      "restLonger": "That is {difference} longer than planned. A longer planned rest keeps the timer from going off before you are ready.",
-      "restShorter": "That is {difference} shorter than planned. A shorter planned rest saves the wait.",
-      "restAction": "Edit the plan",
+      "restLonger": "That is {difference} longer than planned. A longer rest on {count, plural, one {# exercise} other {# exercises}} in your plan keeps the timer from going off before you are ready.",
+      "restShorter": "That is {difference} shorter than planned. A shorter rest on {count, plural, one {# exercise} other {# exercises}} in your plan saves the wait.",
+      "restLengthen": "Add {difference} to the plan's rests",
+      "restShorten": "Take {difference} off the plan's rests",
       "pace": "Your fastest-improving lift is {name}",
       "paceDetail": "{fast}% a month; the slowest is {slow}, {slowPct}% a month (estimated 1RM, last 12 weeks)",
       "weekendProtein": "Weekend protein {weekend} g a day, weekdays {weekday} g",
@@ -1951,6 +1952,9 @@
       "timeLabel": "Start time",
       "kcalLabel": "Maintenance energy a day (kcal)"
     },
+    "restLengthened": "Plan rests {difference} longer",
+    "restShortened": "Plan rests {difference} shorter",
+    "undo": "Undo",
     "row": "What it knows about you",
     "rowHint": "Habits and figures worked out from your log"
   }
