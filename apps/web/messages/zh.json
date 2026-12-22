@@ -538,6 +538,15 @@
     "lastTime": "上次 {date}",
     "fromTemplate": "从模板开始"
   },
+  "planSets": {
+    "changes": "写进当前计划的改动",
+    "change": "{from} → {to} 组",
+    "apply": "写进计划",
+    "applied": "计划已加 {sets} 组",
+    "undo": "撤销",
+    "ahead": "计划里「{day}」的{exercise}是 {planned} 组，最近平均练 {recent} 组。照计划练满，组数就上来了。",
+    "aheadUntrained": "计划里「{day}」有 {planned} 组{exercise}，最近没练到。照计划练，组数就上来了。"
+  },
   "settings": {
     "title": "设置",
     "diagnostics": "诊断",

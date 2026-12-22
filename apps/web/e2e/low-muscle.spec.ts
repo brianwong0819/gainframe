@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
-import { put, uuidv7 } from './seed'
+import { put, putPlan, uuidv7 } from './seed'
 
 // ROADMAP M5-03: a group trained directly in the last four weeks that stayed
 // under 5 sets in each of the last two weeks gets a card on Today, with a
@@ -142,4 +142,27 @@ test('a dismissal hides the card until next Monday', async ({ page }) => {
   await page.clock.setFixedTime(NEXT_MONDAY)
   await page.reload()
   await expect(lowCard(page).getByText('胸练得偏少')).toBeVisible()
+})
+
+// ROADMAP M9-06: with a chest exercise in the current plan the card writes the
+// missing sets into it, then says the plan is ahead of the log.
+test('one tap puts the missing sets into the plan and Undo takes them out', async ({ page }) => {
+  await page.clock.setFixedTime(FRIDAY)
+  await seed(page)
+  await putPlan(page, '推', [BENCH, SQUAT], 2)
+  await page.reload()
+  const card = lowCard(page)
+  // Three sets a week short with the one-day plan done 1.5 times a week: two
+  // more a workout.
+  const change = card.getByText('2 → 4 组')
+  await expect(change).toBeVisible()
+  await expect(card.getByRole('link', { name: '找胸动作' })).toHaveCount(0)
+
+  await card.getByRole('button', { name: '写进计划' }).click()
+  await expect(page.getByText('计划已加 2 组', { exact: true })).toBeVisible()
+  await expect(card.getByText(/计划里「推」的杠铃卧推是 4 组，最近平均练 2 组/)).toBeVisible()
+  await expect(card.getByRole('link', { name: '找胸动作' })).toBeVisible()
+
+  await page.getByRole('button', { name: '撤销' }).click()
+  await expect(change).toBeVisible()
 })

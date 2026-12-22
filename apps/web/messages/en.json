@@ -538,6 +538,15 @@
     "lastTime": "Last time {date}",
     "fromTemplate": "Start from a template"
   },
+  "planSets": {
+    "changes": "Changes to the current plan",
+    "change": "{from} → {to} sets",
+    "apply": "Put into plan",
+    "applied": "{sets, plural, one {# set} other {# sets}} added to your plan",
+    "undo": "Undo",
+    "ahead": "Your plan has {planned, plural, one {# set} other {# sets}} of {exercise} on {day}; lately you averaged {recent}. Finish the planned sets to bring the volume up.",
+    "aheadUntrained": "Your plan has {planned, plural, one {# set} other {# sets}} of {exercise} on {day}, not trained lately. Follow the plan to bring the volume up."
+  },
   "settings": {
     "title": "Settings",
     "diagnostics": "Diagnostics",

@@ -8,6 +8,7 @@ import {
   type LocalDate,
   lowMuscle,
   muscleVolume,
+  planSetAdvice,
 } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 import { useCallback } from 'react'
@@ -16,6 +17,7 @@ import { db, repositories } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 import { exerciseName, findLibraryEntry } from '@/features/exercises/library'
 import { MuscleMap } from '@/features/exercises/muscle-map'
+import { type ApplyPlanSets, PlanSets, readPlanRows } from '@/features/plans/plan-sets'
 import { CloseIcon } from '@/ui/close-icon'
 import { Pressable, PressableLink } from '@/ui/pressable'
 import { Verdict } from '@/ui/verdict'
@@ -29,29 +31,48 @@ const loadDismissals = () => db.dismissals.where('card').equals('lowMuscle').toA
  * The low-volume card on Today (M5-03, "Muscle map" in docs/design-system.md):
  * a group trained directly in the last four weeks that stayed under the
  * effective band in each of the last two weeks, with its sets, the exercise
- * that trained it and a button to that group's exercises. Dismissing it hides
- * it until next Monday, kept in a synced row so every device agrees (L-051).
+ * that trained it, and the change to the current plan that brings it back
+ * (M9-06), or a button to that group's exercises when the plan has none.
+ * Dismissing it hides it until next Monday, kept in a synced row so every
+ * device agrees (L-051).
  */
-export function LowMuscleCard({ today }: { today: LocalDate }) {
+export function LowMuscleCard({
+  today,
+  onApplySets,
+}: {
+  today: LocalDate
+  onApplySets: ApplyPlanSets
+}) {
   const t = useTranslations('today.lowMuscle')
   const tMuscle = useTranslations('muscle')
   const tMuscles = useTranslations('progress.muscles')
   const locale = useLocale()
   const read = useCallback(async () => {
-    const data = await readMuscleData()
+    const [data, planRows] = await Promise.all([readMuscleData(), readPlanRows()])
     const muscles = exerciseMuscles(data.custom)
     const low = lowMuscle({ ...data, muscles, today })
     if (low === null) return null
     const { days } = domainConfig.muscleVolume
     const recent = muscleVolume({ ...data, muscles, from: addDays(today, 1 - days), to: today })
-    return { low, recent, custom: data.custom }
+    const { effective } = domainConfig.muscleVolume.zones
+    const plan = planSetAdvice({
+      ...data,
+      ...planRows,
+      muscle: low.muscle,
+      exerciseId: low.exerciseId,
+      // From the better week: a missed workout is no reason to plan more.
+      addSets: Math.ceil(effective - Math.max(...low.weeklySets)),
+      from: addDays(today, 1 - days * low.weeklySets.length),
+      to: today,
+    })
+    return { low, recent, plan, custom: data.custom }
   }, [today])
   const result = useLiveQuery(read)
   const dismissals = useLiveQuery(loadDismissals)
   if (result === undefined || result === null || dismissals === undefined) return null
   if (dismissedThisWeek(dismissals, today)) return null
 
-  const { low, recent, custom } = result
+  const { low, recent, plan, custom } = result
   const { days, directDays } = domainConfig.muscleVolume
   const { effective } = domainConfig.muscleVolume.zones
   const muscle = tMuscle(low.muscle)
@@ -104,12 +125,15 @@ export function LowMuscleCard({ today }: { today: LocalDate }) {
           ? t('adviceWith', { ...advice, muscle, exercise: exerciseName(entry, locale) })
           : t('advice', advice)}
       </p>
-      <PressableLink
-        href={`/workout/exercises#${low.muscle}`}
-        className="rounded-full bg-sunk px-16 py-12 text-center text-body font-semibold text-ink"
-      >
-        {tMuscles('find', { muscle })}
-      </PressableLink>
+      {plan !== null && <PlanSets advice={plan} custom={custom} onApply={onApplySets} />}
+      {plan?.kind !== 'add' && (
+        <PressableLink
+          href={`/workout/exercises#${low.muscle}`}
+          className="rounded-full bg-sunk px-16 py-12 text-center text-body font-semibold text-ink"
+        >
+          {tMuscles('find', { muscle })}
+        </PressableLink>
+      )}
     </section>
   )
 }
