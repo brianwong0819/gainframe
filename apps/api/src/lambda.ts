@@ -7,7 +7,7 @@
 // which the API starts in the jobs function, `{ "job": "plateau", ... }` the
 // plateau analysis, which the API starts there after a finished workout, and
 // `{ "job": "nudges" }` the nudge job, which EventBridge Scheduler starts
-// there every 30 minutes, and `{ "job": "weekly" }` the weekly report, which
+// there every 30 minutes in the evening, and `{ "job": "weekly" }` the weekly report, which
 // it starts on Monday mornings.
 import { InvokeCommand, LambdaClient } from '@aws-sdk/client-lambda'
 import { GetParameterCommand, SSMClient } from '@aws-sdk/client-ssm'
