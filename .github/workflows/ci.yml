@@ -130,14 +130,16 @@ jobs:
         if: steps.scope.outputs.app != 'false'
         # WebKit stands in for iOS Safari, Chromium for Android Chrome. Their
         # system packages (222 MB) take under 90 seconds, except when a runner
-        # gets its cloud's mirror at 150 kB/s: 2 of 121 jobs, each stuck until its
-        # timeout. The second try then uses Ubuntu's own mirror (L-079).
+        # gets its cloud's mirror at 150 kB/s: 2 of 121 jobs, and 3 more on
+        # 2026-12-22. The second try then uses Ubuntu's own mirror (L-079).
         run: |
-          if ! timeout "${APT_LIMIT_S}" pnpm --filter @gainframe/web exec playwright install-deps chromium webkit; then
+          if ! timeout -k 5 "${APT_LIMIT_S}" pnpm --filter @gainframe/web exec playwright install-deps chromium webkit; then
             echo "::warning::system packages not installed in ${APT_LIMIT_S} s; trying Ubuntu's own mirror"
-            # apt runs as root, so it outlives the timeout and holds the lock.
+            # apt runs as root, so the timeout cannot stop it. pnpm waits for it
+            # after the first signal, which is why the second (-k) is needed
+            # (L-091). It also holds the lock.
             sudo pkill -x apt-get || true
-            while pgrep -x apt-get > /dev/null; do sleep 1; done
+            while pgrep -x 'apt-get|dpkg' > /dev/null; do sleep 1; done
             sudo sed -i '/priority:1/d' /etc/apt/apt-mirrors.txt
             sudo dpkg --configure -a
             pnpm --filter @gainframe/web exec playwright install-deps chromium webkit

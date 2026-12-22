@@ -70,7 +70,6 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 
 ## Follow-ups (noticed, not in scope yet)
 
-- CI's second try for the browsers' system packages (L-079) never started on 2026-12-22: `timeout` ended after 180 s only in name, because pnpm waited for apt, which runs as root, and the job ran into its own 20 minute limit (#381, first run). Give `timeout` a `-k` limit and kill apt before pnpm waits for it.
 - Swap suggestions (M9-08) judge a similar movement by the secondary muscles in the library, so a pulldown may be offered an inverted row, which lists only the biceps. If bw meets a poor suggestion, review those muscles in `built-in-exercises.ts` (they also feed the muscle volume) before adding a movement field.
 - Body measurements (M4-18): the weekly report and "Since day one" do not read them yet, and the coach reads only the verdict on them (M9-11). Add the verdict to the report after its first real eval run (M5-07).
 - Full days (M9-05): the weekly report, the plateau analysis, the protein page and the coach's nutrition tool still average every logged day, so a partly logged day pulls their energy and protein down. The first, second and last build their days on the server (`readFoodDays`), and the report's facts are covered by `pnpm eval:summary`; change them after its first real run. Lighter week (M9-10): the coach's tools and the weekly report do not know about it, so they may read the week's fewer sets as a drop. Add it to `get_plateaus` and the weekly snapshot after the first real eval runs (M6-05, M5-07).
