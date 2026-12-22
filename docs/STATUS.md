@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M8 waits for bw's check of its screens and M9 is complete. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** none open that does not wait on bw; the "Next batch" in `docs/ROADMAP.md` is done. Next: the M8 retro, which also picks the following batch.
-- **Last updated:** 2026-12-22 (M8-03)
+- **Current task:** M7-15, first of the "Next batch" in `docs/ROADMAP.md` (seven tasks, in order, none waiting on bw).
+- **Last updated:** 2026-12-22 (M8 retro)
 
 ## Now
 
@@ -72,7 +72,7 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 
 - Swap suggestions (M9-08) judge a similar movement by the secondary muscles in the library, so a pulldown may be offered an inverted row, which lists only the biceps. If bw meets a poor suggestion, review those muscles in `built-in-exercises.ts` (they also feed the muscle volume) before adding a movement field.
 - Body measurements (M4-18): the weekly report and "Since day one" do not read them yet, and the coach reads only the verdict on them (M9-11). Add the verdict to the report after its first real eval run (M5-07).
-- Full days (M9-05): the weekly report, the plateau analysis, the protein page and the coach's nutrition tool still average every logged day, so a partly logged day pulls their energy and protein down. The first, second and last build their days on the server (`readFoodDays`), and the report's facts are covered by `pnpm eval:summary`; change them after its first real run. Lighter week (M9-10): the coach's tools and the weekly report do not know about it, so they may read the week's fewer sets as a drop. Add it to `get_plateaus` and the weekly snapshot after the first real eval runs (M6-05, M5-07).
+- Full days (M9-05): the weekly report, the plateau analysis and the coach's nutrition tool still average every logged day, so a partly logged day pulls their energy and protein down (the protein page is M9-13). They build their days on the server (`readFoodDays`), and the report's facts are covered by `pnpm eval:summary`; change them after its first real run. Lighter week (M9-10): the coach's tools and the weekly report do not know about it, so they may read the week's fewer sets as a drop. Add it to `get_plateaus` and the weekly snapshot after the first real eval runs (M6-05, M5-07).
 - Timed and cardio (M1-14): a custom cardio exercise has no MET, so it shows only the machine's energy figure; a MET choice in the form could close that if bw wants it.
 - The exercise lookup prompt (M1-16) has no eval. A small `pnpm eval:lookup` could hold about 20 names with the expected answer: other names for built-in exercises (a gym's machine label, a brand, a Malay or Chinese name), real exercises missing from the library, and words that are not exercises.
 - Script size (M7-06): `packages/shared` now declares `"sideEffects": false` and the sample loads on its tap, which took 12 to 35 KB of compressed script off every page (now 390 to 478 KB; Settings 398 KB, `/about` 390 KB, Today 478 KB). The plan templates now load only on `/workout/templates`. The built-in exercise list is still in a 50 KB chunk every page loads; measure with Lighthouse again before deciding whether to split it. `/about` (0.044) and Settings (0.012) still shift a little, under Lighthouse's 0.1; not gated, since a gate would delay their largest paint.
@@ -93,7 +93,6 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 - Photo confirm screen (M3-06), left out of the first version: the "+ Add food" row (the manual screen would need the estimate kept across pages), the line on a row that used a remembered correction (the endpoint does not say which corrections it applied), and the Undo toast on the Food tab after saving.
 - Stepper typing (`src/ui/stepper.tsx`) selects the value on focus, but in WebKit the tap that focused the field may clear that selection, so typed digits are appended ("8" then "5" gives "85"). Check on the iPhone during M1-13 and fix in the stepper if confirmed.
 - Wide layout (M4-05): from 768 to 1023 px (an iPad in portrait) the phone layout stretches to the full width. If reviewers use tablets in portrait, cap the one-column pages at `--measure` there too.
-- Plan days keep the order they were added in; exercises can be reordered, days cannot yet.
 - The spacing scale has no 44 px step, so a 44 px tap target comes from padding (`py-12` around 15 px text). Consider a `--tap` size token when a third component needs one.
 - `theme-color` and the splash screens follow the system colour scheme, not a theme forced with `data-theme`; revisit if Settings adds a theme switch.
 - TypeScript is pinned to 6.0 because `typescript-eslint` 8.74 supports `<6.1`; move to TypeScript 7 once it does. `eslint-config-next` bundles plugins whose peer ranges stop at ESLint 9, so `pnpm install` prints a peer warning; lint runs clean. Re-check on each Next upgrade.
