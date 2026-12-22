@@ -323,6 +323,12 @@ export {
   progressionFor,
   type RepRange,
 } from './domain/progression.ts'
+export {
+  type DatedPerformance,
+  easeBack,
+  easeBackHistory,
+  performancesSinceBreak,
+} from './domain/training-break.ts'
 export { displayWeight, fromKg, stepToGrid, toKg } from './domain/weight-unit.ts'
 export {
   type CustomWeightSteps,

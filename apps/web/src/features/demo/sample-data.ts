@@ -487,7 +487,7 @@ export function demoData({
               exercise: bench,
               verdict,
               weights,
-              foodDays: foodDays(addDays(verdict.plateau.best.localDate, 1), today),
+              foodDays: foodDays(addDays(verdict.plateau.flatSince, 1), today),
               targets: targetsOn(today),
               phase: profile.phase,
             }),

@@ -589,6 +589,41 @@ describe('progression', () => {
     ])
   })
 
+  it('starts lighter after a break and climbs back, then progresses as before', async () => {
+    await repos.weightSteps.create({ equipment: 'dumbbell', weightUnit: 'kg', step: 2.5 })
+    const day = await planDay(DUMBBELL_PRESS)
+    await logDay(day.id, 50, [12, 12, 12])
+    await logDay(day.id, 50, [12, 12, 12])
+    // logDay already moved on by a day: 43 days since the last workout.
+    advance(42 * 86_400_000)
+    const starts: unknown[] = []
+    for (let workout = 1; workout <= 4; workout += 1) {
+      const slot = await nextDay(day.id)
+      const kind = slot.progression?.kind
+      starts.push([kind, ...slot.sets.map((set) => set.weightKg)])
+      for (const set of slot.sets) await complete(set.id, set.weightKg, 12)
+      await session.finish(slot.slot.workoutId)
+      advance(3 * 86_400_000)
+    }
+    expect(starts).toEqual([
+      ['easeBack', 40, 40, 40],
+      ['easeBack', 45, 45, 45],
+      ['easeBack', 50, 50, 50],
+      // The workouts before the break do not confirm the weight again.
+      ['building', 50, 50, 50],
+    ])
+  })
+
+  it('starts lighter after a break with adding weight turned off', async () => {
+    const day = await planDay(DUMBBELL_PRESS)
+    await progressionSettings.set({ enabled: false })
+    await logDay(day.id, 50, [10, 10, 10])
+    advance(21 * 86_400_000)
+    const slot = await nextDay(day.id)
+    expect(slot.progression).toMatchObject({ kind: 'easeBack', days: 22, target: 50 })
+    expect(slot.sets.every((set) => set.weightKg < 50 && set.reps === 10)).toBe(true)
+  })
+
   it('keeps the weight when only some sets reached the top', async () => {
     const day = await planDay(DUMBBELL_PRESS)
     await logDay(day.id, 20, [12, 11, 10])

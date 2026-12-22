@@ -12,15 +12,16 @@ const BENCH = '00000000-0000-7000-8000-000000000001'
 const range = { repsMin: 8, repsMax: 12 }
 
 // A plan with one day of bench press, and a finished workout of that day for
-// each of `daysAgo`, every set at 60 kg × 12.
-async function seed(page: Page, daysAgo: readonly number[]) {
+// each of `daysAgo`, every set at 60 kg × 12, or at the weight
+// `weights` has for it.
+async function seed(page: Page, daysAgo: readonly number[], weights: readonly number[] = []) {
   const today = earlierToday()
   const at = today - 10 * DAY_MS
   const created = new Date(at).toISOString()
   const row = { userId: null, deletedAt: null, createdAt: created, updatedAt: created }
   const planId = uuidv7(at)
   const dayId = uuidv7(at + 1)
-  const logged = daysAgo.map((days) => {
+  const logged = daysAgo.map((days, index) => {
     const start = today - days * DAY_MS
     const started = new Date(start).toISOString()
     const workoutId = uuidv7(start)
@@ -58,7 +59,7 @@ async function seed(page: Page, daysAgo: readonly number[]) {
         exerciseId: BENCH,
         position,
         kind: 'working',
-        weightKg: 60,
+        weightKg: weights[index] ?? 60,
         reps: 12,
         rpe: null,
         durationS: null,
@@ -142,5 +143,22 @@ test('turned off in Settings, a plan day after two full-range workouts keeps the
 
   const card = await startDay(page)
   await expect(card.getByText(/做满/)).toBeHidden()
+  await expect(page.getByRole('textbox', { name: '第 1 组重量' })).toHaveValue('60')
+})
+
+// ROADMAP M9-07: three weeks or more without the exercise start it lighter and
+// bring the weight back over the next workouts.
+test('a plan day after a break starts lighter, with the reason', async ({ page }) => {
+  await seed(page, [26, 24])
+  const card = await startDay(page)
+  await expect(card.getByText('隔了 24 天没练 → 先从 55 kg 开始，再慢慢加回 60 kg')).toBeVisible()
+  await expect(page.getByRole('textbox', { name: '第 1 组重量' })).toHaveValue('55')
+  await expect(page.getByRole('textbox', { name: '第 1 组次数' })).toHaveValue('12')
+})
+
+test('the workout after the lighter one goes back to the old weight', async ({ page }) => {
+  await seed(page, [26, 2], [60, 55])
+  const card = await startDay(page)
+  await expect(card.getByText('停练后慢慢加回 → 这次回到 60 kg')).toBeVisible()
   await expect(page.getByRole('textbox', { name: '第 1 组重量' })).toHaveValue('60')
 })

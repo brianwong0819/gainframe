@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto'
 
 import { BUILT_IN_EXERCISES, localDateSchema, uuidv7 } from '@gainframe/shared'
+import { eq } from 'drizzle-orm'
 import { afterAll, describe, expect, it } from 'vitest'
 
 import { createDatabase, createPool } from '../db/client.ts'
@@ -339,6 +340,18 @@ describe('coach tools', () => {
           },
         ],
       },
+    })
+  })
+
+  it('leaves out an analysis written before the lift went flat this time', async () => {
+    const userId = await seed('Mine')
+    await db
+      .update(plateauAnalyses)
+      .set({ localDate: '2026-11-03' })
+      .where(eq(plateauAnalyses.userId, userId))
+    expect(await call(userId, 'get_plateaus', {})).toMatchObject({
+      ok: true,
+      value: { plateaus: [{ exerciseId: bench.id, analysis: null }] },
     })
   })
 

@@ -2,9 +2,9 @@
 
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
-- **Milestone:** every milestone up to M7 is built; M9 has five more tasks (M9-07 to M9-11) and M8 has not started. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** M9-07 (back after a break), the first of the "Next batch" in `docs/ROADMAP.md`, which gives the order of the ones after it.
-- **Last updated:** 2026-12-22 (next batch planned)
+- **Milestone:** every milestone up to M7 is built; M9 has four more tasks (M9-08 to M9-11) and M8 has not started. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
+- **Current task:** M9-08 (swap an exercise mid-workout), the next of the "Next batch" in `docs/ROADMAP.md`, which gives the order.
+- **Last updated:** 2026-12-22 (M9-07)
 
 ## Now
 
@@ -30,7 +30,7 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 - History: the swipe to delete does not fight vertical scrolling; editing a past set updates its figures.
 - Design review: the workout header and finish prompt, the Workout and Today tabs, the summary's comparison with last time, the compact history, the rest sheet's next set, the plan editor's pencil and day menu, and the library's best sets all read well and nothing is cut off.
 - Plateau (M5-04): a stalled lift's card names the weeks since its best and the muscle's sets a week in them; a bodyweight exercise stuck at its most reps suggests added load or a harder variant.
-- M4 smart rules: a full rep range reached twice in a row prefills one step heavier with its reason line, and once shows "下次再做满就加重量"; Settings → 每次加多少 → 自动加重量 turns it off or sets 1 to 3 workouts (M4-15); the energy target card, "再记一次" and "跟昨天早餐一样？", the amber plateau verdict and the evening protein line read well and are right for real data.
+- M4 smart rules: a full rep range reached twice in a row prefills one step heavier with its reason line, and once shows "下次再做满就加重量"; Settings → 每次加多少 → 自动加重量 turns it off or sets 1 to 3 workouts (M4-15); after three weeks or more without an exercise it starts lighter and says why (M9-07); the energy target card, "再记一次" and "跟昨天早餐一样？", the amber plateau verdict and the evening protein line read well and are right for real data.
 - Sample data (M7-01): in a private Safari tab on the prod URL (signed out, empty), "看示例数据" fills Today, Progress and History within a second or two; the report and the bench press card read well; "清空示例" (two taps) returns to the empty Today.
 - Since day one (M7-09): Progress → the "从第一天起" card; the day count and weight change roll in once, the lifts' lines draw, the grid opens on the latest week and switches to "蛋白达标", and the figures match your own log.
 - Fun facts and milestones (M7-10): Progress → 从第一天起 → "换个说法": the figures are true for your own log, "换一个" does not repeat soon, and the graphic fits the card; after a workout that reaches a milestone, the summary shows the "里程碑" line under its figures and a tap opens 从第一天起.
@@ -50,7 +50,7 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 - Plateau analysis (M5-05): signed in to prod as a member of `ai`, with notifications on, finish a workout in which a lift stays under its best of three or more weeks ago (third workout since); check that "<动作> N 周没涨" arrives, a tap opens that exercise's page, and its plateau card shows "AI 为什么停滞" with numbers that match the card.
 - Usual breakfast (M9-04): once "它对你的了解" names your usual breakfast, open 饮食 between 05:00 and 11:00 before logging one: "还是常吃的早餐？" lists the foods you really eat, with the right portions, and "记一下" logs them.
 - Chart reading (M4-17): Progress → 体重 and an exercise's page: the line and dot stay under the finger while you slide along the chart, and the figures above follow without stutter.
-- Full days (M9-05): Progress → 从第一天起 → 它对你的了解 → 维持体重: the number of full days and of days left out matches your food log, and the energy figure is believable. If it is back under "还在学" and you know your maintenance energy, "我知道，直接填" sets it.
+- Full days (M9-05): Progress → 从第一天起 → 它对你的了解 → 维持体重: the number of full days and of days left out matches your food log, and the energy figure is believable. If it is back under "还在学" and you know your maintenance energy, "我知道，直接填" sets it. Plateau analysis (M5-05): one is stored per best set, so a lift that stalls again at the same best after a break (M9-07) shows the rule's card without the AI text. Replacing the stored one would fix it.
 - Advice into the plan (M9-06): when Today's "训练量提醒" or a stalled lift's "怎么突破" card asks for more sets, it names the exercise and plan day ("3 → 5 组"); "写进计划" changes the plan, "撤销" puts it back, and the next workout from that day starts with the new number of sets.
 - Rest habit (M9-04): Progress → 从第一天起 → 它对你的了解 → 组间实际休息. If it suggests a change, "计划休息加…" (or 减) changes the rests in your plan, "撤销" puts them back, and the next workout's rest timer uses the new length. No suggestion means your rests already match the plan.
 - Weekly report (M5-06): on Monday after 08:00, signed in to prod with notifications on, check that "上周总结" arrives, a tap opens Today, the card's figures match last week (workouts, days on target, weight change), its text reads naturally in Chinese, and the × hides it on every signed-in device until next Monday. A missed run can be repeated with `{ "job": "weekly" }` on the jobs function.

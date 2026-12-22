@@ -81,7 +81,7 @@ export function plateauSnapshot(input: {
       break
   }
 
-  const rate = weightRate(input.weights.filter(({ localDate }) => localDate > best.localDate))
+  const rate = weightRate(input.weights.filter(({ localDate }) => localDate > plateau.flatSince))
   if (rate !== null) {
     add('weight_change_week', round(rate.kgPerWeek, 2), 'kgDelta')
     add('weight_change_pct_week', round(rate.pctPerWeek, 2), 'pctDelta')

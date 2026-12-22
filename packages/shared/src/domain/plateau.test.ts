@@ -7,7 +7,7 @@ import {
   hasAddedLoad,
   latestSlots,
   plateauAdvice,
-  plateauOf,
+  plateauOf as plateauOfDays,
   plateauSpan,
   type SlotPerformance,
 } from './plateau.ts'
@@ -66,9 +66,18 @@ const flat = [
   point('2026-11-30', 73),
 ]
 
+// Every trained day has a point, unless a test says otherwise.
+const plateauOf = (points: readonly StrengthPoint[], on: typeof today) =>
+  plateauOfDays(points, on, points.map(({ localDate }) => localDate).toReversed())
+
 describe('plateauOf', () => {
   it('finds a best at least three weeks old with three workouts after it', () => {
-    expect(plateauOf(flat, today)).toEqual({ best: flat[1], days: 28, workoutsSince: 3 })
+    expect(plateauOf(flat, today)).toEqual({
+      best: flat[1],
+      flatSince: flat[1]?.localDate,
+      days: 28,
+      workoutsSince: 3,
+    })
   })
 
   it('is null while the lift is rising', () => {
@@ -105,6 +114,50 @@ describe('plateauOf', () => {
   it('does not count equalling the best as a new best', () => {
     // 11-18 equals the 11-04 best of 75, so the best stays the first one.
     expect(plateauOf(flat, today)?.best).toBe(flat[1])
+  })
+
+  describe('after a break', () => {
+    // Best on 09-01, 28 days off, back on 09-29: the strength should be back
+    // 14 days later, on 10-13, and three flat weeks end on 11-03.
+    const back = [
+      '2026-09-29',
+      '2026-10-06',
+      '2026-10-13',
+      '2026-10-20',
+      '2026-10-27',
+      '2026-11-03',
+    ]
+    const returned = [point('2026-09-01', 75), ...back.map((day) => point(day, 70))]
+
+    it('does not read the return as a plateau', () => {
+      expect(plateauOf(returned.slice(0, 5), date('2026-10-20'))).toBeNull()
+      expect(plateauOf(returned, date('2026-11-02'))).toBeNull()
+    })
+
+    it('holds once the lift stays flat after the strength should be back', () => {
+      const plateau = plateauOf(returned, date('2026-11-03'))
+      expect(plateau).toEqual({
+        best: returned[0],
+        flatSince: '2026-10-13',
+        days: 21,
+        workoutsSince: 6,
+      })
+    })
+
+    it('counts a day trained without a strength point as training', () => {
+      const days = [...returned.map(({ localDate }) => localDate), date('2026-09-15')].toSorted(
+        (a, b) => b.localeCompare(a),
+      )
+      expect(plateauOfDays(returned, date('2026-10-20'), days)).toMatchObject({
+        flatSince: '2026-09-01',
+      })
+    })
+
+    it('still judges a lift that is only trained every three weeks', () => {
+      const rare = ['2026-08-25', '2026-09-15', '2026-10-06', '2026-10-27', '2026-11-17']
+      const points = rare.map((day, index) => point(day, index === 0 ? 75 : 70))
+      expect(plateauOf(points, date('2026-11-20'))).toMatchObject({ workoutsSince: 4 })
+    })
   })
 
   it('is null without points', () => {

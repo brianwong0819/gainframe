@@ -12,6 +12,7 @@ import {
   type TrainedMuscle,
 } from './muscle-volume.ts'
 import type { RepRange } from './progression.ts'
+import { latestBreak } from './training-break.ts'
 import { type CustomWeightSteps, weightStepFor } from './weight-step.ts'
 import { fromKg, toKg } from './weight-unit.ts'
 import type { StrengthPoint } from './workout-summary.ts'
@@ -19,9 +20,12 @@ import type { StrengthPoint } from './workout-summary.ts'
 export interface Plateau {
   // The first workout to reach the highest estimated 1RM.
   best: StrengthPoint
-  // Whole days from that workout to today.
+  // The day the flat span starts: the best workout's, or, after a break since
+  // then, the day the lost strength should be back.
+  flatSince: LocalDate
+  // Whole days from `flatSince` to today.
   days: number
-  // Workouts after it, none of them higher.
+  // Workouts after the best, none of them higher.
   workoutsSince: number
 }
 
@@ -30,8 +34,15 @@ export interface Plateau {
  * docs/design-system.md). `points` are its `strengthHistory` by `e1rm`, or by
  * `reps` for a bodyweight exercise, oldest first. Equalling the best is not a new best. Null when the lift is still
  * rising, has too few workouts since its best, or was not trained lately.
+ * A break makes the lift weaker without being a plateau (M9-07), so after one
+ * the days and the workouts count only once the strength had time to return.
+ * `trainedDays` are all the days the exercise was trained, the latest first.
  */
-export function plateauOf(points: readonly StrengthPoint[], today: LocalDate): Plateau | null {
+export function plateauOf(
+  points: readonly StrengthPoint[],
+  today: LocalDate,
+  trainedDays: readonly LocalDate[],
+): Plateau | null {
   const { flatDays, minWorkouts, activeDays } = domainConfig.plateau
   const latest = points.at(-1)
   if (latest === undefined || daysBetween(latest.localDate, today) > activeDays) return null
@@ -41,10 +52,39 @@ export function plateauOf(points: readonly StrengthPoint[], today: LocalDate): P
   )
   const best = points[bestIndex]
   if (best === undefined) return null
-  const days = daysBetween(best.localDate, today)
-  const workoutsSince = points.length - 1 - bestIndex
-  if (days < flatDays || workoutsSince < minWorkouts) return null
-  return { best, days, workoutsSince }
+  const flatSince = regainedOn(best.localDate, trainedDays) ?? best.localDate
+  const days = daysBetween(flatSince, today)
+  const flatWorkouts = points
+    .slice(bestIndex + 1)
+    .filter(({ localDate }) => localDate >= flatSince).length
+  if (days < flatDays || flatWorkouts < minWorkouts) return null
+  return { best, flatSince, days, workoutsSince: points.length - 1 - bestIndex }
+}
+
+// The day the strength lost in the latest break after `best` should be back;
+// null without one. `trainedDays` are the lift's days, the latest first.
+function regainedOn(best: LocalDate, trainedDays: readonly LocalDate[]): LocalDate | null {
+  const found = latestBreak(trainedDays)
+  const back = found === null ? undefined : trainedDays[found.back]
+  if (found === null || back === undefined || back <= best) return null
+  return addDays(back, Math.ceil(found.days * domainConfig.trainingBreak.regainShare))
+}
+
+// The days with a completed set of the exercise, the latest first. Not taken
+// from its strength points: a workout of only high-rep sets has none.
+function trainedDaysOf(exerciseId: string, log: TrainingLog): LocalDate[] {
+  const ids = new Set(
+    log.sets
+      .filter(
+        (set) =>
+          set.exerciseId === exerciseId && set.deletedAt === null && set.completedAt !== null,
+      )
+      .map((set) => set.workoutId),
+  )
+  const days = log.workouts
+    .filter((workout) => workout.deletedAt === null && ids.has(workout.id))
+    .map((workout) => workout.localDate)
+  return [...new Set(days)].toSorted((a, b) => b.localeCompare(a))
 }
 
 /**
@@ -167,7 +207,7 @@ function stuckWeightKg(slots: readonly SlotPerformance[]): number | null {
 }
 
 /**
- * The days a plateau spans: from the day after its best workout to today,
+ * The days a plateau spans: from the day after `flatSince` to today,
  * `plateau.days` days in all. The suggestion reads the sets of this span, so
  * it describes the training that stopped paying off.
  */
@@ -175,7 +215,7 @@ export function plateauSpan(
   plateau: Plateau,
   today: LocalDate,
 ): { from: LocalDate; to: LocalDate } {
-  return { from: addDays(plateau.best.localDate, 1), to: today }
+  return { from: addDays(plateau.flatSince, 1), to: today }
 }
 
 /**
@@ -266,7 +306,7 @@ export function plateauVerdict(input: {
 }): PlateauVerdict | null {
   const { log, exercise } = input
   const bodyweight = exercise.equipment === 'bodyweight'
-  const plateau = plateauOf(input.points, input.today)
+  const plateau = plateauOf(input.points, input.today, trainedDaysOf(exercise.id, log))
   if (plateau === null) return null
   if (
     bodyweight &&
