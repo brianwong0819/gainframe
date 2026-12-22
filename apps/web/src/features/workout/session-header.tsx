@@ -48,7 +48,7 @@ export function useWorkoutDay(planDayId: string | null) {
 function SetSegments({ done, total }: { done: number; total: number }) {
   if (total === 0) return null
   return (
-    <div className="flex flex-1 gap-4" aria-hidden>
+    <div className="flex grow gap-4" aria-hidden>
       {Array.from({ length: total }, (_, index) => (
         <span
           key={index}
@@ -88,8 +88,8 @@ interface SessionHeaderProps {
 
 // The top of the workout in progress: the way back and the finish button, the
 // plan day being done (or "Workout" for one started empty), the time since it
-// started with a verdict line of the sets left and about how long they take,
-// and one segment per set, filled as sets are completed.
+// started, one segment per set, filled as sets are completed, and a verdict
+// line of the sets left and about how long they take.
 export function SessionHeader({ workout, done, total, remainingS, onFinish }: SessionHeaderProps) {
   const t = useTranslations('workout')
   const elapsedS = useElapsedS(workout.startedAt)
