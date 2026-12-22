@@ -133,30 +133,38 @@ test('diagnose', async ({ page }) => {
     }),
   )
 
-  // One change per frame, made straight on the DOM without React.
-  const scenarios = ['none', 'intl', 'heading', 'value', 'sub', 'hairline', 'all', 'headingAgain', 'headingFixed', 'headingContained'] as const
+  // Changes per frame, made straight on the DOM without React. Parts: h heading,
+  // v value, s sub line, l hairline in the chart's svg, t hairline as a div
+  // moved by transform, L header on its own layer, c repaint the whole card,
+  // o opposite corner (a dot at the bottom right of the chart).
+  const scenarios = ['-', 'l', 't', 'hvs', 'hl', 'sl', 'hvsl', 'hvst', 'hvsLt', 'hvsLl', 'c', 'hl', 'hvsl', 'hvst']
   for (const scenario of scenarios) {
     const frames = await page.evaluate(
       (name) =>
         new Promise<string>((resolve) => {
-          const section = document.querySelector('[data-chart-touch]')?.closest('section')
+          const has = (part: string) => name.includes(part)
+          const touch = document.querySelector<HTMLElement>('[data-chart-touch]')
+          const section = touch?.closest('section')
           const heading = section?.querySelector('h2')
           const svg = section?.querySelector('svg[role=img]')
-          if (!section || !heading || !svg) throw new Error('no card')
+          if (!touch || !section || !heading || !svg) throw new Error('no card')
           const value = section.querySelector('.text-title')
           const sub = section.children[2]
           if (!value || !sub) throw new Error('no header')
-          const before = [heading.innerHTML, value.innerHTML, sub.innerHTML]
+          const parts = [heading, value, sub]
+          const before = parts.map((element) => element.innerHTML)
           const line = document.createElementNS('http://www.w3.org/2000/svg', 'line')
           line.setAttribute('y1', '8')
           line.setAttribute('y2', '182')
           line.setAttribute('class', 'stroke-ink-2')
-          svg.append(line)
-          if (name === 'headingFixed') heading.style.cssText = 'height:20px;overflow:hidden'
-          if (name === 'headingContained') heading.style.cssText = 'height:20px;contain:strict;will-change:transform'
+          if (has('l')) svg.append(line)
+          const bar = document.createElement('div')
+          bar.style.cssText = 'position:absolute;left:0;top:8px;width:1px;height:174px;background:gray;will-change:transform'
+          if (has('t')) touch.append(bar)
+          if (has('L')) parts.forEach((part) => part.setAttribute('style', 'will-change:transform'))
           const options = { month: 'short', day: 'numeric', weekday: 'short', timeZone: 'UTC' } as const
-          const days = Array.from({ length: 41 }, (_, i) =>
-            new Intl.DateTimeFormat('zh', options).format(new Date(Date.UTC(2026, 10, 1 + i))),
+          const days = Array.from({ length: 80 }, (_, i) =>
+            new Intl.DateTimeFormat('zh', options).format(new Date(Date.UTC(2026, 10, 1 + (i % 30)))),
           )
           const frames: number[] = []
           let last = 0
@@ -164,21 +172,31 @@ test('diagnose', async ({ page }) => {
             if (last > 0) frames.push(now - last)
             last = now
             const i = frames.length
-            if (i >= 40) {
+            if (i >= 60) {
               line.remove()
-              heading.style.cssText = ''
-              ;[heading, value, sub].forEach((element, index) => (element.innerHTML = before[index] ?? ''))
-              resolve(frames.map((f) => f.toFixed(0)).join(' '))
+              bar.remove()
+              section.style.backgroundColor = ''
+              parts.forEach((part, index) => {
+                part.removeAttribute('style')
+                part.innerHTML = before[index] ?? ''
+              })
+              // The first ten frames settle the layers of the scenario.
+              const kept = frames.slice(10).sort((x, y) => x - y)
+              const at = (q: number) => (kept[Math.floor(kept.length * q)] ?? 0).toFixed(0)
+              setTimeout(() => {
+                resolve(`p50=${at(0.5)} p80=${at(0.8)} p95=${at(0.95)} first=${frames.slice(0, 6).map((f) => f.toFixed(0)).join(' ')}`)
+              }, 200)
               return
             }
-            if (name === 'intl') new Intl.DateTimeFormat('zh', options).format(new Date(Date.UTC(2026, 10, i)))
-            if (name.startsWith('heading') || name === 'all') heading.textContent = `${days[i] ?? ''} · 7 日平均`
-            if (name === 'value' || name === 'all') value.textContent = (62 + i / 10).toFixed(1)
-            if (name === 'sub' || name === 'all') sub.textContent = `当天称重 ${(62 + i / 10).toFixed(1)} kg`
-            if (name === 'hairline' || name === 'all') {
-              line.setAttribute('x1', String(i * 7))
-              line.setAttribute('x2', String(i * 7))
+            if (has('h')) heading.textContent = `${days[i] ?? ''} · 7 日平均`
+            if (has('v')) value.textContent = (62 + i / 10).toFixed(1)
+            if (has('s')) sub.textContent = `当天称重 ${(62 + i / 10).toFixed(1)} kg`
+            if (has('l')) {
+              line.setAttribute('x1', String((i % 40) * 7))
+              line.setAttribute('x2', String((i % 40) * 7))
             }
+            if (has('t')) bar.style.transform = `translateX(${String((i % 40) * 7)}px)`
+            if (has('c')) section.style.backgroundColor = `rgb(${String(200 + (i % 2))} 200 200)`
             requestAnimationFrame(tick)
           }
           requestAnimationFrame(tick)
