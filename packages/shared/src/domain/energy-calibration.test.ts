@@ -17,10 +17,12 @@ const weights = (kgPerWeek: number, count: number = DAYS) =>
     weightKg: 70 + (kgPerWeek / 7) * index,
   }))
 
-// `logged` days with a meal at `kcal`, the rest of the span without one.
+// `logged` full days at `kcal`, the rest of the span without one.
 const food = (kcal: number, logged: number = DAYS) =>
   Array.from({ length: DAYS }, (_, index) =>
-    index < logged ? { proteinG: 140, kcal, meals: 3 } : { proteinG: 0, kcal: 0, meals: 0 },
+    index < logged
+      ? { proteinG: 140, kcal, meals: 3, mainMeals: 3 }
+      : { proteinG: 0, kcal: 0, meals: 0, mainMeals: 0 },
   )
 
 const input = {
@@ -38,7 +40,7 @@ describe('energyCalibration', () => {
     expect(result).toMatchObject({
       kind: 'change',
       direction: 1,
-      loggedDays: DAYS,
+      fullDays: DAYS,
       averageKcal: 2800,
       toKcal: 2800 + stepKcal,
     })
@@ -73,11 +75,21 @@ describe('energyCalibration', () => {
     })
   })
 
-  it('asks for a fuller log when too few days have a meal', () => {
+  it('asks for a fuller log with too few full days', () => {
     expect(energyCalibration({ ...input, foodDays: food(2800, 6) })).toMatchObject({
       kind: 'logMore',
-      loggedDays: 6,
+      fullDays: 6,
       minLoggedDays: domainConfig.energyCalibration.minLoggedDays,
+    })
+  })
+
+  it('leaves partly logged days out of the average', () => {
+    const lunchOnly = { proteinG: 40, kcal: 700, meals: 1, mainMeals: 1 }
+    const foodDays = food(2800).map((day, index) => (index % 2 === 0 ? day : lunchOnly))
+    expect(energyCalibration({ ...input, foodDays })).toMatchObject({
+      kind: 'change',
+      fullDays: 11,
+      averageKcal: 2800,
     })
   })
 

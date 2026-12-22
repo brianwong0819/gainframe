@@ -6,6 +6,7 @@ import {
   type Food,
   habitualFoods,
   type LocalDate,
+  mainMealCount,
   type Meal,
   type MealItem,
   mealItemSchema,
@@ -38,6 +39,8 @@ export interface FoodDay {
 export interface DayIntake extends NutritionTotals {
   localDate: LocalDate
   meals: number
+  // How many of breakfast, lunch and dinner were logged (`fullDays`).
+  mainMeals: number
 }
 
 /**
@@ -66,6 +69,7 @@ export async function intakeByDay(
     days.push({
       localDate: date,
       meals: own.length,
+      mainMeals: mainMealCount(own.map(({ mealType }) => mealType)),
       ...nutritionTotals(items.filter((item) => ids.has(item.mealId))),
     })
   }
