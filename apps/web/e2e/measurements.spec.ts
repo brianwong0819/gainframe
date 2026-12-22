@@ -119,3 +119,63 @@ test('a site opens its chart, and a wrong measurement can be deleted', async ({ 
   await expect(sheet).toBeHidden()
   await expect(card.getByRole('listitem')).toHaveCount(1)
 })
+
+// M9-11: the card above the measurements says what the verdict still needs,
+// and gives it once the weigh-ins around both measuring days are there.
+test('the gain verdict asks for weigh-ins, then compares the arm with the waist', async ({
+  page,
+}) => {
+  await seedMeasurements(page)
+  const card = page
+    .locator('section')
+    .filter({ has: page.getByRole('heading', { name: '涨的是不是肌肉' }) })
+  await expect(card).toContainText('腰和手臂（或胸）同一天量')
+
+  const instantOf = (daysAgo: number) => new Date(earlierToday() - daysAgo * DAY_MS)
+  const row = (at: Date) => ({
+    id: uuidv7(at.getTime()),
+    userId: null,
+    createdAt: at.toISOString(),
+    updatedAt: at.toISOString(),
+    deletedAt: null,
+    measuredAt: at.toISOString(),
+    localDate: at.toLocaleDateString('en-CA'),
+  })
+  await put(page, {
+    bodyMetrics: [
+      { daysAgo: 29, weightKg: 60 },
+      { daysAgo: 28, weightKg: 60 },
+      { daysAgo: 1, weightKg: 62 },
+      { daysAgo: 0, weightKg: 62 },
+    ].map(({ daysAgo, weightKg }) => ({
+      ...row(instantOf(daysAgo)),
+      weightKg,
+      bodyFatPct: null,
+      skeletalMuscleKg: null,
+      fatMassKg: null,
+      source: 'manual',
+    })),
+    bodyMeasurements: [
+      { ...row(instantOf(0)), site: 'leftArm', valueCm: 34.5 },
+      { ...row(instantOf(0)), site: 'waist', valueCm: 74.5 },
+    ],
+  })
+  await page.reload()
+  await expect(card).toContainText('多半是肌肉')
+  await expect(card).toContainText('体重+2.0kg')
+  await expect(card).toContainText('手臂+1.0cm')
+  await expect(card).toContainText('腰+0.5cm')
+  await expect(card).toContainText('软尺量的不是体脂')
+})
+
+test("the sample's four changes fit the gain card", async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: '看示例数据' }).click()
+  await expect(page.getByTestId('demo-notice')).toBeVisible()
+  await page.goto('/progress/weight')
+  const card = page
+    .locator('section')
+    .filter({ has: page.getByRole('heading', { name: '涨的是不是肌肉' }) })
+  await expect(card.getByRole('term')).toHaveText(['体重', '手臂', '胸', '腰'])
+  expect(await card.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0)
+})

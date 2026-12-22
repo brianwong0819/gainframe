@@ -1179,6 +1179,30 @@
       "logToday": "记今天体重",
       "editToday": "修改今天体重"
     },
+    "gain": {
+      "heading": "涨的是不是肌肉",
+      "span": "{from} → {to}",
+      "verdict": {
+        "muscle": "多半是肌肉",
+        "waist": "腰长得偏快",
+        "unclear": "还看不清",
+        "smallGain": "涨得还少"
+      },
+      "weight": "体重",
+      "arm": "手臂",
+      "chest": "胸",
+      "waist": "腰",
+      "reason": {
+        "muscle": "不训练的人涨这么多体重，腰大约会粗 {untrained} cm。你的腰少得多，手臂或胸在长。",
+        "waist": "不训练的人涨这么多体重，腰大约会粗 {untrained} cm，你的腰已经差不多了。涨慢一点，多出来的脂肪会少一些。",
+        "unclear": "不训练的人涨这么多体重，腰大约会粗 {untrained} cm。你的腰没到那么多，但还不能说大部分是肌肉。过几周再量一次。",
+        "smallGain": "体重涨满 {min} kg，才分得出是肌肉还是脂肪。"
+      },
+      "note": "软尺量的不是体脂，只能当参考。",
+      "needDays": "腰和手臂（或胸）同一天量，前后隔 4 周以上，那几天也称体重，就能看出涨的多半是不是肌肉。",
+      "needAgain": "可以再量了：腰和手臂（或胸）一起量，这几天也称体重，就能看出涨的多半是不是肌肉。",
+      "needWeeks": "再过 {left} 周，把腰和手臂（或胸）再量一次，那几天也称体重，就能看出涨的多半是不是肌肉。"
+    },
     "today": "今天",
     "weightLatest": "体重 · 最近一次",
     "daysLogged": "已记 {count} 天",
@@ -1968,14 +1992,16 @@
       "restTimer": "休息计时",
       "plateau": "停滞判断",
       "energyTarget": "热量目标",
-      "mealPrefill": "记饭时预填"
+      "mealPrefill": "记饭时预填",
+      "weightVerdict": "体重页的判断"
     },
     "basis": {
       "workouts": "根据 {count} 次训练，{from} 到 {to}",
       "weeks": "根据 {count} 个完整的周，{from} 到 {to}",
       "rests": "根据 {count} 次组间休息，{from} 到 {to}",
       "foodDays": "根据 {count} 天的饮食记录，{from} 到 {to}",
-      "fullDays": "根据 {count} 天记得完整的饮食，{from} 到 {to}"
+      "fullDays": "根据 {count} 天记得完整的饮食，{from} 到 {to}",
+      "measureDays": "根据 {count} 天的围度和体重，{from} 到 {to}"
     },
     "partialDays": "另有 {count} 天只记了一部分，没有算进去",
     "needs": {
@@ -1986,10 +2012,13 @@
       "foodDays": "再记 {left} 天饮食",
       "weighIns": "再称 {left} 次体重",
       "days": "体重再记 {left} 天",
-      "fullDays": "再完整记 {left} 天饮食"
+      "fullDays": "再完整记 {left} 天饮食",
+      "measureDays": "再量 {left} 次围度",
+      "measureWeeks": "再过 {left} 周量一次"
     },
     "name": {
       "maintenance": "维持热量",
+      "gain": "涨的是不是肌肉",
       "days": "常练的日子",
       "start": "开练时间",
       "rest": "组间休息",
@@ -2000,6 +2029,13 @@
     "fact": {
       "maintenance": "维持体重大约要每天 {kcal, number} kcal",
       "maintenanceDetail": "最近平均每天吃 {intake, number} kcal，体重每周 {rate} kg",
+      "gain": {
+        "muscle": "这段时间涨的多半是肌肉",
+        "waist": "这段时间腰长得偏快，可能脂肪偏多",
+        "unclear": "涨的是肌肉还是脂肪，还看不清",
+        "smallGain": "体重还没涨多少，看不出是不是肌肉"
+      },
+      "gainDetail": "体重 {weight} kg，腰 {waist} cm{arm, select, none {} other {，手臂 {arm} cm}}{chest, select, none {} other {，胸 {chest} cm}}。软尺量的不是体脂，只能当参考。",
       "days": "你通常{days}练",
       "daysNone": "还没有固定的训练日",
       "start": "通常 {time} 左右开练",

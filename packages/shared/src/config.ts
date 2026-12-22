@@ -306,6 +306,32 @@ export const domainConfig = {
       rightCalf: 35,
     },
   },
+  // Is the gain muscle (M9-11): the measuring days of the last `days` days, the
+  // first and the last at least `minSpanDays` apart, each with `minWeighIns`
+  // weigh-ins within `weighInDays` days. `untrainedWaistCmPerKg`: 24 sedentary
+  // lean young men (60 kg) overfed for 100 days gained 8.1 kg, two thirds of it
+  // fat, and 9 cm of waist (Bouchard et al. 1990,
+  // doi:10.1056/NEJM199005243222101); Japanese men lost 3.45 cm with 3 kg
+  // (Miyatake et al. 2007, doi:10.1265/ehpm.12.220). A waist that grew at most
+  // `muscleShare` of that points to muscle when an arm or the chest grew too;
+  // from `waistShare` it grew about as it does without training. Our choices,
+  // set against the tape: one person repeating a waist measurement is off by
+  // 0.7 cm at best (Verweij et al. 2013, doi:10.1017/S1368980012002741), so
+  // under `minGainKg` the two cannot be told apart, and a limb or chest must
+  // grow by `armGrewCm` or `chestGrewCm` to count.
+  gainVerdict: {
+    days: 84,
+    minSpanDays: 28,
+    weighInDays: 3,
+    minWeighIns: 2,
+    growthSites: ['leftArm', 'rightArm', 'chest'],
+    untrainedWaistCmPerKg: 1.1,
+    minGainKg: 1.5,
+    muscleShare: 0.5,
+    waistShare: 0.8,
+    armGrewCm: 0.5,
+    chestGrewCm: 1,
+  },
   // Weekly sets per muscle group (M4-08, "Muscle map" in
   // docs/design-system.md). A completed set other than a warm-up counts 1 for
   // the exercise's primary muscle and `secondaryShare` for each secondary

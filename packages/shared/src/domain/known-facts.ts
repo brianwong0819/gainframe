@@ -1,5 +1,6 @@
 import { BUILT_IN_EXERCISES } from '../built-in-exercises.ts'
 import { domainConfig } from '../config.ts'
+import type { BodyMeasurement } from '../schemas/body-measurement.ts'
 import type { Exercise } from '../schemas/exercise.ts'
 import type { FactCorrection } from '../schemas/fact-correction.ts'
 import type { Meal, MealItem } from '../schemas/food.ts'
@@ -8,6 +9,7 @@ import type { LocalDate } from '../schemas/row.ts'
 import type { Workout, WorkoutExercise, WorkoutSet } from '../schemas/workout.ts'
 import type { DailyWeight } from './body-weight.ts'
 import { type Corrections, latestCorrections, withCorrection } from './fact-corrections.ts'
+import { gainVerdict } from './gain-verdict.ts'
 import { journeyFoodDays, journeyLifts } from './journey.ts'
 import { liftPace, restGaps, restHabit, startTime, trainingDays, weekday } from './learned-facts.ts'
 import {
@@ -78,6 +80,7 @@ export function knownFacts(input: {
   planItems: readonly PlanItem[]
   // One weight per day, oldest first (`dailyWeights`).
   weights: readonly DailyWeight[]
+  measurements: readonly BodyMeasurement[]
   meals: readonly Meal[]
   items: readonly MealItem[]
   corrections: readonly FactCorrection[]
@@ -99,6 +102,7 @@ export function knownFacts(input: {
   return {
     body: {
       maintenance: maintenanceFact({ today, foodDays, weights: input.weights }, corrections),
+      gain: gainVerdict({ today, measurements: input.measurements, weights: input.weights }),
     },
     training: {
       ...routineFacts({ today, timeZone, entries }, corrections),

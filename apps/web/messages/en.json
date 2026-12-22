@@ -1179,6 +1179,30 @@
       "logToday": "Log today's weight",
       "editToday": "Change today's weight"
     },
+    "gain": {
+      "heading": "Is the gain muscle?",
+      "span": "{from} → {to}",
+      "verdict": {
+        "muscle": "Likely mostly muscle",
+        "waist": "Waist growing fast",
+        "unclear": "Not clear yet",
+        "smallGain": "Too little gained yet"
+      },
+      "weight": "Weight",
+      "arm": "Arms",
+      "chest": "Chest",
+      "waist": "Waist",
+      "reason": {
+        "muscle": "Without training, this much weight adds about {untrained} cm to the waist. Yours grew far less, while your arms or chest grew.",
+        "waist": "Without training, this much weight adds about {untrained} cm to the waist, and yours is close to that. Gaining more slowly adds less fat.",
+        "unclear": "Without training, this much weight adds about {untrained} cm to the waist. Yours grew less, but not enough to say the gain is mostly muscle. Measure again in a few weeks.",
+        "smallGain": "Muscle and fat can be told apart once you have gained {min} kg."
+      },
+      "note": "A tape does not measure body fat, so take this as a guide.",
+      "needDays": "Measure your waist and arms (or chest) on the same day, twice, at least 4 weeks apart, and weigh yourself around those days to see whether the gain is likely muscle.",
+      "needAgain": "Time to measure again: your waist and arms (or chest) together, with weigh-ins around the day, to see whether the gain is likely muscle.",
+      "needWeeks": "Measure your waist and arms (or chest) again in {left, plural, one {# week} other {# weeks}}, with weigh-ins around the day, to see whether the gain is likely muscle."
+    },
     "today": "Today",
     "weightLatest": "Body weight · latest",
     "daysLogged": "{count, plural, one {# day logged} other {# days logged}}",
@@ -1968,14 +1992,16 @@
       "restTimer": "the rest timer",
       "plateau": "plateau checks",
       "energyTarget": "the energy target",
-      "mealPrefill": "meal prefills"
+      "mealPrefill": "meal prefills",
+      "weightVerdict": "the verdict on the weight page"
     },
     "basis": {
       "workouts": "From {count, plural, one {# workout} other {# workouts}}, {from} to {to}",
       "weeks": "From {count, plural, one {# full week} other {# full weeks}}, {from} to {to}",
       "rests": "From {count, plural, one {# rest} other {# rests}} between sets, {from} to {to}",
       "foodDays": "From {count, plural, one {# day} other {# days}} of food logs, {from} to {to}",
-      "fullDays": "From {count, plural, one {# full day} other {# full days}} of food logs, {from} to {to}"
+      "fullDays": "From {count, plural, one {# full day} other {# full days}} of food logs, {from} to {to}",
+      "measureDays": "From measurements and weigh-ins on {count, plural, one {# day} other {# days}}, {from} to {to}"
     },
     "partialDays": "{count, plural, one {# more day was} other {# more days were}} only partly logged and not counted",
     "needs": {
@@ -1986,10 +2012,13 @@
       "foodDays": "{left, plural, one {# more day} other {# more days}} of food",
       "weighIns": "{left, plural, one {# more weigh-in} other {# more weigh-ins}}",
       "days": "{left, plural, one {# more day} other {# more days}} of weigh-ins",
-      "fullDays": "{left, plural, one {# more full day} other {# more full days}} of food"
+      "fullDays": "{left, plural, one {# more full day} other {# more full days}} of food",
+      "measureDays": "{left, plural, one {# more measuring day} other {# more measuring days}}",
+      "measureWeeks": "{left, plural, one {measure in # week} other {measure in # weeks}}"
     },
     "name": {
       "maintenance": "Maintenance energy",
+      "gain": "Is the gain muscle?",
       "days": "Training days",
       "start": "Start time",
       "rest": "Rest between sets",
@@ -2000,6 +2029,13 @@
     "fact": {
       "maintenance": "You maintain your weight on about {kcal, number} kcal a day",
       "maintenanceDetail": "Lately you eat {intake, number} kcal a day on average, and your weight moves {rate} kg a week",
+      "gain": {
+        "muscle": "Your recent gain is likely mostly muscle",
+        "waist": "Your waist is growing fast, so the gain may be more fat",
+        "unclear": "Not clear yet whether the gain is muscle or fat",
+        "smallGain": "Too little weight gained to tell if it is muscle"
+      },
+      "gainDetail": "Weight {weight} kg, waist {waist} cm{arm, select, none {} other {, arms {arm} cm}}{chest, select, none {} other {, chest {chest} cm}}. A tape does not measure body fat, so take it as a guide.",
       "days": "You usually train on {days}",
       "daysNone": "No regular training days yet",
       "start": "You usually start around {time}",

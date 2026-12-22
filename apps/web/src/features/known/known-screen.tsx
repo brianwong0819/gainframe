@@ -30,7 +30,8 @@ import { clock, CorrectionEditor, weekdayDate } from './correction-editor'
 import { type KnownView, useKnown } from './use-known'
 
 type Group = 'body' | 'training' | 'food'
-type FactId = 'maintenance' | 'days' | 'start' | 'rest' | 'pace' | 'weekendProtein' | 'breakfast'
+type FactId =
+  'maintenance' | 'gain' | 'days' | 'start' | 'rest' | 'pace' | 'weekendProtein' | 'breakfast'
 
 interface Item {
   id: FactId
@@ -143,6 +144,18 @@ function useItems(
         own: ({ kcal }) => ({ fact: 'maintenanceEnergy', kcal }),
       },
     ),
+    known(body.gain, (gain) => ({
+      ...base,
+      id: 'gain',
+      group: 'body',
+      statement: t(`gain.${gain.verdict}`),
+      detail: t('gainDetail', {
+        weight: signed.format(gain.weightKg),
+        waist: signed.format(gain.waistCm),
+        arm: gain.armCm === null ? 'none' : signed.format(gain.armCm),
+        chest: gain.chestCm === null ? 'none' : signed.format(gain.chestCm),
+      }),
+    })),
     correctable(
       training.days,
       { id: 'days', group: 'training' },
@@ -236,6 +249,7 @@ const BLANK: Partial<Record<FactId, FactCorrectionValue>> = {
 function learningOf(view: KnownView): { id: FactId; needs: FactNeeds }[] {
   const all: [FactId, CorrectedFact<unknown, unknown, unknown>][] = [
     ['maintenance', view.body.maintenance],
+    ['gain', view.body.gain],
     ['days', view.training.days],
     ['start', view.training.start],
     ['rest', view.training.rest],

@@ -1,7 +1,9 @@
 import {
   bodyMeasurementSchema,
   bodyMetricSchema,
+  dailyWeights,
   fillFacts,
+  gainVerdict,
   localDateSchema,
   localeSchema,
   mealItemSchema,
@@ -12,8 +14,8 @@ import {
   plateauAnalysisRowSchema,
   profileSchema,
   referenceIssues,
-  SAMPLE_COACH_TURN,
   reportWeekStart,
+  SAMPLE_COACH_TURN,
   toLocalDate,
   usualBreakfastFoods,
   weeklySummaryRowSchema,
@@ -101,6 +103,25 @@ describe('demoData', () => {
       const { meals, mealItems } = demoData({ now, timeZone: TIME_ZONE, locale: 'zh' })
       const foods = usualBreakfastFoods({ today, meals, items: mealItems })
       expect(foods.map(({ name }) => name)).toEqual(['燕麦牛奶香蕉'])
+    }
+  })
+
+  it('has a gain that reads as muscle whichever weekday it is loaded', () => {
+    for (let offset = 0; offset < 7; offset += 1) {
+      const now = new Date(NOW.getTime() + offset * 24 * 60 * 60 * 1000)
+      const today = toLocalDate(now.toISOString(), TIME_ZONE)
+      const { bodyMeasurements, bodyMetrics } = demoData({
+        now,
+        timeZone: TIME_ZONE,
+        locale: 'zh',
+      })
+      expect(
+        gainVerdict({
+          today,
+          measurements: bodyMeasurements,
+          weights: dailyWeights(bodyMetrics),
+        }),
+      ).toMatchObject({ status: 'known', value: { verdict: 'muscle' } })
     }
   })
 

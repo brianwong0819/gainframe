@@ -23,10 +23,21 @@ test('the sample opens from Since day one with its facts and their basis', async
   await expect(page.getByText(/^根据 \d+ 次训练/)).toBeVisible()
 })
 
+// M9-11: the verdict on the weight page is a fact here too.
+test('the sample knows its gain is likely muscle', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: '看示例数据' }).click()
+  await expect(page.getByTestId('demo-notice')).toBeVisible()
+  await page.goto('/progress/known')
+  await page.getByRole('button', { name: /^这段时间涨的多半是肌肉/ }).click()
+  await expect(page.getByText(/^体重 \+[\d.]+ kg，腰 \+[\d.]+ cm，手臂 \+/)).toBeVisible()
+  await expect(page.getByText(/^根据 \d+ 天的围度和体重/)).toBeVisible()
+})
+
 test('before any record every fact says what it still needs', async ({ page }) => {
   await page.goto('/progress/known')
   await expect(page.getByRole('heading', { name: '还在学' })).toBeVisible()
-  await expect(page.getByText('0 / 7', { exact: true })).toBeVisible()
+  await expect(page.getByText('0 / 8', { exact: true })).toBeVisible()
   await expect(page.getByText('再练 6 次', { exact: true })).toBeVisible()
   await expect(page.getByText('再完整记 14 天饮食', { exact: true })).toBeVisible()
 })

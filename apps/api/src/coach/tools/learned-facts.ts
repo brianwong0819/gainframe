@@ -1,4 +1,5 @@
 import {
+  bodyMeasurementSchema,
   type CorrectedFact,
   factCorrectionSchema,
   type FactNeeds,
@@ -12,7 +13,7 @@ import {
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 
-import { factCorrections, mealItems, meals } from '../../db/schema.ts'
+import { bodyMeasurements, factCorrections, mealItems, meals } from '../../db/schema.ts'
 import { live, readWeights } from '../../jobs/user-data.ts'
 import { defineTool, exerciseIndex, type NamedExercise } from '../tools.ts'
 import { readPlans } from './plans.ts'
@@ -97,6 +98,7 @@ export function learnedFactsView(facts: KnownFacts, exercises: Map<string, Named
       ({ kcal, intakeKcal, kgPerWeek }) => ({ kcal, intakeKcal, kgPerWeek: round1(kgPerWeek) }),
       ({ kcal }) => ({ kcal }),
     ),
+    weightGain: learned(body.gain, (value) => value),
     weekendProtein: learned(food.weekendProtein, (value) => value),
     usualBreakfast: learned(food.breakfast, (value) => value),
   }
@@ -105,19 +107,27 @@ export function learnedFactsView(facts: KnownFacts, exercises: Map<string, Named
 export const getLearnedFacts = defineTool({
   name: 'get_learned_facts',
   description:
-    'What the app has worked out about the user\'s habits from their logs, as its "What it knows about you" page shows it: usual training weekdays, usual start time (HH:MM in `timeZone`), real rest between working sets against the planned rest (seconds), the fastest and slowest lift by estimated 1RM trend (kg and percent a month), maintenance energy (kcal), weekend against weekday protein (g a day) and the usual breakfast. Each fact is "known" with the data it rests on, "learning" with the data it still needs, or "corrected": the user set the value, which wins over what the log works out (under `learned`). Use it for questions about the user\'s routine, schedule, habits, rest or maintenance calories.',
+    'What the app has worked out about the user\'s habits from their logs, as its "What it knows about you" page shows it: usual training weekdays, usual start time (HH:MM in `timeZone`), real rest between working sets against the planned rest (seconds), the fastest and slowest lift by estimated 1RM trend (kg and percent a month), maintenance energy (kcal), whether the weight gained is likely muscle, weekend against weekday protein (g a day) and the usual breakfast. `weightGain` compares tape measurements between two days (cm) with the weight change (kg): `muscle` (arms or chest grew, waist far less than the `untrainedWaistCm` such a gain adds without training), `waist` (the waist grew about that much), `unclear`, or `smallGain` (too little weight gained to tell); a tape is not a body fat measurement, so present it as likely, never certain. Each fact is "known" with the data it rests on, "learning" with the data it still needs, or "corrected": the user set the value, which wins over what the log works out (under `learned`). Use it for questions about the user\'s routine, schedule, habits, rest, maintenance calories or whether they are gaining muscle or fat.',
   input: z.strictObject({}),
   run: async (context) => {
     const { db, userId } = context
-    const [{ log, custom, profile }, weights, planRows, mealRows, itemRows, correctionRows] =
-      await Promise.all([
-        context.user(),
-        readWeights(db, userId),
-        readPlans(db, userId),
-        db.select().from(meals).where(eq(meals.userId, userId)),
-        db.select().from(mealItems).where(eq(mealItems.userId, userId)),
-        db.select().from(factCorrections).where(eq(factCorrections.userId, userId)),
-      ])
+    const [
+      { log, custom, profile },
+      weights,
+      planRows,
+      mealRows,
+      itemRows,
+      measurementRows,
+      correctionRows,
+    ] = await Promise.all([
+      context.user(),
+      readWeights(db, userId),
+      readPlans(db, userId),
+      db.select().from(meals).where(eq(meals.userId, userId)),
+      db.select().from(mealItems).where(eq(mealItems.userId, userId)),
+      db.select().from(bodyMeasurements).where(eq(bodyMeasurements.userId, userId)),
+      db.select().from(factCorrections).where(eq(factCorrections.userId, userId)),
+    ])
     // The device's zone, synced with the profile (M5-01); UTC until it is.
     const timeZone = profile?.timeZone ?? 'UTC'
     const facts = knownFacts({
@@ -130,6 +140,7 @@ export const getLearnedFacts = defineTool({
       plans: planRows.plans,
       planItems: planRows.items,
       weights,
+      measurements: z.array(bodyMeasurementSchema).parse(measurementRows),
       meals: live(z.array(mealSchema).parse(mealRows)),
       items: live(z.array(mealItemSchema).parse(itemRows)),
       corrections: z.array(factCorrectionSchema).parse(correctionRows),
