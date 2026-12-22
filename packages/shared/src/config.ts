@@ -152,6 +152,11 @@ export const domainConfig = {
   // warm-ups, from `hoursBeforeEnd` hours before `proteinPace.toHour`, a gap
   // above `minGapShare` of the target names the session on Today's verdict line.
   proteinAfterSession: { minWorkingSets: 12, minGapShare: 0.25, hoursBeforeEnd: 3 },
+  // How late the push form of that rule may come (M9-04): until
+  // `proteinPace.toHour`, or for a user who usually trains in the evening
+  // until `hoursAfterStart` hours after the usual start (the workout, then
+  // time to get home and eat), and never from `latestHour`, near bedtime.
+  proteinNudgeWindow: { hoursAfterStart: 3, latestHour: 23 },
   // Food table matches shown on the manual screen for one search, best first.
   foodTableResults: 20,
   // The oil and sauce row on the photo confirm screen (M3-06). Table figures

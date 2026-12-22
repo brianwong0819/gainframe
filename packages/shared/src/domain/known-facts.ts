@@ -1,4 +1,5 @@
 import { BUILT_IN_EXERCISES } from '../built-in-exercises.ts'
+import { domainConfig } from '../config.ts'
 import type { Exercise } from '../schemas/exercise.ts'
 import type { FactCorrection } from '../schemas/fact-correction.ts'
 import type { Meal, MealItem } from '../schemas/food.ts'
@@ -7,7 +8,7 @@ import type { Workout, WorkoutExercise, WorkoutSet } from '../schemas/workout.ts
 import type { DailyWeight } from './body-weight.ts'
 import { type Corrections, latestCorrections, withCorrection } from './fact-corrections.ts'
 import { journeyFoodDays, journeyLifts } from './journey.ts'
-import { liftPace, restGaps, restHabit, startTime, trainingDays } from './learned-facts.ts'
+import { liftPace, restGaps, restHabit, startTime, trainingDays, weekday } from './learned-facts.ts'
 import {
   type FactMeal,
   maintenanceEnergy,
@@ -15,7 +16,7 @@ import {
   weekendProtein,
 } from './learned-facts-food.ts'
 import { loadRules } from './workout.ts'
-import { summarizeHistory } from './workout-summary.ts'
+import { summarizeHistory, type WorkoutSummaryEntry } from './workout-summary.ts'
 
 const builtInRest = new Map(BUILT_IN_EXERCISES.map(({ id, defaultRestS }) => [id, defaultRestS]))
 
@@ -23,6 +24,20 @@ const maintenanceFact = (
   input: Parameters<typeof maintenanceEnergy>[0],
   corrections: Corrections,
 ) => withCorrection(maintenanceEnergy(input), corrections.maintenanceEnergy)
+
+const routineFacts = (
+  input: { today: LocalDate; timeZone: string; entries: readonly WorkoutSummaryEntry[] },
+  corrections: Corrections,
+) => ({
+  days: withCorrection(
+    trainingDays({
+      today: input.today,
+      workoutDates: input.entries.map(({ workout }) => workout.localDate),
+    }),
+    corrections.trainingDays,
+  ),
+  start: withCorrection(startTime(input), corrections.startTime),
+})
 
 /**
  * Everything the app has worked out about the user (M9-01), with the user's
@@ -62,11 +77,7 @@ export function knownFacts(input: {
       maintenance: maintenanceFact({ today, foodDays, weights: input.weights }, corrections),
     },
     training: {
-      days: withCorrection(
-        trainingDays({ today, workoutDates: entries.map(({ workout }) => workout.localDate) }),
-        corrections.trainingDays,
-      ),
-      start: withCorrection(startTime({ entries, timeZone }), corrections.startTime),
+      ...routineFacts({ today, timeZone, entries }, corrections),
       rest: restHabit(
         restGaps({
           entries,
@@ -118,4 +129,36 @@ export function measuredMaintenance(input: {
     case 'learning':
       return null
   }
+}
+
+/**
+ * The local hour from which the evening protein push no longer comes (M9-04).
+ * `proteinPace.toHour`, unless the user usually starts late enough that the
+ * workout ends around then: on one of the usual training days the window stays
+ * open until `hoursAfterStart` hours after the usual start, up to
+ * `latestHour`. A start time that varies, or a day outside the routine, says
+ * nothing about how late the evening goes, so the default holds; while the
+ * training days are not known, or none is regular, every day counts.
+ */
+export function proteinNudgeEndHour(
+  input: Pick<
+    Parameters<typeof knownFacts>[0],
+    'today' | 'timeZone' | 'workouts' | 'slots' | 'sets' | 'custom' | 'corrections'
+  >,
+): number {
+  const { today, timeZone, workouts, slots, sets } = input
+  const { toHour } = domainConfig.proteinPace
+  const { hoursAfterStart, latestHour } = domainConfig.proteinNudgeWindow
+  const entries = summarizeHistory({ workouts, slots, sets, load: loadRules(input.custom) })
+  const { days, start } = routineFacts(
+    { today, timeZone, entries },
+    latestCorrections(input.corrections),
+  )
+  if (start.status === 'learning' || (start.status === 'known' && !start.value.steady)) {
+    return toHour
+  }
+  const weekdays = days.status === 'learning' ? [] : days.value.weekdays
+  if (weekdays.length > 0 && !weekdays.includes(weekday(today))) return toHour
+  const end = start.value.hour + start.value.minute / 60 + hoursAfterStart
+  return Math.min(Math.max(end, toHour), latestHour)
 }

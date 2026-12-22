@@ -1,10 +1,12 @@
 import {
   dailyProteinG,
   domainConfig,
+  factCorrectionSchema,
   localHour,
   type LocalDate,
   proteinModeSchema,
   proteinNudge,
+  proteinNudgeEndHour,
   setKindSchema,
   toLocalDate,
   workoutRunning,
@@ -15,6 +17,7 @@ import { z } from 'zod'
 import type { Database } from '../db/client.ts'
 import {
   bodyMetrics,
+  factCorrections,
   mealItems,
   meals,
   nudges,
@@ -24,20 +27,23 @@ import {
   workouts,
   workoutSets,
 } from '../db/schema.ts'
+import { readUser } from '../jobs/user-data.ts'
 import { errorFields, type Logger } from '../log.ts'
 import { messages } from './messages.ts'
 import { notifyUser } from './subscriptions.ts'
-import type { PushOptions, SendNotification } from './web-push.ts'
+import type { SendNotification } from './web-push.ts'
 
 // The nudge job (M5-03): EventBridge Scheduler starts it every 30 minutes
 // (infra/modules/scheduler). For each user with a device to notify and a time
-// zone, inside the evening window of that zone, it runs the evening protein
+// zone, inside the evening window of that zone (longer for a user who usually
+// trains late, `proteinNudgeEndHour`), it runs the evening protein
 // rule (`proteinNudge`, the push form of Today's verdict line) on the day's
 // synced rows and pushes at most once a day, recorded in `nudges`.
 export const nudgeConfig = {
   rule: 'protein_after_session',
-  // Worth nothing once the evening is over.
-  push: { ttlS: 3 * 3600, urgency: 'normal' } satisfies PushOptions,
+  // Worth nothing once the evening is over: kept for a phone that is off at
+  // most this long, and never past midnight.
+  maxTtlS: 3 * 3600,
   // A tap opens Today, where the protein card lists foods to fill the gap.
   path: '/',
 }
@@ -92,10 +98,10 @@ export async function runNudges(deps: NudgeDeps): Promise<NudgeRun> {
     if (timeZone === null) continue
     try {
       const hour = localHour(now.toISOString(), timeZone)
-      if (hour < fromHour || hour >= domainConfig.proteinPace.toHour) continue
+      if (hour < fromHour || hour >= domainConfig.proteinNudgeWindow.latestHour) continue
       run.checked += 1
       const today = toLocalDate(now.toISOString(), timeZone)
-      if (await checkUser(deps, { ...profile, hour, today })) run.sent += 1
+      if (await checkUser(deps, { ...profile, timeZone, hour, today })) run.sent += 1
     } catch (error) {
       run.failed += 1
       log.error('nudge failed', { userId: profile.userId, ...errorFields(error) })
@@ -105,10 +111,30 @@ export async function runNudges(deps: NudgeDeps): Promise<NudgeRun> {
   return run
 }
 
+async function readEndHour(
+  db: Database,
+  { userId, timeZone, today }: { userId: string; timeZone: string; today: LocalDate },
+) {
+  const [{ log, custom }, corrections] = await Promise.all([
+    readUser(db, userId),
+    db.select().from(factCorrections).where(eq(factCorrections.userId, userId)),
+  ])
+  return proteinNudgeEndHour({
+    today,
+    timeZone,
+    workouts: log.workouts,
+    slots: log.slots,
+    sets: log.sets,
+    custom,
+    corrections: z.array(factCorrectionSchema).parse(corrections),
+  })
+}
+
 async function checkUser(
   { db, send, log, now }: NudgeDeps,
   user: {
     userId: string
+    timeZone: string
     proteinMode: string
     proteinValue: number
     hour: number
@@ -183,12 +209,17 @@ async function checkUser(
     weighIn?.weightKg,
   )
   if (targetG === null) return false
+  // The learned routine only moves the end of the window, so the training log
+  // is read only after the default end.
+  const { toHour } = domainConfig.proteinPace
+  const endHour = user.hour < toHour ? toHour : await readEndHour(db, user)
   const due = proteinNudge({
     sets: sets.map((set) => ({ kind: setKindSchema.parse(set.kind) })),
     eatenG: Number(eaten?.proteinG ?? 0),
     targetG,
     hour: user.hour,
     workoutRunning: running,
+    endHour,
   })
   if (due === null) return false
 
@@ -235,7 +266,10 @@ async function checkUser(
       }),
       path: nudgeConfig.path,
     }),
-    nudgeConfig.push,
+    {
+      ttlS: Math.min(nudgeConfig.maxTtlS, Math.round((24 - user.hour) * 3600)),
+      urgency: 'normal',
+    },
   )
   log.info('nudge sent', { userId, rule: nudgeConfig.rule, ...result })
   return true

@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { factCorrectionSchema } from '../schemas/fact-correction.ts'
 import { mealItemSchema, mealSchema } from '../schemas/food.ts'
 import { localDateSchema } from '../schemas/row.ts'
-import { knownFacts, measuredMaintenance } from './known-facts.ts'
+import { workoutExerciseSchema, workoutSchema, workoutSetSchema } from '../schemas/workout.ts'
+import { knownFacts, measuredMaintenance, proteinNudgeEndHour } from './known-facts.ts'
 import { addDays } from './nutrition.ts'
 
 const empty = {
@@ -114,5 +115,104 @@ describe('measuredMaintenance', () => {
     expect(
       measuredMaintenance({ ...empty, meals, items, weights, corrections: [correction] }),
     ).toEqual({ kcal: 2500, source: 'own' })
+  })
+})
+
+// Workouts of one set on the Mondays and Wednesdays of the four full weeks
+// before `empty.today` (a Wednesday), each started at `clock` in Kuala Lumpur.
+function routine(clock: (index: number) => string) {
+  const dates = [0, 7, 14, 21].flatMap((days) => [
+    addDays(empty.today, days - 30),
+    addDays(empty.today, days - 28),
+  ])
+  const workouts = dates.map((localDate, index) =>
+    workoutSchema.parse({
+      ...row(index + 201),
+      startedAt: new Date(`${localDate}T${clock(index)}:00+08:00`).toISOString(),
+      endedAt: new Date(`${localDate}T23:30:00+08:00`).toISOString(),
+      planDayId: null,
+      localDate,
+      note: null,
+      restStartedAt: null,
+      restEndsAt: null,
+    }),
+  )
+  const exerciseId = row(400).id
+  const slots = workouts.map(({ id }, index) =>
+    workoutExerciseSchema.parse({
+      ...row(index + 301),
+      workoutId: id,
+      exerciseId,
+      position: 0,
+      supersetGroup: null,
+      note: null,
+      repsMin: null,
+      repsMax: null,
+      restS: null,
+      planNote: null,
+    }),
+  )
+  const sets = workouts.map(({ id, startedAt }, index) =>
+    workoutSetSchema.parse({
+      ...row(index + 501),
+      workoutExerciseId: row(index + 301).id,
+      workoutId: id,
+      exerciseId,
+      position: 0,
+      kind: 'working',
+      weightKg: 60,
+      reps: 8,
+      rpe: null,
+      completedAt: startedAt,
+      durationS: null,
+      distanceM: null,
+      level: null,
+      energyKcal: null,
+      avgHeartRateBpm: null,
+      inclinePct: null,
+      floors: null,
+    }),
+  )
+  return { ...empty, workouts, slots, sets }
+}
+
+const correct = (correction: object) => factCorrectionSchema.parse({ ...row(901), correction })
+
+describe('proteinNudgeEndHour', () => {
+  it('is 21:00 while the start time is still being learned', () => {
+    expect(proteinNudgeEndHour(empty)).toBe(21)
+  })
+
+  it('stays at 21:00 for a usual start up to 18:00', () => {
+    expect(proteinNudgeEndHour(routine(() => '07:00'))).toBe(21)
+    expect(proteinNudgeEndHour(routine(() => '18:00'))).toBe(21)
+  })
+
+  it('ends three hours after a later usual start, and by 23:00', () => {
+    expect(proteinNudgeEndHour(routine(() => '19:30'))).toBe(22.5)
+    expect(proteinNudgeEndHour(routine(() => '21:15'))).toBe(23)
+  })
+
+  it('stays at 21:00 when the start time varies', () => {
+    const clocks = ['16:00', '18:00', '20:00', '22:00']
+    const varied = routine((index) => clocks[index % 4] ?? '16:00')
+    expect(proteinNudgeEndHour(varied)).toBe(21)
+  })
+
+  it("follows the user's own start time over the learned one", () => {
+    const early = [correct({ fact: 'startTime', hour: 7, minute: 0 })]
+    const late = [correct({ fact: 'startTime', hour: 19, minute: 45 })]
+    expect(proteinNudgeEndHour({ ...routine(() => '19:30'), corrections: early })).toBe(21)
+    expect(proteinNudgeEndHour({ ...routine(() => '07:00'), corrections: late })).toBe(22.75)
+    expect(proteinNudgeEndHour({ ...empty, corrections: late })).toBe(22.75)
+  })
+
+  it('moves only on the usual training days, learned or corrected', () => {
+    const evenings = routine(() => '19:30')
+    const thursday = addDays(empty.today, 1)
+    expect(proteinNudgeEndHour({ ...evenings, today: thursday })).toBe(21)
+    const corrections = [correct({ fact: 'trainingDays', weekdays: [2, 4] })]
+    expect(proteinNudgeEndHour({ ...evenings, today: thursday, corrections })).toBe(22.5)
+    expect(proteinNudgeEndHour({ ...evenings, corrections })).toBe(21)
   })
 })
