@@ -72,3 +72,35 @@ test('Today and Progress show their cards in place with eight weeks of data', as
   await expect(page.getByRole('heading', { name: '进度', level: 1 })).toBeVisible()
   expect(await movesAfterLoad(page)).toEqual([])
 })
+
+// The first workout reaches a milestone, whose line is read last: it pushed the
+// summary's "完成" down 70 px between a tap's press and release (L-075).
+test('a finished workout shows its summary and buttons in place', async ({ page }) => {
+  await page.goto('/workout')
+  await page.getByRole('button', { name: '开始训练' }).click()
+  await page.getByRole('button', { name: '添加动作' }).click()
+  await page.getByRole('searchbox').fill('杠铃卧推')
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /^杠铃卧推/ })
+    .click()
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await page.getByRole('main').getByRole('button', { name: '完成第 1 组' }).last().click()
+  await expect(page.getByRole('button', { name: '取消完成第 1 组' })).toBeVisible()
+  await page.getByRole('button', { name: '结束训练' }).first().click()
+  await page.getByRole('dialog').getByRole('button', { name: '结束', exact: true }).click()
+  await expect(page).toHaveURL(/\/workout\/summary\/?#/)
+  await expect(page.getByRole('link', { name: /^这次达成的里程碑/ })).toBeVisible()
+
+  await recordMoves(page)
+  await page.reload()
+  await expect(page.getByRole('link', { name: '完成', exact: true })).toBeVisible()
+  expect(await movesAfterLoad(page)).toEqual([])
+
+  await page.goto('/workout/history')
+  await page.getByRole('main').getByRole('listitem').getByRole('link').click()
+  await expect(page).toHaveURL(/\/workout\/past\/?#/)
+  await page.reload()
+  await expect(page.getByRole('button', { name: '删除这次训练' })).toBeVisible()
+  expect(await movesAfterLoad(page)).toEqual([])
+})
