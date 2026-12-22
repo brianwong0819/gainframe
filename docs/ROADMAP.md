@@ -13,6 +13,17 @@ Estimates assume 10–15 hours a week. Daily gym use from week 5, MVP in week 16
 
 ---
 
+## Next batch (proposed at the M9 retro, 2026-12-22)
+
+Every other open task waits on bw (STATUS "Blocked on bw"). These need nothing from bw until review, in this order; bw may reorder or drop any. The full entries are in their milestones.
+
+1. **M7-03 README, first version**: the repository is public and its README is still setup notes only.
+2. **M9-05 Full days only**: a day with one logged meal counts as a full day of eating, so the learned maintenance energy, and the target built on it, come out too low.
+3. **M9-06 Advice into the plan**: "add 2 sets of chest" becomes one tap that changes the plan.
+4. **M4-17 Smooth chart reading in WebKit**: the one known slowness on the iPhone.
+5. **M7-13 Operations gaps**: a coach alarm and a cap on error reports, at no cost.
+6. **M7-14 Dependency upgrades**: Hono 5, Motion 15 and the patch releases.
+
 ## M0 Foundation (weeks 1–2)
 
 Done when: every push to `main` deploys to dev automatically, and the rest-timer prototype holds up on an iPhone at the gym.
@@ -190,6 +201,9 @@ Smart defaults (bw, 2026-12-01: the first five of the ranked review, in this ord
   Verify: no stretched single-column pages at 1440 px.
   Built (PR `m4/05-wide-layout`): from 64rem the tab bar is a rail at the left edge, pages keep `--measure` (640 px) centred, Today, Progress and Food set their cards in two columns (`WideColumns`), sheets rise at the page's width; `e2e/wide-layout.spec.ts` checks every page at 1440 px.
 
+- [ ] **M4-17 Smooth chart reading in WebKit** (M9 retro, 2026-12-22; L-056): reading along the weight chart takes 25 to 60 ms a step in CI's WebKit, against a 34 ms target. Measure where the time goes on CI first (the header text that changes on each reading is the suspect), fix the cause for the weight and strength charts, set `P95_FRAME_MS` back to 34 ms in both specs and drag only over days with data. In the same area, `layout.spec.ts` waits for each page's loaded state, so a long list is always checked (L-077).
+  Verify: both chart specs pass at 34 ms on every iPhone in CI, `--repeat-each 5`.
+
 ## M5 Insights: nudges, plateau detection and weekly report (weeks 13–14)
 
 Done when: seeded plateau data triggers an analysis, and a Monday report arrives based on real data.
@@ -255,6 +269,8 @@ Checked against the code at the M6 retro (2026-12-10). Open points for bw to set
 - [x] **M7-02 Intro page** (bw chose 2026-12-10 a page of its own at `/about`, which the README and résumé link to, since `/` is Today and the installed app opens there, L-017): the one-line pitch, a "Try it with sample data" button that loads the M7-01 sample and opens Today in one tap (on a device with the user's own records it only opens the app and says why), screenshots of the sample in each language and colour scheme (`apps/web/scripts/about-shots.ts`, left out of the service worker's precache), the four highlights, how it is built and the repository link. Settings links to it. Animated GIFs stay with M7-07.
   Verify: `e2e/about.spec.ts` (one tap loads the sample and lands on Today; Settings to the page and back); screenshots at 390×844, light and dark, and at 1440 px; the Device layout job is green.
 - [ ] **M7-03 Bilingual README**: pitch, demo link, GIFs, architecture diagram, real usage data, AI eval results, cost.
+  Split at the M9 retro (2026-12-22). First version, needs nothing from bw: `README.md` (English) and `README.zh.md`: the pitch, the live demo link to `/about`, the GIFs in `docs/media`, an architecture diagram, the engineering decisions worth reading (offline sync, evals, the rules-before-AI split, Terraform and OIDC deploys, cost near zero) each linked to its ADR or file, and local development. Second version, after the eval runs and real use: eval results and usage figures. The first version says nothing about results that do not exist yet.
+  Verify: every link resolves; both languages read the same; the page renders on GitHub in light and dark; someone new finds the demo within ten seconds.
 - [x] **M7-04 ADR audit** (changed 2026-12-10: twelve ADRs exist): each ADR's status and text match the code as built (ADR-0006 stays proposed until M8-01), superseded ones link their successor, and `docs/adr/` gets an index the README links to. Done 2026-12-10: dated amendments in ADR-0002, 0003, 0005, 0007, 0008 and 0011 (the access token rather than the ID token, photos in the estimate request rather than S3, sign-out and clear-data as built, the cue's one-minute limit, the scheduler and the AI provider's later users); none is superseded; `docs/adr/README.md` lists them all.
 - [x] **M7-05 Playwright coverage**: workout, food confirmation, sign-in and sync. The workout (`workout.spec.ts`, `offline.spec.ts`) and food flows already had specs; `e2e/sync.spec.ts` adds sync between two devices of one account against the real API and Postgres, and between two accounts. Cognito's hosted sign-in cannot be reached from CI and stays an iPhone check.
 - [ ] **M7-06 Security and performance**: Strix scan of dev before release; Lighthouse performance and accessibility reports; findings resolved. Lighthouse 12 removed the PWA category (13.8 refuses `--only-categories=pwa`); installability and offline use are covered by the manifest build and `e2e/offline.spec.ts`.
@@ -274,6 +290,11 @@ Checked against the code at the M6 retro (2026-12-10). Open points for bw to set
   Verify: `e2e/demo.spec.ts` (the welcome opens `/about` and its back link returns to Today); screenshots at 390×844, light and dark; the Device layout job is green.
 - [x] **M7-12 Layout review 3** (bw asked 2026-12-21): every main page photographed on sample data at 390×844, light and dark, and checked against [design-system.md](design-system.md). Small fixes go in one PR per area: figures and verdict lines; the food and settings pages; the active workout. Done 2026-12-22: #357 figures and verdict lines, #358 food, settings and page headers, #359 the next set scrolls into view, then the workout header with the sets left said once.
   Verify: before and after screenshots of each changed screen; the Device layout job is green.
+
+- [ ] **M7-13 Operations gaps** (M9 retro, 2026-12-22): the coach function's crashes and timeouts raise no alarm (ADR-0012: the account's ten free alarms are used). Count the runtime's own failure lines in its log group (a timeout, a crash) into the `ErrorLines` metric the existing alarm reads, which adds no alarm. A metric-math alarm over all functions, the earlier idea, does not save anything: it is [billed for each metric it reads](https://aws.amazon.com/cloudwatch/pricing/). Cap the client error entries accepted per user and day, counted in Postgres like the AI caps, so one broken device cannot fill the logs or hold the alarm on (#172). Decide #171 (reserved concurrency) against the accepted risk in `docs/security.md` and close it.
+  Verify: the plan comment adds no alarm and no custom metric beyond the free ten; an integration test shows entries over the cap dropped with one `warn` line.
+- [ ] **M7-14 Dependency upgrades** (M9 retro, 2026-12-22): one PR for the patch and minor releases (the `semver` advisory under Next's build tools included, if a fixed version resolves), then a PR each for Hono 5 and Motion 15 after reading their upgrade notes. Motion 15 loads layout and drag code on demand, makes exiting elements `inert` and writes SVG values as inline styles, which touches the offline precache, the CSP and the e2e tests.
+  Verify: CI green on every WebKit device; the script size of Today before and after.
 
 Verify (all of M7): someone new to the project understands it and tries it successfully within 5 minutes.
 
@@ -297,6 +318,11 @@ bw's direction (2026-12-06): the app gets to know the user over time and becomes
 - [x] **M9-04 Facts in use** (added 2026-12-22: the page says what each fact can tune, but until now only the page and the coach read them): each feature a fact names reads it through `knownFacts`, so a correction wins. Expected as one PR per feature: the energy target calculator from the maintenance energy; the protein nudge's hour from the usual start time and training days (server side, the jobs function reads the synced rows); the usual breakfast as the Food tab's first suggestion at breakfast time; the rest habit's suggested change applied to the current plan in one tap.
   Verify: each feature has a test that its fact, and a correction of it, changes what it shows.
   Done so far (2026-12-22): PR `m9/04-measured-maintenance`: the daily target calculator offers "按你的记录" first once the maintenance energy is known or corrected (`measuredMaintenance` in `known-facts.ts`, `targetFromMaintenance` in `target-estimate.ts`): the energy target is that maintenance plus the phase's change, with the formula one tap away (`e2e/known.spec.ts`). PR `m9/04-nudge-hour`: the evening protein push, which stopped at 21:00 and so never reached someone who trains until then, stays open until three hours after the usual start time, up to 23:00, on the usual training days (`proteinNudgeEndHour` in `known-facts.ts`, `domainConfig.proteinNudgeWindow`); Today's line is unchanged. PR `m9/04-usual-breakfast`: at breakfast time the Food tab's one-tap card offers the usual breakfast before "same as yesterday" (`usualBreakfastFoods` in `known-facts.ts`, `mealToOffer` in `apps/web/src/db/food.ts`); the fact is a measurement and has no correction. PR `m9/04-rest-habit`: the rest row's suggestion is written into the current plan in one tap, with Undo (`planStore.applyRests`, `undoRests`), instead of linking to the plans page. The planned rest is now what the current plan says (`planRests` in `plan-rest.ts`), so the suggestion is gone once applied; it moves the lifts outside supersets, the only rests it measures, and has no correction either.
+
+- [ ] **M9-05 Full days only** (M9 retro, 2026-12-22): `maintenanceEnergy` and the energy target check (`foodCheck`, M4-11) average every day with at least one meal, so a day on which only lunch was logged counts as 600 kcal eaten. The learned maintenance then comes out too low, and M9-04 made it the calculator's default: someone trying to gain is told to eat less. Decide from the log which days are full (a pure rule in `packages/shared`, thresholds in config, for example the number of main meals and the day's energy against the user's own median), use only those, and say on `/progress/known` how many days were left out. In the same task, a fact still being learned can be corrected, for a user who already knows their maintenance energy. Weekend protein reads the same days.
+  Verify: fixture tests in which half the days hold one meal give the same maintenance as the full days alone, and a user who really eats two meals a day is not left out; screenshots at 390×844, light and dark.
+- [ ] **M9-06 Advice into the plan** (M9 retro, 2026-12-22): the plateau card ("每周给胸部加 2 组") and Today's low-volume card tell the user what to change and leave the editing to them. One tap writes it: the extra sets go to an exercise for that muscle in the current plan, the card names the day and exercise before the tap, and a toast undoes it, as the rest habit does (`planStore.applyRests`). Without a current plan, or with no exercise for the muscle in it, the card keeps today's link. Decide first how the sets are spread (one exercise or two, a limit per exercise, supersets left alone).
+  Verify: fixture tests for the choice of exercise; an e2e test applies and undoes it; screenshots at 390×844, light and dark.
 
 ## M8 Strength standing (after the MVP)
 

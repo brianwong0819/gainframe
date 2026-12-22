@@ -23,7 +23,7 @@ API → jobs Lambda, asynchronous invocation (the rest alarm push, ADR-0011)
 SSM Parameter Store (secrets) · CloudWatch (logs, alarms) · AWS Budgets
 ```
 
-Region: `ap-southeast-1` for everything. Environments: `dev` (auto-deploy from `main`) and `prod` (manual approval). Neon uses the branch `dev` for dev and the root branch `production` for prod.
+Region: `ap-southeast-1` for everything. Environments: `dev` and `prod`, both deployed by a merge to `main`, dev first ([ADR-0009](adr/0009-automatic-prod-deploy.md)). Neon uses the branch `dev` for dev and the root branch `production` for prod.
 
 ## Repository layout
 
@@ -31,7 +31,7 @@ Region: `ap-southeast-1` for everything. Environments: `dev` (auto-deploy from `
 apps/
   web/                Next.js (output: 'export'), React, Tailwind, Motion, Dexie, Serwist, next-intl, visx
     src/app/          routes (client components; static only)
-    src/features/     one folder per feature: exercises/, plans/, workout/, history/, settings/ (later food/, today/, trends/, coach/)
+    src/features/     one folder per feature: workout/, plans/, food/, progress/, journey/, known/, coach/, settings/ and others
     src/db/           Dexie schema + repositories (the only code that touches IndexedDB)
     src/auth/         sign-in with Cognito: PKCE, the redirect flow, token refresh and the session's shape (ADR-0007)
     src/api/          the API client: token and body-hash headers, refresh on demand, failures recorded for Diagnostics (ADR-0002)
@@ -48,12 +48,13 @@ apps/
     messages/         i18n catalogs: zh.json, en.json
   api/                Hono on AWS Lambda
     src/routes/       one file per resource; thin: validate → call service → respond
-    src/services/     business logic that needs the DB or AI
+    src/sync/, food/, exercises/, coach/, account/   business logic that needs the DB or AI, one folder per area
+    src/notifications/  Web Push, the rest alarm and the evening nudge
     src/db/           Drizzle schema, client, migration runner
     drizzle/          SQL migrations written by `drizzle-kit generate` (never edited by hand)
     src/ai/           the only place that talks to model providers (see docs/ai.md)
     src/log.ts        JSON-lines logger (the only code that writes to stdout/stderr)
-    src/jobs/         scheduled handlers (weekly report, plateau check)
+    src/jobs/         the weekly report and the plateau analysis
     prompts/          versioned prompt files
     evals/            eval runners + fixtures (photos are NOT committed)
 packages/

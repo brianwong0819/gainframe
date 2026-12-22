@@ -6,7 +6,7 @@ The project's memory of mistakes. Read "Active rules" before every task. Add an 
 
 Rules from recent lessons that have not yet moved into `CLAUDE.md`, a `docs/*` file or an automated check. Each links to the lesson that created it. At each milestone retro, rules that have proved themselves move into the matching doc (and leave this list); rules that turned out wrong are deleted.
 
-None at the moment: the M6 retro (2026-12-10) found every rule from L-065 to L-067 already in its doc.
+None at the moment: the M9 retro (2026-12-22) found every rule from L-068 to L-081 already in its doc or guarded by a test.
 
 Promoted at the M1 retro (2026-11-16), so read them where they now live:
 
@@ -55,6 +55,18 @@ Promoted at the M6 retro (2026-12-10), covering L-065 to L-067:
 |---|---|---|
 | Tests that read something outside the test: the real clock in e2e seeds, another file's job in the shared database | L-065, L-066 | "Tests" and "Integration" in `docs/conventions.md` |
 | A page whose own text field sits in its bottom dock is fixed to the visual viewport | L-067 | "Coach" in `docs/design-system.md` (guarded by `e2e/coach.spec.ts`) |
+
+Promoted at the M9 retro (2026-12-22), covering L-068 to L-081 (M7, M9 and the M1 to M3 additions between them):
+
+| Area | Lessons | Now in |
+|---|---|---|
+| Cards and buttons that move while a page loads or under a tap | L-070, L-076 | "React" and "Tests" in `docs/conventions.md` (guarded by `e2e/layout-shift.spec.ts`) |
+| A relative change is worked out from the stored row | L-073 | "React" in `docs/conventions.md` (guarded by `e2e/stepper-taps.spec.ts`) |
+| `useLiveQuery` with an inline function | L-069 | lint rule |
+| Tests that depend on the weekday, two frames or the default timeout | L-068, L-081 | "Tests" in `docs/conventions.md` |
+| Food photos: package labels, whole foods, limits stated in the prompt | L-071, L-075 | "Food estimates" in `docs/ai.md` |
+| Radius classes, prefilled reps, screenshot size, slow mirror, database wake-up | L-072, L-074, L-077, L-078, L-079 | tests or CI steps named in each lesson |
+| What a schedule costs in database hours | L-080 | "Cost watch" in `docs/infra.md` (guarded by `nudge-schedule.test.ts`) |
 
 ## How to write a lesson
 
@@ -160,7 +172,7 @@ _Newest first._
 - **Prevention:** two rules under "Tests" in `docs/conventions.md` (positions compared in one frame; sweeps set their own timeout).
 - **Status:** documented
 
-### L-068 · 2026-12-21 · test · The intro page's day count failed on Mondays
+### L-081 · 2026-12-21 · test · The intro page's day count failed on Mondays
 - **What happened:** CI's Device layout job failed on PR #326 (and on every PR that day): `e2e/about.spec.ts` expected the sample's "Since day one" card to read day 56, as the intro page quotes, and it read 57. The PR did not touch either page.
 - **Root cause:** the sample (M7-01) trained on Mondays, Wednesdays and Fridays within the last 56 days, and "Since day one" counts from the first workout, so the day count was 55, 56 or 57 by the weekday the sample was loaded. The intro page (M7-07) quoted the count from the day its figures were taken, and its test passed on the weekdays it happened to run.
 - **Fix:** PR `m7/sample-day-one`: the sample's training days are counted from day one (every other day, three a week), so its first workout is always 55 days back and day 56 holds every day; a unit test loads the sample on seven consecutive days.
@@ -681,3 +693,14 @@ M2 and M3 had no retro of their own (both still wait on bw's device checks), so 
 - **Dependencies (`pnpm outdated -r`):** patch and minor (Next 16.5.1, `@anthropic-ai/sdk` 1.18, next-intl 4.17, the AWS SDK clients, typescript-eslint 8.75, eslint-config-prettier). Majors: Motion 15 (still to do in its own PR), Hono 5 (released 2026-12-08; every API route uses it, so its own PR after reading the migration guide), TypeScript 7 (still blocked: typescript-eslint 8.75 accepts `<6.1`), `@types/node` 26 (stays on 24 to match the Node 24 runtime). One bump PR before M7-01, then Motion 15 and Hono 5 in a PR each.
 - **Cost:** AWS month-to-date is in bw's Billing console (the cloud container has no AWS credentials). Anthropic: the coach adds Haiku 5.5 calls for `ai` members only, at most 30 answers a day each; one `pnpm eval:coach` run is about USD 0.2.
 - **How the work went:** M6 shipped 13 PRs in four days (2026-12-06 to 12-09), plus M1-15 and M4-15 that bw added on the way. Three passed 400 lines of code besides tests (#283, #286, #289: 464 to 504), each one tool set, endpoint or screen with its wiring; the split by layer (provider, endpoint, function; store, screen, starters) kept the rest under it. Costs: the coach keyboard needed a second PR after bw's phone (L-067); M6-05's stacked PRs needed a merge of `main` and a base change after each squash; every merge needed a decision card because the auto-mode check blocks squash merges. The largest open cost is unchanged from M5: nothing built in M5 or M6 has been seen working end to end. The coach on the phone and the three eval runs (STATUS "Blocked on bw") decide whether M6's "Done when" holds, and M7's README quotes their results.
+
+### Retro M9 (with M7 so far and the M1 to M3 additions) · 2026-12-22
+- **Lessons:** fourteen since the M6 retro (L-068 to L-081; two entries shared the number L-068, so the later one is now L-081). Three groups: things that move under a tap or while loading (L-070, L-073, L-076), tests that depend on when or where they run (L-068, L-077, L-079, L-081), and food photos (L-071, L-075). The first group explains most of the WebKit failures parked since M4 as "suspected, not measured": measuring 240 runs (#352) found the button moving between press and release, a fault a user could also meet.
+- **Promoted to rules:** none new; each lesson's PR had written its rule or its test (table above).
+- **Removed or rewritten:** `docs/architecture.md` still described a `src/services` folder that does not exist and a manual approval for prod that ADR-0009 replaced; `docs/STATUS.md` had grown to 115 lines with a "Now" section dated 2026-12-10 and is 95 again.
+- **Review, cost:** the nudge job woke the database around the clock, about 60 of Neon's 100 free CU-hours a month (L-080, #361). Neon's usage joins the figures bw checks at a retro.
+- **Review, correctness:** the learned maintenance energy and the energy target check average days that were only partly logged, so they come out too low, and M9-04 made the first the calculator's default. It needs a design, so it is a task (M9-05), first among the changes to the app.
+- **Review, code and security:** no suppressed lint or type error and no `any` in the source; ownership, token and logging rules hold in the code M9 added; `pnpm audit --prod` reports one moderate advisory in Next.js's build tools (M7-14). The largest component, `active-workout.tsx` (666 lines), is worth splitting when a task next changes it, not before.
+- **Plan check:** every open task waited on bw, so the retro adds six that do not ("Next batch" in `docs/ROADMAP.md`). M7-03 is split: the README's first version no longer waits for eval results. M8-01 still needs bw to download the data file. The follow-up to merge alarms with metric math was wrong (it is billed per metric) and M7-13 replaces it.
+- **Dependencies (`pnpm outdated -r`):** patch and minor (Next 16.5.3, `@anthropic-ai/sdk` 1.23, Playwright 1.66, rolldown 1.5, typescript-eslint 8.76). Majors: Hono 5 and Motion 15, open since M5 and M6, now M7-14; TypeScript 7 still blocked by typescript-eslint; `@types/node` stays on 24.
+- **How the work went:** M9 took 12 PRs in two days; one passed 600 lines of code besides tests (#339, the page) and two were just over 400. Four runs on `main` failed (#340, #342, #343, #351) and each skipped a deploy: two tests lost a tap now and then (L-076) and the library's screenshot was too tall for a 3x iPhone, which a PR never runs (L-077). Both causes are fixed. The largest open cost is still the same: what M5, M6 and M9 built has not been seen on bw's phone, and "Blocked on bw" holds 19 items. The two eval runs and the Strix scan, one sitting at the computer, would close four ROADMAP tasks (M5-07, M6-01, M6-05, M7-06).

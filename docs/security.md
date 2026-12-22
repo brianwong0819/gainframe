@@ -14,7 +14,7 @@ A code-level review of `apps/api`, `apps/web` and `infra/modules`, plus `pnpm au
 - **Input size.** Body limits on the estimate, coach and client error routes; a push holds at most `syncConfig.pushBatchMax` rows; every body is parsed with a Zod schema from `packages/shared`.
 - **Errors and logs.** The error handler answers with a code and the request ID, never the error message. Logs carry the route pattern, not the path, and never a body, a token or a photo (`apps/api/src/log.ts`).
 - **The web app.** Response headers from CloudFront: CSP, HSTS, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin` ("Security headers" in `docs/architecture.md`). Each page's inline scripts are pinned by hash (`scripts/csp-hashes.ts`, tested by `e2e/csp.spec.ts`). The code has no `dangerouslySetInnerHTML`, `eval` or `new Function`.
-- **Dependencies.** `pnpm audit --prod` finds nothing; CI now fails on a high or critical advisory in a runtime dependency. Of the development tools, `cross-spawn` (ESLint) and `minimatch` (Serwist's build) were moved to fixed versions in the lockfile.
+- **Dependencies.** `pnpm audit --prod` found nothing on 2026-12-10; on 2026-12-22 it reports one moderate advisory, `semver` 6 under Next.js's build tools (GHSA-rfgr-cjwv-66j6), which never runs in the browser or the API (M7-14). CI fails on a high or critical advisory in a runtime dependency. Of the development tools, `cross-spawn` (ESLint) and `minimatch` (Serwist's build) were moved to fixed versions in the lockfile.
 
 ## Accepted risks
 
