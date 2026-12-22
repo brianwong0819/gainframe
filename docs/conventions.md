@@ -65,6 +65,7 @@ Short on purpose. If a rule here is enforceable by ESLint, TypeScript or CI, it 
 - A rule that computes a weight is tested with a weight below one step, one off the grid, warm-up and drop sets, and over the whole sequence of workouts it plans (L-084).
 - Every Dexie schema version after v1 gets an upgrade test: open at the previous version with fixture rows, upgrade, assert the rows survive. Data on the phone cannot be repaired from the server. An upgrade function names the tables of its own version; it never iterates a list that grows later, such as `syncedTableNameSchema.options`, because a later table is not part of that step's transaction (L-048).
 - A unit test that sweeps many inputs (every hour of two weeks) sets its own timeout with the time it takes alone, since CI's runner is slower than the 5 s default allows (L-068).
+- A rule that reads workout slots or their sets has a test with two slots of one exercise in a workout: a user can add it twice, and a swap splits a superset (L-085).
 - Fixtures are explicit and small; no snapshot tests of large objects; no tests that depend on the current date (inject a clock). An e2e seed that counts days back from now starts from `earlierToday()` in `e2e/seed.ts`, so it does not land on yesterday in the first hour of the day (L-065).
 - A bug fix starts with a failing test that reproduces it.
 

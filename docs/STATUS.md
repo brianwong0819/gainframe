@@ -25,8 +25,7 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 - Plans: make a plan, start its next day from the Workout tab, finish, see the following day offered; add an exercise from its detail.
 - Screen on: during a workout the screen stays on on every tab (Today, Food), and stops staying on after the workout ends (L-064).
 - Rest timer: the cue and the blue pill on screen; the overdue rest after locking the phone or opening another app and coming back now beeps once (L-037); the cue still plays after switching away and back earlier in the workout (L-038).
-- Swap (M9-08): in a workout, an exercise's ⋯ → a suggested exercise takes its place with the sets left, prefilled from your last time; ticked sets stay with the old one, "撤销" puts it back, and the plan is unchanged.
-- Supersets: link two exercises in a workout and in a plan; the superset sheet opens to set rounds and rest; the rest opens only after the last exercise of each round; "加一轮" adds a set to each exercise.
+- Supersets: link two exercises in a workout and in a plan; the superset sheet opens to set rounds and rest; the rest opens only after the last exercise of each round; "加一轮" adds a set to each exercise. Swap (M9-08): in a workout, an exercise's ⋯ → a suggested exercise takes its place with the sets left, prefilled from your last time; ticked sets stay with the old one, "撤销" puts it back, and the plan is unchanged.
 - Finish: the plates and the "新纪录" tag feel right; the rest sheet's wait after a celebration is not annoying.
 - History: the swipe to delete does not fight vertical scrolling; editing a past set updates its figures.
 - Design review: the workout header and finish prompt, the Workout and Today tabs, the summary's comparison with last time, the compact history, the rest sheet's next set, the plan editor's pencil and day menu, and the library's best sets all read well and nothing is cut off.

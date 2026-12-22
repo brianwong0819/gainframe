@@ -110,6 +110,19 @@ const live = (row: { deletedAt: string | null }) => row.deletedAt === null
 
 const noRest = { restStartedAt: null, restEndsAt: null } as const
 
+// The round a slot starts at, from 0: a superset's later rounds keep their
+// sets' positions when a swap moves them to a slot of their own, so they are
+// still set beside last time's sets of the same rounds. `sets` are all the
+// slot's sets, deleted ones included.
+function firstRound(sets: readonly WorkoutSet[]): number {
+  return sets.length === 0 ? 0 : Math.min(...sets.map(({ position }) => position))
+}
+
+// Last time's sets from `round` on, at least its last one, to prefill from.
+function setsFromRound(sets: readonly WorkoutSet[], round: number): readonly WorkoutSet[] {
+  return round < sets.length ? sets.slice(round) : sets.slice(-1)
+}
+
 function nextPosition(rows: readonly { position: number }[]): number {
   return rows.reduce((max, row) => Math.max(max, row.position + 1), 0)
 }
@@ -240,7 +253,11 @@ export function createWorkoutSession(
     if (logType !== 'weight_reps') {
       return repos.workoutSets.create({
         ...slotFields,
-        ...nextTimedValues(logType, history.previous, all.filter(live)),
+        ...nextTimedValues(
+          logType,
+          setsFromRound(history.previous, firstRound(all)),
+          all.filter(live),
+        ),
       })
     }
     const progression = await slotProgression(slot, history, workout.localDate)
@@ -249,7 +266,7 @@ export function createWorkoutSession(
       progression,
       planRange(slot) ?? defaultRepRange(),
     )
-    const values = nextSetValues(start, all.filter(live))
+    const values = nextSetValues(setsFromRound(start, firstRound(all)), all.filter(live))
     return repos.workoutSets.create({
       ...slotFields,
       ...values,
@@ -321,7 +338,8 @@ export function createWorkoutSession(
         .equals(workout.id)
         .filter(live)
         .toArray()
-      const sets = await db.workoutSets.where('workoutId').equals(workout.id).filter(live).toArray()
+      const allSets = await db.workoutSets.where('workoutId').equals(workout.id).toArray()
+      const sets = allSets.filter(live)
       const histories = new Map<string, ExerciseHistory>()
       const states: SlotState[] = []
       for (const slot of slots.toSorted((a, b) => a.position - b.position)) {
@@ -333,7 +351,9 @@ export function createWorkoutSession(
           sets: sets
             .filter((set) => set.workoutExerciseId === slot.id)
             .toSorted((a, b) => a.position - b.position),
-          previous: history.previous,
+          previous: history.previous.slice(
+            firstRound(allSets.filter((set) => set.workoutExerciseId === slot.id)),
+          ),
           bestKg: history.bestKg,
           earlier: history.earlier,
           progression: await slotProgression(slot, history, workout.localDate),

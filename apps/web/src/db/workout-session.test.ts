@@ -896,6 +896,32 @@ describe('swapExercise', () => {
     expect(Date.parse(workout.restEndsAt ?? '') - clock.getTime()).toBe(75_000)
   })
 
+  it("keeps the partner's later rounds beside last time's same rounds", async () => {
+    const earlier = await session.start(ZONE)
+    const row = await session.addExercise(earlier.id, ROW)
+    for (const weightKg of [60, 55, 50, 45]) {
+      if (weightKg !== 60) await session.addSet(row.id)
+      const open = (await slotOf(ROW)).sets.find(({ completedAt }) => completedAt === null)
+      await complete(open?.id ?? '', weightKg, 10)
+    }
+    await session.finish(earlier.id)
+    advance(86_400_000)
+
+    await startDay([
+      { exerciseId: BARBELL, supersetGroup: 0 },
+      { exerciseId: ROW, supersetGroup: 0 },
+    ])
+    await completeNext(BARBELL)
+    await completeNext(ROW)
+    const swap = await session.swapExercise((await slotOf(BARBELL)).slot.id, DUMBBELL)
+    const laterRow = swap.splitSlots[0]?.toId ?? ''
+    await session.addSet(laterRow)
+    const state = await session.loadActive()
+    const later = state?.slots.find(({ slot }) => slot.id === laterRow)
+    expect(later?.sets.map(({ weightKg }) => weightKg)).toEqual([55, 50, 45])
+    expect(later?.previous.map(({ weightKg }) => weightKg)).toEqual([55, 50, 45])
+  })
+
   it('leaves the open round of the partner in the old superset', async () => {
     await startDay([
       { exerciseId: BARBELL, supersetGroup: 0 },
