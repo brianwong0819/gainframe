@@ -68,7 +68,13 @@ describe('proteinAfterSession', () => {
 })
 
 describe('proteinNudge', () => {
-  const evening = { sets: working(16), eatenG: 60, targetG: 140, workoutRunning: false }
+  const evening = {
+    sets: working(16),
+    eatenG: 60,
+    targetG: 140,
+    workoutRunning: false,
+    endHour: 21,
+  }
 
   it('pushes in the evening window after a hard session', () => {
     expect(proteinNudge({ ...evening, hour: 18 })).toEqual({ gapG: 80, workingSets: 16 })
@@ -78,6 +84,14 @@ describe('proteinNudge', () => {
   it('stays quiet before 18:00 and from 21:00, when a push would come near bedtime', () => {
     expect(proteinNudge({ ...evening, hour: 17.5 })).toBeNull()
     expect(proteinNudge({ ...evening, hour: 21 })).toBeNull()
+  })
+
+  it('pushes later for a window that ends later', () => {
+    expect(proteinNudge({ ...evening, hour: 21.5, endHour: 22.5 })).toEqual({
+      gapG: 80,
+      workingSets: 16,
+    })
+    expect(proteinNudge({ ...evening, hour: 22.5, endHour: 22.5 })).toBeNull()
   })
 
   it('waits while a workout is still running', () => {

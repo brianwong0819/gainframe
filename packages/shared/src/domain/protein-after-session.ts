@@ -23,11 +23,12 @@ export function proteinAfterSession(input: {
 }
 
 // The push form of the same rule (M5-03), for the server's nudge job: only
-// until the protein window ends, as a later push would arrive near bedtime,
-// and never while a workout is still running, as the session is not over.
+// until `endHour` (`proteinNudgeEndHour`), as a later push would arrive near
+// bedtime, and never while a workout is still running, as the session is not
+// over.
 export function proteinNudge(
-  input: Parameters<typeof proteinAfterSession>[0] & { workoutRunning: boolean },
+  input: Parameters<typeof proteinAfterSession>[0] & { workoutRunning: boolean; endHour: number },
 ): { gapG: number; workingSets: number } | null {
-  if (input.workoutRunning || input.hour >= domainConfig.proteinPace.toHour) return null
+  if (input.workoutRunning || input.hour >= input.endHour) return null
   return proteinAfterSession(input)
 }

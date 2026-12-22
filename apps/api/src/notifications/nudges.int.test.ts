@@ -1,12 +1,13 @@
 import { randomBytes, randomUUID } from 'node:crypto'
 
-import type { Locale, NotificationMessage } from '@gainframe/shared'
+import { type Locale, type NotificationMessage, uuidv7 } from '@gainframe/shared'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 
 import { createDatabase, createPool } from '../db/client.ts'
 import {
   bodyMetrics,
+  factCorrections,
   mealItems,
   meals,
   nudges,
@@ -30,9 +31,9 @@ const EVENING = new Date('2026-12-04T10:30:00.000Z')
 const TODAY = '2026-12-04'
 const KL = 'Asia/Kuala_Lumpur'
 
-const sent: { target: PushTarget; message: NotificationMessage }[] = []
-const send: SendNotification = (target, message) => {
-  sent.push({ target, message })
+const sent: { target: PushTarget; message: NotificationMessage; ttlS: number }[] = []
+const send: SendNotification = (target, message, { ttlS }) => {
+  sent.push({ target, message, ttlS })
   return Promise.resolve('sent')
 }
 
@@ -49,7 +50,8 @@ const run = (now: Date) => runNudges({ db, send, log, now })
 function row(userId: string) {
   const at = '2026-12-04T01:00:00.000Z'
   return {
-    id: randomUUID(),
+    // As the device makes it: the rows are parsed with the shared schemas.
+    id: uuidv7(EVENING.getTime(), randomBytes(10)),
     userId,
     createdAt: at,
     updatedAt: at,
@@ -200,6 +202,31 @@ describe('runNudges', () => {
     await run(new Date('2026-12-04T13:00:00.000Z'))
     expect(sentTo(late.endpoint)).toEqual([])
     expect(sentTo(endpoint)).toHaveLength(1)
+  })
+
+  it('waits longer for a user who usually starts late, up to 23:00', async () => {
+    const { userId, endpoint } = await seed()
+    // Another user's start time does not move this user's evening.
+    await db.insert(factCorrections).values({
+      ...row(`user-${randomUUID()}`),
+      correction: { fact: 'startTime', hour: 20, minute: 0 },
+    })
+    // 21:30 in Kuala Lumpur.
+    const late = new Date('2026-12-04T13:30:00.000Z')
+    await run(late)
+    expect(sentTo(endpoint)).toEqual([])
+
+    await db.insert(factCorrections).values({
+      ...row(userId),
+      correction: { fact: 'startTime', hour: 20, minute: 0 },
+    })
+    // 23:00 in Kuala Lumpur.
+    await run(new Date('2026-12-04T15:00:00.000Z'))
+    expect(sentTo(endpoint)).toEqual([])
+    await run(late)
+    expect(sentTo(endpoint)).toHaveLength(1)
+    // Kept for a phone that is off until midnight, not into the night.
+    expect(sent.find(({ target }) => target.endpoint === endpoint)?.ttlS).toBe(2.5 * 3600)
   })
 
   it('stays quiet without a time zone, after a light session, with a small gap or mid-workout', async () => {

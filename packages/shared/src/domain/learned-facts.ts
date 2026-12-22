@@ -54,7 +54,7 @@ export const median = (values: readonly number[]) => {
 }
 
 // Monday 1 to Sunday 7.
-const weekday = (date: LocalDate) => weekDates(date).indexOf(date) + 1
+export const weekday = (date: LocalDate) => weekDates(date).indexOf(date) + 1
 
 /**
  * The weekdays the user usually trains on (1 is Monday): those trained in at

@@ -252,6 +252,7 @@ export {
   knownFacts,
   type MeasuredMaintenance,
   measuredMaintenance,
+  proteinNudgeEndHour,
 } from './domain/known-facts.ts'
 export {
   type FactMeal,
