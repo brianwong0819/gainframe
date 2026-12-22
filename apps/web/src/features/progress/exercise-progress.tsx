@@ -25,6 +25,7 @@ import { readPlanRows, usePlanSets } from '@/features/plans/plan-sets'
 import { formatDay, formatShortDay } from '@/features/history/dates'
 import { LighterWeekCard } from '@/features/workout/lighter-week-card'
 import { formatSetWeight, isBodyweight } from '@/features/workout/exercise-info'
+import { StrengthStandingSection } from '@/features/standing/standing'
 import { lighterWeeks } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 import { deviceTimeZone } from '@/i18n/time-zone'
@@ -33,6 +34,7 @@ import { fade } from '@/ui/motion'
 import { PressableLink } from '@/ui/pressable'
 import { RollingNumber } from '@/ui/rolling-number'
 import { SegmentedControl } from '@/ui/segmented-control'
+import { SettleGate } from '@/ui/settle-gate'
 import { Verdict } from '@/ui/verdict'
 
 import { PlateauCard } from './plateau-card'
@@ -107,71 +109,78 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string | null }) 
           {count > 0 && ` · ${t('workouts', { count })}`}
         </p>
       </header>
-      {!bodyweight && count > 1 && (
-        <SegmentedControl
-          label={t('measureLabel')}
-          options={weightMeasures}
-          value={picked === 'reps' ? 'e1rm' : picked}
-          onChange={(next) => {
-            setPicked(next)
-            setSwitched(true)
-          }}
-          optionLabel={(option) => t(`measure.${option}`)}
-        />
-      )}
-      <StrengthReadingCard
-        key={measure}
-        points={span.points}
-        from={span.from}
-        today={today}
-        measure={measure}
-        unit={unit}
-        bodyweight={bodyweight}
-        draw={!switched}
-        flat={measure !== 'heaviest' && verdict !== null ? verdict.plateau : null}
-      />
-      {lighterWeek !== null && <LighterWeekCard week={lighterWeek} today={today} />}
-      {verdict !== null && (
-        <PlateauCard
-          exerciseId={exerciseId}
-          exerciseName={exerciseName(entry, locale)}
-          verdict={verdict}
-          planSets={
-            moreSets &&
-            planSetAdvice({
-              ...data,
-              ...planRows,
-              muscle: moreSets.muscle,
-              exerciseId,
-              addSets: moreSets.addSets,
-              ...plateauSpan(verdict.plateau, today),
-            })
-          }
-          custom={data.custom}
-          onApplySets={planSets.apply}
-          onStartLighterWeek={() => {
-            void lighterWeeks.start(deviceTimeZone())
-          }}
-        />
-      )}
-      {count > 0 && (
-        <ExerciseBests
-          data={data}
-          exerciseId={exerciseId}
-          count={count}
-          unit={unit}
-          bodyweight={bodyweight}
-        />
-      )}
-      {count > 0 && (
-        <RecentWorkouts
-          points={span.all}
+      {/* The standing reads more than the page does; shown together, it pushes nothing down. */}
+      <SettleGate>
+        {!bodyweight && count > 1 && (
+          <SegmentedControl
+            label={t('measureLabel')}
+            options={weightMeasures}
+            value={picked === 'reps' ? 'e1rm' : picked}
+            onChange={(next) => {
+              setPicked(next)
+              setSwitched(true)
+            }}
+            optionLabel={(option) => t(`measure.${option}`)}
+          />
+        )}
+        <StrengthReadingCard
+          key={measure}
+          points={span.points}
+          from={span.from}
+          today={today}
           measure={measure}
           unit={unit}
           bodyweight={bodyweight}
-          locale={locale}
+          draw={!switched}
+          flat={measure !== 'heaviest' && verdict !== null ? verdict.plateau : null}
         />
-      )}
+        {lighterWeek !== null && <LighterWeekCard week={lighterWeek} today={today} />}
+        {verdict !== null && (
+          <PlateauCard
+            exerciseId={exerciseId}
+            exerciseName={exerciseName(entry, locale)}
+            verdict={verdict}
+            planSets={
+              moreSets &&
+              planSetAdvice({
+                ...data,
+                ...planRows,
+                muscle: moreSets.muscle,
+                exerciseId,
+                addSets: moreSets.addSets,
+                ...plateauSpan(verdict.plateau, today),
+              })
+            }
+            custom={data.custom}
+            onApplySets={planSets.apply}
+            onStartLighterWeek={() => {
+              void lighterWeeks.start(deviceTimeZone())
+            }}
+          />
+        )}
+        <StrengthStandingSection
+          exerciseId={exerciseId}
+          className="rounded-group bg-surface p-16"
+        />
+        {count > 0 && (
+          <ExerciseBests
+            data={data}
+            exerciseId={exerciseId}
+            count={count}
+            unit={unit}
+            bodyweight={bodyweight}
+          />
+        )}
+        {count > 0 && (
+          <RecentWorkouts
+            points={span.all}
+            measure={measure}
+            unit={unit}
+            bodyweight={bodyweight}
+            locale={locale}
+          />
+        )}
+      </SettleGate>
       {planSets.toast}
     </>
   )

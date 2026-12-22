@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M9 is complete and M8 has begun. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** M8-03 (M8-01 built the norms table, M8-02 the rule), the last of the "Next batch" in `docs/ROADMAP.md`, which gives the order.
-- **Last updated:** 2026-12-22 (M8-02)
+- **Current task:** M8-03 (b), the percentile over time in the exercise's chart, the last of the "Next batch" in `docs/ROADMAP.md`, which gives the order.
+- **Last updated:** 2026-12-22 (M8-03)
 
 ## Now
 
@@ -12,7 +12,7 @@ What each task built is in its PR and ROADMAP entry; how it works is in `docs/ar
 
 - **Live:** the app works offline, with optional sign-in (email or Google) and backup. A merge deploys dev, then prod (ADR-0009). AI calls go to Anthropic's API (ADR-0008) and only for the Cognito group `ai`.
 - **Built, waiting for bw to tick:** M1-13 field week (ended 2026-11-22 by bw's choice; its checklist below stays open), M3-03, M3-05, M3-06, M3-08, M3-10, M5-07, M6-01, M6-03 to M6-05, M7-06, M7-07 (its AWS console screenshots).
-- **Not started:** M3-09 (photos, bw), M7-08 (needs M3-09), M8-03 (last in the next batch). The README's second version (M7-03) waits on the eval runs and real use.
+- **Not started:** M3-09 (photos, bw), M7-08 (needs M3-09), M8-03 (b) (last in the next batch). The README's second version (M7-03) waits on the eval runs and real use.
 
 ## Field week checklist (pending iPhone checks)
 
@@ -39,6 +39,7 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 - Intro page (M7-02, M7-07): in a private Safari tab, open the prod URL with `/about`; the clips play on their own as each comes on screen (Low Power Mode may keep them on their first frame), pictures follow light and dark, the stories rise in once, and "用示例数据试试" lands on Today with the sample.
 - Timed and cardio (M1-14): in a workout add 平板支撑, type 100 for 1:00 or use 计时, complete; add 爬楼机, set level and distance, open 心率 · 热量 and type the machine's figures; finish. The summary shows the hold's best and "同负重坚持最久" when it beats an earlier hold, and the climber's time, distance, level and energy ("约 … kcal" with a weigh-in, or the machine's figure). A plan with 爬楼机 starts it as one 20:00 set.
 - Body measurements (M4-18): Progress → 体重 → 围度: "记围度" offers the places measured last time; type a number and tap "记下" with the keyboard still open (the last number is saved too); the row shows the change, a tap opens the chart, and the values are on another signed-in device after a sync. Is the gain muscle (M9-11): above it, "涨的是不是肌肉" says what to measure and when; after two measuring days four weeks apart, each with weigh-ins around it, the verdict and its figures read true.
+- Strength standing (M8-03): Progress → 杠铃卧推, 杠铃深蹲 or 传统硬拉: "和力量举选手比" names your group (sex, body-weight band, ages) and the set it used, both right; the note under it is clear; after a workout with one of these lifts the summary shows the scale and its line.
 - Settings: Diagnostics shows errors and copies a report; the export saves to Files; "A new version is ready" appears after a deploy and updates.
 
 ## Blocked on bw

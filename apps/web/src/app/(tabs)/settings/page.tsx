@@ -16,6 +16,7 @@ const SOURCES = [
   // SG FoodID's terms ask for this notice and a link to the terms, and no
   // suggestion that the Health Promotion Board endorses the app.
   { key: 'sourceSgfoodid', href: 'https://go.gov.sg/termsofuse-hpbsgfoodid' },
+  { key: 'sourceOpenpowerlifting', href: 'https://www.openpowerlifting.org' },
 ] as const
 
 // The pages below Settings, as rows of one card.

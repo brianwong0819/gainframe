@@ -22,6 +22,7 @@ import type { WorkoutSummaryDetail } from '@/db/workout-summary'
 import { SettleGate } from '@/ui/settle-gate'
 
 import { exerciseName } from '../exercises/library'
+import { StandingLine } from '../standing/standing'
 import { WorkoutMilestones } from '../journey/workout-milestones'
 import { useDurationText } from './duration'
 import { findExercise, formatWeight } from './exercise-info'
@@ -187,6 +188,7 @@ export function WorkoutSummaryView({
                   </span>
                 </div>
               ))}
+              <StandingLine exerciseId={slot.exerciseId} date={state.workout.localDate} />
               {setList?.(exerciseSummary, setText)}
             </li>
           )

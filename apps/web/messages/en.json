@@ -580,10 +580,11 @@
     "account": "Sign in and back up",
     "accountHint": "Your records are only on this device",
     "accountSignedIn": "Signed in · {email}",
-    "dataSources": "Food data",
+    "dataSources": "Data sources",
     "sourceMyfcd": "Malaysian Food Composition Database (MyFCD), Ministry of Health Malaysia",
     "sourceUsda": "U.S. Department of Agriculture, Agricultural Research Service. FoodData Central, 2019",
     "sourceSgfoodid": "Contains information from Singapore Food Insights Database (SG FoodID) accessed on 23 November 2026 from Health Promotion Board, which is made available under the terms of use of SG FoodID",
+    "sourceOpenpowerlifting": "Strength comparison: OpenPowerlifting (public domain)",
     "about": "About Gainframe",
     "aboutHint": "What the app does and how it is built"
   },
@@ -2083,5 +2084,40 @@
     "stopConfirm": "End it now?",
     "cancel": "Cancel lighter week",
     "cancelConfirm": "Cancel it?"
+  },
+  "standing": {
+    "heading": "Compared with powerlifters",
+    "ofGroup": "of the group lift less than you",
+    "below": "Under",
+    "above": "Over",
+    "group": {
+      "male": "The group: men in drug-tested meets without supportive gear, {band}, aged {from}–{to}, {lifters} lifters",
+      "female": "The group: women in drug-tested meets without supportive gear, {band}, aged {from}–{to}, {lifters} lifters"
+    },
+    "upTo": "up to {kg} kg",
+    "over": "over {kg} kg",
+    "between": "{from}–{to} kg",
+    "anyWeight": "any body weight",
+    "basis": "From {set} on {date}: estimated 1RM {e1rm}, at your body weight of {bodyWeight} kg.",
+    "manyReps": "A set of this many reps gives a rougher estimate; one of 5 or fewer is closer.",
+    "note": "For reference only. They train these lifts to compete, so most gym-goers sit below the middle, and a meet judges each lift more strictly than a gym set.",
+    "line": {
+      "within": "Ahead of {share} of powerlifters ({band}, your age group)",
+      "below": "An estimated 1RM of {e1rm} passes {share} of powerlifters ({band}, your age group)",
+      "above": "Ahead of over {share} of powerlifters ({band}, your age group)"
+    },
+    "needs": "Add your {missing} to see where you stand among powerlifters.",
+    "need": {
+      "sex": "sex",
+      "birthYear": "birth year",
+      "bodyWeight": "body weight from the last 14 days"
+    },
+    "separator": ", ",
+    "profileHint": "On the Food tab, open Daily targets and tap “Work it out for me”.",
+    "weighInHint": "One weigh-in is enough.",
+    "profile": "Go to Food",
+    "weighIn": "Log body weight",
+    "outsideAges": "The data covers lifters aged 14 to 75 only.",
+    "next": "An estimated 1RM of {e1rm} passes {share}."
   }
 }

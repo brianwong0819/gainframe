@@ -87,6 +87,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-090 · 2026-12-22 · ui · A card with its own read went onto a page without a gate
+- **What happened:** `/code-review` on M8-03, before the PR: on the exercise page the strength standing appeared after the cards below it and pushed them down.
+- **Root cause:** L-070's rule names pages made of cards that each read Dexie. The exercise page read everything in one place until this card was added, so it had no `SettleGate`, and the layout shift test did not visit it.
+- **Fix:** M8-03: the page's cards are inside a `SettleGate`.
+- **Prevention:** `e2e/layout-shift.spec.ts` also loads the exercise page with the sample.
+- **Status:** guarded
+
 ### L-089 · 2026-12-22 · workout · A check on the whole hid a fault in one part
 - **What happened:** the first strength norms table counted para powerlifters, whose bench press is a different sport, and the 95th percentile of the lightest men's bench band read 2.99 times body weight instead of 2.30. Every check passed; the code review found it.
 - **Root cause:** the only check on the data compared all adult men together with the published figure. Para powerlifters are few overall and a large share of the lightest band.
