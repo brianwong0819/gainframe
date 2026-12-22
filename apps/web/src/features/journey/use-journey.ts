@@ -13,6 +13,7 @@ import {
 import { useCallback } from 'react'
 
 import { db, weightUnits } from '@/db/client'
+import { completedSets, liveRows } from '@/db/live-rows'
 import { currentProfile, currentTargets } from '@/db/profile'
 import { useLiveQuery } from '@/db/use-live-query'
 import { findLibraryEntry } from '@/features/exercises/library'
@@ -23,13 +24,13 @@ import { liftsOf } from './journey-data'
 async function readJourney(today: LocalDate) {
   const [workouts, slots, sets, custom, metrics, meals, items, foods, units, profile, targets] =
     await Promise.all([
-      db.workouts.filter((workout) => workout.deletedAt === null).toArray(),
-      db.workoutExercises.filter((slot) => slot.deletedAt === null).toArray(),
-      db.workoutSets.filter((set) => set.deletedAt === null && set.completedAt !== null).toArray(),
+      liveRows(db.workouts),
+      liveRows(db.workoutExercises),
+      completedSets(db),
       db.exercises.toArray(),
-      db.bodyMetrics.filter((metric) => metric.deletedAt === null).toArray(),
-      db.meals.filter((meal) => meal.deletedAt === null).toArray(),
-      db.mealItems.filter((item) => item.deletedAt === null).toArray(),
+      liveRows(db.bodyMetrics),
+      liveRows(db.meals),
+      liveRows(db.mealItems),
       db.foods.toArray(),
       weightUnits.all(),
       currentProfile(db),

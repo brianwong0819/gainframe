@@ -18,13 +18,14 @@ import {
 } from '@gainframe/shared'
 
 import { db, weightSteps, weightUnits } from '@/db/client'
+import { completedSets, liveRows } from '@/db/live-rows'
 import { useLiveQuery } from '@/db/use-live-query'
 
 const readStrengthData = async () => {
   const [workouts, sets, slots, custom, units, steps, lighterWeeks] = await Promise.all([
-    db.workouts.filter((workout) => workout.deletedAt === null).toArray(),
-    db.workoutSets.filter((set) => set.deletedAt === null && set.completedAt !== null).toArray(),
-    db.workoutExercises.filter((slot) => slot.deletedAt === null).toArray(),
+    liveRows(db.workouts),
+    completedSets(db),
+    liveRows(db.workoutExercises),
     db.exercises.toArray(),
     weightUnits.all(),
     weightSteps.all(),

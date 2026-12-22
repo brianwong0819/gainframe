@@ -13,6 +13,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import { db, repositories } from '@/db/client'
+import { liveRows } from '@/db/live-rows'
 import {
   applyEstimate,
   type CalculatorAnswers,
@@ -49,9 +50,9 @@ const readSheet = async () => {
     currentProfile(db),
     latestBodyMetric(db),
     latestBodyFat(db),
-    db.bodyMetrics.filter((metric) => metric.deletedAt === null).toArray(),
-    db.meals.filter((meal) => meal.deletedAt === null).toArray(),
-    db.mealItems.filter((item) => item.deletedAt === null).toArray(),
+    liveRows(db.bodyMetrics),
+    liveRows(db.meals),
+    liveRows(db.mealItems),
     db.factCorrections.toArray(),
   ])
   const answers: Omit<CalculatorAnswers, 'birthYear'> & { birthYear: number | null } = {

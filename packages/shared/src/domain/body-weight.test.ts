@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
 import { localDateSchema } from '../schemas/row.ts'
+import { addDays } from './nutrition.ts'
 import {
   compositionChange,
   dailyWeights,
+  daysBetween,
   rateStatus,
   targetRange,
   weeklyAverages,
@@ -60,6 +62,21 @@ describe('weightTrend', () => {
       ]),
     )
     expect(trend.map(({ averageKg }) => averageKg)).toEqual([60, 60.5, 61, 62])
+  })
+
+  it("gives a long log with gaps the averages of each day's own week", () => {
+    const days = Array.from({ length: 730 }, (_, index) => ({
+      localDate: addDays(date('2024-11-01'), index),
+      weightKg: 60 + index / 200 + ((index * 37) % 11) / 10,
+    })).filter((_, index) => index % 5 !== 0 && index % 90 > 12)
+    const expected = days.map(({ localDate }) => {
+      const week = days.filter((other) => {
+        const back = daysBetween(other.localDate, localDate)
+        return back >= 0 && back < 7
+      })
+      return week.reduce((sum, { weightKg }) => sum + weightKg, 0) / week.length
+    })
+    expect(weightTrend(days).map(({ averageKg }) => averageKg)).toEqual(expected)
   })
 })
 

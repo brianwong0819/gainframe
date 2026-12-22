@@ -75,20 +75,20 @@ export function dailyWeights(rows: readonly WeighInRow[]): DailyWeight[] {
     .toSorted((a, b) => a.localDate.localeCompare(b.localDate))
 }
 
-// Each day's weight with its seven-day average. Days without a weigh-in are
-// left out of the average rather than filled in.
+// Each day's weight with its seven-day average, `days` oldest first. Days
+// without a weigh-in are left out of the average rather than filled in. The
+// week's first weigh-in only moves forward from one day to the next, so a long
+// log is walked once.
 export function weightTrend(days: readonly DailyWeight[]): TrendPoint[] {
-  return days.map((day) => ({
-    ...day,
-    averageKg: mean(
-      days
-        .filter(({ localDate }) => {
-          const back = daysBetween(localDate, day.localDate)
-          return back >= 0 && back < 7
-        })
-        .map(({ weightKg }) => weightKg),
-    ),
-  }))
+  let first = 0
+  return days.map((day, index) => {
+    const from = addDays(day.localDate, -6)
+    while ((days[first]?.localDate ?? from) < from) first += 1
+    return {
+      ...day,
+      averageKg: mean(days.slice(first, index + 1).map(({ weightKg }) => weightKg)),
+    }
+  })
 }
 
 // How many more weigh-ins the trend needs before it is shown.

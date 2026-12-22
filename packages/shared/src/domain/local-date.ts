@@ -1,4 +1,5 @@
 import { type LocalDate, localDateSchema } from '../schemas/row.ts'
+import { dateFormat } from './date-format.ts'
 
 // The only way code turns an instant into the day it counts for. `timeZone` is an
 // IANA name such as `Asia/Kuala_Lumpur`; an unknown name throws a RangeError.
@@ -8,7 +9,7 @@ export function toLocalDate(instant: string, timeZone: string): LocalDate {
     throw new RangeError(`Invalid instant: ${instant}`)
   }
   // en-CA formats dates as YYYY-MM-DD; the parts are read explicitly anyway.
-  const parts = new Intl.DateTimeFormat('en-CA', {
+  const parts = dateFormat('en-CA', {
     timeZone,
     year: 'numeric',
     month: '2-digit',
@@ -25,7 +26,7 @@ export function localHour(instant: string, timeZone: string): number {
   if (Number.isNaN(time)) {
     throw new RangeError(`Invalid instant: ${instant}`)
   }
-  const parts = new Intl.DateTimeFormat('en-GB', {
+  const parts = dateFormat('en-GB', {
     timeZone,
     hour: '2-digit',
     minute: '2-digit',
@@ -37,7 +38,7 @@ export function localHour(instant: string, timeZone: string): number {
 
 // The zone's offset from UTC at `time`, in milliseconds.
 function zoneOffsetMs(time: number, timeZone: string): number {
-  const parts = new Intl.DateTimeFormat('en-GB', {
+  const parts = dateFormat('en-GB', {
     timeZone,
     year: 'numeric',
     month: '2-digit',

@@ -1,5 +1,6 @@
+import { Dexie, liveQuery } from 'dexie'
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createPlanStore, type PlanStore } from './plans'
 import { createRepositories, type Repositories } from './repositories'
@@ -75,5 +76,36 @@ describe('loadWorkoutHistory', () => {
     await session.finish(workout.id)
     expect(await loadWorkoutHistory(db)).toEqual([])
     expect(await countHistory(db)).toBe(0)
+  })
+})
+
+describe('countHistory', () => {
+  // liveQuery runs only where IndexedDB is known to Dexie itself.
+  const { indexedDB } = Dexie.dependencies
+  beforeEach(() => {
+    Dexie.dependencies.indexedDB = new IDBFactory()
+  })
+  afterEach(() => {
+    Dexie.dependencies.indexedDB = indexedDB
+  })
+
+  // Both tables have to be read before the first await, or a live query does
+  // not see the second one change (L-026).
+  it('is observed by a live query when only a set changes', async () => {
+    const workout = await session.start(ZONE)
+    await session.addExercise(workout.id, BENCH)
+    await session.finish(workout.id)
+    const [set] = await db.workoutSets.toArray()
+    if (set === undefined) throw new Error('No set')
+    const counts: number[] = []
+    const subscription = liveQuery(() => countHistory(db)).subscribe((count) => counts.push(count))
+    await vi.waitFor(() => {
+      expect(counts).toEqual([0])
+    })
+    await repos.workoutSets.update(set.id, { completedAt: clock.toISOString() })
+    await vi.waitFor(() => {
+      expect(counts).toEqual([0, 1])
+    })
+    subscription.unsubscribe()
   })
 })

@@ -11,20 +11,20 @@ import {
   toLocalDate,
   type TrainedMuscle,
   trainedDirectly,
+  withoutWarmUps,
 } from '@gainframe/shared'
 import { useState } from 'react'
 
 import { db } from '@/db/client'
+import { completedSets, liveRows } from '@/db/live-rows'
 import { useLiveQuery } from '@/db/use-live-query'
 import { deviceTimeZone } from '@/i18n/time-zone'
 
 // Live workouts, completed sets other than warm-ups, and the user's own exercises.
 export const readMuscleData = async () => {
   const [workouts, sets, custom] = await Promise.all([
-    db.workouts.filter((workout) => workout.deletedAt === null).toArray(),
-    db.workoutSets
-      .filter((set) => set.deletedAt === null && set.completedAt !== null && set.kind !== 'warmup')
-      .toArray(),
+    liveRows(db.workouts),
+    completedSets(db).then(withoutWarmUps),
     db.exercises.toArray(),
   ])
   return { workouts, sets, custom }

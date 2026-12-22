@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { localDateSchema } from '../schemas/row.ts'
 import type { Workout, WorkoutExercise, WorkoutSet } from '../schemas/workout.ts'
+import { estimateOneRepMax, type LoadRules, type RecordKind } from './workout.ts'
 import {
   bestSets,
   compareSummaries,
@@ -212,6 +213,115 @@ describe('summarizeHistory', () => {
     })
     // w2's only set is deleted, so it has nothing to show.
     expect(entries).toEqual([])
+  })
+})
+
+// Two years of four workouts a week, with every kind of set and row a real log
+// has, against the plain rule: each set compared with every earlier one.
+describe('summarizeHistory on a long log', () => {
+  const PLANK = '01960000-0000-7000-8000-000000000004'
+  const RUN = '01960000-0000-7000-8000-000000000005'
+  const exerciseIds = [BENCH, DIP, PLANK, RUN]
+  const rules: LoadRules = {
+    isBodyweight: (id) => id === DIP || id === PLANK,
+    isCardio: (id) => id === RUN,
+    bodyWeightKg: null,
+  }
+  const kinds = ['working', 'warmup', 'working', 'failure', 'working', 'drop'] as const
+  // Repeatable numbers from 0 to `below` - 1 (a linear congruential generator).
+  let seed = 7
+  const pick = (below: number) => {
+    seed = (seed * 1103515245 + 12345) % 2 ** 31
+    return Math.floor((seed / 2 ** 31) * below)
+  }
+  const at = (index: number, minutes: number) =>
+    new Date(Date.UTC(2024, 10, 1, 10, minutes) + index * 42 * 60 * 60 * 1000).toISOString()
+
+  const log = Array.from({ length: 416 }, (_, index) => {
+    const id = `long-${String(index)}`
+    const own: Workout = {
+      ...workout,
+      id,
+      startedAt: at(index, 0),
+      endedAt: pick(25) === 0 ? null : at(index, 60),
+      deletedAt: pick(25) === 0 ? at(index, 90) : null,
+      localDate: localDateSchema.parse(at(index, 0).slice(0, 10)),
+    }
+    const slots = exerciseIds.map((exerciseId, position) => ({
+      ...slot(`${id}-${String(position)}`, exerciseId, position),
+      workoutId: id,
+    }))
+    const sets = Array.from({ length: 16 }, (_, done) => {
+      const own = slots[done % slots.length]
+      if (own === undefined) throw new Error()
+      const timed = own.exerciseId === PLANK || own.exerciseId === RUN
+      return set({
+        workoutId: id,
+        workoutExerciseId: own.id,
+        exerciseId: own.exerciseId,
+        kind: kinds[pick(kinds.length)] ?? 'working',
+        weightKg: own.exerciseId === RUN ? 0 : pick(8) * 2.5 + Math.floor(index / 40) * 2.5,
+        reps: timed ? 0 : 1 + pick(15),
+        durationS: timed ? 30 + pick(90) + index : null,
+        completedAt: pick(20) === 0 ? null : at(index, 59 - done * 3),
+        deletedAt: pick(20) === 0 ? at(index, 90) : null,
+      })
+    })
+    return { workout: own, slots, sets }
+  })
+
+  const byComparison = (current: WorkoutSet, before: WorkoutSet[]): RecordKind[] => {
+    const same = before.filter(
+      (other) =>
+        other.exerciseId === current.exerciseId &&
+        (other.durationS === null) === (current.durationS === null),
+    )
+    const beatsAll = (value: (other: WorkoutSet) => number) =>
+      same.length > 0 &&
+      same.every((other) => other.weightKg < current.weightKg || value(other) < value(current))
+    if (current.durationS !== null) return beatsAll((other) => other.durationS ?? 0) ? ['hold'] : []
+    const e1rm = (other: WorkoutSet) => estimateOneRepMax(other.weightKg, other.reps) ?? 0
+    const best = Math.max(0, ...same.map(e1rm))
+    const stronger = !rules.isBodyweight(current.exerciseId) && best > 0 && e1rm(current) > best
+    return [
+      ...(stronger ? (['e1rm'] as const) : []),
+      ...(beatsAll((other) => other.reps) ? (['reps'] as const) : []),
+    ]
+  }
+
+  it('finds the same records as comparing each set with every earlier one', () => {
+    const expected = new Map<string, RecordKind[]>()
+    const before: WorkoutSet[] = []
+    for (const { workout: own, sets } of log) {
+      if (own.deletedAt !== null) continue
+      const counted = sets
+        .filter(
+          ({ completedAt, deletedAt, kind, exerciseId }) =>
+            completedAt !== null &&
+            deletedAt === null &&
+            (kind === 'working' || kind === 'failure') &&
+            exerciseId !== RUN,
+        )
+        .toSorted((a, b) => Date.parse(a.completedAt ?? '') - Date.parse(b.completedAt ?? ''))
+      for (const current of counted) {
+        const found = byComparison(current, before)
+        if (found.length > 0 && own.endedAt !== null) expected.set(current.id, found)
+        before.push(current)
+      }
+    }
+
+    const entries = summarizeHistory({
+      workouts: log.map((each) => each.workout),
+      slots: log.flatMap(({ slots }) => slots),
+      sets: log.flatMap(({ sets }) => sets),
+      load: rules,
+    })
+    const found = entries.flatMap(({ summary }) =>
+      summary.exercises.flatMap(({ records }) => records),
+    )
+    expect(new Map(found.map((record) => [record.set.id, record.kinds]))).toEqual(expected)
+    expect(new Set([...expected.values()].flat())).toEqual(new Set(['e1rm', 'reps', 'hold']))
+    expect(entries.length).toBeGreaterThan(350)
   })
 })
 

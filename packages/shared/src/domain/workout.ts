@@ -261,39 +261,78 @@ export type RecordKind = 'e1rm' | 'reps' | 'hold'
 export function findPersonalRecords(
   current: readonly WorkoutSet[],
   history: readonly WorkoutSet[],
-  rules: Pick<LoadRules, 'isBodyweight' | 'isCardio'>,
+  rules: RecordRules,
 ): Map<string, RecordKind[]> {
+  const book = recordBook(rules)
+  book.add(history)
+  return book.add(current)
+}
+
+type RecordRules = Pick<LoadRules, 'isBodyweight' | 'isCardio'>
+
+// The best of an exercise's sets so far: all a later set has to beat.
+interface ExerciseBests {
+  // Null until a set has an estimated 1RM.
+  e1rm: number | null
+  // The most reps and the longest hold at each weight, in kg.
+  reps: Map<number, number>
+  holdS: Map<number, number>
+}
+
+export interface RecordBook {
+  // Enters the sets, oldest first, and returns the ones that beat every counted
+  // set entered before them (see `findPersonalRecords`).
+  add: (sets: readonly WorkoutSet[]) => Map<string, RecordKind[]>
+}
+
+/**
+ * The records so far, for walking a log from its first workout to its last. A
+ * set is compared with the bests kept for its exercise rather than with every
+ * earlier set, so a long log takes time in proportion to its length (L-092).
+ */
+export function recordBook(rules: RecordRules): RecordBook {
   const counts = (set: WorkoutSet) =>
     isDone(set) &&
     countsTowardRecords(set.kind) &&
     (isWeightReps(set) ? set.reps > 0 : !rules.isCardio(set.exerciseId))
-  const earlier = new Map<string, WorkoutSet[]>()
-  // Appends in place: history summaries pass every earlier set of an exercise.
-  const remember = (set: WorkoutSet) => {
-    const sets = earlier.get(set.exerciseId)
-    if (sets === undefined) earlier.set(set.exerciseId, [set])
-    else sets.push(set)
-  }
-  history.filter(counts).forEach(remember)
-  const records = new Map<string, RecordKind[]>()
-  const ordered = current
-    .filter(counts)
-    .toSorted((a, b) => Date.parse(a.completedAt ?? '') - Date.parse(b.completedAt ?? ''))
-  for (const set of ordered) {
-    const before = (earlier.get(set.exerciseId) ?? []).filter(
-      (other) => isWeightReps(other) === isWeightReps(set),
-    )
-    const kinds: RecordKind[] = []
-    if (isWeightReps(set)) {
-      if (!rules.isBodyweight(set.exerciseId) && beatsE1rm(set, before)) kinds.push('e1rm')
-      if (before.length > 0 && beatsReps(set, before)) kinds.push('reps')
-    } else if (before.length > 0 && beatsHold(set, before)) {
-      kinds.push('hold')
+  const byExercise = new Map<string, ExerciseBests>()
+
+  const enter = (set: WorkoutSet): RecordKind[] => {
+    const bests = byExercise.get(set.exerciseId) ?? {
+      e1rm: null,
+      reps: new Map(),
+      holdS: new Map(),
     }
-    if (kinds.length > 0) records.set(set.id, kinds)
-    remember(set)
+    byExercise.set(set.exerciseId, bests)
+    if (!isWeightReps(set)) {
+      return raise(bests.holdS, set.weightKg, set.durationS ?? 0) ? ['hold'] : []
+    }
+    const kinds: RecordKind[] = []
+    const e1rm = positiveE1rm(set)
+    if (e1rm !== null) {
+      // Needs an earlier e1RM to beat: sets above the rep limit have none.
+      if (bests.e1rm !== null && e1rm > bests.e1rm && !rules.isBodyweight(set.exerciseId)) {
+        kinds.push('e1rm')
+      }
+      bests.e1rm = Math.max(bests.e1rm ?? 0, e1rm)
+    }
+    if (raise(bests.reps, set.weightKg, set.reps)) kinds.push('reps')
+    return kinds
   }
-  return records
+
+  return {
+    add: (sets) => {
+      const ordered = sets
+        .filter(counts)
+        .toSorted((a, b) => Date.parse(a.completedAt ?? '') - Date.parse(b.completedAt ?? ''))
+      const records = new Map<string, RecordKind[]>()
+      for (const set of ordered) {
+        const kinds = enter(set)
+        if (kinds.length > 0) records.set(set.id, kinds)
+      }
+      return records
+    },
+  }
 }
 
 function positiveE1rm(set: WorkoutSet): number | null {
@@ -301,21 +340,12 @@ function positiveE1rm(set: WorkoutSet): number | null {
   return e1rm === null || e1rm <= 0 ? null : e1rm
 }
 
-// Needs an earlier e1RM to beat: sets above the rep limit have none.
-function beatsE1rm(set: WorkoutSet, before: readonly WorkoutSet[]): boolean {
-  const e1rm = positiveE1rm(set)
-  const best = before.reduce<number | null>((max, other) => {
-    const value = positiveE1rm(other)
-    return value === null ? max : Math.max(max ?? 0, value)
-  }, null)
-  return e1rm !== null && best !== null && e1rm > best
-}
-
-function beatsHold(set: WorkoutSet, before: readonly WorkoutSet[]): boolean {
-  const time = set.durationS ?? 0
-  return before.every((other) => other.weightKg < set.weightKg || (other.durationS ?? 0) < time)
-}
-
-function beatsReps(set: WorkoutSet, before: readonly WorkoutSet[]): boolean {
-  return before.every((other) => other.weightKg < set.weightKg || other.reps < set.reps)
+// Enters `value` (reps or seconds) at `weightKg` into `best`; true when it is
+// more than every earlier value at the same or a higher weight, and there was
+// an earlier value at all.
+function raise(best: Map<number, number>, weightKg: number, value: number): boolean {
+  const beats =
+    best.size > 0 && [...best].every(([weight, most]) => weight < weightKg || most < value)
+  best.set(weightKg, Math.max(best.get(weightKg) ?? 0, value))
+  return beats
 }

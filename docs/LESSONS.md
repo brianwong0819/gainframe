@@ -97,12 +97,19 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-093 · 2026-12-22 · ci · A seed written behind Dexie's back was not seen
+- **What happened:** the first CI run of M7-16 failed on both devices: the weight chart test seeded 30 weigh-ins, went from Today to Progress and found the empty card.
+- **Root cause:** `put` in `e2e/seed.ts` writes to IndexedDB directly. Dexie answers a repeated whole-table `toArray()` from its cache, which only its own writes update; the `filter()` read it replaced was never cached. The app writes only through Dexie, so users are not affected. The local run had left out the `@timing` specs, so CI found it.
+- **Fix:** M7-16: the spec reloads after its seed.
+- **Prevention:** the comment on `put` and "Tests" in `docs/conventions.md` ask for the reload; run the `@timing` specs locally when a page they open changes.
+- **Status:** documented
+
 ### L-092 · 2026-12-22 · ui · Screens slow down as the log grows
 - **What happened:** the M8 review loaded the app with the sample repeated to two years (312 workouts, 4,833 sets, 2,963 meals) in Chromium at a quarter of the container's speed. Compared with the eight-week sample, the last change on screen came at 2.8 s instead of 0.9 s on Today, 3.9 s instead of 0.5 s on History and 5.6 s instead of 1.3 s on Progress, and one task blocked the page for up to 2.1 s. Single runs, so read them as sizes, not as exact figures. Completing a set did not slow down.
-- **Root cause:** `summarizeHistory` compares each workout with every earlier set, so its time grows with the square of the log (156 workouts 56 ms, 312 workouts 192 ms, 624 workouts 669 ms at full speed). Most cards on Today and Progress also read whole tables. Every speed check so far (M7-06, Lighthouse) used the sample or an empty device.
-- **Fix:** open, M7-16.
-- **Prevention:** "Tests" in `docs/conventions.md` asks for two years of log; M7-16 adds the automated check.
-- **Status:** open
+- **Root cause:** found by profiling in M7-16, and not the one the review named. The largest cost was `weightTrend`, which parsed the date of every weigh-in again for each weigh-in (1.4 s of Progress, 0.9 s of Today); `summarizeHistory` compared each workout with every earlier set, a smaller cost of the same shape. Next came Dexie's `filter().toArray()`, which walks a cursor one row at a time where `toArray()` reads the table in one request, and an `Intl.DateTimeFormat` made for every date shown. Every speed check so far (M7-06, Lighthouse) used the sample or an empty device.
+- **Fix:** M7-16: the weight trend and the records walk the log once (`weightTrend`, `recordBook`), whole tables are read through `liveRows`, food habits read only their window, formats are kept (`dateFormat`), and History draws its first 20 workouts before the rest.
+- **Prevention:** `e2e/long-log.spec.ts` loads two years at a quarter of the speed and fails when a task on seven pages takes 400 ms (the old build fails it). Profile before naming a cause: the review's guess would have fixed the smaller part.
+- **Status:** guarded
 
 ### L-091 · 2026-12-22 · ci · A time limit that could not stop what it limited
 - **What happened:** the second try from L-079 never started. Three runs (#381's first, and `main` after #383 and #384) sat in "Install browsers" past the 180 s limit for 11 to 20 minutes until they were cancelled, by the job's limit or by the next push, and #384 was not deployed until a second run.

@@ -21,6 +21,7 @@ Short on purpose. If a rule here is enforceable by ESLint, TypeScript or CI, it 
 
 - Feature code lives in `src/features/<feature>`. A component used by two features moves to `src/ui`.
 - Components read data through hooks that wrap Dexie live queries (`useLiveQuery`). No fetching in components. A query run by `useLiveQuery` calls Dexie directly for every read; awaiting one of our own async helpers first loses the context Dexie uses to observe the later reads, and the screen stops updating (L-026).
+- A screen that needs a whole table reads it with `liveRows` or `completedSets` (`src/db/live-rows.ts`), several of them together in one `Promise.all`; Dexie's `filter` on a whole table walks it row by row. When a card needs only a span of days, read the span by its index (L-092).
 - `useLiveQuery` takes a module-level or memoised function; an inline one re-reads forever (L-069, lint-guarded). Cards that each read Dexie and stand above other cards are wrapped in `SettleGate` (`src/ui/settle-gate.tsx`), which shows them together once every read has returned, so none pushes another down (L-070; Today, measured by `e2e/layout-shift.spec.ts`). Buttons below such cards go inside the gate too, or they move under the tap (L-076).
 - A change relative to a stored value (a stepper's step, a toggle) is worked out from the row read inside the write transaction, not from the value on screen, which may not have been read back yet (L-073).
 - Local UI state with `useState`/`useReducer`; cross-screen state (active workout, rest timer) in one small store per concern. No global state library.
@@ -53,7 +54,8 @@ Short on purpose. If a rule here is enforceable by ESLint, TypeScript or CI, it 
   - Swipes and drags dispatch touch pointer events (`swipeLeft` in `e2e/history.spec.ts`); Playwright's mouse in emulated WebKit ends a drag as a click (L-029).
   - Offline is a server the test owns being shut down (`e2e/site-server.ts`); in WebKit `context.setOffline` and `context.route` also block navigations the service worker would answer (L-033).
   - On a page made of cards from several features (Today, Progress), locate an element inside its card (a `section` filtered by its heading), not by its label on the whole page: another card may use the same label (L-058).
-  - Run a new or changed spec locally with `--repeat-each 5` before pushing (L-024).
+  - Reload the page after seeding it with `put` (`e2e/seed.ts`): Dexie does not see that write and may answer from its cache (L-093).
+  - Run a new or changed spec locally with `--repeat-each 5` before pushing (L-024), and the `@timing` specs of a page whose reads changed, with one worker (L-093).
   - A spec that fails and then passes on a re-run is a defect, not noise: log its requests and navigations (`page.on('request')`, `framenavigated`, `load`) to find what differed before changing the test (L-041).
   - A spec that needs an exercise missing from the library, or a set number of search results, says so in a comment; a change to the built-in catalog runs the specs that search it (`grep -l searchbox apps/web/e2e`) before pushing (L-036).
   - A test that samples an animation frame by frame takes its first sample from the DOM change that starts the animation (a `MutationObserver`), not from the first `requestAnimationFrame` after the action: on a slow runner that frame is late (L-034).
@@ -67,7 +69,7 @@ Short on purpose. If a rule here is enforceable by ESLint, TypeScript or CI, it 
   - slots: two slots of one exercise in a workout, since a user can add it twice and a swap splits a superset (L-085); warm-ups before the working sets when sets are matched by index or count (L-086);
   - calendar: a training break and a lighter week close together (L-087); a plan trained more than once a week, with exercises skipped (L-083);
   - gaps: partly logged days (L-082); a newer, partial record that must leave a conclusion standing (L-088).
-- A screen or rule that reads the whole log is judged on two years of it (about 300 workouts, 5,000 sets and 3,000 meals), not on the eight-week sample: a cost that grows with the log is invisible in the sample (L-092).
+- A screen or rule that reads the whole log is judged on two years of it (about 300 workouts, 5,000 sets and 3,000 meals), not on the eight-week sample: a cost that grows with the log is invisible in the sample (L-092). `e2e/long-log.spec.ts` holds the longest task of the pages that read it; add a new one to its list.
 - Every Dexie schema version after v1 gets an upgrade test: open at the previous version with fixture rows, upgrade, assert the rows survive. Data on the phone cannot be repaired from the server. An upgrade function names the tables of its own version; it never iterates a list that grows later, such as `syncedTableNameSchema.options`, because a later table is not part of that step's transaction (L-048).
 - A unit test that sweeps many inputs (every hour of two weeks) sets its own timeout with the time it takes alone, since CI's runner is slower than the 5 s default allows (L-068).
 - A table derived from outside data is checked in every cell (against its neighbours, or a second source), not only in total: a fault in a small cell disappears in the whole (L-089).
