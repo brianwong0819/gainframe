@@ -27,6 +27,7 @@ import * as visionV2 from '../../prompts/vision/v2.ts'
 import * as visionV3 from '../../prompts/vision/v3.ts'
 import * as visionV4 from '../../prompts/vision/v4.ts'
 import * as visionV5 from '../../prompts/vision/v5.ts'
+import * as visionV6 from '../../prompts/vision/v6.ts'
 import { aiConfig } from '../ai/config.ts'
 import type { Database } from '../db/client.ts'
 import { foods, mealItems } from '../db/schema.ts'
@@ -141,7 +142,7 @@ function versionOf<P>(prompts: Readonly<Record<number, P>>, version: number, fea
 // The prompt versions of the photo estimate and the reply each one asks for;
 // config chooses one.
 interface VisionPrompt {
-  prompt: typeof visionV5
+  prompt: typeof visionV6
   ids: PromptIds
   schema: z.ZodType<VisionReply>
 }
@@ -166,6 +167,13 @@ const VISION_PROMPTS: Readonly<Record<number, VisionPrompt>> = {
   },
   5: {
     prompt: visionV5,
+    ids: POSITION_IDS,
+    schema: visionLabelledReplySchema
+      .superRefine(tableIssues(POSITION_IDS))
+      .superRefine(nameIssues(POSITION_IDS)),
+  },
+  6: {
+    prompt: visionV6,
     ids: POSITION_IDS,
     schema: visionLabelledReplySchema
       .superRefine(tableIssues(POSITION_IDS))

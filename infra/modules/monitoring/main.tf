@@ -89,7 +89,7 @@ moved {
 locals {
   queries = {
     by-request-id  = <<-EOT
-      fields @timestamp, @log, level, msg, route, status, durationMs, errorName, errorMessage, release
+      fields @timestamp, @log, level, msg, route, status, durationMs, errorName, errorMessage, feature, outcome, stopReason, issuePaths, outputTokens, release
       | filter requestId = "REPLACE_WITH_REQUEST_ID"
       | sort @timestamp asc
     EOT

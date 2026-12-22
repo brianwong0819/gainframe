@@ -75,6 +75,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-075 · 2026-12-22 · ai · A photo of a meal with sixteen foods could not be estimated
+- **What happened:** two photo estimates in a row answered 502 `ai_failed` on bw's phone. The meal was a buffet plate, a drink and a plate of six cut fruits: about sixteen foods.
+- **Root cause:** the prompt asked for one item per food, while the reply schema refused more than 12 items and never said so in the prompt; the reply was also limited to 2,048 tokens, thinking included. Either limit loses the whole estimate. Found by counting the photo's foods against the limits; the production log line that would say which one was hit has not been read.
+- **Fix:** PR `m3/vision-v6-many-foods`: vision prompt v6 groups cut fruit and mixed vegetables and lists at most 10 items; the schema accepts 20 and the reply 4,096 tokens.
+- **Prevention:** an integration test takes a sixteen-item reply without a retry; the `by-request-id` saved query now shows an AI call's outcome, stop reason and issue paths, so the next `ai_failed` names its cause. A limit that refuses a reply is stated in the prompt, with room above it ("Food estimates" in `docs/ai.md`).
+- **Status:** guarded for the item limit, documented elsewhere
+
 ### L-073 · 2026-12-22 · food · Two quick taps on a daily target counted once
 - **What happened:** two + taps in the daily targets sheet raised 140 g to 145 g, not 150 g. Measured in Chromium while looking into a one-off iPhone SE failure of `food.spec.ts` in CI; that the two share a cause is not confirmed in WebKit.
 - **Root cause:** the stepper added its step to the value last read from Dexie, so a tap that landed before the re-read repeated the one before it.
