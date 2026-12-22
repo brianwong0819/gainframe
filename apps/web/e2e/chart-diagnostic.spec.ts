@@ -52,7 +52,7 @@ test('diagnose', async ({ page }) => {
     headerLayers: 'section:has([data-chart-touch]) > h2, section:has([data-chart-touch]) > p { will-change: transform }',
     headerContain: 'section:has([data-chart-touch]) > h2, section:has([data-chart-touch]) > p { contain: strict; height: 24px }',
   }
-  const style = await page.addStyleTag({ content: '' })
+  const style = await page.addStyleTag({ content: ':root {}' })
   for (const drive of ['mouse', 'script'] as const) {
     for (const name of drive === 'mouse' ? ['plain', 'plain'] : ['plain', 'plain', ...Object.keys(css)]) {
       await style.evaluate((element, text) => (element.textContent = text), css[name] ?? '')
