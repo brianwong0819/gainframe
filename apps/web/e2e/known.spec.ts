@@ -49,6 +49,16 @@ test('a maintenance energy still being learned can be set', async ({ page }) => 
   await expect(page.getByText('记录还不够，还算不出来', { exact: true })).toBeVisible()
 })
 
+test('training days still being learned are saved only once a day is picked', async ({ page }) => {
+  await page.goto('/progress/known')
+  await page.getByRole('button', { name: /^常练的日子/ }).click()
+  const save = page.getByRole('button', { name: '保存' })
+  await expect(save).toBeDisabled()
+  await page.getByRole('group', { name: '训练日' }).getByRole('button').first().click()
+  await save.click()
+  await expect(page.getByRole('button', { name: /你通常星期一练/ })).toContainText('你改的')
+})
+
 // M9-02: a known fact can be corrected; the page shows the user's value with
 // "你改的" and what the log says, and "用回推算的" hands it back to the rules.
 test('a corrected start time replaces the learned one until it is handed back', async ({

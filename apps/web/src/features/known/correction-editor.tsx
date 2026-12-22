@@ -39,9 +39,13 @@ const fieldClass = 'num w-full rounded-ctl bg-surface px-12 py-12 text-body text
  */
 export function CorrectionEditor({
   initial,
+  learning = false,
   onDone,
 }: {
   initial: FactCorrectionValue
+  // The fact is still being learned, so an editor left empty is no answer,
+  // while correcting a known fact to no regular training days is one.
+  learning?: boolean
   onDone: () => void
 }) {
   const t = useTranslations('known.correct')
@@ -50,7 +54,8 @@ export function CorrectionEditor({
   const [kcalText, setKcalText] = useState(
     initial.fact === 'maintenanceEnergy' && initial.kcal > 0 ? String(initial.kcal) : '',
   )
-  const valid = factCorrectionValueSchema.safeParse(value).success
+  const empty = learning && value.fact === 'trainingDays' && value.weekdays.length === 0
+  const valid = !empty && factCorrectionValueSchema.safeParse(value).success
 
   let field: ReactNode
   switch (value.fact) {

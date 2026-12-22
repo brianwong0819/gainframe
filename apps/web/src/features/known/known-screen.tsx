@@ -404,6 +404,7 @@ function LearningRow({ id, needs }: { id: FactId; needs: FactNeeds }) {
         >
           <CorrectionEditor
             initial={blank}
+            learning
             onDone={() => {
               setEditing(false)
             }}
