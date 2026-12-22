@@ -2,6 +2,10 @@
 
 import {
   type LocalDate,
+  standingHistory,
+  type StandingInput,
+  standingLift,
+  type StandingPoint,
   type StrengthStanding,
   strengthStanding,
   toLocalDate,
@@ -21,6 +25,16 @@ export interface StandingState {
   unit: WeightUnit
 }
 
+async function readLog(exerciseId: string): Promise<Omit<StandingInput, 'today'>> {
+  const [workouts, sets, profile, weighIns] = await Promise.all([
+    db.workouts.filter(({ deletedAt }) => deletedAt === null).toArray(),
+    db.workoutSets.where('exerciseId').equals(exerciseId).toArray(),
+    currentProfile(db),
+    liveBodyMetrics(db),
+  ])
+  return { exerciseId, workouts, sets, profile: profile ?? null, weighIns }
+}
+
 /**
  * Where the user's best lately in an exercise sits among powerlifters, as of
  * `date` (today when left out), kept current; undefined while loading.
@@ -29,24 +43,26 @@ export function useStanding(exerciseId: string, date?: LocalDate): StandingState
   const [today] = useState(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
   const day = date ?? today
   const read = useCallback(async (): Promise<StandingState> => {
-    const [workouts, sets, profile, weighIns, units] = await Promise.all([
-      db.workouts.filter(({ deletedAt }) => deletedAt === null).toArray(),
-      db.workoutSets.where('exerciseId').equals(exerciseId).toArray(),
-      currentProfile(db),
-      liveBodyMetrics(db),
-      weightUnits.all(),
-    ])
+    const [log, units] = await Promise.all([readLog(exerciseId), weightUnits.all()])
     return {
-      standing: strengthStanding({
-        exerciseId,
-        workouts,
-        sets,
-        profile: profile ?? null,
-        weighIns,
-        today: day,
-      }),
+      standing: strengthStanding({ ...log, today: day }),
       unit: units.get(exerciseId) ?? 'kg',
     }
   }, [exerciseId, day])
+  return useLiveQuery(read)
+}
+
+/**
+ * The standing on each workout day of the exercise, as chart points; empty for
+ * an exercise without norms, undefined while loading.
+ */
+export function useStandingHistory(exerciseId: string | null): StandingPoint[] | undefined {
+  const read = useCallback(
+    async () =>
+      exerciseId === null || standingLift(exerciseId) === null
+        ? []
+        : standingHistory(await readLog(exerciseId)),
+    [exerciseId],
+  )
   return useLiveQuery(read)
 }

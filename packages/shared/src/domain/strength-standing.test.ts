@@ -8,6 +8,7 @@ import {
   liftPercentile,
   type StandingInput,
   standingLift,
+  standingHistory,
   strengthStanding,
 } from './strength-standing.ts'
 
@@ -216,5 +217,47 @@ describe('strengthStanding', () => {
 
   it('has nothing to say about an exercise without norms', () => {
     expect(strengthStanding(input({ exerciseId: builtInId(2) }))).toBeNull()
+  })
+
+  describe('standingHistory', () => {
+    const history = (sets: WorkoutSet[], weighIns = [weighIn('2026-11-30', 70)]) =>
+      standingHistory({
+        ...input({}),
+        workouts: [
+          workout('a', '2026-12-01'),
+          workout('b', '2026-12-05'),
+          workout('c', '2026-12-09'),
+        ],
+        sets,
+        weighIns,
+      })
+
+    it('gives the standing of each workout day, which holds after a lighter day', () => {
+      const points = history([set('a', 70, 5), set('b', 75, 5), set('c', 60, 5)])
+      expect(points.map(({ workoutId, record }) => [workoutId, record])).toEqual([
+        ['a', false],
+        ['b', true],
+        ['c', false],
+      ])
+      expect(points[2]?.value).toBe(points[1]?.value)
+      expect(points[2]?.set.weightKg).toBe(60)
+    })
+
+    it('uses the weight of the time and leaves out days without one', () => {
+      const points = history(
+        [set('a', 70, 5), set('b', 70, 5), set('c', 70, 5)],
+        [weighIn('2026-12-05', 70), weighIn('2026-12-09', 73)],
+      )
+      expect(points.map(({ workoutId }) => workoutId)).toEqual(['b', 'c'])
+      expect(points[1]?.value).toBeLessThan(points[0]?.value ?? 0)
+    })
+
+    it('is empty while every day lies below the table, and not once one is inside', () => {
+      expect(history([set('a', 30, 5), set('b', 35, 5)])).toEqual([])
+      expect(history([set('a', 30, 5), set('b', 75, 5)]).map(({ beyond }) => beyond)).toEqual([
+        'below',
+        null,
+      ])
+    })
   })
 })

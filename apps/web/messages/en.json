@@ -1251,7 +1251,8 @@
       "measure": {
         "e1rm": "Estimated 1RM",
         "heaviest": "Heaviest set",
-        "reps": "Most reps"
+        "reps": "Most reps",
+        "standing": "Percentile"
       },
       "repsUnit": "reps",
       "onceShort": "Done once",

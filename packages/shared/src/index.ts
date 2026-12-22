@@ -395,6 +395,8 @@ export {
   liftPercentile,
   type LiftPercentile,
   type StandingGroup,
+  standingHistory,
+  type StandingPoint,
   type StandingInput,
   type StandingLift,
   standingLift,
