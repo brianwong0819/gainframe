@@ -65,18 +65,23 @@ jobs:
           fi
       - run: pnpm build
 
-  # The most expensive job (WebKit and Chromium over every page). To keep the
-  # monthly Actions minutes in budget, a pull request runs one WebKit and one
-  # Chromium device and main runs the full matrix; a pull request that only
-  # changes docs skips the tests. The job itself always runs, so the required
-  # "Device layout" check is reported either way.
-  devices:
-    name: Device layout
+  # The most expensive job (WebKit and Chromium over every page). A pull
+  # request runs one WebKit and one Chromium device and main runs the full
+  # matrix; a pull request that only changes docs skips the tests. Playwright
+  # divides the tests into one shard per device, so a device added to
+  # apps/web/e2e/devices.ts is covered without a change here.
+  device-tests:
+    name: Device tests (${{ matrix.shard }}/${{ strategy.job-total }})
     runs-on: ubuntu-24.04
-    # On main the suite runs on six devices (about 8 minutes for 630 tests on
-    # 2026-11-23) after a browser install that took from 1 to 11 minutes; a
-    # timeout cancels the run and skips the deploy (L-049).
-    timeout-minutes: 25
+    strategy:
+      # Every shard reports, so one failure does not hide another device's.
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(github.event_name == 'pull_request' && '[1, 2]' || '[1, 2, 3, 4, 5, 6]') }}
+    # A shard takes about 3 minutes (1,464 tests took 18 in one job on
+    # 2026-12-22) after a browser install that took from 1 to 11 minutes; a
+    # timeout skips the deploy (L-049).
+    timeout-minutes: 20
     services:
       # The API database for sync.spec.ts (same image as the check job).
       postgres:
@@ -140,21 +145,39 @@ jobs:
         if: steps.scope.outputs.app != 'false'
         env:
           EVENT: ${{ github.event_name }}
+          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
         # iPhone SE is the smallest WebKit screen, Galaxy S24 the narrowest
         # Chromium one; names from apps/web/e2e/devices.ts.
         run: |
           if [ "${EVENT}" = "pull_request" ]; then
-            pnpm test:e2e --project "iPhone SE" --project "Galaxy S24"
+            pnpm test:e2e --shard "${SHARD}" --project "iPhone SE" --project "Galaxy S24"
           else
-            pnpm test:e2e
+            pnpm test:e2e --shard "${SHARD}"
           fi
       - name: Upload the report with screenshots
         if: ${{ !cancelled() && steps.scope.outputs.app != 'false' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: device-layout-report
+          name: device-layout-report-${{ matrix.shard }}
           path: apps/web/playwright-report/
           retention-days: 14
+
+  # The check branch protection requires, under one name however many shards
+  # run. It always runs: GitHub counts a skipped required check as passed, so
+  # a failed or cancelled shard has to fail it here.
+  devices:
+    name: Device layout
+    needs: device-tests
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Every device shard passed
+        env:
+          RESULT: ${{ needs.device-tests.result }}
+        run: |
+          echo "device tests: ${RESULT}"
+          [ "${RESULT}" = "success" ]
 
   terraform:
     name: Terraform checks
