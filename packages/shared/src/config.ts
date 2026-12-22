@@ -397,6 +397,12 @@ export const domainConfig = {
   // the norms table may hold before it joins its neighbour. Its 5th and 95th
   // percentiles then rest on at least ten lifters each.
   strengthNormsMinCell: 200,
+  // The standing itself: the best estimated 1RM of the last `days` days, against
+  // a body weight of the last `weighInDays` days. A set of at most `fewReps`
+  // reps gives the closest estimate (ADR-0006), so the best of those is used
+  // when it reaches `fewRepsShare` of the best from any set. Below that it was
+  // a tired last set or an easy one, not what the user can lift.
+  strengthStanding: { days: 56, fewReps: 5, fewRepsShare: 0.95, weighInDays: 14 },
   // The volume page's weekly bars: how many weeks are drawn, and how many full
   // weeks before the current one the average hairline covers.
   weeklyVolume: { weeks: 12, averageWeeks: 8 },

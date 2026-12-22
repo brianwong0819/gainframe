@@ -392,6 +392,17 @@ export {
   totalVolumeKg,
 } from './domain/workout.ts'
 export {
+  liftPercentile,
+  type LiftPercentile,
+  type StandingGroup,
+  type StandingInput,
+  type StandingLift,
+  standingLift,
+  type StandingNeed,
+  type StrengthStanding,
+  strengthStanding,
+} from './domain/strength-standing.ts'
+export {
   bestSets,
   compareSummaries,
   type ExerciseSummary,
