@@ -128,8 +128,23 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Install browsers
         if: steps.scope.outputs.app != 'false'
-        # WebKit stands in for iOS Safari, Chromium for Android Chrome.
-        run: pnpm --filter @gainframe/web exec playwright install --with-deps chromium webkit
+        # WebKit stands in for iOS Safari, Chromium for Android Chrome. Their
+        # system packages (222 MB) take under 90 seconds, except when a runner
+        # gets the Azure mirror at 150 kB/s: 2 of 121 jobs, each stuck until its
+        # timeout. The second try then uses Ubuntu's own mirror (L-078).
+        run: |
+          if ! timeout "${APT_LIMIT_S}" pnpm --filter @gainframe/web exec playwright install-deps chromium webkit; then
+            echo "::warning::system packages not installed in ${APT_LIMIT_S} s; trying Ubuntu's own mirror"
+            # apt runs as root, so it outlives the timeout and holds the lock.
+            sudo pkill -x apt-get || true
+            while pgrep -x apt-get > /dev/null; do sleep 1; done
+            sudo sed -i '/azure/d' /etc/apt/apt-mirrors.txt
+            sudo dpkg --configure -a
+            pnpm --filter @gainframe/web exec playwright install-deps chromium webkit
+          fi
+          pnpm --filter @gainframe/web exec playwright install chromium webkit
+        env:
+          APT_LIMIT_S: 15
       - name: Migrate the API database
         if: steps.scope.outputs.app != 'false'
         run: pnpm --filter @gainframe/api db:migrate
