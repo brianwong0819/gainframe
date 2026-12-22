@@ -25,6 +25,12 @@ export function niceDomain(min: number, max: number): [number, number] {
   return [low, low + steps * step]
 }
 
+// The mark on the point being read: its y value and the look of its dot.
+interface ReadingDot {
+  value: number
+  className: string
+}
+
 // The index of the snap position nearest to `value`; `positions` is ascending.
 export function nearestIndex(positions: readonly number[], value: number): number {
   return positions.reduce(
@@ -59,8 +65,10 @@ export function useWidth() {
  * beneath, and reading by touch. A horizontal drag or a tap moves a hairline
  * that snaps to the nearest of `snaps` (x values) and reports its index
  * through `onRead`; lifting the finger reports null. `touch-action: pan-y`
- * leaves vertical scrolling to the page. The plot measures its own width, so
- * it draws nothing until it is on screen.
+ * leaves vertical scrolling to the page. The hairline and `dot` are elements of
+ * their own above the series, moved by `transform`: drawn inside the `svg`,
+ * each reading made WebKit repaint the chart with the card's header (L-056).
+ * The plot measures its own width, so it draws nothing until it is on screen.
  */
 export function Plot({
   height,
@@ -73,7 +81,7 @@ export function Plot({
   reading,
   onRead,
   children,
-  overlay,
+  dot,
 }: {
   height: number
   xDomain: [number, number]
@@ -85,7 +93,7 @@ export function Plot({
   reading: number | null
   onRead: (index: number | null) => void
   children: (scales: Scales) => ReactNode
-  overlay: (scales: Scales) => ReactNode
+  dot: ReadingDot | undefined
 }) {
   const [box, width] = useWidth()
 
@@ -102,7 +110,7 @@ export function Plot({
   )
   const { x, y } = scales
   // `children` draws the series; the caller keeps it stable while the chart is
-  // read, so a drag redraws only the hairline and `overlay`.
+  // read, so a drag redraws none of it.
   const drawn = useMemo(() => children(scales), [children, scales])
   const grid = [high, (low + high) / 2, low]
 
@@ -114,7 +122,9 @@ export function Plot({
   const stop = () => {
     onRead(null)
   }
-  const readX = reading === null ? undefined : snaps[reading]
+  const snap = reading === null ? undefined : snaps[reading]
+  const readX = snap === undefined ? 0 : x(snap)
+  const shown = snap === undefined ? 'opacity-0' : ''
 
   return (
     <div>
@@ -134,18 +144,24 @@ export function Plot({
                 />
               ))}
               {drawn}
-              {readX !== undefined && (
-                <line
-                  x1={x(readX)}
-                  x2={x(readX)}
-                  y1={INSET}
-                  y2={height - INSET}
-                  className="stroke-ink-2"
-                  strokeWidth={1}
-                />
-              )}
-              {overlay(scales)}
             </svg>
+            {/* Always mounted, so touching the chart does not have to make their layers. */}
+            <div
+              aria-hidden
+              data-chart-hairline
+              className={`absolute top-0 left-0 w-px bg-ink-2 will-change-transform ${shown}`}
+              style={{
+                height: height - 2 * INSET,
+                transform: `translate(${String(readX - 0.5)}px, ${String(INSET)}px)`,
+              }}
+            />
+            <div
+              aria-hidden
+              className={`absolute top-0 left-0 -translate-1/2 rounded-full border-2 will-change-transform ${dot?.className ?? ''} ${shown}`}
+              style={{
+                transform: `translate(${String(readX)}px, ${String(dot === undefined ? 0 : y(dot.value))}px)`,
+              }}
+            />
             <div
               aria-hidden
               className="num absolute top-0 right-0 text-right text-caption text-ink-2"

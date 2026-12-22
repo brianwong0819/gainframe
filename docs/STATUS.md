@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M9 is built; M8 has not started. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** the "Next batch" in `docs/ROADMAP.md`, tasks that need nothing from bw. The README's first version (M7-03) and M9-05 are done; M9-06 is next.
-- **Last updated:** 2026-12-22 (M9-05)
+- **Current task:** the "Next batch" in `docs/ROADMAP.md`, tasks that need nothing from bw. The README's first version (M7-03), M9-05 and M4-17 are done; M9-06 is next.
+- **Last updated:** 2026-12-22 (M4-17)
 
 ## Now
 
@@ -48,6 +48,7 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 - Low-volume card (M5-03): when a muscle group you trained in the last four weeks gets under 5 sets two weeks running, check that Today shows "训练量提醒" under the workout row, that "找…动作" opens that group's exercises with a working back link, and that the × hides it on the iPhone and on another signed-in device until Monday.
 - Plateau analysis (M5-05): signed in to prod as a member of `ai`, with notifications on, finish a workout in which a lift stays under its best of three or more weeks ago (third workout since); check that "<动作> N 周没涨" arrives, a tap opens that exercise's page, and its plateau card shows "AI 为什么停滞" with numbers that match the card.
 - Usual breakfast (M9-04): once "它对你的了解" names your usual breakfast, open 饮食 between 05:00 and 11:00 before logging one: "还是常吃的早餐？" lists the foods you really eat, with the right portions, and "记一下" logs them.
+- Chart reading (M4-17): Progress → 体重 and an exercise's page: the line and dot stay under the finger while you slide along the chart, and the figures above follow without stutter.
 - Full days (M9-05): Progress → 从第一天起 → 它对你的了解 → 维持体重: the number of full days and of days left out matches your food log, and the energy figure is believable. If it is back under "还在学" and you know your maintenance energy, "我知道，直接填" sets it.
 - Rest habit (M9-04): Progress → 从第一天起 → 它对你的了解 → 组间实际休息. If it suggests a change, "计划休息加…" (or 减) changes the rests in your plan, "撤销" puts them back, and the next workout's rest timer uses the new length. No suggestion means your rests already match the plan.
 - Weekly report (M5-06): on Monday after 08:00, signed in to prod with notifications on, check that "上周总结" arrives, a tap opens Today, the card's figures match last week (workouts, days on target, weight change), its text reads naturally in Chinese, and the × hides it on every signed-in device until next Monday. A missed run can be repeated with `{ "job": "weekly" }` on the jobs function.

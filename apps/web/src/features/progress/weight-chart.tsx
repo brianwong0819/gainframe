@@ -66,7 +66,7 @@ export function WeightChart({
   const read = reading === null ? undefined : points[reading]
 
   // The series do not change while the chart is read, so they are drawn once
-  // per data and size, and a drag re-renders only the hairline and its dot.
+  // per data and size, and a drag moves only the hairline and its dot.
   const series = useCallback(
     ({ x, y }: Scales) => {
       const latest = points.at(-1)
@@ -143,16 +143,11 @@ export function WeightChart({
       snaps={snaps}
       reading={reading}
       onRead={onRead}
-      overlay={({ x, y }) =>
-        read !== undefined && (
-          <circle
-            cx={x(at(read.localDate))}
-            cy={y(showTrend ? read.averageKg : read.weightKg)}
-            r={5}
-            className="fill-ink stroke-surface"
-            strokeWidth={2}
-          />
-        )
+      dot={
+        read && {
+          value: showTrend ? read.averageKg : read.weightKg,
+          className: 'size-12 border-surface bg-ink',
+        }
       }
     >
       {series}
