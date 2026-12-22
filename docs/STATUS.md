@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M9 is built; M8 has not started. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** the "Next batch" in `docs/ROADMAP.md`, tasks that need nothing from bw. The README's first version (M7-03), M9-05, M9-06, M4-17 and M7-13 are done; M7-14 is next.
-- **Last updated:** 2026-12-22 (M7-13)
+- **Current task:** the "Next batch" in `docs/ROADMAP.md`, tasks that need nothing from bw. The README's first version (M7-03), M9-05, M9-06, M4-17 and M7-13 are done; M7-14 is under way: the patch and minor releases are in; Hono 5 and Motion 15 follow, a PR each.
+- **Last updated:** 2026-12-22 (M7-14, patch releases)
 
 ## Now
 
