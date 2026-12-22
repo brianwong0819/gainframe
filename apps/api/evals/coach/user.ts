@@ -40,6 +40,11 @@ import {
   workoutSets,
 } from '../../src/db/schema.ts'
 
+// The eval writes its user only to a database on the same computer.
+export function isLocalDatabase(databaseUrl: string): boolean {
+  return ['localhost', '127.0.0.1', '[::1]'].includes(new URL(databaseUrl).hostname)
+}
+
 export const EVAL_USER_ID = 'eval-coach-user'
 export const EVAL_TODAY = localDateSchema.parse('2026-12-02')
 const FIRST_DAY = localDateSchema.parse('2026-10-12')
