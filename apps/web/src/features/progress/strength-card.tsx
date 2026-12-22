@@ -9,8 +9,6 @@ import {
   type StrengthPoint,
   toLocalDate,
 } from '@gainframe/shared'
-import { scaleLinear } from '@visx/scale'
-import { LinePath } from '@visx/shape'
 import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
@@ -19,15 +17,13 @@ import { isBodyweight } from '@/features/workout/exercise-info'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { Chevron } from '@/ui/chevron'
 import { Pressable, PressableLink } from '@/ui/pressable'
+import { Sparkline } from '@/ui/sparkline'
 
 import { at } from './strength-chart'
 import { SPAN_DAYS, type StrengthData, strengthSpan, useStrengthData } from './use-strength'
 
 // The card lists the most trained exercises first; the rest open on a tap.
 const LISTED = 3
-const SPARK_W = 72
-const SPARK_H = 28
-const SPARK_PAD = 4
 
 export interface Lift {
   entry: LibraryEntry
@@ -146,16 +142,6 @@ function LiftRow({ lift, data }: { lift: Lift; data: StrengthData }) {
   const change = value(latest) - value(first)
   const name = exerciseName(entry, locale)
 
-  const x = scaleLinear<number>({
-    domain: [at(first.localDate), Math.max(at(latest.localDate), at(first.localDate) + 1)],
-    range: [SPARK_PAD, SPARK_W - SPARK_PAD],
-  })
-  const values = points.map(value)
-  const y = scaleLinear<number>({
-    domain: [Math.min(...values), Math.max(Math.max(...values), Math.min(...values) + 1)],
-    range: [SPARK_H - SPARK_PAD, SPARK_PAD],
-  })
-
   return (
     <li className="border-t border-line">
       <PressableLink
@@ -168,24 +154,10 @@ function LiftRow({ lift, data }: { lift: Lift; data: StrengthData }) {
           <span className="text-label text-ink-2">{t(`measure.${measure}`)}</span>
         </span>
         {points.length > 1 && (
-          <svg width={SPARK_W} height={SPARK_H} aria-hidden className="shrink-0">
-            <LinePath
-              data={points}
-              x={({ localDate }) => x(at(localDate))}
-              y={(point) => y(value(point))}
-              className="fill-none stroke-ink-2"
-              strokeWidth={1.5}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <circle
-              cx={x(at(latest.localDate))}
-              cy={y(value(latest))}
-              r={3.5}
-              className={`stroke-surface ${latest.record ? 'fill-accent' : 'fill-ink'}`}
-              strokeWidth={1.5}
-            />
-          </svg>
+          <Sparkline
+            points={points.map((point) => ({ x: at(point.localDate), y: value(point) }))}
+            dotClassName={latest.record ? 'fill-accent' : 'fill-ink'}
+          />
         )}
         <span className="flex shrink-0 flex-col items-end">
           <span className="num text-body font-semibold">

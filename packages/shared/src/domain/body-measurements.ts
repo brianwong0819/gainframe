@@ -4,12 +4,10 @@ import type { LocalDate } from '../schemas/row.ts'
 
 type MeasurementRow = Pick<
   BodyMeasurement,
-  'id' | 'localDate' | 'measuredAt' | 'site' | 'valueCm' | 'deletedAt'
+  'localDate' | 'measuredAt' | 'site' | 'valueCm' | 'deletedAt'
 >
 
 export interface MeasurementPoint {
-  // The row behind the point, for deleting it.
-  id: string
   localDate: LocalDate
   valueCm: number
   // Against the measurement before; null for the first one.
@@ -39,10 +37,9 @@ export function measurementHistory(rows: readonly MeasurementRow[]): SiteHistory
       }
     }
     const days = [...byDay.values()].toSorted((a, b) => a.localDate.localeCompare(b.localDate))
-    const points = days.map(({ id, localDate, valueCm }, index) => {
+    const points = days.map(({ localDate, valueCm }, index) => {
       const before = days[index - 1]
       return {
-        id,
         localDate,
         valueCm,
         changeCm: before === undefined ? null : difference(valueCm, before.valueCm),

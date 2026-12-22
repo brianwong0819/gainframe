@@ -3,7 +3,7 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M9 is built; M8 has not started. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** M4-18 body measurements (bw, 2026-12-22): the synced table is in; the card, sheet and chart on the weight page follow in PR `m4/18-measurement-card`.
+- **Current task:** none. M4-18 (body measurements, bw 2026-12-22) is done, and so is the "Next batch" in `docs/ROADMAP.md`.
 - **Last updated:** 2026-12-22 (M4-18)
 
 ## Now
@@ -38,6 +38,7 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 - Exercise lookup (M1-16): signed in to prod as a member of `ai`, 训练 → 添加动作, search "double track row pull back", tap "让 AI 查一下": it should offer 器械划船 with "用这个"; then search an exercise the library lacks ("seal row") and check the prefilled form, its cues and the AI line before saving.
 - Intro page (M7-02, M7-07): in a private Safari tab, open the prod URL with `/about`; the clips play on their own as each comes on screen (Low Power Mode may keep them on their first frame), pictures follow light and dark, the stories rise in once, and "用示例数据试试" lands on Today with the sample.
 - Timed and cardio (M1-14): in a workout add 平板支撑, type 100 for 1:00 or use 计时, complete; add 爬楼机, set level and distance, open 心率 · 热量 and type the machine's figures; finish. The summary shows the hold's best and "同负重坚持最久" when it beats an earlier hold, and the climber's time, distance, level and energy ("约 … kcal" with a weigh-in, or the machine's figure). A plan with 爬楼机 starts it as one 20:00 set.
+- Body measurements (M4-18): Progress → 体重 → 围度: "记围度" offers the places measured last time; type a number and tap "记下" with the keyboard still open (the last number is saved too); the row shows the change, a tap opens the chart, and the values are on another signed-in device after a sync.
 - Settings: Diagnostics shows errors and copies a report; the export saves to Files; "A new version is ready" appears after a deploy and updates.
 
 ## Blocked on bw
@@ -68,6 +69,7 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 
 ## Follow-ups (noticed, not in scope yet)
 
+- Body measurements (M4-18): the coach's tools, the weekly report and "Since day one" do not read them yet. Once bw has a few measuring days, a rule could compare the arms' and the waist's growth with the weight gain and say whether the gain is mostly muscle.
 - Full days (M9-05): the weekly report, the plateau analysis, the protein page and the coach's nutrition tool still average every logged day, so a partly logged day pulls their energy and protein down. The first, second and last build their days on the server (`readFoodDays`), and the report's facts are covered by `pnpm eval:summary`; change them after its first real run.
 - Timed and cardio (M1-14): a custom cardio exercise has no MET, so it shows only the machine's energy figure; a MET choice in the form could close that if bw wants it.
 - The exercise lookup prompt (M1-16) has no eval. A small `pnpm eval:lookup` could hold about 20 names with the expected answer: other names for built-in exercises (a gym's machine label, a brand, a Malay or Chinese name), real exercises missing from the library, and words that are not exercises.
@@ -81,9 +83,8 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 - Sync's occasional 500 (L-078): fixed on the evidence of its timing. If one appears in Diagnostics after 2026-12-22, run `by-request-id` for it: the error line's `causeMessage` and `causeCode` name the failure.
 - AI accuracy (2026-12-03, 2026-12-10): vision v6 (v5 plus cut fruit and mixed vegetables as one item each, at most 10 items, L-075; v5 is v4 plus package labels and no single ingredient for a filled food, L-071) is served before an eval run, like v3 and v4 (entry name checked against its number, cooking and economy rice rules, L-061). The first `pnpm eval:vision` run compares v6 with v5, v4, v3 and v2 (`--prompts 2,3,4,5,6 --split all`) on cases `m01-chap-fan` and `m02-onigiri-label` (cropped from bw's screenshot; replace it with the original photo when bw has it) and the M3-09 photos, re-measures v4's tokens with the counting endpoint (about 1,300 characters longer than v3), and chooses the image size. Text-meal v4 (v3's same-dish rule, L-062, plus Chinese names in the table lines and local food first, L-063) is served before it too; the run re-measures its tokens (the Chinese names add about 20,700 characters); it names entries by number like v3, so give it v4's name check if the eval shows number slips.
 - Seven foods appear twice under the same name from two sources with different figures (Langsat, Salak, Mysore pak, Idli, Beef burger, Coleslaw, Samosa); the SG FoodID curation meant to leave out foods MyFCD already has. Decide per pair which to keep.
-- The "和饮食对一下" card's causes "or the daily target may need raising" and "consider lowering the daily energy target" now sit under the energy target card (M4-11), which makes the same point with a figure and a button. Decide whether the food check keeps them once bw has seen both together.
+- The "和饮食对一下" card's causes "or the daily target may need raising" and "consider lowering the daily energy target" now sit under the energy target card (M4-11), which makes the same point with a figure and a button. Decide whether the food check keeps them once bw has seen both together. It also writes its causes for gaining only; maintain and cut show the energy and protein lines without a cause.
 - The oil and sauce choice on the photo confirm screen also scales a packaged food read from its label (vision v5), whose label already counts its oil. Leave labelled items out of `oilSauceKcal` if bw uses "more" on such a meal.
-- The "和饮食对一下" card writes its causes for gaining only; maintain and cut show the energy and protein lines without a cause.
 - The first AI call after the dev database had been idle failed in `ai_usage.reserve` with "Failed query" (2026-11-27); probably the same 2 s limit as L-078. Drizzle's `transaction` also never releases its connection when `begin` fails, so each such failure takes one of the pool's ten until the function restarts. Decide on a retry only if an error line's `causeCode` shows a dropped connection.
 - Weight steps (M4-09) are only defaults until set by hand. A rule could infer a step from the logged weights (dumbbell weights all on a 2.5 kg grid and off the 2 kg one) and offer it on the setting page; decide after M4-10 shows how often the step matters.
 - A kept photo confirmed on a later day says "记入后今天蛋白质…" with the figures of the photo's day; the line should name that day.
@@ -93,7 +94,6 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 - Plan days keep the order they were added in; exercises can be reordered, days cannot yet.
 - The spacing scale has no 44 px step, so a 44 px tap target comes from padding (`py-12` around 15 px text). Consider a `--tap` size token when a third component needs one.
 - `theme-color` and the splash screens follow the system colour scheme, not a theme forced with `data-theme`; revisit if Settings adds a theme switch.
-- TypeScript is pinned to 6.0 because `typescript-eslint` 8.74 supports `<6.1`; move to TypeScript 7 once it does.
-- `eslint-config-next` bundles plugins whose peer ranges stop at ESLint 9, so `pnpm install` prints a peer warning; lint runs clean. Re-check on each Next upgrade.
+- TypeScript is pinned to 6.0 because `typescript-eslint` 8.74 supports `<6.1`; move to TypeScript 7 once it does. `eslint-config-next` bundles plugins whose peer ranges stop at ESLint 9, so `pnpm install` prints a peer warning; lint runs clean. Re-check on each Next upgrade.
 - The two search fields (library page, exercise picker) repeat the same input markup with different backgrounds. Extract a `SearchField` in `src/ui` if a third one appears (M3-02 frequent foods).
 - The health response shape is declared in `apps/api`, not as a schema in `packages/shared`; move it there when the web app first consumes an API response.
