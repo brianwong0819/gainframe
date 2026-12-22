@@ -46,6 +46,33 @@ export async function put(page: Page, tables: Record<string, unknown[]>) {
   )
 }
 
+// A current plan with one day of these exercises, `sets` sets each.
+export async function putPlan(page: Page, dayName: string, exerciseIds: string[], sets: number) {
+  const at = Date.parse('2026-11-01T00:00:00Z')
+  const instant = new Date(at).toISOString()
+  const row = { userId: null, deletedAt: null, createdAt: instant, updatedAt: instant }
+  const planId = uuidv7(at)
+  const planDayId = uuidv7(at + 1)
+  await put(page, {
+    plans: [{ ...row, id: planId, name: '我的计划', activatedAt: instant }],
+    planDays: [{ ...row, id: planDayId, planId, name: dayName, position: 0 }],
+    planItems: exerciseIds.map((exerciseId, position) => ({
+      ...row,
+      id: uuidv7(at + 2 + position),
+      planId,
+      planDayId,
+      exerciseId,
+      position,
+      supersetGroup: null,
+      targetSets: sets,
+      repsMin: 8,
+      repsMax: 12,
+      restS: null,
+      note: null,
+    })),
+  })
+}
+
 // Stores a session whose access token is in the given Cognito groups, as the
 // app does after sign-in, then reloads so the screens read it. The token is
 // not signed: only the API verifies tokens, and the specs that reach an

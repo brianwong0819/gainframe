@@ -13,6 +13,7 @@ Short on purpose. If a rule here is enforceable by ESLint, TypeScript or CI, it 
 - A `local_date` has the branded type `LocalDate`; outside tests it comes only from `toLocalDate`.
 - A rule that needs the time of one choice (when a target was set) reads a field written with that choice, never a row's `updatedAt`, which moves with every change. Before adding a write to an existing row, search for readers of its `updatedAt` (L-060).
 - A rule that averages what the user ate reads full days (`fullDays`), not every day with a meal, and its tests include partly logged days (L-082).
+- A plan counts sets a workout and the volume rules count sets a week: a rule that turns one into the other divides by how often the plan is trained, and its tests include a plan trained more than once a week (L-083).
 - No barrel files (`index.ts` re-exporting everything) except the public entry of `packages/shared`.
 - `packages/shared` declares `"sideEffects": false`, so a page bundles only the exports it imports: a module there must not run code when imported (no registration or global setup at the top level). Data a page needs only after a tap, such as the sample (`features/demo/load.ts`), is loaded with `import()` at that tap.
 

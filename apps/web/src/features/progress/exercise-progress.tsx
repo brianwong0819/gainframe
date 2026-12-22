@@ -4,7 +4,9 @@ import {
   addDays,
   displayWeight,
   type LocalDate,
+  planSetAdvice,
   type Plateau,
+  plateauSpan,
   plateauVerdict,
   type StrengthMeasure,
   type StrengthPoint,
@@ -18,8 +20,10 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useCallback, useState } from 'react'
 
 import { findLibraryEntry, exerciseName } from '@/features/exercises/library'
+import { readPlanRows, usePlanSets } from '@/features/plans/plan-sets'
 import { formatDay, formatShortDay } from '@/features/history/dates'
 import { formatSetWeight, isBodyweight } from '@/features/workout/exercise-info'
+import { useLiveQuery } from '@/db/use-live-query'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { BackLink } from '@/ui/back-link'
 import { fade } from '@/ui/motion'
@@ -62,8 +66,10 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string | null }) 
   const [picked, setPicked] = useState<StrengthMeasure>('e1rm')
   const [switched, setSwitched] = useState(false)
   const data = useStrengthData()
+  const planRows = useLiveQuery(readPlanRows)
+  const planSets = usePlanSets()
   const back = <BackLink href="/progress" label={tProgress('title')} />
-  if (data === undefined) return back
+  if (data === undefined || planRows === undefined) return back
 
   const entry = exerciseId === null ? undefined : findLibraryEntry(exerciseId, data.custom)
   if (entry === undefined || exerciseId === null) {
@@ -85,6 +91,7 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string | null }) 
     points: measure === 'heaviest' ? strengthSpan(data, exerciseId, 'e1rm', today).all : span.all,
     today,
   })
+  const moreSets = verdict?.advice.kind === 'moreSets' ? verdict.advice : null
 
   return (
     <>
@@ -124,6 +131,19 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string | null }) 
           exerciseId={exerciseId}
           exerciseName={exerciseName(entry, locale)}
           verdict={verdict}
+          planSets={
+            moreSets &&
+            planSetAdvice({
+              ...data,
+              ...planRows,
+              muscle: moreSets.muscle,
+              exerciseId,
+              addSets: moreSets.addSets,
+              ...plateauSpan(verdict.plateau, today),
+            })
+          }
+          custom={data.custom}
+          onApplySets={planSets.apply}
         />
       )}
       {count > 0 && (
@@ -144,6 +164,7 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string | null }) 
           locale={locale}
         />
       )}
+      {planSets.toast}
     </>
   )
 }

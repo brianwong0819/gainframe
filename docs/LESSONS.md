@@ -87,6 +87,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-083 · 2026-12-22 · data · Weekly sets were written into the plan as sets a workout
+- **What happened:** the first version of M9-06 added the card's "2 more sets a week" straight to a plan item's `targetSets`. With a one-day plan trained three times a week that is six more sets a week. It also averaged only the workouts that held the exercise, so sets planned but usually skipped looked done. Found by `/code-review` before the PR.
+- **Root cause:** both figures are called "sets", and every test fixture trained each plan day once a week and skipped nothing, where the two readings give the same answer.
+- **Fix:** `planSetAdvice` divides by how often the plan's days are trained, and counts a skipped exercise as 0 sets.
+- **Prevention:** "TypeScript" in `docs/conventions.md`: a rule that turns a weekly figure into a plan's is tested with a plan trained more than once a week. `plan-sets.test.ts` holds that case.
+- **Status:** guarded for this rule, documented for the next
+
 ### L-082 · 2026-12-22 · data · A day with one logged meal counted as a full day of eating
 - **What happened:** the M9 review found that the learned maintenance energy and the energy target check averaged every day with at least one meal. A day on which only lunch was logged read as 600 kcal eaten, so the maintenance came out too low, and M9-04 had made it the target calculator's default.
 - **Root cause:** `foodCheck` (M4) defined a logged day as any day with a meal, which is right for counting days, and later rules reused it to average what was eaten. The test fixtures held only complete days or empty ones, so no test showed the difference.

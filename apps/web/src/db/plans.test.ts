@@ -277,6 +277,38 @@ describe('plan store', () => {
     expect(await rests()).toEqual([60, 150])
   })
 
+  it('applies suggested sets once, never to a superset, and puts them back', async () => {
+    const plan = await plans.create('Push Pull Legs', 'Push')
+    const dayId = (await plans.load(plan.id))?.days[0]?.day.id ?? ''
+    const bench = await plans.addItem(dayId, BENCH)
+    const squat = await plans.addItem(dayId, SQUAT)
+    const changes = [
+      { itemId: bench.id, fromSets: 3, toSets: 5 },
+      { itemId: squat.id, fromSets: 3, toSets: 4 },
+    ]
+    const sets = async () => [
+      (await repos.planItems.get(bench.id))?.targetSets,
+      (await repos.planItems.get(squat.id))?.targetSets,
+    ]
+
+    // A quick second tap finds the sets already changed.
+    const [applied, again] = await Promise.all([plans.applySets(changes), plans.applySets(changes)])
+    expect(applied).toEqual(changes)
+    expect(again).toEqual([])
+    expect(await sets()).toEqual([5, 4])
+
+    // The squat was edited since, so undo leaves it.
+    await repos.planItems.update(squat.id, { targetSets: 6 })
+    await plans.undoSets(applied)
+    expect(await sets()).toEqual([3, 6])
+
+    // Joined into a superset after the card was drawn.
+    await repos.planItems.update(squat.id, { targetSets: 3 })
+    await plans.linkWithNext(bench.id, true)
+    expect(await plans.applySets(changes)).toEqual([])
+    expect(await sets()).toEqual([3, 3])
+  })
+
   it('gives an item without its own rest back its exercise’s default on undo', async () => {
     const plan = await plans.create('Push Pull Legs', 'Push')
     const day = (await plans.load(plan.id))?.days[0]?.day

@@ -276,6 +276,13 @@ export const domainConfig = {
     stuckWorkouts: 2,
     dropShare: 0.1,
   },
+  // Advice into the plan (M9-06): the extra sets a week go to the current
+  // plan's exercises for the muscle, at most `perExercise` more than lately
+  // done each over `exercises` exercises, and none past `maxSets` sets of one exercise: more
+  // than a few hard sets of one lift in a session add little, so the rest is
+  // better spent on another exercise. Planned sets not trained yet that cover
+  // `pendingShare` of the extra sets are done first, before more are added.
+  planSets: { perExercise: 2, exercises: 2, maxSets: 5, pendingShare: 0.5 },
   // The volume page's weekly bars: how many weeks are drawn, and how many full
   // weeks before the current one the average hairline covers.
   weeklyVolume: { weeks: 12, averageWeeks: 8 },

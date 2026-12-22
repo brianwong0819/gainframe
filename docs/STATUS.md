@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M9 is built; M8 has not started. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** the "Next batch" in `docs/ROADMAP.md`, tasks that need nothing from bw. The README's first version (M7-03), M9-05 and M4-17 are done; M9-06 is next.
-- **Last updated:** 2026-12-22 (M4-17)
+- **Current task:** the "Next batch" in `docs/ROADMAP.md`, tasks that need nothing from bw. The README's first version (M7-03), M9-05, M9-06 and M4-17 are done; M7-13 is next.
+- **Last updated:** 2026-12-22 (M9-06)
 
 ## Now
 
@@ -50,6 +50,7 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 - Usual breakfast (M9-04): once "它对你的了解" names your usual breakfast, open 饮食 between 05:00 and 11:00 before logging one: "还是常吃的早餐？" lists the foods you really eat, with the right portions, and "记一下" logs them.
 - Chart reading (M4-17): Progress → 体重 and an exercise's page: the line and dot stay under the finger while you slide along the chart, and the figures above follow without stutter.
 - Full days (M9-05): Progress → 从第一天起 → 它对你的了解 → 维持体重: the number of full days and of days left out matches your food log, and the energy figure is believable. If it is back under "还在学" and you know your maintenance energy, "我知道，直接填" sets it.
+- Advice into the plan (M9-06): when Today's "训练量提醒" or a stalled lift's "怎么突破" card asks for more sets, it names the exercise and plan day ("3 → 5 组"); "写进计划" changes the plan, "撤销" puts it back, and the next workout from that day starts with the new number of sets.
 - Rest habit (M9-04): Progress → 从第一天起 → 它对你的了解 → 组间实际休息. If it suggests a change, "计划休息加…" (or 减) changes the rests in your plan, "撤销" puts them back, and the next workout's rest timer uses the new length. No suggestion means your rests already match the plan.
 - Weekly report (M5-06): on Monday after 08:00, signed in to prod with notifications on, check that "上周总结" arrives, a tap opens Today, the card's figures match last week (workouts, days on target, weight change), its text reads naturally in Chinese, and the × hides it on every signed-in device until next Monday. A missed run can be repeated with `{ "job": "weekly" }` on the jobs function.
 - Coach eval (M6-01 and M6-05), about $0.2: start Docker Desktop, then in PowerShell `cd C:\dev\gainframe`, `git checkout main`, `git pull`, `pnpm install`, `pnpm db:up` and `pnpm --filter @gainframe/api db:migrate` (needs `apps\api\.env`, copied from `apps\api\.env.example` if missing); then the `aws login` and `$env:ANTHROPIC_API_KEY` steps of the report eval below, and `pnpm eval:coach --out C:\eval\coach-report.md`. The eval writes a made-up user to the local database only. Send the report file (it holds only the fixed questions, the made-up user's answers and the counts); a pass ticks M6-01 and M6-05 and covers the two learned-fact questions of M9-03, a failure leads to coach prompt v3.

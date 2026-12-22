@@ -13,6 +13,7 @@ import { DemoNotice, DemoOffer } from '@/features/demo/demo'
 import { formatDay } from '@/features/history/dates'
 import { TodayProteinCard } from '@/features/food/today-protein-card'
 import { SettingsLink } from '@/features/settings/settings-link'
+import { usePlanSets } from '@/features/plans/plan-sets'
 import { EnergyCalibrationCard } from '@/features/progress/energy-calibration-card'
 import { LowMuscleCard } from '@/features/progress/low-muscle-card'
 import { ProgressRow } from '@/features/progress/progress-row'
@@ -59,6 +60,7 @@ export default function TodayPage() {
   const t = useTranslations('today')
   const locale = useLocale()
   const overview = useWorkoutOverview()
+  const planSets = usePlanSets()
   return (
     <TabScreen
       title={t('title')}
@@ -82,7 +84,7 @@ export default function TodayPage() {
                 <WeeklyReportCard today={overview.today} />
                 <TodayProteinCard trained={trainedToday(overview.history, overview.today)} />
                 <TodayWorkout overview={overview} />
-                <LowMuscleCard today={overview.today} />
+                <LowMuscleCard today={overview.today} onApplySets={planSets.apply} />
               </>
             }
             end={
@@ -108,6 +110,7 @@ export default function TodayPage() {
             }
           />
         )}
+        {planSets.toast}
         {process.env.NEXT_PUBLIC_DEV_PAGES === '1' && (
           <nav aria-label="Dev pages" className="flex flex-col">
             {devPages.map((page) => (

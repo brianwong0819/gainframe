@@ -3,8 +3,10 @@
 import {
   displayWeight,
   domainConfig,
+  type Exercise,
   fillFacts,
   localeSchema,
+  type PlanSetAdvice,
   type PlateauVerdict,
 } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
@@ -15,6 +17,7 @@ import { useLiveQuery } from '@/db/use-live-query'
 import { formatShortDay } from '@/features/history/dates'
 import { setPendingQuestion } from '@/features/coach/pending'
 import { useAiAccess } from '@/features/food/ai-access'
+import { type ApplyPlanSets, PlanSets } from '@/features/plans/plan-sets'
 import { formatSetWeight } from '@/features/workout/exercise-info'
 import { PressableLink } from '@/ui/pressable'
 
@@ -43,6 +46,7 @@ function usePlateauAnalysis(exerciseId: string, bestDate: string) {
 /**
  * The plateau card on the exercise page ("Plateau verdict" in
  * docs/design-system.md): the one rule-based suggestion, why it was chosen,
+ * the change to the current plan that makes it when it asks for more sets,
  * the model's explanation when the server has written one (M5-05), and the
  * best workout the lift has not passed since.
  */
@@ -50,10 +54,18 @@ export function PlateauCard({
   exerciseId,
   exerciseName,
   verdict,
+  planSets,
+  custom,
+  onApplySets,
 }: {
   exerciseId: string
   exerciseName: string
   verdict: PlateauVerdict
+  // More sets as a change to the current plan; null for other suggestions and
+  // when the plan has nowhere to add them.
+  planSets: PlanSetAdvice | null
+  custom: readonly Exercise[]
+  onApplySets: ApplyPlanSets
 }) {
   const t = useTranslations('progress.strength.plateau')
   const tMuscle = useTranslations('muscle')
@@ -132,6 +144,7 @@ export function PlateauCard({
       <h2 className="text-label text-ink-2">{t('heading')}</h2>
       <p className="text-body font-semibold">{title}</p>
       <p className="text-body text-ink-2">{reason}</p>
+      {planSets !== null && <PlanSets advice={planSets} custom={custom} onApply={onApplySets} />}
       {why !== null && next !== null && (
         <div className="flex flex-col gap-4 border-t border-line pt-12" data-testid="plateau-why">
           <p className="text-label text-ink-2">

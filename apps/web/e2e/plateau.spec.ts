@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
-import { DAY_MS, earlierToday, put, signInAs, uuidv7 } from './seed'
+import { DAY_MS, earlierToday, put, putPlan, signInAs, uuidv7 } from './seed'
 
 // ROADMAP M4-13 and M5-04: a bench press whose estimated 1RM has not passed
 // its best of 30 days ago in five workouts shows the plateau in amber on the
@@ -189,4 +189,25 @@ test('a flat lift can be taken to the coach in one tap', async ({ page }) => {
     /卧推 \d+ 周没涨，为什么？$/,
   )
   await expect(page.getByRole('button', { name: /卧推 \d+ 周没涨，为什么？$/ })).toBeVisible()
+})
+
+// ROADMAP M9-06: the extra sets go to the lift in the current plan in one tap,
+// the card then points at the plan, and the toast's Undo puts the sets back.
+test('one tap puts the suggested sets into the plan and Undo takes them out', async ({ page }) => {
+  await seedFlat(page, BENCH, 60)
+  await putPlan(page, '推', [BENCH], 3)
+  await page.goto(`/progress/exercise#${BENCH}`)
+  const changes = page.getByRole('list', { name: '写进当前计划的改动' })
+  await expect(changes.getByText('推', { exact: true })).toBeVisible()
+  await expect(changes.getByText('3 → 5 组')).toBeVisible()
+
+  const apply = page.getByRole('button', { name: '写进计划' })
+  await apply.click()
+  await expect(page.getByText('计划已加 2 组', { exact: true })).toBeVisible()
+  await expect(page.getByText(/计划里「推」的杠铃卧推是 5 组，最近平均练 3 组/)).toBeVisible()
+  await expect(apply).toHaveCount(0)
+
+  await page.getByRole('button', { name: '撤销' }).click()
+  await expect(changes.getByText('3 → 5 组')).toBeVisible()
+  await expect(apply).toBeVisible()
 })

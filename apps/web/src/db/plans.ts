@@ -12,6 +12,7 @@ import {
   type PlanItem,
   planItemsFromWorkout,
   type PlanRestChange,
+  type PlanSetChange,
   type PlanTemplate,
   sharedValueChanges,
   supersetMembers,
@@ -311,6 +312,36 @@ export function createPlanStore(
         for (const { itemId, before, toS } of applied) {
           const item = await repos.planItems.get(itemId)
           if (item?.restS === toS) await repos.planItems.update(itemId, { restS: before })
+        }
+      })
+    },
+
+    // Gives plan items the sets a volume suggestion adds (`planSetAdvice`) in one
+    // transaction and returns the changes made, for `undoSets`. An item whose
+    // sets are no longer those the suggestion was made from, or that has joined
+    // a superset since, is left alone, so a second tap finds nothing to do.
+    async applySets(changes: readonly PlanSetChange[]): Promise<PlanSetChange[]> {
+      return db.transaction('rw', db.planItems, db.outbox, async () => {
+        const applied: PlanSetChange[] = []
+        for (const change of changes) {
+          const item = await repos.planItems.get(change.itemId)
+          if (item?.targetSets !== change.fromSets) continue
+          if (supersetMembers(await dayItemsOf(item.id), item.id).length > 1) continue
+          await repos.planItems.update(item.id, { targetSets: change.toSets })
+          applied.push(change)
+        }
+        return applied
+      })
+    },
+
+    // Puts back the sets `applySets` changed, except on an item edited since.
+    async undoSets(applied: readonly PlanSetChange[]): Promise<void> {
+      await db.transaction('rw', db.planItems, db.outbox, async () => {
+        for (const { itemId, fromSets, toSets } of applied) {
+          const item = await repos.planItems.get(itemId)
+          if (item?.targetSets === toSets) {
+            await repos.planItems.update(itemId, { targetSets: fromSets })
+          }
         }
       })
     },
