@@ -12,7 +12,7 @@ What each task built is in its PR and ROADMAP entry; how it works is in `docs/ar
 
 - **Live:** the app works offline, with optional sign-in (email or Google) and backup. A merge deploys dev, then prod (ADR-0009). AI calls go to Anthropic's API (ADR-0008) and only for the Cognito group `ai`.
 - **Built, waiting for bw to tick:** M1-13 field week (ended 2026-11-22 by bw's choice; its checklist below stays open), M3-03, M3-05, M3-06, M3-08, M3-10, M5-07, M6-01, M6-03 to M6-05, M7-06, M7-07 (its AWS console screenshots).
-- **Not started:** M3-09 (photos, bw), M7-08 (needs M3-09), M8 (its data file is downloaded by hand). The README's second version (M7-03) waits on the eval runs and real use.
+- **Not started:** M3-09 (photos, bw), M7-08 (needs M3-09), M8 (last in the next batch). The README's second version (M7-03) waits on the eval runs and real use.
 
 ## Field week checklist (pending iPhone checks)
 

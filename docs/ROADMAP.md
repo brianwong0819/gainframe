@@ -22,7 +22,7 @@ The M9 retro's batch (M7-03, M9-05, M9-06, M4-17, M7-13, M7-14) is done. Every o
 3. **M9-09 Warm-up sets**: the app knows the working weight and leaves the warm-ups to the user.
 4. **M9-10 Lighter week in one tap**: the plateau card advises it, but only "add sets" can be applied (M9-06).
 5. **M9-11 Is the gain muscle?**: measurements (M4-18) are logged and nothing reads them. After the others, so that some measuring days exist.
-6. **M8 Strength standing** (M8-01 to M8-03): last, because its data snapshot comes from a host the cloud container cannot reach yet.
+6. **M8 Strength standing** (M8-01 to M8-03): last, as the largest. The cloud container can download the data snapshot since 2026-12-22, when bw allowed its host (`openpowerlifting.gitlab.io`).
 
 ## M0 Foundation (weeks 1–2)
 
@@ -349,7 +349,7 @@ Done when: the exercise detail and the workout summary show, for the back squat,
 
 Decided in [ADR-0006](adr/0006-strength-standing.md) (proposed until M8-01 starts). Only these three lifts: they are the only ones with an open, large dataset. Not shown for any other exercise, nor when sex, birth year or a body weight from the last 14 days is missing (the screen says which is missing instead).
 
-- [ ] **M8-01 Norms table**: `scripts/strength-norms.ts` reads a dated OpenPowerlifting bulk CSV snapshot (public domain; the file is downloaded by hand, never committed), keeps raw, drug-tested entries with a successful lift, takes each lifter's best result, and writes percentile breakpoints (P5 to P95) by sex, lift, body-weight band and age band to `packages/shared/src/strength-norms.ts`, with the snapshot date and row counts. Cells with fewer than `domainConfig.strengthNormsMinCell` lifters merge into the neighbouring band. Credit in `docs/design/credits.md` and in the app.
+- [ ] **M8-01 Norms table**: `scripts/strength-norms.ts` reads a dated OpenPowerlifting bulk CSV snapshot (public domain; the file is downloaded when the script is run, never committed), keeps raw, drug-tested entries with a successful lift, takes each lifter's best result, and writes percentile breakpoints (P5 to P95) by sex, lift, body-weight band and age band to `packages/shared/src/strength-norms.ts`, with the snapshot date and row counts. Cells with fewer than `domainConfig.strengthNormsMinCell` lifters merge into the neighbouring band. Credit in `docs/design/credits.md` and in the app.
   Verify: the young-adult P90 relative strength matches van den Hoek et al. (2024) within 5% (squat 2.83, bench 1.95, deadlift 3.25 × body weight for men); the generated file is under 30 KB.
 - [ ] **M8-02 Standing function**: `strengthStanding(e1rmKg, bodyWeightKg, sex, age, lift)` in `packages/shared/src/domain` interpolates the percentile and returns null outside the table; it uses the best e1RM of the last 8 weeks from sets of 1–5 reps when there are any, else of up to `e1rmMaxReps`, and reports which.
   Verify: fixture tests cover band edges, merged cells, missing inputs and an e1RM above P95 ("above the 95th percentile", never a made-up number).
