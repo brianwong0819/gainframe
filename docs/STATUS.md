@@ -75,7 +75,6 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 
 ## Follow-ups (noticed, not in scope yet)
 
-- Steppers that add to the value shown (meal item grams, Settings weight steps, plan item and superset counts) may lose a quick second tap as the daily targets did (L-073); not measured.
 - Learned facts: a fact still being learned cannot be corrected yet (for example a maintenance energy the user already knows); "还在学" rows could open the same editor. The sample data gives no usual breakfast; consider a regular one so the page shows that fact.
 - Timed and cardio (M1-14): a custom cardio exercise has no MET, so it shows only the machine's energy figure; a MET choice in the form could close that if bw wants it.
 

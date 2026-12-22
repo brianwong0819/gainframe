@@ -15,6 +15,7 @@ import {
   type PlanTemplate,
   sharedValueChanges,
   supersetMembers,
+  supersetValue,
   unlinkFromNext,
 } from '@gainframe/shared'
 
@@ -252,6 +253,37 @@ export function createPlanStore(
         for (const { id } of supersetMembers(await dayItemsOf(itemId), itemId)) {
           await repos.planItems.update(id, changes)
         }
+      })
+    },
+
+    // `updateSuperset` for a change relative to the stored rounds or rest, read
+    // in the same transaction so quick taps all count (L-073).
+    async stepSuperset(
+      itemId: string,
+      change: (
+        shared: Pick<PlanItem, 'targetSets'> & { restS: number },
+      ) => Partial<Pick<PlanItem, 'restS' | 'targetSets'>>,
+    ): Promise<void> {
+      await db.transaction('rw', db.planItems, db.outbox, db.exercises, async () => {
+        const members = supersetMembers(await dayItemsOf(itemId), itemId)
+        const restOf = await restResolver(db.exercises)
+        const changes = change({
+          targetSets: supersetValue(members, (item) => item.targetSets),
+          restS: supersetValue(members, restOf),
+        })
+        for (const { id } of members) await repos.planItems.update(id, changes)
+      })
+    },
+
+    // Changes an item's rep range from the stored one, in one transaction.
+    async stepReps(
+      itemId: string,
+      change: (item: PlanItem) => Pick<PlanItem, 'repsMin' | 'repsMax'>,
+    ): Promise<void> {
+      await db.transaction('rw', db.planItems, db.outbox, async () => {
+        const item = await repos.planItems.get(itemId)
+        if (item === undefined) throw new Error(`No plan item ${itemId}`)
+        await repos.planItems.update(itemId, change(item))
       })
     },
 

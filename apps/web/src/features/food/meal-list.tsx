@@ -12,7 +12,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import { db, repositories } from '@/db/client'
-import { logMealAgain, type MealWithItems } from '@/db/food'
+import { logMealAgain, type MealWithItems, stepGrams } from '@/db/food'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { ChoiceGroup } from '@/ui/choice-group'
 import { ConfirmButton } from '@/ui/confirm-button'
@@ -250,7 +250,7 @@ export function MealList({
                           decreaseLabel={t('gramsDown', { name: item.name })}
                           increaseLabel={t('gramsUp', { name: item.name })}
                           onStep={(direction) => {
-                            setGrams(item, item.grams + direction * GRAM_STEP)
+                            void stepGrams(db, repositories, item.id, direction * GRAM_STEP)
                           }}
                         />
                       </div>

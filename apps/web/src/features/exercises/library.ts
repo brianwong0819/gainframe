@@ -68,6 +68,11 @@ export function formatRest(seconds: number): string {
 export const REST_STEP_S = 15
 export const REST_MAX_S = 600
 
+// A rest one step shorter or longer, within its limits.
+export function stepRestS(restS: number, direction: -1 | 1): number {
+  return Math.min(REST_MAX_S, Math.max(0, restS + direction * REST_STEP_S))
+}
+
 // The muscles picked in the form; a new exercise starts with no primary muscle.
 export interface MuscleSelection {
   muscle: MuscleGroup | null

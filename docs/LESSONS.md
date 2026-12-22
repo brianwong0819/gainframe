@@ -122,7 +122,8 @@ _Newest first._
 - **Root cause:** the stepper added its step to the value last read from Dexie, so a tap that landed before the re-read repeated the one before it.
 - **Fix:** PR `m9/04-target-taps`: `changeTargets` works out each step from the profile read inside the save transaction.
 - **Prevention:** `e2e/food.spec.ts` taps twice in one task; the rule is in "React" in `docs/conventions.md`.
-- **Status:** guarded for the targets sheet, documented elsewhere
+- **Follow-up (2026-12-22):** the same loss was measured on a logged item's grams, the weight steps, a plan item's sets, reps and rest, and a superset's rounds and rest; all now step from the stored row, each with a two-tap test in `e2e/stepper-taps.spec.ts`.
+- **Status:** guarded for every stepper that writes to the database
 
 ### L-072 · 2026-12-17 · workout · Reps reset to the bottom of the range after a workout at the top
 - **What happened:** bw did dumbbell bench 22.5 kg × 8 on all four sets (plan range 6–8); the next workout prefilled 6 reps on every set. Seen on bw's phone.

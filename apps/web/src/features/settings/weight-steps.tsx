@@ -77,7 +77,7 @@ export function WeightSteps() {
                   decreaseLabel={t('down', { equipment: name })}
                   increaseLabel={t('up', { equipment: name })}
                   onStep={(direction) => {
-                    void weightSteps.set(equipment, unit, nextStepChoice(step, unit, direction))
+                    void weightSteps.step(equipment, unit, direction)
                   }}
                   onEnter={(text) => {
                     const typed = parseStep(text)

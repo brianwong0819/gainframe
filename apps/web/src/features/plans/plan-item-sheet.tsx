@@ -21,7 +21,7 @@ import { Stepper } from '@/ui/stepper'
 
 import { ExerciseDetailView } from '../exercises/exercise-detail-view'
 import { ExerciseInfoButton } from '../exercises/exercise-info-button'
-import { exerciseName, findLibraryEntry, formatRest } from '../exercises/library'
+import { exerciseName, findLibraryEntry, formatRest, stepRestS } from '../exercises/library'
 import { findExercise } from '../workout/exercise-info'
 import { itemRestS } from './estimate'
 import { withRepsMax, withRepsMin } from './item-edit'
@@ -35,6 +35,11 @@ type CountField = 'targetSets' | 'repsMin' | 'repsMax'
 type Changes = Partial<Pick<PlanItem, 'targetSets' | 'repsMin' | 'repsMax' | 'restS' | 'note'>>
 
 const NOTE_MAX = 500
+const SETS_MAX = 20
+const REPS_MAX = 100
+
+// A count stepped by one stays between 1 and its field's limit.
+const clamp = (value: number, max: number) => Math.min(max, Math.max(1, value))
 
 // Typed text as a whole number the item schema accepts for `field`, else null.
 function parseCount(text: string, field: CountField): number | null {
@@ -87,8 +92,8 @@ export function PlanItemSheet({
     label: string,
     value: number,
     min: number,
-    max: number,
     field: CountField,
+    onStep: (direction: -1 | 1) => void,
     onValue: (value: number) => void,
   ) => (
     <>
@@ -101,9 +106,7 @@ export function PlanItemSheet({
         canDecrease={value > min}
         decreaseLabel={t('less', { what: label })}
         increaseLabel={t('more', { what: label })}
-        onStep={(direction) => {
-          onValue(Math.min(max, Math.max(min, value + direction)))
-        }}
+        onStep={onStep}
         onEnter={(text) => {
           const parsed = parseCount(text, field)
           if (parsed !== null) onValue(parsed)
@@ -184,17 +187,50 @@ export function PlanItemSheet({
       )}
       <div className="grid grid-cols-[auto_1fr] items-center gap-x-12 gap-y-8">
         {!superset &&
-          counter(t('sets'), item.targetSets, 1, 20, 'targetSets', (targetSets) => {
-            save({ targetSets })
-          })}
+          counter(
+            t('sets'),
+            item.targetSets,
+            1,
+            'targetSets',
+            (direction) => {
+              void planStore.stepSuperset(item.id, (stored) => ({
+                targetSets: clamp(stored.targetSets + direction, SETS_MAX),
+              }))
+            },
+            (targetSets) => {
+              save({ targetSets })
+            },
+          )}
         {byReps &&
-          counter(t('repsMin'), item.repsMin, 1, 100, 'repsMin', (repsMin) => {
-            save(withRepsMin(item, repsMin))
-          })}
+          counter(
+            t('repsMin'),
+            item.repsMin,
+            1,
+            'repsMin',
+            (direction) => {
+              void planStore.stepReps(item.id, (stored) =>
+                withRepsMin(stored, clamp(stored.repsMin + direction, REPS_MAX)),
+              )
+            },
+            (repsMin) => {
+              save(withRepsMin(item, repsMin))
+            },
+          )}
         {byReps &&
-          counter(t('repsMax'), item.repsMax, 1, 100, 'repsMax', (repsMax) => {
-            save(withRepsMax(item, repsMax))
-          })}
+          counter(
+            t('repsMax'),
+            item.repsMax,
+            1,
+            'repsMax',
+            (direction) => {
+              void planStore.stepReps(item.id, (stored) =>
+                withRepsMax(stored, clamp(stored.repsMax + direction, REPS_MAX)),
+              )
+            },
+            (repsMax) => {
+              save(withRepsMax(item, repsMax))
+            },
+          )}
       </div>
       {byReps && <p className="-mt-12 text-label text-ink-2">{t('repsHint')}</p>}
 
@@ -205,8 +241,10 @@ export function PlanItemSheet({
             restS={itemRestS(item, custom)}
             lessLabel={t('restLess')}
             moreLabel={t('restMore')}
-            onChange={(restS) => {
-              save({ restS })
+            onStep={(direction) => {
+              void planStore.stepSuperset(item.id, (stored) => ({
+                restS: stepRestS(stored.restS, direction),
+              }))
             }}
           />
           <div className="flex flex-wrap items-center gap-8">
