@@ -14,17 +14,21 @@ const TOAST_MS = 5000
  * A one-line confirmation with one action (Undo), docked above the tab bar.
  * It rises with `std` (a fade under Reduce Motion) and leaves on its own after
  * a few seconds; `id` changes for each new message, which restarts the wait.
+ * On a page with a dock of its own it is `docked`: placed inside that dock, it
+ * floats just above it without moving it.
  */
 export function Toast({
   toast,
   actionLabel,
   onAction,
   onDone,
+  docked = false,
 }: {
   toast: { id: string; message: string } | null
   actionLabel: string
   onAction: () => void
   onDone: () => void
+  docked?: boolean
 }) {
   const reduced = useReducedMotion() ?? false
   const id = toast?.id
@@ -36,7 +40,10 @@ export function Toast({
     }
   }, [id, onDone])
   return (
-    <div className="screen-dock" aria-live="polite">
+    <div
+      className={docked ? 'absolute inset-x-0 bottom-full mb-8' : 'screen-dock'}
+      aria-live="polite"
+    >
       <AnimatePresence>
         {toast !== null && (
           <motion.div

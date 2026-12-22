@@ -752,3 +752,195 @@ describe('timed and cardio sets', () => {
     expect((await session.completeSet((await setOf(plank.id))?.id ?? '')).restEndsAt).not.toBeNull()
   })
 })
+
+describe('swapExercise', () => {
+  const builtIn = (n: number) => `00000000-0000-7000-8000-${String(n).padStart(12, '0')}`
+  const BARBELL = builtIn(1)
+  const DUMBBELL = builtIn(3)
+  const ROW = builtIn(17)
+  const CURL = builtIn(33)
+  const TREADMILL = builtIn(165)
+
+  // A plan day's workout: each exercise with three sets of 8 to 12 reps.
+  async function startDay(items: { exerciseId: string; supersetGroup?: number }[]) {
+    const plan = await repos.plans.create({ name: 'Plan', activatedAt: null })
+    const day = await repos.planDays.create({ planId: plan.id, name: 'Day', position: 0 })
+    for (const [position, { exerciseId, supersetGroup = null }] of items.entries()) {
+      await repos.planItems.create({
+        planId: plan.id,
+        planDayId: day.id,
+        exerciseId,
+        position,
+        supersetGroup,
+        targetSets: 3,
+        repsMin: 8,
+        repsMax: 12,
+        restS: 75,
+        note: 'Seat at 4',
+      })
+    }
+    await session.startFromPlanDay(day.id, ZONE)
+  }
+
+  // Each slot as "exercise: done or planned sets", with its superset group.
+  async function slots() {
+    const state = await session.loadActive()
+    return (state?.slots ?? []).map(({ slot, sets }) => ({
+      slot,
+      sets,
+      shape: [
+        slot.exerciseId,
+        sets.map(({ completedAt }) => (completedAt === null ? 'o' : 'x')).join(''),
+        slot.supersetGroup,
+      ],
+    }))
+  }
+  const shapes = async () => (await slots()).map(({ shape }) => shape)
+  async function slotOf(exerciseId: string) {
+    const found = (await slots()).find(({ slot }) => slot.exerciseId === exerciseId)
+    if (found === undefined) throw new Error(`No slot for ${exerciseId}`)
+    return found
+  }
+  async function completeNext(exerciseId: string) {
+    const next = (await slots())
+      .filter(({ slot }) => slot.exerciseId === exerciseId)
+      .flatMap(({ sets }) => sets)
+      .find(({ completedAt }) => completedAt === null)
+    await complete(next?.id ?? '', 60, 10)
+  }
+
+  it('replaces an exercise not started, with its sets, rep range, rest and note', async () => {
+    await startDay([{ exerciseId: BARBELL }, { exerciseId: ROW }])
+    const { slot } = await slotOf(BARBELL)
+    await repos.workoutExercises.update(slot.id, { note: 'Crowded today' })
+    await session.swapExercise(slot.id, DUMBBELL)
+
+    expect(await shapes()).toEqual([
+      [DUMBBELL, 'ooo', null],
+      [ROW, 'ooo', null],
+    ])
+    expect((await slotOf(DUMBBELL)).slot).toMatchObject({
+      repsMin: 8,
+      repsMax: 12,
+      restS: 75,
+      note: 'Crowded today',
+      planNote: null,
+    })
+    expect((await db.planItems.toArray()).map(({ exerciseId }) => exerciseId)).toContain(BARBELL)
+  })
+
+  it("prefills the new exercise's own last weight", async () => {
+    const earlier = await session.start(ZONE)
+    await session.addExercise(earlier.id, DUMBBELL)
+    const [set] = await db.workoutSets.toArray()
+    await complete(set?.id ?? '', 22.5, 9)
+    await session.finish(earlier.id)
+    advance(86_400_000)
+
+    await startDay([{ exerciseId: BARBELL }])
+    const { slot } = await slotOf(BARBELL)
+    const [best] = await session.swapOptions(slot.id)
+    expect(best).toMatchObject({ exercise: { id: DUMBBELL }, last: { weightKg: 22.5, reps: 9 } })
+    await session.swapExercise(slot.id, DUMBBELL)
+    expect((await slotOf(DUMBBELL)).sets.map(({ weightKg, reps }) => [weightKg, reps])).toEqual([
+      [22.5, 9],
+      [22.5, 9],
+      [22.5, 9],
+    ])
+  })
+
+  it('keeps completed sets with the old exercise and swaps the rest', async () => {
+    await startDay([{ exerciseId: BARBELL }, { exerciseId: ROW }])
+    await completeNext(BARBELL)
+    await session.swapExercise((await slotOf(BARBELL)).slot.id, DUMBBELL)
+    expect(await shapes()).toEqual([
+      [BARBELL, 'x', null],
+      [DUMBBELL, 'oo', null],
+      [ROW, 'ooo', null],
+    ])
+  })
+
+  it('keeps the place in a superset not started', async () => {
+    await startDay([
+      { exerciseId: BARBELL, supersetGroup: 0 },
+      { exerciseId: ROW, supersetGroup: 0 },
+    ])
+    await session.swapExercise((await slotOf(BARBELL)).slot.id, DUMBBELL)
+    expect(await shapes()).toEqual([
+      [DUMBBELL, 'ooo', 0],
+      [ROW, 'ooo', 0],
+    ])
+  })
+
+  it('splits a superset swapped after its first round, so the rounds stay aligned', async () => {
+    await startDay([
+      { exerciseId: BARBELL, supersetGroup: 0 },
+      { exerciseId: ROW, supersetGroup: 0 },
+      { exerciseId: CURL },
+    ])
+    await completeNext(BARBELL)
+    await completeNext(ROW)
+    // The first exercise of round 2 is done when the second one's machine is taken.
+    await completeNext(BARBELL)
+    await session.swapExercise((await slotOf(ROW)).slot.id, DUMBBELL)
+    expect(await shapes()).toEqual([
+      [BARBELL, 'x', 0],
+      [ROW, 'x', 0],
+      [BARBELL, 'xo', 1],
+      [DUMBBELL, 'oo', 1],
+      [CURL, 'ooo', null],
+    ])
+    // Round 2 ends with the new exercise, and its rest is the superset's.
+    const [next] = (await slotOf(DUMBBELL)).sets
+    const workout = await session.completeSet(next?.id ?? '')
+    expect(Date.parse(workout.restEndsAt ?? '') - clock.getTime()).toBe(75_000)
+  })
+
+  it('leaves the open round of the partner in the old superset', async () => {
+    await startDay([
+      { exerciseId: BARBELL, supersetGroup: 0 },
+      { exerciseId: ROW, supersetGroup: 0 },
+    ])
+    await completeNext(BARBELL)
+    await session.swapExercise((await slotOf(BARBELL)).slot.id, DUMBBELL)
+    expect(await shapes()).toEqual([
+      [BARBELL, 'x', 0],
+      [ROW, 'o', 0],
+      [DUMBBELL, 'oo', 1],
+      [ROW, 'oo', 1],
+    ])
+  })
+
+  it('swaps to cardio as one set without a rep range', async () => {
+    await startDay([{ exerciseId: BARBELL }])
+    await session.swapExercise((await slotOf(BARBELL)).slot.id, TREADMILL)
+    const { slot, sets } = await slotOf(TREADMILL)
+    expect(sets).toHaveLength(1)
+    expect(slot).toMatchObject({ repsMin: null, repsMax: null })
+  })
+
+  it.each([0, 1])('undoes a swap in a superset after %i rounds', async (rounds) => {
+    await startDay([
+      { exerciseId: BARBELL, supersetGroup: 0 },
+      { exerciseId: ROW, supersetGroup: 0 },
+      { exerciseId: CURL },
+    ])
+    for (let round = 0; round < rounds; round += 1) {
+      await completeNext(BARBELL)
+      await completeNext(ROW)
+    }
+    const before = await shapes()
+    const swap = await session.swapExercise((await slotOf(BARBELL)).slot.id, DUMBBELL)
+    await session.undoSwap(swap)
+    expect(await shapes()).toEqual(before)
+    expect((await slotOf(BARBELL)).slot.planNote).toBe('Seat at 4')
+  })
+
+  it('does not undo a swap once a set of the new exercise is done', async () => {
+    await startDay([{ exerciseId: BARBELL }])
+    const swap = await session.swapExercise((await slotOf(BARBELL)).slot.id, DUMBBELL)
+    await completeNext(DUMBBELL)
+    await session.undoSwap(swap)
+    expect(await shapes()).toEqual([[DUMBBELL, 'xoo', null]])
+  })
+})

@@ -329,6 +329,7 @@ export {
   easeBackHistory,
   performancesSinceBreak,
 } from './domain/training-break.ts'
+export { swapCandidates } from './domain/exercise-swap.ts'
 export { displayWeight, fromKg, stepToGrid, toKg } from './domain/weight-unit.ts'
 export {
   type CustomWeightSteps,

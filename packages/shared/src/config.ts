@@ -321,6 +321,16 @@ export const domainConfig = {
   // better spent on another exercise. Planned sets not trained yet that cover
   // `pendingShare` of the extra sets are done first, before more are added.
   planSets: { perExercise: 2, exercises: 2, maxSets: 5, pendingShare: 0.5 },
+  // Swapping an exercise mid-workout (M9-08): how many exercises are offered,
+  // and the points each earns for moving like the one it replaces (its share of
+  // common secondary muscles), for having been trained before, and for using
+  // other equipment than the one that is taken. A similar movement weighs more
+  // than having been trained, so a press is not answered with a familiar fly.
+  // `repeatedEquipment` is taken off when the list already offers that equipment.
+  exerciseSwap: {
+    options: 3,
+    score: { movement: 3, trained: 2, otherEquipment: 1.5, repeatedEquipment: 1 },
+  },
   // The volume page's weekly bars: how many weeks are drawn, and how many full
   // weeks before the current one the average hairline covers.
   weeklyVolume: { weeks: 12, averageWeeks: 8 },

@@ -2,12 +2,14 @@ import {
   adjustRestEnd,
   bestWeightKg,
   BUILT_IN_EXERCISES,
+  type BuiltInExercise,
   type DatedPerformance,
   defaultRepRange,
   domainConfig,
   easeBack,
   easeBackHistory,
   type Equipment,
+  type Exercise,
   exerciseLogType,
   fromKg,
   linkWithNext,
@@ -29,6 +31,7 @@ import {
   supersetMembers,
   supersetValue,
   stepToGrid,
+  swapCandidates,
   toKg,
   toLocalDate,
   unlinkFromNext,
@@ -76,6 +79,26 @@ function planRange(slot: WorkoutExercise): RepRange | null {
   return slot.repsMin !== null && slot.repsMax !== null
     ? { repsMin: slot.repsMin, repsMax: slot.repsMax }
     : null
+}
+
+// An exercise offered in place of a slot's, with the first working set of its
+// last workout; null when it was never trained.
+export interface SwapOption {
+  exercise: BuiltInExercise | Exercise
+  last: WorkoutSet | null
+}
+
+// What `undoSwap` needs to put a swap back: the slot that was swapped, whether
+// it was removed (it had no completed set), the planned sets it lost, the new
+// slot, and the superset partners' slots that took over their later rounds.
+export interface ExerciseSwap {
+  slot: WorkoutExercise
+  slotRemoved: boolean
+  sets: WorkoutSet[]
+  newSlotId: string
+  // The new exercise's first set.
+  firstSetId: string
+  splitSlots: { fromId: string; toId: string }[]
 }
 
 export interface ActiveWorkoutState {
@@ -247,6 +270,12 @@ export function createWorkoutSession(
     return workout
   }
 
+  async function getSlot(id: string): Promise<WorkoutExercise> {
+    const slot = await repos.workoutExercises.get(id)
+    if (slot === undefined) throw new Error(`No exercise slot ${id}`)
+    return slot
+  }
+
   async function getSet(id: string): Promise<WorkoutSet> {
     const set = await repos.workoutSets.get(id)
     if (set === undefined) throw new Error(`No set ${id}`)
@@ -394,8 +423,7 @@ export function createWorkoutSession(
     // sets; returns the first member's new set, where the round starts.
     async addSet(slotId: string): Promise<WorkoutSet> {
       return db.transaction('rw', prefillTables, async () => {
-        const slot = await repos.workoutExercises.get(slotId)
-        if (slot === undefined) throw new Error(`No exercise slot ${slotId}`)
+        const slot = await getSlot(slotId)
         const workout = await getWorkout(slot.workoutId)
         const added: WorkoutSet[] = []
         for (const member of supersetMembers(await liveSlots(workout.id), slotId)) {
@@ -507,8 +535,7 @@ export function createWorkoutSession(
     // until every member has as many as the one with the most.
     async linkWithNext(slotId: string, linked: boolean): Promise<void> {
       await db.transaction('rw', prefillTables, async () => {
-        const slot = await repos.workoutExercises.get(slotId)
-        if (slot === undefined) throw new Error(`No exercise slot ${slotId}`)
+        const slot = await getSlot(slotId)
         const slots = await liveSlots(slot.workoutId)
         const changes = linked ? linkWithNext(slots, slotId) : unlinkFromNext(slots, slotId)
         for (const { id, supersetGroup } of changes) {
@@ -538,8 +565,7 @@ export function createWorkoutSession(
     // member; on the slot alone when it stands alone.
     async setSupersetRest(slotId: string, restS: number): Promise<void> {
       await db.transaction('rw', db.workoutExercises, db.outbox, async () => {
-        const slot = await repos.workoutExercises.get(slotId)
-        if (slot === undefined) throw new Error(`No exercise slot ${slotId}`)
+        const slot = await getSlot(slotId)
         for (const { id } of supersetMembers(await liveSlots(slot.workoutId), slotId)) {
           await repos.workoutExercises.update(id, { restS })
         }
@@ -550,8 +576,7 @@ export function createWorkoutSession(
     // same transaction so quick taps all count (L-073).
     async stepSupersetRest(slotId: string, change: (restS: number) => number): Promise<void> {
       await db.transaction('rw', db.workoutExercises, db.outbox, db.exercises, async () => {
-        const slot = await repos.workoutExercises.get(slotId)
-        if (slot === undefined) throw new Error(`No exercise slot ${slotId}`)
+        const slot = await getSlot(slotId)
         const members = supersetMembers(await liveSlots(slot.workoutId), slotId)
         const restS = change(supersetValue(members, await restResolver(db.exercises)))
         for (const { id } of members) {
@@ -560,12 +585,148 @@ export function createWorkoutSession(
       })
     },
 
+    // The exercises to offer in place of a slot's (`swapCandidates`), best first.
+    async swapOptions(slotId: string): Promise<SwapOption[]> {
+      const slot = await getSlot(slotId)
+      const workout = await getWorkout(slot.workoutId)
+      const own = await db.exercises.toArray()
+      const exercise = [...BUILT_IN_EXERCISES, ...own].find(({ id }) => id === slot.exerciseId)
+      if (exercise === undefined) return []
+      const library = [...BUILT_IN_EXERCISES, ...own.filter(live)].filter(
+        ({ muscle }) => muscle === exercise.muscle,
+      )
+      const lastTrained = new Map<string, string>()
+      await db.workoutSets
+        .where('exerciseId')
+        .anyOf(library.map(({ id }) => id))
+        .filter(live)
+        .each(({ exerciseId, completedAt }) => {
+          if (completedAt !== null && completedAt > (lastTrained.get(exerciseId) ?? '')) {
+            lastTrained.set(exerciseId, completedAt)
+          }
+        })
+      const offered = swapCandidates({
+        exercise,
+        library,
+        inWorkout: new Set((await liveSlots(workout.id)).map(({ exerciseId }) => exerciseId)),
+        lastTrained,
+      })
+      const options: SwapOption[] = []
+      for (const candidate of offered) {
+        const { previous } = await exerciseHistory(candidate.id, workout)
+        const last = previous.find(({ kind }) => kind !== 'warmup') ?? null
+        options.push({ exercise: candidate, last })
+      }
+      return options
+    },
+
+    // Puts another exercise in a slot's place for this workout; the plan stays
+    // as it is. The new slot takes the number of sets still to do (undone
+    // warm-ups aside; one set for cardio), prefilled from the new exercise's own
+    // history, and the slot's rep range and rest. Completed sets stay with the
+    // old exercise, whose slot is kept for them just before the new one; without
+    // any, the old slot is removed and its note moves along.
+    //
+    // A superset swapped after its first rounds is split at the round where the
+    // swapped exercise stands: the rounds up to there stay as they were, and the
+    // later rounds of every member move to a new superset with the new exercise,
+    // so the exercises still alternate round by round.
+    async swapExercise(slotId: string, exerciseId: string): Promise<ExerciseSwap> {
+      return db.transaction('rw', prefillTables, async () => {
+        const slot = await getSlot(slotId)
+        const workout = await getWorkout(slot.workoutId)
+        const sets = (await slotSets(slotId)).filter(live)
+        const toDo = sets.filter(({ completedAt }) => completedAt === null)
+        const done = sets.length - toDo.length
+        const slots = await liveSlots(workout.id)
+        const members = supersetMembers(slots, slotId)
+
+        const later: { member: WorkoutExercise; sets: WorkoutSet[] }[] = []
+        for (const member of done === 0 ? [] : members) {
+          const rounds = (await slotSets(member.id)).filter(live).slice(done)
+          if (member.id === slotId || rounds.length > 0) later.push({ member, sets: rounds })
+        }
+        const end = Math.max(...members.map(({ position }) => position))
+        for (const { id, position } of slots) {
+          if (position > end) {
+            await repos.workoutExercises.update(id, { position: position + later.length })
+          }
+        }
+        const group = Math.max(-1, ...slots.map(({ supersetGroup }) => supersetGroup ?? -1)) + 1
+        const placeOf = (memberId: string) =>
+          done === 0
+            ? { position: slot.position, supersetGroup: slot.supersetGroup }
+            : {
+                position: end + 1 + later.findIndex(({ member }) => member.id === memberId),
+                supersetGroup: later.length > 1 ? group : null,
+              }
+
+        const { logType } = await exerciseFacts(exerciseId)
+        const sameLog = logType === (await exerciseFacts(slot.exerciseId)).logType
+        const added = await repos.workoutExercises.create({
+          workoutId: workout.id,
+          exerciseId,
+          ...placeOf(slotId),
+          note: done === 0 ? slot.note : null,
+          repsMin: sameLog ? slot.repsMin : null,
+          repsMax: sameLog ? slot.repsMax : null,
+          restS: slot.restS,
+          planNote: null,
+        })
+        for (const { id } of toDo) await repos.workoutSets.remove(id)
+        if (done === 0) await repos.workoutExercises.remove(slotId)
+        const first = await createSet(added, workout)
+        const working = toDo.filter(({ kind }) => kind !== 'warmup').length
+        for (let n = 1; n < (logType === 'cardio' ? 1 : working); n += 1) {
+          await createSet(added, workout)
+        }
+
+        const splitSlots: ExerciseSwap['splitSlots'] = []
+        for (const { member, sets: rounds } of later) {
+          if (member.id === slotId) continue
+          const to = await repos.workoutExercises.create({ ...member, ...placeOf(member.id) })
+          for (const { id } of rounds) {
+            await repos.workoutSets.update(id, { workoutExerciseId: to.id })
+          }
+          splitSlots.push({ fromId: member.id, toId: to.id })
+        }
+        return {
+          slot,
+          slotRemoved: done === 0,
+          sets: toDo,
+          newSlotId: added.id,
+          firstSetId: first.id,
+          splitSlots,
+        }
+      })
+    },
+
+    // Puts a swap back: the old exercise returns with the sets it had to do, and
+    // a split superset is whole again. Does nothing once a set of the new
+    // exercise is done, so no logged set is lost.
+    async undoSwap(swap: ExerciseSwap): Promise<void> {
+      await db.transaction('rw', writeTables, async () => {
+        const added = (await slotSets(swap.newSlotId)).filter(live)
+        if (added.some(({ completedAt }) => completedAt !== null)) return
+        await repos.workoutExercises.remove(swap.newSlotId)
+        const { id: workoutExerciseId } = swap.slotRemoved
+          ? await repos.workoutExercises.create(swap.slot)
+          : swap.slot
+        for (const set of swap.sets) await repos.workoutSets.create({ ...set, workoutExerciseId })
+        for (const { fromId, toId } of swap.splitSlots) {
+          for (const { id } of (await slotSets(toId)).filter(live)) {
+            await repos.workoutSets.update(id, { workoutExerciseId: fromId })
+          }
+          await repos.workoutExercises.remove(toId)
+        }
+      })
+    },
+
     // Moves an exercise one step up (-1) or down (1), keeping supersets
     // together (`moveItem`); the set panel then follows the new order.
     async moveSlot(slotId: string, direction: -1 | 1): Promise<void> {
       await db.transaction('rw', db.workoutExercises, db.outbox, async () => {
-        const slot = await repos.workoutExercises.get(slotId)
-        if (slot === undefined) throw new Error(`No exercise slot ${slotId}`)
+        const slot = await getSlot(slotId)
         const slots = await liveSlots(slot.workoutId)
         for (const { id, position } of moveItem(slots, slotId, direction)) {
           await repos.workoutExercises.update(id, { position })

@@ -17,21 +17,24 @@ import {
 import { AnimatePresence } from 'motion/react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
-import { useEffect, useEffectEvent, useMemo, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useMemo, useState } from 'react'
 
 import { db, planStore, repositories, weightUnits, workoutSession } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
-import type { ActiveWorkoutState } from '@/db/workout-session'
+import type { ActiveWorkoutState, ExerciseSwap, SwapOption } from '@/db/workout-session'
 import { celebrationsOff, celebrationTiming, chalk, plates, recordBadge } from '@/ui/celebration'
 import { api } from '@/sync/backup'
 import { Pressable } from '@/ui/pressable'
 import { Sheet } from '@/ui/sheet'
 import { SupersetBlock } from '@/ui/superset-block'
+import { Toast } from '@/ui/toast'
 
 import { ExerciseDetail } from '../exercises/exercise-detail'
 import { exerciseName, findLibraryEntry, formatRest } from '../exercises/library'
 import { estimateRemainingS, itemRestS } from '../plans/estimate'
 import { formatRepRange } from '../plans/item-edit'
+import { AheadConfirm } from './ahead-confirm'
+import { DonePanel } from './done-panel'
 import { findExercise } from './exercise-info'
 import { ExercisePicker } from './exercise-picker'
 import { markJustFinished } from './just-finished'
@@ -47,6 +50,7 @@ import { SetPanel } from './set-panel'
 import { SetTable } from './set-table'
 import { SlotActions } from './slot-actions'
 import { SupersetRestSheet } from './superset-rest-sheet'
+import { SwapExercise } from './swap-exercise'
 
 // Custom exercises including deleted ones, so names never go missing.
 const allCustomExercises = (): Promise<Exercise[]> => db.exercises.toArray()
@@ -57,9 +61,12 @@ const sendRestAlarm = createRestAlarmSender(api)
 
 type SheetContent =
   | { kind: 'picker' }
+  // The library, to pick the exercise that takes this one's place.
+  | { kind: 'swap'; slotId: string }
   | { kind: 'finish' }
   | { kind: 'set'; setId: string; n: number }
-  | { kind: 'actions'; slotId: string }
+  // `swaps` is read before the sheet opens, so its rows do not move in it.
+  | { kind: 'actions'; slotId: string; swaps: SwapOption[] }
   | { kind: 'exercise'; exerciseId: string }
   | { kind: 'rest' }
   // A superset's rest, found through one of its members.
@@ -109,6 +116,10 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
   const [chosenId, setChosenId] = useState<string | null>(null)
   const [sheet, setSheet] = useState<SheetContent | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
+  const [swap, setSwap] = useState<ExerciseSwap | null>(null)
+  const dismissSwap = useCallback(() => {
+    setSwap(null)
+  }, [])
   const { workout } = state
   const rest = useRest(workout)
   useEffect(watchRestCue, [])
@@ -179,6 +190,22 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
   const close = () => {
     setSheetOpen(false)
   }
+
+  function swapTo(slotId: string, exerciseId: string) {
+    close()
+    const selectedSlot = selected?.slotId
+    void workoutSession.swapExercise(slotId, exerciseId).then((made) => {
+      // The panel stays with the place it was at.
+      if (selectedSlot === slotId) setChosenId(made.firstSetId)
+      setSwap(made)
+    })
+  }
+  // Undo is offered until a set of the new exercise is done.
+  const swapped = state.slots.find(({ slot }) => slot.id === swap?.newSlotId)
+  const swapToast =
+    swap !== null && swapped?.sets.every(({ completedAt }) => completedAt === null) === true
+      ? { id: swap.newSlotId, message: t('swapped', { name: nameOf(swapped.slot.exerciseId) }) }
+      : null
 
   // Completing a set starts the rest after it (M1-06) and celebrates it at
   // the tapped button: chalk always, plates and the "New PR" tag for a record,
@@ -253,9 +280,7 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
       ? state.slots.flatMap(({ sets }) => sets).find((set) => set.id === sheet.setId)
       : undefined
   const sheetSlot =
-    sheet?.kind === 'actions'
-      ? state.slots.find(({ slot }) => slot.id === sheet.slotId)?.slot
-      : undefined
+    sheet?.kind === 'actions' ? state.slots.find(({ slot }) => slot.id === sheet.slotId) : undefined
   const sheetSuperset =
     sheet?.kind === 'superset'
       ? supersetBlocks(slotRows).find(
@@ -267,6 +292,7 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
   const title = {
     exercise: sheetExercise ? exerciseName(sheetExercise, locale) : '',
     picker: t('pickerTitle'),
+    swap: t('swapTitle'),
     finish: t('finishTitle'),
     set:
       sheet?.kind === 'set'
@@ -274,7 +300,7 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
           ? `${nameOf(sheetSet.exerciseId)} · ${t('colSet')} ${String(sheet.n)}`
           : `${t('colSet')} ${String(sheet.n)}`
         : '',
-    actions: sheetSlot ? nameOf(sheetSlot.exerciseId) : '',
+    actions: sheetSlot ? nameOf(sheetSlot.slot.exerciseId) : '',
     rest: t('restTitle'),
     superset: t('supersetSheetTitle', { letter: sheetSuperset?.letter ?? '' }),
     ahead: t('aheadTitle'),
@@ -296,7 +322,9 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
           else open({ kind: 'set', setId: set.id, n })
         }}
         onActions={() => {
-          open({ kind: 'actions', slotId })
+          void workoutSession.swapOptions(slotId).then((swaps) => {
+            open({ kind: 'actions', slotId, swaps })
+          })
         }}
         onInfo={
           findLibraryEntry(slotState.slot.exerciseId, custom)
@@ -371,6 +399,16 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
         {t('addExercise')}
       </Pressable>
       <div className="screen-dock flex flex-col gap-8">
+        <Toast
+          docked
+          toast={swapToast}
+          actionLabel={t('swapUndo')}
+          onAction={() => {
+            if (swap !== null) void workoutSession.undoSwap(swap)
+            dismissSwap()
+          }}
+          onDone={dismissSwap}
+        />
         <AnimatePresence>
           {rest && !(shown && restSheet) && (
             <RestPill
@@ -420,7 +458,7 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
         onClose={close}
         closeLabel={t('close')}
         title={sheet ? title[sheet.kind] : ''}
-        fullHeight={sheet?.kind === 'picker'}
+        fullHeight={sheet?.kind === 'picker' || sheet?.kind === 'swap'}
       >
         {sheetSet && sheet?.kind === 'set' && (
           <div className="flex flex-col gap-20">
@@ -443,17 +481,32 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
             />
           </div>
         )}
-        {sheetSlot && (
-          <SlotActions
-            key={sheetSlot.id}
-            slot={sheetSlot}
-            slots={slotRows}
-            nameOf={nameOf}
-            onDone={close}
-            onLinked={() => {
-              setSheet({ kind: 'superset', slotId: sheetSlot.id })
-            }}
-          />
+        {sheetSlot && sheet?.kind === 'actions' && (
+          <div key={sheetSlot.slot.id} className="flex flex-col gap-28">
+            {sheetSlot.sets.some(({ completedAt }) => completedAt === null) && (
+              <SwapExercise
+                name={nameOf(sheetSlot.slot.exerciseId)}
+                sets={sheetSlot.sets}
+                options={sheet.swaps}
+                unitOf={unitOf}
+                onPick={(exerciseId) => {
+                  swapTo(sheetSlot.slot.id, exerciseId)
+                }}
+                onBrowse={() => {
+                  setSheet({ kind: 'swap', slotId: sheetSlot.slot.id })
+                }}
+              />
+            )}
+            <SlotActions
+              slot={sheetSlot.slot}
+              slots={slotRows}
+              nameOf={nameOf}
+              onDone={close}
+              onLinked={() => {
+                setSheet({ kind: 'superset', slotId: sheetSlot.slot.id })
+              }}
+            />
+          </div>
         )}
         {sheetSuperset && (
           <SupersetRestSheet
@@ -471,6 +524,16 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
             onCreated={({ id }) => {
               setSheetOpen(false)
               void workoutSession.addExercise(workout.id, id)
+            }}
+          />
+        )}
+        {sheet?.kind === 'swap' && (
+          <ExercisePicker
+            onPick={({ id }) => {
+              swapTo(sheet.slotId, id)
+            }}
+            onCreated={({ id }) => {
+              swapTo(sheet.slotId, id)
             }}
           />
         )}
@@ -497,90 +560,6 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
         {sheet?.kind === 'finish' && <FinishConfirm workout={workout} done={done} onDone={close} />}
       </Sheet>
     </>
-  )
-}
-
-// Takes the set panel's place once every set is done: what the workout came
-// to, and the finish button in the thumb zone.
-function DonePanel({
-  done,
-  volumeKg,
-  records,
-  onFinish,
-}: {
-  done: number
-  volumeKg: number
-  records: number
-  onFinish: () => void
-}) {
-  const t = useTranslations('workout')
-  const tHistory = useTranslations('history')
-  const locale = useLocale()
-  const volume = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(volumeKg)
-  return (
-    <div className="dock-panel flex flex-col gap-12 rounded-group bg-surface p-16">
-      <div className="flex flex-col gap-4">
-        <p className="text-body font-semibold">{t('allDone', { done })}</p>
-        {/* Holds and cardio add no volume, so a workout of only those leaves it out. */}
-        {(volumeKg > 0 || records > 0) && (
-          <p className="text-label text-ink-2">
-            {volumeKg > 0 && (
-              <>
-                <span className="num">{volume}</span> {t('unit.kg')}
-              </>
-            )}
-            {volumeKg > 0 && records > 0 && ' · '}
-            {records > 0 && (
-              <span className="font-semibold text-accent">
-                {tHistory('records', { count: records })}
-              </span>
-            )}
-          </p>
-        )}
-      </div>
-      <Pressable
-        onClick={onFinish}
-        className="rounded-ctl bg-accent py-12 text-body font-semibold text-accent-ink"
-      >
-        {t('finish')}
-      </Pressable>
-    </div>
-  )
-}
-
-// Asks before completing a set ahead of the round in progress. Cancelling
-// writes nothing, so a running rest carries on.
-function AheadConfirm({
-  body,
-  resting,
-  onConfirm,
-  onCancel,
-}: {
-  body: string
-  resting: boolean
-  onConfirm: () => void
-  onCancel: () => void
-}) {
-  const t = useTranslations('workout')
-  return (
-    <div className="flex flex-col gap-20">
-      <div className="flex flex-col gap-8 text-body text-ink-2">
-        <p>{body}</p>
-        {resting && <p>{t('aheadRest')}</p>}
-      </div>
-      <Pressable
-        onClick={onCancel}
-        className="rounded-ctl bg-ink py-12 text-body font-semibold text-bg"
-      >
-        {t('aheadCancel')}
-      </Pressable>
-      <Pressable
-        onClick={onConfirm}
-        className="rounded-ctl bg-sunk py-12 text-body font-semibold text-ink"
-      >
-        {t('aheadConfirm')}
-      </Pressable>
-    </div>
   )
 }
 
