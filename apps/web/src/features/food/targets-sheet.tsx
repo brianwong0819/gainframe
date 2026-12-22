@@ -1,6 +1,14 @@
 'use client'
 
-import { dailyProteinG, domainConfig, type ProteinMode, proteinModeSchema } from '@gainframe/shared'
+import {
+  dailyProteinG,
+  dailyWeights,
+  domainConfig,
+  measuredMaintenance,
+  type ProteinMode,
+  proteinModeSchema,
+  toLocalDate,
+} from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
@@ -30,10 +38,14 @@ const { startProteinG, startKcal, proteinStepG, kcalStep, proteinPerKg } = domai
 const { start } = domainConfig.estimate
 
 const readSheet = async () => {
-  const [profile, weighIn, bodyFat] = await Promise.all([
+  const [profile, weighIn, bodyFat, metrics, meals, items, corrections] = await Promise.all([
     currentProfile(db),
     latestBodyMetric(db),
     latestBodyFat(db),
+    db.bodyMetrics.filter((metric) => metric.deletedAt === null).toArray(),
+    db.meals.filter((meal) => meal.deletedAt === null).toArray(),
+    db.mealItems.filter((item) => item.deletedAt === null).toArray(),
+    db.factCorrections.toArray(),
   ])
   const answers: Omit<CalculatorAnswers, 'birthYear'> & { birthYear: number | null } = {
     sex: profile?.sex ?? 'male',
@@ -47,6 +59,14 @@ const readSheet = async () => {
     answers,
     stored: profile ?? null,
     weightKg: weighIn?.weightKg,
+    // The maintenance energy "What it knows about you" shows (M9-04).
+    maintenance: measuredMaintenance({
+      today: toLocalDate(new Date().toISOString(), profile?.timeZone ?? deviceTimeZone()),
+      weights: dailyWeights(metrics),
+      meals,
+      items,
+      corrections,
+    }),
     bodyFat:
       bodyFat?.bodyFatPct == null
         ? null
@@ -109,6 +129,7 @@ export function TargetsSheet({ open, onClose }: { open: boolean; onClose: () => 
               ? null
               : { pct: sheet.bodyFat.pct, date: formatShortDay(sheet.bodyFat.localDate, locale) }
           }
+          maintenance={sheet.maintenance}
           year={year}
           onBack={() => {
             setCalculating(false)

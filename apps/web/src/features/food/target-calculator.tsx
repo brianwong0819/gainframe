@@ -5,9 +5,11 @@ import {
   activityLevelSchema,
   domainConfig,
   estimateTargets,
+  type MeasuredMaintenance,
   type Phase,
   phaseSchema,
   sexSchema,
+  targetFromMaintenance,
 } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode, useState } from 'react'
@@ -25,6 +27,9 @@ const { step } = domainConfig.estimate
 
 type RestingFrom = 'heightAge' | 'leanMass'
 const restingFromOptions: readonly RestingFrom[] = ['heightAge', 'leanMass']
+
+type EnergyFrom = 'log' | 'formula'
+const energyFromOptions: readonly EnergyFrom[] = ['log', 'formula']
 
 function hero(chunks: ReactNode) {
   return <span className="num text-section text-ink">{chunks}</span>
@@ -79,16 +84,21 @@ function NumberField({
 // targets sheet can change the result afterwards. With a body fat reading in
 // the weigh-ins, resting energy can come from lean mass (Katch-McArdle)
 // instead; height and age stay the default, as home scales read body fat
-// loosely.
+// loosely. Once the app knows the user's maintenance energy from their own
+// log, or the user has given it on "What it knows about you" (M9-04), the
+// energy target starts from that figure plus the phase's change, and the
+// formula stays one tap away.
 export function TargetCalculator({
   initial,
   bodyFat,
+  maintenance,
   year,
   onBack,
   onApply,
 }: {
   initial: CalculatorAnswers
   bodyFat: { pct: number; date: string } | null
+  maintenance: MeasuredMaintenance | null
   year: number
   onBack: () => void
   onApply: (
@@ -107,6 +117,10 @@ export function TargetCalculator({
   const [restingFrom, setRestingFrom] = useState<RestingFrom>('heightAge')
   const leanPct = restingFrom === 'leanMass' && bodyFat !== null ? bodyFat.pct : null
   const estimate = estimateTargets({ ...answers, year, bodyFatPct: leanPct })
+  const [energyFrom, setEnergyFrom] = useState<EnergyFrom>('log')
+  const measured = energyFrom === 'log' ? maintenance : null
+  const kcal =
+    measured === null ? estimate.kcal : targetFromMaintenance(measured.kcal, answers.phase)
   const tenth = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 })
   return (
     <div className="flex flex-col gap-20">
@@ -195,7 +209,26 @@ export function TargetCalculator({
         className="flex flex-col gap-8 rounded-group bg-surface p-16"
       >
         <span className="text-label text-ink-3">{t('result')}</span>
-        {bodyFat !== null && (
+        {maintenance !== null && (
+          <SegmentedControl
+            label={t('energyFrom')}
+            options={energyFromOptions}
+            value={energyFrom}
+            onChange={setEnergyFrom}
+            optionLabel={(option) => t(`energyOption.${option}`)}
+          />
+        )}
+        {measured !== null && (
+          <p className="text-label text-ink-3">
+            {measured.source === 'own'
+              ? t('maintenanceOwn', { kcal: whole.format(measured.kcal) })
+              : t('maintenanceLog', {
+                  kcal: whole.format(measured.kcal),
+                  days: measured.foodDays,
+                })}
+          </p>
+        )}
+        {measured === null && bodyFat !== null && (
           <>
             <SegmentedControl
               label={t('restingFrom')}
@@ -216,25 +249,32 @@ export function TargetCalculator({
             {t.rich('proteinResult', { protein: whole.format(estimate.proteinG), num: hero })}
           </span>
           <span className="text-label text-ink-2">
-            {t.rich('energyResult', { kcal: whole.format(estimate.kcal), num: hero })}
+            {t.rich('energyResult', { kcal: whole.format(kcal), num: hero })}
           </span>
         </p>
-        {leanPct !== null && (
+        {measured === null && leanPct !== null && (
           <p className="num text-label text-ink-3">
             {t('howResting', { lean: tenth.format(answers.weightKg * (1 - leanPct / 100)) })}
           </p>
         )}
         <p className="num text-label text-ink-3">
-          {estimate.phaseKcal === 0
-            ? t('howEnergyBalance', {
-                resting: whole.format(estimate.restingKcal),
-                factor: estimate.activityFactor,
-              })
-            : t('howEnergy', {
-                resting: whole.format(estimate.restingKcal),
-                factor: estimate.activityFactor,
-                change: signed.format(estimate.phaseKcal),
-              })}
+          {measured !== null
+            ? estimate.phaseKcal === 0
+              ? t('howEnergyMaintenance', { maintenance: whole.format(measured.kcal) })
+              : t('howEnergyMeasured', {
+                  maintenance: whole.format(measured.kcal),
+                  change: signed.format(estimate.phaseKcal),
+                })
+            : estimate.phaseKcal === 0
+              ? t('howEnergyBalance', {
+                  resting: whole.format(estimate.restingKcal),
+                  factor: estimate.activityFactor,
+                })
+              : t('howEnergy', {
+                  resting: whole.format(estimate.restingKcal),
+                  factor: estimate.activityFactor,
+                  change: signed.format(estimate.phaseKcal),
+                })}
         </p>
         <p className="num text-label text-ink-3">
           {t('howProtein', {
@@ -248,7 +288,7 @@ export function TargetCalculator({
           onApply(answers, {
             proteinG: estimate.proteinG,
             proteinGPerKg: estimate.proteinGPerKg,
-            kcal: estimate.kcal,
+            kcal,
           })
         }}
         className="rounded-full bg-accent px-16 py-12 text-body font-semibold text-accent-ink"

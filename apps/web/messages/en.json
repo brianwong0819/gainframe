@@ -1016,7 +1016,16 @@
       "leanMass": "Lean mass"
     },
     "bodyFatNote": "Uses body fat {pct}% from {date}. Home scale readings vary with hydration.",
-    "howResting": "Resting = 370 + 21.6 × lean mass {lean} kg"
+    "howResting": "Resting = 370 + 21.6 × lean mass {lean} kg",
+    "energyFrom": "Energy from",
+    "energyOption": {
+      "log": "Your log",
+      "formula": "Formula"
+    },
+    "maintenanceLog": "From {days} days of your meals and weight trend, you maintain on about {kcal} kcal.",
+    "maintenanceOwn": "Maintenance of {kcal} kcal is the figure you gave in What it knows about you.",
+    "howEnergyMeasured": "Energy = maintenance {maintenance} {change} kcal",
+    "howEnergyMaintenance": "Energy = maintenance {maintenance} kcal"
   },
   "weight": {
     "heading": "Body weight",

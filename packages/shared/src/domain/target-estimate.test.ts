@@ -6,6 +6,7 @@ import {
   type EstimateInput,
   leanMassRestingKcal,
   restingEnergyKcal,
+  targetFromMaintenance,
 } from './target-estimate.ts'
 
 const lifter: EstimateInput = {
@@ -69,6 +70,14 @@ describe('estimateTargets', () => {
   it('counts the age from the birth year', () => {
     const older = estimateTargets({ ...lifter, birthYear: 1986 })
     expect(older.restingKcal).toBe(1594 - 5 * 15)
+  })
+})
+
+describe('targetFromMaintenance', () => {
+  it("adds the phase's change to maintenance, to the sheet's step", () => {
+    expect(targetFromMaintenance(2215, 'bulk')).toBe(2500)
+    expect(targetFromMaintenance(2215, 'maintain')).toBe(2200)
+    expect(targetFromMaintenance(2215, 'cut')).toBe(1800)
   })
 })
 
