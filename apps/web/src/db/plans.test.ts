@@ -1,7 +1,7 @@
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import { PLAN_TEMPLATES, toLocalDate } from '@gainframe/shared'
+import { BUILT_IN_EXERCISES, PLAN_TEMPLATES, toLocalDate } from '@gainframe/shared'
 
 import { clearAllData } from './clear'
 import { createPlanStore, type PlanStore } from './plans'
@@ -245,6 +245,48 @@ describe('plan store', () => {
       [120, 4],
       [45, 4],
     ])
+  })
+
+  it('applies suggested rests once and puts them back, except one edited since', async () => {
+    const plan = await plans.create('Push Pull Legs', 'Push')
+    const day = (await plans.load(plan.id))?.days[0]?.day
+    const bench = await plans.addItem(day?.id ?? '', BENCH)
+    const squat = await plans.addItem(day?.id ?? '', SQUAT)
+    await repos.planItems.update(bench.id, { restS: 60 })
+    await repos.planItems.update(squat.id, { restS: 90 })
+    const changes = [
+      { itemId: bench.id, fromS: 60, toS: 105 },
+      { itemId: squat.id, fromS: 90, toS: 135 },
+    ]
+    const rests = async () => [
+      (await repos.planItems.get(bench.id))?.restS,
+      (await repos.planItems.get(squat.id))?.restS,
+    ]
+
+    // A quick second tap finds the rests already changed.
+    const [applied, again] = await Promise.all([
+      plans.applyRests(changes),
+      plans.applyRests(changes),
+    ])
+    expect(applied).toHaveLength(2)
+    expect(again).toEqual([])
+    expect(await rests()).toEqual([105, 135])
+
+    await repos.planItems.update(squat.id, { restS: 150 })
+    await plans.undoRests(applied)
+    expect(await rests()).toEqual([60, 150])
+  })
+
+  it('gives an item without its own rest back its exercise’s default on undo', async () => {
+    const plan = await plans.create('Push Pull Legs', 'Push')
+    const day = (await plans.load(plan.id))?.days[0]?.day
+    const bench = await plans.addItem(day?.id ?? '', BENCH)
+    const fromS = BUILT_IN_EXERCISES.find(({ id }) => id === BENCH)?.defaultRestS ?? 0
+
+    const applied = await plans.applyRests([{ itemId: bench.id, fromS, toS: fromS + 30 }])
+    expect((await repos.planItems.get(bench.id))?.restS).toBe(fromS + 30)
+    await plans.undoRests(applied)
+    expect((await repos.planItems.get(bench.id))?.restS).toBeNull()
   })
 
   it('moves an exercise within its day', async () => {
