@@ -54,7 +54,7 @@ test('diagnose', async ({ page }) => {
   }
   const style = await page.addStyleTag({ content: ':root {}' })
   for (const drive of ['mouse', 'script'] as const) {
-    for (const name of drive === 'mouse' ? ['plain', 'plain'] : ['plain', 'plain', ...Object.keys(css)]) {
+    for (const name of drive === 'mouse' ? ['plain'] : ['plain', 'noBlur']) {
       await style.evaluate((element, text) => (element.textContent = text), css[name] ?? '')
       await page.waitForTimeout(150)
       let frames: number[]
