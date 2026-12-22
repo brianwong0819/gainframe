@@ -2,6 +2,7 @@
 
 import { type Exercise, totalWorkouts } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
+import { useDeferredValue } from 'react'
 
 import { db } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
@@ -20,6 +21,9 @@ const loadHistory = () => loadWorkoutHistory(db)
 // Custom exercises including deleted ones, so names never go missing.
 const allCustomExercises = (): Promise<Exercise[]> => db.exercises.toArray()
 
+// How many workouts are drawn at once; more than fill the tallest screen.
+const firstDrawn = 20
+
 // How many of its main muscle groups a card tags.
 const shownMuscles = 3
 
@@ -29,19 +33,34 @@ const shownMuscles = 3
 // and the time, sets, volume and records; a tap opens its detail.
 export function HistoryList() {
   const t = useTranslations('history')
-  const locale = useLocale()
   const entries = useLiveQuery(loadHistory)
-  const custom = useLiveQuery(allCustomExercises) ?? []
-  if (entries === undefined) return null
+  const custom = useLiveQuery(allCustomExercises)
+  if (entries === undefined || custom === undefined) return null
   if (entries.length === 0) return <p className="text-body text-ink-2">{t('none')}</p>
+  return <Months entries={entries} custom={custom} />
+}
 
+// The newest workouts are drawn first and the rest right after, in a render
+// that gives way to taps and scrolling: two years are over 300 cards (L-092).
+function Months({
+  entries,
+  custom,
+}: {
+  entries: readonly WorkoutSummaryState[]
+  custom: readonly Exercise[]
+}) {
+  const t = useTranslations('history')
+  const locale = useLocale()
+  const drawn = useDeferredValue(entries.length, firstDrawn)
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 })
+  const shown = new Set(entries.slice(0, drawn))
+  // Whole months, so a month's totals never count only the part drawn.
   const months = Map.groupBy(entries, ({ workout }) => workout.localDate.slice(0, 7))
   return (
     <>
       {[...months.values()].map((month) => {
         const first = month[0]
-        if (first === undefined) return null
+        if (first === undefined || !shown.has(first)) return null
         const heading = formatMonth(first.workout.localDate, locale)
         const totals = totalWorkouts(month)
         return (
@@ -59,11 +78,13 @@ export function HistoryList() {
               </p>
             </div>
             <ul className="flex flex-col gap-8">
-              {month.map((entry) => (
-                <li key={entry.workout.id}>
-                  <HistoryCard entry={entry} custom={custom} />
-                </li>
-              ))}
+              {month
+                .filter((entry) => shown.has(entry))
+                .map((entry) => (
+                  <li key={entry.workout.id}>
+                    <HistoryCard entry={entry} custom={custom} />
+                  </li>
+                ))}
             </ul>
           </section>
         )

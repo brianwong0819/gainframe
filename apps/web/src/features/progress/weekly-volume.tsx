@@ -13,6 +13,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import { db } from '@/db/client'
+import { completedSets, liveRows } from '@/db/live-rows'
 import { useLiveQuery } from '@/db/use-live-query'
 import { formatShortDay } from '@/features/history/dates'
 import { deviceTimeZone } from '@/i18n/time-zone'
@@ -27,8 +28,8 @@ import { BAR_RADIUS, barPath } from './day-bars'
 
 const readVolumeData = async () => {
   const [workouts, sets, custom] = await Promise.all([
-    db.workouts.filter((workout) => workout.deletedAt === null).toArray(),
-    db.workoutSets.filter((set) => set.deletedAt === null && set.completedAt !== null).toArray(),
+    liveRows(db.workouts),
+    completedSets(db),
     db.exercises.toArray(),
   ])
   return { workouts, sets, custom }

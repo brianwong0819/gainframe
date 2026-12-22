@@ -1,5 +1,6 @@
 import { loadRules, summarizeHistory } from '@gainframe/shared'
 
+import { completedSets, liveRows } from './live-rows'
 import type { GainframeDb } from './schema'
 import type { WorkoutSummaryState } from './workout-summary'
 
@@ -26,12 +27,7 @@ export async function loadWorkoutHistory(db: GainframeDb): Promise<WorkoutSummar
 // How many workouts the history list shows, for the Workout tab, without
 // summarising them.
 export async function countHistory(db: GainframeDb): Promise<number> {
-  const finished = await db.workouts
-    .filter((workout) => workout.deletedAt === null && workout.endedAt !== null)
-    .primaryKeys()
-  const done = await db.workoutSets
-    .filter((set) => set.deletedAt === null && set.completedAt !== null)
-    .toArray()
-  const withSets = new Set(done.map(({ workoutId }) => workoutId))
-  return finished.filter((id) => withSets.has(id)).length
+  const [workouts, sets] = await Promise.all([liveRows(db.workouts), completedSets(db)])
+  const withSets = new Set(sets.map(({ workoutId }) => workoutId))
+  return workouts.filter(({ id, endedAt }) => endedAt !== null && withSets.has(id)).length
 }

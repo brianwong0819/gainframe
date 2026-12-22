@@ -81,6 +81,7 @@ export {
 } from './schemas/notification.ts'
 export { TOKEN_HEADER, tokenFromHeader, tokenHeaderValue } from './token-header.ts'
 export { repeatOffer } from './domain/meal-repeat.ts'
+export { dateFormat } from './domain/date-format.ts'
 export { instantAt, localHour, toLocalDate } from './domain/local-date.ts'
 export {
   type EstimateInput,

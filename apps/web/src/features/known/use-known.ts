@@ -4,6 +4,7 @@ import { dailyWeights, knownFacts, type LocalDate } from '@gainframe/shared'
 import { useCallback } from 'react'
 
 import { db } from '@/db/client'
+import { completedSets, liveRows } from '@/db/live-rows'
 import { currentProfile } from '@/db/profile'
 import { useLiveQuery } from '@/db/use-live-query'
 import { deviceTimeZone } from '@/i18n/time-zone'
@@ -23,16 +24,16 @@ async function readKnown(today: LocalDate) {
     profile,
     corrections,
   ] = await Promise.all([
-    db.workouts.filter((workout) => workout.deletedAt === null).toArray(),
-    db.workoutExercises.filter((slot) => slot.deletedAt === null).toArray(),
-    db.workoutSets.filter((set) => set.deletedAt === null && set.completedAt !== null).toArray(),
+    liveRows(db.workouts),
+    liveRows(db.workoutExercises),
+    completedSets(db),
     db.exercises.toArray(),
-    db.plans.filter((plan) => plan.deletedAt === null).toArray(),
-    db.planItems.filter((item) => item.deletedAt === null).toArray(),
-    db.bodyMetrics.filter((metric) => metric.deletedAt === null).toArray(),
+    liveRows(db.plans),
+    liveRows(db.planItems),
+    liveRows(db.bodyMetrics),
     db.bodyMeasurements.toArray(),
-    db.meals.filter((meal) => meal.deletedAt === null).toArray(),
-    db.mealItems.filter((item) => item.deletedAt === null).toArray(),
+    liveRows(db.meals),
+    liveRows(db.mealItems),
     currentProfile(db),
     db.factCorrections.toArray(),
   ])

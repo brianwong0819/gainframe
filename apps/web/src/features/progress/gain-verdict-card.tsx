@@ -11,14 +11,14 @@ import {
 import { useLocale, useTranslations } from 'next-intl'
 
 import { db } from '@/db/client'
+import { liveRows } from '@/db/live-rows'
 import { useLiveQuery } from '@/db/use-live-query'
 import { formatShortDay } from '@/features/history/dates'
 import { Verdict, type VerdictTone } from '@/ui/verdict'
 
 import { useCentimetres } from './use-centimetres'
 
-const readMeasurements = () =>
-  db.bodyMeasurements.filter(({ deletedAt }) => deletedAt === null).toArray()
+const readMeasurements = () => liveRows(db.bodyMeasurements)
 
 const toneOf: Record<GainVerdict, VerdictTone> = {
   muscle: 'ok',

@@ -1,12 +1,13 @@
 import { type BodyMetric, toLocalDate } from '@gainframe/shared'
 
+import { liveRows } from './live-rows'
 import { currentProfile } from './profile'
 import type { Repositories } from './repositories'
 import type { GainframeDb } from './schema'
 
 /** Every live weigh-in, oldest first. */
 export async function liveBodyMetrics(db: GainframeDb): Promise<BodyMetric[]> {
-  const live = await db.bodyMetrics.filter((metric) => metric.deletedAt === null).toArray()
+  const live = await liveRows(db.bodyMetrics)
   return live.toSorted((a, b) => Date.parse(a.measuredAt) - Date.parse(b.measuredAt))
 }
 

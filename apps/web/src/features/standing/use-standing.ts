@@ -15,6 +15,7 @@ import { useCallback, useState } from 'react'
 
 import { liveBodyMetrics } from '@/db/body-metrics'
 import { db, weightUnits } from '@/db/client'
+import { liveRows } from '@/db/live-rows'
 import { currentProfile } from '@/db/profile'
 import { useLiveQuery } from '@/db/use-live-query'
 import { deviceTimeZone } from '@/i18n/time-zone'
@@ -27,7 +28,7 @@ export interface StandingState {
 
 async function readLog(exerciseId: string): Promise<Omit<StandingInput, 'today'>> {
   const [workouts, sets, profile, weighIns] = await Promise.all([
-    db.workouts.filter(({ deletedAt }) => deletedAt === null).toArray(),
+    liveRows(db.workouts),
     db.workoutSets.where('exerciseId').equals(exerciseId).toArray(),
     currentProfile(db),
     liveBodyMetrics(db),

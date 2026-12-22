@@ -52,16 +52,7 @@ export async function intakeByDay(
   from: LocalDate,
   to: LocalDate,
 ): Promise<DayIntake[]> {
-  const meals = await db.meals
-    .where('localDate')
-    .between(from, to, true, true)
-    .filter((meal) => meal.deletedAt === null)
-    .toArray()
-  const items = await db.mealItems
-    .where('mealId')
-    .anyOf(meals.map((meal) => meal.id))
-    .filter((item) => item.deletedAt === null)
-    .toArray()
+  const { meals, items } = await eatenBetween(db, from, to)
   const days: DayIntake[] = []
   for (let date = from; date <= to; date = addDays(date, 1)) {
     const own = meals.filter((meal) => meal.localDate === date)
@@ -74,6 +65,26 @@ export async function intakeByDay(
     })
   }
   return days
+}
+
+// The live meals from `from` to `to` and their live items, without reading the
+// rest of the log.
+async function eatenBetween(
+  db: GainframeDb,
+  from: LocalDate,
+  to: LocalDate,
+): Promise<{ meals: Meal[]; items: MealItem[] }> {
+  const meals = await db.meals
+    .where('localDate')
+    .between(from, to, true, true)
+    .filter((meal) => meal.deletedAt === null)
+    .toArray()
+  const items = await db.mealItems
+    .where('mealId')
+    .anyOf(meals.map((meal) => meal.id))
+    .filter((item) => item.deletedAt === null)
+    .toArray()
+  return { meals, items }
 }
 
 /** A day's live meals, newest first, each with its live items in order. */
@@ -130,20 +141,21 @@ export async function foodHabits(
   db: GainframeDb,
   today: LocalDate,
 ): Promise<{ foods: PastFood[]; history: EatenFood[] }> {
-  const [meals, items] = await Promise.all([db.meals.toArray(), db.mealItems.toArray()])
-  const mealOf = new Map(meals.filter((m) => m.deletedAt === null).map((m) => [m.id, m]))
+  const from = addDays(today, 1 - domainConfig.habitFoods.windowDays)
+  const [{ meals, items }, foods] = await Promise.all([
+    eatenBetween(db, from, today),
+    db.foods.toArray(),
+  ])
+  const mealOf = new Map(meals.map((meal) => [meal.id, meal]))
   const dated = items.flatMap((item) => {
     const meal = mealOf.get(item.mealId)
     return meal === undefined
       ? []
       : [{ ...item, localDate: meal.localDate, mealType: meal.mealType }]
   })
-  const from = addDays(today, 1 - domainConfig.habitFoods.windowDays)
   return {
-    foods: withLibraryPortions(habitualFoods(dated, today), await db.foods.toArray()),
-    history: dated.filter(
-      (item) => item.deletedAt === null && item.localDate >= from && item.localDate <= today,
-    ),
+    foods: withLibraryPortions(habitualFoods(dated, today), foods),
+    history: dated,
   }
 }
 
@@ -338,9 +350,9 @@ export async function mealToOffer(
 // The usual breakfast's foods; one the user saved under the same name gives
 // its figures, as in the frequent foods.
 async function usualBreakfastPortions(db: GainframeDb, today: LocalDate) {
-  const [meals, items, foods] = await Promise.all([
-    db.meals.filter((meal) => meal.deletedAt === null).toArray(),
-    db.mealItems.filter((item) => item.deletedAt === null).toArray(),
+  const from = addDays(today, -domainConfig.learnedFacts.breakfastDays)
+  const [{ meals, items }, foods] = await Promise.all([
+    eatenBetween(db, from, today),
     db.foods.toArray(),
   ])
   return withLibraryPortions(usualBreakfastFoods({ today, meals, items }), foods)

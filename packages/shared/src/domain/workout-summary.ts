@@ -6,6 +6,7 @@ import {
   findPersonalRecords,
   type LoadRules,
   type RecordKind,
+  recordBook,
   totalVolumeKg,
 } from './workout.ts'
 
@@ -43,12 +44,26 @@ export function summarizeWorkout(input: {
   history: readonly WorkoutSet[]
   load: LoadRules
 }): WorkoutSummary {
-  const { workout, load } = input
+  const { history, ...own } = input
+  const records = findPersonalRecords(input.sets.filter(isCompleted), history, input.load)
+  return summarize({ ...own, records })
+}
+
+const isCompleted = (set: WorkoutSet) => set.deletedAt === null && set.completedAt !== null
+
+function summarize(input: {
+  workout: Workout
+  slots: readonly WorkoutExercise[]
+  sets: readonly WorkoutSet[]
+  // The kinds of record each record set of the workout set, by set id.
+  records: ReadonlyMap<string, RecordKind[]>
+  load: LoadRules
+}): WorkoutSummary {
+  const { workout, records, load } = input
   const liveSlots = input.slots
     .filter((slot) => slot.deletedAt === null)
     .toSorted((a, b) => a.position - b.position)
-  const done = input.sets.filter((set) => set.deletedAt === null && set.completedAt !== null)
-  const records = findPersonalRecords(done, input.history, load)
+  const done = input.sets.filter(isCompleted)
   const exercises = liveSlots.map((slot): ExerciseSummary => {
     const sets = done
       .filter((set) => set.workoutExerciseId === slot.id)
@@ -134,24 +149,24 @@ export function summarizeHistory(input: {
   }
   const slots = byWorkout(input.slots)
   const sets = byWorkout(input.sets.filter((set) => set.deletedAt === null))
-  const history: WorkoutSet[] = []
+  const book = recordBook(input.load)
   const entries: WorkoutSummaryEntry[] = []
   const workouts = input.workouts
     .filter((workout) => workout.deletedAt === null)
     .toSorted((a, b) => Date.parse(a.startedAt) - Date.parse(b.startedAt))
   for (const workout of workouts) {
     const own = sets.get(workout.id) ?? []
-    if (workout.endedAt !== null) {
-      const summary = summarizeWorkout({
-        workout,
-        slots: slots.get(workout.id) ?? [],
-        sets: own,
-        history,
-        load: input.load,
-      })
-      if (summary.setsDone > 0) entries.push({ workout, summary })
-    }
-    history.push(...own.filter((set) => set.completedAt !== null))
+    // An unfinished workout is not listed, but later ones still have to beat it.
+    const records = book.add(own)
+    if (workout.endedAt === null) continue
+    const summary = summarize({
+      workout,
+      slots: slots.get(workout.id) ?? [],
+      sets: own,
+      records,
+      load: input.load,
+    })
+    if (summary.setsDone > 0) entries.push({ workout, summary })
   }
   return entries.reverse()
 }
