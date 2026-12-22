@@ -3,6 +3,7 @@
 import {
   exerciseLogType,
   type Exercise,
+  movePlanDay,
   type PlanDay,
   type PlanItem,
   supersetBlocks,
@@ -18,6 +19,7 @@ import type { PlanDayState, PlanState } from '@/db/plans'
 import { useLiveQuery } from '@/db/use-live-query'
 import { Chevron } from '@/ui/chevron'
 import { ConfirmButton } from '@/ui/confirm-button'
+import { OrderActions } from '@/ui/order-actions'
 import { Pressable } from '@/ui/pressable'
 import { Sheet } from '@/ui/sheet'
 import { SupersetBlock } from '@/ui/superset-block'
@@ -180,12 +182,14 @@ function Day({
 // order, each with its exercises.
 export function PlanEditor({ state }: { state: PlanState }) {
   const t = useTranslations('plans')
+  const tWorkout = useTranslations('workout')
   const locale = useLocale()
   const router = useRouter()
   const custom = useLiveQuery(allCustomExercises) ?? []
   const [sheet, setSheet] = useState<SheetContent | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
   const { plan, active, days } = state
+  const planDays = days.map(({ day }) => day)
   const open = (content: SheetContent) => {
     setSheet(content)
     setSheetOpen(true)
@@ -301,15 +305,31 @@ export function PlanEditor({ state }: { state: PlanState }) {
           />
         )}
         {sheet?.kind === 'day' && (
-          <ConfirmButton
-            key={sheet.day.id}
-            label={t('deleteDay')}
-            confirmLabel={t('deleteDayConfirm', { name: sheet.day.name })}
-            onConfirm={() => {
-              setSheetOpen(false)
-              void repositories.planDays.remove(sheet.day.id)
-            }}
-          />
+          <div className="flex flex-col gap-28">
+            {planDays.length > 1 && (
+              <div className="flex flex-col gap-12">
+                <p className="text-body text-ink">{planDays.map(({ name }) => name).join(' / ')}</p>
+                <OrderActions
+                  labels={{ up: tWorkout('moveUp'), down: tWorkout('moveDown') }}
+                  canMove={(direction) => movePlanDay(planDays, sheet.day.id, direction).length > 0}
+                  onMove={(direction) => {
+                    void planStore.moveDay(sheet.day.id, direction)
+                  }}
+                  link={null}
+                />
+                <p className="text-label text-ink-3">{t('dayOrderHint')}</p>
+              </div>
+            )}
+            <ConfirmButton
+              key={sheet.day.id}
+              label={t('deleteDay')}
+              confirmLabel={t('deleteDayConfirm', { name: sheet.day.name })}
+              onConfirm={() => {
+                setSheetOpen(false)
+                void repositories.planDays.remove(sheet.day.id)
+              }}
+            />
+          </div>
         )}
         {sheetItem && (
           <PlanItemSheet

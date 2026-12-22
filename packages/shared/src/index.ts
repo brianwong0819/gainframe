@@ -92,6 +92,7 @@ export {
 } from './domain/target-estimate.ts'
 export {
   activePlanOf,
+  movePlanDay,
   nextPlanDay,
   planItemsFromWorkout,
   type PlanItemValues,

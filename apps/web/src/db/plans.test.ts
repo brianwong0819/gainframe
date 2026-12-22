@@ -331,6 +331,20 @@ describe('plan store', () => {
     expect(items?.map((item) => item.exerciseId)).toEqual([SQUAT, BENCH])
   })
 
+  it('moves a day in the rotation, and the next day follows the new order', async () => {
+    const plan = await plans.create('Push Pull Legs', 'Push')
+    const push = (await plans.load(plan.id))?.days[0]?.day
+    await plans.addDay(plan.id, 'Pull')
+    const legs = await plans.addDay(plan.id, 'Legs')
+    await finishedWorkout(push?.id ?? '')
+    expect((await plans.upNext())?.day.name).toBe('Pull')
+
+    await plans.moveDay(legs.id, -1)
+    const days = (await plans.load(plan.id))?.days
+    expect(days?.map(({ day }) => day.name)).toEqual(['Push', 'Legs', 'Pull'])
+    expect((await plans.upNext())?.day.name).toBe('Legs')
+  })
+
   it('leaves deleted days and items out, and loads a deleted plan as null', async () => {
     const plan = await plans.create('Push Pull Legs', 'Push')
     const pull = await plans.addDay(plan.id, 'Pull')

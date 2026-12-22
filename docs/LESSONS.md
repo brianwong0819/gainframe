@@ -97,6 +97,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-095 · 2026-12-22 · ui · A gap outside the scale left no gap
+- **What happened:** in the first screenshot of M1-17 the delete button touched the hint above it. The new sheet used `gap-24`; the scale goes from 20 to 28.
+- **Root cause:** Tailwind ignores a class whose token does not exist. L-074 met the same with a radius, and its test covers radii only. The new test found one more, `h-24` on the training-day chart of the fun facts, which had never had an effect.
+- **Fix:** M1-17: `gap-28`; the dead `h-24` is removed, which changes nothing on screen.
+- **Prevention:** `src/styles/spacing.test.ts` fails on a spacing or size class with a step outside the scale.
+- **Status:** guarded
+
 ### L-094 · 2026-12-22 · workout · The awkward log found five more faults on its first run
 - **What happened:** M9-12 ran every rule over one log with the shapes of L-082 to L-088. With an exercise in two slots, last time's sets of both came mixed by position, the workout summary compared every slot with the earlier workout's later one, and the recent records showed the first slot's record instead of the last. A workout given up after its warm-up counted as a round of the plan with everything skipped, and as the latest workout of a plateau, which changed both suggestions.
 - **Root cause:** each earlier fix covered the rule in which its shape was met (two slots in `latestSlots`, warm-ups in the prefill), and nothing ran the same shape through the other rules.

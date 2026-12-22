@@ -6,6 +6,7 @@ import {
   linkWithNext,
   type Locale,
   moveItem,
+  movePlanDay,
   nextPlanDay,
   type Plan,
   type PlanDay,
@@ -194,6 +195,18 @@ export function createPlanStore(
       return db.transaction('rw', db.planDays, db.outbox, async () => {
         const days = await db.planDays.where('planId').equals(planId).toArray()
         return repos.planDays.create({ planId, name, position: nextPosition(days) })
+      })
+    },
+
+    // Moves a day one step up (-1) or down (1) in its plan's rotation.
+    async moveDay(dayId: string, direction: -1 | 1): Promise<void> {
+      await db.transaction('rw', db.planDays, db.outbox, async () => {
+        const day = await repos.planDays.get(dayId)
+        if (day === undefined) throw new Error(`No plan day ${dayId}`)
+        const days = await db.planDays.where('planId').equals(day.planId).toArray()
+        for (const { id, position } of movePlanDay(days, dayId, direction)) {
+          await repos.planDays.update(id, { position })
+        }
       })
     },
 
