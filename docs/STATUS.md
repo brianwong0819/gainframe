@@ -2,9 +2,9 @@
 
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
-- **Milestone:** every milestone up to M7 is built; M9 has one more task (M9-11) and M8 has not started. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** M9-11 (is the gain muscle?), the next of the "Next batch" in `docs/ROADMAP.md`, which gives the order.
-- **Last updated:** 2026-12-22 (M9-10)
+- **Milestone:** every milestone up to M7 is built; M9 is complete and M8 has not started. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
+- **Current task:** M8-01, the last of the "Next batch" in `docs/ROADMAP.md`, which gives the order.
+- **Last updated:** 2026-12-22 (M9-11)
 
 ## Now
 
@@ -38,7 +38,7 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 - Exercise lookup (M1-16): signed in to prod as a member of `ai`, 训练 → 添加动作, search "double track row pull back", tap "让 AI 查一下": it should offer 器械划船 with "用这个"; then search an exercise the library lacks ("seal row") and check the prefilled form, its cues and the AI line before saving.
 - Intro page (M7-02, M7-07): in a private Safari tab, open the prod URL with `/about`; the clips play on their own as each comes on screen (Low Power Mode may keep them on their first frame), pictures follow light and dark, the stories rise in once, and "用示例数据试试" lands on Today with the sample.
 - Timed and cardio (M1-14): in a workout add 平板支撑, type 100 for 1:00 or use 计时, complete; add 爬楼机, set level and distance, open 心率 · 热量 and type the machine's figures; finish. The summary shows the hold's best and "同负重坚持最久" when it beats an earlier hold, and the climber's time, distance, level and energy ("约 … kcal" with a weigh-in, or the machine's figure). A plan with 爬楼机 starts it as one 20:00 set.
-- Body measurements (M4-18): Progress → 体重 → 围度: "记围度" offers the places measured last time; type a number and tap "记下" with the keyboard still open (the last number is saved too); the row shows the change, a tap opens the chart, and the values are on another signed-in device after a sync.
+- Body measurements (M4-18): Progress → 体重 → 围度: "记围度" offers the places measured last time; type a number and tap "记下" with the keyboard still open (the last number is saved too); the row shows the change, a tap opens the chart, and the values are on another signed-in device after a sync. Is the gain muscle (M9-11): above it, "涨的是不是肌肉" says what to measure and when; after two measuring days four weeks apart, each with weigh-ins around it, the verdict and its figures read true.
 - Settings: Diagnostics shows errors and copies a report; the export saves to Files; "A new version is ready" appears after a deploy and updates.
 
 ## Blocked on bw
@@ -70,7 +70,7 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 ## Follow-ups (noticed, not in scope yet)
 
 - Swap suggestions (M9-08) judge a similar movement by the secondary muscles in the library, so a pulldown may be offered an inverted row, which lists only the biceps. If bw meets a poor suggestion, review those muscles in `built-in-exercises.ts` (they also feed the muscle volume) before adding a movement field.
-- Body measurements (M4-18): the coach's tools, the weekly report and "Since day one" do not read them yet. M9-11 covers the coach.
+- Body measurements (M4-18): the weekly report and "Since day one" do not read them yet, and the coach reads only the verdict on them (M9-11). Add the verdict to the report after its first real eval run (M5-07).
 - Full days (M9-05): the weekly report, the plateau analysis, the protein page and the coach's nutrition tool still average every logged day, so a partly logged day pulls their energy and protein down. The first, second and last build their days on the server (`readFoodDays`), and the report's facts are covered by `pnpm eval:summary`; change them after its first real run. Lighter week (M9-10): the coach's tools and the weekly report do not know about it, so they may read the week's fewer sets as a drop. Add it to `get_plateaus` and the weekly snapshot after the first real eval runs (M6-05, M5-07).
 - Timed and cardio (M1-14): a custom cardio exercise has no MET, so it shows only the machine's energy figure; a MET choice in the form could close that if bw wants it.
 - The exercise lookup prompt (M1-16) has no eval. A small `pnpm eval:lookup` could hold about 20 names with the expected answer: other names for built-in exercises (a gym's machine label, a brand, a Malay or Chinese name), real exercises missing from the library, and words that are not exercises.

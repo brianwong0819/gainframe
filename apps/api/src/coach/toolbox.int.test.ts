@@ -6,6 +6,7 @@ import { afterAll, describe, expect, it } from 'vitest'
 
 import { createDatabase, createPool } from '../db/client.ts'
 import {
+  bodyMeasurements,
   bodyMetrics,
   exerciseUnits,
   factCorrections,
@@ -144,6 +145,16 @@ async function seed(planName: string) {
       weightKg: 60 + day * 0.1,
       source: 'manual',
     })
+  }
+  for (const [localDate, waist, arm] of [
+    ['2026-11-04', 75, 30],
+    ['2026-12-02', 75.5, 31],
+  ] as const) {
+    const measured = { measuredAt: `${localDate}T00:00:00.000Z`, localDate }
+    await db.insert(bodyMeasurements).values([
+      { ...row(userId), ...measured, site: 'waist', valueCm: waist },
+      { ...row(userId), ...measured, site: 'leftArm', valueCm: arm },
+    ])
   }
   for (let date = 25; date <= 32; date++) {
     const localDate = new Date(Date.UTC(2026, 10, date)).toISOString().slice(0, 10)
@@ -390,6 +401,11 @@ describe('coach tools', () => {
           learned: { status: 'known', value: { time: '10:00', steady: true } },
         },
         maintenanceEnergy: { status: 'learning', needs: { unit: 'fullDays', have: 7 } },
+        weightGain: {
+          status: 'known',
+          value: { verdict: 'smallGain', armCm: 1, waistCm: 0.5 },
+          basis: { unit: 'measureDays', from: '2026-11-04', to: '2026-12-02' },
+        },
       },
     })
   })
@@ -419,6 +435,7 @@ describe('coach tools', () => {
           timeZone: 'UTC',
           trainingDays: { status: 'learning' },
           startTime: { status: 'learning', needs: { have: 0 } },
+          weightGain: { status: 'learning', needs: { have: 0 } },
           usualBreakfast: { status: 'learning' },
         },
       },

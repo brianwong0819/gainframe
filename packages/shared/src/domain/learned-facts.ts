@@ -15,18 +15,34 @@ const DAYS_PER_MONTH = 30.44
 
 // Where a fact is, or could be, put to use, so the page can say why it matters.
 export type FactUse =
-  'nudgeHour' | 'proteinNudge' | 'restTimer' | 'plateau' | 'energyTarget' | 'mealPrefill'
+  | 'nudgeHour'
+  | 'proteinNudge'
+  | 'restTimer'
+  | 'plateau'
+  | 'energyTarget'
+  | 'mealPrefill'
+  | 'weightVerdict'
 
 // What a fact still needs before the rules can tell: `have` of `need`.
 export interface FactNeeds {
-  unit: 'workouts' | 'weeks' | 'rests' | 'lifts' | 'foodDays' | 'fullDays' | 'weighIns' | 'days'
+  unit:
+    | 'workouts'
+    | 'weeks'
+    | 'rests'
+    | 'lifts'
+    | 'foodDays'
+    | 'fullDays'
+    | 'weighIns'
+    | 'days'
+    | 'measureDays'
+    | 'measureWeeks'
   have: number
   need: number
 }
 
 // What a known fact rests on: `count` of `unit` from `from` to `to`.
 export interface FactBasis {
-  unit: 'workouts' | 'weeks' | 'rests' | 'foodDays' | 'fullDays'
+  unit: 'workouts' | 'weeks' | 'rests' | 'foodDays' | 'fullDays' | 'measureDays'
   count: number
   from: LocalDate
   to: LocalDate

@@ -87,6 +87,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-088 · 2026-12-22 · body · One more measurement took a valid verdict away
+- **What happened:** `/code-review` on M9-11, before the PR: with the waist and arms measured on two days, measuring the waist and chest a few days later turned the verdict back into "measure again in 4 weeks".
+- **Root cause:** the rule always compared the newest measuring day, and the fixtures measured the same places every time.
+- **Fix:** PR `m9/11-gain-muscle`: the latest day that can be compared is used.
+- **Prevention:** a test with a newer day of other places (`gain-verdict.test.ts`); "Tests" in `docs/conventions.md` asks for a case in which one more, partial record must not remove a conclusion.
+- **Status:** guarded for this rule, documented for the next
+
 ### L-087 · 2026-12-22 · workout · A lighter week was planned without the rules already running
 - **What happened:** `/code-review` on M9-10, before the PR: with a lift still climbing back after a break (M9-07), the lighter week raised its weight under a header that says "same weight", and the workout after the week could fall back to an older weight. The server also kept the old AI analysis for a plateau that came back.
 - **Root cause:** each rule was tested alone. `easeBack`, the progression and the plateau job share the same log, and no fixture held two of them at once. The week's first day also came from the day the page was opened, not the day of the tap.

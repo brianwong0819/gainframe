@@ -159,6 +159,7 @@ export {
   type SiteHistory,
   usualSites,
 } from './domain/body-measurements.ts'
+export { type GainReading, type GainVerdict, gainVerdict } from './domain/gain-verdict.ts'
 export { type FoodCheck, foodCheck, proteinMet } from './domain/food-check.ts'
 export { fullDays, mainMealCount } from './domain/full-days.ts'
 export { type EnergyBalance, energyBalance } from './domain/energy-balance.ts'

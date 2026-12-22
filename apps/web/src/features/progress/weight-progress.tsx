@@ -27,6 +27,7 @@ import { SettleGate } from '@/ui/settle-gate'
 
 import { EnergyCalibrationCard } from './energy-calibration-card'
 import { FoodCheckCard } from './food-check-card'
+import { GainVerdictCard } from './gain-verdict-card'
 import { MeasurementCard } from './measurement-card'
 import { WeightReadingCard } from './weight-reading-card'
 
@@ -43,7 +44,7 @@ const WEEKS_LISTED = 5
 /**
  * The weight page ("Progress charts" in docs/design-system.md): the range
  * control, the card with the 7-day average and the chart, the energy target
- * check, the comparison with the food log, the body measurements, the weekly
+ * check, the comparison with the food log, whether the gain is likely muscle, the body measurements, the weekly
  * averages, the change between two scans, and "Log today's weight" docked at
  * the bottom.
  */
@@ -128,6 +129,7 @@ export function WeightProgress() {
           />
         )}
 
+        <GainVerdictCard today={today} weights={days} />
         <MeasurementCard today={today} />
 
         {weeks.length > 0 && (

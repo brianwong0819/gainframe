@@ -22,6 +22,7 @@ const empty = {
   plans: [],
   planItems: [],
   weights: [],
+  measurements: [],
   meals: [],
   items: [],
   corrections: [],
@@ -33,6 +34,7 @@ describe('knownFacts', () => {
     expect(
       [
         facts.body.maintenance,
+        facts.body.gain,
         facts.training.days,
         facts.training.start,
         facts.training.rest,
@@ -40,7 +42,7 @@ describe('knownFacts', () => {
         facts.food.weekendProtein,
         facts.food.breakfast,
       ].map(({ status }) => status),
-    ).toEqual(Array.from({ length: 7 }, () => 'learning'))
+    ).toEqual(Array.from({ length: 8 }, () => 'learning'))
   })
 
   it("puts the user's correction over a fact still being learned", () => {
