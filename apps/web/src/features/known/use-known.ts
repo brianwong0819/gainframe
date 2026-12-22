@@ -1,35 +1,15 @@
 'use client'
 
-import {
-  BUILT_IN_EXERCISES,
-  dailyWeights,
-  type FactMeal,
-  latestCorrections,
-  liftPace,
-  type LocalDate,
-  loadRules,
-  maintenanceEnergy,
-  restGaps,
-  restHabit,
-  startTime,
-  summarizeHistory,
-  trainingDays,
-  usualBreakfast,
-  weekendProtein,
-  withCorrection,
-} from '@gainframe/shared'
+import { dailyWeights, knownFacts, type LocalDate } from '@gainframe/shared'
 import { useCallback } from 'react'
 
 import { db } from '@/db/client'
 import { currentProfile } from '@/db/profile'
 import { useLiveQuery } from '@/db/use-live-query'
-import { foodDaysOf, liftsOf } from '@/features/journey/journey-data'
 import { deviceTimeZone } from '@/i18n/time-zone'
 
-const builtInRest = new Map(BUILT_IN_EXERCISES.map(({ id, defaultRestS }) => [id, defaultRestS]))
-
 async function readKnown(today: LocalDate) {
-  const [workouts, slots, sets, custom, metrics, meals, items, profile, correctionRows] =
+  const [workouts, slots, sets, custom, metrics, meals, items, profile, corrections] =
     await Promise.all([
       db.workouts.filter((workout) => workout.deletedAt === null).toArray(),
       db.workoutExercises.filter((slot) => slot.deletedAt === null).toArray(),
@@ -41,50 +21,20 @@ async function readKnown(today: LocalDate) {
       currentProfile(db),
       db.factCorrections.toArray(),
     ])
-  const corrections = latestCorrections(correctionRows)
-  const timeZone = profile?.timeZone ?? deviceTimeZone()
-  const entries = summarizeHistory({ workouts, slots, sets, load: loadRules(custom) })
-  const { lifts, exercises } = liftsOf({ workouts, sets, custom })
-  const foodDays = foodDaysOf(meals, items)
-  const customRest = new Map(custom.map(({ id, defaultRestS }) => [id, defaultRestS]))
-  const itemsByMeal = Map.groupBy(items, ({ mealId }) => mealId)
-  const factMeals: FactMeal[] = meals.map(({ id, localDate, mealType }) => ({
-    localDate,
-    mealType,
-    names: (itemsByMeal.get(id) ?? []).map(({ name }) => name),
-  }))
-  const weights = dailyWeights(
-    metrics.toSorted((a, b) => Date.parse(a.measuredAt) - Date.parse(b.measuredAt)),
-  )
-
-  return {
-    body: {
-      maintenance: withCorrection(
-        maintenanceEnergy({ today, foodDays, weights }),
-        corrections.maintenanceEnergy,
-      ),
-    },
-    training: {
-      days: withCorrection(
-        trainingDays({ today, workoutDates: entries.map(({ workout }) => workout.localDate) }),
-        corrections.trainingDays,
-      ),
-      start: withCorrection(startTime({ entries, timeZone }), corrections.startTime),
-      rest: restHabit(
-        restGaps({
-          entries,
-          exerciseRestS: (id) => builtInRest.get(id) ?? customRest.get(id) ?? null,
-          timeZone,
-        }),
-      ),
-      pace: liftPace({ today, lifts }),
-    },
-    food: {
-      weekendProtein: weekendProtein({ today, foodDays }),
-      breakfast: usualBreakfast({ today, meals: factMeals }),
-    },
-    exercises,
-  }
+  const facts = knownFacts({
+    today,
+    timeZone: profile?.timeZone ?? deviceTimeZone(),
+    workouts,
+    slots,
+    sets,
+    custom,
+    weights: dailyWeights(metrics),
+    meals,
+    items,
+    corrections,
+  })
+  // The custom exercises, deleted ones included, to name the lifts.
+  return { ...facts, custom }
 }
 
 export type KnownView = Awaited<ReturnType<typeof readKnown>>

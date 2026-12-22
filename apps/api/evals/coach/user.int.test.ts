@@ -87,6 +87,21 @@ describe('coach eval user', () => {
     })
   })
 
+  it('reads the learned facts the eval asks about', async () => {
+    await seedEvalUser(db)
+    expect(await call('get_learned_facts', {})).toMatchObject({
+      ok: true,
+      value: {
+        trainingDays: { status: 'known', value: { weekdays: ['Monday', 'Thursday'] } },
+        startTime: {
+          status: 'corrected',
+          value: { time: '19:30' },
+          learned: { status: 'known', value: { time: '18:00', steady: true } },
+        },
+      },
+    })
+  })
+
   it('names every day of the story among the dates an answer may cite', () => {
     const dates = evalUserDates()
     expect([...dates]).toContain('2026-10-12')
