@@ -141,14 +141,26 @@ describe('usualBreakfast', () => {
     expect(fact).toMatchObject({
       status: 'known',
       basis: { unit: 'foodDays', count: 10, from: date('2026-12-12'), to: today },
-      value: { name: 'Oats', days: 5 },
+      value: { name: 'Oats', days: 5, foods: ['Oats'] },
     })
+  })
+
+  it('lists every food in half the breakfasts, the most regular first', () => {
+    const fact = usualBreakfast({
+      today,
+      meals: breakfasts(10, (index) => [
+        ...(index < 6 ? ['Milk'] : []),
+        ...(index < 9 ? ['Oats'] : []),
+        ...(index < 4 ? ['Banana'] : []),
+      ]),
+    })
+    expect(fact).toMatchObject({ value: { name: 'Oats', days: 9, foods: ['Oats', 'Milk'] } })
   })
 
   it('names nothing when no food is that regular', () => {
     const foods = ['Oats', 'Roti canai', 'Eggs']
     expect(
       usualBreakfast({ today, meals: breakfasts(9, (index) => [foods[index % 3] ?? 'Oats']) }),
-    ).toMatchObject({ status: 'known', value: { name: null, days: 0 } })
+    ).toMatchObject({ status: 'known', value: { name: null, days: 0, foods: [] } })
   })
 })

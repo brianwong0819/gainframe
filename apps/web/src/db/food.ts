@@ -15,6 +15,7 @@ import {
   type PastFood,
   repeatOffer,
   toLocalDate,
+  usualBreakfastFoods,
   withLibraryPortions,
 } from '@gainframe/shared'
 
@@ -225,6 +226,18 @@ export async function logMeal(
   })
 }
 
+const copiedItems = (items: readonly MealItem[]): NewMealItem[] =>
+  items
+    .filter((item) => item.deletedAt === null)
+    .map(({ name, grams, proteinG, kcal, source, aiRaw }) => ({
+      name,
+      grams,
+      proteinG,
+      kcal,
+      source,
+      aiRaw,
+    }))
+
 /**
  * Logs a meal's live items again at `eatenAt`, as a new meal of the same type
  * and name with the same grams and figures; each item keeps its source, so an
@@ -242,37 +255,67 @@ export async function logMealAgain(
     timeZone,
     mealType: meal.mealType,
     name: meal.name,
-    items: items
-      .filter((item) => item.deletedAt === null)
-      .map(({ name, grams, proteinG, kcal, source, aiRaw }) => ({
+    items: copiedItems(items),
+  })
+}
+
+export interface MealOffer {
+  from: 'usual' | 'yesterday'
+  mealType: MealType
+  name: string | null
+  items: NewMealItem[]
+}
+
+/**
+ * The meal the Food tab offers to log in one tap at `mealType`, or null: at
+ * breakfast the user's usual breakfast once it is known (M9-04), otherwise
+ * yesterday's meal of that type when it was routine (`repeatOffer`, M4-12).
+ * Nothing once today has a meal of that type. `today` is the device's local
+ * date.
+ */
+export async function mealToOffer(
+  db: GainframeDb,
+  today: LocalDate,
+  mealType: MealType,
+): Promise<MealOffer | null> {
+  const todays = await foodDay(db, today)
+  if (todays.meals.some(({ meal }) => meal.mealType === mealType)) return null
+  if (mealType === 'breakfast') {
+    const usual = await usualBreakfastPortions(db, today)
+    if (usual.length > 0) {
+      const items = usual.map(({ name, grams, proteinG, kcal }): NewMealItem => ({
         name,
         grams,
         proteinG,
         kcal,
-        source,
-        aiRaw,
-      })),
-  })
-}
-
-/**
- * The meal of yesterday the Food tab offers to log again at `mealType`, or
- * null (`repeatOffer`). `today` is the device's local date.
- */
-export async function mealToRepeat(
-  db: GainframeDb,
-  today: LocalDate,
-  mealType: MealType,
-): Promise<MealWithItems | null> {
-  const [yesterday, todays, habits] = await Promise.all([
+        source: 'frequent',
+        aiRaw: null,
+      }))
+      return { from: 'usual', mealType, name: null, items }
+    }
+  }
+  const [yesterday, habits] = await Promise.all([
     foodDay(db, addDays(today, -1)),
-    foodDay(db, today),
     habitFoods(db, today),
   ])
-  return repeatOffer({
+  const repeat = repeatOffer({
     yesterday: yesterday.meals,
     today: todays.meals,
     habitFoods: habits,
     mealType,
   })
+  return repeat === null
+    ? null
+    : { from: 'yesterday', mealType, name: repeat.meal.name, items: copiedItems(repeat.items) }
+}
+
+// The usual breakfast's foods; one the user saved under the same name gives
+// its figures, as in the frequent foods.
+async function usualBreakfastPortions(db: GainframeDb, today: LocalDate) {
+  const [meals, items, foods] = await Promise.all([
+    db.meals.filter((meal) => meal.deletedAt === null).toArray(),
+    db.mealItems.filter((item) => item.deletedAt === null).toArray(),
+    db.foods.toArray(),
+  ])
+  return withLibraryPortions(usualBreakfastFoods({ today, meals, items }), foods)
 }

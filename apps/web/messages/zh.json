@@ -290,6 +290,8 @@
     "repeatTitle": "{mealType, select, breakfast {跟昨天早餐一样？} lunch {跟昨天午餐一样？} dinner {跟昨天晚餐一样？} other {跟昨天加餐一样？}}",
     "repeatLog": "记一下",
     "repeatLogLabel": "按昨天的{mealType, select, breakfast {早餐} lunch {午餐} dinner {晚餐} other {加餐}}记一份：{items}",
+    "usualBreakfastTitle": "还是常吃的早餐？",
+    "usualBreakfastLogLabel": "按常吃的早餐记一份：{items}",
     "mealTypeLabel": "餐别",
     "gramsOf": "{name}的克数",
     "gramsDown": "减少{name}",
