@@ -10,6 +10,7 @@ import { useLiveQuery } from '@/db/use-live-query'
 import { reportError } from '@/diagnostics/report'
 import { localeSchema } from '@/i18n/locale'
 import { deviceTimeZone } from '@/i18n/time-zone'
+import { Mark } from '@/pwa/mark-svg'
 import { CloseIcon } from '@/ui/close-icon'
 import { ConfirmButton } from '@/ui/confirm-button'
 import { Pressable, PressableLink } from '@/ui/pressable'
@@ -60,9 +61,12 @@ function useLoadDemo(onLoaded?: () => void) {
   return { load, loading, failed }
 }
 
-// The offer at the top of an empty Today (M7-01): one tap loads the sample,
-// the cross hides the offer for good. Shown only while `canLoadDemo`, so it
-// goes away by itself once the user logs anything of their own.
+// The welcome at the top of an empty Today (M7-01, M7-11): a first-time,
+// signed-out device leads with the intro page (/about), so a newcomer sees
+// what the app does before an empty screen; one tap still loads the sample
+// directly. The cross hides it for good. Shown only while `canLoadDemo`, so
+// it goes away by itself once the user logs anything of their own, and never
+// shows on a signed-in device.
 export function DemoOffer() {
   const t = useTranslations('demo')
   const offered = useLiveQuery(readOffer)
@@ -72,9 +76,10 @@ export function DemoOffer() {
   return (
     <section
       aria-labelledby="demo-offer-heading"
-      className="flex flex-col gap-12 rounded-group bg-surface p-16"
+      className="flex flex-col gap-16 rounded-group bg-surface p-16"
     >
       <div className="flex items-start gap-12">
+        <Mark className="about-mark shrink-0" />
         <div className="flex min-w-0 flex-1 flex-col gap-4">
           <h2 id="demo-offer-heading" className="text-body font-semibold text-ink">
             {t('offerTitle')}
@@ -91,13 +96,21 @@ export function DemoOffer() {
           <CloseIcon />
         </Pressable>
       </div>
-      <Pressable
-        onClick={load}
-        disabled={loading}
-        className="rounded-ctl bg-ink py-12 text-body font-semibold text-bg disabled:opacity-40"
-      >
-        {loading ? t('loading') : t('load')}
-      </Pressable>
+      <div className="flex flex-col gap-8">
+        <PressableLink
+          href="/about"
+          className="flex justify-center rounded-ctl bg-ink py-12 text-body font-semibold text-bg"
+        >
+          {t('intro')}
+        </PressableLink>
+        <Pressable
+          onClick={load}
+          disabled={loading}
+          className="rounded-ctl bg-sunk py-12 text-body font-semibold text-ink disabled:opacity-40"
+        >
+          {loading ? t('loading') : t('load')}
+        </Pressable>
+      </div>
       {failed && <p className="text-label text-ink-2">{t('loadFailed')}</p>}
     </section>
   )

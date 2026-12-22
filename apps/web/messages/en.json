@@ -1403,9 +1403,10 @@
     "askAbout": "Ask the coach"
   },
   "demo": {
-    "offerTitle": "New here? Try the sample first",
-    "offerText": "Load eight weeks of sample training, meals and weigh-ins to see what Gainframe does for you. The sample is never backed up and can be cleared at any time.",
+    "offerTitle": "New to Gainframe?",
+    "offerText": "Take a minute to see what it does for you: the protein still to eat today, the lift that has stalled, and what to change next. Or load eight weeks of sample data straight away; the sample is never backed up and can be cleared at any time.",
     "load": "Load sample data",
+    "intro": "See what Gainframe does",
     "loading": "Loading…",
     "dismiss": "No thanks",
     "bannerTitle": "You are viewing sample data",
