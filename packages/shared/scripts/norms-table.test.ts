@@ -3,13 +3,13 @@ import { describe, expect, it } from 'vitest'
 import { cellOf, entryReader, mergeSmallBands, weightBandIndex, type Band } from './norms-table.ts'
 
 const header =
-  'Name,Sex,Equipment,Age,BodyweightKg,Best3SquatKg,Best3BenchKg,Best3DeadliftKg,Place,Tested,Sanctioned'
+  'Name,Sex,Equipment,Age,BodyweightKg,Best3SquatKg,Best3BenchKg,Best3DeadliftKg,Place,Tested,Sanctioned,Division,Federation'
 
 describe('entryReader', () => {
   const read = entryReader(header)
 
   it('reads a raw, tested entry', () => {
-    expect(read('A Lifter #2,M,Raw,24,70.5,150,-100,,3,Yes,Yes')).toEqual({
+    expect(read('A Lifter #2,M,Raw,24,70.5,150,-100,,3,Yes,Yes,Open,IPF')).toEqual({
       name: 'A Lifter #2',
       sex: 'male',
       age: 24,
@@ -19,17 +19,19 @@ describe('entryReader', () => {
   })
 
   it('reads an age known by birth year as the age reached that year', () => {
-    expect(read('A,F,Raw,17.5,60,100,50,120,1,Yes,Yes')?.age).toBe(18)
+    expect(read('A,F,Raw,17.5,60,100,50,120,1,Yes,Yes,Open,IPF')?.age).toBe(18)
   })
 
   it.each([
-    ['equipped', 'A,M,Wraps,24,70,150,100,200,1,Yes,Yes'],
-    ['untested', 'A,M,Raw,24,70,150,100,200,1,,Yes'],
-    ['unsanctioned', 'A,M,Raw,24,70,150,100,200,1,Yes,No'],
-    ['disqualified', 'A,M,Raw,24,70,150,100,200,DD,Yes,Yes'],
-    ['without an age', 'A,M,Raw,,70,150,100,200,1,Yes,Yes'],
-    ['without a body weight', 'A,M,Raw,24,,150,100,200,1,Yes,Yes'],
-    ['in the Mx category', 'A,Mx,Raw,24,70,150,100,200,1,Yes,Yes'],
+    ['equipped', 'A,M,Wraps,24,70,150,100,200,1,Yes,Yes,Open,IPF'],
+    ['untested', 'A,M,Raw,24,70,150,100,200,1,,Yes,Open,IPF'],
+    ['unsanctioned', 'A,M,Raw,24,70,150,100,200,1,Yes,No,Open,IPF'],
+    ['disqualified', 'A,M,Raw,24,70,150,100,200,DD,Yes,Yes,Open,IPF'],
+    ['without an age', 'A,M,Raw,,70,150,100,200,1,Yes,Yes,Open,IPF'],
+    ['without a body weight', 'A,M,Raw,24,,150,100,200,1,Yes,Yes,Open,IPF'],
+    ['from para powerlifting', 'A,M,Raw,24,50,,130,,1,Yes,Yes,Open,WPPO'],
+    ['in an adapted division', 'A,M,Raw,24,50,,130,,1,Yes,Yes,Paralympics,FPR'],
+    ['in the Mx category', 'A,Mx,Raw,24,70,150,100,200,1,Yes,Yes,Open,IPF'],
   ])('leaves out an entry %s', (_, line) => {
     expect(read(line)).toBeNull()
   })

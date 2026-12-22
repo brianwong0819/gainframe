@@ -29,7 +29,7 @@ The bundled food table (`packages/shared/src/food-table`). Each entry keeps its 
 
 | Source | Used for | Terms | Notes |
 |---|---|---|---|
-| OpenPowerlifting, https://www.openpowerlifting.org (data at https://gitlab.com/openpowerlifting/opl-data) | The percentile table `packages/shared/src/strength-norms.ts` (ADR-0006) | Public domain; attribution asked for, not required | Snapshot of 2026-12-19: raw, drug-tested, sanctioned entries with an age and a body weight, reduced by `packages/shared/scripts/strength-norms.ts` |
+| OpenPowerlifting, https://www.openpowerlifting.org (data at https://gitlab.com/openpowerlifting/opl-data) | The percentile table `packages/shared/src/strength-norms.ts` (ADR-0006) | Public domain; attribution asked for, not required | Snapshot of 2026-12-19: raw, drug-tested, sanctioned entries with an age and a body weight, without para powerlifting, reduced by `packages/shared/scripts/strength-norms.ts` |
 | van den Hoek et al. 2024, J Sci Med Sport 27(10), https://ro.ecu.edu.au/ecuworks2022-2026/4617 | The check on that table (90th percentile, men aged 18 to 35) | Published reference values | The script fails when a figure is more than 5% away |
 
 ## Plan templates

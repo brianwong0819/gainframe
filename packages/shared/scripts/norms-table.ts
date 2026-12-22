@@ -49,11 +49,16 @@ export interface Band {
 
 const sexOf: Readonly<Record<string, Sex>> = { M: 'male', F: 'female' }
 const notCounted = new Set(['DQ', 'DD', 'NS'])
+// World Para Powerlifting, a bench-only sport, and the adapted divisions of
+// other federations. Many of their lifters have lower-limb impairments, so a
+// multiple of body weight does not compare them with lifters who do all three.
+const paraFederation = 'WPPO'
+const adaptedDivision = /\bpara|disab|adaptive|wheelchair|amput|special|physically/i
 
 /**
  * A reader for the lines under `header`. It returns null for an entry that is
- * not comparable: equipped, not drug-tested, unsanctioned, disqualified, or
- * without the lifter's age or body weight. The format has no quoted fields.
+ * not comparable: equipped, not drug-tested, unsanctioned, disqualified, from
+ * para powerlifting, or without the lifter's age or body weight. The format has no quoted fields.
  */
 export function entryReader(header: string): (line: string) => Entry | null {
   const names = header.split(',')
@@ -71,6 +76,8 @@ export function entryReader(header: string): (line: string) => Entry | null {
   const bench = column('Best3BenchKg')
   const deadlift = column('Best3DeadliftKg')
   const place = column('Place')
+  const division = column('Division')
+  const federation = column('Federation')
   const tested = column('Tested')
   const sanctioned = column('Sanctioned')
 
@@ -78,6 +85,7 @@ export function entryReader(header: string): (line: string) => Entry | null {
     const fields = line.split(',')
     if (equipment(fields) !== 'Raw' || tested(fields) !== 'Yes') return null
     if (sanctioned(fields) !== 'Yes' || notCounted.has(place(fields))) return null
+    if (federation(fields) === paraFederation || adaptedDivision.test(division(fields))) return null
     const sex = sexOf[sexCode(fields)]
     const bodyWeightKg = Number(bodyWeight(fields))
     // "23.5" is a lifter known by birth year who turns 24 that year, which is

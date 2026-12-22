@@ -21,6 +21,17 @@ describe('strengthNorms', () => {
     }
   })
 
+  // Neighbouring bands differ by a few percent. A larger step at the top is a
+  // different sport or a data fault in one band, not lighter lifters (L-089).
+  it.each(groups)('$label: the 95th percentile moves gently between bands', ({ bands }) => {
+    const tops = bands.map(({ pct }) => pct.at(-1) ?? 0)
+    for (const [index, top] of tops.slice(1).entries()) {
+      const step = (tops[index] ?? 0) / top
+      expect(step).toBeGreaterThan(0.8)
+      expect(step).toBeLessThan(1.25)
+    }
+  })
+
   it('covers every age from 14 to 75 for both sexes and the three lifts', () => {
     expect(groups).toHaveLength(2 * 3 * 6)
   })

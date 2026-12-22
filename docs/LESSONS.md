@@ -87,6 +87,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-089 · 2026-12-22 · workout · A check on the whole hid a fault in one part
+- **What happened:** the first strength norms table counted para powerlifters, whose bench press is a different sport, and the 95th percentile of the lightest men's bench band read 2.99 times body weight instead of 2.30. Every check passed; the code review found it.
+- **Root cause:** the only check on the data compared all adult men together with the published figure. Para powerlifters are few overall and a large share of the lightest band.
+- **Fix:** M8-01, before its PR: World Para Powerlifting and adapted divisions are left out (`packages/shared/scripts/norms-table.ts`).
+- **Prevention:** `strength-norms.test.ts` compares each band's 95th percentile with its neighbour's; the first table fails it. Rule in "Tests" in `docs/conventions.md`.
+- **Status:** guarded
+
 ### L-088 · 2026-12-22 · body · One more measurement took a valid verdict away
 - **What happened:** `/code-review` on M9-11, before the PR: with the waist and arms measured on two days, measuring the waist and chest a few days later turned the verdict back into "measure again in 4 weeks".
 - **Root cause:** the rule always compared the newest measuring day, and the fixtures measured the same places every time.
