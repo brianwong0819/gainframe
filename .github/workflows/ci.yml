@@ -144,7 +144,7 @@ jobs:
           fi
           pnpm --filter @gainframe/web exec playwright install chromium webkit
         env:
-          APT_LIMIT_S: 15
+          APT_LIMIT_S: 180
       - name: Migrate the API database
         if: steps.scope.outputs.app != 'false'
         run: pnpm --filter @gainframe/api db:migrate

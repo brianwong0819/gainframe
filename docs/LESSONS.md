@@ -79,7 +79,7 @@ _Newest first._
 - **What happened:** #353's run on `main` passed on five devices while the sixth sat in "Install browsers" for 17 minutes, close to its 20 minute timeout. #325's run on `main` the day before was cancelled after 25 minutes in the same step.
 - **Root cause:** the step downloads 222 MB of system packages. `azure.archive.ubuntu.com` served those two runners at 148 and 226 kB/s, against 24 MB/s normally. The runner image moves to another mirror when one stalls, not when it is slow. It happened to 2 of the last 121 device jobs, and six jobs a run meet it more often than one did.
 - **Fix:** PR `m7/slow-apt-mirror`: the package step gets three minutes, then runs again on Ubuntu's own mirror.
-- **Prevention:** the retry itself; the PR's first CI run used a limit of 15 seconds to exercise it.
+- **Prevention:** the retry itself; the PR's first CI runs used a limit of 15 seconds to exercise it, on both clouds GitHub runs jobs in.
 - **Status:** guarded
 
 ### L-077 · 2026-12-22 · ci · The exercise library outgrew the largest screenshot WebKit can take
