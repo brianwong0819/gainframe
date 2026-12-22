@@ -87,6 +87,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-082 · 2026-12-22 · data · A day with one logged meal counted as a full day of eating
+- **What happened:** the M9 review found that the learned maintenance energy and the energy target check averaged every day with at least one meal. A day on which only lunch was logged read as 600 kcal eaten, so the maintenance came out too low, and M9-04 had made it the target calculator's default.
+- **Root cause:** `foodCheck` (M4) defined a logged day as any day with a meal, which is right for counting days, and later rules reused it to average what was eaten. The test fixtures held only complete days or empty ones, so no test showed the difference.
+- **Fix:** PR `m9/05-full-days`: `fullDays` decides from the user's own log which days are complete, and those rules read only them.
+- **Prevention:** "TypeScript" in `docs/conventions.md`: a rule that averages intake reads `fullDays`; its tests include partly logged days.
+- **Status:** guarded for the maintenance energy and the target check, documented for the rest
+
 ### L-080 · 2026-12-22 · infra · The nudge job could use most of the database's free hours
 - **What happened:** the M9 review counted what wakes the database. Since M5-03 the nudge job had queried it every 30 minutes, day and night, on dev and prod: about 60 of the Neon project's 100 free CU-hours a month by calculation (the console's figure has not been read). Past 100, Neon suspends the database until the next month, and sync and the AI features stop with it.
 - **Root cause:** the schedule was checked against AWS's price (Scheduler and Lambda are free at this volume) and not against Neon's compute hours, although `docs/architecture.md` already kept `GET /api/health` off the database for that reason.

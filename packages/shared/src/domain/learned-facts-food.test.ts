@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { localDateSchema } from '../schemas/row.ts'
 import type { DailyWeight } from './body-weight.ts'
-import type { JourneyFoodDay } from './journey.ts'
+import type { LoggedFoodDay } from './journey.ts'
 import {
   type FactMeal,
   maintenanceEnergy,
@@ -20,10 +20,10 @@ const foodDays = (
   count: number,
   kcal: number,
   proteinOf: (day: ReturnType<typeof date>) => number = () => 120,
-): JourneyFoodDay[] =>
+): LoggedFoodDay[] =>
   Array.from({ length: count }, (_, index) => {
     const localDate = addDays(today, index - count)
-    return { localDate, kcal, proteinG: proteinOf(localDate), meals: 3 }
+    return { localDate, kcal, proteinG: proteinOf(localDate), meals: 3, mainMeals: 3 }
   })
 
 // A weigh-in every other day over the last four weeks, rising `kgPerWeek`.
@@ -34,13 +34,13 @@ const weights = (kgPerWeek: number, count = 14): DailyWeight[] =>
   }))
 
 describe('maintenanceEnergy', () => {
-  it('needs fourteen logged days', () => {
+  it('needs fourteen full days', () => {
     expect(
       maintenanceEnergy({ today, foodDays: foodDays(13, 2800), weights: weights(0.3) }),
     ).toEqual({
       status: 'learning',
       uses: ['energyTarget'],
-      needs: { unit: 'foodDays', have: 13, need: 14 },
+      needs: { unit: 'fullDays', have: 13, need: 14 },
     })
   })
 
@@ -62,14 +62,46 @@ describe('maintenanceEnergy', () => {
     // maintenance. Today's meals do not count.
     const fact = maintenanceEnergy({
       today,
-      foodDays: [...foodDays(20, 2800), { localDate: today, kcal: 500, proteinG: 30, meals: 1 }],
+      foodDays: [
+        ...foodDays(20, 2800),
+        { localDate: today, kcal: 500, proteinG: 30, meals: 1, mainMeals: 1 },
+      ],
       weights: weights(0.35),
     })
     expect(fact).toMatchObject({
       status: 'known',
-      basis: { unit: 'foodDays', count: 20, from: date('2026-12-01'), to: date('2026-12-20') },
+      basis: {
+        unit: 'fullDays',
+        count: 20,
+        from: date('2026-12-01'),
+        to: date('2026-12-20'),
+        partialDays: 0,
+      },
       value: { kcal: 2415, intakeKcal: 2800 },
       action: null,
+    })
+  })
+
+  it('is the same with half the days logged in part as with the full days alone', () => {
+    const all = foodDays(28, 2800)
+    const full = all.filter((_, index) => index % 2 === 0)
+    const mixed = all.map((day, index) =>
+      index % 2 === 0 ? day : { ...day, kcal: 700, proteinG: 35, meals: 1, mainMeals: 1 },
+    )
+    const alone = maintenanceEnergy({ today, foodDays: full, weights: weights(0.35) })
+    const learned = maintenanceEnergy({ today, foodDays: mixed, weights: weights(0.35) })
+    expect(alone).toMatchObject({ status: 'known', value: { kcal: 2415 } })
+    expect(learned).toMatchObject({
+      value: { kcal: 2415, intakeKcal: 2800 },
+      basis: { unit: 'fullDays', count: 14, partialDays: 14 },
+    })
+  })
+
+  it('counts every day of someone who eats twice a day', () => {
+    const twice = foodDays(20, 2800).map((day) => ({ ...day, meals: 2, mainMeals: 2 }))
+    expect(maintenanceEnergy({ today, foodDays: twice, weights: weights(0.35) })).toMatchObject({
+      value: { kcal: 2415 },
+      basis: { count: 20, partialDays: 0 },
     })
   })
 })
@@ -78,12 +110,12 @@ describe('weekendProtein', () => {
   it('needs eight weekdays and four weekend days', () => {
     expect(weekendProtein({ today, foodDays: foodDays(7, 2500) })).toMatchObject({
       status: 'learning',
-      needs: { unit: 'foodDays', have: 5, need: 8 },
+      needs: { unit: 'fullDays', have: 5, need: 8 },
     })
     const weekdaysOnly = foodDays(28, 2500).filter((_, index) => index % 7 < 5)
     expect(weekendProtein({ today, foodDays: weekdaysOnly })).toMatchObject({
       status: 'learning',
-      needs: { unit: 'foodDays', have: 0, need: 4 },
+      needs: { unit: 'fullDays', have: 0, need: 4 },
     })
   })
 
@@ -98,7 +130,13 @@ describe('weekendProtein', () => {
     expect(fact).toEqual({
       status: 'known',
       uses: ['proteinNudge'],
-      basis: { unit: 'foodDays', count: 28, from: date('2026-11-23'), to: date('2026-12-20') },
+      basis: {
+        unit: 'fullDays',
+        count: 28,
+        from: date('2026-11-23'),
+        to: date('2026-12-20'),
+        partialDays: 0,
+      },
       value: { weekendG: 85, weekdayG: 130 },
       action: null,
     })

@@ -101,17 +101,43 @@ const weights = Array.from({ length: 14 }, (_, index) => ({
 }))
 
 describe('measuredMaintenance', () => {
+  // The same days with a dinner of 600 kcal after a lunch of 2,000.
+  const lunches = items.map((item) => ({ ...item, kcal: 2000 }))
+  const dinners = meals.map((meal, index) => ({
+    ...meal,
+    ...row(index + 601),
+    mealType: 'dinner' as const,
+  }))
+  const dinnerItems = items.map((item, index) => ({
+    ...item,
+    ...row(index + 701),
+    mealId: row(index + 601).id,
+    kcal: 600,
+  }))
+  const eaten = {
+    ...empty,
+    weights,
+    meals: [...meals, ...dinners],
+    items: [...lunches, ...dinnerItems],
+  }
+
   it('is null while the fact is still being learned', () => {
-    expect(measuredMaintenance({ ...empty, meals: meals.slice(0, 13), items, weights })).toBeNull()
+    expect(
+      measuredMaintenance({ ...eaten, meals: [...meals.slice(0, 13), ...dinners.slice(0, 13)] }),
+    ).toBeNull()
   })
 
-  it('is the learned figure with the logged days behind it', () => {
+  it('is the learned figure with the full days behind it', () => {
     // 2,600 kcal less 0.35 kg a week at 7,700 kcal a kg.
-    expect(measuredMaintenance({ ...empty, meals, items, weights })).toEqual({
+    expect(measuredMaintenance(eaten)).toEqual({
       kcal: 2215,
       source: 'log',
       foodDays: 20,
     })
+  })
+
+  it('is not learned from days with only a lunch', () => {
+    expect(measuredMaintenance({ ...eaten, meals })).toBeNull()
   })
 
   it("puts the user's own figure over the learned one", () => {
@@ -119,9 +145,10 @@ describe('measuredMaintenance', () => {
       ...row(999),
       correction: { fact: 'maintenanceEnergy', kcal: 2500 },
     })
-    expect(
-      measuredMaintenance({ ...empty, meals, items, weights, corrections: [correction] }),
-    ).toEqual({ kcal: 2500, source: 'own' })
+    expect(measuredMaintenance({ ...eaten, corrections: [correction] })).toEqual({
+      kcal: 2500,
+      source: 'own',
+    })
   })
 })
 

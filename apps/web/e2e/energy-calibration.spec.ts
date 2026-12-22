@@ -4,7 +4,8 @@ import { DAY_MS, put, uuidv7 } from './seed'
 
 // ROADMAP M4-11: a bulk whose weight stayed flat for three weeks while the
 // food log matched the energy target gets a suggested target one step higher,
-// applied in one tap.
+// applied in one tap. Every fourth day holds only a lunch, which must not
+// pull the average down (M9-05).
 test.use({ locale: 'zh-CN' })
 
 async function seed(page: Page) {
@@ -49,25 +50,21 @@ async function seed(page: Page) {
       source: 'manual',
     })
     if (ago === 0) continue
-    const meal = { ...row(new Date(at.getTime() + 1)), localDate }
-    meals.push({
-      ...meal,
-      eatenAt: meal.createdAt,
-      mealType: 'lunch',
-      name: null,
-      photoKey: null,
-    })
-    mealItems.push({
-      ...row(new Date(at.getTime() + 2)),
-      mealId: meal.id,
-      position: 0,
-      name: 'Chicken rice',
-      grams: 500,
-      proteinG: 140,
-      kcal: 2800,
-      source: 'manual',
-      aiRaw: null,
-    })
+    for (const mealType of ago % 4 === 0 ? ['lunch'] : ['lunch', 'dinner']) {
+      const meal = { ...row(new Date(at.getTime() + 1)), localDate }
+      meals.push({ ...meal, eatenAt: meal.createdAt, mealType, name: null, photoKey: null })
+      mealItems.push({
+        ...row(new Date(at.getTime() + 2)),
+        mealId: meal.id,
+        position: 0,
+        name: 'Chicken rice',
+        grams: 500,
+        proteinG: 70,
+        kcal: 1400,
+        source: 'manual',
+        aiRaw: null,
+      })
+    }
   }
   await put(page, { profiles, bodyMetrics, meals, mealItems })
 }
@@ -101,7 +98,7 @@ test('a flat weight on target intake suggests a higher target, applied in one ta
     .locator('section')
     .filter({ has: page.getByRole('heading', { name: '热量目标 · 近 3 周' }) })
   await expect(card).toContainText('偏慢')
-  await expect(card).toContainText('近 3 周记了 20 天饮食，平均每天 2,800 kcal')
+  await expect(card).toContainText('近 3 周有 15 天记得完整，平均每天 2,800 kcal')
   await card.getByRole('button', { name: '改成 2,950 kcal' }).click()
   await expect(card).toContainText('每日热量目标已改成 2,950 kcal')
   await expect.poll(() => storedProfiles(page)).toMatchObject([{ kcalTarget: 2950 }])

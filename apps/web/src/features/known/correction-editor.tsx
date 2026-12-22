@@ -33,8 +33,9 @@ const fieldClass = 'num w-full rounded-ctl bg-surface px-12 py-12 text-body text
 
 /**
  * The correction editor (M9-02): the user's own value for a learned fact, prefilled
- * with what the page shows now. Saving stores a synced correction that the
- * page and the features read over the rules.
+ * with what the page shows now, or empty while it is still being learned.
+ * Saving stores a synced correction that the page and the features read over
+ * the rules.
  */
 export function CorrectionEditor({
   initial,
@@ -47,7 +48,7 @@ export function CorrectionEditor({
   const locale = useLocale()
   const [value, setValue] = useState<FactCorrectionValue>(initial)
   const [kcalText, setKcalText] = useState(
-    initial.fact === 'maintenanceEnergy' ? String(initial.kcal) : '',
+    initial.fact === 'maintenanceEnergy' && initial.kcal > 0 ? String(initial.kcal) : '',
   )
   const valid = factCorrectionValueSchema.safeParse(value).success
 
@@ -97,6 +98,7 @@ export function CorrectionEditor({
           inputMode="numeric"
           enterKeyHint="done"
           aria-label={t('kcalLabel')}
+          placeholder={t('kcalPlaceholder')}
           value={kcalText}
           onChange={(event) => {
             const text = event.target.value.replace(/\D/g, '')

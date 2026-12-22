@@ -28,7 +28,25 @@ test('before any record every fact says what it still needs', async ({ page }) =
   await expect(page.getByRole('heading', { name: '还在学' })).toBeVisible()
   await expect(page.getByText('0 / 7', { exact: true })).toBeVisible()
   await expect(page.getByText('再练 6 次', { exact: true })).toBeVisible()
-  await expect(page.getByText('再记 14 天饮食', { exact: true })).toBeVisible()
+  await expect(page.getByText('再完整记 14 天饮食', { exact: true })).toBeVisible()
+})
+
+// M9-05: a user who already knows a fact sets it before the log can tell; the
+// target calculator then builds on it.
+test('a maintenance energy still being learned can be set', async ({ page }) => {
+  await page.goto('/progress/known')
+  const row = page.getByRole('button', { name: /^维持热量/ })
+  await row.click()
+  await expect(row).toHaveAttribute('aria-expanded', 'true')
+  const save = page.getByRole('button', { name: '保存' })
+  await expect(save).toBeDisabled()
+  await page.getByLabel('每天维持热量（kcal）').fill('2450')
+  await save.click()
+
+  const fact = page.getByRole('button', { name: /维持体重大约要每天 2,450 kcal/ })
+  await expect(fact).toContainText('你改的')
+  await fact.click()
+  await expect(page.getByText('记录还不够，还算不出来', { exact: true })).toBeVisible()
 })
 
 // M9-02: a known fact can be corrected; the page shows the user's value with

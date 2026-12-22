@@ -224,6 +224,14 @@ function useItems(
   return items.filter((item) => item !== null)
 }
 
+// Where the editor starts for a fact the log cannot tell yet (M9-05): nothing
+// picked or typed, and an early evening for the time field, which needs one.
+const BLANK: Partial<Record<FactId, FactCorrectionValue>> = {
+  maintenance: { fact: 'maintenanceEnergy', kcal: 0 },
+  days: { fact: 'trainingDays', weekdays: [] },
+  start: { fact: 'startTime', hour: 18, minute: 0 },
+}
+
 // The facts still being learned, in the page's order, with what each needs.
 function learningOf(view: KnownView): { id: FactId; needs: FactNeeds }[] {
   const all: [FactId, CorrectedFact<unknown, unknown, unknown>][] = [
@@ -242,7 +250,6 @@ function learningOf(view: KnownView): { id: FactId; needs: FactNeeds }[] {
 
 function FactRow({ item }: { item: Item }) {
   const t = useTranslations('known')
-  const locale = useLocale()
   const reduce = useReducedMotion() === true
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(false)
@@ -287,9 +294,7 @@ function FactRow({ item }: { item: Item }) {
           ) : (
             <>
               {item.detail !== null && <p className="text-label text-ink">{item.detail}</p>}
-              {item.basis !== null && (
-                <p className="text-label text-ink-2">{basisText(t, item.basis, locale)}</p>
-              )}
+              {item.basis !== null && <BasisLines basis={item.basis} />}
               {correction?.corrected === true && (
                 <p className="text-label text-ink-2">
                   {correction.learned === null
@@ -328,16 +333,23 @@ function FactRow({ item }: { item: Item }) {
   )
 }
 
-function basisText(
-  t: ReturnType<typeof useTranslations<'known'>>,
-  basis: FactBasis,
-  locale: string,
-): string {
-  return t(`basis.${basis.unit}`, {
-    count: basis.count,
-    from: formatShortDay(basis.from, locale),
-    to: formatShortDay(basis.to, locale),
-  })
+function BasisLines({ basis }: { basis: FactBasis }) {
+  const t = useTranslations('known')
+  const locale = useLocale()
+  return (
+    <>
+      <p className="text-label text-ink-2">
+        {t(`basis.${basis.unit}`, {
+          count: basis.count,
+          from: formatShortDay(basis.from, locale),
+          to: formatShortDay(basis.to, locale),
+        })}
+      </p>
+      {basis.partialDays !== undefined && basis.partialDays > 0 && (
+        <p className="text-label text-ink-2">{t('partialDays', { count: basis.partialDays })}</p>
+      )}
+    </>
+  )
 }
 
 function UsesLine({ uses, own }: { uses: readonly FactUse[]; own: boolean }) {
@@ -352,12 +364,63 @@ function UsesLine({ uses, own }: { uses: readonly FactUse[]; own: boolean }) {
   )
 }
 
+// A fact still being learned: what it needs, and, for a fact the user may
+// already know (M9-05), the editor to set it now.
+function LearningRow({ id, needs }: { id: FactId; needs: FactNeeds }) {
+  const t = useTranslations('known')
+  const reduce = useReducedMotion() === true
+  const [editing, setEditing] = useState(false)
+  const blank = BLANK[id]
+  const line = (
+    <span className="flex w-full items-baseline justify-between gap-12">
+      <span className="text-body text-ink-2">{t(`name.${id}`)}</span>
+      <span className="num shrink-0 text-label text-ink-3">
+        {t(`needs.${needs.unit}`, { left: needs.need - needs.have })}
+      </span>
+    </span>
+  )
+  return (
+    <li className="border-b border-line last:border-b-0">
+      {blank === undefined ? (
+        <div className="py-12">{line}</div>
+      ) : (
+        <Pressable
+          aria-expanded={editing}
+          onClick={() => {
+            setEditing(!editing)
+          }}
+          className="flex w-full flex-col gap-4 py-12 text-left"
+        >
+          {line}
+          <span className="text-label font-semibold text-accent">{t('correct.setNow')}</span>
+        </Pressable>
+      )}
+      {editing && blank !== undefined && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={reduce ? reducedFade : fade}
+          className="mb-12 rounded-ctl bg-sunk p-12"
+        >
+          <CorrectionEditor
+            initial={blank}
+            onDone={() => {
+              setEditing(false)
+            }}
+          />
+        </motion.div>
+      )}
+    </li>
+  )
+}
+
 /**
  * "What it knows about you" (M9-01, "Since day one" in docs/design-system.md): what the
  * rules have worked out from the user's own log, grouped by body, training
  * and food. A meter counts the known facts; a tap on a fact shows what it is
  * based on, and a suggested change when there is one; "Still learning" lists the rest
- * with the data each still needs. No model is called.
+ * with the data each still needs, and the user can set the ones they already
+ * know. No model is called.
  */
 export function KnownScreen() {
   const [today] = useState<LocalDate>(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
@@ -434,15 +497,7 @@ function KnownList({ view }: { view: KnownView }) {
           <h2 className="px-4 text-label font-semibold text-ink-2">{t('learning')}</h2>
           <ul className="flex flex-col rounded-group bg-surface px-16">
             {learning.map(({ id, needs }) => (
-              <li
-                key={id}
-                className="flex items-baseline justify-between gap-12 border-b border-line py-12 last:border-b-0"
-              >
-                <span className="text-body text-ink-2">{t(`name.${id}`)}</span>
-                <span className="num shrink-0 text-label text-ink-3">
-                  {t(`needs.${needs.unit}`, { left: needs.need - needs.have })}
-                </span>
-              </li>
+              <LearningRow key={id} id={id} needs={needs} />
             ))}
           </ul>
         </section>

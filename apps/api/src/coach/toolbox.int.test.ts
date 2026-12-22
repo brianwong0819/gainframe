@@ -147,7 +147,7 @@ async function seed(planName: string) {
     const localDate = new Date(Date.UTC(2026, 10, date)).toISOString().slice(0, 10)
     for (let meal = 0; meal < 2; meal++) {
       const eaten = { ...row(userId), eatenAt: `${localDate}T04:00:00.000Z`, localDate }
-      await db.insert(meals).values({ ...eaten, mealType: 'lunch' })
+      await db.insert(meals).values({ ...eaten, mealType: meal === 0 ? 'lunch' : 'dinner' })
       await db.insert(mealItems).values({
         ...row(userId),
         mealId: eaten.id,
@@ -363,7 +363,7 @@ describe('coach tools', () => {
           value: { time: '07:30' },
           learned: { status: 'known', value: { time: '10:00', steady: true } },
         },
-        maintenanceEnergy: { status: 'learning', needs: { unit: 'foodDays', have: 7 } },
+        maintenanceEnergy: { status: 'learning', needs: { unit: 'fullDays', have: 7 } },
       },
     })
   })

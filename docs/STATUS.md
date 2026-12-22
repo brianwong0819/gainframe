@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M9 is built; M8 has not started. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** none picked. The M9 retro (2026-12-22) proposed the next tasks that need nothing from bw: "Next batch" in `docs/ROADMAP.md`.
-- **Last updated:** 2026-12-22 (M9 retro)
+- **Current task:** M9-05 is built (PR `m9/05-full-days`). Next: M9-06, from "Next batch" in `docs/ROADMAP.md`, the tasks that need nothing from bw.
+- **Last updated:** 2026-12-22 (M9-05)
 
 ## Now
 
@@ -48,6 +48,7 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 - Low-volume card (M5-03): when a muscle group you trained in the last four weeks gets under 5 sets two weeks running, check that Today shows "训练量提醒" under the workout row, that "找…动作" opens that group's exercises with a working back link, and that the × hides it on the iPhone and on another signed-in device until Monday.
 - Plateau analysis (M5-05): signed in to prod as a member of `ai`, with notifications on, finish a workout in which a lift stays under its best of three or more weeks ago (third workout since); check that "<动作> N 周没涨" arrives, a tap opens that exercise's page, and its plateau card shows "AI 为什么停滞" with numbers that match the card.
 - Usual breakfast (M9-04): once "它对你的了解" names your usual breakfast, open 饮食 between 05:00 and 11:00 before logging one: "还是常吃的早餐？" lists the foods you really eat, with the right portions, and "记一下" logs them.
+- Full days (M9-05): Progress → 从第一天起 → 它对你的了解 → 维持体重: the number of full days and of days left out matches your food log, and the energy figure is believable. If it is back under "还在学" and you know your maintenance energy, "我知道，直接填" sets it.
 - Rest habit (M9-04): Progress → 从第一天起 → 它对你的了解 → 组间实际休息. If it suggests a change, "计划休息加…" (or 减) changes the rests in your plan, "撤销" puts them back, and the next workout's rest timer uses the new length. No suggestion means your rests already match the plan.
 - Weekly report (M5-06): on Monday after 08:00, signed in to prod with notifications on, check that "上周总结" arrives, a tap opens Today, the card's figures match last week (workouts, days on target, weight change), its text reads naturally in Chinese, and the × hides it on every signed-in device until next Monday. A missed run can be repeated with `{ "job": "weekly" }` on the jobs function.
 - Coach eval (M6-01 and M6-05), about $0.2: start Docker Desktop, then in PowerShell `cd C:\dev\gainframe`, `git checkout main`, `git pull`, `pnpm install`, `pnpm db:up` and `pnpm --filter @gainframe/api db:migrate` (needs `apps\api\.env`, copied from `apps\api\.env.example` if missing); then the `aws login` and `$env:ANTHROPIC_API_KEY` steps of the report eval below, and `pnpm eval:coach --out C:\eval\coach-report.md`. The eval writes a made-up user to the local database only. Send the report file (it holds only the fixed questions, the made-up user's answers and the counts); a pass ticks M6-01 and M6-05 and covers the two learned-fact questions of M9-03, a failure leads to coach prompt v3.
@@ -65,7 +66,7 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 
 ## Follow-ups (noticed, not in scope yet)
 
-- Learned facts: a fact still being learned cannot be corrected yet (for example a maintenance energy the user already knows); "还在学" rows could open the same editor. Part of M9-05.
+- Full days (M9-05): the weekly report, the plateau analysis, the protein page and the coach's nutrition tool still average every logged day, so a partly logged day pulls their energy and protein down. The first, second and last build their days on the server (`readFoodDays`), and the report's facts are covered by `pnpm eval:summary`; change them after its first real run.
 - Timed and cardio (M1-14): a custom cardio exercise has no MET, so it shows only the machine's energy figure; a MET choice in the form could close that if bw wants it.
 - The exercise lookup prompt (M1-16) has no eval. A small `pnpm eval:lookup` could hold about 20 names with the expected answer: other names for built-in exercises (a gym's machine label, a brand, a Malay or Chinese name), real exercises missing from the library, and words that are not exercises.
 - Script size (M7-06): `packages/shared` now declares `"sideEffects": false` and the sample loads on its tap, which took 12 to 35 KB of compressed script off every page (now 390 to 478 KB; Settings 398 KB, `/about` 390 KB, Today 478 KB). The plan templates now load only on `/workout/templates`. The built-in exercise list is still in a 50 KB chunk every page loads; measure with Lighthouse again before deciding whether to split it. `/about` (0.044) and Settings (0.012) still shift a little, under Lighthouse's 0.1; not gated, since a gate would delay their largest paint.

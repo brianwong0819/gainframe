@@ -3,7 +3,8 @@ import type { MealType } from '../schemas/food.ts'
 import type { LocalDate } from '../schemas/row.ts'
 import { daysBetween, type DailyWeight } from './body-weight.ts'
 import { weightRate } from './energy-calibration.ts'
-import type { JourneyFoodDay } from './journey.ts'
+import { fullDays } from './full-days.ts'
+import type { LoggedFoodDay } from './journey.ts'
 import { type FactUse, type LearnedFact, learning } from './learned-facts.ts'
 import { addDays, foodKey } from './nutrition.ts'
 import { weekDates } from './week.ts'
@@ -14,33 +15,39 @@ const { minWeighIns, minSpanDays } = domainConfig.energyCalibration
 const mean = (values: readonly number[]) =>
   values.reduce((total, value) => total + value, 0) / values.length
 
-// The finished days with a meal from `days` days before `today` to yesterday,
-// oldest first.
-function loggedDays(foodDays: readonly JourneyFoodDay[], today: LocalDate, days: number) {
+// The full days (`fullDays`) from `days` days before `today` to yesterday,
+// oldest first, with how many partly logged days were left out.
+function finishedFullDays(foodDays: readonly LoggedFoodDay[], today: LocalDate, days: number) {
   const from = addDays(today, -days)
-  return foodDays
-    .filter(({ localDate, meals }) => meals > 0 && localDate >= from && localDate < today)
-    .toSorted((a, b) => a.localDate.localeCompare(b.localDate))
+  return fullDays(
+    foodDays
+      .filter(({ localDate }) => localDate >= from && localDate < today)
+      .toSorted((a, b) => a.localDate.localeCompare(b.localDate)),
+  )
 }
 
 /**
- * The energy the user maintains weight on: the mean intake of the logged
+ * The energy the user maintains weight on: the mean intake of the full
  * days of the last `energyDays` days less the weight trend over the same days
- * at `kcalPerKg`. It needs `energyMinFoodDays` logged days and the weigh-ins
+ * at `kcalPerKg`. It needs `energyMinFoodDays` full days and the weigh-ins
  * the energy target check needs (`weightRate`). It feeds the energy target,
  * which the M4-11 calibration already offers to change, so it carries no
  * action of its own.
  */
 export function maintenanceEnergy(input: {
   today: LocalDate
-  foodDays: readonly JourneyFoodDay[]
+  foodDays: readonly LoggedFoodDay[]
   weights: readonly DailyWeight[]
 }): LearnedFact<{ kcal: number; intakeKcal: number; kgPerWeek: number }> {
   const uses: FactUse[] = ['energyTarget']
-  const days = loggedDays(input.foodDays, input.today, config.energyDays)
+  const { full: days, partialDays } = finishedFullDays(
+    input.foodDays,
+    input.today,
+    config.energyDays,
+  )
   if (days.length < config.energyMinFoodDays) {
     return learning(uses, {
-      unit: 'foodDays',
+      unit: 'fullDays',
       have: days.length,
       need: config.energyMinFoodDays,
     })
@@ -65,7 +72,13 @@ export function maintenanceEnergy(input: {
   return {
     status: 'known',
     uses,
-    basis: { unit: 'foodDays', count: days.length, from: first.localDate, to: last.localDate },
+    basis: {
+      unit: 'fullDays',
+      count: days.length,
+      from: first.localDate,
+      to: last.localDate,
+      partialDays,
+    },
     value: {
       kcal: Math.round(intakeKcal - (rate.kgPerWeek * config.kcalPerKg) / 7),
       intakeKcal: Math.round(intakeKcal),
@@ -77,14 +90,19 @@ export function maintenanceEnergy(input: {
 
 /**
  * The mean protein of Saturdays and Sundays against the weekdays, over the
- * logged days of the last `proteinDays` days.
+ * full days of the last `proteinDays` days: a weekend dinner left unlogged is
+ * not a low-protein weekend.
  */
 export function weekendProtein(input: {
   today: LocalDate
-  foodDays: readonly JourneyFoodDay[]
+  foodDays: readonly LoggedFoodDay[]
 }): LearnedFact<{ weekendG: number; weekdayG: number }> {
   const uses: FactUse[] = ['proteinNudge']
-  const days = loggedDays(input.foodDays, input.today, config.proteinDays)
+  const { full: days, partialDays } = finishedFullDays(
+    input.foodDays,
+    input.today,
+    config.proteinDays,
+  )
   const isWeekend = (date: LocalDate) => weekDates(date).indexOf(date) >= 5
   const weekend = days.filter(({ localDate }) => isWeekend(localDate))
   const weekdays = days.filter(({ localDate }) => !isWeekend(localDate))
@@ -92,14 +110,14 @@ export function weekendProtein(input: {
   const last = days.at(-1)
   if (first === undefined || last === undefined || weekdays.length < config.proteinMinWeekdays) {
     return learning(uses, {
-      unit: 'foodDays',
+      unit: 'fullDays',
       have: weekdays.length,
       need: config.proteinMinWeekdays,
     })
   }
   if (weekend.length < config.proteinMinWeekend) {
     return learning(uses, {
-      unit: 'foodDays',
+      unit: 'fullDays',
       have: weekend.length,
       need: config.proteinMinWeekend,
     })
@@ -107,7 +125,13 @@ export function weekendProtein(input: {
   return {
     status: 'known',
     uses,
-    basis: { unit: 'foodDays', count: days.length, from: first.localDate, to: last.localDate },
+    basis: {
+      unit: 'fullDays',
+      count: days.length,
+      from: first.localDate,
+      to: last.localDate,
+      partialDays,
+    },
     value: {
       weekendG: Math.round(mean(weekend.map(({ proteinG }) => proteinG))),
       weekdayG: Math.round(mean(weekdays.map(({ proteinG }) => proteinG))),

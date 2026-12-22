@@ -152,6 +152,7 @@ export {
   weightTrend,
 } from './domain/body-weight.ts'
 export { type FoodCheck, foodCheck, proteinMet } from './domain/food-check.ts'
+export { fullDays, mainMealCount } from './domain/full-days.ts'
 export { type EnergyBalance, energyBalance } from './domain/energy-balance.ts'
 export {
   type EnergyCalibration,
