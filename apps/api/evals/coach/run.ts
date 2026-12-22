@@ -36,7 +36,7 @@ import {
   SCOPE_THRESHOLDS,
 } from './evaluate.ts'
 import { COACH_QUESTIONS } from './questions.ts'
-import { EVAL_TODAY, EVAL_USER_ID, evalUserDates, seedEvalUser } from './user.ts'
+import { EVAL_TODAY, EVAL_USER_ID, evalUserDates, isLocalDatabase, seedEvalUser } from './user.ts'
 
 const { values } = parseArgs({
   options: {
@@ -57,7 +57,7 @@ const list = (text: string) =>
 
 const log = createLogger({ release: 'eval' })
 const databaseUrl = parseDatabaseUrl(process.env)
-if (!['localhost', '127.0.0.1', '[::1]'].includes(new URL(databaseUrl).hostname)) {
+if (!isLocalDatabase(databaseUrl)) {
   throw new Error('eval:coach writes its fixed user to the local database only (pnpm db:up)')
 }
 const pool = createPool(databaseUrl, log)
