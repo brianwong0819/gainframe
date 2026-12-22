@@ -93,8 +93,9 @@ test('three rounds of A1/A2 rest only at the end of each round', async ({ page }
 
   // Splitting the pair makes both exercises standalone again.
   await page.getByRole('button', { name: '杠铃卧推 的选项' }).click()
-  await page.getByRole('dialog').getByRole('button', { name: '和「杠铃深蹲」拆开' }).click()
-  await page.getByRole('dialog').getByRole('button', { name: '关闭' }).click()
+  await dialog.getByRole('button', { name: '和「杠铃深蹲」拆开' }).click()
+  await expect(dialog.getByRole('button', { name: '和「杠铃深蹲」组成超级组' })).toBeVisible()
+  await dialog.getByRole('button', { name: '关闭' }).click()
   await expect(block).toBeHidden()
   await expect(bench.getByText('A1', { exact: true })).toBeHidden()
 })
@@ -117,6 +118,8 @@ test('a set of a later round asks before it is completed', async ({ page }) => {
   await page.getByRole('button', { name: '杠铃卧推 的选项' }).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('button', { name: '和「杠铃深蹲」组成超级组' }).click()
+  // The sheet turns to the superset, which moves its close button.
+  await expect(dialog.getByRole('heading', { name: '超级组 A' })).toBeVisible()
   await dialog.getByRole('button', { name: '关闭' }).click()
   await expect(dialog).toBeHidden()
 
