@@ -2,9 +2,9 @@
 
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
-- **Milestone:** every milestone up to M9 is built; M8 has not started. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** none. M4-18 (body measurements, bw 2026-12-22) is done, and so is the "Next batch" in `docs/ROADMAP.md`.
-- **Last updated:** 2026-12-22 (M4-18)
+- **Milestone:** every milestone up to M7 is built; M9 has five more tasks (M9-07 to M9-11) and M8 has not started. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
+- **Current task:** M9-07 (back after a break), the first of the "Next batch" in `docs/ROADMAP.md`, which gives the order of the ones after it.
+- **Last updated:** 2026-12-22 (next batch planned)
 
 ## Now
 
@@ -12,7 +12,7 @@ What each task built is in its PR and ROADMAP entry; how it works is in `docs/ar
 
 - **Live:** the app works offline, with optional sign-in (email or Google) and backup. A merge deploys dev, then prod (ADR-0009). AI calls go to Anthropic's API (ADR-0008) and only for the Cognito group `ai`.
 - **Built, waiting for bw to tick:** M1-13 field week (ended 2026-11-22 by bw's choice; its checklist below stays open), M3-03, M3-05, M3-06, M3-08, M3-10, M5-07, M6-01, M6-03 to M6-05, M7-06, M7-07 (its AWS console screenshots).
-- **Not started:** M3-09 (photos, bw), M7-08 (needs M3-09), M8 (its data file is downloaded by hand). The README's second version (M7-03) waits on the eval runs and real use.
+- **Not started:** M3-09 (photos, bw), M7-08 (needs M3-09), M8 (last in the next batch). The README's second version (M7-03) waits on the eval runs and real use.
 
 ## Field week checklist (pending iPhone checks)
 
@@ -69,7 +69,7 @@ Checks that earlier PRs left for bw on the iPhone. Each one is part of M1-13; a 
 
 ## Follow-ups (noticed, not in scope yet)
 
-- Body measurements (M4-18): the coach's tools, the weekly report and "Since day one" do not read them yet. Once bw has a few measuring days, a rule could compare the arms' and the waist's growth with the weight gain and say whether the gain is mostly muscle.
+- Body measurements (M4-18): the coach's tools, the weekly report and "Since day one" do not read them yet. M9-11 covers the coach.
 - Full days (M9-05): the weekly report, the plateau analysis, the protein page and the coach's nutrition tool still average every logged day, so a partly logged day pulls their energy and protein down. The first, second and last build their days on the server (`readFoodDays`), and the report's facts are covered by `pnpm eval:summary`; change them after its first real run.
 - Timed and cardio (M1-14): a custom cardio exercise has no MET, so it shows only the machine's energy figure; a MET choice in the form could close that if bw wants it.
 - The exercise lookup prompt (M1-16) has no eval. A small `pnpm eval:lookup` could hold about 20 names with the expected answer: other names for built-in exercises (a gym's machine label, a brand, a Malay or Chinese name), real exercises missing from the library, and words that are not exercises.
