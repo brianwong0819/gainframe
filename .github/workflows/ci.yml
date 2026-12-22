@@ -150,7 +150,7 @@ jobs:
         # Chromium one; names from apps/web/e2e/devices.ts.
         run: |
           if [ "${EVENT}" = "pull_request" ]; then
-            pnpm test:e2e --shard "${SHARD}" --project "iPhone SE" --project "Galaxy S24"
+            pnpm test:e2e --shard "${SHARD}" --project "iPhone SE" --project "iPhone 17e" --repeat-each 60 lost-taps
           else
             pnpm test:e2e --shard "${SHARD}"
           fi
