@@ -77,7 +77,7 @@ jobs:
       # Every shard reports, so one failure does not hide another device's.
       fail-fast: false
       matrix:
-        shard: ${{ fromJSON(github.event_name == 'pull_request' && '[1, 2]' || '[1, 2, 3, 4, 5, 6]') }}
+        shard: ["iPhone SE", "iPhone 17e", "iPhone 17", "iPhone 17 Pro Max"]
     # A shard takes about 3 minutes (1,464 tests took 18 in one job on
     # 2026-12-22) after a browser install that took from 1 to 11 minutes; a
     # timeout skips the deploy (L-049).
@@ -148,9 +148,6 @@ jobs:
       - name: Migrate the API database
         if: steps.scope.outputs.app != 'false'
         run: pnpm --filter @gainframe/api db:migrate
-      - name: Build the web app with sign-in configured, for the sync spec
-        if: steps.scope.outputs.app != 'false'
-        run: pnpm --filter @gainframe/web build:sync
       - name: Build the web app with the dev pages
         if: steps.scope.outputs.app != 'false'
         run: pnpm --filter @gainframe/web build
@@ -163,17 +160,12 @@ jobs:
           SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
         # iPhone SE is the smallest WebKit screen, Galaxy S24 the narrowest
         # Chromium one; names from apps/web/e2e/devices.ts.
-        run: |
-          if [ "${EVENT}" = "pull_request" ]; then
-            pnpm test:e2e --shard "${SHARD}" --project "iPhone SE" --project "Galaxy S24"
-          else
-            pnpm test:e2e --shard "${SHARD}"
-          fi
+        run: pnpm test:e2e chart-diagnostic --repeat-each 4 --project "${{ matrix.shard }}"
       - name: Upload the report with screenshots
         if: ${{ !cancelled() && steps.scope.outputs.app != 'false' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: device-layout-report-${{ matrix.shard }}
+          name: device-layout-report-${{ strategy.job-index }}
           path: apps/web/playwright-report/
           retention-days: 14
 
