@@ -3,8 +3,11 @@ import pg from 'pg'
 
 import { errorFields, type Logger } from '../log.ts'
 
-// Fail fast when the database is down instead of waiting for the OS TCP timeout.
-const CONNECTION_TIMEOUT_MS = 2000
+// Neon suspends the compute after five idle minutes, and the next connection
+// waits for it to wake: usually a few hundred milliseconds, now and then a few
+// seconds. Neon's guidance is 10 s or more; this still ends well before the
+// API function's 30 s timeout when the database is down.
+const CONNECTION_TIMEOUT_MS = 10_000
 
 export function createPool(databaseUrl: string, log: Logger): pg.Pool {
   const pool = new pg.Pool({

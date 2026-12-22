@@ -18,6 +18,13 @@ const SOURCES = [
   { key: 'sourceSgfoodid', href: 'https://go.gov.sg/termsofuse-hpbsgfoodid' },
 ] as const
 
+// The pages below Settings, as rows of one card.
+const LINKS = [
+  { key: 'weightSteps', href: '/settings/weight-steps' },
+  { key: 'diagnostics', href: '/settings/diagnostics' },
+  { key: 'about', href: '/about' },
+] as const
+
 export default function SettingsPage() {
   const t = useTranslations('settings')
   const tToday = useTranslations('today')
@@ -34,59 +41,40 @@ export default function SettingsPage() {
         <h2 className="text-label text-ink-3">{tLanguage('label')}</h2>
         <LanguageSwitch />
       </section>
-      <PressableLink
-        href="/settings/weight-steps"
-        className="flex items-center justify-between gap-12 rounded-group bg-surface p-16"
-      >
-        <span className="flex flex-col">
-          <span className="text-body text-ink">{t('weightSteps')}</span>
-          <span className="text-label text-ink-3">{t('weightStepsHint')}</span>
-        </span>
-        <span className="text-ink-3">
-          <Chevron direction="right" />
-        </span>
-      </PressableLink>
-      <PressableLink
-        href="/settings/diagnostics"
-        className="flex items-center justify-between gap-12 rounded-group bg-surface p-16"
-      >
-        <span className="flex flex-col">
-          <span className="text-body text-ink">{t('diagnostics')}</span>
-          <span className="text-label text-ink-3">{t('diagnosticsHint')}</span>
-        </span>
-        <span className="text-ink-3">
-          <Chevron direction="right" />
-        </span>
-      </PressableLink>
-      <PressableLink
-        href="/about"
-        className="flex items-center justify-between gap-12 rounded-group bg-surface p-16"
-      >
-        <span className="flex flex-col">
-          <span className="text-body text-ink">{t('about')}</span>
-          <span className="text-label text-ink-3">{t('aboutHint')}</span>
-        </span>
-        <span className="text-ink-3">
-          <Chevron direction="right" />
-        </span>
-      </PressableLink>
-      <details className="group rounded-group bg-surface">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-12 p-16 text-body text-ink [&::-webkit-details-marker]:hidden">
-          {t('dataSources')}
-          <span className="text-ink-3 group-open:rotate-90">
-            <Chevron direction="right" />
-          </span>
-        </summary>
-        <ul className="flex flex-col gap-8 px-16 pb-16 text-label text-ink-2">
-          {SOURCES.map(({ key, href }) => (
-            <li key={key}>
-              <a href={href} target="_blank" rel="noopener noreferrer" className="underline">
-                {t(key)}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </details>
+      <nav className="flex flex-col rounded-group bg-surface px-16">
+        {LINKS.map(({ key, href }) => (
+          <PressableLink
+            key={key}
+            href={href}
+            className="flex items-center justify-between gap-12 border-b border-line py-12"
+          >
+            <span className="flex flex-col">
+              <span className="text-body text-ink">{t(key)}</span>
+              <span className="text-label text-ink-3">{t(`${key}Hint`)}</span>
+            </span>
+            <span className="text-ink-3">
+              <Chevron direction="right" />
+            </span>
+          </PressableLink>
+        ))}
+        <details className="group">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-12 py-16 text-body text-ink [&::-webkit-details-marker]:hidden">
+            {t('dataSources')}
+            <span className="text-ink-3 group-open:rotate-90">
+              <Chevron direction="right" />
+            </span>
+          </summary>
+          <ul className="flex flex-col gap-8 pb-16 text-label text-ink-2">
+            {SOURCES.map(({ key, href }) => (
+              <li key={key}>
+                <a href={href} target="_blank" rel="noopener noreferrer" className="underline">
+                  {t(key)}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      </nav>
     </main>
   )
 }

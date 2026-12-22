@@ -262,7 +262,11 @@ export function ManualEntry() {
   const pastRows = (entries: PastFood[]) =>
     entries.map((food) => row(food, 'frequent', editOf(food)))
   const frequent = (foods ?? []).slice(0, domainConfig.frequentFoods)
-  const latest = recent.slice(0, domainConfig.frequentFoods)
+  // A food in the frequent list is not repeated under it.
+  const usual = new Set(frequent.map((food) => key(food.name)))
+  const latest = recent
+    .filter((food) => !usual.has(key(food.name)))
+    .slice(0, domainConfig.frequentFoods)
   // A saved food already in the frequent or recent list is listed there only.
   const listed = new Set([...frequent, ...latest].map((food) => key(food.name)))
   const mineUnlisted = mine.filter((food) => !listed.has(key(food.name)))

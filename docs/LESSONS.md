@@ -75,6 +75,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-078 · 2026-12-22 · sync · A sync now and then answered 500 on the first open after a break
+- **What happened:** bw's phone recorded three sync pulls and one push answered 500 between 2026-11-30 and 2026-12-22. Two of the four came 5 s after a 426, which does not touch the database, so theirs was the first query after a break. A database that takes 3 s to answer fails the old pool in a test; the production log lines have not been read.
+- **Root cause:** the pool gave a new connection 2 s, chosen to fail fast when the database is down. Neon suspends its compute after five idle minutes, and waking it can take a few seconds; Neon's guidance is 10 s or more. Looking into it showed a second fault: Drizzle's message for a failed query ends with the query's parameters, so `errorFields` could log a user's rows, and it did not log the connection error behind the message.
+- **Fix:** PR `m2/database-wake`: 10 s for a connection; `errorFields` logs the SQL without its parameters, and the cause's name, message and code.
+- **Prevention:** `client.int.test.ts` connects through a proxy that answers after 3 s; `log.test.ts` checks that a failed query's parameters and a Postgres message's values stay out of the log.
+- **Status:** guarded
+
 ### L-077 · 2026-12-22 · ci · The exercise library outgrew the largest screenshot WebKit can take
 - **What happened:** `layout.spec.ts` "exercises (dark)" failed on `main` twice in two days, on iPhone 17 and iPhone 17e, with "Cannot take screenshot larger than 32767 pixels", and skipped the deploy each time.
 - **Root cause:** since the holds and cardio entries (M1-14) the loaded library is 11,407 px tall, 34,221 device pixels at 3x. The test passed only when the picture was taken before the list had loaded. Pull requests run iPhone SE, which is 2x, so none of them showed it.

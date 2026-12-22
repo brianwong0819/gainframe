@@ -100,6 +100,16 @@ export function TodayProteinCard({
         onEditTargets={() => {
           setEditingTargets(true)
         }}
+        action={
+          habits.foods.length === 0 ? (
+            <PressableLink
+              href="/food/add"
+              className="rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink"
+            >
+              {t('addManual')}
+            </PressableLink>
+          ) : undefined
+        }
       >
         {gap > 0 && fill.length > 0 && (
           <div className="flex flex-col gap-8 border-t border-line pt-12">
@@ -151,14 +161,6 @@ export function TodayProteinCard({
               ))}
             </ul>
           </div>
-        )}
-        {habits.foods.length === 0 && (
-          <PressableLink
-            href="/food/add"
-            className="self-start rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink"
-          >
-            {t('addManual')}
-          </PressableLink>
         )}
       </DayCard>
       <TargetsSheet

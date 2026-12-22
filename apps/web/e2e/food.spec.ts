@@ -208,7 +208,12 @@ test('a frequent food is logged in one tap and undone, and a meal is edited', as
   // Eaten on one day only, the food is not frequent yet: the row stays hidden.
   await expect(page.getByRole('heading', { name: '常吃' })).toBeHidden()
   await seedEarlierMeals(page, '鸡胸肉')
-  await page.reload()
+  // Now frequent, it is listed under "常吃" only, not again under "最近".
+  await page.goto('/food/add')
+  await expect(page.getByRole('heading', { name: '常吃' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '最近' })).toBeHidden()
+  await expect(page.getByRole('listitem').filter({ hasText: '鸡胸肉' })).toHaveCount(1)
+  await page.goto('/food')
 
   await page.getByRole('button', { name: '记一份鸡胸肉' }).click()
   await expect(page.getByText('已记入 鸡胸肉')).toBeVisible()

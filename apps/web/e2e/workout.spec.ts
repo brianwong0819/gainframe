@@ -248,3 +248,28 @@ test('the Workout tab shows the workout in progress, then the week it counts for
   await expect(week).toContainText('1 次 · 2 组')
   await expect(week.getByRole('listitem', { name: /，已训练$/ })).toHaveCount(1)
 })
+
+test('the next exercise scrolls out from under the set panel when it starts', async ({ page }) => {
+  await page.goto('/workout')
+  await page.getByRole('button', { name: '开始训练' }).click()
+  for (const name of ['平板支撑', '爬楼机']) {
+    await page.getByRole('button', { name: '添加动作' }).click()
+    await page.getByRole('searchbox').fill(name)
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: new RegExp(`^${name}`) })
+      .click()
+    await expect(page.getByRole('dialog')).toBeHidden()
+  }
+  const panel = page.locator('.set-panel')
+  await expect(panel).toContainText('平板支撑')
+  await panel.getByRole('button', { name: '完成第 1 组' }).click()
+  await expect(panel).toContainText('爬楼机')
+  await expect
+    .poll(async () => {
+      const row = await page.locator('[data-selected-set]').boundingBox()
+      const dock = await panel.boundingBox()
+      return row !== null && dock !== null && row.y > 0 && row.y + row.height <= dock.y
+    })
+    .toBe(true)
+})

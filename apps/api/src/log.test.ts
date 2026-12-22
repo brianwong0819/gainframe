@@ -1,3 +1,5 @@
+import { DrizzleQueryError } from 'drizzle-orm/errors'
+import pg from 'pg'
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
@@ -56,6 +58,30 @@ describe('errorFields', () => {
 
     expect(fields).toMatchObject({ errorName: 'TypeError', errorMessage: 'bad input' })
     expect(fields.stack).toContain('bad input')
+  })
+
+  it("logs a failed query's SQL and cause, never its parameters", () => {
+    const cause = Object.assign(new Error('read ECONNRESET'), { code: 'ECONNRESET' })
+    const fields = errorFields(
+      new DrizzleQueryError('select * from meals where user_id = $1', ['user-42'], cause),
+    )
+
+    expect(fields).toMatchObject({
+      errorMessage: 'Failed query: select * from meals where user_id = $1',
+      causeMessage: 'read ECONNRESET',
+      causeCode: 'ECONNRESET',
+    })
+    expect(fields.stack).toContain('log.test.ts')
+    expect(JSON.stringify(fields)).not.toContain('user-42')
+  })
+
+  it('names a Postgres error by its code, since its message can quote a value', () => {
+    const cause = new pg.DatabaseError('invalid input syntax for type uuid: "oats"', 50, 'error')
+    cause.code = '22P02'
+    const fields = errorFields(new DrizzleQueryError('select 1', [], cause))
+
+    expect(fields).toMatchObject({ causeMessage: null, causeCode: '22P02' })
+    expect(JSON.stringify(fields)).not.toContain('oats')
   })
 
   it('describes a thrown value that is not an Error', () => {

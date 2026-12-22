@@ -8,7 +8,7 @@ import { BackLink } from '@/ui/back-link'
 export default function PhotoEstimatePage() {
   const t = useTranslations('food')
   return (
-    <main className="flex flex-col gap-20">
+    <main className="flex flex-col gap-8">
       <BackLink href="/food" label={t('title')} />
       <PhotoEstimate />
     </main>
