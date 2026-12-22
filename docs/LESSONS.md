@@ -75,6 +75,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-076 · 2026-12-22 · ci · The exercise library outgrew the largest screenshot WebKit can take
+- **What happened:** `layout.spec.ts` "exercises (dark)" failed on `main` twice in two days, on iPhone 17 and iPhone 17e, with "Cannot take screenshot larger than 32767 pixels", and skipped the deploy each time.
+- **Root cause:** since the holds and cardio entries (M1-14) the loaded library is 11,407 px tall, 34,221 device pixels at 3x. The test passed only when the picture was taken before the list had loaded. Pull requests run iPhone SE, which is 2x, so none of them showed it.
+- **Fix:** PR `m7/steady-summary-button` ends every layout screenshot at the limit; the layout checks before it still cover the whole page.
+- **Prevention:** the clip holds for any page length. That the checks can run before a page's list has loaded is a follow-up in `docs/STATUS.md`.
+- **Status:** guarded
+
 ### L-075 · 2026-12-22 · ui · A tap on the summary's "完成" did nothing now and then
 - **What happened:** `history.spec.ts` and `superset.spec.ts` failed about once in three runs of `main`, on a different iPhone each time, and each failure skipped the deploy. The tap on "完成" left the summary open, or the second tap on "加一组" added no set.
 - **Root cause:** measured on CI's WebKit (#352, 240 runs, 4 lost taps): the button moved between press and release, 3 to 5 ms apart, so the release landed on what took its place. On the summary the milestone line is read last and pushed "完成" down 70 px, because the button stood outside the `SettleGate`; a user's tap could be lost the same way. "加一组" moves down one row by design when a set is added, and the test tapped it again 50 ms later.
