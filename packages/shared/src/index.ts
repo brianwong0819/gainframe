@@ -104,6 +104,7 @@ export {
 } from './domain/rest.ts'
 export {
   earlierRoundToDo,
+  leadingWarmUps,
   type GroupChange,
   type GroupedItem,
   linkedWithNext,
@@ -355,6 +356,14 @@ export {
   type TimedSetValues,
   toMeters,
 } from './domain/timed-set.ts'
+export {
+  type NumberedSet,
+  numberSets,
+  warmUpOffer,
+  warmUpRestS,
+  type WarmUpSlot,
+  type WarmUpValues,
+} from './domain/warm-up.ts'
 export { bodyWeightOn, type CardioEnergy, cardioEnergy, cardioMet } from './domain/cardio-energy.ts'
 export {
   bestWeightKg,
@@ -370,6 +379,7 @@ export {
   setsFollowingWeight,
   setsTakingWeight,
   type SetValues,
+  withoutWarmUps,
   totalVolumeKg,
 } from './domain/workout.ts'
 export {

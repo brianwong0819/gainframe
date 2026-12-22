@@ -125,9 +125,8 @@ function Ring({ state, size }: { state: RestState; size: 'large' | 'small' }) {
 export interface NextSet {
   set: WorkoutSet
   name: string
-  n: number
-  // How many sets the exercise has, for "set 2/3".
-  of: number
+  // "Set 2/3" or "Warm-up 1/3".
+  place: string
   // The set as the complete button reads it ("60 kg × 8", "+10 kg × 0:45").
   text: string
 }
@@ -169,7 +168,7 @@ export function RestPanel({
           <span className="flex min-w-0 flex-col">
             <span className="text-label text-ink-3">{t('restNext')}</span>
             <span className="truncate text-body font-semibold text-ink">
-              {next.name} · {t('colSet')} {next.n}/{next.of}
+              {next.name} · {next.place}
             </span>
           </span>
           <span className="num shrink-0 text-body text-ink">{next.text}</span>

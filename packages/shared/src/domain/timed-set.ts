@@ -2,6 +2,7 @@ import { domainConfig } from '../config.ts'
 import type { LogType } from '../schemas/exercise.ts'
 import type { WeightUnit, WorkoutSet } from '../schemas/workout.ts'
 import { stepToGrid } from './weight-unit.ts'
+import { withoutWarmUps } from './workout.ts'
 
 // Timed and cardio sets (M1-14): their clock text, typed time, stepper taps,
 // distance units and the values a new set starts from.
@@ -149,7 +150,8 @@ export function nextTimedValues(
   previous: readonly WorkoutSet[],
   current: readonly WorkoutSet[],
 ): TimedSetValues {
-  const timed = (sets: readonly WorkoutSet[]) => sets.filter((set) => set.durationS !== null)
+  const timed = (sets: readonly WorkoutSet[]) =>
+    withoutWarmUps(sets).filter((set) => set.durationS !== null)
   const last = timed(previous)
   const mine = timed(current)
   const source = last[mine.length] ?? mine.at(-1) ?? last.at(-1)

@@ -25,12 +25,13 @@ function items(...groups: (number | null)[]): GroupedItem[] {
   }))
 }
 
-function sets(slotId: string, count: number, done = 0): (RoundSet & { id: string })[] {
+function sets(slotId: string, count: number, done = 0, warmUps = 0): (RoundSet & { id: string })[] {
   return Array.from({ length: count }, (_, position) => ({
     id: `${slotId}-${String(position + 1)}`,
     workoutExerciseId: slotId,
     position,
     completedAt: position < done ? '2026-11-14T10:00:00.000Z' : null,
+    kind: position < warmUps ? 'warmup' : 'working',
   }))
 }
 
@@ -61,8 +62,44 @@ describe('setOrder', () => {
   })
 })
 
+describe('setOrder with warm-ups', () => {
+  const order = (...lists: ReturnType<typeof sets>[]) =>
+    setOrder(items(...lists.map(() => 0)).map((slot, n) => ({ slot, sets: lists[n] ?? [] }))).map(
+      ({ id }) => id,
+    )
+
+  it('puts the leading warm-ups of a superset before its first round', () => {
+    expect(order(sets('s0', 4, 0, 2), sets('s1', 3, 0, 1))).toEqual([
+      's0-1',
+      's0-2',
+      's1-1',
+      's0-3',
+      's1-2',
+      's0-4',
+      's1-3',
+    ])
+  })
+
+  it('leaves a warm-up after a working set in its round', () => {
+    const late = sets('s0', 2).map((set, n) => ({
+      ...set,
+      kind: n === 1 ? ('warmup' as const) : set.kind,
+    }))
+    expect(order(late, sets('s1', 2))).toEqual(['s0-1', 's1-1', 's0-2', 's1-2'])
+  })
+})
+
 describe('restSlotAfter', () => {
   const slots = items(0, 0, null)
+
+  it('rests after a warm-up and keeps the rounds together', () => {
+    const warming = [...sets('s0', 5, 1, 2), ...sets('s1', 3)]
+    expect(restSlotAfter(slots, warming, 's0', 0)).toBe('s1')
+    const roundOne = [...sets('s0', 5, 3, 2), ...sets('s1', 3)]
+    expect(restSlotAfter(slots, roundOne, 's0', 2)).toBeNull()
+    const roundDone = [...sets('s0', 5, 3, 2), ...sets('s1', 3, 1)]
+    expect(restSlotAfter(slots, roundDone, 's1', 0)).toBe('s1')
+  })
 
   it('starts the rest only after the last set of a round', () => {
     const roundOne = [...sets('s0', 3, 1), ...sets('s1', 3), ...sets('s2', 3)]
@@ -106,6 +143,14 @@ describe('earlierRoundToDo', () => {
     const third = [...sets('s0', 3), ...sets('s1', 3), ...sets('s2', 3, 1)]
     expect(earlierRoundToDo(slots, third, 's2', 2)).toBe(2)
     expect(earlierRoundToDo(slots, third, 's2', 1)).toBeNull()
+  })
+
+  it('names the warm-ups as round 0', () => {
+    const warming = [...sets('s2', 5, 1, 2)]
+    expect(earlierRoundToDo(slots, warming, 's2', 2)).toBe(0)
+    const working = [...sets('s2', 5, 2, 2)]
+    expect(earlierRoundToDo(slots, working, 's2', 2)).toBeNull()
+    expect(earlierRoundToDo(slots, working, 's2', 3)).toBe(1)
   })
 
   it('ignores the sets of other exercises', () => {

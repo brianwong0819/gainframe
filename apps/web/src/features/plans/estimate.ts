@@ -7,6 +7,7 @@ import {
   type PlanTemplate,
   type WorkoutSet,
   restSeconds,
+  warmUpRestS,
 } from '@gainframe/shared'
 
 import { findLibraryEntry } from '../exercises/library'
@@ -56,27 +57,35 @@ export function estimateDayS(items: readonly EstimatedItem[], custom: readonly E
 
 interface RemainingSlot {
   slot: Pick<EstimatedItem, 'exerciseId' | 'restS' | 'supersetGroup'>
-  sets: readonly Pick<WorkoutSet, 'completedAt' | 'durationS'>[]
+  sets: readonly Pick<WorkoutSet, 'completedAt' | 'durationS' | 'kind'>[]
 }
 
 // The time left in a workout, in seconds: its sets not done yet. A hold or
-// cardio set counts its own time, or its first time while it has none.
+// cardio set counts its own time, or its first time while it has none; the rest
+// after a warm-up is short.
 export function estimateRemainingS(
   slots: readonly RemainingSlot[],
   custom: readonly Exercise[],
 ): number {
   return estimateDurationS(
-    slots.map(({ slot, sets }) => {
-      const open = sets.filter((set) => set.completedAt === null)
+    slots.flatMap(({ slot, sets }) => {
       const { restS, workS } = timedItem(slot, custom)
+      const toDo = sets.filter((set) => set.completedAt === null)
+      const open = toDo.filter(({ kind }) => kind !== 'warmup')
+      // Warm-ups are done before a superset's rounds, on their own.
+      const warmUps = {
+        sets: toDo.length - open.length,
+        supersetGroup: null,
+        restS: warmUpRestS(restS),
+      }
       const item = { sets: open.length, supersetGroup: slot.supersetGroup, restS }
-      if (workS === undefined || open.length === 0) return item
+      if (workS === undefined || open.length === 0) return [warmUps, item]
       // The open sets' mean time, so that `sets × workS` is their total.
       const total = open.reduce(
         (sum, { durationS }) => sum + (durationS !== null && durationS > 0 ? durationS : workS),
         0,
       )
-      return { ...item, workS: total / open.length }
+      return [warmUps, { ...item, workS: total / open.length }]
     }),
   )
 }

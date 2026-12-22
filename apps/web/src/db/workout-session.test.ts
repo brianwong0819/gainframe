@@ -6,6 +6,8 @@ import { fromKg, toKg } from '@gainframe/shared'
 import { createProgressionSettingStore } from './progression-settings'
 import { createRepositories, type Repositories } from './repositories'
 import { GainframeDb } from './schema'
+import { createWeightStepStore } from './weight-steps'
+import { createWeightUnitStore } from './weight-units'
 import { createWorkoutSession, type WorkoutSession } from './workout-session'
 
 const BENCH = '01960000-0000-7000-8000-000000000001'
@@ -753,62 +755,62 @@ describe('timed and cardio sets', () => {
   })
 })
 
+const builtIn = (n: number) => `00000000-0000-7000-8000-${String(n).padStart(12, '0')}`
+const BARBELL = builtIn(1)
+const DUMBBELL = builtIn(3)
+const ROW = builtIn(17)
+const CURL = builtIn(33)
+const TREADMILL = builtIn(165)
+
+// A plan day's workout: each exercise with three sets of 8 to 12 reps.
+async function startDay(items: { exerciseId: string; supersetGroup?: number }[]) {
+  const plan = await repos.plans.create({ name: 'Plan', activatedAt: null })
+  const day = await repos.planDays.create({ planId: plan.id, name: 'Day', position: 0 })
+  for (const [position, { exerciseId, supersetGroup = null }] of items.entries()) {
+    await repos.planItems.create({
+      planId: plan.id,
+      planDayId: day.id,
+      exerciseId,
+      position,
+      supersetGroup,
+      targetSets: 3,
+      repsMin: 8,
+      repsMax: 12,
+      restS: 75,
+      note: 'Seat at 4',
+    })
+  }
+  await session.startFromPlanDay(day.id, ZONE)
+}
+
+// Each slot as "exercise: done or planned sets", with its superset group.
+async function slots() {
+  const state = await session.loadActive()
+  return (state?.slots ?? []).map(({ slot, sets }) => ({
+    slot,
+    sets,
+    shape: [
+      slot.exerciseId,
+      sets.map(({ completedAt }) => (completedAt === null ? 'o' : 'x')).join(''),
+      slot.supersetGroup,
+    ],
+  }))
+}
+const shapes = async () => (await slots()).map(({ shape }) => shape)
+async function slotOf(exerciseId: string) {
+  const found = (await slots()).find(({ slot }) => slot.exerciseId === exerciseId)
+  if (found === undefined) throw new Error(`No slot for ${exerciseId}`)
+  return found
+}
+async function completeNext(exerciseId: string) {
+  const next = (await slots())
+    .filter(({ slot }) => slot.exerciseId === exerciseId)
+    .flatMap(({ sets }) => sets)
+    .find(({ completedAt }) => completedAt === null)
+  await complete(next?.id ?? '', 60, 10)
+}
+
 describe('swapExercise', () => {
-  const builtIn = (n: number) => `00000000-0000-7000-8000-${String(n).padStart(12, '0')}`
-  const BARBELL = builtIn(1)
-  const DUMBBELL = builtIn(3)
-  const ROW = builtIn(17)
-  const CURL = builtIn(33)
-  const TREADMILL = builtIn(165)
-
-  // A plan day's workout: each exercise with three sets of 8 to 12 reps.
-  async function startDay(items: { exerciseId: string; supersetGroup?: number }[]) {
-    const plan = await repos.plans.create({ name: 'Plan', activatedAt: null })
-    const day = await repos.planDays.create({ planId: plan.id, name: 'Day', position: 0 })
-    for (const [position, { exerciseId, supersetGroup = null }] of items.entries()) {
-      await repos.planItems.create({
-        planId: plan.id,
-        planDayId: day.id,
-        exerciseId,
-        position,
-        supersetGroup,
-        targetSets: 3,
-        repsMin: 8,
-        repsMax: 12,
-        restS: 75,
-        note: 'Seat at 4',
-      })
-    }
-    await session.startFromPlanDay(day.id, ZONE)
-  }
-
-  // Each slot as "exercise: done or planned sets", with its superset group.
-  async function slots() {
-    const state = await session.loadActive()
-    return (state?.slots ?? []).map(({ slot, sets }) => ({
-      slot,
-      sets,
-      shape: [
-        slot.exerciseId,
-        sets.map(({ completedAt }) => (completedAt === null ? 'o' : 'x')).join(''),
-        slot.supersetGroup,
-      ],
-    }))
-  }
-  const shapes = async () => (await slots()).map(({ shape }) => shape)
-  async function slotOf(exerciseId: string) {
-    const found = (await slots()).find(({ slot }) => slot.exerciseId === exerciseId)
-    if (found === undefined) throw new Error(`No slot for ${exerciseId}`)
-    return found
-  }
-  async function completeNext(exerciseId: string) {
-    const next = (await slots())
-      .filter(({ slot }) => slot.exerciseId === exerciseId)
-      .flatMap(({ sets }) => sets)
-      .find(({ completedAt }) => completedAt === null)
-    await complete(next?.id ?? '', 60, 10)
-  }
-
   it('replaces an exercise not started, with its sets, rep range, rest and note', async () => {
     await startDay([{ exerciseId: BARBELL }, { exerciseId: ROW }])
     const { slot } = await slotOf(BARBELL)
@@ -968,5 +970,197 @@ describe('swapExercise', () => {
     await completeNext(DUMBBELL)
     await session.undoSwap(swap)
     expect(await shapes()).toEqual([[DUMBBELL, 'xoo', null]])
+  })
+})
+
+describe('warm-up sets', () => {
+  // A plan day of `items` started after a workout with `lastKg` for each exercise.
+  async function startAfter(lastKg: Record<string, number>, items: Parameters<typeof startDay>[0]) {
+    const earlier = await session.start(ZONE)
+    for (const [exerciseId, weightKg] of Object.entries(lastKg)) {
+      const { id } = await session.addExercise(earlier.id, exerciseId)
+      for (let n = 0; n < 3; n += 1) {
+        if (n > 0) await session.addSet(id)
+        const open = (await slotOf(exerciseId)).sets.find(({ completedAt }) => completedAt === null)
+        await complete(open?.id ?? '', weightKg, 9)
+      }
+    }
+    await session.finish(earlier.id)
+    advance(86_400_000)
+    await startDay(items)
+  }
+  const kinds = async (exerciseId: string) =>
+    (await slotOf(exerciseId)).sets.map(({ kind, weightKg, reps }) => [kind, weightKg, reps])
+  const offers = async () =>
+    (await session.loadActive())?.slots.map(({ warmUps }) =>
+      warmUps.map(({ weightKg, reps }) => [weightKg, reps]),
+    )
+  const addTo = async (exerciseId: string) => session.addWarmUps((await slotOf(exerciseId)).slot.id)
+  const working = ['working', 100, 9]
+  const ramp = [
+    ['warmup', 40, 8],
+    ['warmup', 60, 5],
+    ['warmup', 80, 3],
+  ]
+
+  it('puts the offered sets first, once, and takes them out again', async () => {
+    await startAfter({ [BARBELL]: 100, [DUMBBELL]: 30 }, [
+      { exerciseId: BARBELL },
+      { exerciseId: DUMBBELL },
+    ])
+    expect(await offers()).toEqual([ramp.map(([, ...values]) => values), [[22, 5]]])
+    await Promise.all([addTo(BARBELL), addTo(BARBELL)])
+    expect(await kinds(BARBELL)).toEqual([...ramp, working, working, working])
+    expect((await offers())?.[0]).toEqual([])
+
+    await session.removeWarmUps((await slotOf(BARBELL)).slot.id)
+    expect(await kinds(BARBELL)).toEqual([working, working, working])
+    await addTo(BARBELL)
+    expect(await kinds(BARBELL)).toEqual([...ramp, working, working, working])
+  })
+
+  it('does not carry a warm-up weight to working sets without one', async () => {
+    await startDay([{ exerciseId: BARBELL }])
+    const { slot, sets } = await slotOf(BARBELL)
+    await session.setWeight(sets[0]?.id ?? '', 100)
+    await session.addWarmUps(slot.id)
+    const [warmUp, , , first] = (await slotOf(BARBELL)).sets
+    await session.completeSet(warmUp?.id ?? '')
+    expect((await kinds(BARBELL)).map(([, kg]) => kg)).toEqual([40, 60, 80, 100, 0, 0])
+    await session.completeSet(first?.id ?? '')
+    expect((await kinds(BARBELL)).map(([, kg]) => kg)).toEqual([40, 60, 80, 100, 100, 100])
+  })
+
+  it("follows the exercise's unit and the user's own step", async () => {
+    await startAfter({ [BARBELL]: toKg(225, 'lb') }, [{ exerciseId: BARBELL }])
+    await createWeightUnitStore(db, repos).set(BARBELL, 'lb')
+    const pounds = async () => (await offers())?.[0]?.map(([kg]) => fromKg(kg ?? 0, 'lb'))
+    expect(await pounds()).toEqual([90, 135, 180])
+    await createWeightStepStore(db, repos).set('barbell', 'lb', 10)
+    expect(await pounds()).toEqual([90, 130, 180])
+  })
+
+  it('rests briefly after a warm-up and keeps completed ones when the rest are removed', async () => {
+    await startAfter({ [BARBELL]: 100 }, [{ exerciseId: BARBELL }])
+    await addTo(BARBELL)
+    const [first] = (await slotOf(BARBELL)).sets
+    const workout = await session.completeSet(first?.id ?? '')
+    expect(Date.parse(workout.restEndsAt ?? '') - clock.getTime()).toBe(60_000)
+    await session.removeWarmUps((await slotOf(BARBELL)).slot.id)
+    expect((await kinds(BARBELL)).map(([kind]) => kind)).toEqual([
+      'warmup',
+      'working',
+      'working',
+      'working',
+    ])
+    expect((await offers())?.[0]).toEqual([])
+  })
+
+  it('does not let last time’s warm-ups take the place of working sets', async () => {
+    await startAfter({ [BARBELL]: 100 }, [{ exerciseId: BARBELL }])
+    await addTo(BARBELL)
+    for (const { id, weightKg, reps } of (await slotOf(BARBELL)).sets) {
+      await complete(id, weightKg, reps)
+    }
+    const workout = await session.findActive()
+    await session.finish(workout?.id ?? '')
+    advance(86_400_000)
+    await session.startFromPlanDay(workout?.planDayId ?? '', ZONE)
+    expect(await kinds(BARBELL)).toEqual([working, working, working])
+    expect((await offers())?.[0]).toHaveLength(3)
+  })
+
+  it('reads last time from the last workout with more than warm-ups', async () => {
+    await startAfter({ [BARBELL]: 100 }, [{ exerciseId: BARBELL }])
+    await addTo(BARBELL)
+    for (let n = 0; n < 3; n += 1) await completeNext(BARBELL)
+    const workout = await session.findActive()
+    await session.finish(workout?.id ?? '')
+    advance(86_400_000)
+    await session.startFromPlanDay(workout?.planDayId ?? '', ZONE)
+    expect(await kinds(BARBELL)).toEqual([working, working, working])
+  })
+
+  it('leaves the working sets alone when a done warm-up is corrected', async () => {
+    await startDay([{ exerciseId: BARBELL }])
+    const { slot, sets } = await slotOf(BARBELL)
+    await session.setWeight(sets[0]?.id ?? '', 100)
+    await session.addWarmUps(slot.id)
+    const [warmUp, second] = (await slotOf(BARBELL)).sets
+    await session.setWeight(warmUp?.id ?? '', 0)
+    await session.setWeight(second?.id ?? '', 0)
+    await session.completeSet(warmUp?.id ?? '')
+    await session.setWeight(warmUp?.id ?? '', 20)
+    expect((await kinds(BARBELL)).map(([, kg]) => kg)).toEqual([20, 20, 80, 100, 0, 0])
+  })
+
+  it('counts a done set marked as a warm-up later on as a round of a swap', async () => {
+    await startDay([
+      { exerciseId: BARBELL, supersetGroup: 0 },
+      { exerciseId: ROW, supersetGroup: 0 },
+    ])
+    for (const exerciseId of [BARBELL, ROW, BARBELL, ROW]) await completeNext(exerciseId)
+    const { slot, sets } = await slotOf(BARBELL)
+    await repos.workoutSets.update(sets[1]?.id ?? '', { kind: 'warmup' })
+    await session.swapExercise(slot.id, DUMBBELL)
+    expect(await shapes()).toEqual([
+      [BARBELL, 'xx', 0],
+      [ROW, 'xx', 0],
+      [DUMBBELL, 'o', 1],
+      [ROW, 'o', 1],
+    ])
+  })
+
+  it('adds no rounds to a superset joined or swapped after warm-ups', async () => {
+    await startAfter({ [BARBELL]: 100, [ROW]: 50 }, [{ exerciseId: BARBELL }, { exerciseId: ROW }])
+    await addTo(BARBELL)
+    await session.linkWithNext((await slotOf(BARBELL)).slot.id, true)
+    expect(await shapes()).toEqual([
+      [BARBELL, 'oooooo', 0],
+      [ROW, 'ooo', 0],
+    ])
+    // The warm-ups and the first round, then the row's machine is taken.
+    for (let n = 0; n < 4; n += 1) await completeNext(BARBELL)
+    await completeNext(ROW)
+    const before = await shapes()
+    const swap = await session.swapExercise((await slotOf(ROW)).slot.id, CURL)
+    expect(await shapes()).toEqual([
+      [BARBELL, 'xxxx', 0],
+      [ROW, 'x', 0],
+      [BARBELL, 'oo', 1],
+      [CURL, 'oo', 1],
+    ])
+    const later = (await session.loadActive())?.slots[2]
+    expect(later?.previous).toHaveLength(2)
+    await session.undoSwap(swap)
+    expect(await shapes()).toEqual(before)
+    expect((await kinds(BARBELL)).map(([kind]) => kind)).toEqual([
+      'warmup',
+      'warmup',
+      'warmup',
+      'working',
+      'working',
+      'working',
+    ])
+  })
+
+  it('keeps a superset whole when an exercise is swapped after its warm-ups', async () => {
+    await startAfter({ [BARBELL]: 100 }, [
+      { exerciseId: ROW, supersetGroup: 0 },
+      { exerciseId: BARBELL, supersetGroup: 0 },
+      { exerciseId: CURL },
+    ])
+    await addTo(BARBELL)
+    for (let n = 0; n < 3; n += 1) await completeNext(BARBELL)
+    const before = await shapes()
+    const swap = await session.swapExercise((await slotOf(BARBELL)).slot.id, DUMBBELL)
+    expect(await shapes()).toEqual([
+      [BARBELL, 'xxx', null],
+      [ROW, 'ooo', 0],
+      [DUMBBELL, 'ooo', 0],
+      [CURL, 'ooo', null],
+    ])
+    await session.undoSwap(swap)
+    expect(await shapes()).toEqual(before)
   })
 })

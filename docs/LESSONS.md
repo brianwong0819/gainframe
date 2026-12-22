@@ -87,6 +87,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-086 · 2026-12-22 · workout · A warm-up logged last time took a working set's place
+- **What happened:** found while planning M9-09: the next workout copied last time's sets by index, so a plan day of three sets after a workout with three warm-ups would have started with three warm-ups and no working set. A completed warm-up also gave its weight to the working sets that had none.
+- **Root cause:** `nextSetValues`, `setsTakingWeight` and the superset rounds treated every set of a slot alike. Warm-ups were rare, because each was marked by hand, so nobody met it.
+- **Fix:** PR `m9/09-warm-up-sets`: the prefill counts sets without warm-ups, a warm-up's weight stays its own, and leading warm-ups are not rounds.
+- **Prevention:** tests for each (`workout.test.ts`, `superset.test.ts`, `workout-session.test.ts`); "Tests" in `docs/conventions.md` asks for a case with warm-ups before the working sets.
+- **Status:** guarded for these readers, documented for the next
+
 ### L-085 · 2026-12-22 · workout · Splitting a superset broke readers that took a slot for a whole workout
 - **What happened:** `/code-review` on M9-08, before the PR: a superset swapped mid-way gives its partner a second slot in the same workout. The plateau rule then counted one workout as two, and the last-time column and the prefill of the partner's later rounds started again from last time's first set.
 - **Root cause:** the schema allows an exercise twice in a workout, but `latestSlots` and the prefill were written and tested with one slot each. The swap's own tests checked its rows, not the rules that read them.

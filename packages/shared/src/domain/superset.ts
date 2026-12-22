@@ -3,6 +3,13 @@
 // The same rules serve workout slots and plan items. Callers pass live rows
 // only; a group left with one live member is a standalone exercise.
 
+//
+// The warm-ups before a slot's first other set are no rounds of their own: they
+// count back from round 0, so members with more or fewer of them still start
+// the first round together. A warm-up later in the slot is a set like any other.
+
+import type { SetKind } from '../schemas/workout.ts'
+
 export interface GroupedItem {
   id: string
   position: number
@@ -13,11 +20,27 @@ export interface RoundSet {
   workoutExerciseId: string
   position: number
   completedAt: string | null
+  kind: SetKind
 }
 
 export interface GroupChange {
   id: string
   supersetGroup: number | null
+}
+
+// How many warm-ups come before the first other set of a slot's sets in order.
+export function leadingWarmUps(sets: readonly Pick<RoundSet, 'kind'>[]): number {
+  const first = sets.findIndex(({ kind }) => kind !== 'warmup')
+  return first === -1 ? sets.length : first
+}
+
+// The round of each position in a slot, from 0; negative for leading warm-ups.
+function roundsOf(sets: readonly RoundSet[], slotId: string): (position: number) => number {
+  const own = sets
+    .filter(({ workoutExerciseId }) => workoutExerciseId === slotId)
+    .toSorted((a, b) => a.position - b.position)
+  const warmUps = leadingWarmUps(own)
+  return (position) => own.filter((other) => other.position < position).length - warmUps
 }
 
 const byPosition = <T extends GroupedItem>(items: readonly T[]): T[] =>
@@ -78,9 +101,11 @@ export function supersetBlocks<T extends GroupedItem>(items: readonly T[]): Supe
 
 // The order to do the sets in: a standalone exercise's sets one after another,
 // a superset's sets round by round (A1 set 1, A2 set 1, A1 set 2, …), where a
-// member with fewer sets simply drops out of the later rounds. `slots` and each
-// slot's `sets` come in display order.
-export function setOrder<S>(slots: readonly { slot: GroupedItem; sets: readonly S[] }[]): S[] {
+// member with fewer sets simply drops out of the later rounds. Leading warm-ups
+// come before round 1. `slots` and each slot's `sets` come in display order.
+export function setOrder<S extends Pick<RoundSet, 'kind'>>(
+  slots: readonly { slot: GroupedItem; sets: readonly S[] }[],
+): S[] {
   const all = slots.map(({ slot }) => slot)
   const setsOf = new Map(slots.map(({ slot, sets }) => [slot.id, sets]))
   const done = new Set<string>()
@@ -88,10 +113,15 @@ export function setOrder<S>(slots: readonly { slot: GroupedItem; sets: readonly 
   for (const { slot } of slots) {
     if (done.has(slot.id)) continue
     const members = membersOf(all, slot)
-    const rounds = Math.max(...members.map(({ id }) => setsOf.get(id)?.length ?? 0))
-    for (let round = 0; round < rounds; round += 1) {
-      for (const { id } of members) {
-        const set = setsOf.get(id)?.[round]
+    const lists = members.map(({ id }) => {
+      const sets = setsOf.get(id) ?? []
+      return { sets, warmUps: leadingWarmUps(sets) }
+    })
+    const start = -Math.max(...lists.map(({ warmUps }) => warmUps))
+    const end = Math.max(...lists.map(({ sets, warmUps }) => sets.length - warmUps))
+    for (let round = start; round < end; round += 1) {
+      for (const { sets, warmUps } of lists) {
+        const set = sets[round + warmUps]
         if (set !== undefined) order.push(set)
       }
     }
@@ -151,11 +181,8 @@ export function restSlotAfter(
   const slot = slots.find(({ id }) => id === slotId)
   if (slot === undefined) return null
   const members = membersOf(slots, slot)
-  const roundOf = (set: RoundSet) =>
-    sets.filter(
-      (other) => other.workoutExerciseId === set.workoutExerciseId && other.position < set.position,
-    ).length
-  const round = roundOf({ workoutExerciseId: slotId, position: setPosition, completedAt: null })
+  const roundOf = (set: RoundSet) => roundsOf(sets, set.workoutExerciseId)(set.position)
+  const round = roundsOf(sets, slotId)(setPosition)
   const memberIds = new Set(members.map(({ id }) => id))
   const pending = sets.some(
     (set) =>
@@ -165,8 +192,8 @@ export function restSlotAfter(
   return members.at(-1)?.id ?? null
 }
 
-// The earliest round that still has a set to do, from 1, when it comes before
-// the round of the set about to be completed; null otherwise. A standalone
+// The earliest round that still has a set to do, from 1 (0 for a warm-up), when
+// it comes before the round of the set about to be completed; null otherwise. A standalone
 // exercise's rounds are its sets. Completing a set of a later round skips the
 // order the panel follows, so it is most likely a mis-tap, and it would also
 // replace the rest that is running.
@@ -179,17 +206,13 @@ export function earlierRoundToDo(
   const slot = slots.find(({ id }) => id === slotId)
   if (slot === undefined) return null
   const memberIds = new Set(membersOf(slots, slot).map(({ id }) => id))
-  const roundOf = (workoutExerciseId: string, position: number) =>
-    sets.filter(
-      (other) => other.workoutExerciseId === workoutExerciseId && other.position < position,
-    ).length
-  const round = roundOf(slotId, setPosition)
+  const round = roundsOf(sets, slotId)(setPosition)
   const earliest = Math.min(
     ...sets
       .filter((set) => memberIds.has(set.workoutExerciseId) && set.completedAt === null)
-      .map((set) => roundOf(set.workoutExerciseId, set.position)),
+      .map((set) => roundsOf(sets, set.workoutExerciseId)(set.position)),
   )
-  return earliest < round ? earliest + 1 : null
+  return earliest < round ? Math.max(0, earliest + 1) : null
 }
 
 function unusedGroup(items: readonly GroupedItem[]): number {

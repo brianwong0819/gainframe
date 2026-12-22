@@ -207,8 +207,9 @@ describe('nextSetValues', () => {
     set({ weightKg: 60, reps: 7 }),
   ]
 
-  it('takes the set with the same index from last time', () => {
-    expect(nextSetValues(lastTime, [])).toEqual({ kind: 'warmup', weightKg: 40, reps: 10 })
+  it('takes the set with the same number from last time, warm-ups left out', () => {
+    expect(nextSetValues(lastTime, [])).toEqual({ kind: 'working', weightKg: 60, reps: 8 })
+    expect(nextSetValues(lastTime.slice(1), lastTime.slice(0, 1)).weightKg).toBe(60)
     expect(nextSetValues(lastTime, lastTime.slice(0, 2))).toEqual({
       kind: 'working',
       weightKg: 60,

@@ -23,6 +23,14 @@ export interface SetText {
   full: (set: WorkoutSet) => string
 }
 
+// "Set 2" or "Warm-up 2": warm-ups are numbered apart (`numberSets`).
+export function setName(
+  { warmUp, n }: { warmUp: boolean; n: number },
+  t: ReturnType<typeof useTranslations<'workout'>>,
+): string {
+  return `${t(warmUp ? 'warmUp' : 'colSet')} ${String(n)}`
+}
+
 // How a set of `exercise` reads in the set table and the panel, by the
 // exercise's log type (M1-14). A hold's weight is added load, as for a
 // bodyweight exercise; cardio has no weight, and its distance follows the

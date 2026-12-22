@@ -2,6 +2,7 @@
 
 import {
   exerciseLogType,
+  numberSets,
   type Progression,
   type WeightUnit,
   type WorkoutSet,
@@ -18,7 +19,7 @@ import { ExerciseInfoButton } from '../exercises/exercise-info-button'
 import { exerciseName } from '../exercises/library'
 import { formatRepRange } from '../plans/item-edit'
 import { type ExerciseInfo, formatSetWeight, isBodyweight } from './exercise-info'
-import { useSetText } from './set-text'
+import { setName, useSetText } from './set-text'
 
 interface SetTableProps {
   state: SlotState
@@ -31,6 +32,9 @@ interface SetTableProps {
   // The sets of this slot that set a record, tagged "New PR".
   recordIds: ReadonlySet<string>
   onAddSet: () => void
+  // Adds the offered warm-up sets, and takes those not done out again.
+  onAddWarmUps: () => void
+  onRemoveWarmUps: () => void
   // Opens the exercise's actions: move, superset, note, remove.
   onActions: () => void
   // Opens the exercise's detail; null for an exercise that cannot be found.
@@ -92,6 +96,8 @@ export function SetTable({
   onSelect,
   onToggle,
   onAddSet,
+  onAddWarmUps,
+  onRemoveWarmUps,
   onActions,
   onInfo,
   supersetLabel,
@@ -114,6 +120,8 @@ export function SetTable({
       : null,
     bestKg !== null && bestKg > 0 ? t('best', { weight: `${weight(bestKg)} ${unitLabel}` }) : null,
   ].filter((hint) => hint !== null)
+  const previous = numberSets(state.previous)
+  const warmingUp = state.sets.some((set) => set.kind === 'warmup' && set.completedAt === null)
   const progression = state.progression === null ? null : progressionLine(state.progression)
 
   // Why today's sets start where they do (M4-10), from earlier workouts.
@@ -215,9 +223,9 @@ export function SetTable({
         <span className="box-content w-40 px-4" />
       </div>
       <ol className="flex flex-col">
-        {state.sets.map((set, index) => {
-          const n = index + 1
-          const last = state.previous[index]
+        {numberSets(state.sets).map((row) => {
+          const { set, warmUp, n } = row
+          const last = previous.find((other) => other.warmUp === warmUp && other.n === n)?.set
           const done = set.completedAt !== null
           const cells = text.cells(set)
           return (
@@ -229,7 +237,7 @@ export function SetTable({
               <Pressable
                 className={`${span} grid grid-cols-subgrid items-center py-4 text-left`}
                 aria-pressed={set.id === selectedId}
-                aria-label={`${t('colSet')} ${String(n)}`}
+                aria-label={setName(row, t)}
                 onClick={() => {
                   onSelect(set, n)
                 }}
@@ -255,7 +263,11 @@ export function SetTable({
               </Pressable>
               <Pressable
                 className="p-4"
-                aria-label={done ? t('undo', { n }) : t('complete', { n })}
+                aria-label={
+                  warmUp
+                    ? t(done ? 'undoWarmUp' : 'completeWarmUp', { n })
+                    : t(done ? 'undo' : 'complete', { n })
+                }
                 aria-pressed={done}
                 onClick={(event) => {
                   onToggle(set, event.currentTarget)
@@ -267,12 +279,22 @@ export function SetTable({
           )
         })}
       </ol>
-      <Pressable
-        onClick={onAddSet}
-        className="self-start rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink"
-      >
-        {t(supersetLabel === null ? 'addSet' : 'addRound')}
-      </Pressable>
+      <div className="flex flex-wrap gap-8">
+        <Pressable
+          onClick={onAddSet}
+          className="rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink"
+        >
+          {t(supersetLabel === null ? 'addSet' : 'addRound')}
+        </Pressable>
+        {(warmingUp || state.warmUps.length > 0) && (
+          <Pressable
+            onClick={warmingUp ? onRemoveWarmUps : onAddWarmUps}
+            className="rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink-2"
+          >
+            {warmingUp ? t('removeWarmUps') : t('addWarmUps', { count: state.warmUps.length })}
+          </Pressable>
+        )}
+      </div>
     </section>
   )
 }

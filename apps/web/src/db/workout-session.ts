@@ -12,6 +12,7 @@ import {
   type Exercise,
   exerciseLogType,
   fromKg,
+  leadingWarmUps,
   linkWithNext,
   type LocalDate,
   type LogType,
@@ -35,8 +36,13 @@ import {
   toKg,
   toLocalDate,
   unlinkFromNext,
+  warmUpOffer,
+  warmUpRestS,
+  type WarmUpSlot,
+  type WarmUpValues,
   weightStepFor,
   type WeightUnit,
+  withoutWarmUps,
   type Workout,
   type WorkoutExercise,
   type WorkoutSet,
@@ -52,8 +58,9 @@ import { createWeightUnitStore } from './weight-units'
 // One exercise slot of the active workout, as the screen shows it: its live sets
 // in order, last time's completed sets of the same exercise, the heaviest
 // weight of the exercise in earlier workouts (null if none), the completed
-// sets of earlier workouts, which a set must beat to be a record, and what
-// earlier workouts suggest for today's sets (`progressionFor`).
+// sets of earlier workouts, which a set must beat to be a record, what
+// earlier workouts suggest for today's sets (`progressionFor`), and the warm-up
+// sets to offer (`warmUpOffer`).
 export interface SlotState {
   slot: WorkoutExercise
   sets: WorkoutSet[]
@@ -61,6 +68,7 @@ export interface SlotState {
   bestKg: number | null
   earlier: WorkoutSet[]
   progression: Progression | null
+  warmUps: WarmUpValues[]
 }
 
 // `performances` are the exercise's completed sets in its latest workouts
@@ -90,15 +98,18 @@ export interface SwapOption {
 
 // What `undoSwap` needs to put a swap back: the slot that was swapped, whether
 // it was removed (it had no completed set), the planned sets it lost, the new
-// slot, and the superset partners' slots that took over their later rounds.
+// slot, and the superset partners' slots that took over their later rounds,
+// with how far their sets' positions moved down. `leftSuperset` is true when
+// the old slot left its superset with only its warm-ups done.
 export interface ExerciseSwap {
   slot: WorkoutExercise
   slotRemoved: boolean
+  leftSuperset: boolean
   sets: WorkoutSet[]
   newSlotId: string
   // The new exercise's first set.
   firstSetId: string
-  splitSlots: { fromId: string; toId: string }[]
+  splitSlots: { fromId: string; toId: string; shift: number }[]
 }
 
 export interface ActiveWorkoutState {
@@ -111,17 +122,30 @@ const live = (row: { deletedAt: string | null }) => row.deletedAt === null
 const noRest = { restStartedAt: null, restEndsAt: null } as const
 
 // The round a slot starts at, from 0: a superset's later rounds keep their
-// sets' positions when a swap moves them to a slot of their own, so they are
-// still set beside last time's sets of the same rounds. `sets` are all the
+// rounds as positions when a swap moves them to a slot of their own, so they
+// are still set beside last time's sets of the same rounds. `sets` are all the
 // slot's sets, deleted ones included.
 function firstRound(sets: readonly WorkoutSet[]): number {
   return sets.length === 0 ? 0 : Math.min(...sets.map(({ position }) => position))
 }
 
 // Last time's sets from `round` on, at least its last one, to prefill from.
+// Warm-ups are no rounds.
 function setsFromRound(sets: readonly WorkoutSet[], round: number): readonly WorkoutSet[] {
-  return round < sets.length ? sets.slice(round) : sets.slice(-1)
+  const counted = withoutWarmUps(sets)
+  return round < counted.length ? counted.slice(round) : counted.slice(-1)
 }
+
+// The figures a weight-and-reps set does not have.
+const noTimedValues = {
+  durationS: null,
+  distanceM: null,
+  level: null,
+  energyKcal: null,
+  avgHeartRateBpm: null,
+  inclinePct: null,
+  floors: null,
+} as const
 
 function nextPosition(rows: readonly { position: number }[]): number {
   return rows.reduce((max, row) => Math.max(max, row.position + 1), 0)
@@ -218,6 +242,42 @@ export function createWorkoutSession(
     }
   }
 
+  // The warm-up sets to offer for each of the workout's slots, given in order.
+  async function warmUpOffers(
+    slots: readonly { slot: WorkoutExercise; sets: readonly WorkoutSet[] }[],
+  ): Promise<WarmUpValues[][]> {
+    const units = await weightUnits.all()
+    const steps = await weightSteps.all()
+    const all: WarmUpSlot[] = []
+    for (const { slot, sets } of slots) {
+      const exercise = builtIns.get(slot.exerciseId) ?? (await db.exercises.get(slot.exerciseId))
+      // An exercise that cannot be found has no muscle to warm up.
+      all.push({
+        exercise: exercise ?? { id: slot.exerciseId, muscle: 'full_body', equipment: 'other' },
+        sets: exercise === undefined ? [] : sets,
+      })
+    }
+    return all.map(({ exercise }, index) => {
+      const unit = units.get(exercise.id) ?? 'kg'
+      const step = weightStepFor(exercise.equipment, unit, steps)
+      return warmUpOffer({ slots: all, index, unit, step })
+    })
+  }
+
+  // The workout's live slots in order, each with its live sets in order.
+  async function orderedSlots(
+    workoutId: string,
+  ): Promise<{ slot: WorkoutExercise; sets: WorkoutSet[] }[]> {
+    const slots = (await liveSlots(workoutId)).toSorted((a, b) => a.position - b.position)
+    const sets = await db.workoutSets.where('workoutId').equals(workoutId).filter(live).toArray()
+    return slots.map((slot) => ({
+      slot,
+      sets: sets
+        .filter((set) => set.workoutExerciseId === slot.id)
+        .toSorted((a, b) => a.position - b.position),
+    }))
+  }
+
   async function slotSets(slotId: string): Promise<WorkoutSet[]> {
     const sets = await db.workoutSets.where('workoutExerciseId').equals(slotId).toArray()
     return sets.toSorted((a, b) => a.position - b.position)
@@ -270,14 +330,8 @@ export function createWorkoutSession(
     return repos.workoutSets.create({
       ...slotFields,
       ...values,
-      reps: history.previous.length > 0 ? values.reps : (slot.repsMin ?? values.reps),
-      durationS: null,
-      distanceM: null,
-      level: null,
-      energyKcal: null,
-      avgHeartRateBpm: null,
-      inclinePct: null,
-      floors: null,
+      reps: withoutWarmUps(start).length > 0 ? values.reps : (slot.repsMin ?? values.reps),
+      ...noTimedValues,
     })
   }
 
@@ -333,30 +387,24 @@ export function createWorkoutSession(
     async loadActive(): Promise<ActiveWorkoutState | null> {
       const workout = await findActive()
       if (workout === undefined) return null
-      const slots = await db.workoutExercises
-        .where('workoutId')
-        .equals(workout.id)
-        .filter(live)
-        .toArray()
+      const slots = await orderedSlots(workout.id)
       const allSets = await db.workoutSets.where('workoutId').equals(workout.id).toArray()
-      const sets = allSets.filter(live)
+      const offers = await warmUpOffers(slots)
       const histories = new Map<string, ExerciseHistory>()
       const states: SlotState[] = []
-      for (const slot of slots.toSorted((a, b) => a.position - b.position)) {
+      for (const [index, { slot, sets }] of slots.entries()) {
         const history =
           histories.get(slot.exerciseId) ?? (await exerciseHistory(slot.exerciseId, workout))
         histories.set(slot.exerciseId, history)
+        const round = firstRound(allSets.filter((set) => set.workoutExerciseId === slot.id))
         states.push({
           slot,
-          sets: sets
-            .filter((set) => set.workoutExerciseId === slot.id)
-            .toSorted((a, b) => a.position - b.position),
-          previous: history.previous.slice(
-            firstRound(allSets.filter((set) => set.workoutExerciseId === slot.id)),
-          ),
+          sets,
+          previous: round === 0 ? history.previous : withoutWarmUps(history.previous).slice(round),
           bestKg: history.bestKg,
           earlier: history.earlier,
           progression: await slotProgression(slot, history, workout.localDate),
+          warmUps: offers[index] ?? [],
         })
       }
       return { workout, slots: states }
@@ -455,6 +503,47 @@ export function createWorkoutSession(
       })
     },
 
+    // Puts the offered warm-up sets before a slot's first set (M9-09); does
+    // nothing when there is no offer any more, so a double tap adds them once.
+    // Returns the first one added.
+    async addWarmUps(slotId: string): Promise<WorkoutSet | null> {
+      return db.transaction('rw', prefillTables, async () => {
+        const slot = await getSlot(slotId)
+        const slots = await orderedSlots(slot.workoutId)
+        const index = slots.findIndex((other) => other.slot.id === slotId)
+        const offer = (await warmUpOffers(slots))[index] ?? []
+        const start = firstRound(await slotSets(slotId))
+        for (const { id, position } of offer.length === 0 ? [] : (slots[index]?.sets ?? [])) {
+          await repos.workoutSets.update(id, { position: position + offer.length })
+        }
+        const added: WorkoutSet[] = []
+        for (const [n, values] of offer.entries()) {
+          const set = await repos.workoutSets.create({
+            workoutExerciseId: slotId,
+            workoutId: slot.workoutId,
+            exerciseId: slot.exerciseId,
+            position: start + n,
+            kind: 'warmup',
+            ...values,
+            rpe: null,
+            completedAt: null,
+            ...noTimedValues,
+          })
+          added.push(set)
+        }
+        return added[0] ?? null
+      })
+    },
+
+    // Takes a slot's warm-up sets not done yet out again.
+    async removeWarmUps(slotId: string): Promise<void> {
+      await db.transaction('rw', db.workoutSets, db.outbox, async () => {
+        for (const { id, kind, completedAt } of (await slotSets(slotId)).filter(live)) {
+          if (kind === 'warmup' && completedAt === null) await repos.workoutSets.remove(id)
+        }
+      })
+    },
+
     // Moves a set's weight or reps by `delta`, never below 0, reading the stored
     // value in the same transaction so quick taps all count.
     async stepReps(setId: string, delta: number): Promise<WorkoutSet> {
@@ -517,8 +606,9 @@ export function createWorkoutSession(
 
     // Completes a set and, in the same transaction, starts the rest after it:
     // the slot's rest, else the exercise's default. In a superset the rest
-    // waits for the end of the round and takes the last member's rest. No
-    // rest follows the last set still to do, or an exercise whose rest is 0.
+    // waits for the end of the round and takes the last member's rest. After a
+    // warm-up it is short (`warmUpRestS`). No rest follows the last set still
+    // to do, or an exercise whose rest is 0.
     async completeSet(setId: string): Promise<Workout> {
       return db.transaction('rw', [...writeTables, db.exercises], async () => {
         const at = now()
@@ -539,7 +629,8 @@ export function createWorkoutSession(
           ? restSlotAfter(slots, sets, set.workoutExerciseId, set.position)
           : null
         const restSlot = slots.find(({ id }) => id === restSlotId)
-        const restS = restSlot === undefined ? 0 : await restAfter(restSlot)
+        const fullS = restSlot === undefined ? 0 : await restAfter(restSlot)
+        const restS = set.kind === 'warmup' ? warmUpRestS(fullS) : fullS
         if (restS === 0) return clearRest(workout)
         return repos.workouts.update(workout.id, {
           restStartedAt: at.toISOString(),
@@ -552,7 +643,8 @@ export function createWorkoutSession(
     // superset between them.
     // A new superset starts with the longest rest of its members, which keep
     // it if they are split again, and a member with fewer sets gets sets added
-    // until every member has as many as the one with the most.
+    // until every member has as many as the one with the most, leading warm-ups
+    // aside.
     async linkWithNext(slotId: string, linked: boolean): Promise<void> {
       await db.transaction('rw', prefillTables, async () => {
         const slot = await getSlot(slotId)
@@ -570,8 +662,10 @@ export function createWorkoutSession(
         const workout = await getWorkout(slot.workoutId)
         const members = supersetMembers(await liveSlots(workout.id), slotId)
         const counts = new Map<string, number>()
-        for (const member of members)
-          counts.set(member.id, (await slotSets(member.id)).filter(live).length)
+        for (const member of members) {
+          const sets = (await slotSets(member.id)).filter(live)
+          counts.set(member.id, sets.length - leadingWarmUps(sets))
+        }
         const rounds = Math.max(...counts.values())
         for (const member of members) {
           for (let n = counts.get(member.id) ?? rounds; n < rounds; n += 1) {
@@ -650,7 +744,9 @@ export function createWorkoutSession(
     // A superset swapped after its first rounds is split at the round where the
     // swapped exercise stands: the rounds up to there stay as they were, and the
     // later rounds of every member move to a new superset with the new exercise,
-    // so the exercises still alternate round by round.
+    // so the exercises still alternate round by round. With only warm-ups done,
+    // no round has started: the old exercise leaves the superset with them, and
+    // the new one takes its place.
     async swapExercise(slotId: string, exerciseId: string): Promise<ExerciseSwap> {
       return db.transaction('rw', prefillTables, async () => {
         const slot = await getSlot(slotId)
@@ -661,10 +757,17 @@ export function createWorkoutSession(
         const slots = await liveSlots(workout.id)
         const members = supersetMembers(slots, slotId)
 
+        // The rounds the swapped exercise has done.
+        const rounds = sets
+          .slice(leadingWarmUps(sets))
+          .filter(({ completedAt }) => completedAt !== null).length
+        const inPlace = rounds === 0
+
         const later: { member: WorkoutExercise; sets: WorkoutSet[] }[] = []
-        for (const member of done === 0 ? [] : members) {
-          const rounds = (await slotSets(member.id)).filter(live).slice(done)
-          if (member.id === slotId || rounds.length > 0) later.push({ member, sets: rounds })
+        for (const member of inPlace ? [] : members) {
+          const all = (await slotSets(member.id)).filter(live)
+          const left = all.slice(leadingWarmUps(all) + rounds)
+          if (member.id === slotId || left.length > 0) later.push({ member, sets: left })
         }
         const end = Math.max(...members.map(({ position }) => position))
         for (const { id, position } of slots) {
@@ -672,10 +775,23 @@ export function createWorkoutSession(
             await repos.workoutExercises.update(id, { position: position + later.length })
           }
         }
+        // Its warm-ups stay on the old exercise's card, before the superset.
+        const before = Math.min(...members.map(({ position }) => position))
+        if (inPlace && done > 0) {
+          for (const { id, position } of slots) {
+            if (position >= before) {
+              await repos.workoutExercises.update(id, { position: position + 1 })
+            }
+          }
+          await repos.workoutExercises.update(slotId, { position: before, supersetGroup: null })
+        }
         const group = Math.max(-1, ...slots.map(({ supersetGroup }) => supersetGroup ?? -1)) + 1
         const placeOf = (memberId: string) =>
-          done === 0
-            ? { position: slot.position, supersetGroup: slot.supersetGroup }
+          inPlace
+            ? {
+                position: slot.position + (done > 0 ? 1 : 0),
+                supersetGroup: slot.supersetGroup,
+              }
             : {
                 position: end + 1 + later.findIndex(({ member }) => member.id === memberId),
                 supersetGroup: later.length > 1 ? group : null,
@@ -696,23 +812,30 @@ export function createWorkoutSession(
         for (const { id } of toDo) await repos.workoutSets.remove(id)
         if (done === 0) await repos.workoutExercises.remove(slotId)
         const first = await createSet(added, workout)
-        const working = toDo.filter(({ kind }) => kind !== 'warmup').length
+        const working = withoutWarmUps(toDo).length
         for (let n = 1; n < (logType === 'cardio' ? 1 : working); n += 1) {
           await createSet(added, workout)
         }
 
         const splitSlots: ExerciseSwap['splitSlots'] = []
-        for (const { member, sets: rounds } of later) {
+        for (const { member, sets: left } of later) {
           if (member.id === slotId) continue
+          // Their positions count rounds, without the warm-ups left behind.
+          const round = firstRound(await slotSets(member.id)) + rounds
+          const shift = (left[0]?.position ?? round) - round
           const to = await repos.workoutExercises.create({ ...member, ...placeOf(member.id) })
-          for (const { id } of rounds) {
-            await repos.workoutSets.update(id, { workoutExerciseId: to.id })
+          for (const { id, position } of left) {
+            await repos.workoutSets.update(id, {
+              workoutExerciseId: to.id,
+              position: position - shift,
+            })
           }
-          splitSlots.push({ fromId: member.id, toId: to.id })
+          splitSlots.push({ fromId: member.id, toId: to.id, shift })
         }
         return {
           slot,
           slotRemoved: done === 0,
+          leftSuperset: inPlace && done > 0,
           sets: toDo,
           newSlotId: added.id,
           firstSetId: first.id,
@@ -728,14 +851,22 @@ export function createWorkoutSession(
       await db.transaction('rw', writeTables, async () => {
         const added = (await slotSets(swap.newSlotId)).filter(live)
         if (added.some(({ completedAt }) => completedAt !== null)) return
+        const { position: place } = await getSlot(swap.newSlotId)
         await repos.workoutExercises.remove(swap.newSlotId)
         const { id: workoutExerciseId } = swap.slotRemoved
           ? await repos.workoutExercises.create(swap.slot)
           : swap.slot
+        if (swap.leftSuperset) {
+          const { supersetGroup } = swap.slot
+          await repos.workoutExercises.update(swap.slot.id, { position: place, supersetGroup })
+        }
         for (const set of swap.sets) await repos.workoutSets.create({ ...set, workoutExerciseId })
-        for (const { fromId, toId } of swap.splitSlots) {
-          for (const { id } of (await slotSets(toId)).filter(live)) {
-            await repos.workoutSets.update(id, { workoutExerciseId: fromId })
+        for (const { fromId, toId, shift } of swap.splitSlots) {
+          for (const { id, position } of (await slotSets(toId)).filter(live)) {
+            await repos.workoutSets.update(id, {
+              workoutExerciseId: fromId,
+              position: position + shift,
+            })
           }
           await repos.workoutExercises.remove(toId)
         }

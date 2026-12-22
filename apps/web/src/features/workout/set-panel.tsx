@@ -16,9 +16,9 @@ import { useSetText } from './set-text'
 
 interface SetPanelProps {
   set: WorkoutSet
+  // The set's number and "Set 2/3" or "Warm-up 1/3".
   n: number
-  // How many sets the exercise has, for "set 2/3".
-  of: number
+  place: string
   exerciseId: string
   exercise: ExerciseInfo
   // The exercise's place in its superset ("A1"); null when it stands alone.
@@ -37,7 +37,7 @@ interface SetPanelProps {
 export function SetPanel({
   set,
   n,
-  of,
+  place,
   exerciseId,
   exercise,
   supersetLabel,
@@ -59,8 +59,8 @@ export function SetPanel({
       <div className="flex items-center justify-between gap-12">
         <p className="min-w-0 truncate text-label font-semibold text-accent">
           {supersetLabel !== null && `${supersetLabel} · `}
-          {exerciseName(exercise, locale)} · {t('colSet')} {n}/{of}
-          {set.kind !== 'working' && ` · ${tKind(set.kind)}`}
+          {exerciseName(exercise, locale)} · {place}
+          {set.kind !== 'working' && set.kind !== 'warmup' && ` · ${tKind(set.kind)}`}
         </p>
         <Pressable
           onClick={onDetails}
@@ -77,7 +77,8 @@ export function SetPanel({
             exerciseId={exerciseId}
             exercise={exercise}
             unit={unit}
-            repRange={repRange}
+            // The range is for the working sets.
+            repRange={set.kind === 'warmup' ? null : repRange}
           />
           <div className="flex gap-8">
             {hold && (
@@ -98,7 +99,7 @@ export function SetPanel({
               onClick={(event) => {
                 onComplete(event.currentTarget)
               }}
-              aria-label={t('complete', { n })}
+              aria-label={t(set.kind === 'warmup' ? 'completeWarmUp' : 'complete', { n })}
               className="flex-1 rounded-ctl bg-accent py-12 text-body font-semibold text-accent-ink"
             >
               {t('completeValues')}
