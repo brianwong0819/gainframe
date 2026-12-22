@@ -8,12 +8,14 @@ import {
   type LocalDate,
   type Meal,
   type MealItem,
+  mealItemSchema,
   type MealType,
   nutritionTotals,
   type NutritionTotals,
   pastFoods,
   type PastFood,
   repeatOffer,
+  scalePortion,
   toLocalDate,
   usualBreakfastFoods,
   withLibraryPortions,
@@ -237,6 +239,26 @@ const copiedItems = (items: readonly MealItem[]): NewMealItem[] =>
       source,
       aiRaw,
     }))
+
+/**
+ * Moves an item's portion by `deltaG`, protein and energy scaling with it, from
+ * the grams read in the same transaction so quick taps all count (L-073). A
+ * step to a portion the item schema rejects does nothing.
+ */
+export async function stepGrams(
+  db: GainframeDb,
+  repos: Repositories,
+  itemId: string,
+  deltaG: number,
+): Promise<void> {
+  await db.transaction('rw', db.mealItems, db.outbox, async () => {
+    const item = await repos.mealItems.get(itemId)
+    if (item === undefined) throw new Error(`No meal item ${itemId}`)
+    const grams = item.grams + deltaG
+    if (!mealItemSchema.shape.grams.safeParse(grams).success) return
+    await repos.mealItems.update(itemId, scalePortion(item, grams))
+  })
+}
 
 /**
  * Logs a meal's live items again at `eatenAt`, as a new meal of the same type

@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 
 import { workoutSession } from '@/db/client'
 
+import { stepRestS } from '../exercises/library'
 import { itemRestS } from '../plans/estimate'
 import { RestStepper } from '../plans/rest-stepper'
 
@@ -31,8 +32,8 @@ export function SupersetRestSheet({
         restS={supersetValue(members, (slot) => itemRestS(slot, custom))}
         lessLabel={t('restLess', { s: 15 })}
         moreLabel={t('restMore', { s: 15 })}
-        onChange={(restS) => {
-          void workoutSession.setSupersetRest(first.id, restS)
+        onStep={(direction) => {
+          void workoutSession.stepSupersetRest(first.id, (restS) => stepRestS(restS, direction))
         }}
       />
     </div>

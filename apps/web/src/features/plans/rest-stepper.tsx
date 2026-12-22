@@ -1,6 +1,6 @@
 import { Pressable } from '@/ui/pressable'
 
-import { formatRest, REST_MAX_S, REST_STEP_S } from '../exercises/library'
+import { formatRest, REST_MAX_S } from '../exercises/library'
 
 const buttonClass = 'num rounded-full bg-sunk px-16 py-12 text-label disabled:text-ink-3'
 
@@ -11,13 +11,13 @@ export function RestStepper({
   restS,
   lessLabel,
   moreLabel,
-  onChange,
+  onStep,
 }: {
   label: string
   restS: number
   lessLabel: string
   moreLabel: string
-  onChange: (restS: number) => void
+  onStep: (direction: -1 | 1) => void
 }) {
   return (
     <div className="flex items-center justify-between gap-12">
@@ -27,7 +27,7 @@ export function RestStepper({
           aria-label={lessLabel}
           disabled={restS <= 0}
           onClick={() => {
-            onChange(Math.max(0, restS - REST_STEP_S))
+            onStep(-1)
           }}
           className={buttonClass}
         >
@@ -40,7 +40,7 @@ export function RestStepper({
           aria-label={moreLabel}
           disabled={restS >= REST_MAX_S}
           onClick={() => {
-            onChange(Math.min(REST_MAX_S, restS + REST_STEP_S))
+            onStep(1)
           }}
           className={buttonClass}
         >

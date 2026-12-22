@@ -22,6 +22,7 @@ import {
   setsTakingWeight,
   sharedValueChanges,
   supersetMembers,
+  supersetValue,
   stepToGrid,
   toKg,
   toLocalDate,
@@ -527,6 +528,20 @@ export function createWorkoutSession(
         const slot = await repos.workoutExercises.get(slotId)
         if (slot === undefined) throw new Error(`No exercise slot ${slotId}`)
         for (const { id } of supersetMembers(await liveSlots(slot.workoutId), slotId)) {
+          await repos.workoutExercises.update(id, { restS })
+        }
+      })
+    },
+
+    // `setSupersetRest` for a change relative to the stored rest, read in the
+    // same transaction so quick taps all count (L-073).
+    async stepSupersetRest(slotId: string, change: (restS: number) => number): Promise<void> {
+      await db.transaction('rw', db.workoutExercises, db.outbox, db.exercises, async () => {
+        const slot = await repos.workoutExercises.get(slotId)
+        if (slot === undefined) throw new Error(`No exercise slot ${slotId}`)
+        const members = supersetMembers(await liveSlots(slot.workoutId), slotId)
+        const restS = change(supersetValue(members, await restResolver(db.exercises)))
+        for (const { id } of members) {
           await repos.workoutExercises.update(id, { restS })
         }
       })

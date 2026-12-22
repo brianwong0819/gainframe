@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl'
 import { planStore } from '@/db/client'
 import { Stepper } from '@/ui/stepper'
 
+import { stepRestS } from '../exercises/library'
 import { itemRestS } from './estimate'
 import { RestStepper } from './rest-stepper'
 
@@ -29,12 +30,7 @@ export function SupersetSheet({
   if (first === undefined) return null
   const rounds = supersetValue(members, (item) => item.targetSets)
   const restS = supersetValue(members, (item) => itemRestS(item, custom))
-  const save = (changes: Partial<Pick<PlanItem, 'restS' | 'targetSets'>>) => {
-    void planStore.updateSuperset(first.id, changes)
-  }
-  const setRounds = (value: number) => {
-    save({ targetSets: Math.min(ROUNDS_MAX, Math.max(1, value)) })
-  }
+  const clampRounds = (value: number) => Math.min(ROUNDS_MAX, Math.max(1, value))
 
   return (
     <div className="flex flex-col gap-20">
@@ -50,12 +46,14 @@ export function SupersetSheet({
           decreaseLabel={t('less', { what: t('rounds') })}
           increaseLabel={t('more', { what: t('rounds') })}
           onStep={(direction) => {
-            setRounds(rounds + direction)
+            void planStore.stepSuperset(first.id, (stored) => ({
+              targetSets: clampRounds(stored.targetSets + direction),
+            }))
           }}
           onEnter={(text) => {
             const value = Number(text.trim())
             if (text.trim() !== '' && planItemSchema.shape.targetSets.safeParse(value).success) {
-              setRounds(value)
+              void planStore.updateSuperset(first.id, { targetSets: clampRounds(value) })
             }
           }}
         />
@@ -65,8 +63,10 @@ export function SupersetSheet({
         restS={restS}
         lessLabel={t('restLess')}
         moreLabel={t('restMore')}
-        onChange={(value) => {
-          save({ restS: value })
+        onStep={(direction) => {
+          void planStore.stepSuperset(first.id, (stored) => ({
+            restS: stepRestS(stored.restS, direction),
+          }))
         }}
       />
     </div>
