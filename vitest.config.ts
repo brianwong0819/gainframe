@@ -14,6 +14,7 @@ export default defineConfig({
             'apps/*/src/**/*.test.ts',
             'apps/*/evals/**/*.test.ts',
             'packages/*/src/**/*.test.ts',
+            'packages/*/scripts/**/*.test.ts',
           ],
           exclude: ['**/*.int.test.ts'],
         },

@@ -11,7 +11,7 @@ Last audited against the code on 2026-12-10 (ROADMAP M7-04).
 | [0003](0003-data-model-and-sync.md) | Local-first data: row-level last writer wins, a transactional outbox, push and pull by a per-user server version | accepted, amended 2026-11-22 to 2026-12-10 | 2026-11-08 |
 | [0004](0004-pwa-over-native.md) | Ship a progressive web app, not a native iOS app | accepted | 2026-11-08 |
 | [0005](0005-ios-rest-timer.md) | The rest timer in three layers: the page, a correct state on return, and a Web Push while hidden | accepted, amended 2026-12-10 | 2026-11-07 |
-| [0006](0006-strength-standing.md) | Strength standing from a percentile table derived from OpenPowerlifting | proposed (accepted when M8-01 starts) | 2026-11-13 |
+| [0006](0006-strength-standing.md) | Strength standing from a percentile table derived from OpenPowerlifting | accepted, amended 2026-12-22 | 2026-11-13 |
 | [0007](0007-sign-in-flow.md) | Sign in by a full-page redirect with PKCE; the session is a device setting; one account per email | accepted, amended 2026-12-10 | 2026-11-22 |
 | [0008](0008-anthropic-api-provider.md) | Call Claude through Anthropic's API while Bedrock does not offer Claude Haiku 5.5 to the account | accepted, amended 2026-12-10 | 2026-11-25 |
 | [0009](0009-automatic-prod-deploy.md) | Deploy prod after every dev deploy; stop for the owner only on a risky change; roll back on failure | accepted | 2026-11-27 |

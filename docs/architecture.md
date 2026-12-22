@@ -61,6 +61,7 @@ packages/
   shared/             Zod schemas, inferred types, pure domain functions, config constants
     src/schemas/
     src/domain/       e1RM, volume, targets, moving averages, plateau & nudge rules
+    src/strength-norms.ts   percentiles of powerlifters' lifts, written by scripts/strength-norms.ts from an OpenPowerlifting snapshot (ADR-0006)
     src/food-table/   the bundled food table (`@gainframe/shared/food-table`): source extracts in sources/, their curation, the table built from them
 infra/
   bootstrap/          state bucket, GitHub OIDC, CI roles (applied once by bw)

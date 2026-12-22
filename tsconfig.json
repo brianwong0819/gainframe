@@ -4,9 +4,10 @@
     "module": "nodenext",
     "moduleResolution": "nodenext",
     "types": ["node"],
+    "allowImportingTsExtensions": true,
     "allowJs": true,
     "checkJs": true,
     "noEmit": true
   },
-  "include": ["*.ts", "*.js", ".claude/hooks/*.mjs"]
+  "include": ["*.ts", "*.js", ".claude/hooks/*.mjs", "packages/shared/scripts"]
 }
