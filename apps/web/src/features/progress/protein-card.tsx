@@ -1,6 +1,12 @@
 'use client'
 
-import { domainConfig, foodCheck, type LocalDate, proteinMet, toLocalDate } from '@gainframe/shared'
+import {
+  domainConfig,
+  intakeCheck,
+  type LocalDate,
+  proteinMet,
+  toLocalDate,
+} from '@gainframe/shared'
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { useState } from 'react'
@@ -10,7 +16,7 @@ import { Chevron } from '@/ui/chevron'
 import { PressableLink } from '@/ui/pressable'
 
 import { DayBars } from './day-bars'
-import { ProteinVerdict } from './intake-verdict'
+import { ProteinCount, ProteinVerdict } from './intake-verdict'
 import { useIntake } from './use-intake'
 
 const DAYS = domainConfig.foodCheck.days
@@ -20,10 +26,10 @@ const HEIGHT = 64
  * The protein card of the Progress page ("Progress charts" in
  * docs/design-system.md): the fourteen days before today as columns against
  * the protein target, `--accent` on the days that met it, the count as the
- * large number and the average protein against its target beneath; it opens
- * the protein page, where energy has its own card. Before targets are set, or
- * before a meal is logged, it is the first-days version with one button to the
- * screen that produces the data.
+ * large number and the average protein of the full days against its target
+ * beneath (`intakeCheck`); it opens the protein page, where energy has its own
+ * card. Before targets are set, or before a meal is logged, it is the
+ * first-days version with one button to the screen that produces the data.
  */
 export function ProteinCard() {
   const t = useTranslations('progress.protein')
@@ -31,9 +37,9 @@ export function ProteinCard() {
   const intake = useIntake(today, DAYS)
   if (intake === undefined) return null
   const { days, targets } = intake
-  const check = targets === null ? null : foodCheck(days, targets)
+  const check = targets === null ? null : intakeCheck(days, targets)
 
-  if (targets === null || check === null || check.loggedDays === 0) {
+  if (targets === null || check === null || days.every(({ meals }) => meals === 0)) {
     return (
       <section className="flex flex-col gap-12 rounded-group bg-surface p-16">
         <h2 className="text-label text-ink-2">{t('heading')}</h2>
@@ -55,8 +61,7 @@ export function ProteinCard() {
         <Chevron direction="right" />
       </div>
       <p className="flex items-baseline gap-4 pt-4">
-        <span className="num text-title">{check.proteinMetDays.toString()}</span>
-        <span className="text-label text-ink-2">{t('metOf', { logged: check.loggedDays })}</span>
+        <ProteinCount check={check} />
       </p>
       <ProteinVerdict check={check} targetG={targets.proteinG} />
       <div className="mt-8">
@@ -66,7 +71,7 @@ export function ProteinCard() {
           target={targets.proteinG}
           tone={(day) => (proteinMet(day, targets.proteinG) ? 'met' : 'plain')}
           height={HEIGHT}
-          label={t('chartLabel', { met: check.proteinMetDays, logged: check.loggedDays })}
+          label={t('chartLabel', { met: check.proteinMetDays, logged: check.proteinDays })}
         />
       </div>
     </Link>

@@ -6,7 +6,7 @@ import type { LocalDate } from '../schemas/row.ts'
 import type { Workout, WorkoutSet } from '../schemas/workout.ts'
 import { daysBetween, type DailyWeight, type TrendPoint, weightTrend } from './body-weight.ts'
 import { proteinMet } from './food-check.ts'
-import { mainMealCount } from './full-days.ts'
+import { fullDays, mainMealCount } from './full-days.ts'
 import { addDays, nutritionTotals } from './nutrition.ts'
 import { weekDates } from './week.ts'
 import type { FoodDay } from './weekly-snapshot.ts'
@@ -79,7 +79,7 @@ export interface JourneyInput {
   // One weight per day, oldest first (`dailyWeights`).
   weights: readonly DailyWeight[]
   // The days with their food totals; a day may be missing or have no meal.
-  foodDays: readonly JourneyFoodDay[]
+  foodDays: readonly LoggedFoodDay[]
   // Null until the daily targets are set.
   proteinTargetG: number | null
 }
@@ -97,8 +97,9 @@ export interface WeightJourney {
 }
 
 export interface WeekFigures {
-  // Averages of the days with a weigh-in or a meal; null with none. Today's
-  // meals are left out, since the day is not over.
+  // Averages of the days with a weigh-in or of the full days of food
+  // (`fullDays`); null with none. Today's meals are left out, since the day is
+  // not over.
   weightKg: number | null
   proteinG: number | null
   kcal: number | null
@@ -185,12 +186,19 @@ function weightJourney(weights: readonly DailyWeight[], dayOne: LocalDate): Weig
   }
 }
 
-function weekFigures(input: JourneyInput, from: LocalDate): WeekFigures {
+// `foodSpan` is the span whose food log tells which days of the week are full.
+function weekFigures(
+  input: JourneyInput,
+  from: LocalDate,
+  foodSpan: { from: LocalDate; to: LocalDate },
+): WeekFigures {
   const to = addDays(from, 6)
   const entries = input.entries.filter(({ workout }) => inRange(workout.localDate, from, to))
-  const meals = input.foodDays.filter(
-    ({ localDate, meals }) => meals > 0 && inRange(localDate, from, to) && localDate < input.today,
-  )
+  const eaten = fullDays(
+    input.foodDays.filter(
+      ({ localDate }) => inRange(localDate, foodSpan.from, foodSpan.to) && localDate < input.today,
+    ),
+  ).full.filter(({ localDate }) => inRange(localDate, from, to))
   const durations = entries.flatMap(({ summary }) =>
     summary.durationS === null ? [] : [summary.durationS],
   )
@@ -200,8 +208,8 @@ function weekFigures(input: JourneyInput, from: LocalDate): WeekFigures {
         .filter(({ localDate }) => inRange(localDate, from, to))
         .map(({ weightKg }) => weightKg),
     ),
-    proteinG: mean(meals.map(({ proteinG }) => proteinG)),
-    kcal: mean(meals.map(({ kcal }) => kcal)),
+    proteinG: mean(eaten.map(({ proteinG }) => proteinG)),
+    kcal: mean(eaten.map(({ kcal }) => kcal)),
     workouts: entries.length,
     workingSets: entries
       .flatMap(({ summary }) => summary.exercises)
@@ -295,7 +303,16 @@ export function journey(input: JourneyInput): Journey | null {
     compare:
       day < config.compareMinDays
         ? null
-        : { first: weekFigures(input, dayOne), last: weekFigures(input, addDays(today, -6)) },
+        : {
+            first: weekFigures(input, dayOne, {
+              from: dayOne,
+              to: addDays(dayOne, config.foodHabitDays - 1),
+            }),
+            last: weekFigures(input, addDays(today, -6), {
+              from: addDays(today, -config.foodHabitDays),
+              to: today,
+            }),
+          },
     lifts: liftJourneys(input.lifts),
     grid,
     streakWeeks: streakWeeks(weeks),

@@ -1,3 +1,4 @@
+import { fullDays, type MealDay } from './full-days.ts'
 import type { NutritionTotals } from './nutrition.ts'
 
 export interface FoodCheck {
@@ -14,9 +15,10 @@ export function proteinMet(day: { proteinG: number; meals: number }, targetG: nu
   return day.meals > 0 && day.proteinG >= targetG
 }
 
-// How the food log compares with the daily targets over a span of days, for
-// the weight page and the protein page. Only days with a meal logged count: a day without one says
-// nothing about what was eaten, so it is neither a miss nor zero energy.
+// How the food log compares with the daily targets over a span of days, over
+// every day with a meal logged: a day without one says nothing about what was
+// eaten, so it is neither a miss nor zero energy. A caller that judges what was
+// eaten passes full days only (`fullDays`).
 export function foodCheck(
   days: readonly (NutritionTotals & { meals: number })[],
   targets: { proteinG: number; kcal: number },
@@ -33,5 +35,35 @@ export function foodCheck(
       logged.length === 0
         ? null
         : logged.reduce((sum, { proteinG }) => sum + proteinG, 0) / logged.length,
+  }
+}
+
+export interface IntakeCheck<Day> {
+  // The averages, over the full days only.
+  full: FoodCheck
+  // The days that met the protein target, of `proteinDays`: the full days and
+  // the partly logged ones that met it anyway, since the rest of such a day
+  // could only have added to it.
+  proteinMetDays: number
+  proteinDays: number
+  // The partly logged days left out of both.
+  leftOut: Day[]
+}
+
+/** What the protein card and page say about a span of days (M9-13). */
+export function intakeCheck<Day extends NutritionTotals & MealDay>(
+  days: readonly Day[],
+  targets: { proteinG: number; kcal: number },
+): IntakeCheck<Day> {
+  const { full } = fullDays(days)
+  const partial = days.filter((day) => day.meals > 0 && !full.includes(day))
+  const leftOut = partial.filter((day) => !proteinMet(day, targets.proteinG))
+  const check = foodCheck(full, targets)
+  const metInPart = partial.length - leftOut.length
+  return {
+    full: check,
+    proteinMetDays: check.proteinMetDays + metInPart,
+    proteinDays: full.length + metInPart,
+    leftOut,
   }
 }

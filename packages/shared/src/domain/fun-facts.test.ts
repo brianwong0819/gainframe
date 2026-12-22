@@ -9,7 +9,7 @@ import type { Workout, WorkoutExercise, WorkoutSet } from '../schemas/workout.ts
 import type { FunFact, FunFactInput } from './fun-fact-kit.ts'
 import { FUN_FACT_TEMPLATES, funFacts, pickFunFact } from './fun-facts.ts'
 import { platesPerSide } from './fun-facts-training.ts'
-import { journey, type JourneyFoodDay } from './journey.ts'
+import { journey, type LoggedFoodDay } from './journey.ts'
 import { addDays } from './nutrition.ts'
 import { loadRules } from './workout.ts'
 import { strengthHistory, summarizeHistory } from './workout-summary.ts'
@@ -124,7 +124,7 @@ interface Fixture {
   today: LocalDate
   sessions: readonly Session[]
   weights?: readonly { localDate: LocalDate; weightKg: number }[]
-  foodDays?: readonly JourneyFoodDay[]
+  foodDays?: readonly LoggedFoodDay[]
   proteinTargetG?: number | null
   foodNames?: readonly string[]
   foods?: readonly Food[]
@@ -187,7 +187,7 @@ const rich: Fixture = {
     const localDate = addDays(dayOne, day)
     const trained = trainedDays.has(localDate)
     const proteinG = day < 30 ? (trained ? 100 : 70) : trained ? 120 : 95
-    return { localDate, meals: 3, proteinG, kcal: 2500 }
+    return { localDate, meals: 3, mainMeals: 3, proteinG, kcal: 2500 }
   }),
   proteinTargetG: 90,
   foodNames: [...Array<string>(20).fill('Egg'), 'egg ', ...Array<string>(10).fill('Oats'), 'Milk'],

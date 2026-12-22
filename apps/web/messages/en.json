@@ -1392,6 +1392,8 @@
       "empty": "Log your meals and this shows whether each day had enough protein.",
       "logMeal": "Log a meal",
       "noneLogged": "No meals logged in this span.",
+      "noFullDay": "No fully logged day yet, so no average. Log every meal of a day to see it.",
+      "partialDays": "{count, plural, one {# more day was} other {# more days were}} only partly logged and not counted",
       "onTarget": "On target on average",
       "short": "{grams} g short a day",
       "averageLine": "average {average} g · target {target} g",
@@ -1413,11 +1415,12 @@
       "target": "target {grams} g",
       "barLabel": "{date}, {protein} g protein, {kcal} kcal",
       "barNone": "{date}, not logged",
-      "proteinNote": "Only days with meals logged count. Today is not over, so it is left out. Tap a bar to see that day.",
+      "proteinNote": "Only fully logged days count, and partly logged days that met the target anyway. Today is not over, so it is left out. Tap a bar to see that day.",
       "kcalPerDay": "kcal a day",
       "daysHeading": "Each day",
       "daysColumns": "Protein · energy",
       "metTag": "Met",
+      "partialTag": "Partial",
       "notLogged": "Not logged"
     }
   },
@@ -1592,7 +1595,7 @@
       "session": "A workout",
       "minutes": "{count} min",
       "wait": "From day 14 this puts your first week beside the last 7 days. {count, plural, one {# day} other {# days}} to go.",
-      "note": "Food averages the days you logged; today is not over, so it is left out."
+      "note": "Food averages the fully logged days; today is not over, so it is left out."
     },
     "lifts": {
       "heading": "Strength · first time to best",

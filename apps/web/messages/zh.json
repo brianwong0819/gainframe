@@ -1392,6 +1392,8 @@
       "empty": "记了饮食，这里会显示每天蛋白质够不够。",
       "logMeal": "记一餐",
       "noneLogged": "这段时间没有记饮食。",
+      "noFullDay": "还没有一天记得完整，先不算平均。一天每餐都记，这里就有平均。",
+      "partialDays": "另有 {count} 天只记了一部分，没有算进去",
       "onTarget": "平均达标",
       "short": "每天差 {grams} g",
       "averageLine": "平均 {average} g · 目标 {target} g",
@@ -1413,11 +1415,12 @@
       "target": "目标 {grams} g",
       "barLabel": "{date}，蛋白质 {protein} 克，{kcal} 千卡",
       "barNone": "{date}，没记",
-      "proteinNote": "只算记了饮食的天。今天还没过完，不算在内。点一根柱子看那天。",
+      "proteinNote": "只算记得完整的天，只记了一部分但已经达标的也算。今天还没过完，不算在内。点一根柱子看那天。",
       "kcalPerDay": "kcal / 天",
       "daysHeading": "每天",
       "daysColumns": "蛋白质 · 热量",
       "metTag": "达标",
+      "partialTag": "没记全",
       "notLogged": "没记"
     }
   },
@@ -1592,7 +1595,7 @@
       "session": "一次训练",
       "minutes": "{count} 分钟",
       "wait": "第 14 天起，这里会把第一周和最近 7 天放在一起比。还有 {count} 天。",
-      "note": "饮食按记了的日子平均，今天还没过完，不算进来。"
+      "note": "饮食按记得完整的日子平均，今天还没过完，不算进来。"
     },
     "lifts": {
       "heading": "力量 · 第一次到最好的一次",

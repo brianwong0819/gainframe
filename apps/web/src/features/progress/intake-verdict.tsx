@@ -1,20 +1,49 @@
 'use client'
 
-import { domainConfig, type FoodCheck, type Phase } from '@gainframe/shared'
+import { domainConfig, type FoodCheck, type IntakeCheck, type Phase } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 
 import { Verdict } from '@/ui/verdict'
 
+type SpanCheck = IntakeCheck<unknown>
+
+/** The days on target as the large number; a dash while no day can be judged. */
+export function ProteinCount({ check }: { check: SpanCheck }) {
+  const t = useTranslations('progress.protein')
+  if (check.proteinDays === 0) return <span className="num text-title">–</span>
+  return (
+    <>
+      <span className="num text-title">{check.proteinMetDays.toString()}</span>
+      <span className="text-label text-ink-2">{t('metOf', { logged: check.proteinDays })}</span>
+    </>
+  )
+}
+
 /**
  * The protein verdict for a span of days: on target on average, or the
- * average shortfall a day, then the average and the target.
+ * average shortfall a day, then the average and the target; beneath it, how
+ * many partly logged days were left out.
  */
-export function ProteinVerdict({ check, targetG }: { check: FoodCheck; targetG: number }) {
+export function ProteinVerdict({ check, targetG }: { check: SpanCheck; targetG: number }) {
+  const t = useTranslations('progress.protein')
+  const count = check.leftOut.length
+  return (
+    <>
+      <AverageVerdict check={check} targetG={targetG} />
+      {count > 0 && <p className="text-label text-ink-2">{t('partialDays', { count })}</p>}
+    </>
+  )
+}
+
+function AverageVerdict({ check, targetG }: { check: SpanCheck; targetG: number }) {
   const t = useTranslations('progress.protein')
   const locale = useLocale()
   const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 })
-  const average = check.averageProteinG
-  if (average === null) return <p className="text-label text-ink-2">{t('noneLogged')}</p>
+  const average = check.full.averageProteinG
+  if (average === null) {
+    const logged = check.proteinDays + check.leftOut.length > 0
+    return <p className="text-label text-ink-2">{logged ? t('noFullDay') : t('noneLogged')}</p>
+  }
   const figures = t('averageLine', {
     average: whole.format(average),
     target: whole.format(targetG),

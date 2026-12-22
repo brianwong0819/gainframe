@@ -1,6 +1,6 @@
 'use client'
 
-import { foodCheck, type LocalDate, proteinMet, toLocalDate } from '@gainframe/shared'
+import { foodCheck, intakeCheck, type LocalDate, proteinMet, toLocalDate } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
@@ -12,7 +12,7 @@ import { SegmentedControl } from '@/ui/segmented-control'
 import { Verdict } from '@/ui/verdict'
 
 import { DayBars } from './day-bars'
-import { EnergyVerdict, ProteinVerdict } from './intake-verdict'
+import { EnergyVerdict, ProteinCount, ProteinVerdict } from './intake-verdict'
 import { useIntake } from './use-intake'
 
 const ranges = ['2w', '4w'] as const
@@ -24,7 +24,8 @@ const HEIGHT = 120
  * The protein page (designed with M4-07, "Progress charts" in
  * docs/design-system.md): a range control, then protein and energy, each a
  * card with its figure, a verdict line and one column per day against the
- * target, and the days as a list. Tapping a column selects that day in both
+ * target, and the days as a list, which marks the partly logged days the
+ * figures leave out (`intakeCheck`). Tapping a column selects that day in both
  * cards; the selection stays until the column is tapped again. Today is left
  * out because it is not over.
  */
@@ -52,7 +53,7 @@ export function ProteinProgress() {
     )
   }
 
-  const check = foodCheck(days, targets)
+  const check = intakeCheck(days, targets)
   const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 })
   const day = selected === null ? undefined : days[selected]
   const met = (each: DayIntake) => proteinMet(each, targets.proteinG)
@@ -74,7 +75,7 @@ export function ProteinProgress() {
   let energyLine
   if (day === undefined) {
     proteinLine = <ProteinVerdict check={check} targetG={targets.proteinG} />
-    energyLine = <EnergyVerdict check={check} targetKcal={targets.kcal} phase={phase} />
+    energyLine = <EnergyVerdict check={check.full} targetKcal={targets.kcal} phase={phase} />
   } else if (day.meals === 0) {
     proteinLine = <p className="text-label text-ink-2">{t('dayNone')}</p>
     energyLine = proteinLine
@@ -123,12 +124,7 @@ export function ProteinProgress() {
         </h2>
         <p className="flex items-baseline gap-4 pt-4">
           {day === undefined ? (
-            <>
-              <span className="num text-title">{check.proteinMetDays.toString()}</span>
-              <span className="text-label text-ink-2">
-                {t('metOf', { logged: check.loggedDays })}
-              </span>
-            </>
+            <ProteinCount check={check} />
           ) : (
             <>
               <span className="num text-title">{whole.format(day.proteinG)}</span>
@@ -143,7 +139,7 @@ export function ProteinProgress() {
             value={({ proteinG }) => proteinG}
             target={targets.proteinG}
             tone={(each) => (met(each) ? 'met' : 'plain')}
-            label={t('chartLabel', { met: check.proteinMetDays, logged: check.loggedDays })}
+            label={t('chartLabel', { met: check.proteinMetDays, logged: check.proteinDays })}
           />
         </div>
         <p className="pt-8 text-label text-ink-2">{t('proteinNote')}</p>
@@ -156,9 +152,9 @@ export function ProteinProgress() {
         <p className="flex items-baseline gap-4 pt-4">
           <span className="num text-title">
             {day === undefined
-              ? check.loggedDays === 0
+              ? check.full.loggedDays === 0
                 ? '–'
-                : whole.format(targets.kcal + check.kcalVsTarget)
+                : whole.format(targets.kcal + check.full.kcalVsTarget)
               : whole.format(day.kcal)}
           </span>
           <span className="text-label text-ink-2">
@@ -193,6 +189,11 @@ export function ProteinProgress() {
                 {met(each) && (
                   <span className="rounded-full bg-accent-wash px-8 text-label text-accent">
                     {t('metTag')}
+                  </span>
+                )}
+                {check.leftOut.includes(each) && (
+                  <span className="rounded-full bg-sunk px-8 text-label text-ink-2">
+                    {t('partialTag')}
                   </span>
                 )}
               </span>
