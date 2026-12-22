@@ -1,9 +1,9 @@
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import { measurementHistory } from '@gainframe/shared'
+import { localDateSchema, measurementHistory } from '@gainframe/shared'
 
-import { saveMeasurements } from './body-measurements'
+import { deleteMeasurement, saveMeasurements } from './body-measurements'
 import { createRepositories } from './repositories'
 import { GainframeDb } from './schema'
 
@@ -60,5 +60,18 @@ describe('saveMeasurements', () => {
     ).rejects.toThrow()
     expect(await db.bodyMeasurements.count()).toBe(0)
     expect(await db.outbox.count()).toBe(0)
+  })
+})
+
+describe('deleteMeasurement', () => {
+  it("deletes both devices' rows of the day and nothing else", async () => {
+    const localDate = localDateSchema.parse('2026-12-22')
+    const measuredAt = '2026-12-22T01:00:00.000Z'
+    const row = { localDate, measuredAt }
+    await repos.bodyMeasurements.create({ ...row, site: 'leftArm', valueCm: 34 })
+    await repos.bodyMeasurements.create({ ...row, site: 'leftArm', valueCm: 34.5 })
+    await repos.bodyMeasurements.create({ ...row, site: 'waist', valueCm: 74 })
+    await deleteMeasurement(db, repos, { site: 'leftArm', localDate })
+    expect((await history()).map(({ site }) => site)).toEqual(['waist'])
   })
 })

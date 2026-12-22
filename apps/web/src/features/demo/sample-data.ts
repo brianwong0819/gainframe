@@ -2,6 +2,7 @@ import {
   addDays,
   BUILT_IN_EXERCISES,
   builtInId,
+  type BodyMeasurement,
   type BodyMetric,
   dailyProteinG,
   dailyWeights,
@@ -70,6 +71,15 @@ export const demoConfig = {
   // week's average rises by the gain alone. No weigh-in on Sundays.
   weightNoiseKg: [0, 0.2, -0.1, 0.3, -0.2, 0.1, -0.3],
   skippedWeekday: 0,
+  // Tape measurements every other week: where each site starts and its gain
+  // each time, the waist rising least.
+  measureEveryDays: 14,
+  measurementsCm: [
+    { site: 'chest', start: 91, gain: 0.6 },
+    { site: 'leftArm', start: 30.2, gain: 0.3 },
+    { site: 'rightArm', start: 30.5, gain: 0.3 },
+    { site: 'waist', start: 74.5, gain: 0.2 },
+  ],
   // From Monday to Friday breakfast is this option of the menu (oats), so the
   // sample has a usual breakfast to show (M9-01); weekends vary.
   weekdayBreakfast: 1,
@@ -111,6 +121,7 @@ export interface DemoData {
   mealItems: MealItem[]
   profiles: Profile[]
   bodyMetrics: BodyMetric[]
+  bodyMeasurements: BodyMeasurement[]
   weeklySummaries: WeeklySummaryRow[]
   plateauAnalyses: PlateauAnalysisRow[]
   coachTurns: CoachTurn[]
@@ -361,6 +372,21 @@ export function demoData({
     })
   }
 
+  const bodyMeasurements: BodyMeasurement[] = []
+  for (let time = 0; time * demoConfig.measureEveryDays <= firstDay; time += 1) {
+    const measured = at(firstDay - time * demoConfig.measureEveryDays, demoConfig.weighIn)
+    if (measured > now.getTime()) continue
+    for (const { site, start, gain } of demoConfig.measurementsCm) {
+      bodyMeasurements.push({
+        ...row(measured),
+        measuredAt: new Date(measured).toISOString(),
+        localDate: dateOf(measured),
+        site,
+        valueCm: Math.round((start + time * gain) * 10) / 10,
+      })
+    }
+  }
+
   const profile: Profile = {
     ...row(planStart),
     proteinMode: 'perKg',
@@ -500,6 +526,7 @@ export function demoData({
     mealItems,
     profiles: [profile],
     bodyMetrics,
+    bodyMeasurements,
     weeklySummaries: [weekly],
     plateauAnalyses,
     coachTurns,

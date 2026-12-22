@@ -14,6 +14,7 @@ const SAMPLE_TABLES = [
   'mealItems',
   'profiles',
   'bodyMetrics',
+  'bodyMeasurements',
   'weeklySummaries',
   'plateauAnalyses',
   'coachTurns',

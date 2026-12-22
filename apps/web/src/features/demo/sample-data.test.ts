@@ -1,4 +1,5 @@
 import {
+  bodyMeasurementSchema,
   bodyMetricSchema,
   fillFacts,
   localDateSchema,
@@ -44,6 +45,7 @@ describe('demoData', () => {
       mealItems: mealItemSchema,
       profiles: profileSchema,
       bodyMetrics: bodyMetricSchema,
+      bodyMeasurements: bodyMeasurementSchema,
       weeklySummaries: weeklySummaryRowSchema,
       plateauAnalyses: plateauAnalysisRowSchema,
     }

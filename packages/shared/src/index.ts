@@ -137,6 +137,7 @@ export {
   compositionChange,
   type CompositionChange,
   dailyWeights,
+  daysBetween,
   type DailyWeight,
   type RangePoint,
   rateStatus,

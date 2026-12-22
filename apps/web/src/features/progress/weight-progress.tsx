@@ -23,9 +23,11 @@ import { WeighInButton } from '@/features/body/weigh-in-button'
 import { formatShortDay } from '@/features/history/dates'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { SegmentedControl } from '@/ui/segmented-control'
+import { SettleGate } from '@/ui/settle-gate'
 
 import { EnergyCalibrationCard } from './energy-calibration-card'
 import { FoodCheckCard } from './food-check-card'
+import { MeasurementCard } from './measurement-card'
 import { WeightReadingCard } from './weight-reading-card'
 
 const readWeight = () => weightData(db)
@@ -41,7 +43,8 @@ const WEEKS_LISTED = 5
 /**
  * The weight page ("Progress charts" in docs/design-system.md): the range
  * control, the card with the 7-day average and the chart, the energy target
- * check, the comparison with the food log, the weekly averages, the change between two scans, and "Log today's weight" docked at
+ * check, the comparison with the food log, the body measurements, the weekly
+ * averages, the change between two scans, and "Log today's weight" docked at
  * the bottom.
  */
 export function WeightProgress() {
@@ -113,80 +116,86 @@ export function WeightProgress() {
         today={today}
         draw={!ranged}
       />
-      <EnergyCalibrationCard today={today} />
-      {trend.length > 0 && (
-        <FoodCheckCard
-          today={today}
-          status={weekly === null || !showTrend ? null : rateStatus(weekly.pctPerWeek, data.phase)}
-          phase={data.phase}
-        />
-      )}
+      <SettleGate>
+        <EnergyCalibrationCard today={today} />
+        {trend.length > 0 && (
+          <FoodCheckCard
+            today={today}
+            status={
+              weekly === null || !showTrend ? null : rateStatus(weekly.pctPerWeek, data.phase)
+            }
+            phase={data.phase}
+          />
+        )}
 
-      {weeks.length > 0 && (
-        <section className="rounded-group bg-surface px-16 pt-16 pb-4">
-          <table className="w-full">
-            <thead>
-              <tr className="text-label text-ink-2">
-                <th className="pb-8 text-left font-medium">{t('weeks')}</th>
-                <th className="pb-8 text-right font-medium" colSpan={2}>
-                  {t('vsWeekBefore')}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {weeks.map((week) => (
-                <tr key={week.to} className="border-t border-line">
-                  <td className="py-12 text-body">
-                    {t('weekSpan', {
-                      from: formatShortDay(week.from, locale),
-                      to: formatShortDay(week.to, locale),
-                    })}
-                  </td>
-                  <td className="num py-12 pl-12 text-right text-body font-semibold whitespace-nowrap">
-                    {tenth.format(week.averageKg)}{' '}
-                    <span className="text-label font-normal text-ink-2">kg</span>
-                  </td>
-                  <td className="num py-12 pl-16 text-right text-label text-ink-2">
-                    {week.changeKg === null ? '–' : change.format(week.changeKg)}
-                  </td>
+        <MeasurementCard today={today} />
+
+        {weeks.length > 0 && (
+          <section className="rounded-group bg-surface px-16 pt-16 pb-4">
+            <table className="w-full">
+              <thead>
+                <tr className="text-label text-ink-2">
+                  <th className="pb-8 text-left font-medium">{t('weeks')}</th>
+                  <th className="pb-8 text-right font-medium" colSpan={2}>
+                    {t('vsWeekBefore')}
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-      )}
+              </thead>
+              <tbody>
+                {weeks.map((week) => (
+                  <tr key={week.to} className="border-t border-line">
+                    <td className="py-12 text-body">
+                      {t('weekSpan', {
+                        from: formatShortDay(week.from, locale),
+                        to: formatShortDay(week.to, locale),
+                      })}
+                    </td>
+                    <td className="num py-12 pl-12 text-right text-body font-semibold whitespace-nowrap">
+                      {tenth.format(week.averageKg)}{' '}
+                      <span className="text-label font-normal text-ink-2">kg</span>
+                    </td>
+                    <td className="num py-12 pl-16 text-right text-label text-ink-2">
+                      {week.changeKg === null ? '–' : change.format(week.changeKg)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        )}
 
-      {scans !== null && (
-        <section className="flex flex-col gap-12 rounded-group bg-surface p-16">
-          <div className="flex justify-between gap-12 text-label text-ink-2">
-            <h2>{t('composition')}</h2>
-            <span>
-              {t('compositionSpan', {
-                from: formatShortDay(scans.from, locale),
-                to: formatShortDay(scans.to, locale),
-              })}
-            </span>
-          </div>
-          <dl className="grid grid-cols-3 gap-12">
-            {(
-              [
-                ['compositionWeight', scans.weightKg],
-                ['compositionLean', scans.leanKg],
-                ['compositionFat', scans.fatKg],
-              ] as const
-            ).map(([key, value]) => (
-              <div key={key} className="flex flex-col-reverse">
-                <dt className="text-label text-ink-2">{t(key)}</dt>
-                <dd className="flex items-baseline gap-4 whitespace-nowrap">
-                  <span className="num text-section">{signed.format(value)}</span>
-                  <span className="text-label text-ink-2">kg</span>
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <p className="text-label font-normal text-ink-2">{t('compositionNote')}</p>
-        </section>
-      )}
+        {scans !== null && (
+          <section className="flex flex-col gap-12 rounded-group bg-surface p-16">
+            <div className="flex justify-between gap-12 text-label text-ink-2">
+              <h2>{t('composition')}</h2>
+              <span>
+                {t('compositionSpan', {
+                  from: formatShortDay(scans.from, locale),
+                  to: formatShortDay(scans.to, locale),
+                })}
+              </span>
+            </div>
+            <dl className="grid grid-cols-3 gap-12">
+              {(
+                [
+                  ['compositionWeight', scans.weightKg],
+                  ['compositionLean', scans.leanKg],
+                  ['compositionFat', scans.fatKg],
+                ] as const
+              ).map(([key, value]) => (
+                <div key={key} className="flex flex-col-reverse">
+                  <dt className="text-label text-ink-2">{t(key)}</dt>
+                  <dd className="flex items-baseline gap-4 whitespace-nowrap">
+                    <span className="num text-section">{signed.format(value)}</span>
+                    <span className="text-label text-ink-2">kg</span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p className="text-label font-normal text-ink-2">{t('compositionNote')}</p>
+          </section>
+        )}
+      </SettleGate>
 
       <div className="screen-dock">
         <WeighInButton

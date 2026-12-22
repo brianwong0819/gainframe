@@ -1,4 +1,4 @@
-import { type BodySite, bodySiteSchema, toLocalDate } from '@gainframe/shared'
+import { type BodySite, bodySiteSchema, type LocalDate, toLocalDate } from '@gainframe/shared'
 
 import type { Repositories } from './repositories'
 import type { GainframeDb } from './schema'
@@ -37,6 +37,23 @@ export async function saveMeasurements(
       } else {
         await repos.bodyMeasurements.update(row.id, { valueCm, measuredAt })
       }
+    }
+  })
+}
+
+/**
+ * Deletes a site's measurement of one day: every row of that day, since two
+ * devices may each have written one and the older would otherwise take its place.
+ */
+export async function deleteMeasurement(
+  db: GainframeDb,
+  repos: Repositories,
+  { site, localDate }: { site: BodySite; localDate: LocalDate },
+): Promise<void> {
+  await db.transaction('rw', db.bodyMeasurements, db.outbox, async () => {
+    const day = await db.bodyMeasurements.where('localDate').equals(localDate).toArray()
+    for (const row of day) {
+      if (row.site === site && row.deletedAt === null) await repos.bodyMeasurements.remove(row.id)
     }
   })
 }
