@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M8 waits for bw's check of its screens and M9 is complete. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** M9-12, next in the "Next batch" in `docs/ROADMAP.md` (five tasks left, in order, none waiting on bw).
-- **Last updated:** 2026-12-22 (M7-16)
+- **Current task:** M9-13, next in the "Next batch" in `docs/ROADMAP.md` (four tasks left, in order, none waiting on bw).
+- **Last updated:** 2026-12-22 (M9-12)
 
 ## Now
 
@@ -20,6 +20,8 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 
 ## Follow-ups (noticed, not in scope yet)
 
+- An exercise twice in a plan day (heavy, then light; M9-12): both slots prefill from the first slot's sets of last time, and one progression is worked out over both. Pair the slots by their order when last time had as many, keeping a superset split by a swap in one piece; then the light slot starts light. Worth a task if bw's plan has such a day.
+- A workout given up after its warm-up still moves the plan on to its next day (`nextPlanDay`); the advice rules ignore such a workout since M9-12.
 - Going back from a past workout to History lands at the top of the list instead of where it was, since the list is not there yet when the browser restores the scroll position. It was so before M7-16 too; it matters more the longer the history. Keep the position with the list and restore it once its cards are drawn.
 - Swap suggestions (M9-08) judge a similar movement by the secondary muscles in the library, so a pulldown may be offered an inverted row, which lists only the biceps. If bw meets a poor suggestion, review those muscles in `built-in-exercises.ts` (they also feed the muscle volume) before adding a movement field.
 - Body measurements (M4-18): the weekly report and "Since day one" do not read them yet, and the coach reads only the verdict on them (M9-11). Add the verdict to the report after its first real eval run (M5-07).

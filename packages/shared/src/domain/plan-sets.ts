@@ -79,13 +79,19 @@ export function planSetAdvice(input: {
     const exercise = builtInsById.get(exerciseId) ?? customById.get(exerciseId)
     return exercise?.muscle === input.muscle && exerciseLogType(exercise) !== 'cardio'
   }
+  // A workout given up after its warm-up is not a round of the plan.
+  const started = new Set(input.sets.filter(isDone).map(({ workoutId }) => workoutId))
+  const trained = new Set(
+    input.sets.filter((set) => isDone(set) && set.kind !== 'warmup').map((set) => set.workoutId),
+  )
   // The plan day each finished workout of those days followed.
   const finished = new Map(
     input.workouts
       .filter(
-        ({ localDate, endedAt, deletedAt }) =>
+        ({ id, localDate, endedAt, deletedAt }) =>
           deletedAt === null &&
           endedAt !== null &&
+          (trained.has(id) || !started.has(id)) &&
           localDate >= input.from &&
           localDate <= input.to,
       )
@@ -158,6 +164,9 @@ export function planSetAdvice(input: {
   }
 }
 
+type LoggedSet = Parameters<typeof planSetAdvice>[0]['sets'][number]
+const isDone = (set: LoggedSet) => set.deletedAt === null && set.completedAt !== null
+
 // The average sets an item had in a finished workout from `from` to `to`:
 // working and failure sets, the ones `targetSets` plans, rounded to whole sets.
 // Over the workouts of its plan day, a workout that skipped the exercise
@@ -165,13 +174,13 @@ export function planSetAdvice(input: {
 // exercise listed twice in a day shares its sets by what each item plans.
 function recentSets(
   finished: ReadonlyMap<string, string | null>,
-  sets: Parameters<typeof planSetAdvice>[0]['sets'],
+  sets: readonly LoggedSet[],
 ): (item: PlanItem, dayItems: readonly PlanItem[]) => number {
   return ({ exerciseId, planDayId, targetSets }, dayItems) => {
     const byWorkout = new Map<string, number>()
     for (const set of sets) {
       if (set.exerciseId !== exerciseId || !finished.has(set.workoutId)) continue
-      if (set.deletedAt !== null || set.completedAt === null) continue
+      if (!isDone(set)) continue
       if (set.kind !== 'working' && set.kind !== 'failure') continue
       byWorkout.set(set.workoutId, (byWorkout.get(set.workoutId) ?? 0) + 1)
     }

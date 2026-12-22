@@ -93,8 +93,10 @@ export interface SummaryComparison {
   // The change in volume as a fraction of the earlier volume (0.25 = a quarter
   // more); null when the earlier workout had none.
   volumeChange: number | null
-  // By exercise: this workout's top-set weight minus the earlier one's, in kg,
-  // for the exercises both workouts have a top set of.
+  // By slot id: this workout's top-set weight minus the earlier one's, in kg,
+  // for the exercises both workouts have a top set of. An exercise with several
+  // slots is compared slot by slot when both workouts have as many, else only
+  // its heaviest slot with the earlier heaviest.
   topWeightDeltaKg: Map<string, number>
 }
 
@@ -104,16 +106,17 @@ export function compareSummaries(
   current: WorkoutSummary,
   earlier: WorkoutSummary,
 ): SummaryComparison {
-  const earlierTop = new Map(
-    earlier.exercises.flatMap(({ slot, topSet }) =>
-      topSet === null ? [] : [[slot.exerciseId, topSet.weightKg] as const],
-    ),
-  )
+  const before = topSlots(earlier)
   const topWeightDeltaKg = new Map<string, number>()
-  for (const { slot, topSet } of current.exercises) {
-    const before = earlierTop.get(slot.exerciseId)
-    if (topSet !== null && before !== undefined) {
-      topWeightDeltaKg.set(slot.exerciseId, topSet.weightKg - before)
+  for (const [exerciseId, slots] of topSlots(current)) {
+    const others = before.get(exerciseId) ?? []
+    const pairs =
+      slots.length === others.length
+        ? slots.map((slot, index) => [slot, others[index]] as const)
+        : [[heaviest(slots), heaviest(others)] as const]
+    for (const [slot, other] of pairs) {
+      if (slot === undefined || other === undefined) continue
+      topWeightDeltaKg.set(slot.slotId, slot.topKg - other.topKg)
     }
   }
   return {
@@ -121,6 +124,26 @@ export function compareSummaries(
       earlier.volumeKg > 0 ? (current.volumeKg - earlier.volumeKg) / earlier.volumeKg : null,
     topWeightDeltaKg,
   }
+}
+
+interface TopSlot {
+  slotId: string
+  topKg: number
+}
+
+// Each exercise's slots that have a top set, in order.
+function topSlots({ exercises }: WorkoutSummary): Map<string, TopSlot[]> {
+  const found = new Map<string, TopSlot[]>()
+  for (const { slot, topSet } of exercises) {
+    if (topSet === null) continue
+    const slots = found.get(slot.exerciseId) ?? []
+    found.set(slot.exerciseId, [...slots, { slotId: slot.id, topKg: topSet.weightKg }])
+  }
+  return found
+}
+
+function heaviest(slots: readonly TopSlot[]): TopSlot | undefined {
+  return slots.toSorted((a, b) => b.topKg - a.topKg)[0]
 }
 
 export interface WorkoutSummaryEntry {
@@ -186,8 +209,12 @@ export function recentRecords(
   const seen = new Set<string>()
   const found: RecentRecord[] = []
   for (const { workout, summary } of entries) {
-    for (const { slot, records } of summary.exercises) {
-      const latest = records.at(-1)
+    for (const { slot } of summary.exercises) {
+      // An exercise may have two slots, the later one with the later record.
+      const latest = summary.exercises
+        .filter((other) => other.slot.exerciseId === slot.exerciseId)
+        .flatMap(({ records }) => records)
+        .at(-1)
       if (latest === undefined || seen.has(slot.exerciseId)) continue
       seen.add(slot.exerciseId)
       found.push({ set: latest.set, workout })
