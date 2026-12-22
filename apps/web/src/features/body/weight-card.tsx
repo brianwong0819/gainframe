@@ -57,7 +57,13 @@ export function RateVerdict({
   if (weekly === null) return <p className="text-label text-ink-2">{t('noRate')}</p>
   const status = rateStatus(weekly.pctPerWeek, phase)
   const target = targetRate(phase)
-  const perWeek = (pct: number) => rate.format((averageKg * pct) / 100)
+  // The target follows a signed rate, so only a loss carries its sign.
+  const bound = new Intl.NumberFormat(locale, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+    signDisplay: 'negative',
+  })
+  const perWeek = (pct: number) => bound.format((averageKg * pct) / 100)
   return (
     <Verdict tone={toneOf[status]} word={t(`status.${status}`)}>
       {t('rate', { rate: rate.format(weekly.kgPerWeek) })}

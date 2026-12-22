@@ -106,7 +106,7 @@ test('the protein card counts the days on target and opens the protein page', as
   const card = page.getByRole('link', { name: /蛋白质 · 近 14 天/ })
   // Even days ago (2, 4, … 14) met the target: seven of thirteen logged days.
   await expect(card).toContainText('7/ 13 天达标')
-  await expect(card).toContainText('平均每天少吃 200 kcal')
+  await expect(card).toContainText('每天差 13 g · 平均 127 g · 目标 140 g')
   await card.click()
   await expect(page).toHaveURL(/\/progress\/protein$/)
 

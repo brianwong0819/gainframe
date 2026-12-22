@@ -1035,7 +1035,7 @@
     "empty": "每天起床后称一次。称满 7 天，这里显示 7 日平均和每周变化。",
     "needMore": "再称 {count} 天就能看到 7 日平均。",
     "noRate": "上周也有称重，才能算每周变化。",
-    "rate": "每周 {rate} kg",
+    "rate": "每周 {rate}",
     "targetRate": "目标 {min} 到 {max} kg",
     "status": {
       "onTarget": "在目标范围",
@@ -1921,8 +1921,8 @@
       "breakfast": "常吃的早餐"
     },
     "fact": {
-      "maintenance": "维持体重大约要每天 {kcal} kcal",
-      "maintenanceDetail": "最近平均每天吃 {intake} kcal，体重每周 {rate} kg",
+      "maintenance": "维持体重大约要每天 {kcal, number} kcal",
+      "maintenanceDetail": "最近平均每天吃 {intake, number} kcal，体重每周 {rate} kg",
       "days": "你通常{days}练",
       "daysNone": "还没有固定的训练日",
       "start": "通常 {time} 左右开练",

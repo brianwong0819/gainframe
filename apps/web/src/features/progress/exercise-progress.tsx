@@ -354,16 +354,16 @@ function ExerciseBests({
     <section className="rounded-group bg-surface p-16">
       <dl className="grid grid-cols-3 gap-12">
         {items.map((item) => (
-          <div key={item.key} className="flex min-w-0 flex-col-reverse">
-            <dt className="text-label text-ink-2">{t(`bests.${item.key}`)}</dt>
-            <dd className="flex flex-col">
+          <div key={item.key} className="flex min-w-0 flex-col-reverse justify-end">
+            <dt className="text-label text-ink-2">
+              {t(`bests.${item.key}`)}
+              {item.detail !== '' && <span className="num block">{item.detail}</span>}
+            </dt>
+            <dd>
               <span className="flex items-baseline gap-4 whitespace-nowrap">
                 <span className="num text-section">{item.value}</span>
                 <span className="text-label text-ink-2">{item.unit}</span>
               </span>
-              {item.detail !== '' && (
-                <span className="num text-label text-ink-2">{item.detail}</span>
-              )}
             </dd>
           </div>
         ))}

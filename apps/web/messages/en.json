@@ -1035,7 +1035,7 @@
     "empty": "Weigh yourself once a day after waking up. After 7 days this shows your 7-day average and weekly change.",
     "needMore": "{count, plural, one {Weigh in # more day} other {Weigh in # more days}} to see your 7-day average.",
     "noRate": "The weekly change needs a weigh-in last week too.",
-    "rate": "{rate} kg a week",
+    "rate": "{rate} a week",
     "targetRate": "target {min} to {max} kg",
     "status": {
       "onTarget": "On target",
@@ -1921,8 +1921,8 @@
       "breakfast": "Usual breakfast"
     },
     "fact": {
-      "maintenance": "You maintain your weight on about {kcal} kcal a day",
-      "maintenanceDetail": "Lately you eat {intake} kcal a day on average, and your weight moves {rate} kg a week",
+      "maintenance": "You maintain your weight on about {kcal, number} kcal a day",
+      "maintenanceDetail": "Lately you eat {intake, number} kcal a day on average, and your weight moves {rate} kg a week",
       "days": "You usually train on {days}",
       "daysNone": "No regular training days yet",
       "start": "You usually start around {time}",
