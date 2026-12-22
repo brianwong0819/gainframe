@@ -3,7 +3,7 @@
 ## Principles
 
 - **Everything in Terraform.** The console is for reading, plus the one-off account setup in ROADMAP M0-03. If you clicked something, import it or delete it.
-- **CI applies, humans review.** PRs get a `terraform plan` comment; `main` applies to dev; prod needs bw's approval in GitHub Environments. No local `apply` except `infra/bootstrap` and the first apply of `infra/envs/dev` before CD exists (bw, once each).
+- **CI applies, humans review.** PRs get a `terraform plan` comment; `main` applies to dev, then prod; prod waits for bw's approval only on a risky change ([ADR-0009](adr/0009-automatic-prod-deploy.md)). No local `apply` except `infra/bootstrap` and the first apply of `infra/envs/dev` before CD exists (bw, once each).
 - **No long-lived AWS keys.** GitHub Actions uses OIDC roles; bw uses `aws login` (short-lived credentials via the AWS Builder ID). See "Account structure".
 - **Cost guardrail:** only always-free or pay-per-request services. Forbidden: NAT gateway, RDS/Aurora, ALB/NLB, EC2, ECS/EKS, ElastiCache, OpenSearch, provisioned concurrency, KMS customer keys (unless an ADR justifies the $1/month), CloudWatch dashboards beyond the free tier.
 

@@ -3,7 +3,7 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M9 is built; M8 has not started. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** M9-05 is built (PR `m9/05-full-days`). Next: M9-06, from "Next batch" in `docs/ROADMAP.md`, the tasks that need nothing from bw.
+- **Current task:** the "Next batch" in `docs/ROADMAP.md`, tasks that need nothing from bw. The README's first version (M7-03) and M9-05 are done; M9-06 is next.
 - **Last updated:** 2026-12-22 (M9-05)
 
 ## Now
@@ -12,7 +12,7 @@ What each task built is in its PR and ROADMAP entry; how it works is in `docs/ar
 
 - **Live:** the app works offline, with optional sign-in (email or Google) and backup. A merge deploys dev, then prod (ADR-0009). AI calls go to Anthropic's API (ADR-0008) and only for the Cognito group `ai`.
 - **Built, waiting for bw to tick:** M1-13 field week (ended 2026-11-22 by bw's choice; its checklist below stays open), M3-03, M3-05, M3-06, M3-08, M3-10, M5-07, M6-01, M6-03 to M6-05, M7-06, M7-07 (its AWS console screenshots).
-- **Not started:** M3-09 (photos, bw), M7-08 (needs M3-09), M8 (its data file is downloaded by hand), and the next batch.
+- **Not started:** M3-09 (photos, bw), M7-08 (needs M3-09), M8 (its data file is downloaded by hand), and the rest of the next batch. The README's second version (M7-03) waits on the eval runs and real use.
 
 ## Field week checklist (pending iPhone checks)
 
