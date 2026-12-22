@@ -35,13 +35,16 @@ const loadWeightUnits = () => weightUnits.all()
 // same plan day was done, then each exercise with its top set and records.
 // Shown when a workout ends and in history, where
 // `setList` adds each exercise's sets below its records; `setText` formats a
-// set as the summary does ("80 kg × 5").
+// set as the summary does ("80 kg × 5"). `children` are the page's buttons below
+// the exercises: they appear with them, so none moves under a finger.
 export function WorkoutSummaryView({
   state,
   setList,
+  children,
 }: {
   state: WorkoutSummaryDetail
   setList?: (exercise: ExerciseSummary, setText: (set: WorkoutSet) => string) => ReactNode
+  children: ReactNode
 }) {
   const t = useTranslations('summary')
   const tWorkout = useTranslations('workout')
@@ -188,6 +191,7 @@ export function WorkoutSummaryView({
           )
         })}
       </ul>
+      {children}
     </SettleGate>
   )
 

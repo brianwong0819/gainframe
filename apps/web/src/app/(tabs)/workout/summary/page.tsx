@@ -38,22 +38,29 @@ export default function WorkoutSummaryPage() {
       if (anchor !== null) ripple(anchor)
     }, celebrationTiming.rippleDelayS * 1000)
   }, [loaded, workoutId])
+  const done = (
+    <PressableLink
+      href="/workout"
+      className="rounded-ctl bg-ink py-12 text-center text-body font-semibold text-bg"
+    >
+      {t('done')}
+    </PressableLink>
+  )
   return (
     <main className="flex flex-col gap-20">
       <header className="flex flex-col gap-8">
         <BackLink href="/workout" label={tWorkout('title')} />
         <h1 className="text-title">{t('title')}</h1>
       </header>
-      {workoutId !== undefined && state && <WorkoutSummaryView state={state} />}
-      {workoutId !== undefined && state === null && (
-        <p className="text-body text-ink-2">{t('missing')}</p>
+      {workoutId !== undefined && state && (
+        <WorkoutSummaryView state={state}>{done}</WorkoutSummaryView>
       )}
-      <PressableLink
-        href="/workout"
-        className="rounded-ctl bg-ink py-12 text-center text-body font-semibold text-bg"
-      >
-        {t('done')}
-      </PressableLink>
+      {workoutId !== undefined && state === null && (
+        <>
+          <p className="text-body text-ink-2">{t('missing')}</p>
+          {done}
+        </>
+      )}
     </main>
   )
 }
