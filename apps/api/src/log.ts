@@ -2,6 +2,9 @@
 // Insights parses without configuration. Design: "Observability" in
 // docs/architecture.md.
 
+import { DrizzleQueryError } from 'drizzle-orm/errors'
+import pg from 'pg'
+
 // Primitive values only, so a request, header or body object cannot be logged whole.
 export type LogFields = Readonly<Record<string, string | number | boolean | null>>
 
@@ -46,10 +49,34 @@ function bind(write: (line: string) => void, context: LogFields): Logger {
   }
 }
 
-// The fields to log for a caught error: its name, message and stack, never the object.
+// Drizzle's message for a failed query ends with the query's parameters, which
+// are the user's rows; only the SQL text may be logged.
+const loggableMessage = (error: Error) =>
+  error instanceof DrizzleQueryError ? `Failed query: ${error.query}` : error.message
+
+// What the error was thrown for, such as the lost connection behind Drizzle's
+// "Failed query". Postgres's own messages can quote a value, so a database
+// error is named by its SQLSTATE code only.
+function causeFields(cause: unknown): LogFields {
+  if (!(cause instanceof Error)) return {}
+  return {
+    causeName: cause.name,
+    causeMessage: cause instanceof pg.DatabaseError ? null : cause.message,
+    causeCode: 'code' in cause && typeof cause.code === 'string' ? cause.code : null,
+  }
+}
+
+// The fields to log for a caught error: its name, message, stack and cause, never the object.
 export function errorFields(error: unknown): LogFields {
   if (error instanceof Error) {
-    return { errorName: error.name, errorMessage: error.message, stack: error.stack ?? null }
+    const message = loggableMessage(error)
+    return {
+      errorName: error.name,
+      errorMessage: message,
+      // The stack repeats the message in its first lines.
+      stack: error.stack?.replace(error.message, () => message) ?? null,
+      ...causeFields(error.cause),
+    }
   }
   return { errorName: typeof error, errorMessage: String(error), stack: null }
 }
