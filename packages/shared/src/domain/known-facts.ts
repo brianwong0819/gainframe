@@ -3,6 +3,7 @@ import { domainConfig } from '../config.ts'
 import type { Exercise } from '../schemas/exercise.ts'
 import type { FactCorrection } from '../schemas/fact-correction.ts'
 import type { Meal, MealItem } from '../schemas/food.ts'
+import type { Plan, PlanItem } from '../schemas/plan.ts'
 import type { LocalDate } from '../schemas/row.ts'
 import type { Workout, WorkoutExercise, WorkoutSet } from '../schemas/workout.ts'
 import type { DailyWeight } from './body-weight.ts'
@@ -17,10 +18,12 @@ import {
 } from './learned-facts-food.ts'
 import type { Portion } from './food-library.ts'
 import { foodKey, nutritionTotals } from './nutrition.ts'
-import { loadRules } from './workout.ts'
+import { activePlanOf } from './plan.ts'
+import { planRests } from './plan-rest.ts'
+import { exerciseLogType, loadRules } from './workout.ts'
 import { summarizeHistory, type WorkoutSummaryEntry } from './workout-summary.ts'
 
-const builtInRest = new Map(BUILT_IN_EXERCISES.map(({ id, defaultRestS }) => [id, defaultRestS]))
+const builtInById = new Map(BUILT_IN_EXERCISES.map((exercise) => [exercise.id, exercise]))
 
 const maintenanceFact = (
   input: Parameters<typeof maintenanceEnergy>[0],
@@ -71,6 +74,8 @@ export function knownFacts(input: {
   slots: readonly WorkoutExercise[]
   sets: readonly WorkoutSet[]
   custom: readonly Exercise[]
+  plans: readonly Plan[]
+  planItems: readonly PlanItem[]
   // One weight per day, oldest first (`dailyWeights`).
   weights: readonly DailyWeight[]
   meals: readonly Meal[]
@@ -82,7 +87,14 @@ export function knownFacts(input: {
   const entries = summarizeHistory({ workouts, slots: input.slots, sets, load: loadRules(custom) })
   const lifts = journeyLifts({ workouts, sets, custom })
   const foodDays = journeyFoodDays(meals, items)
-  const customRest = new Map(custom.map(({ id, defaultRestS }) => [id, defaultRestS]))
+  const customById = new Map(custom.map((exercise) => [exercise.id, exercise]))
+  const exerciseOf = (id: string) => builtInById.get(id) ?? customById.get(id)
+  const exerciseRestS = (id: string) => exerciseOf(id)?.defaultRestS ?? null
+  const planId = activePlanOf(input.plans)?.id
+  const rests = planRests(
+    input.planItems.filter((item) => item.planId === planId),
+    (id) => ({ restS: exerciseRestS(id), logType: exerciseLogType(exerciseOf(id) ?? {}) }),
+  )
 
   return {
     body: {
@@ -90,13 +102,7 @@ export function knownFacts(input: {
     },
     training: {
       ...routineFacts({ today, timeZone, entries }, corrections),
-      rest: restHabit(
-        restGaps({
-          entries,
-          exerciseRestS: (id) => builtInRest.get(id) ?? customRest.get(id) ?? null,
-          timeZone,
-        }),
-      ),
+      rest: restHabit(restGaps({ entries, exerciseRestS, planRests: rests, timeZone }), rests),
       pace: liftPace({ today, lifts }),
     },
     food: {
