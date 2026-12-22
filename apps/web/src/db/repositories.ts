@@ -2,6 +2,7 @@ import type { Table } from 'dexie'
 import type { z } from 'zod'
 
 import {
+  bodyMeasurementSchema,
   bodyMetricSchema,
   dismissalSchema,
   exerciseSchema,
@@ -191,6 +192,12 @@ export function createRepositories(db: GainframeDb, now: () => Date = () => new 
       'factCorrections',
       db.factCorrections,
       factCorrectionSchema,
+    ),
+    bodyMeasurements: repository(
+      context,
+      'bodyMeasurements',
+      db.bodyMeasurements,
+      bodyMeasurementSchema,
     ),
   }
 }

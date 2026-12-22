@@ -1,4 +1,5 @@
 import {
+  bodyMeasurementSchema,
   bodyMetricSchema,
   dismissalSchema,
   exerciseSchema,
@@ -82,6 +83,8 @@ const fileTablesSchema = z.object({
   progressionSettings: z.array(progressionSettingSchema).default([]),
   // A file exported before the fact corrections (database version 28) has none.
   factCorrections: z.array(factCorrectionSchema).default([]),
+  // A file exported before the body measurements (database version 29) has none.
+  bodyMeasurements: z.array(bodyMeasurementSchema).default([]),
 })
 
 const exportFileSchema = z.object({

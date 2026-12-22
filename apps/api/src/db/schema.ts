@@ -220,6 +220,19 @@ export const bodyMetrics = pgTable(
   pullIndex('body_metrics'),
 )
 
+// Body circumferences (M4-18): one row per site and day.
+export const bodyMeasurements = pgTable(
+  'body_measurements',
+  {
+    ...syncedColumns,
+    measuredAt: instant('measured_at').notNull(),
+    localDate: date('local_date', { mode: 'string' }).notNull(),
+    site: text('site').notNull(),
+    valueCm: doublePrecision('value_cm').notNull(),
+  },
+  pullIndex('body_measurements'),
+)
+
 export const foods = pgTable(
   'foods',
   {
@@ -450,6 +463,7 @@ export const syncedTables = {
   dismissals,
   progressionSettings,
   factCorrections,
+  bodyMeasurements,
 }
 
 // Every table a pull reads (`pulledRowSchemas` in @gainframe/shared): the

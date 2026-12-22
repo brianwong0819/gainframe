@@ -82,6 +82,7 @@ describe('exportData', () => {
     )
     expect(data.tables.settings).toEqual([{ key: 'signInCardDismissed', value: 'true' }])
     expect(Object.keys(data.tables).sort()).toEqual([
+      'bodyMeasurements',
       'bodyMetrics',
       'dismissals',
       'exerciseUnits',

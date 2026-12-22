@@ -235,6 +235,25 @@ export const domainConfig = {
       cut: { min: -1, max: -0.5 },
     },
   },
+  // Body circumferences (M4-18). `firstSites` are offered before anything has
+  // been measured; `startCm` is where a site's stepper starts the first time,
+  // round values near a lean young man's that the tape then corrects.
+  bodyMeasurement: {
+    stepCm: 0.5,
+    firstSites: ['chest', 'leftArm', 'rightArm', 'waist'],
+    startCm: {
+      shoulders: 110,
+      chest: 90,
+      leftArm: 30,
+      rightArm: 30,
+      waist: 75,
+      hips: 90,
+      leftThigh: 50,
+      rightThigh: 50,
+      leftCalf: 35,
+      rightCalf: 35,
+    },
+  },
   // Weekly sets per muscle group (M4-08, "Muscle map" in
   // docs/design-system.md). A completed set other than a warm-up counts 1 for
   // the exercise's primary muscle and `secondaryShare` for each secondary

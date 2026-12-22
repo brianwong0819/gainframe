@@ -22,6 +22,7 @@ import {
   sharedValueChanges,
   type SyncedTableName,
   type FactCorrection,
+  type BodyMeasurement,
   type WeeklySummaryRow,
   type ProgressionSetting,
   type WeightStep,
@@ -138,6 +139,7 @@ export class GainframeDb extends Dexie {
   dismissals!: Table<Dismissal, string>
   progressionSettings!: Table<ProgressionSetting, string>
   factCorrections!: Table<FactCorrection, string>
+  bodyMeasurements!: Table<BodyMeasurement, string>
   // Written by the server and only pulled (M5-05).
   plateauAnalyses!: Table<PlateauAnalysisRow, string>
   // Written by the server and only pulled (M5-06).
@@ -351,6 +353,8 @@ export class GainframeDb extends Dexie {
       })
     // M9-02: the user's corrections of the learned facts.
     this.version(28).stores({ factCorrections: 'id' })
+    // M4-18: body circumferences.
+    this.version(29).stores({ bodyMeasurements: 'id, localDate' })
   }
 }
 

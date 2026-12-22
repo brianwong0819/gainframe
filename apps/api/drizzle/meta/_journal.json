@@ -169,6 +169,13 @@
       "when": 1797936307632,
       "tag": "0023_client_error_counts",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797948687249,
+      "tag": "0024_body_measurements",
+      "breakpoints": true
     }
   ]
 }
