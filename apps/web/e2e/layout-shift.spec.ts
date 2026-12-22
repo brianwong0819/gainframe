@@ -49,7 +49,7 @@ async function movesAfterLoad(page: Page): Promise<Move[]> {
 test('Today and Progress show their cards in place on an empty device', async ({ page }) => {
   await recordMoves(page)
   await page.goto('/')
-  await expect(page.getByRole('region', { name: '第一次用？先看看示例' })).toBeVisible()
+  await expect(page.getByRole('region', { name: '第一次用积肌？' })).toBeVisible()
   await expect(page.getByText('还没有完成的训练。')).toBeVisible()
   expect(await movesAfterLoad(page)).toEqual([])
 
