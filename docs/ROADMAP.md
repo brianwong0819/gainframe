@@ -22,7 +22,7 @@ Every other open task waits on bw (STATUS "Blocked on bw"). These need nothing f
 3. **M9-06 Advice into the plan** (done 2026-12-22): "add 2 sets of chest" becomes one tap that changes the plan.
 4. **M4-17 Smooth chart reading in WebKit** (done 2026-12-22): the one known slowness on the iPhone.
 5. **M7-13 Operations gaps** (done 2026-12-22): a coach alarm and a cap on error reports, at no cost.
-6. **M7-14 Dependency upgrades**: Hono 5, Motion 15 and the patch releases.
+6. **M7-14 Dependency upgrades** (done 2026-12-22): Hono 5, Motion 15 and the patch releases.
 
 ## M0 Foundation (weeks 1–2)
 
@@ -295,7 +295,7 @@ Checked against the code at the M6 retro (2026-12-10). Open points for bw to set
 - [x] **M7-13 Operations gaps** (M9 retro, 2026-12-22): the coach function's crashes and timeouts raise no alarm (ADR-0012: the account's ten free alarms are used). Count the runtime's own failure lines in its log group (a timeout, a crash) into the `ErrorLines` metric the existing alarm reads, which adds no alarm. A metric-math alarm over all functions, the earlier idea, does not save anything: it is [billed for each metric it reads](https://aws.amazon.com/cloudwatch/pricing/). Cap the client error entries accepted per user and day, counted in Postgres like the AI caps, so one broken device cannot fill the logs or hold the alarm on (#172). Decide #171 (reserved concurrency) against the accepted risk in `docs/security.md` and close it.
   Verify: the plan comment adds no alarm and no custom metric beyond the free ten; an integration test shows entries over the cap dropped with one `warn` line.
   Built (2026-12-22, PR `m7/13-operations-gaps`): a second metric filter on the coach's log group feeds `ErrorLines`; the pre sign-up trigger is left out because it refuses a sign-up by throwing. The saved query `runtime-failures` shows the lines. 200 entries per user and UTC day in `client_error_counts`. #171 stays an accepted risk (reasons in `docs/security.md`).
-- [ ] **M7-14 Dependency upgrades** (M9 retro, 2026-12-22): one PR for the patch and minor releases (the `semver` advisory under Next's build tools included, if a fixed version resolves), then a PR each for Hono 5 and Motion 15 after reading their upgrade notes. Motion 15 loads layout and drag code on demand, makes exiting elements `inert` and writes SVG values as inline styles, which touches the offline precache, the CSP and the e2e tests.
+- [x] **M7-14 Dependency upgrades** (M9 retro, 2026-12-22): one PR for the patch and minor releases (the `semver` advisory under Next's build tools included, if a fixed version resolves), then a PR each for Hono 5 and Motion 15 after reading their upgrade notes. Motion 15 loads layout and drag code on demand, makes exiting elements `inert` and writes SVG values as inline styles, which touches the offline precache, the CSP and the e2e tests.
   Verify: CI green on every WebKit device; the script size of Today before and after.
 
 Verify (all of M7): someone new to the project understands it and tries it successfully within 5 minutes.
