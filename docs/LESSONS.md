@@ -102,7 +102,7 @@ _Newest first._
 - **Root cause:** `put` in `e2e/seed.ts` writes to IndexedDB directly. Dexie answers a repeated whole-table `toArray()` from its cache, which only its own writes update; the `filter()` read it replaced was never cached. The app writes only through Dexie, so users are not affected. The local run had left out the `@timing` specs, so CI found it.
 - **Fix:** M7-16: the spec reloads after its seed.
 - **Prevention:** the comment on `put` and "Tests" in `docs/conventions.md` ask for the reload; run the `@timing` specs locally when a page they open changes.
-- **Status:** rule
+- **Status:** documented
 
 ### L-092 · 2026-12-22 · ui · Screens slow down as the log grows
 - **What happened:** the M8 review loaded the app with the sample repeated to two years (312 workouts, 4,833 sets, 2,963 meals) in Chromium at a quarter of the container's speed. Compared with the eight-week sample, the last change on screen came at 2.8 s instead of 0.9 s on Today, 3.9 s instead of 0.5 s on History and 5.6 s instead of 1.3 s on Progress, and one task blocked the page for up to 2.1 s. Single runs, so read them as sizes, not as exact figures. Completing a set did not slow down.
