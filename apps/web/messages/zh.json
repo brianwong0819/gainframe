@@ -786,7 +786,7 @@
   },
   "estimate": {
     "title": "拍照估算",
-    "mealType": "餐次",
+    "mealType": "餐别",
     "choose": "选一张照片",
     "noPhoto": "选一张这餐的照片来估算。",
     "photoAlt": "这餐的照片",

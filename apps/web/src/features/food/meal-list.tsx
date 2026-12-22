@@ -140,6 +140,7 @@ export function MealList({
       <ol className="flex flex-col gap-8">
         {meals.map((entry) => {
           const { meal, items, totals } = entry
+          const foods = items.map((item) => item.name).join(' · ')
           return (
             <li key={meal.id}>
               <SwipeRow
@@ -170,11 +171,10 @@ export function MealList({
                         </>
                       )}
                     </span>
-                    <span className="truncate text-body text-ink">{mealTitle(entry)}</span>
-                    {items.length > 1 && (
-                      <span className="truncate text-label text-ink-2">
-                        {items.map((item) => item.name).join(' · ')}
-                      </span>
+                    {/* A meal without a name of its own reads as its foods, once. */}
+                    <span className="truncate text-body text-ink">{meal.name ?? foods}</span>
+                    {meal.name !== null && items.length > 1 && (
+                      <span className="truncate text-label text-ink-2">{foods}</span>
                     )}
                   </span>
                   <span className="flex shrink-0 flex-col items-end gap-4">

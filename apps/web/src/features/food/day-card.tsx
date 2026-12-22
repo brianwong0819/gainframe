@@ -34,6 +34,7 @@ export function DayCard({
   past = false,
   heading,
   verdict,
+  action,
   children,
 }: {
   meals: MealWithItems[]
@@ -46,6 +47,8 @@ export function DayCard({
   heading?: ReactNode
   /** Replaces the protein pace line, e.g. Today's line after a hard session. */
   verdict?: ReactNode
+  /** A button beside "Set daily targets", e.g. Today's way to log a first meal. */
+  action?: ReactNode
   /** Rows that continue the card, e.g. Today's suggestion. */
   children?: ReactNode
 }) {
@@ -148,13 +151,18 @@ export function DayCard({
       ) : (
         <EnergyGauge eatenKcal={totals.kcal} targetKcal={targets.kcal} phase={targets.phase} />
       )}
-      {targets === null && (
-        <Pressable
-          onClick={onEditTargets}
-          className="self-start rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink"
-        >
-          {t('setTargets')}
-        </Pressable>
+      {(targets === null || action !== undefined) && (
+        <div className="flex flex-wrap gap-8">
+          {targets === null && (
+            <Pressable
+              onClick={onEditTargets}
+              className="rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink"
+            >
+              {t('setTargets')}
+            </Pressable>
+          )}
+          {action}
+        </div>
       )}
       {children}
     </section>

@@ -54,3 +54,13 @@ test('a page opened directly goes back to its parent', async ({ page }) => {
   await page.locator('[data-back-link]').click()
   await expect(page).toHaveURL(/\/progress\/?$/)
 })
+
+test('the title sits at the same distance under the back link on each page', async ({ page }) => {
+  for (const path of ['/settings', '/food/add', '/food/describe', '/food/photo', '/coach']) {
+    await page.goto(path)
+    const link = await page.locator('[data-back-link]').boundingBox()
+    const title = await page.getByRole('heading', { level: 1 }).boundingBox()
+    if (link === null || title === null) throw new Error(`${path}: no back link or title`)
+    expect(Math.round(title.y - link.y - link.height), path).toBe(8)
+  }
+})
