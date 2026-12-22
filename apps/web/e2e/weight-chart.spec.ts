@@ -1,6 +1,8 @@
 import { expect, type Page, test } from '@playwright/test'
 import { z } from 'zod'
 
+import { DAY_MS, put, uuidv7 } from './seed'
+
 // ROADMAP M4-04: reading along the weight chart. bw has no Mac for the
 // Safari timeline, so the drag is measured here: every animation frame during
 // the drag is timed (WebKit in CI). A shared CI runner drops a stray frame now
@@ -9,22 +11,12 @@ import { z } from 'zod'
 // move makes most frames long and fails the percentile.
 test.use({ locale: 'zh-CN' })
 
-const DAY_MS = 24 * 60 * 60 * 1000
 // 50 ms, not the 34 ms target: in CI WebKit each new reading costs 25 to 60
 // ms on the larger iPhones while Chromium stays at 17 ms (measured in #213).
 // Back to 34 ms with the fix; follow-up in docs/STATUS.md (L-056).
 const P95_FRAME_MS = 50
 const STALL_FRAME_MS = 100
 const DRAG_STEPS = 40
-
-// A UUIDv7 for a seeded row: the millisecond time, the version and variant
-// bits, and random bits.
-function uuidv7(ms: number): string {
-  const hex = ms.toString(16).padStart(12, '0')
-  const random = Array.from({ length: 20 }, () => Math.floor(Math.random() * 16).toString(16))
-  const tail = random.join('')
-  return `${hex.slice(0, 8)}-${hex.slice(8)}-7${tail.slice(0, 3)}-8${tail.slice(3, 6)}-${tail.slice(6, 18)}`
-}
 
 // Thirty mornings ending today, rising about 0.04 kg a day, written straight
 // into IndexedDB once the app has created it.
@@ -51,24 +43,7 @@ async function seedWeighIns(page: Page) {
       source: 'manual',
     }
   })
-  await page.evaluate(
-    (values) =>
-      new Promise<void>((resolve, reject) => {
-        const open = indexedDB.open('gainframe')
-        open.onerror = () => {
-          reject(new Error('IndexedDB did not open'))
-        }
-        open.onsuccess = () => {
-          const transaction = open.result.transaction('bodyMetrics', 'readwrite')
-          for (const row of values) transaction.objectStore('bodyMetrics').put(row)
-          transaction.oncomplete = () => {
-            open.result.close()
-            resolve()
-          }
-        }
-      }),
-    rows,
-  )
+  await put(page, { bodyMetrics: rows })
 }
 
 test('dragging along the weight chart reads each day without a long frame', async ({ page }) => {

@@ -70,6 +70,9 @@ export const demoConfig = {
   // week's average rises by the gain alone. No weigh-in on Sundays.
   weightNoiseKg: [0, 0.2, -0.1, 0.3, -0.2, 0.1, -0.3],
   skippedWeekday: 0,
+  // From Monday to Friday breakfast is this option of the menu (oats), so the
+  // sample has a usual breakfast to show (M9-01); weekends vary.
+  weekdayBreakfast: 1,
   // The bench press stops rising this many sessions before the latest.
   benchFlatSessions: 6,
 } as const
@@ -307,8 +310,11 @@ export function demoData({
   for (let daysAgo = firstDay; daysAgo >= 0; daysAgo -= 1) {
     for (const mealType of ['breakfast', 'lunch', 'snack', 'dinner'] as const) {
       const { at: minute, options } = SAMPLE_MENU[mealType]
-      const choice = options[Math.floor(random() * options.length)] ?? []
+      const picked = Math.floor(random() * options.length)
       const eaten = at(daysAgo, minute)
+      const day = weekday(dateOf(eaten))
+      const usual = mealType === 'breakfast' && day >= 1 && day <= 5
+      const choice = options[usual ? demoConfig.weekdayBreakfast : picked] ?? []
       if (eaten > now.getTime()) continue
       const meal: Meal = {
         ...row(eaten),

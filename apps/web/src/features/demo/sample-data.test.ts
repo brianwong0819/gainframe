@@ -14,6 +14,7 @@ import {
   SAMPLE_COACH_TURN,
   reportWeekStart,
   toLocalDate,
+  usualBreakfastFoods,
   weeklySummaryRowSchema,
   workoutExerciseSchema,
   workoutSchema,
@@ -88,6 +89,16 @@ describe('demoData', () => {
       const days = (Date.parse(today) - Date.parse(first ?? today)) / (24 * 60 * 60 * 1000)
       expect(days + 1).toBe(demoConfig.weeks * 7)
       expect(sample.workouts).toHaveLength(demoConfig.weeks * 3)
+    }
+  })
+
+  it('has a usual breakfast to learn whichever weekday it is loaded', () => {
+    for (let offset = 0; offset < 7; offset += 1) {
+      const now = new Date(NOW.getTime() + offset * 24 * 60 * 60 * 1000)
+      const today = toLocalDate(now.toISOString(), TIME_ZONE)
+      const { meals, mealItems } = demoData({ now, timeZone: TIME_ZONE, locale: 'zh' })
+      const foods = usualBreakfastFoods({ today, meals, items: mealItems })
+      expect(foods.map(({ name }) => name)).toEqual(['燕麦牛奶香蕉'])
     }
   })
 
