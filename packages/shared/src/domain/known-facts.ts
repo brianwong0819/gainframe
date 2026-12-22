@@ -5,7 +5,7 @@ import type { Meal, MealItem } from '../schemas/food.ts'
 import type { LocalDate } from '../schemas/row.ts'
 import type { Workout, WorkoutExercise, WorkoutSet } from '../schemas/workout.ts'
 import type { DailyWeight } from './body-weight.ts'
-import { latestCorrections, withCorrection } from './fact-corrections.ts'
+import { type Corrections, latestCorrections, withCorrection } from './fact-corrections.ts'
 import { journeyFoodDays, journeyLifts } from './journey.ts'
 import { liftPace, restGaps, restHabit, startTime, trainingDays } from './learned-facts.ts'
 import {
@@ -18,6 +18,11 @@ import { loadRules } from './workout.ts'
 import { summarizeHistory } from './workout-summary.ts'
 
 const builtInRest = new Map(BUILT_IN_EXERCISES.map(({ id, defaultRestS }) => [id, defaultRestS]))
+
+const maintenanceFact = (
+  input: Parameters<typeof maintenanceEnergy>[0],
+  corrections: Corrections,
+) => withCorrection(maintenanceEnergy(input), corrections.maintenanceEnergy)
 
 /**
  * Everything the app has worked out about the user (M9-01), with the user's
@@ -54,10 +59,7 @@ export function knownFacts(input: {
 
   return {
     body: {
-      maintenance: withCorrection(
-        maintenanceEnergy({ today, foodDays, weights: input.weights }),
-        corrections.maintenanceEnergy,
-      ),
+      maintenance: maintenanceFact({ today, foodDays, weights: input.weights }, corrections),
     },
     training: {
       days: withCorrection(
@@ -82,3 +84,38 @@ export function knownFacts(input: {
 }
 
 export type KnownFacts = ReturnType<typeof knownFacts>
+
+export type MeasuredMaintenance =
+  { kcal: number; source: 'own' } | { kcal: number; source: 'log'; foodDays: number }
+
+/**
+ * The maintenance energy the energy target is built on (M9-04): the user's
+ * correction when there is one, else the learned figure with the number of
+ * logged days behind it; null while it is still being learned. It is the same
+ * fact "What it knows about you" shows, so the target calculator and the page
+ * never disagree.
+ */
+export function measuredMaintenance(input: {
+  today: LocalDate
+  weights: readonly DailyWeight[]
+  meals: readonly Meal[]
+  items: readonly MealItem[]
+  corrections: readonly FactCorrection[]
+}): MeasuredMaintenance | null {
+  const fact = maintenanceFact(
+    {
+      today: input.today,
+      foodDays: journeyFoodDays(input.meals, input.items),
+      weights: input.weights,
+    },
+    latestCorrections(input.corrections),
+  )
+  switch (fact.status) {
+    case 'corrected':
+      return { kcal: fact.value.kcal, source: 'own' }
+    case 'known':
+      return { kcal: fact.value.kcal, source: 'log', foodDays: fact.basis.count }
+    case 'learning':
+      return null
+  }
+}

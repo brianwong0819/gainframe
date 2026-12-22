@@ -56,3 +56,27 @@ test('a corrected start time replaces the learned one until it is handed back', 
   await expect(page.getByText('你改的', { exact: true })).toHaveCount(0)
   await expect(page.getByRole('button', { name: /开练/ })).toContainText(learned)
 })
+
+// M9-04: the daily target calculator starts the energy target from the
+// maintenance energy the page shows, and the formula stays one tap away.
+test('the target calculator builds the energy target on the learned maintenance', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: '看示例数据' }).click()
+  await expect(page.getByTestId('demo-notice')).toBeVisible()
+  await page.goto('/food')
+  await page.getByRole('button', { name: '修改每日目标' }).click()
+  const sheet = page.getByRole('dialog', { name: '每日目标' })
+  await sheet.getByRole('button', { name: /^帮我算/ }).click()
+
+  await expect(sheet.getByRole('button', { name: '按你的记录' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expect(sheet.getByText(/^按你 \d+ 天的饮食和体重算，维持约 [\d,]+ kcal$/)).toBeVisible()
+  await expect(sheet.getByText(/^热量 = 维持热量 [\d,]+ \+300 kcal$/)).toBeVisible()
+
+  await sheet.getByRole('button', { name: '按公式' }).click()
+  await expect(sheet.getByText(/^热量 = 基础代谢 [\d,]+ × 活动系数/)).toBeVisible()
+})

@@ -1016,7 +1016,16 @@
       "leanMass": "按去脂体重"
     },
     "bodyFatNote": "用 {date} 记录的体脂 {pct}%。家用体脂秤的读数受饮水等影响。",
-    "howResting": "基础代谢 = 370 + 21.6 × 去脂体重 {lean} kg"
+    "howResting": "基础代谢 = 370 + 21.6 × 去脂体重 {lean} kg",
+    "energyFrom": "热量的算法",
+    "energyOption": {
+      "log": "按你的记录",
+      "formula": "按公式"
+    },
+    "maintenanceLog": "按你 {days} 天的饮食和体重算，维持约 {kcal} kcal",
+    "maintenanceOwn": "维持热量 {kcal} kcal 是你在「它对你的了解」里填的。",
+    "howEnergyMeasured": "热量 = 维持热量 {maintenance} {change} kcal",
+    "howEnergyMaintenance": "热量 = 维持热量 {maintenance} kcal"
   },
   "weight": {
     "heading": "体重",
