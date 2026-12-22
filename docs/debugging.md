@@ -25,7 +25,7 @@ CloudWatch → Logs Insights → **Saved queries** → folder `gainframe-<env>`.
 
 | Query | Use |
 |---|---|
-| `by-request-id` | Replace `REPLACE_WITH_REQUEST_ID` with the ID from Diagnostics or an error response. Shows the access line, any error line with its stack, and which log group (`@log`) it came from. |
+| `by-request-id` | Replace `REPLACE_WITH_REQUEST_ID` with the ID from Diagnostics or an error response. Shows the access line, any error line with its stack, and which log group (`@log`) it came from. For a failed AI request, the `ai call` line's `outcome`, `stopReason` and `issuePaths` say why: `max_tokens` is a cut-off reply, `end_turn` with issue paths a reply that failed its checks. |
 | `errors` | The latest 100 error lines with request ID, route, error name and message. |
 | `slowest-routes` | Requests, average, p95 and maximum duration per route, to find a route close to the 10-second timeout. |
 

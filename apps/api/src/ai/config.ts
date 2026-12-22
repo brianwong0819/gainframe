@@ -50,13 +50,15 @@ export const aiConfig = z
     visionCorrectionsMax: 8,
     coach: { toolRoundsMax: 4, answerTimeoutMs: 60_000 },
     features: {
+      // The limit covers the model's thinking as well as the reply: a meal of
+      // ten or more foods can pass 2,048, and a cut-off reply is lost whole.
       vision: {
         model: 'claude-haiku-5-5',
         effort: 'low',
-        maxTokens: 2048,
+        maxTokens: 4096,
         timeoutMs: 12_000,
         dailyCap: FOOD_ESTIMATES_PER_DAY,
-        promptVersion: 5,
+        promptVersion: 6,
       },
       // A description costs far less than a photo; the cap is the same number.
       textMeal: {
