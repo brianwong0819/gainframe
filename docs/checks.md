@@ -41,6 +41,7 @@ Start a blank workout with two exercises you do not normally train, so your reco
 - 6a. 训练历史: scroll up and down with the thumb: no row slides sideways by accident.
 - 6b. Open the test workout, swipe a set away, then delete the workout.
 - 6c. 动作库: search "double track row pull back", tap 让 AI 查一下: it offers 器械划船. Then search "seal row": the form is filled in sensibly, and no field hides behind the keyboard. Close it without saving. (M1-16)
+- 6d. 训练计划 → your plan → 每周训练量: the days a week are yours, and what it calls 偏少 makes sense. (M9-14)
 
 **7. 今天 → 进度 (3 min)**
 - 7a. 体重: slide a finger along the chart: the line stays under the finger without stutter. (M4-17)

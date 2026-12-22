@@ -452,6 +452,44 @@ describe('sets a week', () => {
   })
 
   check(
+    ['trainingFrequency', 'planFit', 'lowMusclePlan'],
+    "judge the plan by the days really trained, and never against Today's card",
+    () => {
+      const answers = new Set<string>()
+      for (const day of days) {
+        const log = awkwardLog(day)
+        const frequency = shared.trainingFrequency({ ...log, today: day, corrections: [] })
+        // Three, or two while one week of the last eight is full and the other
+        // is the single workout between the two breaks.
+        const lapsed = day >= '2026-11-16' && day < '2026-11-30'
+        if (frequency !== null) expect(frequency.daysPerWeek, day).toBe(lapsed ? 2 : 3)
+        const fit = shared.planFit({ ...log, frequency })
+        if (fit === null) expect.fail('The plan has exercises')
+        for (const { muscle, weeklySets, changes } of fit.short) {
+          expect(weeklySets, muscle).toBeLessThan(domainConfig.muscleVolume.zones.effective)
+          for (const { itemId, fromSets, toSets } of changes) {
+            const item = log.planItems.find((one) => one.id === itemId)
+            expect(item).toMatchObject({ targetSets: fromSets, supersetGroup: null })
+            expect(toSets).toBeGreaterThan(fromSets)
+          }
+        }
+        // Every group in turn as the one Today names.
+        for (const { muscle, id } of loaded) {
+          if (muscle === 'full_body') continue
+          const low = { muscle, weeklySets: [2, 3], exerciseId: id }
+          const answer = shared.lowMusclePlan({ ...log, low, fit, today: day })
+          if (answer === null) continue
+          answers.add(answer.kind)
+          const short = fit.short.some((one) => one.muscle === muscle)
+          if (answer.kind === 'add') expect(short, `${muscle} ${day}`).toBe(true)
+          if (answer.kind === 'enough') expect(short, `${muscle} ${day}`).toBe(false)
+        }
+      }
+      expect([...answers].toSorted()).toEqual(['add', 'ahead', 'enough'])
+    },
+  )
+
+  check(
     ['muscleVolume', 'trainedDirectly', 'startingMuscle', 'lowMuscle', 'weeklyVolume'],
     'count each set once, without warm-ups, and call no muscle low in a lighter week',
     () => {

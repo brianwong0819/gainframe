@@ -24,7 +24,7 @@ async function recordMoves(page: Page) {
     Object.assign(window, { cardMoves: moves })
     const sample = () => {
       const cards = document.querySelectorAll(
-        'main > *, main > .contents > *, main .wide-column > *',
+        'main > *, main section, main > .contents > *, main .wide-column > *',
       )
       for (const card of cards) {
         const { top, height } = card.getBoundingClientRect()
@@ -74,6 +74,21 @@ test('Today and Progress show their cards in place with eight weeks of data', as
 
   await page.goto('/progress/exercise#00000000-0000-7000-8000-000000000001')
   await expect(page.getByRole('heading', { name: '和力量举选手比' })).toBeVisible()
+  expect(await movesAfterLoad(page)).toEqual([])
+})
+
+// The volume card has its own read and stands above the plan's days (M9-14).
+test('a plan shows its volume card and days in place', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: '看示例数据' }).click()
+  await expect(page.getByTestId('demo-notice')).toBeVisible()
+  await page.goto('/workout/plans')
+  await page.getByRole('link', { name: /天循环/ }).click()
+  await expect(page).toHaveURL(/\/workout\/plan\/?#/)
+
+  await recordMoves(page)
+  await page.reload()
+  await expect(page.getByRole('region', { name: '每周训练量' })).toBeVisible()
   expect(await movesAfterLoad(page)).toEqual([])
 })
 

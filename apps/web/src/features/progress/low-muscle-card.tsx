@@ -4,11 +4,8 @@ import {
   addDays,
   dismissedThisWeek,
   domainConfig,
-  exerciseMuscles,
   type LocalDate,
-  lowMuscle,
   muscleVolume,
-  planSetAdvice,
 } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 import { useCallback } from 'react'
@@ -17,13 +14,13 @@ import { db, repositories } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 import { exerciseName, findLibraryEntry } from '@/features/exercises/library'
 import { MuscleMap } from '@/features/exercises/muscle-map'
-import { type ApplyPlanSets, PlanSets, readPlanRows } from '@/features/plans/plan-sets'
+import { type ApplyPlanSets, PlanSets } from '@/features/plans/plan-sets'
+import { readPlanFit } from '@/features/plans/read-plan-fit'
 import { CloseIcon } from '@/ui/close-icon'
 import { Pressable, PressableLink } from '@/ui/pressable'
 import { Verdict } from '@/ui/verdict'
 
-import { muscleLevels } from './muscle-section'
-import { readMuscleData } from './use-muscle-week'
+import { muscleLevels, useSetsFormat } from './muscle-section'
 
 const loadDismissals = () => db.dismissals.where('card').equals('lowMuscle').toArray()
 
@@ -32,7 +29,8 @@ const loadDismissals = () => db.dismissals.where('card').equals('lowMuscle').toA
  * a group trained directly in the last four weeks that stayed under the
  * effective band in each of the last two weeks, with its sets, the exercise
  * that trained it, and the change to the current plan that brings it back
- * (M9-06), or a button to that group's exercises when the plan has none.
+ * (M9-06), a line that the plan has enough when it only needs to be followed
+ * (M9-14), or a button to that group's exercises when the plan has none.
  * Dismissing it hides it until next Monday, kept in a synced row so every
  * device agrees (L-051).
  */
@@ -47,29 +45,13 @@ export function LowMuscleCard({
   const tMuscle = useTranslations('muscle')
   const tMuscles = useTranslations('progress.muscles')
   const locale = useLocale()
+  const formatSets = useSetsFormat()
   const read = useCallback(async () => {
-    const [data, planRows, lighterWeeks] = await Promise.all([
-      readMuscleData(),
-      readPlanRows(),
-      db.lighterWeeks.toArray(),
-    ])
-    const muscles = exerciseMuscles(data.custom)
-    const low = lowMuscle({ ...data, muscles, today, lighterWeeks })
+    const { data, muscles, low, lowPlan } = await readPlanFit(today)
     if (low === null) return null
     const { days } = domainConfig.muscleVolume
     const recent = muscleVolume({ ...data, muscles, from: addDays(today, 1 - days), to: today })
-    const { effective } = domainConfig.muscleVolume.zones
-    const plan = planSetAdvice({
-      ...data,
-      ...planRows,
-      muscle: low.muscle,
-      exerciseId: low.exerciseId,
-      // From the better week: a missed workout is no reason to plan more.
-      addSets: Math.ceil(effective - Math.max(...low.weeklySets)),
-      from: addDays(today, 1 - days * low.weeklySets.length),
-      to: today,
-    })
-    return { low, recent, plan, custom: data.custom }
+    return { low, recent, plan: lowPlan, custom: data.custom }
   }, [today])
   const result = useLiveQuery(read)
   const dismissals = useLiveQuery(loadDismissals)
@@ -129,7 +111,17 @@ export function LowMuscleCard({
           ? t('adviceWith', { ...advice, muscle, exercise: exerciseName(entry, locale) })
           : t('advice', advice)}
       </p>
-      {plan !== null && <PlanSets advice={plan} custom={custom} onApply={onApplySets} />}
+      {plan?.kind === 'enough' ? (
+        <p className="border-t border-line pt-12 text-body">
+          {t('planEnough', {
+            days: plan.daysPerWeek,
+            sets: formatSets(plan.weeklySets),
+            muscle,
+          })}
+        </p>
+      ) : (
+        plan !== null && <PlanSets advice={plan} custom={custom} onApply={onApplySets} />
+      )}
       {plan?.kind !== 'add' && (
         <PressableLink
           href={`/workout/exercises#${low.muscle}`}

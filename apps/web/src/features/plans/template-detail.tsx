@@ -1,6 +1,6 @@
 'use client'
 
-import { type PlanTemplate, planTemplateWeeklySets, TRAINED_MUSCLES } from '@gainframe/shared'
+import { type PlanTemplate, planTemplateWeeklySets } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
@@ -12,6 +12,7 @@ import { Pressable } from '@/ui/pressable'
 import { exerciseName, findLibraryEntry } from '../exercises/library'
 import { estimateTemplateS } from './estimate'
 import { formatRepRange } from './item-edit'
+import { WeeklySetsGrid } from './weekly-sets-grid'
 
 // The facts line a template's card and detail share: level, days a week,
 // estimated session length and goal.
@@ -43,16 +44,11 @@ export function templateText(template: PlanTemplate, locale: Locale) {
 // new active plan and opens that plan in the editor.
 export function TemplateDetail({ template }: { template: PlanTemplate }) {
   const t = useTranslations('templates')
-  const tMuscle = useTranslations('muscle')
   const locale = useLocale()
   const router = useRouter()
   const facts = useTemplateFacts()
   const [saving, setSaving] = useState(false)
   const { suits, why } = templateText(template, locale)
-  const weekly = planTemplateWeeklySets(template)
-  const muscles = TRAINED_MUSCLES.filter((muscle) => Math.round(weekly[muscle]) > 0).toSorted(
-    (a, b) => weekly[b] - weekly[a],
-  )
 
   return (
     <div className="flex flex-col gap-20">
@@ -71,15 +67,7 @@ export function TemplateDetail({ template }: { template: PlanTemplate }) {
       </section>
       <section className="flex flex-col gap-8">
         <h3 className="text-label text-ink-3">{t('weeklySets')}</h3>
-        <dl className="grid grid-cols-3 gap-8">
-          {muscles.map((muscle) => (
-            <div key={muscle} className="flex flex-col rounded-ctl bg-sunk px-12 py-8">
-              <dt className="text-label text-ink-3">{tMuscle(muscle)}</dt>
-              <dd className="num text-body text-ink">{Math.round(weekly[muscle])}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="text-label text-ink-3">{t('weeklySetsHint')}</p>
+        <WeeklySetsGrid weekly={planTemplateWeeklySets(template)} />
       </section>
       <section className="flex flex-col gap-12">
         <h3 className="text-label text-ink-3">{t('days', { count: template.days.length })}</h3>

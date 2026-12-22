@@ -31,7 +31,9 @@ import { estimateDayS, itemRestS } from './estimate'
 import { formatRepRange } from './item-edit'
 import { NameField } from './name-field'
 import { PlanExercisePicker } from './plan-exercise-picker'
+import { PlanFitCard } from './plan-fit-card'
 import { PlanItemSheet } from './plan-item-sheet'
+import { usePlanSets } from './plan-sets'
 import { SupersetSheet } from './superset-sheet'
 
 // Custom exercises including deleted ones, so names never go missing.
@@ -188,6 +190,7 @@ export function PlanEditor({ state }: { state: PlanState }) {
   const custom = useLiveQuery(allCustomExercises) ?? []
   const [sheet, setSheet] = useState<SheetContent | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
+  const planSets = usePlanSets()
   const { plan, active, days } = state
   const planDays = days.map(({ day }) => day)
   const open = (content: SheetContent) => {
@@ -242,6 +245,7 @@ export function PlanEditor({ state }: { state: PlanState }) {
           {t('makeActive')}
         </Pressable>
       )}
+      <PlanFitCard planId={plan.id} onApply={planSets.apply} />
       {days.map((dayState, index) => (
         <Day
           key={dayState.day.id}
@@ -355,6 +359,7 @@ export function PlanEditor({ state }: { state: PlanState }) {
           />
         )}
       </Sheet>
+      {planSets.toast}
     </>
   )
 }

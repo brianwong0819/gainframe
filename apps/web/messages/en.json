@@ -16,7 +16,8 @@
       "advice": "Under {effective} sets {weeks} weeks running. {sets, plural, one {# more set this week brings} other {# more sets this week bring}} it back to effective.",
       "adviceWith": "Trained mostly with {exercise} in the last {directWeeks} weeks, but under {effective} sets {weeks} weeks running. {sets, plural, one {# more set this week brings} other {# more sets this week bring}} it back to effective.",
       "figureLabel": "Sets per muscle group in the last {days} days, with {muscle} outlined",
-      "dismiss": "Hide until next week"
+      "dismiss": "Hide until next week",
+      "planEnough": "At {days, plural, one {# day} other {# days}} a week your plan already has {sets} sets for {muscle}, which is enough. Follow the plan to bring the volume up."
     },
     "weeklyReport": {
       "heading": "Last week · {from}–{to}",
@@ -561,7 +562,23 @@
     "estimate": "about {duration}",
     "estimateLighter": "Lighter week · about {duration}",
     "lastTime": "Last time {date}",
-    "fromTemplate": "Start from a template"
+    "fromTemplate": "Start from a template",
+    "fit": {
+      "heading": "Weekly volume",
+      "enough": "Enough",
+      "enoughDetail": "every muscle it targets gets {effective} or more sets a week",
+      "short": "Some muscles are low",
+      "shortDetail": "{list}; sets start to pay off at {effective} a week",
+      "muscleSets": "{muscle} {sets}",
+      "basis": {
+        "own": "At the {days, plural, one {# day} other {# days}} a week you set.",
+        "log": "At your usual {days, plural, one {# day} other {# days}} a week.",
+        "assumed": "Your days a week are not known yet, so this assumes {days}."
+      },
+      "figureLabel": "Muscles this plan trains each week",
+      "showAll": "See every muscle",
+      "hideAll": "Hide"
+    }
   },
   "planSets": {
     "changes": "Changes to the current plan",
