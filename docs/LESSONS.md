@@ -87,6 +87,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-091 · 2026-12-22 · ci · A time limit that could not stop what it limited
+- **What happened:** the second try from L-079 never started. Three runs (#381's first, and `main` after #383 and #384) sat in "Install browsers" past the 180 s limit for 11 to 20 minutes until they were cancelled, by the job's limit or by the next push, and #384 was not deployed until a second run.
+- **Root cause:** `timeout` sends its first signal to pnpm and then waits for it, and pnpm was still waiting for apt, which runs as root and does not receive the signal. L-079's own trial used a 15 s limit on fast mirrors, where apt most likely finished by itself soon after, so the second try started and the fault did not show.
+- **Fix:** PR `m8/slow-apt-limit`: `timeout -k 5` kills pnpm five seconds later, and the next line stops apt.
+- **Prevention:** the trial run with a short limit was read by the clock: the second try has to start within seconds of the limit, not merely start. It started 13 s after an 8 s limit, in the middle of a download.
+- **Status:** guarded
+
 ### L-090 · 2026-12-22 · ui · A card with its own read went onto a page without a gate
 - **What happened:** `/code-review` on M8-03, before the PR: on the exercise page the strength standing appeared after the cards below it and pushed them down.
 - **Root cause:** L-070's rule names pages made of cards that each read Dexie. The exercise page read everything in one place until this card was added, so it had no `SettleGate`, and the layout shift test did not visit it.

@@ -130,8 +130,8 @@ jobs:
         if: steps.scope.outputs.app != 'false'
         # WebKit stands in for iOS Safari, Chromium for Android Chrome. Their
         # system packages (222 MB) take under 90 seconds, except when a runner
-        # gets its cloud's mirror at 150 kB/s: 2 of 121 jobs, each stuck until its
-        # timeout. The second try then uses Ubuntu's own mirror (L-079).
+        # gets its cloud's mirror at 150 kB/s: 2 of 121 jobs, and 3 more on
+        # 2026-12-22. The second try then uses Ubuntu's own mirror (L-079).
         run: |
           if ! timeout -k 5 "${APT_LIMIT_S}" pnpm --filter @gainframe/web exec playwright install-deps chromium webkit; then
             echo "::warning::system packages not installed in ${APT_LIMIT_S} s; trying Ubuntu's own mirror"
@@ -146,7 +146,7 @@ jobs:
           fi
           pnpm --filter @gainframe/web exec playwright install chromium webkit
         env:
-          APT_LIMIT_S: 8
+          APT_LIMIT_S: 180
       - name: Migrate the API database
         if: steps.scope.outputs.app != 'false'
         run: pnpm --filter @gainframe/api db:migrate
