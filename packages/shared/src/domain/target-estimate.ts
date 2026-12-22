@@ -67,6 +67,13 @@ export function estimateTargets(input: EstimateInput): TargetEstimate {
   }
 }
 
+// The energy target from a measured maintenance energy (M9-04) instead of the
+// formula: maintenance plus the phase's change, rounded to the targets
+// sheet's step like the formula's result.
+export function targetFromMaintenance(maintenanceKcal: number, phase: Phase): number {
+  return roundTo(maintenanceKcal + phaseKcal[phase], kcalStep)
+}
+
 // The protein target in grams for a day. A g/kg target is multiplied by the
 // latest weigh-in and rounded to the gram; it is null without a weigh-in.
 export function dailyProteinG(

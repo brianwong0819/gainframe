@@ -87,6 +87,7 @@ export {
   dailyProteinG,
   estimateTargets,
   type TargetEstimate,
+  targetFromMaintenance,
 } from './domain/target-estimate.ts'
 export {
   activePlanOf,
@@ -246,7 +247,12 @@ export {
   type FactCorrectionValue,
   factCorrectionValueSchema,
 } from './schemas/fact-correction.ts'
-export { type KnownFacts, knownFacts } from './domain/known-facts.ts'
+export {
+  type KnownFacts,
+  knownFacts,
+  type MeasuredMaintenance,
+  measuredMaintenance,
+} from './domain/known-facts.ts'
 export {
   type FactMeal,
   maintenanceEnergy,
