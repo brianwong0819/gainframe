@@ -7,6 +7,7 @@ import { createDatabase, createPool } from '../db/client.ts'
 import {
   bodyMetrics,
   exerciseUnits,
+  factCorrections,
   mealItems,
   meals,
   planDays,
@@ -341,6 +342,32 @@ describe('coach tools', () => {
     })
   })
 
+  it("reads the learned facts with the user's correction over the log", async () => {
+    const userId = await seed('Mine')
+    await db.insert(factCorrections).values({
+      ...row(userId),
+      correction: { fact: 'startTime', hour: 7, minute: 30 },
+    })
+    const result = await call(userId, 'get_learned_facts', {})
+    expect(result).toMatchObject({
+      ok: true,
+      value: {
+        timeZone: 'Asia/Kuala_Lumpur',
+        trainingDays: {
+          status: 'known',
+          value: { weekdays: ['Wednesday'] },
+          basis: { unit: 'weeks', count: 5 },
+        },
+        startTime: {
+          status: 'corrected',
+          value: { time: '07:30' },
+          learned: { status: 'known', value: { time: '10:00', steady: true } },
+        },
+        maintenanceEnergy: { status: 'learning', needs: { unit: 'foodDays', have: 7 } },
+      },
+    })
+  })
+
   it("never returns another user's rows", async () => {
     await seed('Theirs')
     const userId = `user-${id()}`
@@ -351,6 +378,7 @@ describe('coach tools', () => {
       call(userId, 'get_nutrition_summary', { days: 30 }),
       call(userId, 'get_weight_trend', {}),
       call(userId, 'get_plateaus', {}),
+      call(userId, 'get_learned_facts', {}),
     ])
     expect(results).toMatchObject([
       { ok: true, value: { from: '2026-09-04', workoutCount: 0, omitted: 0, workouts: [] } },
@@ -359,6 +387,15 @@ describe('coach tools', () => {
       { ok: true, value: { targets: null, loggedDays: 0, averageProteinG: null } },
       { ok: true, value: { weighIns: 0, latest: null, weeklyAverages: [] } },
       { ok: true, value: { plateaus: [] } },
+      {
+        ok: true,
+        value: {
+          timeZone: 'UTC',
+          trainingDays: { status: 'learning' },
+          startTime: { status: 'learning', needs: { have: 0 } },
+          usualBreakfast: { status: 'learning' },
+        },
+      },
     ])
   })
 

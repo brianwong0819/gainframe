@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 import type { CoachTool, CoachToolContext, CoachToolResult } from './tools.ts'
 import { getExerciseProgress } from './tools/exercise-progress.ts'
+import { getLearnedFacts } from './tools/learned-facts.ts'
 import { getNutritionSummary } from './tools/nutrition.ts'
 import { getPlans } from './tools/plans.ts'
 import { getPlateaus } from './tools/plateaus.ts'
@@ -16,6 +17,7 @@ export const COACH_TOOLS: readonly CoachTool[] = [
   getNutritionSummary,
   getWeightTrend,
   getPlateaus,
+  getLearnedFacts,
 ]
 
 /**

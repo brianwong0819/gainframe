@@ -1377,7 +1377,8 @@
       "plans": "训练计划",
       "nutrition": "饮食",
       "weight": "体重",
-      "plateaus": "停滞分析"
+      "plateaus": "停滞分析",
+      "learnedFacts": "它对你的了解"
     },
     "declined": "这个我答不了。我只回答训练、饮食和恢复的问题。",
     "failed": {

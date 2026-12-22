@@ -4,6 +4,7 @@ import {
   dailyWeights,
   funFacts,
   journey,
+  journeyFoodDays,
   type LocalDate,
   loadRules,
   milestones,
@@ -17,7 +18,7 @@ import { useLiveQuery } from '@/db/use-live-query'
 import { findLibraryEntry } from '@/features/exercises/library'
 import { deviceTimeZone } from '@/i18n/time-zone'
 
-import { foodDaysOf, liftsOf } from './journey-data'
+import { liftsOf } from './journey-data'
 
 async function readJourney(today: LocalDate) {
   const [workouts, slots, sets, custom, metrics, meals, items, foods, units, profile, targets] =
@@ -38,7 +39,7 @@ async function readJourney(today: LocalDate) {
   const entries = summarizeHistory({ workouts, slots, sets, load: loadRules(custom) })
   const { lifts, exercises } = liftsOf({ workouts, sets, custom })
   const liveMeals = new Set(meals.map(({ id }) => id))
-  const foodDays = foodDaysOf(meals, items)
+  const foodDays = journeyFoodDays(meals, items)
 
   const path = journey({
     today,

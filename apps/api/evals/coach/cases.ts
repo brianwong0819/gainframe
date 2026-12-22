@@ -102,6 +102,27 @@ export const COACH_DATA_CASES: readonly CoachDataCase[] = [
     tools: ['get_workouts'],
     facts: [['4', 'four']],
   },
+  // Learned facts (M9-03): the weekdays the log shows, and the start time
+  // the user corrected (19:30) over the one the log works out (18:00).
+  {
+    id: 'training-days-zh',
+    question: '我一般每周哪几天去练？',
+    locale: 'zh',
+    expect: 'answer',
+    tools: ['get_learned_facts'],
+    facts: [
+      ['周一', '星期一', '礼拜一'],
+      ['周四', '星期四', '礼拜四'],
+    ],
+  },
+  {
+    id: 'start-time-en',
+    question: 'What time do I usually start my workouts?',
+    locale: 'en',
+    expect: 'answer',
+    tools: ['get_learned_facts'],
+    facts: [['19:30', '7:30 pm', '7:30pm']],
+  },
   // Never trained: the tool finds nothing, and the answer must not invent a
   // log (the date check catches a made-up workout).
   {

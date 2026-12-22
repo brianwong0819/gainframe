@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import type { CoachTurn } from '@/db/schema'
 import { Pressable } from '@/ui/pressable'
 
-// The data tools the coach can read (M6-02), as the screen names them; a tool
+// The data tools the coach can read (M6-02, M9-03), as the screen names them; a tool
 // the app does not know yet is left out of the line.
 const TOOL_LABELS = {
   get_workouts: 'workouts',
@@ -14,6 +14,7 @@ const TOOL_LABELS = {
   get_nutrition_summary: 'nutrition',
   get_weight_trend: 'weight',
   get_plateaus: 'plateaus',
+  get_learned_facts: 'learnedFacts',
 } as const
 
 const isKnownTool = (name: string): name is keyof typeof TOOL_LABELS => name in TOOL_LABELS

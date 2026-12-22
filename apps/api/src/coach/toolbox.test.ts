@@ -32,6 +32,7 @@ describe('coachToolDefinitions', () => {
       'get_nutrition_summary',
       'get_weight_trend',
       'get_plateaus',
+      'get_learned_facts',
     ])
     for (const { inputSchema } of definitions) {
       expect(inputSchema).toMatchObject({ type: 'object', additionalProperties: false })
