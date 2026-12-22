@@ -136,6 +136,11 @@ test('a hold timed by the app stores the time held and completes the set', async
   await expect(page.getByRole('button', { name: '取消完成第 1 组' })).toBeVisible()
   const held = page.getByRole('main').getByRole('button', { name: '组 1' })
   await expect(held).toContainText(/0:0[2-9]/)
+  // A hold lifts no volume, so the finish prompt does not say "0 kg".
+  await page.keyboard.press('Escape')
+  const prompt = page.locator('.dock-panel')
+  await expect(prompt).toContainText('1 组全部完成')
+  await expect(prompt).not.toContainText('0 kg')
 })
 
 test('built-in holds and cardio: a longer hold is a record, and the summary reads both', async ({

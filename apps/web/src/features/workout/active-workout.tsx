@@ -521,15 +521,22 @@ function DonePanel({
     <div className="dock-panel flex flex-col gap-12 rounded-group bg-surface p-16">
       <div className="flex flex-col gap-4">
         <p className="text-body font-semibold">{t('allDone', { done })}</p>
-        <p className="text-label text-ink-2">
-          <span className="num">{volume}</span> {t('unit.kg')}
-          {records > 0 && (
-            <span className="font-semibold text-accent">
-              {' · '}
-              {tHistory('records', { count: records })}
-            </span>
-          )}
-        </p>
+        {/* Holds and cardio add no volume, so a workout of only those leaves it out. */}
+        {(volumeKg > 0 || records > 0) && (
+          <p className="text-label text-ink-2">
+            {volumeKg > 0 && (
+              <>
+                <span className="num">{volume}</span> {t('unit.kg')}
+              </>
+            )}
+            {volumeKg > 0 && records > 0 && ' · '}
+            {records > 0 && (
+              <span className="font-semibold text-accent">
+                {tHistory('records', { count: records })}
+              </span>
+            )}
+          </p>
+        )}
       </div>
       <Pressable
         onClick={onFinish}

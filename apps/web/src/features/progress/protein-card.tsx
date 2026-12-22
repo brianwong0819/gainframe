@@ -10,7 +10,7 @@ import { Chevron } from '@/ui/chevron'
 import { PressableLink } from '@/ui/pressable'
 
 import { DayBars } from './day-bars'
-import { EnergyVerdict } from './intake-verdict'
+import { ProteinVerdict } from './intake-verdict'
 import { useIntake } from './use-intake'
 
 const DAYS = domainConfig.foodCheck.days
@@ -20,16 +20,17 @@ const HEIGHT = 64
  * The protein card of the Progress page ("Progress charts" in
  * docs/design-system.md): the fourteen days before today as columns against
  * the protein target, `--accent` on the days that met it, the count as the
- * large number and the average energy against its target beneath; it opens
- * the protein page. Before targets are set, or before a meal is logged, it is
- * the first-days version with one button to the screen that produces the data.
+ * large number and the average protein against its target beneath; it opens
+ * the protein page, where energy has its own card. Before targets are set, or
+ * before a meal is logged, it is the first-days version with one button to the
+ * screen that produces the data.
  */
 export function ProteinCard() {
   const t = useTranslations('progress.protein')
   const [today] = useState<LocalDate>(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
   const intake = useIntake(today, DAYS)
   if (intake === undefined) return null
-  const { days, targets, phase } = intake
+  const { days, targets } = intake
   const check = targets === null ? null : foodCheck(days, targets)
 
   if (targets === null || check === null || check.loggedDays === 0) {
@@ -57,7 +58,7 @@ export function ProteinCard() {
         <span className="num text-title">{check.proteinMetDays.toString()}</span>
         <span className="text-label text-ink-2">{t('metOf', { logged: check.loggedDays })}</span>
       </p>
-      <EnergyVerdict check={check} targetKcal={targets.kcal} phase={phase} />
+      <ProteinVerdict check={check} targetG={targets.proteinG} />
       <div className="mt-8">
         <DayBars
           days={days}
