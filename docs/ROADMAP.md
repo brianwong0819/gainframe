@@ -13,16 +13,16 @@ Estimates assume 10–15 hours a week. Daily gym use from week 5, MVP in week 16
 
 ---
 
-## Next batch (proposed at the M9 retro, 2026-12-22)
+## Next batch (2026-12-22, after M4-18)
 
-Every other open task waits on bw (STATUS "Blocked on bw"). These need nothing from bw until review, in this order; bw may reorder or drop any. The full entries are in their milestones.
+The M9 retro's batch (M7-03, M9-05, M9-06, M4-17, M7-13, M7-14) is done. Every other open task waits on bw (STATUS "Blocked on bw"). bw asked on 2026-12-22 to go on without picking, so these run in this order, one task a thread; bw may reorder or drop any. All are rules on the device: no model call and no new cost.
 
-1. **M7-03 README, first version** (done 2026-12-22): the repository is public and its README was setup notes only.
-2. **M9-05 Full days only** (done 2026-12-22): a day with one logged meal counted as a full day of eating, so the learned maintenance energy, and the target built on it, came out too low.
-3. **M9-06 Advice into the plan** (done 2026-12-22): "add 2 sets of chest" becomes one tap that changes the plan.
-4. **M4-17 Smooth chart reading in WebKit** (done 2026-12-22): the one known slowness on the iPhone.
-5. **M7-13 Operations gaps** (done 2026-12-22): a coach alarm and a cap on error reports, at no cost.
-6. **M7-14 Dependency upgrades** (done 2026-12-22): Hono 5, Motion 15 and the patch releases.
+1. **M9-07 Back after a break**: the prefill repeats, or raises, the last weight however long ago it was lifted.
+2. **M9-08 Swap an exercise mid-workout**: a taken machine now means removing the exercise and searching for another.
+3. **M9-09 Warm-up sets**: the app knows the working weight and leaves the warm-ups to the user.
+4. **M9-10 Lighter week in one tap**: the plateau card advises it, but only "add sets" can be applied (M9-06).
+5. **M9-11 Is the gain muscle?**: measurements (M4-18) are logged and nothing reads them. After the others, so that some measuring days exist.
+6. **M8 Strength standing** (M8-01 to M8-03): last, because its data snapshot comes from a host the cloud container cannot reach yet.
 
 ## M0 Foundation (weeks 1–2)
 
@@ -331,6 +331,17 @@ bw's direction (2026-12-06): the app gets to know the user over time and becomes
 - [x] **M9-06 Advice into the plan** (M9 retro, 2026-12-22): the plateau card ("每周给胸部加 2 组") and Today's low-volume card tell the user what to change and leave the editing to them. One tap writes it: the extra sets go to an exercise for that muscle in the current plan, the card names the day and exercise before the tap, and a toast undoes it, as the rest habit does (`planStore.applyRests`). Without a current plan, or with no exercise for the muscle in it, the card keeps today's link. Decide first how the sets are spread (one exercise or two, a limit per exercise, supersets left alone).
   Verify: fixture tests for the choice of exercise; an e2e test applies and undoes it; screenshots at 390×844, light and dark.
   Built 2026-12-22 in PR `m9/06-advice-into-plan`: `planSetAdvice` (`packages/shared/src/domain/plan-sets.ts`, `domainConfig.planSets`) takes the exercise the advice names first, then the plan's other exercises for the muscle, over at most two exercises, up to two sets a workout more than lately done and never past five; the weekly sets are divided by how often the plan's days are trained, and supersets are left alone. It also compares the plan with the sets really done: when the plan already covers at least half of the advice, the card names that exercise and says to follow the plan, so an applied suggestion is not offered again until most of the workouts it is judged from hold the extra sets. `planStore.applySets` and `undoSets` write it, `features/plans/plan-sets.tsx` shows it on both cards. Without a current plan or an exercise with room, the cards are as before.
+
+- [ ] **M9-07 Back after a break** (2026-12-22): `progressionFor` never looks at how long ago the last workout was, so after three weeks off the next set is prefilled with the old weight, or one step above it. A pure rule takes the days since the exercise was last trained and returns a lighter start and the way back up, with its reason line; thresholds in `domainConfig`, chosen from published detraining findings and cited. Decide first how a return counts in the plateau verdict and the progression streak, so that a planned light return is not read as a stall.
+  Verify: fixture tests at the threshold, on both sides of it, and for the workouts after the return; the prefill and its reason line in screenshots at 390×844, light and dark.
+- [ ] **M9-08 Swap an exercise mid-workout** (2026-12-22): "换动作" in the exercise's menu offers a few exercises for the same primary muscle, ranked by a pure rule (trained before, similar movement, other equipment), each with its last weight and reps. A tap swaps it in the same place with the planned sets, rep range and rest. The swap is for this workout only and leaves the plan alone. Decide first what happens to completed sets (they stay with the old exercise) and to a superset.
+  Verify: fixture tests for the ranking; an e2e test swaps before and after a completed set, and in a superset; two taps from the workout; screenshots at 390×844, light and dark.
+- [ ] **M9-09 Warm-up sets** (2026-12-22): one tap puts warm-up sets before a loaded exercise's first working set, computed from today's working weight on the exercise's weight step (M4-09), fewer when the muscle is already warm from an earlier exercise. Offered, never inserted unasked. Warm-ups already count towards no record, volume or progression. Undo removes them.
+  Verify: fixture tests for light, heavy, kg and lb weights and for a second exercise of the same muscle; an e2e test adds and undoes them; screenshots at 390×844, light and dark.
+- [ ] **M9-10 Lighter week in one tap** (2026-12-22): the plateau card's lighter week (half the sets at the same weight) is text only. One tap applies it for one training week and ends by itself, without rewriting the plan; the workout says that it is a lighter one. The choice is a synced row (L-051). Decide first whether it covers the one lift or the whole plan, and keep the lighter workouts out of the low-volume card and the plateau's next verdict.
+  Verify: fixture tests for the start, the end and the rules that must ignore the week; an e2e test applies and undoes it; screenshots at 390×844, light and dark.
+- [ ] **M9-11 Is the gain muscle?** (2026-12-22): a pure rule sets the change in the arms, chest and waist beside the weight trend over the same weeks and gives a cautious verdict on the weight page (mostly where you want it, the waist is growing faster, or too early to say), with its figures and what data it still needs. A tape measurement is not body fat, and the text says so. The verdict also joins the learned facts, so the coach reads it through `get_learned_facts`. The weekly report stays as it is until its first real eval run (M5-07).
+  Verify: fixture tests for each verdict, measurement noise and too little data; the sample data shows a verdict; screenshots at 390×844, light and dark.
 
 ## M8 Strength standing (after the MVP)
 
