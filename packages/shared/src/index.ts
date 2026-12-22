@@ -151,6 +151,12 @@ export {
   weighInsNeeded,
   weightTrend,
 } from './domain/body-weight.ts'
+export {
+  measurementHistory,
+  type MeasurementPoint,
+  type SiteHistory,
+  usualSites,
+} from './domain/body-measurements.ts'
 export { type FoodCheck, foodCheck, proteinMet } from './domain/food-check.ts'
 export { fullDays, mainMealCount } from './domain/full-days.ts'
 export { type EnergyBalance, energyBalance } from './domain/energy-balance.ts'
@@ -477,6 +483,12 @@ export {
   type Sex,
   sexSchema,
 } from './schemas/profile.ts'
+export {
+  type BodyMeasurement,
+  bodyMeasurementSchema,
+  type BodySite,
+  bodySiteSchema,
+} from './schemas/body-measurement.ts'
 export { type BodyMetric, bodyMetricSchema, bodyMetricSourceSchema } from './schemas/body-metric.ts'
 export {
   type SetKind,

@@ -20,6 +20,7 @@ describe('migrations (real Postgres)', () => {
     )
     expect(rows.map((row) => row.table_name)).toEqual([
       'ai_usage',
+      'body_measurements',
       'body_metrics',
       'client_error_counts',
       'deleted_users',

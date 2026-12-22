@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { syncConfig } from '../config.ts'
+import { bodyMeasurementSchema } from './body-measurement.ts'
 import { bodyMetricSchema } from './body-metric.ts'
 import { dismissalSchema } from './dismissal.ts'
 import { exerciseSchema } from './exercise.ts'
@@ -40,7 +41,8 @@ import { workoutExerciseSchema, workoutSchema, workoutSetSchema } from './workou
 // clear in a push. Version 18 adds the set's `avgHeartRateBpm`, `inclinePct`
 // and `floors`, which an older app would clear in a push. Version 19 (M9-02)
 // adds the fact corrections, which an older app fails to parse in a pull.
-export const SYNC_VERSION = 19
+// Version 20 (M4-18) adds the body measurements, likewise.
+export const SYNC_VERSION = 20
 export const SYNC_VERSION_HEADER = 'x-gainframe-sync-version'
 
 // Synced tables by their Dexie names; the server's Drizzle tables use the same keys.
@@ -62,6 +64,7 @@ export const syncedRowSchemas = {
   dismissals: dismissalSchema,
   progressionSettings: progressionSettingSchema,
   factCorrections: factCorrectionSchema,
+  bodyMeasurements: bodyMeasurementSchema,
 }
 
 export const syncedTableNameSchema = z.object(syncedRowSchemas).keyof()

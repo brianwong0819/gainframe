@@ -1,4 +1,5 @@
 import {
+  bodyMeasurementSchema,
   bodyMetricSchema,
   dismissalSchema,
   factCorrectionSchema,
@@ -60,6 +61,11 @@ const mirrors = [
     name: 'factCorrections',
     table: pulledTables.factCorrections,
     schema: factCorrectionSchema,
+  },
+  {
+    name: 'bodyMeasurements',
+    table: pulledTables.bodyMeasurements,
+    schema: bodyMeasurementSchema,
   },
   {
     name: 'plateauAnalyses',
