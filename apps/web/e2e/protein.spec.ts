@@ -1,41 +1,11 @@
 import { expect, type Page, test } from '@playwright/test'
 
+import { DAY_MS, put, uuidv7 } from './seed'
+
 // ROADMAP M4-07: the protein card of the Progress page and the protein page.
 // Fourteen past days are seeded straight into IndexedDB: protein alternates
 // between 150 g and 100 g against a 140 g target, and one day has no meal.
 test.use({ locale: 'zh-CN' })
-
-const DAY_MS = 24 * 60 * 60 * 1000
-
-function uuidv7(ms: number): string {
-  const hex = ms.toString(16).padStart(12, '0')
-  const random = Array.from({ length: 20 }, () => Math.floor(Math.random() * 16).toString(16))
-  const tail = random.join('')
-  return `${hex.slice(0, 8)}-${hex.slice(8)}-7${tail.slice(0, 3)}-8${tail.slice(3, 6)}-${tail.slice(6, 18)}`
-}
-
-async function put(page: Page, tables: Record<string, unknown[]>) {
-  await page.evaluate(
-    (values) =>
-      new Promise<void>((resolve, reject) => {
-        const open = indexedDB.open('gainframe')
-        open.onerror = () => {
-          reject(new Error('IndexedDB did not open'))
-        }
-        open.onsuccess = () => {
-          const transaction = open.result.transaction(Object.keys(values), 'readwrite')
-          for (const [name, rows] of Object.entries(values)) {
-            for (const row of rows) transaction.objectStore(name).put(row)
-          }
-          transaction.oncomplete = () => {
-            open.result.close()
-            resolve()
-          }
-        }
-      }),
-    tables,
-  )
-}
 
 async function seed(page: Page, withTargets: boolean) {
   await page.goto('/')

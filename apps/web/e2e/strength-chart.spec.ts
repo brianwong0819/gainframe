@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 import { z } from 'zod'
 
-import { earlierToday } from './seed'
+import { DAY_MS, earlierToday, put, uuidv7 } from './seed'
 
 // ROADMAP M4-06: the strength card of the Progress page, the exercise page
 // with its chart, and reading along the chart. The drag is timed per
@@ -9,19 +9,11 @@ import { earlierToday } from './seed'
 // and the longest frame.
 test.use({ locale: 'zh-CN' })
 
-const DAY_MS = 24 * 60 * 60 * 1000
 const BENCH = '00000000-0000-7000-8000-000000000001'
 // The weight chart's limits; see e2e/weight-chart.spec.ts (L-056).
 const P95_FRAME_MS = 50
 const STALL_FRAME_MS = 100
 const DRAG_STEPS = 40
-
-function uuidv7(ms: number): string {
-  const hex = ms.toString(16).padStart(12, '0')
-  const random = Array.from({ length: 20 }, () => Math.floor(Math.random() * 16).toString(16))
-  const tail = random.join('')
-  return `${hex.slice(0, 8)}-${hex.slice(8)}-7${tail.slice(0, 3)}-8${tail.slice(3, 6)}-${tail.slice(6, 18)}`
-}
 
 // Twelve bench press workouts, one every six days up to today, the top set
 // rising 2.5 kg every third workout; written straight into IndexedDB.
@@ -90,27 +82,7 @@ async function seedBench(page: Page) {
       })
     }
   }
-  await page.evaluate(
-    (tables) =>
-      new Promise<void>((resolve, reject) => {
-        const open = indexedDB.open('gainframe')
-        open.onerror = () => {
-          reject(new Error('IndexedDB did not open'))
-        }
-        open.onsuccess = () => {
-          const names = Object.keys(tables)
-          const transaction = open.result.transaction(names, 'readwrite')
-          for (const [name, rows] of Object.entries(tables)) {
-            for (const row of rows) transaction.objectStore(name).put(row)
-          }
-          transaction.oncomplete = () => {
-            open.result.close()
-            resolve()
-          }
-        }
-      }),
-    { workouts, workoutExercises: slots, workoutSets: sets },
-  )
+  await put(page, { workouts, workoutExercises: slots, workoutSets: sets })
 }
 
 test('the exercise page charts the best set of each workout and reads it smoothly', async ({
