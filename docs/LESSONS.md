@@ -6,7 +6,7 @@ The project's memory of mistakes. Read "Active rules" before every task. Add an 
 
 Rules from recent lessons that have not yet moved into `CLAUDE.md`, a `docs/*` file or an automated check. Each links to the lesson that created it. At each milestone retro, rules that have proved themselves move into the matching doc (and leave this list); rules that turned out wrong are deleted.
 
-None at the moment: the M9 retro (2026-12-22) found every rule from L-068 to L-081 already in its doc or guarded by a test.
+None at the moment: the M8 retro (2026-12-22) found every rule from L-082 to L-091 already in its doc or guarded by a test, and wrote L-092 into its doc.
 
 Promoted at the M1 retro (2026-11-16), so read them where they now live:
 
@@ -68,6 +68,16 @@ Promoted at the M9 retro (2026-12-22), covering L-068 to L-081 (M7, M9 and the M
 | Radius classes, prefilled reps, screenshot size, slow mirror, database wake-up | L-072, L-074, L-077, L-078, L-079 | tests or CI steps named in each lesson |
 | What a schedule costs in database hours | L-080 | "Cost watch" in `docs/infra.md` (guarded by `nudge-schedule.test.ts`) |
 
+Promoted at the M8 retro (2026-12-22), covering L-082 to L-092:
+
+| Area | Lessons | Now in |
+|---|---|---|
+| Rules tested only on tidy fixtures: partly logged days, weekly sets against a plan's, odd weights, split slots, warm-ups, breaks, partial records | L-082 to L-088 | one list under "Tests" in `docs/conventions.md`; one shared log for all of them is M9-12 |
+| Outside data checked in every cell | L-089 | "Tests" in `docs/conventions.md` (guarded by `strength-norms.test.ts`) |
+| A card with its own read on a page without a gate | L-090 | "React" in `docs/conventions.md` (guarded by `e2e/layout-shift.spec.ts`) |
+| A time limit is tried by the clock | L-091 | the CI step |
+| Screens judged on two years of log | L-092 | "Tests" in `docs/conventions.md`; the guard comes with M7-16 |
+
 ## How to write a lesson
 
 Copy this block to the top of the log. Keep it short; the point is the rule change.
@@ -86,6 +96,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 ## Log
 
 _Newest first._
+
+### L-092 · 2026-12-22 · ui · Screens slow down as the log grows
+- **What happened:** the M8 review loaded the app with the sample repeated to two years (312 workouts, 4,833 sets, 2,963 meals) in Chromium at a quarter of the container's speed. Compared with the eight-week sample, the last change on screen came at 2.8 s instead of 0.9 s on Today, 3.9 s instead of 0.5 s on History and 5.6 s instead of 1.3 s on Progress, and one task blocked the page for up to 2.1 s. Single runs, so read them as sizes, not as exact figures. Completing a set did not slow down.
+- **Root cause:** `summarizeHistory` compares each workout with every earlier set, so its time grows with the square of the log (156 workouts 56 ms, 312 workouts 192 ms, 624 workouts 669 ms at full speed). Most cards on Today and Progress also read whole tables. Every speed check so far (M7-06, Lighthouse) used the sample or an empty device.
+- **Fix:** open, M7-16.
+- **Prevention:** "Tests" in `docs/conventions.md` asks for two years of log; M7-16 adds the automated check.
+- **Status:** open
 
 ### L-091 · 2026-12-22 · ci · A time limit that could not stop what it limited
 - **What happened:** the second try from L-079 never started. Three runs (#381's first, and `main` after #383 and #384) sat in "Install browsers" past the 180 s limit for 11 to 20 minutes until they were cancelled, by the job's limit or by the next push, and #384 was not deployed until a second run.
@@ -781,3 +798,15 @@ M2 and M3 had no retro of their own (both still wait on bw's device checks), so 
 - **Plan check:** every open task waited on bw, so the retro adds six that do not ("Next batch" in `docs/ROADMAP.md`). M7-03 is split: the README's first version no longer waits for eval results. M8-01 still needs bw to download the data file. The follow-up to merge alarms with metric math was wrong (it is billed per metric) and M7-13 replaces it.
 - **Dependencies (`pnpm outdated -r`):** patch and minor (Next 16.5.3, `@anthropic-ai/sdk` 1.23, Playwright 1.66, rolldown 1.5, typescript-eslint 8.76). Majors: Hono 5 and Motion 15, open since M5 and M6, now M7-14; TypeScript 7 still blocked by typescript-eslint; `@types/node` stays on 24.
 - **How the work went:** M9 took 12 PRs in two days; one passed 600 lines of code besides tests (#339, the page) and two were just over 400. Four runs on `main` failed (#340, #342, #343, #351) and each skipped a deploy: two tests lost a tap now and then (L-076) and the library's screenshot was too tall for a 3x iPhone, which a PR never runs (L-077). Both causes are fixed. The largest open cost is still the same: what M5, M6 and M9 built has not been seen on bw's phone, and "Blocked on bw" holds twenty items. The two eval runs and the Strix scan, one sitting at the computer, would close four ROADMAP tasks (M5-07, M6-01, M6-05, M7-06).
+
+### Retro M8 (with M9-05 to M9-11 and the second half of M7) · 2026-12-22
+- **Lessons:** ten since the M9 retro (L-082 to L-091), one from this review (L-092; L-081 was the last one the M9 retro covered). Seven share one root cause: a rule tested only on a tidy log (L-082 to L-088). Five of those were found by `/code-review` before the PR, one while planning (L-086) and one by the M9 review (L-082), so none came from bw, but each time the rule was written for one more shape and the next task met another.
+- **Promoted to rules:** the scattered test rules of L-083 to L-088 are one list in "Tests" in `docs/conventions.md`. Prose was not enough for this group, so M9-12 builds one shared awkward log and runs every rule over it.
+- **Removed or rewritten:** `docs/ROADMAP.md`'s "Next batch" held the finished batch and now holds the next one.
+- **Review, speed:** the app gets slower as the log grows (L-092). It is the finding bw would meet in daily use as the log grows (only eight weeks and two years were measured, not the point between where it becomes noticeable), so M7-16 is second in the batch, after the task that prepares bw's own check.
+- **Review, correctness:** the protein card and page still average partly logged days, the fault M9-05 fixed for energy; their data is on the device, so they need not wait for the eval runs as the server's readers do (M9-13).
+- **Review, code and dependencies:** no suppressed lint or type error, no `any`, no stray `console` call; `pnpm audit --prod` finds nothing. `active-workout.tsx` is still 664 lines and `workout-session.ts` has reached 949; split them when a task next changes them.
+- **Plan check:** every task open before this retro waits on bw. The batch has seven that do not ("Next batch" in `docs/ROADMAP.md`). None calls a model or costs anything, except that the command of M7-15 is for bw to run.
+- **Dependencies (`pnpm outdated -r`):** patch and minor only (`@anthropic-ai/sdk` 1.24, the AWS SDK clients, typescript-eslint 8.77), not worth a PR now. TypeScript 7 is still blocked: typescript-eslint 8.77 accepts `<6.1.0`. `@types/node` stays on 24.
+- **Cost:** AWS month-to-date, Neon's compute hours and the Anthropic balance are in bw's consoles (the cloud container has no credentials). M8 and M9-07 to M9-11 added no model call, schedule or AWS resource.
+- **How the work went:** ten PRs (#376 to #385) in one evening, one thread a task. Three passed 400 lines of code besides tests and generated files (#377 561, #378 536, #379 482). CI lost most time to slow package downloads (L-091), now limited. The largest open cost has not changed: "Blocked on bw" and the field checklist hold about fifty checks in the order they were built, which nobody can work through in one go. bw has said they will check everything at once, so M7-15 comes first.

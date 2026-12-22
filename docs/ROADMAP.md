@@ -13,16 +13,17 @@ Estimates assume 10–15 hours a week. Daily gym use from week 5, MVP in week 16
 
 ---
 
-## Next batch (2026-12-22, after M4-18)
+## Next batch (2026-12-22, after M8)
 
-The M9 retro's batch (M7-03, M9-05, M9-06, M4-17, M7-13, M7-14) is done. Every other open task waits on bw (STATUS "Blocked on bw"). bw asked on 2026-12-22 to go on without picking, so these run in this order, one task a thread; bw may reorder or drop any. All are rules on the device: no model call and no new cost.
+The batch planned after M4-18 (M9-07 to M9-11, M8) is done; M8-03 waits for bw's look. Every other open task waits on bw (STATUS "Blocked on bw"). bw asked on 2026-12-22 to go on without picking, so these run in this order, one task a thread; bw may reorder or drop any. None calls a model in the app or adds a cost.
 
-1. **M9-07 Back after a break** (done 2026-12-22): the prefill repeats, or raises, the last weight however long ago it was lifted.
-2. **M9-08 Swap an exercise mid-workout**: a taken machine now means removing the exercise and searching for another.
-3. **M9-09 Warm-up sets**: the app knows the working weight and leaves the warm-ups to the user.
-4. **M9-10 Lighter week in one tap** (done 2026-12-22): the plateau card advises it, but only "add sets" can be applied (M9-06).
-5. **M9-11 Is the gain muscle?** (done 2026-12-22): measurements (M4-18) are logged and nothing reads them. After the others, so that some measuring days exist.
-6. **M8 Strength standing** (M8-01 to M8-03; built 2026-12-22, bw's check left): last, as the largest. The cloud container can download the data snapshot since 2026-12-22, when bw allowed its host (`openpowerlifting.gitlab.io`).
+1. **M7-15 One sitting for bw's checks**: bw will check everything at once, and about fifty checks are listed in the order they were built.
+2. **M7-16 Fast with years of log**: with two years of data Progress takes about four times as long to settle (L-092).
+3. **M9-12 One awkward log for every rule**: seven lessons in a row came from rules tested on tidy data. Before the next rules are written.
+4. **M9-13 Protein on full days**: a day with only lunch logged pulls the average down, as it did for energy before M9-05.
+5. **M1-17 Reorder plan days**: exercises can be moved, days cannot, and the order decides which day comes next.
+6. **M9-14 Does the plan fit?**: the app says a muscle got too few sets only after two weeks of it; the plan already shows it.
+7. **M1-18 Plates per side**: the app names the bar's total and leaves the sum to the user.
 
 ## M0 Foundation (weeks 1–2)
 
@@ -95,6 +96,11 @@ Done when: a full week of training is logged only in Gainframe, at ≤ 5 seconds
   Verify: unit tests prove every template uses library exercises and reaches the effective weekly sets for the main groups; e2e copies a template into the active plan.
 - [x] **M1-16 Exercise lookup** (bw, 2026-12-17): when a search in the library or the exercise picker finds nothing, a member of the `ai` group can ask the model about the typed name. The reply names a built-in exercise when the name is another name for one ("double track row" is the built-in machine row), offering it before a duplicate is made; otherwise it prefills the new exercise form (both names, muscles, equipment, rest and up to three form cues), marked as AI output and editable before saving. Everyone else keeps the plain new exercise form. bw chose model knowledge without web search (2026-12-17): a gym's own name for a machine is rarely on the web, and a lookup then costs about USD 0.001 on Claude Haiku 5.5 instead of about USD 0.02. Expected as three PRs: form cues on custom exercises (synced column, sync version 16), the endpoint and prompt, the screens.
   Done so far (2026-12-17): custom exercises have optional form cues, up to three lines in each language, typed in the form and shown in the exercise detail. `POST /api/exercises/lookup` (prompt `exercise-lookup/v1`, Claude Haiku 5.5, 10 a day, AI group only). The screens: "让 AI 查一下" beside "新建" in the library and the exercise picker when a search finds nothing (members of `ai` only); a built-in answer shows that exercise with "用这个" (the picker adds it, the library opens its detail) or "仍然新建"; a new one opens the form prefilled with an AI line that asks for a check, stronger when the model is unsure.
+
+- [ ] **M1-17 Reorder plan days** (M8 retro, 2026-12-22): the day's menu in the plan editor gets "上移 / 下移", as exercises have (`planStore.moveItem`). The order is the rotation, so the next day offered follows it; the day last trained stays the reference.
+  Verify: fixture tests for the first, middle and last day and for the next day after a move; an e2e test moves a day and starts the workout it leads to; screenshots at 390×844, light and dark.
+- [ ] **M1-18 Plates per side** (M8 retro, 2026-12-22): for a barbell exercise, the set panel shows what to load on each side ("每边 20 + 5 + 2.5"), worked out by a pure rule from the set's weight, the bar and the plates, in kg or lb. Decide first how the bar's weight is known (20 kg by default, changed per exercise for an EZ bar or a Smith machine; a synced row, L-051) and what is shown for a weight the plates cannot make (the nearest below and above, never a wrong sum). The smallest plate follows the barbell's weight step (M4-09).
+  Verify: fixture tests for kg, lb, the empty bar, a weight below it and one that cannot be made; screenshots at 390×844, light and dark.
 
 ## M2 Accounts and sync (weeks 6–7)
 
@@ -304,6 +310,11 @@ Checked against the code at the M6 retro (2026-12-10). Open points for bw to set
 
 Verify (all of M7): someone new to the project understands it and tries it successfully within 5 minutes.
 
+- [ ] **M7-15 One sitting for bw's checks** (M8 retro, 2026-12-22): (a) the iPhone checks in `docs/STATUS.md` ("Field week checklist" and the device items of "Blocked on bw") are regrouped by screen in the order a person walks through the app, duplicates merged, checks an e2e test already covers dropped, and those that need a certain day or a real workout listed apart; the walk should take about 20 minutes. (b) One command for the computer runs the report eval and the coach eval in turn, checks its prerequisites first (Node, Docker, the database, the key) and says what is missing, continues when one eval fails, and writes both reports to one folder. It reads the key from the environment and never prints it.
+  Verify: the command runs end to end with the fake provider, and with each prerequisite missing; every check removed from the list is named in the PR with its reason. The coordinator gets the walk in Chinese for bw.
+- [ ] **M7-16 Fast with years of log** (M8 retro, 2026-12-22; L-092): with two years of data (312 workouts, 4,833 sets, 2,963 meals) at a quarter of the container's speed, Progress settles in 5.6 s instead of 1.3 s, History in 3.9 s and Today in 2.8 s. Profile first. Known cause: `summarizeHistory` compares each workout with every earlier set; keep the records so far per exercise instead, with the same results. Then read only the span a card shows where a table is read whole, and draw a long history in parts. No stored summaries unless the profile shows they are needed, since they would have to follow every edit and sync.
+  Verify: a unit test shows the old and new summaries agree on a long log; an e2e check loads two years and holds each page's longest task under a limit set from the measurement; before and after figures for the six pages in the PR.
+
 ## M9 What the app knows about you (after the MVP)
 
 Done when: a page lists what the app has worked out about the user, each with what it is based on and where the app uses it, and the user can correct any of it.
@@ -345,6 +356,13 @@ bw's direction (2026-12-06): the app gets to know the user over time and becomes
 - [x] **M9-11 Is the gain muscle?** (2026-12-22): a pure rule sets the change in the arms, chest and waist beside the weight trend over the same weeks and gives a cautious verdict on the weight page (mostly where you want it, the waist is growing faster, or too early to say), with its figures and what data it still needs. A tape measurement is not body fat, and the text says so. The verdict also joins the learned facts, so the coach reads it through `get_learned_facts`. The weekly report stays as it is until its first real eval run (M5-07).
   Verify: fixture tests for each verdict, measurement noise and too little data; the sample data shows a verdict; screenshots at 390×844, light and dark.
   Built 2026-12-22 in PR `m9/11-gain-muscle`: `gainVerdict` (`packages/shared/src/domain/gain-verdict.ts`, `domainConfig.gainVerdict`) compares two measuring days at least four weeks apart with the average weight around them. Decided: the waist is judged against what the same weight adds without training (1.1 cm a kg, from an overfeeding study of lean, sedentary young men), not against the arms, since a waist and an arm do not grow on the same scale; under 1.5 kg gained the tape cannot tell the two apart, so there is no verdict. Body fat from scans is not part of the rule; the scan card on the same page shows it. The card is above the measurements on the weight page, and the fact `weightGain` reaches the coach.
+
+- [ ] **M9-12 One awkward log for every rule** (M8 retro, 2026-12-22; L-082 to L-088): one shared fixture in `packages/shared` holds every shape that has broken a rule: weights off the grid and below a step, warm-up and drop sets, an exercise in two slots, skipped exercises, a break followed by a lighter week, a plan trained more than once a week, lb exercises, timed and cardio sets, partly logged days and partial measuring days. A test runs every rule that reads the log over it and checks what must always hold (no weight of 0 or off the step, one workout counted once, no conclusion lost to a newer partial record). A new rule that is not in the list fails the test. Faults it finds are fixed here when small, else become tasks.
+  Verify: reverting the fix of any one of L-083 to L-088 makes the test fail; the PR shows each.
+- [ ] **M9-13 Protein on full days** (M8 retro, 2026-12-22): the protein card and page (`foodCheck` through `useIntake`) read `fullDays` for the average and for "met n of m days", as the weight page does since M9-05, and say how many partly logged days were left out. A partly logged day that already met the target still counts as met. The weekly report, plateau analysis and coach keep every logged day until their first real eval runs (STATUS follow-up).
+  Verify: fixture tests with partly logged days, one of which met the target; screenshots at 390×844, light and dark.
+- [ ] **M9-14 Does the plan fit?** (M8 retro, 2026-12-22): the plan page shows the weekly sets each muscle would get, as a template's page does (`planTemplateWeeklySets`), from the plan's sets and how often the user really trains (the learned training days, else one round a week), and names the muscles under the target with one tap to add sets (`planSetAdvice`, M9-06) or to find an exercise. A pure rule, quiet when the plan fits. Decide first how it stays clear of Today's low-volume card, so that the two never disagree.
+  Verify: fixture tests for a plan that fits, one that leaves out a muscle, one trained twice a week and supersets; screenshots at 390×844, light and dark.
 
 ## M8 Strength standing (after the MVP)
 
