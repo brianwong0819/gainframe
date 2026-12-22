@@ -16,7 +16,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode, useState } from 'react'
 
 import { factCorrections } from '@/db/client'
-import { exerciseName } from '@/features/exercises/library'
+import { exerciseName, findLibraryEntry } from '@/features/exercises/library'
 import { formatShortDay, formatWeekday } from '@/features/history/dates'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { Chevron } from '@/ui/chevron'
@@ -102,7 +102,7 @@ function useItems(view: KnownView): Item[] {
   })
   const list = new Intl.ListFormat(locale, { type: 'conjunction' })
   const name = (exerciseId: string) => {
-    const entry = view.exercises.get(exerciseId)
+    const entry = findLibraryEntry(exerciseId, view.custom)
     return entry === undefined ? '' : exerciseName(entry, locale)
   }
   const { body, training, food } = view

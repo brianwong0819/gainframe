@@ -4,6 +4,8 @@
 // (Wednesday 2 December 2026, Kuala Lumpur):
 // - an Upper / Lower plan, Upper on Mondays and Lower on Thursdays from
 //   12 October; the last workout was Upper on 30 November, so Lower is next;
+// - every workout starts at 18:00, but the user corrected their usual start
+//   time to 19:30 ("What it knows about you", M9-02);
 // - bench press up 2.5 kg a week to 70 kg × 8 on 9 November, then below it
 //   for three workouts (a plateau of three weeks);
 // - back squat up 5 kg a week, from 60 kg × 5 to 90 kg × 5 on 26 November;
@@ -26,6 +28,7 @@ import { deleteUserRows } from '../../src/account/delete.ts'
 import type { Database } from '../../src/db/client.ts'
 import {
   bodyMetrics,
+  factCorrections,
   mealItems,
   meals,
   planDays,
@@ -181,6 +184,11 @@ export async function seedEvalUser(db: Database, userId = EVAL_USER_ID): Promise
       [legPress.id, pressSet],
     ])
   }
+
+  await db.insert(factCorrections).values({
+    ...base(),
+    correction: { fact: 'startTime', hour: 19, minute: 30 },
+  })
 
   await db.insert(profiles).values({
     ...base(),

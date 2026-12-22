@@ -1,11 +1,21 @@
+import { BUILT_IN_EXERCISES } from '../built-in-exercises.ts'
 import { domainConfig } from '../config.ts'
+import type { Exercise } from '../schemas/exercise.ts'
+import type { Meal, MealItem } from '../schemas/food.ts'
 import type { LocalDate } from '../schemas/row.ts'
+import type { Workout, WorkoutSet } from '../schemas/workout.ts'
 import { daysBetween, type DailyWeight, type TrendPoint, weightTrend } from './body-weight.ts'
 import { proteinMet } from './food-check.ts'
-import { addDays } from './nutrition.ts'
+import { addDays, nutritionTotals } from './nutrition.ts'
 import { weekDates } from './week.ts'
 import type { FoodDay } from './weekly-snapshot.ts'
-import type { StrengthMeasure, StrengthPoint, WorkoutSummaryEntry } from './workout-summary.ts'
+import { loadRules } from './workout.ts'
+import {
+  type StrengthMeasure,
+  type StrengthPoint,
+  strengthHistory,
+  type WorkoutSummaryEntry,
+} from './workout-summary.ts'
 
 const config = domainConfig.journey
 
@@ -17,6 +27,42 @@ export interface JourneyLift {
   measure: Extract<StrengthMeasure, 'e1rm' | 'reps'>
   // Its `strengthHistory` by `measure`, oldest first.
   points: readonly StrengthPoint[]
+}
+
+/**
+ * Each logged exercise's strength history over the finished workouts, by its
+ * estimated 1RM, or by reps for a bodyweight exercise. An exercise that is
+ * neither built in nor in `custom` is left out. "Since day one", "What it
+ * knows about you" and the coach read the same lifts.
+ */
+export function journeyLifts(input: {
+  workouts: readonly Workout[]
+  sets: readonly WorkoutSet[]
+  custom: readonly Exercise[]
+}): JourneyLift[] {
+  const known = new Set([...BUILT_IN_EXERCISES, ...input.custom].map(({ id }) => id))
+  const load = loadRules(input.custom)
+  const finished = input.workouts.filter(({ endedAt }) => endedAt !== null)
+  return [...new Set(input.sets.map(({ exerciseId }) => exerciseId))]
+    .filter((exerciseId) => known.has(exerciseId))
+    .map((exerciseId) => {
+      const measure = load.isBodyweight(exerciseId) ? 'reps' : 'e1rm'
+      const points = strengthHistory({ exerciseId, workouts: finished, sets: input.sets, measure })
+      return { exerciseId, measure, points }
+    })
+}
+
+// The protein and energy of each day with a live meal.
+export function journeyFoodDays(
+  meals: readonly Meal[],
+  items: readonly MealItem[],
+): JourneyFoodDay[] {
+  const itemsByMeal = Map.groupBy(items, ({ mealId }) => mealId)
+  return [...Map.groupBy(meals, ({ localDate }) => localDate)].map(([localDate, day]) => ({
+    localDate,
+    meals: day.length,
+    ...nutritionTotals(day.flatMap(({ id }) => itemsByMeal.get(id) ?? [])),
+  }))
 }
 
 export interface JourneyInput {

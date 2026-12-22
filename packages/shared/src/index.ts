@@ -193,7 +193,9 @@ export {
   type Journey,
   type JourneyFoodDay,
   type JourneyInput,
+  journeyFoodDays,
   type JourneyLift,
+  journeyLifts,
   type LiftJourney,
   type ProteinDay,
   type WeekFigures,
@@ -244,6 +246,7 @@ export {
   type FactCorrectionValue,
   factCorrectionValueSchema,
 } from './schemas/fact-correction.ts'
+export { type KnownFacts, knownFacts } from './domain/known-facts.ts'
 export {
   type FactMeal,
   maintenanceEnergy,

@@ -1377,7 +1377,8 @@
       "plans": "plans",
       "nutrition": "food",
       "weight": "weight",
-      "plateaus": "plateaus"
+      "plateaus": "plateaus",
+      "learnedFacts": "what it knows about you"
     },
     "declined": "I can't help with that. I only answer questions about training, food and recovery.",
     "failed": {
