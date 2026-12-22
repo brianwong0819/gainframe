@@ -12,9 +12,13 @@ export default function PlanPage() {
   const t = useTranslations('plans')
   const state = usePlan(useIdFromHash())
   return (
-    <main className="flex flex-col gap-20">
+    <main className="flex flex-col gap-8">
       <BackLink href="/workout/plans" label={t('title')} />
-      {state && <PlanEditor state={state} />}
+      {state && (
+        <div className="flex flex-col gap-20">
+          <PlanEditor state={state} />
+        </div>
+      )}
       {state === null && <p className="text-body text-ink-2">{t('missing')}</p>}
     </main>
   )

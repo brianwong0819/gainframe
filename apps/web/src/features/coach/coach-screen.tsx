@@ -112,7 +112,7 @@ export function CoachScreen({ back }: { back: ReactNode }) {
 
   return (
     <>
-      <div className="flex shrink-0 flex-col gap-20 pb-20">
+      <div className="flex shrink-0 flex-col gap-8 pb-20">
         {back}
         <div className="flex items-start justify-between gap-12">
           <div className="flex flex-col gap-4">

@@ -10,7 +10,7 @@ export default function TextEstimatePage() {
   const logDay = useLogDay()
   const t = useTranslations('manual')
   return (
-    <main className="flex flex-col gap-20">
+    <main className="flex flex-col gap-8">
       <BackLink href={`/food/add${dayHash(logDay)}`} label={t('title')} />
       <TextEstimate />
     </main>
