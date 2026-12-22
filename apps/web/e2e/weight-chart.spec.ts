@@ -36,7 +36,7 @@ async function seedWeighIns(page: Page) {
   await put(page, { bodyMetrics: rows })
 }
 
-test('dragging along the weight chart reads each day without a long frame', async ({ page }) => {
+test('dragging along the weight chart reads each day without a long frame @timing', async ({ page }) => {
   await seedWeighIns(page)
   await page.getByRole('link', { name: /^进度/ }).click()
   await page.getByRole('link', { name: /体重 · 7 日平均/ }).click()

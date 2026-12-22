@@ -67,8 +67,8 @@ export function useWidth() {
  * through `onRead`; lifting the finger reports null. `touch-action: pan-y`
  * leaves vertical scrolling to the page. The hairline and `dot` are elements of
  * their own above the series, moved by `transform`: drawn inside the `svg`,
- * each reading repainted the whole card in WebKit (L-056). The plot measures
- * its own width, so it draws nothing until it is on screen.
+ * each reading made WebKit repaint the chart with the card's header (L-056).
+ * The plot measures its own width, so it draws nothing until it is on screen.
  */
 export function Plot({
   height,

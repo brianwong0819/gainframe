@@ -77,8 +77,7 @@ jobs:
       # Every shard reports, so one failure does not hide another device's.
       fail-fast: false
       matrix:
-        shard: ["iPhone 17e", "iPhone 17", "iPhone 17 Pro Max"]
-        copy: [1, 2]
+        shard: ["iPhone SE", "iPhone 17e", "iPhone 17", "iPhone 17 Pro Max"]
     # A shard takes about 3 minutes (1,464 tests took 18 in one job on
     # 2026-12-22) after a browser install that took from 1 to 11 minutes; a
     # timeout skips the deploy (L-049).
@@ -149,18 +148,12 @@ jobs:
       - name: Migrate the API database
         if: steps.scope.outputs.app != 'false'
         run: pnpm --filter @gainframe/api db:migrate
+      - name: Build the web app with sign-in configured, for the sync spec
+        if: steps.scope.outputs.app != 'false'
+        run: pnpm --filter @gainframe/web build:sync
       - name: Build the web app with the dev pages
         if: steps.scope.outputs.app != 'false'
         run: pnpm --filter @gainframe/web build
-        env:
-          GAINFRAME_DEV_PAGES: '1'
-      - name: Build the old chart beside it
-        run: |
-          mv apps/web/out apps/web/out-after
-          git fetch --depth 1 origin main
-          git checkout FETCH_HEAD -- apps/web/src/ui apps/web/src/features/progress
-          pnpm --filter @gainframe/web build
-          mv apps/web/out apps/web/out-before
         env:
           GAINFRAME_DEV_PAGES: '1'
       - name: Run the device tests
@@ -170,16 +163,13 @@ jobs:
           SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
         # iPhone SE is the smallest WebKit screen, Galaxy S24 the narrowest
         # Chromium one; names from apps/web/e2e/devices.ts.
+        #
+        # The specs tagged @timing measure frames, so they run after the others
+        # with one worker: a second browser drawing on the same runner made each
+        # frame up to twice as long (L-056).
         run: |
-          lscpu | grep "Model name"
-          for round in 1 2 3; do
-            for workers in 2 1; do
-              for variant in before after; do
-                rm -rf apps/web/out && cp -r "apps/web/out-${variant}" apps/web/out
-                VARIANT="${variant}-w${workers}" pnpm test:e2e chart-diagnostic --repeat-each 2 --workers "${workers}" --project "${{ matrix.shard }}" || true
-              done
-            done
-          done
+          pnpm test:e2e --project "${{ matrix.shard }}" --grep @timing --workers 1 --repeat-each 5
+          pnpm test:e2e e2e/layout.spec.ts --project "${{ matrix.shard }}"
       - name: Upload the report with screenshots
         if: ${{ !cancelled() && steps.scope.outputs.app != 'false' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
