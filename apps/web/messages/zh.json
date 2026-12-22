@@ -1251,7 +1251,8 @@
       "measure": {
         "e1rm": "估算 1RM",
         "heaviest": "最重一组",
-        "reps": "最多次数"
+        "reps": "最多次数",
+        "standing": "和选手比"
       },
       "repsUnit": "次",
       "onceShort": "练过 1 次",

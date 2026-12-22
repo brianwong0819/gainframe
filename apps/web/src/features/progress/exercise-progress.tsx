@@ -9,6 +9,7 @@ import {
   type Plateau,
   plateauSpan,
   plateauVerdict,
+  type StandingPoint,
   type StrengthMeasure,
   type StrengthPoint,
   strengthHistory,
@@ -26,6 +27,7 @@ import { formatDay, formatShortDay } from '@/features/history/dates'
 import { LighterWeekCard } from '@/features/workout/lighter-week-card'
 import { formatSetWeight, isBodyweight } from '@/features/workout/exercise-info'
 import { StrengthStandingSection } from '@/features/standing/standing'
+import { useStandingHistory } from '@/features/standing/use-standing'
 import { lighterWeeks } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 import { deviceTimeZone } from '@/i18n/time-zone'
@@ -39,9 +41,19 @@ import { Verdict } from '@/ui/verdict'
 
 import { PlateauCard } from './plateau-card'
 import { StrengthChart, StrengthLegend } from './strength-chart'
-import { type StrengthData, strengthSpan, useStrengthData } from './use-strength'
+import { recentSpan, type StrengthData, strengthSpan, useStrengthData } from './use-strength'
 
 const weightMeasures = ['e1rm', 'heaviest'] as const
+
+// What the chart shows: a measure of the sets, or the place among
+// powerlifters over time (M8-03).
+type ChartMeasure = StrengthMeasure | 'standing'
+
+// `beyond` marks a standing past an end of the norms table.
+type ChartPoint = StrengthPoint & Partial<Pick<StandingPoint, 'beyond'>>
+
+const beyondSign = { below: '<', above: '>' } as const
+
 const RECENT_LISTED = 5
 
 // How a set's load reads ("70 kg", "+10 kg", or the bodyweight label), and the whole set
@@ -68,13 +80,14 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string | null }) 
   const tEquipment = useTranslations('equipment')
   const locale = useLocale()
   const [today] = useState<LocalDate>(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
-  const [picked, setPicked] = useState<StrengthMeasure>('e1rm')
+  const [picked, setPicked] = useState<ChartMeasure>('e1rm')
   const [switched, setSwitched] = useState(false)
   const data = useStrengthData()
   const planRows = useLiveQuery(readPlanRows)
   const planSets = usePlanSets()
+  const standings = useStandingHistory(exerciseId)
   const back = <BackLink href="/progress" label={tProgress('title')} />
-  if (data === undefined || planRows === undefined) return back
+  if (data === undefined || planRows === undefined || standings === undefined) return back
 
   const entry = exerciseId === null ? undefined : findLibraryEntry(exerciseId, data.custom)
   if (entry === undefined || exerciseId === null) {
@@ -86,14 +99,21 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string | null }) 
     )
   }
   const bodyweight = isBodyweight(entry.equipment)
-  const measure: StrengthMeasure = bodyweight ? 'reps' : picked
+  // A line needs two days; a deleted workout can leave fewer.
+  const options = standings.length > 1 ? ([...weightMeasures, 'standing'] as const) : weightMeasures
+  const shown = options.find((option) => option === picked) ?? 'e1rm'
+  const measure: ChartMeasure = bodyweight ? 'reps' : shown
   const unit = data.units.get(exerciseId) ?? 'kg'
-  const span = strengthSpan(data, exerciseId, measure, today)
-  const count = span.all.length
+  const span =
+    measure === 'standing'
+      ? recentSpan(standings, today)
+      : strengthSpan(data, exerciseId, measure, today)
+  const estimates = bodyweight ? span.all : strengthSpan(data, exerciseId, 'e1rm', today).all
+  const count = measure === 'standing' ? estimates.length : span.all.length
   const verdict = plateauVerdict({
     log: data,
     exercise: entry,
-    points: measure === 'heaviest' ? strengthSpan(data, exerciseId, 'e1rm', today).all : span.all,
+    points: estimates,
     today,
   })
   const lighterWeek = currentLighterWeek(data.lighterWeeks, today)
@@ -114,8 +134,8 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string | null }) 
         {!bodyweight && count > 1 && (
           <SegmentedControl
             label={t('measureLabel')}
-            options={weightMeasures}
-            value={picked === 'reps' ? 'e1rm' : picked}
+            options={options}
+            value={shown}
             onChange={(next) => {
               setPicked(next)
               setSwitched(true)
@@ -132,7 +152,9 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string | null }) 
           unit={unit}
           bodyweight={bodyweight}
           draw={!switched}
-          flat={measure !== 'heaviest' && verdict !== null ? verdict.plateau : null}
+          flat={
+            (measure === 'e1rm' || measure === 'reps') && verdict !== null ? verdict.plateau : null
+          }
         />
         {lighterWeek !== null && <LighterWeekCard week={lighterWeek} today={today} />}
         {verdict !== null && (
@@ -186,7 +208,7 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string | null }) 
   )
 }
 
-function useValueFormat(measure: StrengthMeasure, unit: WeightUnit) {
+function useValueFormat(measure: ChartMeasure, unit: WeightUnit) {
   const locale = useLocale()
   const tWorkout = useTranslations('workout')
   const t = useTranslations('progress.strength')
@@ -196,15 +218,23 @@ function useValueFormat(measure: StrengthMeasure, unit: WeightUnit) {
   const [plain] = useState(() => new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }))
   // A point's value in the shown unit: kg or lb, or reps.
   const value = useCallback(
-    (point: StrengthPoint) => (measure === 'reps' ? point.value : displayWeight(point.value, unit)),
+    (point: StrengthPoint) =>
+      measure === 'reps' || measure === 'standing' ? point.value : displayWeight(point.value, unit),
     [measure, unit],
   )
   const format = useCallback(
-    (shown: number) => (measure === 'e1rm' ? tenth.format(shown) : plain.format(shown)),
+    (shown: number) => {
+      if (measure === 'standing') return Math.round(shown).toString()
+      return measure === 'e1rm' ? tenth.format(shown) : plain.format(shown)
+    },
     [measure, tenth, plain],
   )
-  const unitText = measure === 'reps' ? t('repsUnit') : tWorkout(`unit.${unit}`)
-  return { value, format, unitText }
+  // A point's value as text: "72.5", or "<5" for a standing under the table.
+  const text = (point: ChartPoint) =>
+    `${point.beyond ? beyondSign[point.beyond] : ''}${format(value(point))}`
+  const unitText =
+    measure === 'reps' ? t('repsUnit') : measure === 'standing' ? '%' : tWorkout(`unit.${unit}`)
+  return { value, format, text, unitText }
 }
 
 /**
@@ -223,10 +253,10 @@ function StrengthReadingCard({
   draw,
   flat,
 }: {
-  points: readonly StrengthPoint[]
+  points: readonly ChartPoint[]
   from: LocalDate
   today: LocalDate
-  measure: StrengthMeasure
+  measure: ChartMeasure
   unit: WeightUnit
   bodyweight: boolean
   draw: boolean
@@ -237,7 +267,7 @@ function StrengthReadingCard({
   const t = useTranslations('progress.strength')
   const locale = useLocale()
   const { set: setText } = useSetText(unit, bodyweight)
-  const { value, format, unitText } = useValueFormat(measure, unit)
+  const { value, format, text, unitText } = useValueFormat(measure, unit)
   const [reading, setReading] = useState<number | null>(null)
   const [xLabels] = useState(() => {
     const spanDays =
@@ -268,6 +298,7 @@ function StrengthReadingCard({
   const read = reading === null ? undefined : points[reading]
   const shown = read ?? latest
   const change = value(latest) - value(first)
+  // Left out when an end is past the norms table: how far is not known.
   const signed = `${change > 0 ? '+' : change < 0 ? '−' : '±'}${format(Math.abs(change))}`
   const date = (day: LocalDate) => (day === today ? t('today') : formatShortDay(day, locale))
 
@@ -294,8 +325,13 @@ function StrengthReadingCard({
               : t('notRising')
         }
       >
-        {setText(latest.set)} · {t('since', { date: formatShortDay(first.localDate, locale) })}{' '}
-        {signed} {unitText}
+        {setText(latest.set)}
+        {!first.beyond && !latest.beyond && (
+          <>
+            {' · '}
+            {t('since', { date: formatShortDay(first.localDate, locale) })} {signed} {unitText}
+          </>
+        )}
       </Verdict>
     )
   }
@@ -305,11 +341,7 @@ function StrengthReadingCard({
       <h2 className="text-label text-ink-2">{label}</h2>
       <p className="flex items-baseline gap-4 pt-4">
         <span className="num text-title">
-          {read === undefined ? (
-            <RollingNumber value={format(value(shown))} />
-          ) : (
-            format(value(shown))
-          )}
+          {read === undefined ? <RollingNumber value={text(shown)} /> : text(shown)}
         </span>
         <span className="text-label text-ink-2">{unitText}</span>
       </p>
@@ -418,15 +450,15 @@ function RecentWorkouts({
   bodyweight,
   locale,
 }: {
-  points: readonly StrengthPoint[]
-  measure: StrengthMeasure
+  points: readonly ChartPoint[]
+  measure: ChartMeasure
   unit: WeightUnit
   bodyweight: boolean
   locale: string
 }) {
   const t = useTranslations('progress.strength')
   const { set: setText } = useSetText(unit, bodyweight)
-  const { value, format } = useValueFormat(measure, unit)
+  const { text } = useValueFormat(measure, unit)
   const recent = points.slice(-RECENT_LISTED).toReversed()
   return (
     <section className="rounded-group bg-surface px-16 pt-16 pb-4">
@@ -452,7 +484,7 @@ function RecentWorkouts({
               <span className="num text-label text-ink-2">{setText(point.set)}</span>
               {measure !== 'reps' && (
                 <span className="num min-w-40 text-right text-body font-semibold">
-                  {format(value(point))}
+                  {text(point)}
                 </span>
               )}
             </span>

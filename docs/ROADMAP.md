@@ -22,7 +22,7 @@ The M9 retro's batch (M7-03, M9-05, M9-06, M4-17, M7-13, M7-14) is done. Every o
 3. **M9-09 Warm-up sets**: the app knows the working weight and leaves the warm-ups to the user.
 4. **M9-10 Lighter week in one tap** (done 2026-12-22): the plateau card advises it, but only "add sets" can be applied (M9-06).
 5. **M9-11 Is the gain muscle?** (done 2026-12-22): measurements (M4-18) are logged and nothing reads them. After the others, so that some measuring days exist.
-6. **M8 Strength standing** (M8-01 to M8-03): last, as the largest. The cloud container can download the data snapshot since 2026-12-22, when bw allowed its host (`openpowerlifting.gitlab.io`).
+6. **M8 Strength standing** (M8-01 to M8-03; built 2026-12-22, bw's check left): last, as the largest. The cloud container can download the data snapshot since 2026-12-22, when bw allowed its host (`openpowerlifting.gitlab.io`).
 
 ## M0 Foundation (weeks 1–2)
 
@@ -358,9 +358,9 @@ Decided in [ADR-0006](adr/0006-strength-standing.md) (accepted 2026-12-22). Only
 - [x] **M8-02 Standing function** (2026-12-22): `strengthStanding(e1rmKg, bodyWeightKg, sex, age, lift)` in `packages/shared/src/domain` interpolates the percentile and returns null outside the table; it uses the best e1RM of the last 8 weeks from sets of 1–5 reps when there are any, else of up to `e1rmMaxReps`, and reports which.
   Verify: fixture tests cover band edges, merged cells, missing inputs and an e1RM above P95 ("above the 95th percentile", never a made-up number).
   Built 2026-12-22 in PR `m8/02-standing-function`: `liftPercentile` reads the table and `strengthStanding` picks the lift, body weight and age or says what is missing. Changed: a set of 1 to 5 reps is used only when it reaches 95% of the best estimate from any set, since the last tired set of a hypertrophy workout often has few reps and would lower the standing. The sumo deadlift is compared as a deadlift, as in a meet. The rule also gives the next percentile up and the 1RM that reaches it, since a new lifter stays under the 5th for a while and a bare "under 5%" says nothing to act on.
-- [ ] **M8-03 Standing UI**: a quiet row in the exercise detail and the workout summary: the percentile as a number with a thin 0–100 scale (tokens only, no medals, ranks or colours for "good"), the comparison group in words ("raw tested lifters, 66–74 kg, 18–35"), the e1RM it is based on, a source tag, OpenPowerlifting beside the other data sources in Settings, and "for reference only; competition lifts follow stricter rules than gym sets". History of the percentile over time in the exercise's trend chart.
+- [ ] **M8-03 Standing UI** (built 2026-12-22, ticked after bw's check): a quiet row in the exercise detail and the workout summary: the percentile as a number with a thin 0–100 scale (tokens only, no medals, ranks or colours for "good"), the comparison group in words ("raw tested lifters, 66–74 kg, 18–35"), the e1RM it is based on, a source tag, OpenPowerlifting beside the other data sources in Settings, and "for reference only; competition lifts follow stricter rules than gym sets". History of the percentile over time in the exercise's trend chart.
   Verify: 👤 bw reads the row on the iPhone and finds the comparison group and the caveat clear; screenshots at 390×844, light and dark.
-  Built 2026-12-22 in two parts: (a) PR `m8/03-standing-ui`: the card on the exercise page, the section in the exercise detail, the line in the summary and the source in Settings ("Strength standing" in `docs/design-system.md`); (b) the percentile over time in the exercise's chart, still to do.
+  Built 2026-12-22 in two parts: (a) PR `m8/03-standing-ui`: the card on the exercise page, the section in the exercise detail, the line in the summary and the source in Settings ("Strength standing" in `docs/design-system.md`); (b) PR `m8/03-standing-history`: `standingHistory` and a third option of the exercise chart's control.
 
 ---
 

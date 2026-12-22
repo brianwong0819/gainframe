@@ -161,6 +161,37 @@ export function strengthStanding(input: StandingInput): StrengthStanding | null 
   return { kind: 'standing', ...found, ...recent, bodyWeightKg }
 }
 
+// A day on the chart of the standing; `beyond` as in `LiftPercentile`.
+export type StandingPoint = StrengthPoint & Pick<LiftPercentile, 'beyond'>
+
+/**
+ * The standing as it was on the day of each workout of the exercise, oldest
+ * first, as points of the strength chart: `value` is the percentile, which may
+ * rest on a better day before it, and `set` the workout's own best. Days without a recent weigh-in are left out. Empty when
+ * every point lies past the same end of the table, whose line would be flat
+ * whatever the user did.
+ */
+export function standingHistory(input: Omit<StandingInput, 'today'>): StandingPoint[] {
+  const { exerciseId, workouts } = input
+  if (standingLift(exerciseId) === null) return []
+  const sets = input.sets.filter((set) => set.exerciseId === exerciseId)
+  const placed = strengthHistory({ exerciseId, workouts, sets, measure: 'e1rm' }).flatMap(
+    (point) => {
+      const standing = strengthStanding({ ...input, sets, today: point.localDate })
+      return standing?.kind === 'standing' ? [{ point, standing }] : []
+    },
+  )
+  const [first] = placed
+  const end = first?.standing.beyond ?? null
+  if (end !== null && placed.every(({ standing }) => standing.beyond === end)) return []
+  let highest = first?.standing.percentile ?? 0
+  return placed.map(({ point, standing: { percentile, beyond } }) => {
+    const record = percentile > highest
+    highest = Math.max(highest, percentile)
+    return { ...point, value: percentile, beyond, record }
+  })
+}
+
 // The highest estimated 1RM of the last weeks: from a set of few reps when one
 // comes close to the best of all, since the estimate drifts as the reps go up.
 function recentBest({

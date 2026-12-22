@@ -73,7 +73,17 @@ export function strengthSpan(
   measure: StrengthMeasure,
   today: LocalDate,
 ): { all: StrengthPoint[]; points: StrengthPoint[]; from: LocalDate } {
-  const all = strengthHistory({ exerciseId, workouts: data.workouts, sets: data.sets, measure })
+  return recentSpan(
+    strengthHistory({ exerciseId, workouts: data.workouts, sets: data.sets, measure }),
+    today,
+  )
+}
+
+/** The part of `all`, oldest first, that a strength chart shows on `today`. */
+export function recentSpan<T extends StrengthPoint>(
+  all: T[],
+  today: LocalDate,
+): { all: T[]; points: T[]; from: LocalDate } {
   const start = addDays(today, 1 - SPAN_DAYS)
   const recent = all.filter(({ localDate }) => localDate >= start)
   const points = recent.length >= 2 ? recent : all
