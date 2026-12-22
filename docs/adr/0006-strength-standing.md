@@ -22,6 +22,8 @@ Option 4, checked against option 3. Compare only the back squat, bench press and
 
 Amended 2026-12-22 (M8-01): the table holds each lift as a multiple of body weight, not in kg. Inside one band a heavier lifter is stronger in kg, so a kg figure would favour the top of the band, and a user who gains weight would drop sharply at each band edge; the multiple removes most of both, and it is the unit option 3 publishes. A lifter counts once in each band they competed in, with their best multiple there, so that a light band is not left with only the lifters who never moved up. Para powerlifting and adapted divisions are left out, because a multiple of body weight does not compare lifters with a lower-limb impairment with the rest (L-089). Entries without an age (about one in seven) are left out, and so are ages under 14 and over 75, where too few lifters are left to compare.
 
+Amended 2026-12-22 (M8-02): the standing uses the best set of 1 to 5 reps only when its e1RM is within 5% of the best from any set; otherwise that set was tired or easy and the best of all is used. The sumo deadlift is compared too, as a deadlift: meets allow both stances and the data does not tell them apart.
+
 ## Consequences
 
 - The comparison group is people who train for and enter powerlifting meets, so it is strong: most gym-goers sit below its median. The UI names the group exactly ("raw tested lifters, 66–74 kg, 18–35") instead of implying "people like you", and avoids level names such as "beginner" or "elite" that would imply a general population.
