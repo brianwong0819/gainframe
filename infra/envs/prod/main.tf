@@ -99,4 +99,7 @@ module "monitoring" {
     jobs        = module.api.jobs_log_group
     pre-sign-up = module.auth.pre_sign_up_log_group
   }
+  runtime_failure_log_groups = {
+    coach = module.api.coach_log_group
+  }
 }

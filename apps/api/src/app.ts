@@ -105,7 +105,7 @@ export function createApp({
   app.use('/api/*', requireUser)
   app.route('/api/sync', syncRoutes(db, startPlateauJob, now))
   app.route('/api/account', accountRoutes(db, deleteIdentity, now))
-  app.route('/api/client-errors', clientErrorRoutes())
+  app.route('/api/client-errors', clientErrorRoutes(db, now))
   app.route('/api/food', foodRoutes(db, generate))
   app.route('/api/exercises', exerciseRoutes(generate))
   app.route('/api/coach', coachRoutes(db, coach))

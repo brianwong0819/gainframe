@@ -15,7 +15,7 @@ import { afterAll, describe, expect, it } from 'vitest'
 import { createApp } from '../app.ts'
 import type { AppEnv } from '../context.ts'
 import { createDatabase, createPool } from '../db/client.ts'
-import { aiUsage } from '../db/schema.ts'
+import { aiUsage, clientErrorCounts } from '../db/schema.ts'
 import { parseDatabaseUrl } from '../env.ts'
 import { createLogger } from '../log.ts'
 
@@ -140,8 +140,11 @@ describe('DELETE /api/account', () => {
     await pushWorkoutAndSet(b)
     for (const userId of [a, b]) {
       await db.insert(aiUsage).values({ userId, day: '2026-11-23', feature: 'test', calls: 1 })
+      await db.insert(clientErrorCounts).values({ userId, day: '2026-11-23', entries: 1 })
     }
     const usageOf = (userId: string) => db.select().from(aiUsage).where(eq(aiUsage.userId, userId))
+    const errorCountsOf = (userId: string) =>
+      db.select().from(clientErrorCounts).where(eq(clientErrorCounts.userId, userId))
 
     const res = await deleteAccount(a)
 
@@ -150,6 +153,8 @@ describe('DELETE /api/account', () => {
     expect(await pulledRows(b)).toBe(2)
     expect(await usageOf(a)).toHaveLength(0)
     expect(await usageOf(b)).toHaveLength(1)
+    expect(await errorCountsOf(a)).toHaveLength(0)
+    expect(await errorCountsOf(b)).toHaveLength(1)
     expect(deletedIdentities).toContain(`name-of-${a}`)
     expect(deletedIdentities).not.toContain(`name-of-${b}`)
   })

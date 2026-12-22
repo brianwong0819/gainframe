@@ -28,5 +28,5 @@ Option 2 (bw chose it on 2026-12-07). `infra/modules/api` adds the `coach` funct
 
 - Sync, food and the deploy's direct checks keep the buffered handler and its 30 s timeout.
 - The coach's server-sent events reach the device as they are written. A device that leaves mid-answer does not stop the function; the answer's 60 s budget bounds what that costs.
-- The coach's `error` log lines count toward the error-lines alarm (its log group joins `log_groups`). It gets no `Errors` and `Throttles` alarms of its own: the account's ten free alarms are in use by dev and prod; a crash or timeout shows in its log group and in the device's `error` event or broken stream.
+- The coach's `error` log lines count toward the error-lines alarm (its log group joins `log_groups`). It gets no `Errors` and `Throttles` alarms of its own: the account's ten free alarms are in use by dev and prod; a crash or timeout shows in its log group and in the device's `error` event or broken stream. Amended 2026-12-22 (M7-13): the lines the Lambda runtime writes for a crash or a timeout now count toward the error-lines alarm too. Throttled requests write no line, so they still raise no alarm.
 - Cost: an answer runs for about the model's time, a few to about 20 seconds at 512 MB, inside the Lambda free tier (400,000 GB-seconds a month) at the coach's cap of 30 answers per user a day.

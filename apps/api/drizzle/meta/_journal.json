@@ -162,6 +162,13 @@
       "when": 1797877232165,
       "tag": "0022_fact_corrections",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797936307632,
+      "tag": "0023_client_error_counts",
+      "breakpoints": true
     }
   ]
 }
