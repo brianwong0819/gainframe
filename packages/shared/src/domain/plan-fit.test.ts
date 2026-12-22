@@ -134,6 +134,28 @@ describe('planFit', () => {
     })
   })
 
+  it('adds no set too many when the days do not divide evenly', () => {
+    const C = day(2)
+    // Two of three days a week: 6 sets a round are 4 a week, and 7.5 are 5.
+    const fitWith = (benchSets: number) =>
+      planFit({
+        planDays: [A, B, C],
+        planItems: [item(A, BENCH, benchSets), item(B, FLY, 3), item(C, builtInId(43), 3)],
+        custom: [],
+        frequency: daysAWeek(2),
+      })
+    expect(chestOf(fitWith(3))?.changes).toMatchObject([{ exerciseId: BENCH, toSets: 5 }])
+    expect(chestOf(fitWith(5))).toBeUndefined()
+    // Barbell bench press counts half for the triceps: 6.5 a round need one more.
+    const triceps = planFit({
+      planDays: [A, B, C],
+      planItems: [item(A, BENCH, 5), item(B, builtInId(38), 4), item(C, builtInId(43), 3)],
+      custom: [],
+      frequency: daysAWeek(2),
+    })?.short.find(({ muscle }) => muscle === 'triceps')
+    expect(triceps?.changes).toMatchObject([{ fromSets: 4, toSets: 5 }])
+  })
+
   it('spreads what is missing over two exercises, without passing the limits', () => {
     const planItems = [item(A, BENCH, 1), item(B, FLY, 1)]
     expect(

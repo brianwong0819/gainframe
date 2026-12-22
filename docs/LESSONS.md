@@ -97,6 +97,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-096 · 2026-12-22 · workout · A rounded-up share asked for one set too many
+- **What happened:** `/code-review` of M9-14 found that a plan of 6.5 sets a round, trained on two of its three days a week, was told to add two sets where one reaches the limit.
+- **Root cause:** the sets a week were multiplied by a ratio first (`2 / 3`), and `Math.ceil` turned the last-digit error of dividing by it into a whole set. The fixtures used only ratios that are exact.
+- **Fix:** M9-14: `plannedWeeklySets` multiplies before it divides, and the missing sets are worked out for a round.
+- **Prevention:** `plan-fit.test.ts` covers a plan whose days do not divide evenly into the week.
+- **Status:** guarded
+
 ### L-095 · 2026-12-22 · ui · A gap outside the scale left no gap
 - **What happened:** in the first screenshot of M1-17 the delete button touched the hint above it. The new sheet used `gap-24`; the scale goes from 20 to 28.
 - **Root cause:** Tailwind ignores a class whose token does not exist. L-074 met the same with a radius, and its test covers radii only. The new test found one more, `h-24` on the training-day chart of the fun facts, which had never had an effect.

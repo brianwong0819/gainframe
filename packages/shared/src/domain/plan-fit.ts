@@ -113,12 +113,12 @@ export function planFit(input: {
     daysPerWeek: Math.max(days.length, assumedDaysPerWeek),
     basis: 'assumed',
   }
-  const roundsAWeek = frequency.daysPerWeek / days.length
-  const weeklySets = plannedWeeklySets(
-    items.map(({ item }) => item),
-    muscles,
-    roundsAWeek,
-  )
+  const { daysPerWeek } = frequency
+  const planned = items.map(({ item }) => item)
+  const weeklySets = plannedWeeklySets(planned, muscles, { days: days.length, daysPerWeek })
+  const roundSets = plannedWeeklySets(planned, muscles, { days: 1, daysPerWeek: 1 })
+  // The sets one round of the plan needs to reach the effective band.
+  const roundNeeds = (effective * days.length) / daysPerWeek
 
   const customById = new Map(input.custom.map((exercise) => [exercise.id, exercise]))
   const short = TRAINED_MUSCLES.flatMap((muscle): ShortMuscle[] => {
@@ -133,7 +133,7 @@ export function planFit(input: {
           item.id,
         ).length === 1,
     )
-    const missing = Math.ceil((effective - weeklySets[muscle]) / roundsAWeek)
+    const missing = Math.ceil(roundNeeds - roundSets[muscle])
     return [{ muscle, weeklySets: weeklySets[muscle], changes: raise(room, missing) }]
   })
   return { frequency, weeklySets, short }

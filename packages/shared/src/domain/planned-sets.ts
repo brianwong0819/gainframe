@@ -5,13 +5,13 @@ import { type ExerciseMuscles, TRAINED_MUSCLES, type TrainedMuscle } from './mus
 /**
  * The sets a week each muscle group gets from a plan's exercises, counted as
  * the muscle map counts done sets: 1 for the primary muscle, `secondaryShare`
- * for each secondary one. `items` are one rotation of the plan's days, trained
- * `roundsAWeek` times a week.
+ * for each secondary one. `items` are one rotation of the plan's `days`, of
+ * which `daysPerWeek` are trained a week.
  */
 export function plannedWeeklySets(
   items: readonly { exerciseId: string; targetSets: number }[],
   muscles: ExerciseMuscles,
-  roundsAWeek: number,
+  { days, daysPerWeek }: { days: number; daysPerWeek: number },
 ): Record<TrainedMuscle, number> {
   const { secondaryShare } = domainConfig.muscleVolume
   const weekly: Record<TrainedMuscle, number> = {
@@ -36,7 +36,7 @@ export function plannedWeeklySets(
     add(exercise.muscle, targetSets)
     for (const muscle of exercise.secondaryMuscles) add(muscle, targetSets * secondaryShare)
   }
-  // Scaled once at the end: the counts are whole and half sets, which add up exactly.
-  for (const muscle of TRAINED_MUSCLES) weekly[muscle] *= roundsAWeek
+  // Multiplied first: 7.5 sets at 2 of 3 days are then exactly 5, not just under.
+  for (const muscle of TRAINED_MUSCLES) weekly[muscle] = (weekly[muscle] * daysPerWeek) / days
   return weekly
 }

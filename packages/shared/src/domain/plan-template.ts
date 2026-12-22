@@ -14,7 +14,7 @@ export function planTemplateWeeklySets(template: PlanTemplate): Record<TrainedMu
   return plannedWeeklySets(
     template.days.flatMap((day) => day.items),
     exerciseMuscles([]),
-    template.daysPerWeek / template.days.length,
+    { days: template.days.length, daysPerWeek: template.daysPerWeek },
   )
 }
 
