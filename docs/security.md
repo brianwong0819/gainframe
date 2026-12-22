@@ -20,7 +20,10 @@ A code-level review of `apps/api`, `apps/web` and `infra/modules`, plus `pnpm au
 
 - **Tokens on the device.** The session, refresh token included, is kept in IndexedDB (ADR-0007), where any script running on the origin could read it. The CSP's script hashes are the defence: no third-party script is loaded and no inline script runs unless its hash is in the page.
 - **esbuild in drizzle-kit.** `drizzle-kit` brings `esbuild` 0.18 through `@esbuild-kit/esm-loader` (GHSA-67mh-4wv8-2f99). The advisory concerns esbuild's development server, which drizzle-kit never starts, and the package runs only on a developer's computer to generate migrations. Revisit when drizzle-kit 1.0 is released.
-- **No rate limit beyond AWS's own.** There is no WAF (billed monthly) and no reserved concurrency on the API function; the account's Lambda concurrency limit is the cap. A flood of requests without a token is refused before any database or model call, and the AWS budget alerts at USD 5. AI spending is bounded by the allow list and the daily caps.
+- **No rate limit beyond AWS's own.** There is no WAF (billed monthly) and no reserved concurrency on the API function; the account's Lambda concurrency limit is the cap. A flood of requests without a token is refused before any database or model call, and the AWS budget alerts at USD 5. AI spending is bounded by the allow list and the daily caps, and the error entries a user can write to the logs by a daily cap (M7-13). Reserved concurrency was considered again on 2026-12-22 (#171) and left out:
+  - Lambda keeps [100 units of the account's limit unreserved](https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html), and [new accounts start with a reduced limit](https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html), so there may be nothing to reserve. A low account limit is itself the tighter cap.
+  - It would bound the cost of a flood, not stop it: the flood would take the reserved places, and the owner's own requests would be refused.
+  - Revisit if the app gets users beyond the owner, or if the account's limit is raised.
 - **The dev and prod URLs are public** in the deploy logs. Nothing behind them answers without a token except `/api/health`, which returns only `ok`.
 
 ## Dynamic scan (Strix)

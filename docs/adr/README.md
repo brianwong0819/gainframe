@@ -17,6 +17,6 @@ Last audited against the code on 2026-12-10 (ROADMAP M7-04).
 | [0009](0009-automatic-prod-deploy.md) | Deploy prod after every dev deploy; stop for the owner only on a risky change; roll back on failure | accepted | 2026-11-27 |
 | [0010](0010-web-push-sender.md) | Send Web Push with Node's crypto and a VAPID key that Terraform generates | accepted | 2026-12-03 |
 | [0011](0011-rest-alarm-job.md) | Push the end of a rest from a waiting jobs function, not an EventBridge schedule | accepted, amended 2026-12-10 | 2026-12-03 |
-| [0012](0012-coach-streaming-function.md) | Stream the coach's answers from a function of its own | accepted | 2026-12-07 |
+| [0012](0012-coach-streaming-function.md) | Stream the coach's answers from a function of its own | accepted, amended 2026-12-22 | 2026-12-07 |
 
 No record is superseded. Amendments so far refine a decision as it was built; none reverses one.

@@ -359,6 +359,18 @@ export const aiUsage = pgTable(
   (table) => [primaryKey({ columns: [table.userId, table.day, table.feature] })],
 )
 
+// Server-only, never synced: the client error entries each user sent on a UTC
+// day, those over the cap included (routes/client-errors.ts, M7-13).
+export const clientErrorCounts = pgTable(
+  'client_error_counts',
+  {
+    userId: text('user_id').notNull(),
+    day: date('day', { mode: 'string' }).notNull(),
+    entries: integer('entries').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.day] })],
+)
+
 // Accounts deleted with DELETE /api/account (M2-10): only the opaque Cognito
 // `sub`, never personal data. An access token stays valid for up to an hour
 // after its user is deleted, so a push checks this table and refuses the

@@ -27,10 +27,43 @@ resource "aws_cloudwatch_log_metric_filter" "error_lines" {
   }
 }
 
+# A function without alarms of its own: its crashes and timeouts never reach the
+# logger, so the lines the Lambda runtime writes for them count as error lines.
+# REPORT and INIT_REPORT carry the status
+# (https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html);
+# the last three are the Node.js runtime's own
+# (https://github.com/aws/aws-lambda-nodejs-runtime-interface-client). One
+# failure may match two lines, which the alarm does not mind.
+locals {
+  runtime_failures = [
+    "Status: timeout",
+    "Status: error",
+    "Invoke Error",
+    "Uncaught Exception",
+    "Unhandled Promise Rejection",
+  ]
+}
+
+resource "aws_cloudwatch_log_metric_filter" "runtime_failures" {
+  for_each = var.runtime_failure_log_groups
+
+  name           = "${var.name}-${each.key}-runtime-failures"
+  log_group_name = each.value
+  # `?` before each phrase: any of them.
+  pattern = join(" ", [for phrase in local.runtime_failures : "?\"${phrase}\""])
+
+  metric_transformation {
+    name      = "ErrorLines"
+    namespace = "Gainframe/${var.name}"
+    value     = "1"
+    unit      = "Count"
+  }
+}
+
 # Any error line: each one needs action (docs/architecture.md, log levels).
 resource "aws_cloudwatch_metric_alarm" "error_lines" {
   alarm_name          = "${var.name}-error-lines"
-  alarm_description   = "An error line was logged. Find it with the saved query errors."
+  alarm_description   = "An error line was logged. Find it with the saved query errors, or runtime-failures for a crash or timeout."
   namespace           = "Gainframe/${var.name}"
   metric_name         = "ErrorLines"
   statistic           = "Sum"
@@ -42,7 +75,10 @@ resource "aws_cloudwatch_metric_alarm" "error_lines" {
   alarm_actions       = [aws_sns_topic.alarms.arn]
   ok_actions          = [aws_sns_topic.alarms.arn]
 
-  depends_on = [aws_cloudwatch_log_metric_filter.error_lines]
+  depends_on = [
+    aws_cloudwatch_log_metric_filter.error_lines,
+    aws_cloudwatch_log_metric_filter.runtime_failures,
+  ]
 }
 
 # Failures that never reach the logger: Errors counts crashes, init failures
@@ -88,18 +124,24 @@ moved {
 # query definition stores no time range; pick it when running the query.
 locals {
   queries = {
-    by-request-id  = <<-EOT
+    by-request-id    = <<-EOT
       fields @timestamp, @log, level, msg, route, status, durationMs, errorName, errorMessage, causeMessage, causeCode, feature, outcome, stopReason, issuePaths, outputTokens, release
       | filter requestId = "REPLACE_WITH_REQUEST_ID"
       | sort @timestamp asc
     EOT
-    errors         = <<-EOT
+    errors           = <<-EOT
       fields @timestamp, @log, requestId, msg, route, errorName, errorMessage, causeMessage, causeCode, release
       | filter level = "error"
       | sort @timestamp desc
       | limit 100
     EOT
-    slowest-routes = <<-EOT
+    runtime-failures = <<-EOT
+      fields @timestamp, @log, @message
+      | filter @message like /${join("|", local.runtime_failures)}/
+      | sort @timestamp desc
+      | limit 100
+    EOT
+    slowest-routes   = <<-EOT
       filter msg = "request"
       | stats count() as requests, avg(durationMs) as avgMs, pct(durationMs, 95) as p95Ms, max(durationMs) as maxMs by route
       | sort p95Ms desc
