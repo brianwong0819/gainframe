@@ -393,6 +393,10 @@ export const domainConfig = {
     options: 3,
     score: { movement: 3, trained: 2, otherEquipment: 1.5, repeatedEquipment: 1 },
   },
+  // Strength standing (M8, ADR-0006): the fewest lifters a body-weight band of
+  // the norms table may hold before it joins its neighbour. Its 5th and 95th
+  // percentiles then rest on at least ten lifters each.
+  strengthNormsMinCell: 200,
   // The volume page's weekly bars: how many weeks are drawn, and how many full
   // weeks before the current one the average hairline covers.
   weeklyVolume: { weeks: 12, averageWeeks: 8 },

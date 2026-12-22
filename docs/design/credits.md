@@ -25,6 +25,13 @@ The bundled food table (`packages/shared/src/food-table`). Each entry keeps its 
 |---|---|---|---|
 | 2024 Adult Compendium of Physical Activities, Herrmann et al. 2024, J Sport Health Sci, https://pubmed.ncbi.nlm.nih.gov/38242596/ (tables at https://pacompendium.com/) | MET values of the built-in cardio entries (`domainConfig.cardioMet`), for MET × body weight × hours | Published reference values | Read on 2026-12-21. Moderate effort where the Compendium splits by effort; the activity code is beside each value. |
 
+## Strength norms
+
+| Source | Used for | Terms | Notes |
+|---|---|---|---|
+| OpenPowerlifting, https://www.openpowerlifting.org (data at https://gitlab.com/openpowerlifting/opl-data) | The percentile table `packages/shared/src/strength-norms.ts` (ADR-0006) | Public domain; attribution asked for, not required | Snapshot of 2026-12-19: raw, drug-tested, sanctioned entries with an age and a body weight, without para powerlifting, reduced by `packages/shared/scripts/strength-norms.ts` |
+| van den Hoek et al. 2024, J Sci Med Sport 27(10), https://ro.ecu.edu.au/ecuworks2022-2026/4617 | The check on that table (90th percentile, men aged 18 to 35) | Published reference values | The script fails when a figure is more than 5% away |
+
 ## Plan templates
 
 The ready-made plans (`packages/shared/src/plan-templates.ts`) are original layouts: no named or paid programme is copied. They follow these findings.
