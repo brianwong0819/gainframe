@@ -42,6 +42,7 @@ import { setTextFor } from './set-text'
 import { SessionHeader } from './session-header'
 import { SetDetails } from './set-details'
 import { SetFields } from './set-fields'
+import { useSetInView } from './set-in-view'
 import { SetPanel } from './set-panel'
 import { SetTable } from './set-table'
 import { SlotActions } from './slot-actions'
@@ -112,6 +113,7 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
   const rest = useRest(workout)
   useEffect(watchRestCue, [])
   const selected = selectedSet(state, chosenId)
+  useSetInView(selected?.set.id ?? null)
   const rangeOf = (slotId: string) => {
     const slot = state.slots.find((slotState) => slotState.slot.id === slotId)?.slot
     return slot ? slotRepRange(slot) : null

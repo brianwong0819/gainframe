@@ -210,6 +210,7 @@ export function SetTable({
           return (
             <li
               key={set.id}
+              data-selected-set={set.id === selectedId ? '' : undefined}
               className={`${columns} rounded-ctl ${set.id === selectedId ? 'bg-accent-wash' : ''}`}
             >
               <Pressable
