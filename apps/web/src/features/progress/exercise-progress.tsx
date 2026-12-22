@@ -2,6 +2,7 @@
 
 import {
   addDays,
+  currentLighterWeek,
   displayWeight,
   type LocalDate,
   planSetAdvice,
@@ -22,7 +23,9 @@ import { useCallback, useState } from 'react'
 import { findLibraryEntry, exerciseName } from '@/features/exercises/library'
 import { readPlanRows, usePlanSets } from '@/features/plans/plan-sets'
 import { formatDay, formatShortDay } from '@/features/history/dates'
+import { LighterWeekCard } from '@/features/workout/lighter-week-card'
 import { formatSetWeight, isBodyweight } from '@/features/workout/exercise-info'
+import { lighterWeeks } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { BackLink } from '@/ui/back-link'
@@ -91,6 +94,7 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string | null }) 
     points: measure === 'heaviest' ? strengthSpan(data, exerciseId, 'e1rm', today).all : span.all,
     today,
   })
+  const lighterWeek = currentLighterWeek(data.lighterWeeks, today)
   const moreSets = verdict?.advice.kind === 'moreSets' ? verdict.advice : null
 
   return (
@@ -126,6 +130,7 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string | null }) 
         draw={!switched}
         flat={measure !== 'heaviest' && verdict !== null ? verdict.plateau : null}
       />
+      {lighterWeek !== null && <LighterWeekCard week={lighterWeek} today={today} />}
       {verdict !== null && (
         <PlateauCard
           exerciseId={exerciseId}
@@ -144,6 +149,9 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string | null }) 
           }
           custom={data.custom}
           onApplySets={planSets.apply}
+          onStartLighterWeek={() => {
+            void lighterWeeks.start(deviceTimeZone())
+          }}
         />
       )}
       {count > 0 && (

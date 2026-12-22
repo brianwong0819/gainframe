@@ -105,6 +105,7 @@ function log(
     muscles: exerciseMuscles([]),
     units: new Map(),
     steps: NO_CUSTOM_STEPS,
+    lighterWeeks: [],
   }
 }
 

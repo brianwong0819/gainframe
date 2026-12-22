@@ -49,7 +49,8 @@ describe('Dexie schema upgrades', () => {
     expect(await current.progressionSettings.count()).toBe(0)
     expect(await current.factCorrections.count()).toBe(0)
     expect(await current.bodyMeasurements.count()).toBe(0)
-    expect(current.verno).toBe(29)
+    expect(await current.lighterWeeks.count()).toBe(0)
+    expect(current.verno).toBe(30)
     current.close()
   })
 
@@ -85,7 +86,7 @@ describe('Dexie schema upgrades', () => {
       logType: 'weight_reps',
     })
     expect(await v3.outbox.count()).toBe(0)
-    expect(v3.verno).toBe(29)
+    expect(v3.verno).toBe(30)
     v3.close()
   })
 
@@ -189,7 +190,7 @@ describe('Dexie schema upgrades', () => {
     expect(v5.tables.map((table) => table.name)).not.toContain('templates')
     expect(await v5.settings.count()).toBe(0)
     expect(await v5.outbox.count()).toBe(0)
-    expect(v5.verno).toBe(29)
+    expect(v5.verno).toBe(30)
     v5.close()
   })
 
@@ -238,7 +239,7 @@ describe('Dexie schema upgrades', () => {
       planNote: null,
     })
     expect(await v6.outbox.count()).toBe(0)
-    expect(v6.verno).toBe(29)
+    expect(v6.verno).toBe(30)
     v6.close()
   })
 
@@ -303,7 +304,7 @@ describe('Dexie schema upgrades', () => {
     expect(await v7.planItems.get(item.id)).toEqual({ ...item, note: null })
     expect(await v7.workoutExercises.get(slot.id)).toEqual({ ...slot, planNote: null })
     expect(await v7.outbox.count()).toBe(0)
-    expect(v7.verno).toBe(29)
+    expect(v7.verno).toBe(30)
     v7.close()
   })
 
@@ -352,7 +353,7 @@ describe('Dexie schema upgrades', () => {
       restEndsAt: null,
     })
     expect(await v8.outbox.count()).toBe(0)
-    expect(v8.verno).toBe(29)
+    expect(v8.verno).toBe(30)
     v8.close()
   })
 
@@ -440,7 +441,7 @@ describe('Dexie schema upgrades', () => {
       slot(1, 0).id,
       slot(2, 0).id,
     ])
-    expect(v9.verno).toBe(29)
+    expect(v9.verno).toBe(30)
     v9.close()
   })
 
@@ -477,7 +478,7 @@ describe('Dexie schema upgrades', () => {
     expect(await v10.meals.where('localDate').equals('2026-11-22').count()).toBe(0)
     expect(await v10.profiles.count()).toBe(0)
     expect(await v10.outbox.count()).toBe(1)
-    expect(v10.verno).toBe(29)
+    expect(v10.verno).toBe(30)
     v10.close()
   })
 
@@ -532,7 +533,7 @@ describe('Dexie schema upgrades', () => {
     })
     expect(await v12.bodyMetrics.where('localDate').equals('2026-11-23').count()).toBe(0)
     expect(await v12.outbox.count()).toBe(0)
-    expect(v12.verno).toBe(29)
+    expect(v12.verno).toBe(30)
     v12.close()
   })
 
@@ -624,7 +625,7 @@ describe('Dexie schema upgrades', () => {
     const v15 = new GainframeDb('upgrade', options)
     expect(await v15.pendingPhotos.where('localDate').equals('2026-11-24').count()).toBe(0)
     expect(await v15.foods.count()).toBe(1)
-    expect(v15.verno).toBe(29)
+    expect(v15.verno).toBe(30)
     v15.close()
   })
 
@@ -784,7 +785,7 @@ describe('Dexie schema upgrades', () => {
       kcalTargetSetAt: goals.updatedAt,
     })
     expect(await v19.outbox.count()).toBe(0)
-    expect(v19.verno).toBe(29)
+    expect(v19.verno).toBe(30)
     v19.close()
   })
 

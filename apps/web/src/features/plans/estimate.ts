@@ -2,6 +2,7 @@ import {
   domainConfig,
   estimateDurationS,
   exerciseLogType,
+  lighterSets,
   type Exercise,
   type PlanItem,
   type PlanTemplate,
@@ -42,11 +43,16 @@ function timedItem(
 }
 
 // A rough length for a planned day in seconds, to the nearest five minutes and
-// at least five; 0 for a day without exercises.
-export function estimateDayS(items: readonly EstimatedItem[], custom: readonly Exercise[]): number {
+// at least five; 0 for a day without exercises. A `lighter` day does half the
+// sets (M9-10).
+export function estimateDayS(
+  items: readonly EstimatedItem[],
+  custom: readonly Exercise[],
+  lighter = false,
+): number {
   const seconds = estimateDurationS(
     items.map((item) => ({
-      sets: item.targetSets,
+      sets: lighter ? lighterSets(item.targetSets) : item.targetSets,
       supersetGroup: item.supersetGroup,
       ...timedItem(item, custom),
     })),

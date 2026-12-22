@@ -14,6 +14,7 @@ import {
   planDays,
   planItems,
   plans,
+  lighterWeeks,
   plateauAnalyses,
   profiles,
   workoutExercises,
@@ -352,6 +353,18 @@ describe('coach tools', () => {
     expect(await call(userId, 'get_plateaus', {})).toMatchObject({
       ok: true,
       value: { plateaus: [{ exerciseId: bench.id, analysis: null }] },
+    })
+  })
+
+  it("is quiet about the stuck lift during the user's own lighter week only", async () => {
+    const [mine, theirs] = [await seed('Mine'), await seed('Theirs')]
+    await db
+      .insert(lighterWeeks)
+      .values({ ...row(mine), startsOn: '2026-12-01', endsOn: '2026-12-07' })
+    expect(await call(mine, 'get_plateaus', {})).toEqual({ ok: true, value: { plateaus: [] } })
+    expect(await call(theirs, 'get_plateaus', {})).toMatchObject({
+      ok: true,
+      value: { plateaus: [{ exerciseId: bench.id }] },
     })
   })
 

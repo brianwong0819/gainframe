@@ -176,6 +176,13 @@
       "when": 1797948687249,
       "tag": "0024_body_measurements",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797957570887,
+      "tag": "0025_lighter_weeks",
+      "breakpoints": true
     }
   ]
 }

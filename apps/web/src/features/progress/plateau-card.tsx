@@ -19,7 +19,7 @@ import { setPendingQuestion } from '@/features/coach/pending'
 import { useAiAccess } from '@/features/food/ai-access'
 import { type ApplyPlanSets, PlanSets } from '@/features/plans/plan-sets'
 import { formatSetWeight } from '@/features/workout/exercise-info'
-import { PressableLink } from '@/ui/pressable'
+import { Pressable, PressableLink } from '@/ui/pressable'
 
 // The model's explanation of this plateau (M5-05), pulled from the server:
 // the latest live analysis for the exercise and the same best workout, with
@@ -46,7 +46,8 @@ function usePlateauAnalysis(exerciseId: string, bestDate: string) {
 /**
  * The plateau card on the exercise page ("Plateau verdict" in
  * docs/design-system.md): the one rule-based suggestion, why it was chosen,
- * the change to the current plan that makes it when it asks for more sets,
+ * the change to the current plan that makes it when it asks for more sets, the
+ * button that starts a lighter week (M9-10) when it asks for one,
  * the model's explanation when the server has written one (M5-05), and the
  * best workout the lift has not passed since.
  */
@@ -57,6 +58,7 @@ export function PlateauCard({
   planSets,
   custom,
   onApplySets,
+  onStartLighterWeek,
 }: {
   exerciseId: string
   exerciseName: string
@@ -66,6 +68,7 @@ export function PlateauCard({
   planSets: PlanSetAdvice | null
   custom: readonly Exercise[]
   onApplySets: ApplyPlanSets
+  onStartLighterWeek: () => void
 }) {
   const t = useTranslations('progress.strength.plateau')
   const tMuscle = useTranslations('muscle')
@@ -82,6 +85,7 @@ export function PlateauCard({
   const percent = Math.round(
     (advice.kind === 'lighterWeek' ? advice.share : domainConfig.plateau.dropShare) * 100,
   )
+  const { days } = domainConfig.lighterWeek
 
   let title: string
   let reason: string
@@ -99,13 +103,14 @@ export function PlateauCard({
       title = t('lighterWeek.title')
       reason =
         advice.muscle === null || advice.weeklySets === null
-          ? t('lighterWeek.enoughNoMuscle', { percent })
+          ? t('lighterWeek.enoughNoMuscle', { percent, days })
           : t(`lighterWeek.${advice.reason}`, {
               muscle: tMuscle(advice.muscle),
               sets: sets.format(advice.weeklySets),
               weeks,
               high,
               percent,
+              days,
             })
       break
     case 'harder':
@@ -147,6 +152,14 @@ export function PlateauCard({
       <p className="text-body font-semibold">{title}</p>
       <p className="text-body text-ink-2">{reason}</p>
       {planSets !== null && <PlanSets advice={planSets} custom={custom} onApply={onApplySets} />}
+      {advice.kind === 'lighterWeek' && (
+        <Pressable
+          onClick={onStartLighterWeek}
+          className="rounded-full bg-sunk px-16 py-12 text-body font-semibold text-ink"
+        >
+          {t('lighterWeek.start')}
+        </Pressable>
+      )}
       {why !== null && next !== null && (
         <div className="flex flex-col gap-4 border-t border-line pt-12" data-testid="plateau-why">
           <p className="text-label text-ink-2">

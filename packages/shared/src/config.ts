@@ -333,8 +333,7 @@ export const domainConfig = {
   // trained is not stuck). The suggestion reads the primary muscle's average
   // weekly sets over the plateau's span (from the day after the best) against
   // the muscle volume zones: under the target zone add `addSets` sets a week;
-  // over it take a lighter week with `lighterWeekShare` of the sets at the
-  // same weight (a common deload). Inside the zone, when every working set of
+  // over it take a lighter week (`lighterWeek` below). Inside the zone, when every working set of
   // the last `stuckWorkouts` workouts stopped at the bottom of the plan's rep
   // range, the weight drops by `dropShare` to build back up; otherwise a
   // lighter week too, as enough sets that stopped paying off point to fatigue.
@@ -343,10 +342,14 @@ export const domainConfig = {
     minWorkouts: 3,
     activeDays: 14,
     addSets: 2,
-    lighterWeekShare: 0.5,
     stuckWorkouts: 2,
     dropShare: 0.1,
   },
+  // The lighter week (M9-10): for `days` days, about one round of a usual
+  // plan, every exercise keeps its weight and does `share` of its sets. The
+  // deload consensus of Bell et al. 2023 agrees on fewer sets and allows the
+  // weight to stay; a week and half the sets are the common practice.
+  lighterWeek: { days: 7, share: 0.5 },
   // Advice into the plan (M9-06): the extra sets a week go to the current
   // plan's exercises for the muscle, at most `perExercise` more than lately
   // done each over `exercises` exercises, and none past `maxSets` sets of one exercise: more

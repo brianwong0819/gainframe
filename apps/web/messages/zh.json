@@ -247,7 +247,8 @@
     "underMinute": "不到 1 分钟",
     "milestone": "里程碑",
     "milestoneJoin": "、",
-    "milestoneLabel": "这次达成的里程碑：{goals}。打开从第一天起"
+    "milestoneLabel": "这次达成的里程碑：{goals}。打开从第一天起",
+    "lighterWeek": "轻松周 · 组数减半"
   },
   "history": {
     "title": "训练历史",
@@ -557,6 +558,7 @@
     "add": "加入",
     "added": "已加入",
     "estimate": "约 {duration}",
+    "estimateLighter": "轻松周 · 约 {duration}",
     "lastTime": "上次 {date}",
     "fromTemplate": "从模板开始"
   },
@@ -1248,10 +1250,11 @@
           "reason": "停滞这 {weeks} 周，{muscle}平均每周 {sets} 组，还没到 {target} 组的目标区。先把组数加上去。"
         },
         "lighterWeek": {
-          "title": "这周练轻一点",
-          "high": "停滞这 {weeks} 周，{muscle}平均每周 {sets} 组，超过了 {high} 组，再加也没多大用。这周组数减到 {percent}%，重量不变，下周恢复。",
-          "enough": "停滞这 {weeks} 周，{muscle}平均每周 {sets} 组，量已经够了，力量还是没涨，多半是累了。这周组数减到 {percent}%，重量不变，下周恢复。",
-          "enoughNoMuscle": "力量几周没涨，多半是累了。这周组数减到 {percent}%，重量不变，下周恢复。"
+          "title": "练轻一周",
+          "start": "开始轻松周",
+          "high": "停滞这 {weeks} 周，{muscle}平均每周 {sets} 组，超过了 {high} 组，再加也没多大用。接下来 {days} 天所有动作只做 {percent}% 的组数，重量不变，到期自动恢复。",
+          "enough": "停滞这 {weeks} 周，{muscle}平均每周 {sets} 组，量已经够了，力量还是没涨，多半是累了。接下来 {days} 天所有动作只做 {percent}% 的组数，重量不变，到期自动恢复。",
+          "enoughNoMuscle": "力量几周没涨，多半是累了。接下来 {days} 天所有动作只做 {percent}% 的组数，重量不变，到期自动恢复。"
         },
         "harder": {
           "title": "加负重或换更难的变式",
@@ -2033,5 +2036,16 @@
     "undo": "撤销",
     "row": "它对你的了解",
     "rowHint": "从记录里算出的习惯和数字"
+  },
+  "lighterWeek": {
+    "heading": "轻松周",
+    "rule": "每个动作做一半的组数，重量不变",
+    "until": "练到 {date}，之后自动恢复原计划。",
+    "fromTomorrow": "今天已经练过，从明天开始，练到 {date}。",
+    "lastDay": "今天是最后一天，明天恢复原计划。",
+    "stop": "提前结束",
+    "stopConfirm": "确定结束？",
+    "cancel": "取消轻松周",
+    "cancelConfirm": "确定取消？"
   }
 }

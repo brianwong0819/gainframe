@@ -51,7 +51,7 @@ export function WorkoutSummaryView({
   const locale = useLocale()
   const custom = useLiveQuery(allCustomExercises) ?? []
   const units = useLiveQuery(loadWeightUnits)
-  const { summary, previous, dayName } = state
+  const { summary, previous, dayName, lighter } = state
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 })
   const percent = new Intl.NumberFormat(locale, {
     style: 'percent',
@@ -83,6 +83,7 @@ export function WorkoutSummaryView({
                 <span className="num text-title text-ink">{number.format(summary.volumeKg)}</span>
                 <span className="text-label text-ink-3"> {tWorkout('unit.kg')}</span>
               </span>
+              {lighter && <span className="text-label text-ink-2">{t('lighterWeek')}</span>}
               {volumeChange !== null && (
                 <span
                   className={

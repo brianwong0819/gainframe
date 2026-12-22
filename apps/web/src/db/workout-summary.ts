@@ -1,5 +1,6 @@
 import {
   bodyWeightOn,
+  inLighterWeek,
   type LoadRules,
   loadRules,
   summarizeWorkout,
@@ -22,16 +23,19 @@ export interface WorkoutSummaryState {
 }
 
 // A workout's summary with the summary of the last time the same plan day was
-// done before it; `previous` is null for a workout started empty and for a
-// day's first time.
+// done before it; `previous` is null for a workout started empty, for a day's
+// first time and for a lighter workout (M9-10), whose fewer sets would read as
+// a drop.
 export interface WorkoutSummaryDetail extends WorkoutSummaryState {
   previous: WorkoutSummary | null
+  lighter: boolean
   // For the cardio energy estimate (`bodyWeightOn`); null with no weigh-in.
   bodyWeightKg: number | null
 }
 
 // The latest finished workout of the same plan day that started before
-// `workout`, summarised without records (it is only compared with).
+// `workout`, those in a lighter week aside, summarised without records (it is
+// only compared with).
 async function previousOfDay(
   db: GainframeDb,
   workout: Workout,
@@ -39,9 +43,11 @@ async function previousOfDay(
 ): Promise<WorkoutSummary | null> {
   if (workout.planDayId === null) return null
   const sameDay = await db.workouts.where('planDayId').equals(workout.planDayId).toArray()
+  const lighterWeeks = await db.lighterWeeks.toArray()
   const previous = sameDay
     .filter((other) => live(other) && other.endedAt !== null)
     .filter((other) => other.startedAt < workout.startedAt)
+    .filter((other) => !inLighterWeek(lighterWeeks, other.localDate))
     .toSorted((a, b) => b.startedAt.localeCompare(a.startedAt))[0]
   if (previous === undefined) return null
   const slots = await db.workoutExercises.where('workoutId').equals(previous.id).toArray()
@@ -85,12 +91,14 @@ export async function loadWorkoutSummary(
   })
   const day = workout.planDayId === null ? undefined : await db.planDays.get(workout.planDayId)
   const plan = day === undefined ? undefined : await db.plans.get(day.planId)
+  const lighter = inLighterWeek(await db.lighterWeeks.toArray(), workout.localDate)
   return {
     workout,
     summary,
     planName: plan?.name ?? null,
     dayName: day?.name ?? null,
-    previous: await previousOfDay(db, workout, load),
+    previous: lighter ? null : await previousOfDay(db, workout, load),
+    lighter,
     bodyWeightKg: bodyWeightOn(await liveBodyMetrics(db), workout.localDate),
   }
 }

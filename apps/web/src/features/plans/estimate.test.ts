@@ -27,6 +27,13 @@ describe('plan day estimate', () => {
     expect(estimateDayS([], [])).toBe(0)
   })
 
+  it('counts half the sets of a lighter day', () => {
+    // 2 of 4 sets: 2 × 45 s of work and 2 rests of 300 s = 11 min 30 s.
+    const item = { exerciseId: BENCH, restS: 300, targetSets: 4, supersetGroup: null }
+    expect(estimateDayS([item], [], true)).toBe(600)
+    expect(estimateDayS([item], [])).toBe(1500)
+  })
+
   it('rests once per round of a superset', () => {
     // 6 × 45 s of work and 3 rests of 90 s = 9 min, rounded to 10.
     const member = { exerciseId: BENCH, restS: 90, targetSets: 3, supersetGroup: 0 }

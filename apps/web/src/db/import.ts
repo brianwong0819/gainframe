@@ -6,6 +6,7 @@ import {
   exerciseUnitSchema,
   factCorrectionSchema,
   foodSchema,
+  lighterWeekSchema,
   mealItemSchema,
   mealSchema,
   planDaySchema,
@@ -85,6 +86,8 @@ const fileTablesSchema = z.object({
   factCorrections: z.array(factCorrectionSchema).default([]),
   // A file exported before the body measurements (database version 29) has none.
   bodyMeasurements: z.array(bodyMeasurementSchema).default([]),
+  // A file exported before the lighter weeks (database version 30) has none.
+  lighterWeeks: z.array(lighterWeekSchema).default([]),
 })
 
 const exportFileSchema = z.object({

@@ -26,6 +26,7 @@ const EXPORTED_TABLES = [
   'progressionSettings',
   'factCorrections',
   'bodyMeasurements',
+  'lighterWeeks',
   'settings',
 ] as const
 
@@ -61,6 +62,7 @@ export async function exportData(db: GainframeDb, release: string, exportedAt: s
       progressionSettings: await db.progressionSettings.toArray(),
       factCorrections: await db.factCorrections.toArray(),
       bodyMeasurements: await db.bodyMeasurements.toArray(),
+      lighterWeeks: await db.lighterWeeks.toArray(),
       settings: await db.settings.filter((setting) => !NOT_EXPORTED.has(setting.key)).toArray(),
     },
   }))

@@ -3,6 +3,7 @@ import type { BuiltInExercise } from '../schemas/exercise.ts'
 import type { LocalDate } from '../schemas/row.ts'
 import type { Workout, WorkoutExercise, WorkoutSet, WeightUnit } from '../schemas/workout.ts'
 import { daysBetween } from './body-weight.ts'
+import { afterLighterWeeks, type LighterDays } from './lighter-week.ts'
 import { addDays } from './nutrition.ts'
 import {
   type ExerciseMuscles,
@@ -21,7 +22,8 @@ export interface Plateau {
   // The first workout to reach the highest estimated 1RM.
   best: StrengthPoint
   // The day the flat span starts: the best workout's, or, after a break since
-  // then, the day the lost strength should be back.
+  // then, the day the lost strength should be back, or the day after a lighter
+  // week.
   flatSince: LocalDate
   // Whole days from `flatSince` to today.
   days: number
@@ -36,12 +38,15 @@ export interface Plateau {
  * rising, has too few workouts since its best, or was not trained lately.
  * A break makes the lift weaker without being a plateau (M9-07), so after one
  * the days and the workouts count only once the strength had time to return.
+ * A lighter week (M9-10) is the answer to a plateau, so the count starts again
+ * after it, and the verdict is quiet while it lasts.
  * `trainedDays` are all the days the exercise was trained, the latest first.
  */
 export function plateauOf(
   points: readonly StrengthPoint[],
   today: LocalDate,
   trainedDays: readonly LocalDate[],
+  lighterWeeks: readonly LighterDays[],
 ): Plateau | null {
   const { flatDays, minWorkouts, activeDays } = domainConfig.plateau
   const latest = points.at(-1)
@@ -52,7 +57,12 @@ export function plateauOf(
   )
   const best = points[bestIndex]
   if (best === undefined) return null
-  const flatSince = regainedOn(best.localDate, trainedDays) ?? best.localDate
+  const starts = [
+    best.localDate,
+    regainedOn(best.localDate, trainedDays),
+    afterLighterWeeks(lighterWeeks),
+  ].filter((day) => day !== null)
+  const flatSince = starts.reduce((latest, day) => (day > latest ? day : latest))
   const days = daysBetween(flatSince, today)
   const flatWorkouts = points
     .slice(bestIndex + 1)
@@ -232,7 +242,7 @@ export function plateauAdvice(input: {
   step: number
   unit: WeightUnit
 }): PlateauAdvice {
-  const { addSets, lighterWeekShare, dropShare } = domainConfig.plateau
+  const { addSets, dropShare } = domainConfig.plateau
   const { muscle } = input
   const weeklySets = muscle === null ? null : input.volume[muscle].sets / (input.days / 7)
   const zone = weeklySets === null ? null : muscleZone(weeklySets, true)
@@ -241,7 +251,7 @@ export function plateauAdvice(input: {
     reason,
     muscle,
     weeklySets,
-    share: lighterWeekShare,
+    share: domainConfig.lighterWeek.share,
   })
   if (zone === 'high') return lighter('high')
   if (muscle !== null && weeklySets !== null && zone !== 'target') {
@@ -268,7 +278,8 @@ export function plateauAdvice(input: {
 
 // The training log a plateau is judged from: live workouts, completed sets,
 // exercise slots (for the rep range each workout followed), each exercise's
-// muscles, its weight unit where not kg, and the user's weight steps.
+// muscles, its weight unit where not kg, the user's weight steps and the
+// lighter weeks.
 export interface TrainingLog {
   workouts: readonly Workout[]
   sets: readonly WorkoutSet[]
@@ -276,6 +287,7 @@ export interface TrainingLog {
   muscles: ExerciseMuscles
   units: ReadonlyMap<string, WeightUnit>
   steps: CustomWeightSteps
+  lighterWeeks: readonly LighterDays[]
 }
 
 export interface PlateauVerdict {
@@ -304,7 +316,12 @@ export function plateauVerdict(input: {
 }): PlateauVerdict | null {
   const { log, exercise } = input
   const bodyweight = exercise.equipment === 'bodyweight'
-  const plateau = plateauOf(input.points, input.today, trainedDaysOf(exercise.id, log))
+  const plateau = plateauOf(
+    input.points,
+    input.today,
+    trainedDaysOf(exercise.id, log),
+    log.lighterWeeks,
+  )
   if (plateau === null) return null
   if (
     bodyweight &&

@@ -6,6 +6,7 @@ import {
   exerciseSchema,
   exerciseUnitSchema,
   foodSchema,
+  lighterWeekSchema,
   mealItemSchema,
   mealSchema,
   planDaySchema,
@@ -66,6 +67,11 @@ const mirrors = [
     name: 'bodyMeasurements',
     table: pulledTables.bodyMeasurements,
     schema: bodyMeasurementSchema,
+  },
+  {
+    name: 'lighterWeeks',
+    table: pulledTables.lighterWeeks,
+    schema: lighterWeekSchema,
   },
   {
     name: 'plateauAnalyses',

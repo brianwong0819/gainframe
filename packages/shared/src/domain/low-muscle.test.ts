@@ -39,7 +39,7 @@ function data(sessions: Session[]) {
       })),
     ),
   )
-  return { workouts, sets, muscles, today }
+  return { workouts, sets, muscles, today, lighterWeeks: [] }
 }
 
 // Squat and row every week; chest trained a month ago only through two weeks
@@ -52,6 +52,20 @@ const base: Session[] = [
 ]
 
 describe('lowMuscle', () => {
+  it('is null while a window holds a day of a lighter week, and speaks again after', () => {
+    const lighter = (startsOn: string, endsOn: string, deletedAt: string | null = null) =>
+      lowMuscle({
+        ...data(base),
+        lighterWeeks: [{ startsOn: date(startsOn), endsOn: date(endsOn), deletedAt }],
+      })
+    // The windows cover 21 Nov to 4 Dec.
+    expect(lighter('2026-11-15', '2026-11-21')).toBeNull()
+    expect(lighter('2026-12-04', '2026-12-10')).toBeNull()
+    expect(lighter('2026-11-14', '2026-11-20')).toMatchObject({ muscle: 'chest' })
+    expect(lighter('2026-12-05', '2026-12-11')).toMatchObject({ muscle: 'chest' })
+    expect(lighter('2026-11-23', '2026-11-29', '2026-11-23T10:00:00.000Z')).not.toBeNull()
+  })
+
   it('names a group trained directly that stayed under 5 sets two weeks running', () => {
     expect(lowMuscle(data(base))).toEqual({
       muscle: 'chest',

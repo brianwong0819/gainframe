@@ -48,9 +48,13 @@ export function LowMuscleCard({
   const tMuscles = useTranslations('progress.muscles')
   const locale = useLocale()
   const read = useCallback(async () => {
-    const [data, planRows] = await Promise.all([readMuscleData(), readPlanRows()])
+    const [data, planRows, lighterWeeks] = await Promise.all([
+      readMuscleData(),
+      readPlanRows(),
+      db.lighterWeeks.toArray(),
+    ])
     const muscles = exerciseMuscles(data.custom)
-    const low = lowMuscle({ ...data, muscles, today })
+    const low = lowMuscle({ ...data, muscles, today, lighterWeeks })
     if (low === null) return null
     const { days } = domainConfig.muscleVolume
     const recent = muscleVolume({ ...data, muscles, from: addDays(today, 1 - days), to: today })

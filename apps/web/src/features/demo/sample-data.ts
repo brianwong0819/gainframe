@@ -430,6 +430,7 @@ export function demoData({
     muscles: exerciseMuscles([]),
     units: new Map(),
     steps: { kg: {}, lb: {} },
+    lighterWeeks: [],
   }
   const stamp = now.getTime()
 
