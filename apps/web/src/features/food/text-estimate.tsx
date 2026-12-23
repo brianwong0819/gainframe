@@ -15,6 +15,8 @@ import { useEffect, useId, useState } from 'react'
 import { api } from '@/sync/backup'
 import { ChoiceGroup } from '@/ui/choice-group'
 import { Pressable } from '@/ui/pressable'
+import { useEarlyText } from '@/ui/use-early-text'
+import { useHydrated } from '@/ui/use-hydrated'
 
 import { pendingText, setPendingText } from './describe'
 import { LogDayNote, useLogDay } from './log-day'
@@ -76,10 +78,13 @@ export function TextEstimate() {
   const locale = useLocale() === 'zh' ? 'zh' : 'en'
   const fieldId = useId()
   const [text, setText] = useState(pendingText)
+  const earlyText = useEarlyText(setText)
   const [request, setRequest] = useState<Request | null>(null)
   const [result, setResult] = useState<{ run: number; phase: Phase } | null>(null)
   const [picked, setPicked] = useState<ReadonlyMap<number, string>>(new Map())
   const [mealType, setMealType] = useState<MealType>(() => mealTypeAt(new Date().getHours()))
+  // The prerendered page was built at another hour, so it shows no meal type as picked.
+  const hydrated = useHydrated()
   const logDay = useLogDay()
   const phase: Phase | null =
     request === null ? null : result?.run === request.run ? result.phase : { kind: 'estimating' }
@@ -182,7 +187,7 @@ export function TextEstimate() {
       <ChoiceGroup
         label={tEstimate('mealType')}
         options={mealTypeSchema.options}
-        value={mealType}
+        value={hydrated ? mealType : null}
         onChange={setMealType}
         optionLabel={(option) => tFood(`mealType.${option}`)}
       />
@@ -191,6 +196,7 @@ export function TextEstimate() {
           {t('label')}
         </label>
         <textarea
+          ref={earlyText}
           id={fieldId}
           value={text}
           rows={3}

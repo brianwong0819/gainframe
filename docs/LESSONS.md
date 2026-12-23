@@ -107,6 +107,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-102 · 2026-12-23 · ui · A page opened by its address showed the wrong meal and dropped typed text
+- **What happened:** M7-17 found that at noon `/food/describe` showed "早餐" as picked while the meal was logged as lunch, and that text typed right after the page appeared was cleared. `/food/add` had the first fault and the exercise search the second. Both were reproduced by tests before the fix.
+- **Root cause:** the static export draws a page at build time. React does not correct an attribute that differs while it hydrates, so a choice worked out from the clock kept the build's hour. A controlled field keeps early text through hydration, but the next render puts the empty state back.
+- **Fix:** the meal type shows as picked only once hydrated, and `useEarlyText` moves early text into the state.
+- **Prevention:** `e2e/first-tap.spec.ts` opens both pages at three hours and types early into every prerendered text field of the build; "React" in `docs/conventions.md` has the rule.
+- **Status:** guarded
+
 ### L-101 · 2026-12-23 · ui · More features were built and hard to find
 - **What happened:** after L-099 a review followed every link from Today on an empty device, after one workout and with the sample. "What it knows about you" opened only from the end of "Since day one", which itself needs a finished workout, although its facts can be filled in by hand on the first day. The verdict "is the gain muscle?" showed only on the weight page, not where the measurements are now logged. The page with the energy chart was called "Protein". "Set targets" and the strength standing's "fill in your sex and birth year" led to the Food tab and left the user to find the sheet.
 - **Root cause:** each feature was attached to the page it was built with, and L-099's test covers only the feature it was written for.

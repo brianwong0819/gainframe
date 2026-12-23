@@ -4,7 +4,7 @@ The handover note between sessions: where the project is now, what waits on bw, 
 
 - **Milestone:** every milestone up to M7 is built; M8 and M9 each have one more task in the "Next batch", and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
 - **Current task:** none. The review after M1-18 (2026-12-23, `docs/LESSONS.md`) planned the "Next batch" in `docs/ROADMAP.md`; next is M8-04 (M7-17 is done).
-- **Last updated:** 2026-12-23 (M7-17)
+- **Last updated:** 2026-12-23 (M7-17 follow-ups)
 
 ## Now
 
@@ -20,8 +20,6 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 
 ## Follow-ups (noticed, not in scope yet)
 
-- The meal type on `/food/describe` can show the wrong segment as picked when the page is opened by its address or reloaded: the build prerenders the meal of the build's hour, and React does not correct the attribute, so at 12:00 "早餐" looks picked while the meal is logged as lunch (measured 2026-12-23 at 8:00, 12:00 and 18:00). `/food/add` uses the same code and was not measured. Read the hour only once hydrated, and test it at an hour other than the build's.
-- Text typed before the app has started (the search on `/workout/exercises`, the field on `/food/describe`) is cleared by hydration (measured 2026-12-23 with the scripts delayed by 600 ms). M7-17 covers buttons only.
 - The plate sizes (M1-18) are fixed in `domainConfig.plates`. If bw's gym lacks the 15 kg plate or loads with 25 kg ones, make the set a setting.
 - Swap suggestions (M9-08) judge a similar movement by the secondary muscles in the library, so a pulldown may be offered an inverted row, which lists only the biceps. If bw meets a poor suggestion, review those muscles in `built-in-exercises.ts` (they also feed the muscle volume) before adding a movement field.
 - Body measurements (M4-18): the weekly report and "Since day one" do not read them yet, and the coach reads only the verdict on them (M9-11). Add the verdict to the report after its first real eval run (M5-07).

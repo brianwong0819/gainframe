@@ -26,6 +26,7 @@ import { deviceTimeZone } from '@/i18n/time-zone'
 import { ChoiceGroup } from '@/ui/choice-group'
 import { Chevron } from '@/ui/chevron'
 import { Pressable } from '@/ui/pressable'
+import { useHydrated } from '@/ui/use-hydrated'
 
 import { AiLockedNote, useAiAccess } from './ai-access'
 import { setPendingText } from './describe'
@@ -103,6 +104,8 @@ export function ManualEntry() {
   const saved = useLiveQuery(readSaved)
   const [editing, setEditing] = useState<FoodToEdit | null>(null)
   const [mealType, setMealType] = useState<MealType>(() => mealTypeAt(new Date().getHours()))
+  // The prerendered page was built at another hour, so it shows no meal type as picked.
+  const hydrated = useHydrated()
   const logDay = useLogDay()
   const [query, setQuery] = useState('')
   const [picks, setPicks] = useState<Map<string, Pick>>(new Map())
@@ -282,7 +285,7 @@ export function ManualEntry() {
       <ChoiceGroup
         label={t('mealType')}
         options={mealTypeSchema.options}
-        value={mealType}
+        value={hydrated ? mealType : null}
         onChange={setMealType}
         optionLabel={(option) => tFood(`mealType.${option}`)}
         chips
