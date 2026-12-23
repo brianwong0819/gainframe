@@ -17,6 +17,7 @@ import { useLiveQuery } from '@/db/use-live-query'
 import { BackLink } from '@/ui/back-link'
 import { Pressable } from '@/ui/pressable'
 import { Sheet } from '@/ui/sheet'
+import { useEarlyText } from '@/ui/use-early-text'
 import { useIdFromHash } from '@/ui/use-id-from-hash'
 
 import { AddToPlan } from '../plans/add-to-plan'
@@ -111,6 +112,7 @@ export function ExerciseLibrary() {
   const tVolume = useTranslations('progress.volume')
   const custom = useCustomExercises()
   const [query, setQuery] = useState('')
+  const earlyQuery = useEarlyText(setQuery)
   // `/workout/exercises#<muscle>` opens filtered to that group, from the volume
   // page's selected muscle; back then returns there.
   const fromHash = muscleGroupSchema.safeParse(useIdFromHash())
@@ -169,6 +171,7 @@ export function ExerciseLibrary() {
       </header>
 
       <input
+        ref={earlyQuery}
         type="search"
         value={query}
         enterKeyHint="search"

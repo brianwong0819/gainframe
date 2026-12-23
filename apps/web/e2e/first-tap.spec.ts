@@ -68,6 +68,57 @@ for (const { path, button, shows } of firstTaps) {
   })
 }
 
+// The pages are built at some hour, and the prerendered choice is that hour's
+// unless the page corrects it (L-102). Three hours, so two always differ from the build's.
+for (const path of ['/food/describe', '/food/add']) {
+  for (const [hour, meal] of [
+    [8, '早餐'],
+    [12, '午餐'],
+    [18, '晚餐'],
+  ] as const) {
+    test(`${path} opened by its address at ${String(hour)}:00 picks ${meal}`, async ({ page }) => {
+      await page.clock.setFixedTime(new Date(2026, 11, 3, hour))
+      await page.goto(path)
+      const picked = page.getByRole('group', { name: '餐别' }).locator('[aria-pressed="true"]')
+      await expect(picked).toHaveText([meal])
+    })
+  }
+}
+
+test('text typed before the app has started stays in every prerendered field', async ({ page }) => {
+  const root = join(import.meta.dirname, '..', 'out')
+  const fields = readdirSync(root, { recursive: true, encoding: 'utf8' })
+    .filter((file) => file.endsWith('.html'))
+    .flatMap((file) =>
+      [...readFileSync(join(root, file), 'utf8').matchAll(/<(?:input|textarea)\b[^>]*>/g)]
+        .map(([tag]) => tag)
+        .filter((tag) => !tag.includes(' disabled=""') && !tag.includes(' type="file"'))
+        .map(() => `/${file.replaceAll('\\', '/').replace(/\.html$/, '')}`),
+    )
+  // The build has such fields at all; without any the check says nothing.
+  expect(fields.length).toBeGreaterThan(0)
+  for (const path of new Set(fields)) {
+    // The scripts wait until the text is typed, however slow the device is.
+    const typed = Promise.withResolvers<undefined>()
+    const chunks = /\/_next\/static\/chunks\/.+\.js$/
+    await page.route(chunks, async (route) => {
+      await typed.promise
+      await route.continue()
+    })
+    await page.goto(path, { waitUntil: 'commit' })
+    const field = page.locator('input:not([type="file"]), textarea').first()
+    await field.fill('abc')
+    typed.resolve(undefined)
+    await expect(page.locator('[data-hydrating]')).toHaveCount(0)
+    await expect(field, path).toHaveValue('abc')
+    // The page's own state has the text too, so typing goes on from it.
+    await field.press('End')
+    await field.pressSequentially('d')
+    await expect(field, path).toHaveValue('abcd')
+    await page.unroute(chunks)
+  }
+})
+
 test('"从文件导入" asks for a file even when tapped as soon as it shows', async ({ page }) => {
   await delayScripts(page)
   await page.goto('/settings/diagnostics', { waitUntil: 'commit' })
