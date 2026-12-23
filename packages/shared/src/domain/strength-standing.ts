@@ -13,11 +13,14 @@ export type StandingLift = keyof typeof strengthNorms.cells.male
 // The exercises a powerlifting meet has a lift for (ADR-0006). A meet allows
 // both deadlift stances, so the data holds both.
 const liftOf: Readonly<Record<string, StandingLift>> = {
+  [builtInId(43)]: 'squat',
   [builtInId(1)]: 'bench',
   [builtInId(11)]: 'deadlift',
-  [builtInId(43)]: 'squat',
   [builtInId(130)]: 'deadlift',
 }
+
+/** The exercises with norms, in the order of a meet. */
+export const standingExerciseIds: readonly string[] = Object.keys(liftOf)
 
 // The lift an exercise is compared as; null for every other exercise.
 export function standingLift(exerciseId: string): StandingLift | null {

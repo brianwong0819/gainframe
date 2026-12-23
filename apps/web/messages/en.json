@@ -2145,6 +2145,12 @@
       "below": "An estimated 1RM of {e1rm} passes {share} of powerlifters ({band}, your age group)",
       "above": "Ahead of over {share} of powerlifters ({band}, your age group)"
     },
+    "place": {
+      "within": "Ahead of {share}",
+      "below": "Under {share}",
+      "above": "Over {share}"
+    },
+    "cardNote": "The share of competing powerlifters of your sex, weight class and age group who lift less than you, for reference only.",
     "needs": "Add your {missing} to see where you stand among powerlifters.",
     "need": {
       "sex": "sex",

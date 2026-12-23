@@ -2145,6 +2145,12 @@
       "below": "估算 1RM 到 {e1rm}，就超过 {share} 的力量举选手（{band}、同年龄段）",
       "above": "超过 {share} 以上的力量举选手（{band}、同年龄段）"
     },
+    "place": {
+      "within": "超过 {share}",
+      "below": "不到 {share}",
+      "above": "超过 {share}"
+    },
+    "cardNote": "百分比是同性别、同体重级、同年龄段的力量举参赛选手里，被你超过的比例，仅供参考。",
     "needs": "补上{missing}，就能看到你和力量举选手比排在哪里。",
     "need": {
       "sex": "性别",

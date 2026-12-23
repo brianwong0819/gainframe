@@ -4,9 +4,11 @@ import {
   type LocalDate,
   type StandingGroup,
   standingLift,
+  type StandingNeed,
   type StrengthStanding,
 } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
+import type { ReactNode } from 'react'
 
 import { TARGETS_HREF } from '@/features/food/targets-link'
 import { formatShortDay } from '@/features/history/dates'
@@ -61,33 +63,42 @@ function StandingBody({
 }) {
   const t = useTranslations('standing')
   switch (standing.kind) {
-    case 'needs': {
-      // Sex and birth year are answers of the target calculator, which also
-      // takes a first weigh-in; a weight alone is a weigh-in.
-      const [first] = standing.needs
-      const weightOnly = first === 'bodyWeight'
-      return (
-        <>
-          <p className="text-body">
-            {t('needs', {
-              missing: standing.needs.map((need) => t(`need.${need}`)).join(t('separator')),
-            })}
-          </p>
-          <p className="text-label text-ink-2">{t(weightOnly ? 'weighInHint' : 'profileHint')}</p>
-          <PressableLink
-            href={weightOnly ? '/progress/weight' : TARGETS_HREF}
-            className="self-start rounded-full bg-sunk px-16 py-12 text-body font-semibold text-ink"
-          >
-            {t(weightOnly ? 'weighIn' : 'profile')}
-          </PressableLink>
-        </>
-      )
-    }
+    case 'needs':
+      return <StandingNeeds needs={standing.needs} />
     case 'outsideAges':
       return <p className="text-body">{t('outsideAges')}</p>
     case 'standing':
       return <StandingFigures standing={standing} unit={unit} />
   }
+}
+
+/**
+ * What is still missing, with the way to enter it. Sex and birth year are
+ * answers of the target calculator, which also takes a first weigh-in; a
+ * weight alone is a weigh-in, on the weight page unless `weighIn` replaces
+ * that link.
+ */
+export function StandingNeeds({ needs, weighIn }: { needs: StandingNeed[]; weighIn?: ReactNode }) {
+  const t = useTranslations('standing')
+  const weightOnly = needs[0] === 'bodyWeight'
+  return (
+    <>
+      <p className="text-body">
+        {t('needs', { missing: needs.map((need) => t(`need.${need}`)).join(t('separator')) })}
+      </p>
+      <p className="text-label text-ink-2">{t(weightOnly ? 'weighInHint' : 'profileHint')}</p>
+      {weightOnly && weighIn !== undefined ? (
+        weighIn
+      ) : (
+        <PressableLink
+          href={weightOnly ? '/progress/weight' : TARGETS_HREF}
+          className="self-start rounded-full bg-sunk px-16 py-12 text-body font-semibold text-ink"
+        >
+          {t(weightOnly ? 'weighIn' : 'profile')}
+        </PressableLink>
+      )}
+    </>
+  )
 }
 
 function StandingFigures({ standing, unit }: { standing: Placed; unit: StandingState['unit'] }) {
@@ -171,7 +182,7 @@ function LoadedLine({ exerciseId, date }: { exerciseId: string; date: LocalDate 
   )
 }
 
-const percentText = (percentile: number) => `${Math.round(percentile).toString()}%`
+export const percentText = (percentile: number) => `${Math.round(percentile).toString()}%`
 
 function useBandText() {
   const t = useTranslations('standing')
@@ -183,7 +194,7 @@ function useBandText() {
 
 // The group from its weakest (left) to its strongest, with the user's place.
 // The text beside it says the same.
-function Scale({ percentile }: { percentile: number }) {
+export function Scale({ percentile }: { percentile: number }) {
   return (
     <div aria-hidden className="flex h-12 items-center">
       <div className="relative h-4 w-full rounded-full bg-line">
