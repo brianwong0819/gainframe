@@ -13,17 +13,18 @@ Estimates assume 10–15 hours a week. Daily gym use from week 5, MVP in week 16
 
 ---
 
-## Next batch (2026-12-22, after M8)
+## Next batch (2026-12-23, after M1-18)
 
-The batch planned after M4-18 (M9-07 to M9-11, M8) is done; M8-03 waits for bw's look. Every other open task waits on bw (STATUS "Blocked on bw"). bw asked on 2026-12-22 to go on without picking, so these run in this order, one task a thread; bw may reorder or drop any. None calls a model in the app or adds a cost.
+The batch planned after M8 (M7-15 to M1-18, PRs #387 to #393) is done. Every other open task waits on bw ([checks.md](checks.md)). bw asked again on 2026-12-23 to go on with what can be done, so these run in this order, one task a thread; bw may reorder or drop any. None calls a model or adds a cost. The first is about reliability, the next three make built features easier to find or use, and the last four correct known faults.
 
-1. **M7-15 One sitting for bw's checks**: bw will check everything at once, and about fifty checks are listed in the order they were built. Done 2026-12-22.
-2. **M7-16 Fast with years of log**: with two years of data Progress takes about four times as long to settle (L-092). Done 2026-12-22.
-3. **M9-12 One awkward log for every rule**: seven lessons in a row came from rules tested on tidy data. Before the next rules are written. Done 2026-12-22.
-4. **M9-13 Protein on full days**: a day with only lunch logged pulls the average down, as it did for energy before M9-05. Done 2026-12-22.
-5. **M1-17 Reorder plan days**: exercises can be moved, days cannot, and the order decides which day comes next. Done 2026-12-22.
-6. **M9-14 Does the plan fit?**: the app says a muscle got too few sets only after two weeks of it; the plan already shows it. Done 2026-12-22.
-7. **M1-18 Plates per side**: the app names the bar's total and leaves the sum to the user. Done 2026-12-22.
+1. **M7-17 No lost first tap**: seven pages still show buttons that ignore a tap until the page has finished opening; the same fault stopped two deploys on 2026-12-22 and 23 (L-100).
+2. **M8-04 Strength standing on Progress**: the comparison with powerlifters is only on the page of each lift, and Progress lists three lifts, so it may not show at all.
+3. **M5-08 Past weekly reports**: a report disappears for good once it is put away or a new week starts, although every one is stored.
+4. **M9-15 Start a lighter week yourself**: the only way in is the advice on a stalled lift, so someone who feels worn out cannot start one.
+5. **M1-19 Heavy and light sets of one lift in a day**: the second slot starts at the first one's weight; and a workout given up after its warm-up moves the plan on.
+6. **M1-20 History keeps its place**: going back from a past workout starts again at the top.
+7. **M1-21 Templates pass their own check**: five of eight templates get "add a set" advice right after they are copied (M9-14).
+8. **M3-15 Food table clean-up**: seven foods are listed twice with different figures.
 
 ## M0 Foundation (weeks 1–2)
 
@@ -102,6 +103,12 @@ Done when: a full week of training is logged only in Gainframe, at ≤ 5 seconds
 - [x] **M1-18 Plates per side** (M8 retro, 2026-12-22): for a barbell exercise, the set panel shows what to load on each side ("每边 20 + 5 + 2.5"), worked out by a pure rule from the set's weight, the bar and the plates, in kg or lb. Decide first how the bar's weight is known (20 kg by default, changed per exercise for an EZ bar or a Smith machine; a synced row, L-051) and what is shown for a weight the plates cannot make (the nearest below and above, never a wrong sum). The smallest plate follows the barbell's weight step (M4-09).
   Built 2026-12-22 in PR `m1/18-plates-per-side`: `platesPerSide` picks the fewest plates and names the nearest two weights when none fit; a row in the set panel shows it, and a tap on the row sets the bar's weight per exercise and unit (synced table `exercise_bars`, sync version 22). Decided: usual plates are 20, 15, 10, 5, 2.5 and 1.25 kg (no 25, which many gyms lack) and 45, 35, 25, 10, 5 and 2.5 lb; a Smith machine's bar is asked for, not guessed; bars loaded at one end show nothing. Changed from the plan: a coarse weight step takes no plate away (on a 45 lb bar, multiples of 10 lb need the 2.5 lb plate); a fine one adds a smaller plate. Warm-up sets (M9-09) now start at the exercise's own bar, so none is offered that the row calls lighter than the bar.
   Verify: fixture tests for kg, lb, the empty bar, a weight below it and one that cannot be made; screenshots at 390×844, light and dark.
+- [ ] **M1-19 Heavy and light sets of one lift in a day** (review, 2026-12-23; found by M9-12): with an exercise twice in a plan day, both slots prefill from the first slot's sets of last time, and one progression is worked out over both. Pair the slots by their order when last time had as many, keeping a superset split by a swap (M9-08) in one piece. Second PR if needed: a workout with only warm-ups done no longer moves the plan on to its next day (`nextPlanDay`), as the advice rules already ignore it.
+  Verify: fixture tests for a heavy and a light slot, a slot missing last time, and a split superset; the awkward log's checks cover both changes; an e2e test starts such a day again and sees both weights.
+- [ ] **M1-20 History keeps its place** (review, 2026-12-23): going back from a past workout to History returns to the card that was opened. The list draws its first 20 workouts before the rest (M7-16), so the position is kept with the list and restored once the cards above it are drawn.
+  Verify: an e2e test on two years of log opens a workout far down, goes back by the link and by the browser, and finds the same card on screen; `long-log.spec.ts` stays green.
+- [ ] **M1-21 Templates pass their own check** (review, 2026-12-23; found by M9-14): raise the calf and core sets of the five templates that train them directly under 5 sets a week, with the session length checked again, or change what the template says where more sets would not fit.
+  Verify: a unit test runs `planFit` over every template at its own number of days and finds no muscle to add sets for.
 
 ## M2 Accounts and sync (weeks 6–7)
 
@@ -161,6 +168,8 @@ Done when: a meal is logged in under 30 seconds and the eval script reports mean
   Verify: ≥ 30 labelled entries.
 - [ ] **M3-10 Text estimate** (bw, 2026-11-23: the AI may ask a few questions the user can answer or skip; every AI-estimated item carries an AI mark): "describe it in a sentence" on the manual screen (moved forward from the post-MVP list, 2026-11-16: it reuses the M3-05 endpoint, schema and confirm screen, costs less per call than a photo, and, like the photo estimate, takes nutrients from the bundled food table). `POST /api/food/estimate-text` and `prompts/text-meal/v1.ts`; one call returns the best estimate, an assumptions line and at most two questions with tap-to-answer options (portion, cooking method); skipping uses that estimate, answering sends the sentence again once with the answers; the same daily cap as photos; `pnpm eval:vision` gains a text set of the same meals described in words.
   Verify: three sentences in Chinese and three in English return items that pass schema validation; the eval reports protein and kcal error for the text set.
+- [ ] **M3-15 Food table clean-up** (review, 2026-12-23): seven foods appear twice from two sources with different figures (Langsat, Salak, Mysore pak, Idli, Beef burger, Coleslaw, Samosa). Keep MyFCD's, as the SG FoodID curation intended, unless its row is less complete; a removed id still resolves for meals that used it. In the same task, a kept photo confirmed on a later day names that day in its "记入后今天蛋白质…" line.
+  Verify: a test fails on two entries with the same name; a meal logged with a removed entry keeps its figures; a test for the photo's line.
 
 ## M4 Goals, body weight and trends (weeks 11–12)
 
@@ -243,6 +252,8 @@ Checked against the code at the M4 retro (2026-12-03). Three gaps apply to every
   Built so far: (a) PR `m5/06-weekly-report-core`: `weeklySnapshot`, `onTargetDay`, `reportWeekStart` and `hasActivity` (`packages/shared/src/domain/weekly-snapshot.ts`, thresholds in `domainConfig.weeklyReport`); `weeklyReportReplySchema` and `weeklySummaryRowSchema`; prompt `apps/api/prompts/weekly/v1.ts` and `writeWeeklyReport` (`apps/api/src/jobs/weekly.ts`); `loadRules` moved to `packages/shared` for the server job. (b) PR `m5/06-weekly-job`: the `weekly_summaries` table, `runWeeklyJob` (every user with a time zone; the model only for members of `ai`, read with `ListUsersInGroup`; a stored week is skipped, so a manual `{ "job": "weekly" }` run repeats nothing), the schedule `gainframe-<env>-weekly` (Monday 08:00, `Asia/Kuala_Lumpur`), the push "上周总结" that opens Today, and the job helpers shared with the plateau job (`jobs/user-data.ts`, `jobs/server-rows.ts`). `weekly.int.test.ts` checks the session count and on-target days against the tables. (c) PR `m5/06-weekly-card`: `weekly_summaries` is pulled (`pulledRowSchemas`, sync version 14, Dexie version 22); Today's first card shows last week's figures and, for a member of `ai`, the report with the `AI` tag; its × adds a `weeklyReport` dismissal that hides it until next Monday (`e2e/weekly-report.spec.ts`).
 - [ ] **M5-07 Report eval** (built 2026-12-05 in PR `m5/07-report-eval` and tested with the fake provider; ticked after the first real run on bw's computer, which needs the Anthropic key from SSM): fixed snapshots; every reference in generated text resolves to a snapshot field and no number appears outside one.
   Verify: `pnpm eval:summary` passes.
+- [ ] **M5-08 Past weekly reports** (review, 2026-12-23): the reports in `weekly_summaries` stay on the device, but only last week's is ever shown, and the × hides it for good. A page below Progress lists them, newest first, each with its figures and text, using the card's own component. It is reached from Progress and from the card on Today; an account without reports, or a signed-out device, is told when the first one comes and what it needs. No new model call.
+  Verify: an e2e test puts the report away on Today and finds it again by taps; empty, signed-out and sample states in screenshots at 390×844, light and dark.
 
 ## M6 AI coach (weeks 15–16, MVP complete)
 
@@ -317,6 +328,8 @@ Verify (all of M7): someone new to the project understands it and tries it succe
 - [x] **M7-16 Fast with years of log** (M8 retro, 2026-12-22; L-092): with two years of data (312 workouts, 4,833 sets, 2,963 meals) at a quarter of the container's speed, Progress settles in 5.6 s instead of 1.3 s, History in 3.9 s and Today in 2.8 s. Profile first. Known cause: `summarizeHistory` compares each workout with every earlier set; keep the records so far per exercise instead, with the same results. Then read only the span a card shows where a table is read whole, and draw a long history in parts. No stored summaries unless the profile shows they are needed, since they would have to follow every edit and sync.
   Verify: a unit test shows the old and new summaries agree on a long log; an e2e check loads two years and holds each page's longest task under a limit set from the measurement; before and after figures for the six pages in the PR.
   Built 2026-12-22 in PR `m7/16-fast-long-log`. The profile put the seven-day weight average first, ahead of the cause named above, then whole-table reads through a cursor and date formats made anew (L-092). With two years of data at a quarter of the speed, Progress settles in 1.4 s instead of 3.8 s, History in 1.2 s instead of 2.0 s and Today in 1.4 s instead of 3.2 s, and the longest task on any measured page is 0.2 s instead of 1.2 s. No stored summaries were needed.
+- [ ] **M7-17 No lost first tap** (review, 2026-12-23; L-100): a button that is prerendered enabled ignores a tap made before React attaches its handler. The built HTML has them on `/food/add` (4), `/food/describe` (4), `/settings` (2), `/settings/diagnostics` (1), `/settings/weight-steps` (2), `/workout/exercises` (14) and `/workout/templates` (8). Disable or hold them back until the page is hydrated, in one shared way rather than page by page, without moving or flashing anything.
+  Verify: a check over `apps/web/out/**/*.html` in CI fails on an enabled `<button>` outside `/dev`, and is seen to fail on today's build; a delayed-chunk e2e test taps each page's first button; `layout-shift.spec.ts` stays green.
 
 ## M9 What the app knows about you (after the MVP)
 
@@ -367,6 +380,8 @@ bw's direction (2026-12-06): the app gets to know the user over time and becomes
   Verify: fixture tests with partly logged days, one of which met the target; screenshots at 390×844, light and dark.
 - [x] **M9-14 Does the plan fit?** (M8 retro, 2026-12-22): the plan page shows the weekly sets each muscle would get, from the plan's sets and how often the user really trains, and names the muscles under the effective band with one tap to add sets or to find an exercise. Built 2026-12-22 (`planFit`, `trainingFrequency`; "Does the plan fit" in `design-system.md`). Three points differ from the plan: the limit is the effective band (5 sets) of Today's low-volume card, not the target zone; the frequency is the median week rather than the count of regular weekdays, which misses someone who trains three times on changing days; and before it is known a plan of one or two days is taken as trained three days a week, as the two-day templates are.
   Verify: fixture tests for a plan that fits, one that leaves out a muscle, one trained twice a week and supersets; screenshots at 390×844, light and dark.
+- [ ] **M9-15 Start a lighter week yourself** (review, 2026-12-23): the lighter week (M9-10) can be started only from the card of a stalled lift that advises it. Add a quiet way in on the Workout tab, which says in one line what it does before the tap and becomes the existing card after it. Decide first where it stands so that it does not compete with "start"; no rule suggests the week there. The week's length and share stay as they are.
+  Verify: an e2e test on a log without a plateau starts a lighter week by taps from the Workout tab, sees half the sets in the next workout, and cancels it; screenshots at 390×844, light and dark.
 
 ## M8 Strength standing (after the MVP)
 
@@ -387,3 +402,5 @@ Decided in [ADR-0006](adr/0006-strength-standing.md) (accepted 2026-12-22). Only
 ---
 
 If time runs short, compress M4 and M7 first; M5 and M6 are the differentiators and stay. After the MVP: M8 strength standing, M9 what the app knows about you, training programmes, CSV import/export, a second AI provider and bring-your-own key (removed from M3 on 2026-11-22). Version 2: body composition import from an InBody result sheet photo (through the M3 vision pipeline, every field confirmed by the user before saving) and Apple Health weight through an iOS Shortcut ([ADR-0004](adr/0004-pwa-over-native.md)), both writing `body_metrics` rows with their own `source`.
+- [ ] **M8-04 Strength standing on Progress** (review, 2026-12-23): one card on Progress for the lifts that have norms (bench press, squat, deadlift) and were done lately: the lift, its percentile on the thin scale and a link to its page, where the full comparison stays. It uses `strengthStanding` as it is. Without sex, birth year or a recent weight it names what is missing once, with the link that opens the right sheet; with none of the three lifts done it is not shown. The reads are shared, not one whole-log read per lift.
+  Verify: an e2e test reaches the comparison from Today by taps with the sample; screenshots at 390×844, light and dark, with figures and with a profile still missing; `long-log.spec.ts` stays green.

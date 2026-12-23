@@ -6,7 +6,7 @@ The project's memory of mistakes. Read "Active rules" before every task. Add an 
 
 Rules from recent lessons that have not yet moved into `CLAUDE.md`, a `docs/*` file or an automated check. Each links to the lesson that created it. At each milestone retro, rules that have proved themselves move into the matching doc (and leave this list); rules that turned out wrong are deleted.
 
-None at the moment: the M8 retro (2026-12-22) found every rule from L-082 to L-091 already in its doc or guarded by a test, and wrote L-092 into its doc.
+None at the moment: the review of 2026-12-23 found every rule from L-093 to L-101 already in its doc or guarded by a test.
 
 Promoted at the M1 retro (2026-11-16), so read them where they now live:
 
@@ -76,7 +76,17 @@ Promoted at the M8 retro (2026-12-22), covering L-082 to L-092:
 | Outside data checked in every cell | L-089 | "Tests" in `docs/conventions.md` (guarded by `strength-norms.test.ts`) |
 | A card with its own read on a page without a gate | L-090 | "React" in `docs/conventions.md` (guarded by `e2e/layout-shift.spec.ts`) |
 | A time limit is tried by the clock | L-091 | the CI step |
-| Screens judged on two years of log | L-092 | "Tests" in `docs/conventions.md`; the guard comes with M7-16 |
+| Screens judged on two years of log | L-092 | "Tests" in `docs/conventions.md` (guarded by `e2e/long-log.spec.ts`) |
+
+Checked at the review after M1-18 (2026-12-23), covering L-093 to L-101:
+
+| Area | Lessons | Now in |
+|---|---|---|
+| Tests: reload after a seed, read each new result line, every stop of a stepper | L-093, L-097, L-098 | "Tests" in `docs/conventions.md` |
+| Rules over an awkward log, shares that do not divide evenly | L-094, L-096 | guarded by `awkward-log.test.ts` and `plan-fit.test.ts` |
+| Spacing classes outside the scale | L-095 | guarded by `spacing.test.ts` |
+| A feature nobody can find | L-099, L-101 | "Tests" in `docs/conventions.md` (pages guarded by `e2e/reachable.spec.ts`) |
+| A tap before hydration | L-100 | "React" in `docs/conventions.md`; the guard for every page comes with M7-17 |
 
 ## How to write a lesson
 
@@ -873,3 +883,12 @@ M2 and M3 had no retro of their own (both still wait on bw's device checks), so 
 - **Dependencies (`pnpm outdated -r`):** patch and minor only (`@anthropic-ai/sdk` 1.24, the AWS SDK clients, typescript-eslint 8.77), not worth a PR now. TypeScript 7 is still blocked: typescript-eslint 8.77 accepts `<6.1.0`. `@types/node` stays on 24.
 - **Cost:** AWS month-to-date, Neon's compute hours and the Anthropic balance are in bw's consoles (the cloud container has no credentials). M8 and M9-07 to M9-11 added no model call, schedule or AWS resource.
 - **How the work went:** ten PRs (#376 to #385) in one evening, one thread a task. Three passed 400 lines of code besides tests and generated files (#377 561, #378 536, #379 482). CI lost most time to slow package downloads (L-091), now limited. The largest open cost has not changed: "Blocked on bw" and the field checklist hold about fifty checks in the order they were built, which nobody can work through in one go. bw has said they will check everything at once, so M7-15 comes first.
+
+### Review after M1-18 (the batch M7-15 to M1-18, with M4-18's follow-up) · 2026-12-23
+- **Lessons:** nine since the M8 retro (L-093 to L-101). bw found one of them, and it was the most basic: a finished feature that could not be reached (L-099). Every check until then asked whether a screen works, and none asked whether a person gets there.
+- **Findability:** every link was followed from Today on an empty device, after one workout and with the sample. PR #396 fixes what was wrong with a link or a name, and `e2e/reachable.spec.ts` keeps every page reachable. Three finds need a small design of their own and lead the features of the batch: the strength standing (M8-04), past weekly reports (M5-08) and starting a lighter week (M9-15).
+- **Reliability:** `main` failed on two of its last six runs, both on the same Food test (L-100), and each failure held back a deploy. Seven more pages have such buttons, so M7-17 comes first.
+- **Plan check:** seven follow-ups in STATUS had become certain enough to do; they are tasks now and are gone from the list. The follow-ups on the weekly report, the coach's tools and the AI prompts still wait for the first real eval runs, and the ones on plates and swap suggestions for bw's use.
+- **Code and dependencies:** no suppressed lint or type error, no stray `console` call; `pnpm audit --prod` finds nothing. `pnpm outdated -r` lists patch and minor releases only, besides TypeScript 7 (typescript-eslint 8.77 accepts `<6.1.0`) and `@types/node`, which stays on 24. `workout-session.ts` has 955 lines; M1-19 changes its prefill and is the time to split it.
+- **Rules removed:** none. "Tests" in `docs/conventions.md` has grown to about 40 lines; merge its e2e rules at the next retro.
+- **Cost:** the batch added no model call, schedule or AWS resource. The month's figures are in bw's consoles.
