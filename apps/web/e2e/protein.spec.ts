@@ -85,7 +85,7 @@ async function seed(page: Page, withTargets: boolean) {
 test('the protein card counts the days on target and opens the protein page', async ({ page }) => {
   await seed(page, true)
   await page.goto('/progress')
-  const card = page.getByRole('link', { name: /蛋白质 · 近 14 天/ })
+  const card = page.getByRole('link', { name: /蛋白质和热量 · 近 14 天/ })
   // Even days ago (2, 4, … 14) met the target: seven of twelve full days. The
   // day with only its lunch counts in neither figure.
   await expect(card).toContainText('7/ 12 天达标')
@@ -121,5 +121,16 @@ test('the protein card asks for targets first', async ({ page }) => {
   await seed(page, false)
   await page.goto('/progress')
   await expect(page.getByText('设好每日蛋白质和热量目标，这里就能看每天够不够。')).toBeVisible()
-  await expect(page.getByRole('link', { name: '去设目标' })).toHaveAttribute('href', '/food')
+  await page.getByRole('link', { name: '去设目标' }).click()
+  const targets = page.getByRole('dialog')
+  await expect(targets).toBeVisible()
+  await targets.getByRole('button', { name: '关闭' }).click()
+  await expect(targets).toBeHidden()
+  // Coming back to the Food tab does not open the sheet again.
+  await expect(page).toHaveURL(/\/food\/?$/)
+  await page.getByRole('link', { name: '手动添加' }).click()
+  await expect(page).toHaveURL(/\/food\/add\/?$/)
+  await page.goBack()
+  await expect(page.getByRole('link', { name: '手动添加' })).toBeVisible()
+  await expect(targets).toBeHidden()
 })

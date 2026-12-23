@@ -48,7 +48,7 @@ Start a blank workout with two exercises you do not normally train, so your reco
 - 7b. 今天 → 进度 → 围度 → 记围度: type a number and tap 记下 while the keyboard is open: the number is saved. (M4-18)
 - 7c. 杠铃卧推, 杠铃深蹲 or 传统硬拉 → 和力量举选手比: the group (sex, body weight, age) is yours, and the note is clear. (ticks M8-03)
 - 7d. 从第一天起: the opening animation is smooth, the figures match your log, and 换个说法 → 换一个 gives facts that are true for you.
-- 7e. 它对你的了解: each fact is true. Open 维持体重: the full days and the energy are believable. On 开练时间, 不对，我来改 opens the iOS time wheel; 用回推算的 puts it back.
+- 7e. 进度 → 它对你的了解 (last row): each fact is true. Open 维持体重: the full days and the energy are believable. On 开练时间, 不对，我来改 opens the iOS time wheel; 用回推算的 puts it back.
 
 **8. 今天 → 教练 (2 min)**
 - 8a. Ask "我的卧推为什么停了？" (or a lift you train) and two more questions: the answer appears as it is written, names real figures from your log, and says what it read. (ticks M6-03, M6-04)

@@ -129,7 +129,7 @@ export function WeightProgress() {
           />
         )}
 
-        <GainVerdictCard today={today} weights={days} />
+        <GainVerdictCard today={today} />
         <MeasurementCard today={today} />
 
         {weeks.length > 0 && (

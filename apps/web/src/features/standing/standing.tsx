@@ -8,6 +8,7 @@ import {
 } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 
+import { TARGETS_HREF } from '@/features/food/targets-link'
 import { formatShortDay } from '@/features/history/dates'
 import { formatWeight } from '@/features/workout/exercise-info'
 import { PressableLink } from '@/ui/pressable'
@@ -74,7 +75,7 @@ function StandingBody({
           </p>
           <p className="text-label text-ink-2">{t(weightOnly ? 'weighInHint' : 'profileHint')}</p>
           <PressableLink
-            href={weightOnly ? '/progress/weight' : '/food'}
+            href={weightOnly ? '/progress/weight' : TARGETS_HREF}
             className="self-start rounded-full bg-sunk px-16 py-12 text-body font-semibold text-ink"
           >
             {t(weightOnly ? 'weighIn' : 'profile')}

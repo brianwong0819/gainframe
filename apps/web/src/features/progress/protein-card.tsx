@@ -11,6 +11,7 @@ import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { useState } from 'react'
 
+import { TARGETS_HREF } from '@/features/food/targets-link'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { Chevron } from '@/ui/chevron'
 import { PressableLink } from '@/ui/pressable'
@@ -45,7 +46,7 @@ export function ProteinCard() {
         <h2 className="text-label text-ink-2">{t('heading')}</h2>
         <p className="text-body text-ink-2">{targets === null ? t('noTargets') : t('empty')}</p>
         <PressableLink
-          href={targets === null ? '/food' : '/food/add'}
+          href={targets === null ? TARGETS_HREF : '/food/add'}
           className="rounded-full bg-sunk px-16 py-12 text-center text-body font-semibold text-ink"
         >
           {targets === null ? t('setTargets') : t('logMeal')}

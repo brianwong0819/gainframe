@@ -4,6 +4,7 @@ import { domainConfig, type GridDay, type Journey, type LocalDate } from '@gainf
 import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
+import { TARGETS_HREF } from '@/features/food/targets-link'
 import { formatWeekday } from '@/features/history/dates'
 import { PressableLink } from '@/ui/pressable'
 import { SegmentedControl } from '@/ui/segmented-control'
@@ -116,7 +117,7 @@ export function ConsistencyGrid({ journey, today }: { journey: Journey; today: L
         <div className="flex items-center justify-between gap-12 border-t border-line pt-12">
           <p className="text-label text-ink-2">{t('noTarget')}</p>
           <PressableLink
-            href="/food"
+            href={TARGETS_HREF}
             className="shrink-0 rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink"
           >
             {t('setTarget')}

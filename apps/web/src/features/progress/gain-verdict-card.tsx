@@ -1,7 +1,7 @@
 'use client'
 
 import {
-  type DailyWeight,
+  dailyWeights,
   domainConfig,
   type FactNeeds,
   gainVerdict,
@@ -10,6 +10,7 @@ import {
 } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 
+import { liveBodyMetrics } from '@/db/body-metrics'
 import { db } from '@/db/client'
 import { liveRows } from '@/db/live-rows'
 import { useLiveQuery } from '@/db/use-live-query'
@@ -18,7 +19,13 @@ import { Verdict, type VerdictTone } from '@/ui/verdict'
 
 import { useCentimetres } from './use-centimetres'
 
-const readMeasurements = () => liveRows(db.bodyMeasurements)
+const readBody = async () => {
+  const [measurements, weighIns] = await Promise.all([
+    liveRows(db.bodyMeasurements),
+    liveBodyMetrics(db),
+  ])
+  return { measurements, weights: dailyWeights(weighIns) }
+}
 
 const toneOf: Record<GainVerdict, VerdictTone> = {
   muscle: 'ok',
@@ -33,20 +40,14 @@ const toneOf: Record<GainVerdict, VerdictTone> = {
  * or what the rule still needs. Hidden until something has been measured,
  * when the measurements card below explains what measuring is for.
  */
-export function GainVerdictCard({
-  today,
-  weights,
-}: {
-  today: LocalDate
-  weights: readonly DailyWeight[]
-}) {
+export function GainVerdictCard({ today }: { today: LocalDate }) {
   const t = useTranslations('progress.gain')
   const locale = useLocale()
   const { tenth, signed } = useCentimetres()
-  const measurements = useLiveQuery(readMeasurements)
-  if (measurements === undefined || measurements.length === 0) return null
+  const body = useLiveQuery(readBody)
+  if (body === undefined || body.measurements.length === 0) return null
 
-  const fact = gainVerdict({ today, measurements, weights })
+  const fact = gainVerdict({ today, ...body })
   if (fact.status === 'learning') {
     return (
       <section className="flex flex-col gap-8 rounded-group bg-surface p-16">
