@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 
+import { delayScripts } from './loaded.ts'
 import { put, signInAs, uuidv7 } from './seed.ts'
 
 test.use({ locale: 'zh-CN' })
@@ -89,10 +90,7 @@ test('answers read like data, a decline uses the app line, and a cut-off answer 
 test('a suggested question tapped as soon as it shows is asked', async ({ page }) => {
   await page.goto('/coach')
   await signInAs(page, ['ai'])
-  await page.route(/\/_next\/static\/chunks\/.+\.js$/, async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, 400))
-    await route.continue()
-  })
+  await delayScripts(page)
   await page.reload({ waitUntil: 'commit' })
   await page.getByRole('button', { name: '下周训练该怎么调整？' }).click()
   await expect(page.getByRole('article').getByText('登录后才能问教练。')).toBeVisible()

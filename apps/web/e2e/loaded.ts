@@ -42,3 +42,11 @@ export async function dataLoaded(page: Page): Promise<void> {
     )
   }, READS_IDLE_MS)
 }
+
+/** Holds back the page's scripts, so that a test acts on the prerendered page before React has hydrated it. */
+export async function delayScripts(page: Page): Promise<void> {
+  await page.route(/\/_next\/static\/chunks\/.+\.js$/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 400))
+    await route.continue()
+  })
+}

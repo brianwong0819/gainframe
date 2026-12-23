@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { delayScripts } from './loaded.ts'
+
 // A plan is made of days in rotation, each with exercises; it is kept on the
 // device like a workout (ROADMAP M1-09). The test runs in Chinese, the language
 // the static export renders.
@@ -266,10 +268,7 @@ test('an exercise is added to a plan day from its detail, and a workout saved as
 // The prerendered page shows its content before React has attached its event
 // handlers; a tap in that window was lost and the editor never opened.
 test('"新建计划" opens the editor even when tapped as soon as it shows', async ({ page }) => {
-  await page.route(/\/_next\/static\/chunks\/.+\.js$/, async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, 400))
-    await route.continue()
-  })
+  await delayScripts(page)
   await page.goto('/workout/plans', { waitUntil: 'commit' })
   await page.getByRole('button', { name: '新建计划' }).click()
   await expect(page.getByRole('textbox', { name: '第 1 天的名称' })).toHaveValue('第 1 天')

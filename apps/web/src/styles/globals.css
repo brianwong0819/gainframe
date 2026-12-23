@@ -2,6 +2,12 @@
 @import './tokens.css';
 
 /*
+ * `disabled:` styles a button the app has disabled, not one that is only
+ * waiting for hydration (<Pressable>), which must not change its look.
+ */
+@custom-variant disabled (&:disabled:not([data-hydrating]));
+
+/*
  * Tailwind's theme is replaced, not extended: only token-backed utilities
  * exist (bg-surface, text-ink-2, p-16, gap-28, rounded-group, text-title,
  * font-num, ease-pop), so a value outside the design system has no class.
