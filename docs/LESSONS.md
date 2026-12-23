@@ -97,6 +97,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-100 · 2026-12-23 · ui · "Previous day" on the Food tab did nothing when tapped right after the page opened
+- **What happened:** after #394 merged, main's device run failed once on iPhone 17 Pro Max: the test opened `/food`, tapped "前一天" and stayed on today. The deploy was held back.
+- **Root cause:** the class of L-028 and L-043. The arrows are prerendered and enabled before React attaches their handlers, so an early tap is lost. The rule covered only buttons that write. Reproduced in Chromium with the chunks delayed by 400 ms; the CI failure itself is consistent with it but its trace could not be read.
+- **Fix:** the arrows are disabled until the page is hydrated.
+- **Prevention:** a delayed-chunk test in `e2e/food.spec.ts`, and "React" in `docs/conventions.md` now covers buttons that only change the view. The other pages with such buttons are listed in the follow-ups of `docs/STATUS.md`.
+- **Status:** guarded
+
 ### L-099 · 2026-12-23 · ui · A shipped feature that a new user could not reach
 - **What happened:** bw could not find the body measurements on the iPhone. The card was on `/progress/weight`, but the Progress page's weight card opens that page only from the seventh weigh-in on; its first-days version had no link.
 - **Root cause:** the e2e tests opened the page with `goto`, and the screenshots used the sample, whose eight weeks of weigh-ins show the linked card. Nobody walked the path from a tab with little data.
