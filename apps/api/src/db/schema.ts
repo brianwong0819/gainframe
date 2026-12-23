@@ -298,6 +298,18 @@ export const factCorrections = pgTable(
   pullIndex('fact_corrections'),
 )
 
+// The bar weight the user set for an exercise in one unit (M1-18).
+export const exerciseBars = pgTable(
+  'exercise_bars',
+  {
+    ...syncedColumns,
+    exerciseId: uuid('exercise_id').notNull(),
+    weightUnit: text('weight_unit').notNull(),
+    barWeight: doublePrecision('bar_weight').notNull(),
+  },
+  pullIndex('exercise_bars'),
+)
+
 // The lighter weeks (M9-10), both days included.
 export const lighterWeeks = pgTable(
   'lighter_weeks',
@@ -476,6 +488,7 @@ export const syncedTables = {
   factCorrections,
   bodyMeasurements,
   lighterWeeks,
+  exerciseBars,
 }
 
 // Every table a pull reads (`pulledRowSchemas` in @gainframe/shared): the

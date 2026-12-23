@@ -23,7 +23,7 @@ The batch planned after M4-18 (M9-07 to M9-11, M8) is done; M8-03 waits for bw's
 4. **M9-13 Protein on full days**: a day with only lunch logged pulls the average down, as it did for energy before M9-05. Done 2026-12-22.
 5. **M1-17 Reorder plan days**: exercises can be moved, days cannot, and the order decides which day comes next. Done 2026-12-22.
 6. **M9-14 Does the plan fit?**: the app says a muscle got too few sets only after two weeks of it; the plan already shows it. Done 2026-12-22.
-7. **M1-18 Plates per side**: the app names the bar's total and leaves the sum to the user.
+7. **M1-18 Plates per side**: the app names the bar's total and leaves the sum to the user. Done 2026-12-22.
 
 ## M0 Foundation (weeks 1–2)
 
@@ -99,7 +99,8 @@ Done when: a full week of training is logged only in Gainframe, at ≤ 5 seconds
 
 - [x] **M1-17 Reorder plan days** (M8 retro, 2026-12-22; built 2026-12-22): the day's menu in the plan editor gets "上移 / 下移", as exercises have (`planStore.moveItem`). The order is the rotation, so the next day offered follows it; the day last trained stays the reference.
   Verify: fixture tests for the first, middle and last day and for the next day after a move; an e2e test moves a day and starts the workout it leads to; screenshots at 390×844, light and dark.
-- [ ] **M1-18 Plates per side** (M8 retro, 2026-12-22): for a barbell exercise, the set panel shows what to load on each side ("每边 20 + 5 + 2.5"), worked out by a pure rule from the set's weight, the bar and the plates, in kg or lb. Decide first how the bar's weight is known (20 kg by default, changed per exercise for an EZ bar or a Smith machine; a synced row, L-051) and what is shown for a weight the plates cannot make (the nearest below and above, never a wrong sum). The smallest plate follows the barbell's weight step (M4-09).
+- [x] **M1-18 Plates per side** (M8 retro, 2026-12-22): for a barbell exercise, the set panel shows what to load on each side ("每边 20 + 5 + 2.5"), worked out by a pure rule from the set's weight, the bar and the plates, in kg or lb. Decide first how the bar's weight is known (20 kg by default, changed per exercise for an EZ bar or a Smith machine; a synced row, L-051) and what is shown for a weight the plates cannot make (the nearest below and above, never a wrong sum). The smallest plate follows the barbell's weight step (M4-09).
+  Built 2026-12-22 in PR `m1/18-plates-per-side`: `platesPerSide` picks the fewest plates and names the nearest two weights when none fit; a row in the set panel shows it, and a tap on the row sets the bar's weight per exercise and unit (synced table `exercise_bars`, sync version 22). Decided: usual plates are 20, 15, 10, 5, 2.5 and 1.25 kg (no 25, which many gyms lack) and 45, 35, 25, 10, 5 and 2.5 lb; a Smith machine's bar is asked for, not guessed; bars loaded at one end show nothing.
   Verify: fixture tests for kg, lb, the empty bar, a weight below it and one that cannot be made; screenshots at 390×844, light and dark.
 
 ## M2 Accounts and sync (weeks 6–7)

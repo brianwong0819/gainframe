@@ -23,6 +23,7 @@ import {
   type SyncedTableName,
   type FactCorrection,
   type LighterWeek,
+  type ExerciseBar,
   type BodyMeasurement,
   type WeeklySummaryRow,
   type ProgressionSetting,
@@ -142,6 +143,7 @@ export class GainframeDb extends Dexie {
   factCorrections!: Table<FactCorrection, string>
   bodyMeasurements!: Table<BodyMeasurement, string>
   lighterWeeks!: Table<LighterWeek, string>
+  exerciseBars!: Table<ExerciseBar, string>
   // Written by the server and only pulled (M5-05).
   plateauAnalyses!: Table<PlateauAnalysisRow, string>
   // Written by the server and only pulled (M5-06).
@@ -359,6 +361,8 @@ export class GainframeDb extends Dexie {
     this.version(29).stores({ bodyMeasurements: 'id, localDate' })
     // M9-10: the lighter weeks.
     this.version(30).stores({ lighterWeeks: 'id' })
+    // M1-18: the bar weight per exercise.
+    this.version(31).stores({ exerciseBars: 'id' })
   }
 }
 

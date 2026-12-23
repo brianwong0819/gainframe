@@ -1,3 +1,4 @@
+import { createBarWeightStore } from './bar-weights'
 import { createFactCorrectionStore } from './fact-corrections'
 import { createLighterWeekStore } from './lighter-weeks'
 import { createPlanStore } from './plans'
@@ -19,3 +20,4 @@ export const weightSteps = createWeightStepStore(db, repositories)
 export const progressionSettings = createProgressionSettingStore(db, repositories)
 export const factCorrections = createFactCorrectionStore(db, repositories)
 export const lighterWeeks = createLighterWeekStore(db, repositories)
+export const barWeights = createBarWeightStore(db, repositories)

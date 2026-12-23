@@ -25,6 +25,7 @@ import { Stepper } from '@/ui/stepper'
 
 import { parseDecimal, parseReps, parseWeight } from './entry'
 import { type ExerciseInfo, formatWeight, isBodyweight } from './exercise-info'
+import { PlateRow } from './plate-row'
 
 interface SetFieldsProps {
   set: WorkoutSet
@@ -34,6 +35,8 @@ interface SetFieldsProps {
   unit: WeightUnit
   // The plan's rep range ("12–15"), shown under the reps label; null without one.
   repRange?: string | null
+  // Shows what to load on each side of the bar: for a set still to do.
+  plates?: boolean
 }
 
 const loadWeightSteps = () => weightSteps.all()
@@ -49,6 +52,14 @@ export function SetFields(props: SetFieldsProps) {
       return (
         <div className={grid}>
           <WeightRow {...props} />
+          {props.plates === true && (
+            <PlateRow
+              exerciseId={props.exerciseId}
+              exercise={props.exercise}
+              weightKg={props.set.weightKg}
+              unit={props.unit}
+            />
+          )}
           <RepsRow {...props} />
         </div>
       )

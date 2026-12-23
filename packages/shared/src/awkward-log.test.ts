@@ -946,6 +946,7 @@ describe('the list of rules', () => {
     ...(['stepCardioExtra', 'parseCardioExtra', 'nextStepChoice'] as const),
     // Settings, targets and a user's stored choices.
     ...(['weightStepFor', 'latestWeightSteps', 'latestProgressionSetting'] as const),
+    ...(['latestBarWeights', 'exerciseBar', 'availablePlates', 'platesPerSide'] as const),
     ...(['latestCorrections', 'withCorrection', 'dismissedThisWeek'] as const),
     ...(['estimateTargets', 'targetFromMaintenance', 'dailyProteinG', 'targetRate'] as const),
     ...(['targetRange', 'rateStatus', 'currentLighterWeek', 'newLighterWeek'] as const),

@@ -22,7 +22,7 @@ export function warmUpRamp(input: {
   muscleWarm: boolean
 }): WarmUpValues[] {
   const { workingKg, equipment, unit, step } = input
-  const { ramps, bodyweightReps, bar } = domainConfig.warmUp
+  const { ramps, bodyweightReps } = domainConfig.warmUp
   const ramp = ramps.findLast(({ fromKg: least }) => workingKg >= least)
   const shares = input.muscleWarm ? ramp?.warm : ramp?.cold
   if (shares === undefined || shares.length === 0) return []
@@ -30,7 +30,7 @@ export function warmUpRamp(input: {
     return input.muscleWarm ? [] : [{ weightKg: 0, reps: bodyweightReps }]
   }
   const working = fromKg(workingKg, unit)
-  const least = equipment === 'barbell' ? bar[unit] : step
+  const least = equipment === 'barbell' ? domainConfig.bars.standard[unit] : step
   const sets: WarmUpValues[] = []
   let heaviest = 0
   for (const { share, reps } of shares) {

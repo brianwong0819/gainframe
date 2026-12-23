@@ -624,6 +624,23 @@
     "testTitle": "通知已打开",
     "testBody": "休息结束等提醒会这样出现在锁屏上。"
   },
+  "plates": {
+    "perSide": "每边",
+    "bar": "杆 {weight}",
+    "barUnset": "杆重未设",
+    "emptyBar": "空杆就够",
+    "belowBar": "比空杆还轻",
+    "between": "只能配 {below} 或 {above}",
+    "setBar": "先设杆重",
+    "sheetTitle": "杆重 · {name}",
+    "sheetHint": "只改这个动作。用 EZ 杠、史密斯机或别的杆时，填它本身的重量。",
+    "common": "常见的杆（{unit}）",
+    "barLabel": "杆重",
+    "barDown": "减轻杆重",
+    "barUp": "加重杆重",
+    "platesUsed": "按 {plates} {unit} 的片来配。最小的片跟着设置里杠铃「每次加多少」。",
+    "separator": "、"
+  },
   "weightSteps": {
     "title": "每次加多少",
     "hint": "训练时点一下 + 或 − 加减的重量。换了健身房，按那里的哑铃和配重片改一下。",

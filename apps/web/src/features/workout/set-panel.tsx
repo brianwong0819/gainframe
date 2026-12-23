@@ -79,6 +79,7 @@ export function SetPanel({
             unit={unit}
             // The range is for the working sets.
             repRange={set.kind === 'warmup' ? null : repRange}
+            plates
           />
           <div className="flex gap-8">
             {hold && (

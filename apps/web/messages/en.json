@@ -624,6 +624,23 @@
     "testTitle": "Notifications are on",
     "testBody": "Reminders such as the end of a rest appear on the lock screen like this."
   },
+  "plates": {
+    "perSide": "Per side",
+    "bar": "Bar {weight}",
+    "barUnset": "Bar not set",
+    "emptyBar": "Just the bar",
+    "belowBar": "Lighter than the bar",
+    "between": "No fit: {below} or {above}",
+    "setBar": "Set the bar’s weight",
+    "sheetTitle": "Bar weight · {name}",
+    "sheetHint": "For this exercise only. With an EZ bar, a Smith machine or another bar, enter what the bar itself weighs.",
+    "common": "Common bars ({unit})",
+    "barLabel": "Bar weight",
+    "barDown": "Lighter bar",
+    "barUp": "Heavier bar",
+    "platesUsed": "Worked out with {plates} {unit} plates. The smallest follows the barbell’s weight step in Settings.",
+    "separator": ", "
+  },
   "weightSteps": {
     "title": "Weight steps",
     "hint": "How much one tap on + or − changes the weight in a workout. At a new gym, match its dumbbells and plates.",
