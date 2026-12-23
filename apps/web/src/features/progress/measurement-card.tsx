@@ -23,9 +23,9 @@ import { useCentimetres } from './use-centimetres'
 const readMeasurements = () => db.bodyMeasurements.toArray()
 
 /**
- * Body circumferences on the weight page ("Body measurements" in
- * docs/design-system.md): a row per measured site with its trend line, the
- * latest value and the change against the measurement before; a row opens the
+ * Body circumferences on the Progress page and the weight page ("Body
+ * measurements" in docs/design-system.md): a row per measured site with its
+ * trend line, the latest value and the change against the measurement before; a row opens the
  * site's chart, and the button opens the sheet that logs new ones.
  */
 export function MeasurementCard({ today }: { today: LocalDate }) {

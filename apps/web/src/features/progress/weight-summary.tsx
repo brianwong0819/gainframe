@@ -44,7 +44,7 @@ const at = (date: LocalDate) => Date.parse(`${date}T12:00:00.000Z`)
  * target and a small chart of the last twelve weeks, opening the weight page.
  * Before seven weigh-ins it is the first-days version: the latest weigh-in,
  * the dots logged so far, how many more days the average needs, and the button
- * that logs today's weight.
+ * that logs today's weight. Its heading opens the weight page too.
  */
 export function WeightSummary() {
   const t = useTranslations('progress')
@@ -76,10 +76,16 @@ export function WeightSummary() {
     const x = (index: number) => PAD * 2 + (index * (width - PAD * 4)) / (days.length + needed - 1)
     return (
       <section className="flex flex-col gap-8 rounded-group bg-surface p-16">
-        <div className="flex justify-between gap-12 text-label text-ink-2">
+        <Link
+          href="/progress/weight"
+          className="-my-12 flex items-center justify-between gap-12 py-12 text-label text-ink-2"
+        >
           <h2>{latest === undefined ? tWeight('heading') : t('weightLatest')}</h2>
-          {days.length > 0 && <span>{t('daysLogged', { count: days.length })}</span>}
-        </div>
+          <span className="flex items-center gap-4">
+            {days.length > 0 && t('daysLogged', { count: days.length })}
+            <Chevron direction="right" />
+          </span>
+        </Link>
         {latest !== undefined && (
           <p className="flex items-baseline gap-4">
             <span className="num text-title">{tenth.format(latest.weightKg)}</span>
