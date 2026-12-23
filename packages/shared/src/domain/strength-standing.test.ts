@@ -6,6 +6,7 @@ import type { Workout, WorkoutSet } from '../schemas/workout.ts'
 import { strengthNorms } from '../strength-norms.ts'
 import {
   liftPercentile,
+  standingExerciseIds,
   type StandingInput,
   standingLift,
   standingHistory,
@@ -32,6 +33,15 @@ describe('standingLift', () => {
       'deadlift',
     ])
     expect(standingLift(builtInId(2))).toBeNull()
+  })
+
+  it('lists the exercises with norms in the order of a meet', () => {
+    expect(standingExerciseIds.map(standingLift)).toEqual([
+      'squat',
+      'bench',
+      'deadlift',
+      'deadlift',
+    ])
   })
 })
 

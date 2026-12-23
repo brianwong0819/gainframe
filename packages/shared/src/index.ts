@@ -420,6 +420,7 @@ export {
   liftPercentile,
   type LiftPercentile,
   type StandingGroup,
+  standingExerciseIds,
   standingHistory,
   type StandingPoint,
   type StandingInput,
