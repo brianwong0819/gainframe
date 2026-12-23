@@ -33,6 +33,28 @@ export const domainConfig = {
     kg: [0.5, 1, 1.25, 2, 2.5, 4, 5],
     lb: [1, 2.5, 5, 10],
   },
+  // The bars plates are loaded on (M1-18), by built-in exercise number where it
+  // is not the standard one. EZ and trap bars vary by a few kilos between
+  // makers, so the user can set the weight per exercise. A Smith machine's bar
+  // runs on rails and may weigh next to nothing, so it has no usual weight.
+  bars: {
+    standard: { kg: 20, lb: 45 },
+    ez: { kg: 10, lb: 25, exercises: [106] },
+    trap: { kg: 25, lb: 55, exercises: [116] },
+    smithExercises: [67, 68, 75, 115, 132],
+    // T-bar row and landmine press: plates go on one end only.
+    oneEndedExercises: [18, 81],
+    // The weights offered in one tap; any other can be stepped to or typed.
+    choices: { kg: [10, 15, 20, 25], lb: [25, 35, 45, 55] },
+    step: { kg: 1, lb: 5 },
+  },
+  // Plate sizes, largest first: those of a typical gym, then smaller ones, one
+  // of which joins when the barbell's weight step needs it. A 25 kg plate is
+  // left out: many gyms have none, and 20 + 5 can be loaded everywhere.
+  plates: {
+    kg: { usual: [20, 15, 10, 5, 2.5, 1.25], small: [1, 0.5, 0.25] },
+    lb: { usual: [45, 35, 25, 10, 5, 2.5], small: [1.25, 1, 0.5, 0.25] },
+  },
   // The first set of an exercise never done before.
   firstSet: { weightKg: 0, reps: 8 },
   // Timed and cardio sets (M1-14): the first set of an exercise never done
@@ -132,7 +154,6 @@ export const domainConfig = {
         warm: [{ share: 0.8, reps: 3 }],
       },
     ],
-    bar: { kg: 20, lb: 45 },
     bodyweightReps: 5,
     restS: 60,
   },

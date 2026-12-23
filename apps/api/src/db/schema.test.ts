@@ -3,6 +3,7 @@ import {
   bodyMetricSchema,
   dismissalSchema,
   factCorrectionSchema,
+  exerciseBarSchema,
   exerciseSchema,
   exerciseUnitSchema,
   foodSchema,
@@ -73,6 +74,7 @@ const mirrors = [
     table: pulledTables.lighterWeeks,
     schema: lighterWeekSchema,
   },
+  { name: 'exerciseBars', table: pulledTables.exerciseBars, schema: exerciseBarSchema },
   {
     name: 'plateauAnalyses',
     table: pulledTables.plateauAnalyses,

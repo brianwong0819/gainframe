@@ -366,6 +366,14 @@ export {
   weightStepFor,
 } from './domain/weight-step.ts'
 export {
+  availablePlates,
+  type CustomBarWeights,
+  exerciseBar,
+  latestBarWeights,
+  type PlateLoad,
+  platesPerSide,
+} from './domain/plate-load.ts'
+export {
   type CardioExtra,
   clockDigits,
   type DistanceUnit,
@@ -569,6 +577,7 @@ export {
   exerciseLookupResponseSchema,
   lookupConfidenceSchema,
 } from './schemas/exercise-lookup.ts'
+export { type ExerciseBar, exerciseBarSchema } from './schemas/exercise-bar.ts'
 export { type ExerciseUnit, exerciseUnitSchema } from './schemas/exercise-unit.ts'
 export { type WeightStep, weightStepSchema } from './schemas/weight-step.ts'
 export { type Dismissal, dismissalSchema } from './schemas/dismissal.ts'

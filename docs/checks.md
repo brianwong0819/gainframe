@@ -63,7 +63,7 @@ These need a certain day or a real workout. Train and eat as usual; say somethin
 
 At the next real workout:
 - One set takes 5 seconds or less to log with one hand.
-- Suggested weights, warm-up sets and swap suggestions suit your gym and your bar.
+- Suggested weights, warm-up sets and swap suggestions suit your gym and your bar. 每边 on a barbell set names plates your gym has. (M1-18)
 - A new record's plates and tag feel right and do not hold you up.
 
 When their day comes:

@@ -8,7 +8,9 @@ function ramp(
   workingKg: number,
   options: Partial<Omit<Parameters<typeof warmUpRamp>[0], 'workingKg'>> = {},
 ): [number, number][] {
-  const input = { equipment: 'barbell', unit: 'kg', step: 2.5, muscleWarm: false, ...options }
+  const barbell = (options.equipment ?? 'barbell') === 'barbell'
+  const bar = barbell ? domainConfig.bars.standard[options.unit ?? 'kg'] : 0
+  const input = { equipment: 'barbell', unit: 'kg', step: 2.5, bar, muscleWarm: false, ...options }
   return warmUpRamp({ workingKg, ...input } as Parameters<typeof warmUpRamp>[0]).map(
     ({ weightKg, reps }) => [fromKg(weightKg, options.unit ?? 'kg'), reps],
   )
@@ -42,6 +44,15 @@ describe('warmUpRamp', () => {
     ])
     expect(ramp(25)).toEqual([[20, 8]])
     expect(ramp(20)).toEqual([])
+  })
+
+  it("starts at the exercise's own bar", () => {
+    // A 25 kg trap bar: 40% of 60 kg would be lighter than the bar.
+    expect(ramp(60, { bar: 25 })[0]).toEqual([25, 8])
+    expect(ramp(25, { bar: 10 })).toEqual([
+      [12.5, 8],
+      [17.5, 5],
+    ])
   })
 
   it('needs one set for a light weight and none below it', () => {
@@ -84,7 +95,7 @@ describe('warmUpOffer', () => {
     })),
   })
   const count = (slots: WarmUpSlot[], index: number) =>
-    warmUpOffer({ slots, index, unit: 'kg', step: 2.5 }).length
+    warmUpOffer({ slots, index, unit: 'kg', step: 2.5, bar: 20 }).length
 
   it('offers fewer sets for a second exercise of the same muscle', () => {
     const slots = [slot('bench'), slot('incline'), slot('row', { muscle: 'back' })]

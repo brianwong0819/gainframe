@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M8 waits for bw's check of its screens and M9 is complete. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** M1-18, the last in the "Next batch" in `docs/ROADMAP.md` (it does not wait on bw).
-- **Last updated:** 2026-12-22 (M9-14)
+- **Current task:** none. M1-18 closed the "Next batch" in `docs/ROADMAP.md`; next is a short review that picks the following batch, since every other open task waits on bw.
+- **Last updated:** 2026-12-22 (M1-18)
 
 ## Now
 
@@ -20,6 +20,7 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 
 ## Follow-ups (noticed, not in scope yet)
 
+- The plate sizes (M1-18) are fixed in `domainConfig.plates`. If bw's gym lacks the 15 kg plate or loads with 25 kg ones, make the set a setting.
 - Five of the eight plan templates give calves or core that they train directly under 5 sets a week, so the plan page (M9-14) offers a set more right after a template is copied. Raise those sets in `plan-templates.ts`, with the sets and the session length checked again.
 - An exercise twice in a plan day (heavy, then light; M9-12): both slots prefill from the first slot's sets of last time, and one progression is worked out over both. Pair the slots by their order when last time had as many, keeping a superset split by a swap in one piece; then the light slot starts light. Worth a task if bw's plan has such a day.
 - A workout given up after its warm-up still moves the plan on to its next day (`nextPlanDay`); the advice rules ignore such a workout since M9-12.

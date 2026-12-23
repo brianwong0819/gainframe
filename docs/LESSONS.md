@@ -97,6 +97,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-098 · 2026-12-23 · workout · Plates that made none of the weights the stepper offers
+- **What happened:** `/code-review` of M1-18 found that with a barbell step of 10 lb no weight the stepper reaches could be loaded, and that the warm-ups offered for a trap bar were lighter than the bar.
+- **Root cause:** the plan's rule "the smallest plate follows the weight step" assumed that the bar is a multiple of the step, which a 45 lb bar is not of 10 lb. The fixtures used only the default steps. The bar became a value per exercise while the warm-up rule still read the standard one.
+- **Fix:** M1-18: a coarse step takes no plate away, and `warmUpOffer` takes the exercise's own bar.
+- **Prevention:** `plate-load.test.ts` loads every weight the stepper stops at for each step the plates can make; `warm-up.test.ts` has a bar heavier than the standard one. "Tests" in `docs/conventions.md`: a rule about a weight on screen is tested at every step the settings offer.
+- **Status:** guarded
+
 ### L-097 · 2026-12-22 · ci · A new test was called passing without its result being read
 - **What happened:** the first CI run of M9-14 failed on the plan page's part of `layout-shift.spec.ts`, which the PR listed as passing. Its locator matched nothing, and once that was fixed the test still passed with the page's `SettleGate` removed.
 - **Root cause:** the local run printed only the end of a long list of failures expected without the dev-only pages, and the new failure was above the cut. The sampler also looked only at certain wrappers, so it never saw the plan's days.

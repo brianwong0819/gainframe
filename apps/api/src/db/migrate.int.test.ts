@@ -25,6 +25,7 @@ describe('migrations (real Postgres)', () => {
       'client_error_counts',
       'deleted_users',
       'dismissals',
+      'exercise_bars',
       'exercise_units',
       'exercises',
       'fact_corrections',

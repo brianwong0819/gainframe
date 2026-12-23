@@ -171,7 +171,14 @@ describe('last time and the sets it prefills', () => {
       for (const exercise of loaded) {
         const [last] = performances(all, exercise.id, addDays(TODAY, 1))
         const sets = withoutWarmUps(last?.sets ?? []).map((set) => ({ ...set, completedAt: null }))
-        const offer = shared.warmUpOffer({ slots: [{ exercise, sets }], index: 0, ...exercise })
+        const { id, unit } = exercise
+        const bar = shared.exerciseBar(id, exercise, unit, { kg: {}, lb: {} })?.weight ?? 0
+        const offer = shared.warmUpOffer({
+          slots: [{ exercise, sets }],
+          index: 0,
+          ...exercise,
+          bar,
+        })
         for (const { weightKg } of offer) {
           expect(weightKg, exercise.key).toBeGreaterThan(0)
           expect(weightKg, exercise.key).toBeLessThan(sets[0]?.weightKg ?? 0)
@@ -946,6 +953,7 @@ describe('the list of rules', () => {
     ...(['stepCardioExtra', 'parseCardioExtra', 'nextStepChoice'] as const),
     // Settings, targets and a user's stored choices.
     ...(['weightStepFor', 'latestWeightSteps', 'latestProgressionSetting'] as const),
+    ...(['latestBarWeights', 'exerciseBar', 'availablePlates', 'platesPerSide'] as const),
     ...(['latestCorrections', 'withCorrection', 'dismissedThisWeek'] as const),
     ...(['estimateTargets', 'targetFromMaintenance', 'dailyProteinG', 'targetRate'] as const),
     ...(['targetRange', 'rateStatus', 'currentLighterWeek', 'newLighterWeek'] as const),

@@ -85,6 +85,7 @@ describe('exportData', () => {
       'bodyMeasurements',
       'bodyMetrics',
       'dismissals',
+      'exerciseBars',
       'exerciseUnits',
       'exercises',
       'factCorrections',

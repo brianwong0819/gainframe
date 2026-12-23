@@ -6,6 +6,7 @@ import {
   bodyMetricSchema,
   dismissalSchema,
   exerciseSchema,
+  exerciseBarSchema,
   exerciseUnitSchema,
   factCorrectionSchema,
   foodSchema,
@@ -201,6 +202,7 @@ export function createRepositories(db: GainframeDb, now: () => Date = () => new 
       bodyMeasurementSchema,
     ),
     lighterWeeks: repository(context, 'lighterWeeks', db.lighterWeeks, lighterWeekSchema),
+    exerciseBars: repository(context, 'exerciseBars', db.exerciseBars, exerciseBarSchema),
   }
 }
 
