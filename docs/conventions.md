@@ -55,6 +55,7 @@ Short on purpose. If a rule here is enforceable by ESLint, TypeScript or CI, it 
   - Offline is a server the test owns being shut down (`e2e/site-server.ts`); in WebKit `context.setOffline` and `context.route` also block navigations the service worker would answer (L-033).
   - On a page made of cards from several features (Today, Progress), locate an element inside its card (a `section` filtered by its heading), not by its label on the whole page: another card may use the same label (L-058).
   - Reload the page after seeding it with `put` (`e2e/seed.ts`): Dexie does not see that write and may answer from its cache (L-093).
+  - A new screen or card has one test that reaches it by taps from a tab on an empty app, not by `goto`: the way in may depend on data a new user lacks (L-099).
   - Run a new or changed spec locally with `--repeat-each 5` before pushing (L-024), and the `@timing` specs of a page whose reads changed, with one worker (L-093).
   - Read the result line of each new or changed test, not only the end of the run, and see it fail once without the code it guards (L-097).
   - A spec that fails and then passes on a re-run is a defect, not noise: log its requests and navigations (`page.on('request')`, `framenavigated`, `load`) to find what differed before changing the test (L-041).

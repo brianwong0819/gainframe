@@ -97,6 +97,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-099 · 2026-12-23 · ui · A shipped feature that a new user could not reach
+- **What happened:** bw could not find the body measurements on the iPhone. The card was on `/progress/weight`, but the Progress page's weight card opens that page only from the seventh weigh-in on; its first-days version had no link.
+- **Root cause:** the e2e tests opened the page with `goto`, and the screenshots used the sample, whose eight weeks of weigh-ins show the linked card. Nobody walked the path from a tab with little data.
+- **Fix:** the card is also on the Progress page, and the first-days weight card links to the weight page.
+- **Prevention:** `e2e/measurements.spec.ts` starts on an empty Today and reaches the card and the weight page by taps only. "Tests" in `docs/conventions.md`: a new screen or card has one test that gets there by taps from a tab with no data.
+- **Status:** guarded
+
 ### L-098 · 2026-12-23 · workout · Plates that made none of the weights the stepper offers
 - **What happened:** `/code-review` of M1-18 found that with a barbell step of 10 lb no weight the stepper reaches could be loaded, and that the warm-ups offered for a trap bar were lighter than the bar.
 - **Root cause:** the plan's rule "the smallest plate follows the weight step" assumed that the bar is a multiple of the step, which a 45 lb bar is not of 10 lb. The fixtures used only the default steps. The bar became a value per exercise while the warm-up rule still read the standard one.

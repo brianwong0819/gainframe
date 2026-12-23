@@ -179,3 +179,21 @@ test("the sample's four changes fit the gain card", async ({ page }) => {
   await expect(card.getByRole('term')).toHaveText(['体重', '手臂', '胸', '腰'])
   expect(await card.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0)
 })
+
+// The way in must not wait for the seven weigh-ins of the average (L-099).
+test('an empty app leads to the measurements and the weight page by taps', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: /^进度/ }).click()
+  await expect(page).toHaveURL(/\/progress$/)
+  const card = cardOf(page)
+  await card.getByRole('button', { name: '记围度' }).click()
+  const sheet = page.getByRole('dialog', { name: '记围度' })
+  await sheet.getByRole('button', { name: '左臂加' }).click()
+  await sheet.getByRole('button', { name: '记下 1 个部位' }).click()
+  await expect(sheet).toBeHidden()
+  await expect(card.getByRole('button', { name: /^左臂/ })).toContainText('30.0 cm')
+
+  await page.getByRole('link', { name: '体重', exact: true }).click()
+  await expect(page).toHaveURL(/\/progress\/weight$/)
+  await expect(card.getByRole('button', { name: /^左臂/ })).toContainText('30.0 cm')
+})
