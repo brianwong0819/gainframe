@@ -14,6 +14,7 @@ import { deviceTimeZone } from '@/i18n/time-zone'
 import { Chevron } from '@/ui/chevron'
 import { Pressable, PressableLink } from '@/ui/pressable'
 import { Toast } from '@/ui/toast'
+import { useIdFromHash } from '@/ui/use-id-from-hash'
 import { WideColumns } from '@/ui/wide-columns'
 
 import { formatDay } from '../history/dates'
@@ -26,6 +27,7 @@ import { MealOffer } from './meal-offer'
 import { AiLockedNote, useAiAccess } from './ai-access'
 import { setPendingPhoto } from './photo'
 import { PhotoPicker } from './photo-picker'
+import { TARGETS_HASH } from './targets-link'
 import { TargetsSheet } from './targets-sheet'
 
 const readTargets = () => currentTargets(db)
@@ -47,6 +49,15 @@ export function FoodScreen() {
     setOpenedDay(hashDay)
     if (hashDay !== undefined) setDate(hashDay ?? today)
   }
+  // `/food#targets` opens the targets sheet; closing it drops the fragment, so
+  // coming back to this entry does not open it again.
+  const wantsTargets = useIdFromHash() === TARGETS_HASH
+  const [openedTargets, setOpenedTargets] = useState(false)
+  const [editingTargets, setEditingTargets] = useState(false)
+  if (wantsTargets !== openedTargets) {
+    setOpenedTargets(wantsTargets)
+    if (wantsTargets) setEditingTargets(true)
+  }
   // Undefined until React has hydrated the page: a tap before that would be lost.
   const canStep = hashDay !== undefined
   const pastDay = date < today ? date : null
@@ -56,7 +67,6 @@ export function FoodScreen() {
   const kept = useLiveQuery(readKept) ?? []
   const targets = useLiveQuery(readTargets)
   const aiAccess = useAiAccess()
-  const [editingTargets, setEditingTargets] = useState(false)
   const [logged, setLogged] = useState<{ id: string; message: string } | null>(null)
   const dismissToast = useCallback(() => {
     setLogged(null)
@@ -178,6 +188,7 @@ export function FoodScreen() {
             open={editingTargets}
             onClose={() => {
               setEditingTargets(false)
+              if (wantsTargets) router.replace('/food')
             }}
           />
         </>

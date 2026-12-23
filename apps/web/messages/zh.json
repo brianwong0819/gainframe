@@ -592,7 +592,7 @@
   "settings": {
     "title": "设置",
     "diagnostics": "诊断",
-    "diagnosticsHint": "版本、存储、备份、错误记录和清空数据",
+    "diagnosticsHint": "导出和导入记录、错误记录、清空数据",
     "weightSteps": "每次加多少",
     "weightStepsHint": "加减的重量，和要不要自动加重量",
     "account": "登录并备份",
@@ -1246,7 +1246,7 @@
     "weightNeedMore": "再记 {count} 天，就能算出 7 日平均和每周涨了多少。",
     "weightChartLabel": "近 12 周体重的 7 日平均和目标范围",
     "logToday": "记今天体重",
-    "rowHint": "体重、围度、力量、训练量和蛋白质的变化",
+    "rowHint": "体重、围度、力量、训练量、蛋白质和热量的变化",
     "foodCheck": {
       "heading": "和饮食对一下",
       "source": "来自饮食记录",
@@ -1417,8 +1417,8 @@
       "backToRecent": "回到近 7 天"
     },
     "protein": {
-      "title": "蛋白质",
-      "heading": "蛋白质 · 近 14 天",
+      "title": "蛋白质和热量",
+      "heading": "蛋白质和热量 · 近 14 天",
       "metOf": "/ {logged} 天达标",
       "chartLabel": "每天的蛋白质和目标线，{logged} 天里 {met} 天达标",
       "energyChartLabel": "每天的热量和目标线",
@@ -2152,9 +2152,9 @@
       "bodyWeight": "最近 14 天的体重"
     },
     "separator": "、",
-    "profileHint": "在饮食页打开「每日目标」，点「帮我算」就能填。",
+    "profileHint": "在「每日目标」里点「帮我算」就能填。",
     "weighInHint": "记一次体重就可以。",
-    "profile": "去饮食页",
+    "profile": "去填",
     "weighIn": "去记体重",
     "outsideAges": "只有 14 到 75 岁选手的数据，暂时没法比较。",
     "next": "估算 1RM 到 {e1rm}，就超过 {share}。"

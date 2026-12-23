@@ -97,6 +97,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-101 · 2026-12-23 · ui · More features were built and hard to find
+- **What happened:** after L-099 a review followed every link from Today on an empty device, after one workout and with the sample. "What it knows about you" opened only from the end of "Since day one", which itself needs a finished workout, although its facts can be filled in by hand on the first day. The verdict "is the gain muscle?" showed only on the weight page, not where the measurements are now logged. The page with the energy chart was called "Protein". "Set targets" and the strength standing's "fill in your sex and birth year" led to the Food tab and left the user to find the sheet.
+- **Root cause:** each feature was attached to the page it was built with, and L-099's test covers only the feature it was written for.
+- **Fix:** PR `m4/findable-features`: a row and a card on Progress, names that say what is on the page, and `/food#targets`.
+- **Prevention:** `e2e/reachable.spec.ts` fails when a page has no link leading to it, empty or with data, unless the page is listed there with the reason.
+- **Status:** guarded for pages, documented for cards within a page (L-099's rule)
+
 ### L-100 · 2026-12-23 · ui · "Previous day" on the Food tab did nothing when tapped right after the page opened
 - **What happened:** after #394 merged, main's device run failed once on iPhone 17 Pro Max: the test opened `/food`, tapped "前一天" and stayed on today. The deploy was held back.
 - **Root cause:** the class of L-028 and L-043. The arrows are prerendered and enabled before React attaches their handlers, so an early tap is lost. The rule covered only buttons that write. Reproduced in Chromium with the chunks delayed by 400 ms; the CI failure itself is consistent with it but its trace could not be read.

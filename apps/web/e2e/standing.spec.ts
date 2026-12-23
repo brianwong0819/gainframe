@@ -129,7 +129,10 @@ test('the standing asks for what is missing, then places the lift in its group',
   await page.goto(`/progress/exercise#${BENCH}`)
   const standing = standingOf(page)
   await expect(standing).toContainText('补上性别、出生年份、最近 14 天的体重')
-  await expect(standing.getByRole('link', { name: '去饮食页' })).toHaveAttribute('href', /^\/food/)
+  await expect(standing.getByRole('link', { name: '去填' })).toHaveAttribute(
+    'href',
+    '/food#targets',
+  )
 
   await putBody(page, 3)
   await page.reload()

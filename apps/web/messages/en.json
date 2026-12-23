@@ -592,7 +592,7 @@
   "settings": {
     "title": "Settings",
     "diagnostics": "Diagnostics",
-    "diagnosticsHint": "Version, storage, backup, error log and clearing data",
+    "diagnosticsHint": "Export and import records, error log, clear data",
     "weightSteps": "Weight steps",
     "weightStepsHint": "How much + and − add, and automatic weight increases",
     "account": "Sign in and back up",
@@ -1246,7 +1246,7 @@
     "weightNeedMore": "{count, plural, one {Log # more day} other {Log # more days}} to see your 7-day average and weekly change.",
     "weightChartLabel": "Body weight 7-day average and target range over 12 weeks",
     "logToday": "Log today's weight",
-    "rowHint": "Weight, measurements, strength, volume and protein over time",
+    "rowHint": "Weight, measurements, strength, volume, protein and energy over time",
     "foodCheck": {
       "heading": "Compare with the food log",
       "source": "From the food log",
@@ -1417,8 +1417,8 @@
       "backToRecent": "Back to the last 7 days"
     },
     "protein": {
-      "title": "Protein",
-      "heading": "Protein · last 14 days",
+      "title": "Protein and energy",
+      "heading": "Protein and energy · last 14 days",
       "metOf": "/ {logged} days on target",
       "chartLabel": "Daily protein against the target line: {met} of {logged} days on target",
       "energyChartLabel": "Daily energy against the target line",
@@ -2152,9 +2152,9 @@
       "bodyWeight": "body weight from the last 14 days"
     },
     "separator": ", ",
-    "profileHint": "On the Food tab, open Daily targets and tap “Work it out for me”.",
+    "profileHint": "In Daily targets, tap “Work it out for me”.",
     "weighInHint": "One weigh-in is enough.",
-    "profile": "Go to Food",
+    "profile": "Fill in",
     "weighIn": "Log body weight",
     "outsideAges": "The data covers lifters aged 14 to 75 only.",
     "next": "An estimated 1RM of {e1rm} passes {share}."
