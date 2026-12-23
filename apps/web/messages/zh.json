@@ -638,7 +638,7 @@
     "barLabel": "杆重",
     "barDown": "减轻杆重",
     "barUp": "加重杆重",
-    "platesUsed": "按 {plates} {unit} 的片来配。最小的片跟着设置里杠铃「每次加多少」。",
+    "platesUsed": "按 {plates} {unit} 的片来配。设置里杠铃「每次加多少」调得更小，会加上更小的片。",
     "separator": "、"
   },
   "weightSteps": {

@@ -10,6 +10,7 @@ import {
   easeBackHistory,
   type Equipment,
   type Exercise,
+  exerciseBar,
   exerciseLogType,
   fromKg,
   inLighterWeek,
@@ -55,6 +56,7 @@ import { createProgressionSettingStore } from './progression-settings'
 import type { Repositories } from './repositories'
 import type { GainframeDb } from './schema'
 import { createWeightStepStore } from './weight-steps'
+import { createBarWeightStore } from './bar-weights'
 import { createWeightUnitStore } from './weight-units'
 
 // One exercise slot of the active workout, as the screen shows it: its live sets
@@ -169,6 +171,7 @@ export function createWorkoutSession(
 ) {
   const weightUnits = createWeightUnitStore(db, repos)
   const weightSteps = createWeightStepStore(db, repos)
+  const barWeights = createBarWeightStore(db, repos)
   const progressionSettings = createProgressionSettingStore(db, repos)
   // The latest workout that has not ended. Only one is started at a time; if a
   // second ever appears (two devices after sync), the latest one is resumed.
@@ -273,6 +276,7 @@ export function createWorkoutSession(
   ): Promise<WarmUpValues[][]> {
     const units = await weightUnits.all()
     const steps = await weightSteps.all()
+    const bars = await barWeights.all()
     const all: WarmUpSlot[] = []
     for (const { slot, sets } of slots) {
       const exercise = builtIns.get(slot.exerciseId) ?? (await db.exercises.get(slot.exerciseId))
@@ -285,7 +289,8 @@ export function createWorkoutSession(
     return all.map(({ exercise }, index) => {
       const unit = units.get(exercise.id) ?? 'kg'
       const step = weightStepFor(exercise.equipment, unit, steps)
-      return warmUpOffer({ slots: all, index, unit, step })
+      const bar = exerciseBar(exercise.id, exercise, unit, bars)?.weight ?? 0
+      return warmUpOffer({ slots: all, index, unit, step, bar })
     })
   }
 
@@ -385,6 +390,7 @@ export function createWorkoutSession(
     db.exercises,
     db.exerciseUnits,
     db.weightSteps,
+    db.exerciseBars,
     db.progressionSettings,
     db.lighterWeeks,
   ]

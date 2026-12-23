@@ -48,9 +48,9 @@ export const domainConfig = {
     choices: { kg: [10, 15, 20, 25], lb: [25, 35, 45, 55] },
     step: { kg: 1, lb: 5 },
   },
-  // Plate sizes, largest first: those of a typical gym, then smaller ones used
-  // only when the barbell's weight step needs them. A 25 kg plate is left out:
-  // many gyms have none, and 20 + 5 can be loaded everywhere.
+  // Plate sizes, largest first: those of a typical gym, then smaller ones, one
+  // of which joins when the barbell's weight step needs it. A 25 kg plate is
+  // left out: many gyms have none, and 20 + 5 can be loaded everywhere.
   plates: {
     kg: { usual: [20, 15, 10, 5, 2.5, 1.25], small: [1, 0.5, 0.25] },
     lb: { usual: [45, 35, 25, 10, 5, 2.5], small: [1.25, 1, 0.5, 0.25] },

@@ -638,7 +638,7 @@
     "barLabel": "Bar weight",
     "barDown": "Lighter bar",
     "barUp": "Heavier bar",
-    "platesUsed": "Worked out with {plates} {unit} plates. The smallest follows the barbell’s weight step in Settings.",
+    "platesUsed": "Worked out with {plates} {unit} plates. A finer barbell weight step in Settings adds a smaller plate.",
     "separator": ", "
   },
   "weightSteps": {

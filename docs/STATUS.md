@@ -20,7 +20,6 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 
 ## Follow-ups (noticed, not in scope yet)
 
-- Warm-up sets (M9-09) still start at the standard 20 kg or 45 lb bar, not at the exercise's own bar (M1-18), so an EZ-bar curl may warm up heavier than it needs to. Pass the bar from `exerciseBar` to `warmUpRamp`.
 - The plate sizes (M1-18) are fixed in `domainConfig.plates`. If bw's gym lacks the 15 kg plate or loads with 25 kg ones, make the set a setting.
 - Five of the eight plan templates give calves or core that they train directly under 5 sets a week, so the plan page (M9-14) offers a set more right after a template is copied. Raise those sets in `plan-templates.ts`, with the sets and the session length checked again.
 - An exercise twice in a plan day (heavy, then light; M9-12): both slots prefill from the first slot's sets of last time, and one progression is worked out over both. Pair the slots by their order when last time had as many, keeping a superset split by a swap in one piece; then the light slot starts light. Worth a task if bw's plan has such a day.

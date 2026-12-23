@@ -59,16 +59,16 @@ export function exerciseBar(
 }
 
 /**
- * The plate sizes to load with, largest first. The smallest is the largest
- * known plate that a pair of still fits in the barbell's weight step, so a gym
- * whose bar goes up by 5 kg is never told to use 1.25 kg plates. Plates smaller
- * than the usual set count only when the step asks for them.
+ * The plate sizes to load with, largest first: the usual ones, and a smaller
+ * one when the barbell's weight step is finer than a pair of the smallest usual
+ * plate. A coarser step takes none away: the stepper stops at multiples of the
+ * step, and on a 45 lb bar a multiple of 10 lb needs the 2.5 lb plate.
  */
 export function availablePlates(unit: WeightUnit, step: number): number[] {
   const { usual, small }: Record<'usual' | 'small', readonly number[]> = plateSizes[unit]
-  const known = [...usual, ...small]
-  const smallest = known.find((plate) => plate * 2 <= step + 1e-9) ?? Math.min(...known)
-  return known.filter((plate) => plate === smallest || (plate > smallest && usual.includes(plate)))
+  if (usual.some((plate) => plate * 2 <= step)) return [...usual]
+  const finest = small.find((plate) => plate * 2 <= step) ?? Math.min(...small)
+  return [...usual, finest]
 }
 
 export type PlateLoad =

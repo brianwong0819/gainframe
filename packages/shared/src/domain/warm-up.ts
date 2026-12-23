@@ -9,8 +9,8 @@ export type WarmUpValues = Pick<WorkoutSet, 'weightKg' | 'reps'>
 /**
  * The warm-up sets before a first working set of `workingKg`, lightest first:
  * shares of the working weight (`domainConfig.warmUp.ramps`), each rounded down
- * to the weight step, at least the empty bar on a barbell, and always lighter
- * than the working weight. Empty for a light weight, which needs none. A
+ * to the weight step, at least the empty bar (`bar`, 0 without one), and always
+ * lighter than the working weight. Empty for a light weight, which needs none. A
  * bodyweight exercise with added load warms up without the load. `muscleWarm`
  * takes the shorter ramp.
  */
@@ -19,9 +19,10 @@ export function warmUpRamp(input: {
   equipment: Equipment
   unit: WeightUnit
   step: number
+  bar: number
   muscleWarm: boolean
 }): WarmUpValues[] {
-  const { workingKg, equipment, unit, step } = input
+  const { workingKg, equipment, unit, step, bar } = input
   const { ramps, bodyweightReps } = domainConfig.warmUp
   const ramp = ramps.findLast(({ fromKg: least }) => workingKg >= least)
   const shares = input.muscleWarm ? ramp?.warm : ramp?.cold
@@ -30,7 +31,7 @@ export function warmUpRamp(input: {
     return input.muscleWarm ? [] : [{ weightKg: 0, reps: bodyweightReps }]
   }
   const working = fromKg(workingKg, unit)
-  const least = equipment === 'barbell' ? domainConfig.bars.standard[unit] : step
+  const least = Math.max(bar, step)
   const sets: WarmUpValues[] = []
   let heaviest = 0
   for (const { share, reps } of shares) {
@@ -54,7 +55,8 @@ export interface WarmUpSlot {
 
 /**
  * The warm-up sets to offer for one exercise of a workout (M9-09), from the
- * weight of its first set. `slots` are the workout's exercises in order. None
+ * weight of its first set and its bar. `slots` are the workout's exercises in
+ * order. None
  * once a set is done or a warm-up is there, without a weight, for a timed or
  * cardio exercise, and for an exercise that an earlier slot already covers.
  *
@@ -66,8 +68,10 @@ export function warmUpOffer(input: {
   index: number
   unit: WeightUnit
   step: number
+  // The weight of the bar in `unit` (`exerciseBar`), 0 without one.
+  bar: number
 }): WarmUpValues[] {
-  const { slots, index, unit, step } = input
+  const { slots, index, unit, step, bar } = input
   const slot = slots[index]
   const first = slot?.sets[0]
   if (slot === undefined || first === undefined || first.weightKg <= 0) return []
@@ -87,6 +91,7 @@ export function warmUpOffer(input: {
     equipment: slot.exercise.equipment,
     unit,
     step,
+    bar,
     muscleWarm: before.some(({ exercise }) => exercise.muscle === slot.exercise.muscle),
   })
 }

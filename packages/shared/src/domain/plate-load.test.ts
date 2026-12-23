@@ -59,12 +59,26 @@ describe('platesPerSide', () => {
 })
 
 describe('availablePlates', () => {
-  it("ends with the plate that makes the barbell's step", () => {
+  it('adds a smaller plate only for a step the usual ones cannot make', () => {
     expect(KG).toEqual([20, 15, 10, 5, 2.5, 1.25])
     expect(LB).toEqual([45, 35, 25, 10, 5, 2.5])
-    expect(availablePlates('kg', 5)).toEqual([20, 15, 10, 5, 2.5])
+    expect(availablePlates('kg', 5)).toEqual(KG)
     expect(availablePlates('kg', 1)).toEqual([20, 15, 10, 5, 2.5, 1.25, 0.5])
     expect(availablePlates('lb', 2.5)).toEqual([45, 35, 25, 10, 5, 2.5, 1.25])
+  })
+
+  it('loads every weight the stepper stops at, for steps the plates can make', () => {
+    const loads = [
+      ...[2.5, 5].map((step) => ({ unit: 'kg' as const, bar: 20, step })),
+      { unit: 'kg' as const, bar: 7.5, step: 5 },
+      ...[2.5, 5, 10].map((step) => ({ unit: 'lb' as const, bar: 45, step })),
+    ]
+    for (const { unit, bar, step } of loads) {
+      const plates = availablePlates(unit, step)
+      for (let total = Math.ceil(bar / step) * step; total <= 200; total += step) {
+        expect(platesPerSide(total, bar, plates).kind, `${String(total)} ${unit}`).toBe('exact')
+      }
+    }
   })
 
   it('stops at the smallest known plate for a finer step', () => {

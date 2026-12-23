@@ -58,7 +58,7 @@ test('the plates follow the weight, the bar and the unit', async ({ page }) => {
   await expect(plateRow(page)).toContainText('45 + 25 + 2.5')
 })
 
-test('the smallest plate follows the weight step of the barbell', async ({ page }) => {
+test('a finer weight step of the barbell adds a smaller plate', async ({ page }) => {
   const at = Date.parse('2026-11-01T00:00:00Z')
   const instant = new Date(at).toISOString()
   await start(page, BENCH, {
@@ -71,12 +71,12 @@ test('the smallest plate follows the weight step of the barbell', async ({ page 
         deletedAt: null,
         equipment: 'barbell',
         weightUnit: 'kg',
-        step: 5,
+        step: 1,
       },
     ],
   })
-  await setWeight(page, '62.5')
-  await expect(plateRow(page)).toContainText('只能配 60 或 65')
+  await setWeight(page, '61')
+  await expect(plateRow(page)).toContainText('20 + 0.5')
 })
 
 test('a Smith machine asks for its bar once', async ({ page }) => {
