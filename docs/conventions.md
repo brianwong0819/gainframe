@@ -27,7 +27,7 @@ Short on purpose. If a rule here is enforceable by ESLint, TypeScript or CI, it 
 - Local UI state with `useState`/`useReducer`; cross-screen state (active workout, rest timer) in one small store per concern. No global state library.
 - State that belongs to the workout rather than to one screen (the wake lock, the rest alarm) lives in the tabs layout and follows the workout's row in Dexie, from its start to its end, never a page component's lifetime (L-064).
 - Unexpected errors are recorded through `src/diagnostics`, never `console.*` (which nobody can read on the iPhone).
-- The static export prerenders every control, so it is visible before React attaches its handlers. A button that writes (create, start, add) renders only once the data it acts on has loaded; every new screen with such a button gets an e2e test that delays the JavaScript chunks and taps at once (L-028, L-043).
+- The static export prerenders every control, so it is visible before React attaches its handlers. A button that writes (create, start, add) renders only once the data it acts on has loaded; every new screen with such a button gets an e2e test that delays the JavaScript chunks and taps at once (L-028, L-043). A button that only changes what the page shows (the previous day) is drawn disabled until the page is hydrated (L-100).
 - Every interactive element is keyboard- and screen-reader-accessible (Radix where it applies). Tap targets ≥ 44×44 px.
 - All user-facing text through next-intl. Numbers and dates formatted with `Intl` using the user's locale.
 

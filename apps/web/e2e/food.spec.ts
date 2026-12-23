@@ -80,6 +80,17 @@ test('a meal forgotten yesterday is logged from that day and counts for it', asy
   await expect(page.getByText('今天还没有记录饮食。')).toBeVisible()
 })
 
+// The prerendered day buttons show before React attaches their handlers (L-028).
+test('the previous day opens even when tapped as soon as its button shows', async ({ page }) => {
+  await page.route(/\/_next\/static\/chunks\/.+\.js$/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 400))
+    await route.continue()
+  })
+  await page.goto('/food', { waitUntil: 'commit' })
+  await page.getByRole('button', { name: '前一天' }).click()
+  await expect(page.getByText('这一天没有记录饮食。')).toBeVisible()
+})
+
 // ROADMAP M3-11: a search also lists the bundled food table, one tap adding a serving.
 test('a search finds a food table entry, and one tap adds its serving', async ({ page }) => {
   await page.goto('/food/add')
