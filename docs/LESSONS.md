@@ -107,6 +107,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-103 · 2026-12-23 · ui · The add-exercise sheet kept the day's old name
+- **What happened:** after #399 merged, main's device run failed on iPhone SE: a test renamed a plan's day to "推", opened the sheet and never found "加入「推」". The deploy was held back. #399 had not touched this code.
+- **Root cause:** the sheet stored the whole day row when it opened. The new name is saved asynchronously, so a sheet opened right after typing showed the old name until it was closed. Reproduced in Chromium by renaming and opening in one task; the CI failure is consistent with it, but its trace could not be read.
+- **Fix:** the sheet looks the day up in the live plan by its id.
+- **Prevention:** `e2e/plans.spec.ts` renames and opens in one task; "React" in `docs/conventions.md` has the rule.
+- **Status:** guarded for the plan editor, documented for other sheets
+
 ### L-102 · 2026-12-23 · ui · A page opened by its address showed the wrong meal and dropped typed text
 - **What happened:** M7-17 found that at noon `/food/describe` showed "早餐" as picked while the meal was logged as lunch, and that text typed right after the page appeared was cleared. `/food/add` had the first fault and the exercise search the second. Both were reproduced by tests before the fix.
 - **Root cause:** the static export draws a page at build time. React does not correct an attribute that differs while it hydrates, so a choice worked out from the clock kept the build's hour. A controlled field keeps early text through hydration, but the next render puts the empty state back.
