@@ -58,8 +58,6 @@ export function FoodScreen() {
     setOpenedTargets(wantsTargets)
     if (wantsTargets) setEditingTargets(true)
   }
-  // Undefined until React has hydrated the page: a tap before that would be lost.
-  const canStep = hashDay !== undefined
   const pastDay = date < today ? date : null
   const readDay = useCallback(() => foodDay(db, date), [date])
   const day = useLiveQuery(readDay)
@@ -98,8 +96,8 @@ export function FoodScreen() {
           </p>
         </div>
         <div className="flex">
-          {dayButton(-1, t('previousDay'), !canStep)}
-          {dayButton(1, t('nextDay'), !canStep || date >= today)}
+          {dayButton(-1, t('previousDay'), false)}
+          {dayButton(1, t('nextDay'), date >= today)}
         </div>
       </header>
       {day !== undefined && targets !== undefined && (

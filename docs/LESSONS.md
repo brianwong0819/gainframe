@@ -86,7 +86,7 @@ Checked at the review after M1-18 (2026-12-23), covering L-093 to L-101:
 | Rules over an awkward log, shares that do not divide evenly | L-094, L-096 | guarded by `awkward-log.test.ts` and `plan-fit.test.ts` |
 | Spacing classes outside the scale | L-095 | guarded by `spacing.test.ts` |
 | A feature nobody can find | L-099, L-101 | "Tests" in `docs/conventions.md` (pages guarded by `e2e/reachable.spec.ts`) |
-| A tap before hydration | L-100 | "React" in `docs/conventions.md`; the guard for every page comes with M7-17 |
+| A tap before hydration | L-100 | "React" in `docs/conventions.md` (guarded on every page by `e2e/first-tap.spec.ts`) |
 
 ## How to write a lesson
 
@@ -118,7 +118,7 @@ _Newest first._
 - **What happened:** after #394 merged, main's device run failed once on iPhone 17 Pro Max: the test opened `/food`, tapped "前一天" and stayed on today. The deploy was held back.
 - **Root cause:** the class of L-028 and L-043. The arrows are prerendered and enabled before React attaches their handlers, so an early tap is lost. The rule covered only buttons that write. Reproduced in Chromium with the chunks delayed by 400 ms; the CI failure itself is consistent with it but its trace could not be read.
 - **Fix:** the arrows are disabled until the page is hydrated.
-- **Prevention:** a delayed-chunk test in `e2e/food.spec.ts`, and "React" in `docs/conventions.md` now covers buttons that only change the view. The other pages with such buttons are listed in the follow-ups of `docs/STATUS.md`.
+- **Prevention:** a delayed-chunk test in `e2e/food.spec.ts`, and "React" in `docs/conventions.md` now covers buttons that only change the view. Since M7-17 `<Pressable>` itself waits for hydration, and `e2e/first-tap.spec.ts` fails on any built page with an enabled button.
 - **Status:** guarded
 
 ### L-099 · 2026-12-23 · ui · A shipped feature that a new user could not reach

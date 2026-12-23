@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
+import { delayScripts } from './loaded.ts'
 import { DAY_MS, put, signInAs, uuidv7 } from './seed.ts'
 
 // ROADMAP M3-02: the daily targets are set on the Food tab, from the day card.
@@ -82,10 +83,7 @@ test('a meal forgotten yesterday is logged from that day and counts for it', asy
 
 // The prerendered day buttons show before React attaches their handlers (L-028).
 test('the previous day opens even when tapped as soon as its button shows', async ({ page }) => {
-  await page.route(/\/_next\/static\/chunks\/.+\.js$/, async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, 400))
-    await route.continue()
-  })
+  await delayScripts(page)
   await page.goto('/food', { waitUntil: 'commit' })
   await page.getByRole('button', { name: '前一天' }).click()
   await expect(page.getByText('这一天没有记录饮食。')).toBeVisible()
@@ -140,10 +138,7 @@ test('an edited food table entry is used from then on and can be restored', asyn
 
 // The prerendered dock shows before React attaches its handlers (L-028).
 test('"新建食物" opens its sheet even when tapped as soon as it shows', async ({ page }) => {
-  await page.route(/\/_next\/static\/chunks\/.+\.js$/, async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, 400))
-    await route.continue()
-  })
+  await delayScripts(page)
   await page.goto('/food/add', { waitUntil: 'commit' })
   await page.getByRole('button', { name: '新建食物' }).click()
   await expect(page.getByRole('dialog', { name: '新建食物' }).getByLabel('名称')).toBeVisible()
