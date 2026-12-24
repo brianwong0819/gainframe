@@ -10,7 +10,6 @@ import {
   toLocalDate,
 } from '@gainframe/shared'
 import { useTranslations } from 'next-intl'
-import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
 import { db, workoutSession } from '@/db/client'
@@ -21,6 +20,7 @@ import type { WorkoutSummaryState } from '@/db/workout-summary'
 import type { ActiveWorkoutState } from '@/db/workout-session'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { Pressable } from '@/ui/pressable'
+import { useOpenPage } from '@/ui/use-open-page'
 
 import { UpNextCard, useUpNext } from '../plans/up-next-card'
 import { useActiveWorkout } from './active-workout'
@@ -72,7 +72,7 @@ export function useWorkoutOverview(): WorkoutOverview | undefined {
 // start the plan's next day, or start an empty workout when there is no plan.
 export function NextWorkout({ overview }: { overview: WorkoutOverview }) {
   const t = useTranslations('workout')
-  const router = useRouter()
+  const openPage = useOpenPage()
   const { active, upNext, history, custom, lighter } = overview
   if (active) return <ContinueCard state={active} custom={custom} />
   if (upNext) {
@@ -81,9 +81,10 @@ export function NextWorkout({ overview }: { overview: WorkoutOverview }) {
   }
   return (
     <Pressable
+      opensPage
       onClick={() => {
         void workoutSession.start(deviceTimeZone()).then(() => {
-          router.push('/workout/session')
+          openPage('/workout/session')
         })
       }}
       className="rounded-ctl bg-accent py-12 text-body font-semibold text-accent-ink"

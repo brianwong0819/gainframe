@@ -15,7 +15,6 @@ import {
   portionOf,
   searchByName,
 } from '@gainframe/shared'
-import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode, useEffect, useState } from 'react'
 
@@ -27,6 +26,7 @@ import { ChoiceGroup } from '@/ui/choice-group'
 import { Chevron } from '@/ui/chevron'
 import { Pressable } from '@/ui/pressable'
 import { useHydrated } from '@/ui/use-hydrated'
+import { useOpenPage } from '@/ui/use-open-page'
 
 import { useAiAccess } from './ai-access'
 import { AmountSheet, type FoodAmount } from './amount-sheet'
@@ -106,7 +106,7 @@ export function ManualEntry() {
   const tEstimate = useTranslations('estimate')
   const tFood = useTranslations('food')
   const locale = useLocale()
-  const router = useRouter()
+  const openPage = useOpenPage()
   const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 })
   const foods = useLiveQuery(readFoods)
   const saved = useLiveQuery(readSaved)
@@ -162,7 +162,7 @@ export function ManualEntry() {
         aiRaw: null,
       })),
     })
-    router.push(`/food${dayHash(logDay)}`)
+    openPage(`/food${dayHash(logDay)}`)
   }
 
   const row = (usual: NewFood, source: MealItemSource, edit: FoodToEdit) => {
@@ -324,9 +324,10 @@ export function ManualEntry() {
               description. */}
           {aiAccess === 'allowed' && (
             <Pressable
+              opensPage
               onClick={() => {
                 setPendingText(query.trim())
-                router.push(`/food/describe${dayHash(logDay)}`)
+                openPage(`/food/describe${dayHash(logDay)}`)
               }}
               className="flex items-center justify-between gap-12 rounded-group bg-surface px-16 py-12 text-left"
             >
@@ -378,6 +379,7 @@ export function ManualEntry() {
             {t('newFood')}
           </Pressable>
           <Pressable
+            opensPage
             disabled={chosen.length === 0 || saving}
             onClick={() => {
               void save()

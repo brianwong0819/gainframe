@@ -17,7 +17,6 @@ import {
   spreadKcal,
   toLocalDate,
 } from '@gainframe/shared'
-import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 
@@ -29,6 +28,7 @@ import { deviceTimeZone } from '@/i18n/time-zone'
 import { ChoiceGroup } from '@/ui/choice-group'
 import { Pressable } from '@/ui/pressable'
 import { Stepper } from '@/ui/stepper'
+import { useOpenPage } from '@/ui/use-open-page'
 
 import { AiConfidence } from './ai-confidence'
 import { formatShortDay } from '../history/dates'
@@ -103,7 +103,7 @@ export function EstimateConfirm({
   const t = useTranslations('estimate')
   const tFood = useTranslations('food')
   const locale = useLocale()
-  const router = useRouter()
+  const openPage = useOpenPage()
   const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 })
   const [oilSauce, setOilSauce] = useState<OilSauce>('usual')
   const [correcting, setCorrecting] = useState<{ index: number; item: ItemToCorrect } | null>(null)
@@ -257,7 +257,7 @@ export function EstimateConfirm({
       })),
       ...(kept === undefined ? {} : { pendingPhotoId: kept.id }),
     })
-    router.push(`/food${dayHash(logDay)}`)
+    openPage(`/food${dayHash(logDay)}`)
   }
 
   const afterToday = (day?.totals.proteinG ?? 0) + totals.proteinG
@@ -432,6 +432,7 @@ export function EstimateConfirm({
       />
       <div className="screen-dock flex">
         <Pressable
+          opensPage
           disabled={items.length === 0 || saving || refiguring}
           onClick={() => {
             void save()

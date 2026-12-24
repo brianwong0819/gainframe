@@ -19,6 +19,9 @@ export const soft: Transition = { type: 'spring', ...springs.soft }
 /** Press-down only (scale to 0.96); the release uses `pop`. */
 export const press: Transition = { type: 'tween', duration: 0.11, ease: [0.3, 0, 0.5, 1] }
 
+/** The release of a control that opens a page: at rest at once (use-open-page.ts). */
+export const instant: Transition = { duration: 0 }
+
 /** Colour and opacity changes. */
 export const fade: Transition = { type: 'tween', duration: 0.22, ease: [0.25, 0.1, 0.25, 1] }
 

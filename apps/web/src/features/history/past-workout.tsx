@@ -2,7 +2,6 @@
 
 import { type Exercise, exerciseLogType, numberSets } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
-import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
 import { db, repositories, weightUnits } from '@/db/client'
@@ -11,6 +10,7 @@ import type { WorkoutSummaryDetail } from '@/db/workout-summary'
 import { ConfirmButton } from '@/ui/confirm-button'
 import { Sheet } from '@/ui/sheet'
 import { SwipeRow } from '@/ui/swipe-row'
+import { useOpenPage } from '@/ui/use-open-page'
 
 import { exerciseName } from '../exercises/library'
 import { findExercise } from '../workout/exercise-info'
@@ -36,7 +36,7 @@ export function PastWorkout({ state }: { state: WorkoutSummaryDetail }) {
   const tWorkout = useTranslations('workout')
   const tKind = useTranslations('setKindShort')
   const locale = useLocale()
-  const router = useRouter()
+  const openPage = useOpenPage()
   const custom = useLiveQuery(allCustomExercises) ?? []
   const units = useLiveQuery(loadWeightUnits)
   const [swipedId, setSwipedId] = useState<string | null>(null)
@@ -95,7 +95,7 @@ export function PastWorkout({ state }: { state: WorkoutSummaryDetail }) {
           confirmLabel={t('deleteWorkoutConfirm', { sets: state.summary.setsDone })}
           onConfirm={() => {
             void repositories.workouts.remove(state.workout.id).then(() => {
-              router.push('/workout/history')
+              openPage('/workout/history')
             })
           }}
         />

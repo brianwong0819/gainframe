@@ -2,7 +2,6 @@
 
 import type { Exercise, WorkoutSummaryEntry } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
-import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
 import { db, planStore, workoutSession } from '@/db/client'
@@ -11,6 +10,7 @@ import type { UpNext } from '@/db/plans'
 import { useLiveQuery } from '@/db/use-live-query'
 import { Pressable } from '@/ui/pressable'
 import { Sheet } from '@/ui/sheet'
+import { useOpenPage } from '@/ui/use-open-page'
 
 import { exerciseName } from '../exercises/library'
 import { formatDay } from '../history/dates'
@@ -44,7 +44,7 @@ export function UpNextCard({
   const tWorkout = useTranslations('workout')
   const duration = useDurationText()
   const locale = useLocale()
-  const router = useRouter()
+  const openPage = useOpenPage()
   const custom = useLiveQuery(allCustomExercises) ?? []
   const [picking, setPicking] = useState(false)
   const { plan, day, n, days, items } = upNext
@@ -53,7 +53,7 @@ export function UpNextCard({
 
   const start = (write: Promise<unknown>) => {
     void write.then(() => {
-      router.push('/workout/session')
+      openPage('/workout/session')
     })
   }
   const startDay = (dayId: string) => {
@@ -94,6 +94,7 @@ export function UpNextCard({
         </p>
       )}
       <Pressable
+        opensPage
         onClick={() => {
           startDay(day.id)
         }}
@@ -113,6 +114,7 @@ export function UpNextCard({
           </Pressable>
         )}
         <Pressable
+          opensPage
           onClick={() => {
             start(workoutSession.start(deviceTimeZone()))
           }}
@@ -133,6 +135,7 @@ export function UpNextCard({
           {days.map((other, index) => (
             <li key={other.id} className="border-t border-line first:border-t-0">
               <Pressable
+                opensPage
                 onClick={() => {
                   setPicking(false)
                   startDay(other.id)
