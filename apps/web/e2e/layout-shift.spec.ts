@@ -65,7 +65,7 @@ test('Today and Progress show their cards in place with eight weeks of data', as
 
   await recordMoves(page)
   await page.reload()
-  await expect(page.getByRole('heading', { name: /^上周总结/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^上周总结/ })).toBeVisible()
   expect(await movesAfterLoad(page)).toEqual([])
 
   await page.goto('/progress')

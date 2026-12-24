@@ -70,7 +70,7 @@ When their day comes:
 
 | When | What should happen |
 |---|---|
-| Monday after 08:00 | "上周总结" arrives; the figures match last week and the Chinese reads naturally |
+| Monday after 08:00 | "上周总结" arrives as the first row of the card under the weight; the figures match last week and the Chinese reads naturally |
 | A day with 12 or more sets, and over a quarter of the protein still to eat | One protein notification between 18:00 and 21:00 (up to 23:00 if you usually train late) |
 | Breakfast, 05:00 to 11:00 | Once your usual breakfast is known, it is offered with the right foods and portions |
 | A muscle under 5 sets for two weeks | Today shows 训练量提醒, and the plan change it suggests makes sense |

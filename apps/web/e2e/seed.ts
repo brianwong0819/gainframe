@@ -114,3 +114,66 @@ export async function signInAs(page: Page, groups: string[], userId = 'e2e-user'
   )
   await page.reload()
 }
+
+/**
+ * A bulk whose weight stayed at 70 kg for the three weeks before `now` while
+ * the food log matched its 2,800 kcal target. Every fourth day holds only a
+ * lunch.
+ */
+export async function putFlatBulk(page: Page, now: number) {
+  const base = { userId: null, deletedAt: null }
+  const row = (at: Date) => {
+    const instant = at.toISOString()
+    return { ...base, id: uuidv7(at.getTime()), createdAt: instant, updatedAt: instant }
+  }
+  const set = new Date(now - 40 * DAY_MS)
+  const profiles = [
+    {
+      ...row(set),
+      proteinMode: 'fixed',
+      proteinValue: 140,
+      kcalTarget: 2800,
+      sex: null,
+      birthYear: null,
+      heightCm: null,
+      activityLevel: null,
+      phase: 'bulk',
+      timeZone: null,
+      kcalTargetSetAt: null,
+    },
+  ]
+  const bodyMetrics = []
+  const meals = []
+  const mealItems = []
+  for (let ago = 0; ago < 21; ago += 1) {
+    const at = new Date(now - ago * DAY_MS)
+    const localDate = at.toLocaleDateString('en-CA')
+    bodyMetrics.push({
+      ...row(at),
+      measuredAt: at.toISOString(),
+      localDate,
+      weightKg: 70,
+      bodyFatPct: null,
+      skeletalMuscleKg: null,
+      fatMassKg: null,
+      source: 'manual',
+    })
+    if (ago === 0) continue
+    for (const mealType of ago % 4 === 0 ? ['lunch'] : ['lunch', 'dinner']) {
+      const meal = { ...row(new Date(at.getTime() + 1)), localDate }
+      meals.push({ ...meal, eatenAt: meal.createdAt, mealType, name: null, photoKey: null })
+      mealItems.push({
+        ...row(new Date(at.getTime() + 2)),
+        mealId: meal.id,
+        position: 0,
+        name: 'Chicken rice',
+        grams: 500,
+        proteinG: 70,
+        kcal: 1400,
+        source: 'manual',
+        aiRaw: null,
+      })
+    }
+  }
+  await put(page, { profiles, bodyMetrics, meals, mealItems })
+}

@@ -131,7 +131,7 @@ test('two years of log never hold a page for long @timing', async ({ page, brows
   const main = page.getByRole('main')
   const visible = (locator: Locator) => () => expect(locator).toBeVisible({ timeout: 20_000 })
   const screens: { path: string; ready: () => Promise<void> }[] = [
-    { path: '/', ready: visible(main.getByRole('heading', { name: /^上周总结/ })) },
+    { path: '/', ready: visible(main.getByRole('button', { name: /^上周总结/ })) },
     { path: '/workout', ready: visible(main.getByRole('link', { name: /历史/ })) },
     {
       path: '/workout/history',

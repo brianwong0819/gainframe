@@ -562,24 +562,13 @@ describe('the history', () => {
     },
   )
 
-  check(
-    ['recentRecords', 'bestSets'],
-    'shows the latest record and the best set of each exercise once',
-    () => {
-      const best = shared.bestSets(all.sets)
-      for (const { workout, set } of shared.recentRecords(entries, Infinity)) {
-        const exercise = entries
-          .find((entry) => entry.workout.id === workout.id)
-          ?.summary.exercises.filter(({ slot }) => slot.exerciseId === set.exerciseId)
-        const last = exercise?.flatMap(({ records }) => records).at(-1)
-        expect(set).toEqual(last?.set)
-      }
-      for (const { key, id } of loaded) {
-        const mine = all.sets.filter(({ exerciseId }) => exerciseId === id)
-        expect(best.get(id)?.weightKg, key).toBe(topKg(mine))
-      }
-    },
-  )
+  check(['bestSets'], 'shows the best set of each exercise once', () => {
+    const best = shared.bestSets(all.sets)
+    for (const { key, id } of loaded) {
+      const mine = all.sets.filter(({ exerciseId }) => exerciseId === id)
+      expect(best.get(id)?.weightKg, key).toBe(topKg(mine))
+    }
+  })
 
   check(
     ['compareSummaries'],

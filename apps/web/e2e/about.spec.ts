@@ -11,7 +11,7 @@ test('one tap on the intro page loads the sample and opens Today', async ({ page
 
   await expect(page).toHaveURL(/\/$/)
   await expect(page.getByTestId('demo-notice')).toBeVisible()
-  await expect(page.getByRole('heading', { name: /^上周总结/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^上周总结/ })).toBeVisible()
 
   await page.goto('/about')
   await page.getByRole('link', { name: '打开示例' }).first().click()

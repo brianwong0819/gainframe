@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
-import { put, putPlan, uuidv7 } from './seed'
+import { put, putFlatBulk, putPlan, uuidv7 } from './seed'
 
 // ROADMAP M5-03: a group trained directly in the last four weeks that stayed
 // under 5 sets in each of the last two weeks gets a card on Today, with a
@@ -165,4 +165,20 @@ test('one tap puts the missing sets into the plan and Undo takes them out', asyn
 
   await page.getByRole('button', { name: '撤销' }).click()
   await expect(change).toBeVisible()
+})
+
+// M7-18: Today shows one suggestion at a time, so the energy target waits
+// until the muscle card is put away.
+test('a second suggestion waits until the first is put away', async ({ page }) => {
+  await page.clock.setFixedTime(FRIDAY)
+  await seed(page)
+  await putFlatBulk(page, FRIDAY.getTime())
+  await page.reload()
+  const energy = page.getByRole('heading', { name: '热量目标 · 近 3 周' })
+  await expect(lowCard(page).getByText('胸练得偏少')).toBeVisible()
+  await expect(energy).toHaveCount(0)
+
+  await lowCard(page).getByRole('button', { name: '这周不再提醒' }).click()
+  await expect(lowCard(page)).toHaveCount(0)
+  await expect(energy).toBeVisible()
 })
