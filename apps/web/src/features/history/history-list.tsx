@@ -157,8 +157,14 @@ function HistoryCard({
               <RecordTag>{t('records', { count: summary.recordCount })}</RecordTag>
             )}
           </span>
-          <span className="truncate text-label text-ink-3">
-            {planName === null ? when : `${planName} · ${when}`}
+          <span className="flex text-label text-ink-3">
+            {planName !== null && (
+              <>
+                <span className="truncate">{planName}</span>
+                <span className="shrink-0 whitespace-pre"> · </span>
+              </>
+            )}
+            <span className="shrink-0">{when}</span>
           </span>
         </span>
         <span className="flex flex-col gap-4">

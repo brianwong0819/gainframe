@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
+import { dataLoaded, trackReads } from './loaded'
 import { DAY_MS, earlierToday, put, uuidv7 } from './seed'
 
 // ROADMAP M8-03: where a bench press sits among powerlifters, on the
@@ -215,9 +216,12 @@ test('the chart shows the place among powerlifters over time', async ({ page }) 
 // M8-04: the comparison is found from the Progress page, not only on the page
 // of each lift.
 test('the sample leads from Today to the full comparison by taps', async ({ page }) => {
+  await trackReads(page)
   await page.goto('/')
   await page.getByRole('button', { name: '看示例数据' }).click()
   await expect(page.getByTestId('demo-notice')).toBeVisible()
+  // The sample's cards land above the link one after the other (L-114).
+  await dataLoaded(page)
   await page.getByRole('link', { name: /^进度/ }).click()
   await expect(page.getByRole('heading', { name: '进度', level: 1 })).toBeVisible()
   const card = placesOf(page)

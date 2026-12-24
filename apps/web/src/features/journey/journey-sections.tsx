@@ -161,9 +161,10 @@ function LiftRow({ lift, view }: { lift: LiftJourney; view: JourneyView }) {
         aria-label={t('rowLabel', { name, from, best })}
         className="flex flex-col gap-8 py-12"
       >
-        <span className="flex items-center justify-between gap-12">
+        {/* A long name takes the first line and the figures the next. */}
+        <span className="flex flex-wrap items-center justify-between gap-x-12 gap-y-4">
           <span className="flex min-w-0 items-center gap-8">
-            <span className="truncate text-body font-semibold">{name}</span>
+            <span className="line-clamp-2 text-body font-semibold">{name}</span>
             <span className="num shrink-0 rounded-full bg-accent-wash px-8 py-4 text-label text-accent">
               {percent.format(lift.change)}
             </span>

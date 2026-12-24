@@ -16,7 +16,7 @@
       "adviceWith": "Trained mostly with {exercise} in the last {directWeeks} weeks, but under {effective} sets {weeks} weeks running. {sets, plural, one {# more set this week brings} other {# more sets this week bring}} it back to effective.",
       "figureLabel": "Sets per muscle group in the last {days} days, with {muscle} outlined",
       "dismiss": "Hide until next week",
-      "planEnough": "At {days, plural, one {# day} other {# days}} a week your plan already has {sets} sets for {muscle}, which is enough. Follow the plan to bring the volume up."
+      "planEnough": "At {days, plural, one {# day} other {# days}} a week your plan already has enough sets for this muscle: {sets}. Follow the plan to bring the volume up."
     },
     "weeklyReport": {
       "title": "Last week",
@@ -26,10 +26,10 @@
       "span": "{from}–{to}",
       "workouts": "Workouts",
       "workoutsUnit": "",
-      "onTarget": "Days on target",
+      "onTarget": "On target",
       "logged": "Days logged",
       "days": "days",
-      "weight": "Weight change",
+      "weight": "Weight",
       "noWeight": "—",
       "aiTag": "AI",
       "past": "Past reports",
@@ -54,7 +54,7 @@
     "moveDown": "Move down",
     "supersetWith": "Superset with {name}",
     "supersetSplit": "Split from {name}",
-    "supersetTitle": "Superset {letter} · alternate",
+    "supersetTitle": "Superset {letter}",
     "supersetRound": "Round {round}/{rounds}",
     "supersetDetail": "{round} · rest {time}",
     "supersetSheetTitle": "Superset {letter}",
@@ -243,10 +243,10 @@
     "vsLast": "vs last time",
     "vsLastDay": "vs last {day}",
     "topDelta": "top set {delta} vs last time",
-    "newRecord": "New PR",
+    "newRecord": "PR",
     "recordE1rm": "est. 1RM {weight}",
-    "recordReps": "most reps at this weight",
-    "recordHold": "longest hold at this load",
+    "recordReps": "rep PR",
+    "recordHold": "hold PR",
     "none": "No sets were ticked, so nothing was recorded.",
     "missing": "This workout no longer exists.",
     "done": "Done",
@@ -337,9 +337,9 @@
     "afterSession": "{sets} working sets · close the gap before bed",
     "fromTraining": "From training",
     "fillHeading": "Fill it with your usual",
-    "usualAt": "{meal, select, breakfast {Your usual breakfast} lunch {Your usual lunch} dinner {Your usual dinner} other {Your usual snack}}",
+    "usualAt": "{meal, select, breakfast {Breakfast} lunch {Lunch} dinner {Dinner} other {Snack}}",
     "leanFood": "Lean protein",
-    "fillCloses": "Closes the gap",
+    "fillCloses": "Covers it",
     "fillLeft": "{value} g to go",
     "keptPhotos": "Waiting for an estimate",
     "keptState": {
@@ -350,7 +350,7 @@
     "keptNotCounted": "Not counted yet",
     "pace": {
       "onPace": "On pace",
-      "keepUp": "keep this up and you'll get there tonight",
+      "keepUp": "keep this up to get there tonight",
       "behind": "Behind pace",
       "expected": "about {value} g by now",
       "missed": "Missed",
@@ -455,7 +455,7 @@
     "full_body": "Full body"
   },
   "logType": {
-    "weight_reps": "Weight × reps",
+    "weight_reps": "Reps",
     "duration": "Timed hold",
     "cardio": "Cardio"
   },
@@ -544,7 +544,7 @@
     "repsHint": "A workout fills in the minimum; log the reps you actually do. Equal numbers mean a fixed count.",
     "less": "{what}: one less",
     "more": "{what}: one more",
-    "restLabel": "Rest between sets",
+    "restLabel": "Rest",
     "restLess": "15 s less rest",
     "restMore": "15 s more rest",
     "restIsDefault": "Using the exercise's default rest",
@@ -565,13 +565,13 @@
     "add": "Add",
     "added": "Added",
     "estimate": "about {duration}",
-    "estimateLighter": "Lighter week · about {duration}",
-    "lastTime": "Last time {date}",
+    "estimateLighter": "Lighter · about {duration}",
+    "lastTime": "Last {date}",
     "fromTemplate": "Start from a template",
     "fit": {
       "heading": "Weekly volume",
       "enough": "Enough",
-      "enoughDetail": "every muscle it targets gets {effective} or more sets a week",
+      "enoughDetail": "each target muscle gets {effective}+ sets a week",
       "short": "Some muscles are low",
       "shortDetail": "{list}; sets start to pay off at {effective} a week",
       "muscleSets": "{muscle} {sets}",
@@ -597,11 +597,11 @@
   "settings": {
     "title": "Settings",
     "profile": "Your details and targets",
-    "profileHint": "Sex, birth year, height, daily protein and energy",
+    "profileHint": "Sex, birth year, height, daily targets",
     "dataBackup": "Data and backup",
     "dataBackupHint": "Export, import or clear your records",
     "diagnostics": "Diagnostics",
-    "diagnosticsHint": "Version, storage on this device and error log",
+    "diagnosticsHint": "Version, storage and error log",
     "weightSteps": "Weight steps",
     "weightStepsHint": "How much + and − add, and automatic weight increases",
     "account": "Sign in and back up",
@@ -1116,8 +1116,8 @@
     "empty": "Weigh yourself once a day after waking up. After 7 days this shows your 7-day average and weekly change.",
     "needMore": "{count, plural, one {Weigh in # more day} other {Weigh in # more days}} to see your 7-day average.",
     "noRate": "The weekly change needs a weigh-in last week too.",
-    "rate": "{rate} a week",
-    "rateKg": "{rate} kg a week",
+    "rate": "{rate}/week",
+    "rateKg": "{rate} kg/week",
     "targetRate": "target {min} to {max} kg",
     "status": {
       "onTarget": "On target",
@@ -1138,7 +1138,7 @@
     "typeHint": "Tap the number to type it.",
     "lastHint": "Filled in from last time, {weight} kg ({date}). Tap the number to type it.",
     "todayHint": "You logged {weight} kg today; saving again replaces it.",
-    "addScan": "Add body fat and muscle mass",
+    "addScan": "Add body fat and muscle",
     "optional": "Optional",
     "scanHeading": "Body composition (InBody or a smart scale)",
     "removeScan": "Remove",
@@ -1154,7 +1154,7 @@
   },
   "measurements": {
     "heading": "Measurements",
-    "showSites": "{count, plural, one {# measurement} other {# measurements}}",
+    "showSites": "{count, plural, one {# place} other {# places}}",
     "versusLastHeading": "vs last time",
     "empty": "Measure your arms, chest or waist with a tape and log them here to see how much each one grows.",
     "log": "Log measurements",
@@ -1264,7 +1264,7 @@
     "logToday": "Log today's weight",
     "rowHint": "Weight, measurements, strength, volume, protein and energy over time",
     "foodCheck": {
-      "heading": "Compare with the food log",
+      "heading": "Weight and food",
       "source": "From the food log",
       "energy": {
         "above": "Over the last two weeks you ate {kcal} kcal a day above your energy target, ",
@@ -1319,7 +1319,7 @@
       "needMore": "One more workout to draw the trend.",
       "rising": "Rising",
       "notRising": "Not rising",
-      "flatWeeks": "No record for {weeks} weeks",
+      "flatWeeks": "Flat {weeks} weeks",
       "plateau": {
         "heading": "What to try · from your log",
         "moreSets": {
@@ -1368,7 +1368,7 @@
       "thisWeek": "This week · so far",
       "thisWeekShort": "This week",
       "weekOf": "Week of {date}",
-      "notOver": "Week in progress",
+      "notOver": "In progress",
       "average": "8-week average {value}",
       "noAverage": "The average appears after a full week",
       "atAverage": "About average",
@@ -1385,8 +1385,8 @@
       "title": "Volume",
       "heading": "Volume · last 7 days",
       "setsUnit": "sets",
-      "inTarget": "{count, plural, one {# group} other {# groups}} in the target zone",
-      "noneInTarget": "No group in the target zone yet",
+      "inTarget": "{count, plural, one {# group} other {# groups}} on target",
+      "noneInTarget": "No group on target yet",
       "low": "{muscle} low",
       "empty": "Finish a workout and the muscles it trained are coloured here.",
       "start": "Start a workout",
@@ -1405,11 +1405,11 @@
         "target": "10+ sets"
       },
       "zone": {
-        "none": "Not trained",
-        "indirect": "Not trained directly",
+        "none": "None",
+        "indirect": "Indirect",
         "low": "Low",
         "effective": "Effective",
-        "target": "Target zone",
+        "target": "Target",
         "high": "High"
       },
       "targetNote": "sets · target zone 10–20",
@@ -1424,7 +1424,7 @@
       "counted": "Sets that counted",
       "countedSets": "{sets} sets",
       "half": " × ½",
-      "find": "Find {muscle} exercises",
+      "find": "{muscle} exercises",
       "rowsLabel": "Sets per muscle group",
       "rowLabel": "{muscle}, {sets} sets, {zone}",
       "footnote": "A set counts 1 for its main muscle and ½ for each secondary muscle. Warm-ups do not count. The light band is the weekly target zone of 10–20 sets.",
@@ -1444,11 +1444,11 @@
       "noneLogged": "No meals logged in this span.",
       "noFullDay": "No fully logged day yet, so no average. Log every meal of a day to see it.",
       "partialDays": "{count, plural, one {# more day was} other {# more days were}} only partly logged and not counted",
-      "onTarget": "On target on average",
+      "onTarget": "On target",
       "short": "{grams} g short a day",
       "averageLine": "average {average} g · target {target} g",
       "kcalTarget": "target {kcal} kcal",
-      "kcalClose": "Close to the energy target",
+      "kcalClose": "Close to target",
       "kcalAbove": "{kcal} kcal over a day",
       "kcalBelow": "{kcal} kcal under a day",
       "rangeLabel": "Range",
@@ -1499,8 +1499,8 @@
       "strength_hypertrophy": "Strength and size"
     },
     "perWeek": "{count, plural, one {# day} other {# days}} a week",
-    "duration": "about {minutes} min",
-    "durationRange": "about {min}–{max} min",
+    "duration": "{minutes} min",
+    "durationRange": "{min}–{max} min",
     "equipment": "Needs: {list}",
     "listSeparator": ", ",
     "bodyweightOnly": "Bodyweight only",
@@ -1530,7 +1530,7 @@
       "proteinGap": "I'm {grams} g short of protein today. What should I eat?"
     },
     "label": "Question",
-    "placeholder": "Ask about training, food or recovery",
+    "placeholder": "Ask a question",
     "offline": "You're offline. Ask again once you're connected",
     "send": "Send",
     "thinking": "Thinking…",
@@ -1683,7 +1683,7 @@
         "workouts": "Workout {count}",
         "streak": "{weeks} weeks in a row with {per}+ workouts",
         "weightGain": "{kg} kg above day one",
-        "lift": "{name} estimated 1RM at {weight} {unit}"
+        "lift": "{name} est. 1RM {weight} {unit}"
       },
       "remaining": {
         "workouts": "{count, plural, one {# to go} other {# to go}}",
@@ -1697,7 +1697,7 @@
       "weight": "Weight",
       "workouts": "Workouts",
       "workoutsValue": "{count}",
-      "latest": "Latest milestone"
+      "latest": "Latest"
     },
     "funFacts": {
       "heading": "Put another way",
@@ -2140,10 +2140,10 @@
     "restShortened": "Plan rests {difference} shorter",
     "undo": "Undo",
     "row": "What it knows about you",
-    "rowHint": "Habits and figures worked out from your log"
+    "rowHint": "Habits and figures from your log"
   },
   "lighterWeek": {
-    "open": "Take a lighter week",
+    "open": "Lighter week",
     "openDetail": "{days} days, half the sets",
     "when": "For when you feel worn out, sleep badly, or the same weights keep getting harder: train lighter for a week, recover, then go back to your plan.",
     "start": "Start a lighter week",
@@ -2159,10 +2159,10 @@
     "cancelConfirm": "Cancel it?"
   },
   "standing": {
-    "heading": "Compared with powerlifters",
+    "heading": "Against powerlifters",
     "ofGroup": "of the group lift less than you",
     "above": "Over",
-    "enter": "Est. 1RM {e1rm} passes {share}",
+    "enter": "1RM {e1rm} passes {share}",
     "missing": "<weight>{value}</weight> to go",
     "how": "How this is worked out",
     "group": {
@@ -2197,6 +2197,6 @@
     "profile": "Fill in",
     "weighIn": "Log body weight",
     "outsideAges": "The data covers lifters aged 14 to 75 only.",
-    "next": "An estimated 1RM of {e1rm} passes {share}"
+    "next": "Est. 1RM {e1rm} passes {share}"
   }
 }

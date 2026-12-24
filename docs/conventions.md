@@ -59,6 +59,8 @@ Short on purpose. If a rule here is enforceable by ESLint, TypeScript or CI, it 
   - Swipes and drags dispatch touch pointer events (`swipeLeft` in `e2e/history.spec.ts`); Playwright's mouse in emulated WebKit ends a drag as a click (L-029).
   - Offline is a server the test owns being shut down (`e2e/site-server.ts`); in WebKit `context.setOffline` and `context.route` also block navigations the service worker would answer (L-033).
   - On a page made of cards from several features (Today, Progress), locate an element inside its card (a `section` filtered by its heading), not by its label on the whole page: another card may use the same label (L-058).
+  - After loading the sample by its button, a test that taps something on Today without a new `goto` waits for `dataLoaded` (`e2e/loaded.ts`): the cards land one after the other and move what is under them (L-114).
+  - A test that judges whether a text fits names its font, as `e2e/english.spec.ts` does: the app uses the phone's own, and each test machine falls back to another (L-115).
   - Reload the page after seeding it with `put` (`e2e/seed.ts`): Dexie does not see that write and may answer from its cache (L-093).
   - A new screen or card has one test that reaches it by taps from a tab on an empty app, not by `goto`: the way in may depend on data a new user lacks (L-099).
   - Every page is reached by links from Today in `e2e/reachable.spec.ts`; a new page that only a button opens, or that needs data first, is named there with the reason (L-101).

@@ -119,7 +119,7 @@ export function TodayProteinCard({
                 <li key={food.name} className="flex items-center justify-between gap-12">
                   <span className="flex min-w-0 flex-col">
                     <span className="flex min-w-0 items-baseline gap-8">
-                      <span className="truncate text-body text-ink">{food.name}</span>
+                      <span className="line-clamp-2 text-body text-ink">{food.name}</span>
                       {(food.usualNow || food.lean) && (
                         <span className="shrink-0 text-label text-ink-3">
                           {food.usualNow ? t('usualAt', { meal: mealType }) : t('leanFood')}
