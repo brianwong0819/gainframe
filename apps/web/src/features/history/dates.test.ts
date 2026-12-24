@@ -1,7 +1,7 @@
 import { localDateSchema } from '@gainframe/shared'
 import { describe, expect, it } from 'vitest'
 
-import { formatDay, formatMonth, formatTime, formatTimeOfDay } from './dates'
+import { formatDay, formatHourTick, formatMonth, formatTime, formatTimeOfDay } from './dates'
 
 // Vitest runs in America/Los_Angeles, where midnight UTC is still the day before.
 const day = localDateSchema.parse('2026-11-14')
@@ -10,6 +10,17 @@ describe('history dates', () => {
   it('formats the stored day, not the day before in a zone west of UTC', () => {
     expect(formatDay(day, 'en')).toBe('Sat, Nov 14')
     expect(formatDay(day, 'zh')).toBe('11月14日周六')
+  })
+
+  it('labels the hours of a time axis in the language', () => {
+    expect([0, 6, 12, 18, 24].map((hour) => formatHourTick(hour, 'en'))).toEqual([
+      '12 AM',
+      '6 AM',
+      '12 PM',
+      '6 PM',
+      '12 AM',
+    ])
+    expect(formatHourTick(24, 'zh')).toBe('24:00')
   })
 
   it('names the month', () => {

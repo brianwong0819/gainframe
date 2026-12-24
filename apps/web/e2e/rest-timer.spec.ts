@@ -108,3 +108,18 @@ test('a rest covers no set, and no row shows between the panel and the tab bar',
     expect(faults, `scrolled to ${String(share)}`).toEqual([])
   }
 })
+
+// M7-30: held sideways, the ring took the full width of the sheet, which put
+// half the time left and all three buttons off the screen.
+test('the rest sheet fits a phone held sideways', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 })
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: '体重' })).toBeVisible()
+  await putPlan(page, '推', ['00000000-0000-7000-8000-000000000001'], 3)
+  await page.goto('/workout')
+  await page.getByRole('button', { name: '开始「推」' }).click()
+  await page.locator('.set-panel').getByRole('button', { name: '完成第 1 组' }).click()
+  const sheet = page.getByRole('dialog', { name: '组间休息' })
+  await expect(sheet.getByRole('timer')).toBeInViewport({ ratio: 1 })
+  await expect(sheet.getByRole('button', { name: '开始下一组' })).toBeInViewport({ ratio: 1 })
+})

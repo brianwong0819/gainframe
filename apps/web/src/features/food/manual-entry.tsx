@@ -170,7 +170,13 @@ export function ManualEntry() {
     return (
       <li key={nameKey(food.name)} className="flex items-center justify-between gap-12 py-8">
         <Pressable
-          aria-label={t('amount', { name: food.name })}
+          aria-label={t('amount', {
+            name: food.name,
+            portion:
+              food.serving === undefined
+                ? t('portion', portion)
+                : t('servingPortion', { ...portion, serving: food.serving }),
+          })}
           onClick={() => {
             setMeasuring({
               food,

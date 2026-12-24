@@ -72,7 +72,10 @@ export function DayCard({
         {heading ?? <h2 className="text-label text-ink-2">{t('protein')}</h2>}
         {targets !== null && (
           <Pressable
-            aria-label={t('editTargets')}
+            aria-label={t('editTargets', {
+              eaten: whole.format(eaten),
+              target: whole.format(targets.proteinG),
+            })}
             onClick={onEditTargets}
             className="tap-area flex items-center gap-4 text-label text-ink-2"
           >

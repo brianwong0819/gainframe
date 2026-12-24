@@ -152,10 +152,11 @@ export function RestPanel({
   }
   return (
     <div className="flex flex-col items-center gap-20">
-      <div className="relative aspect-square w-3/5">
+      {/* The height caps it too, so a phone held sideways shows all of the sheet. */}
+      <div className="relative aspect-square w-[min(60%,30svh)]">
         <Ring state={state} size="large" />
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-4">
-          <span className="num text-display" role="timer">
+          <span className="num text-display [@media(max-height:31rem)]:text-title" role="timer">
             {state.phase === 'running' ? clock(state.remainingMs) : clock(state.overdueMs)}
           </span>
           <span className={`text-label ${state.phase === 'over' ? 'text-accent' : 'text-ink-2'}`}>
@@ -257,7 +258,7 @@ function RestPill({
           if (over) endRest(workout)
           else onOpen()
         }}
-        aria-label={over ? t('restStop') : t('restOpen')}
+        aria-label={over ? t('restStop') : t('restOpen', { time: clock(state.remainingMs) })}
         className="-my-8 block py-8"
       >
         <span

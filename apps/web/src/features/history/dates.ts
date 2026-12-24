@@ -42,6 +42,15 @@ export function formatTimeOfDay(hour: number, minute: number, locale: string): s
   )
 }
 
+// An hour on a time axis, 0 to 24: "6 AM" in English, "6:00" in Chinese, where
+// the end of the day stays "24:00".
+export function formatHourTick(hour: number, locale: string): string {
+  if (locale !== 'en') return `${String(hour)}:00`
+  return dateFormat(locale, { hour: 'numeric', timeZone: 'UTC' }).format(
+    Date.UTC(2026, 0, 5, hour % 24),
+  )
+}
+
 // A weekday for a column of days: one letter when narrow ("M"), else in full.
 export function formatWeekday(date: LocalDate, locale: string, width: 'narrow' | 'long'): string {
   return dateFormat(locale, { weekday: width, timeZone: 'UTC' }).format(asDay(date))

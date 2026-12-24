@@ -33,8 +33,9 @@ test("the sample's stalled lift is seen on Today and leads the strength card", a
   await expect(page.getByText(/^杠铃卧推 \d 周没涨$/)).toBeVisible()
 
   await page.goto('/progress')
-  const first = page.getByRole('link', { name: / 的力量变化$/ }).first()
-  await expect(first).toHaveAccessibleName('杠铃卧推 的力量变化')
+  const first = page.getByRole('link', { name: / 的力量变化：/ }).first()
+  // The row's name carries its figures too (M7-30).
+  await expect(first).toHaveAccessibleName(/^杠铃卧推 的力量变化：[\d.]+ kg，\d 周没涨$/)
   await expect(first.getByText(/^\d 周没涨$/)).toBeVisible()
 })
 

@@ -54,7 +54,10 @@ export function FrequentFoods({ onLogged }: { onLogged: (mealId: string, name: s
         {foods.map((food) => (
           <li key={food.name} className="max-w-3/4 shrink-0">
             <Pressable
-              aria-label={t('logPortion', { name: food.name })}
+              aria-label={t('logPortionProtein', {
+                name: food.name,
+                value: whole.format(food.proteinG),
+              })}
               onClick={() => {
                 void logPortion(food).then((meal) => {
                   onLogged(meal.id, food.name)

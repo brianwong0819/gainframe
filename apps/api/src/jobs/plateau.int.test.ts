@@ -12,7 +12,7 @@ import { eq } from 'drizzle-orm'
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 
 import { deleteUserRows } from '../account/delete.ts'
-import { fakeProvider, reply } from '../ai/fake.ts'
+import { fakeProvider, type FakeStep, reply } from '../ai/fake.ts'
 import { createAi } from '../ai/generate.ts'
 import { usageStore } from '../ai/usage.ts'
 import { createDatabase, createPool } from '../db/client.ts'
@@ -74,8 +74,8 @@ const analysis = {
   },
 }
 
-function job(replies: string[]) {
-  const provider = fakeProvider(replies.map((text) => reply(text)))
+function job(replies: string[], failures: FakeStep[] = []) {
+  const provider = fakeProvider([...failures, ...replies.map((text) => reply(text))])
   const generate = createAi({ provider, usage: usageStore(db), now: () => NOW })
   return {
     provider,
@@ -271,5 +271,15 @@ describe('plateau job (real Postgres)', () => {
     const none = job([])
     expect(await none.run(capped)).toEqual({ plateaus: 1, analysed: 0, failed: 1 })
     expect(await stored(capped)).toEqual([])
+  })
+
+  it('drops an analysis the provider could not take, so a later workout tries again', async () => {
+    const userId = await seed()
+    const down = job([], [{ throws: new Error('503 overloaded') }])
+    expect(await down.run(userId)).toEqual({ plateaus: 1, analysed: 0, failed: 1 })
+    expect(await stored(userId)).toEqual([])
+
+    const later = job([JSON.stringify(analysis)])
+    expect(await later.run(userId)).toEqual({ plateaus: 1, analysed: 1, failed: 0 })
   })
 })

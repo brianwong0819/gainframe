@@ -240,8 +240,9 @@ export async function runPlateauJob(deps: PlateauJobDeps, job: PlateauJob): Prom
       })
       if (!result.ok) {
         run.failed += 1
-        // Over the daily cap: a later workout tries again.
-        if (result.outcome === 'capped') {
+        // Over the daily cap, or the provider was down, so nothing was paid
+        // for: a later workout tries again.
+        if (result.outcome === 'capped' || result.outcome === 'provider_error') {
           await db
             .delete(plateauAnalyses)
             .where(and(eq(plateauAnalyses.userId, userId), eq(plateauAnalyses.id, id)))

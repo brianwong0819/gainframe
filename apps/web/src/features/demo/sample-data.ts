@@ -83,6 +83,11 @@ export const demoConfig = {
   // From Monday to Friday breakfast is this option of the menu (oats), so the
   // sample has a usual breakfast to show (M9-01); weekends vary.
   weekdayBreakfast: 1,
+  // Two recent days whose lunch and dinner held half the usual protein, so the
+  // sample also shows days short of the target. Their energy stays, which the
+  // gain and the energy target are judged by.
+  shortDaysAgo: [4, 10],
+  shortProteinShare: 0.5,
   // The bench press stops rising this many sessions before the latest.
   benchFlatSessions: 6,
 } as const
@@ -336,6 +341,11 @@ export function demoData({
         photoKey: null,
       }
       meals.push(meal)
+      const share =
+        (demoConfig.shortDaysAgo as readonly number[]).includes(daysAgo) &&
+        (mealType === 'lunch' || mealType === 'dinner')
+          ? demoConfig.shortProteinShare
+          : 1
       for (const [position, item] of choice.entries()) {
         mealItems.push({
           ...row(eaten + position),
@@ -343,7 +353,7 @@ export function demoData({
           position,
           name: name(item),
           grams: item.grams,
-          proteinG: item.proteinG,
+          proteinG: Math.round(item.proteinG * share),
           kcal: item.kcal,
           source: 'manual',
           aiRaw: null,
