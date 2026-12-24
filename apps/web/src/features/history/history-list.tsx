@@ -2,7 +2,7 @@
 
 import { type Exercise, totalWorkouts } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
-import { useDeferredValue } from 'react'
+import { useCallback, useDeferredValue, useState } from 'react'
 
 import { db } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
@@ -17,6 +17,7 @@ import { useDurationText } from '../workout/duration'
 import { findExercise } from '../workout/exercise-info'
 import { exerciseLines, mainMuscles } from './card-lines'
 import { formatDay, formatMonth, formatTime } from './dates'
+import { keepPlace, keptPlace } from './place'
 
 const loadHistory = () => loadWorkoutHistory(db)
 // Custom exercises including deleted ones, so names never go missing.
@@ -43,6 +44,10 @@ export function HistoryList() {
 
 // The newest workouts are drawn first and the rest right after, in a render
 // that gives way to taps and scrolling: two years are over 300 cards (L-092).
+// On the way back from a workout, its card returns to where it was tapped
+// before anything is painted. A card beyond the first part needs every card
+// above it, so nothing is drawn until they all are, rather than the top of the
+// list followed by a jump.
 function Months({
   entries,
   custom,
@@ -52,7 +57,19 @@ function Months({
 }) {
   const t = useTranslations('history')
   const locale = useLocale()
-  const drawn = useDeferredValue(entries.length, firstDrawn)
+  const [place] = useState(keptPlace)
+  const placeIndex = entries.findIndex(({ workout }) => workout.id === place?.workoutId)
+  // A card in the first part also gets a screen of cards below it, or the page
+  // would be too short to scroll to it; without a place the index is -1.
+  const drawnFirst = placeIndex < firstDrawn ? firstDrawn + placeIndex + 1 : 0
+  const drawn = useDeferredValue(entries.length, drawnFirst)
+  const returnToPlace = useCallback(
+    (card: HTMLLIElement | null) => {
+      if (card === null || place === null) return
+      window.scrollBy(0, card.getBoundingClientRect().top - place.top)
+    },
+    [place],
+  )
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 })
   const shown = new Set(entries.slice(0, drawn))
   // Whole months, so a month's totals never count only the part drawn.
@@ -82,7 +99,10 @@ function Months({
               {month
                 .filter((entry) => shown.has(entry))
                 .map((entry) => (
-                  <li key={entry.workout.id}>
+                  <li
+                    key={entry.workout.id}
+                    ref={entry.workout.id === place?.workoutId ? returnToPlace : undefined}
+                  >
                     <HistoryCard entry={entry} custom={custom} />
                   </li>
                 ))}
@@ -119,6 +139,12 @@ function HistoryCard({
   return (
     <PressableLink
       href={`/workout/past#${workout.id}`}
+      onClick={({ currentTarget }) => {
+        // The list item, since the link itself shrinks under the finger.
+        const card = currentTarget.closest('li')
+        if (card === null) return
+        keepPlace({ workoutId: workout.id, top: card.getBoundingClientRect().top })
+      }}
       className="flex items-center justify-between gap-12 rounded-group bg-surface p-16"
     >
       <span className="flex min-w-0 flex-1 flex-col gap-8">
