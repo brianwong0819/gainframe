@@ -22,7 +22,7 @@ import {
 import { AnimatePresence } from 'motion/react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
-import { useCallback, useEffect, useEffectEvent, useMemo, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 
 import { db, planStore, repositories, weightUnits, workoutSession } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
@@ -148,6 +148,7 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
   const units = useLiveQuery(loadWeightUnits)
   const unitOf = (exerciseId: string) => units?.get(exerciseId) ?? 'kg'
   const [chosen, setChosen] = useState<Chosen | null>(null)
+  const choices = useRef(0)
   // An exercise with nothing left to do, opened to correct it.
   const [reopenedId, setReopenedId] = useState<string | null>(null)
   const [sheet, setSheet] = useState<SheetContent | null>(null)
@@ -229,6 +230,20 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
       rules,
     ).has(set.id)
 
+  function choose(next: Chosen | null) {
+    choices.current += 1
+    setChosen(next)
+  }
+  // Turns to a set once it is stored, unless the user has turned to another
+  // one since the tap that asked for it (L-109).
+  function chooseStored(stored: Promise<Chosen | null>) {
+    choices.current += 1
+    const choice = choices.current
+    void stored.then((next) => {
+      if (next !== null && choice === choices.current) setChosen(next)
+    })
+  }
+
   function open(content: SheetContent) {
     setSheet(content)
     setSheetOpen(true)
@@ -240,11 +255,12 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
   function swapTo(slotId: string, exerciseId: string) {
     close()
     const selectedSlot = selected?.slotId
-    void workoutSession.swapExercise(slotId, exerciseId).then((made) => {
-      // The panel stays with the place it was at.
-      if (selectedSlot === slotId) setChosen({ slotId: made.newSlotId, setId: made.firstSetId })
-      setSwap(made)
-    })
+    const swapping = workoutSession.swapExercise(slotId, exerciseId)
+    // The panel stays with the place it was at.
+    if (selectedSlot === slotId) {
+      chooseStored(swapping.then((made) => ({ slotId: made.newSlotId, setId: made.firstSetId })))
+    }
+    void swapping.then(setSwap)
   }
   // Undo is offered until a set of the new exercise is done.
   const swapped = state.slots.find(({ slot }) => slot.id === swap?.newSlotId)
@@ -261,7 +277,7 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
   // cue's audio.
   function toggleDone(set: WorkoutSet, anchor: Element) {
     if (set.completedAt !== null) {
-      setChosen({ slotId: set.workoutExerciseId, setId: set.id })
+      choose({ slotId: set.workoutExerciseId, setId: set.id })
       void workoutSession.uncompleteSet(set.id)
       return
     }
@@ -361,7 +377,7 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
     const next = setsInOrder(state).find(
       ({ set, slotId: id }) => set.completedAt === null && members.includes(id),
     )
-    if (next) setChosen({ slotId, setId: next.set.id })
+    choose(next ? { slotId, setId: next.set.id } : chosen)
     setReopenedId(next ? null : slotId)
   }
 
@@ -392,7 +408,7 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
         unit={unitOf(slotState.slot.exerciseId)}
         selectedId={selected?.set.id ?? null}
         onSelect={(set, n) => {
-          if (set.completedAt === null) setChosen({ slotId, setId: set.id })
+          if (set.completedAt === null) choose({ slotId, setId: set.id })
           else open({ kind: 'set', setId: set.id, n })
         }}
         onActions={() => {
@@ -411,24 +427,23 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
         recordIds={recordIds}
         onToggle={tapCheck}
         onAddSet={() => {
-          void workoutSession.addSet(slotId).then((set) => {
-            setChosen({ slotId, setId: set.id })
-          })
+          chooseStored(workoutSession.addSet(slotId).then(({ id }) => ({ slotId, setId: id })))
         }}
         onAddWarmUps={() => {
           // The panel turns to the warm-ups when it stands on this exercise,
           // and stays where it is when they are for another one.
           const here = selected?.slotId === slotId
-          void workoutSession.addWarmUps(slotId).then((first) => {
-            if (here && first !== null) setChosen({ slotId, setId: first.id })
-          })
+          const adding = workoutSession.addWarmUps(slotId)
+          if (here) {
+            chooseStored(adding.then((first) => first && { slotId, setId: first.id }))
+          }
         }}
         onRemoveWarmUps={() => {
           if (selected?.slotId === slotId && selected.warmUp) {
             const next = slotState.sets.find(
               ({ kind, completedAt }) => kind !== 'warmup' && completedAt === null,
             )
-            setChosen({ slotId, setId: next?.id ?? null })
+            choose({ slotId, setId: next?.id ?? null })
           }
           void workoutSession.removeWarmUps(slotId)
         }}
@@ -506,10 +521,12 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
           actionLabel={t('swapUndo')}
           onAction={() => {
             if (swap !== null) {
-              const here = selected?.slotId === swap.newSlotId
-              void workoutSession.undoSwap(swap).then((slotId) => {
-                if (here && slotId !== null) setChosen({ slotId, setId: null })
-              })
+              const undoing = workoutSession.undoSwap(swap)
+              if (selected?.slotId === swap.newSlotId) {
+                chooseStored(
+                  undoing.then((slotId) => (slotId === null ? null : { slotId, setId: null })),
+                )
+              }
             }
             dismissSwap()
           }}

@@ -19,6 +19,7 @@ import { ConfirmButton } from '@/ui/confirm-button'
 import { Pressable } from '@/ui/pressable'
 import { Sheet } from '@/ui/sheet'
 import { Stepper } from '@/ui/stepper'
+import { useNumberField } from '@/ui/use-number-field'
 import { SwipeRow } from '@/ui/swipe-row'
 
 import { formatTime } from '../history/dates'
@@ -48,7 +49,7 @@ interface NutrientFieldProps {
 // A figure of an item the user can correct, e.g. from the dish's label. Like
 // the stepper's number, the typed text is sent on blur or Enter.
 function NutrientField(props: NutrientFieldProps) {
-  const [draft, setDraft] = useState<string | null>(null)
+  const field = useNumberField(props)
   return (
     <label className="flex min-w-0 flex-col gap-4">
       <span className="text-label text-ink-3">{props.label}</span>
@@ -58,21 +59,7 @@ function NutrientField(props: NutrientFieldProps) {
           inputMode={props.inputMode}
           enterKeyHint="done"
           autoComplete="off"
-          value={draft ?? props.value}
-          onFocus={(event) => {
-            setDraft(props.editValue)
-            event.currentTarget.select()
-          }}
-          onChange={(event) => {
-            setDraft(event.target.value)
-          }}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter') event.currentTarget.blur()
-          }}
-          onBlur={() => {
-            if (draft !== null && draft !== props.editValue) props.onEnter(draft)
-            setDraft(null)
-          }}
+          {...field}
           className="num w-full min-w-0 bg-transparent text-input text-ink"
         />
         <span className="text-label text-ink-3">{props.unit}</span>
