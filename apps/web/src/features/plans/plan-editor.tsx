@@ -114,36 +114,36 @@ function Day({
 
   return (
     <section className="flex flex-col gap-12 rounded-group bg-surface p-16">
-      <div className="flex items-start justify-between gap-12">
-        <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex flex-col">
+        <div className="flex items-center justify-between gap-12">
           <NameField
             value={day.name}
             label={t('dayNameLabel', { n })}
             onSave={(name) => {
               void repositories.planDays.update(day.id, { name })
             }}
-            className="-mx-8 px-8 py-4 text-input font-semibold"
+            className="-mx-8 flex-1 px-8 py-4 text-input font-semibold"
           />
-          <p className="text-label text-ink-3">
-            {items.length === 0
-              ? t('noItems')
-              : t('dayFigures', {
-                  count: items.length,
-                  duration: duration(estimateDayS(items, custom)),
-                })}
-          </p>
+          <Pressable
+            onClick={onActions}
+            aria-label={t('dayActions', { name: day.name })}
+            className="tap-area shrink-0 rounded-full text-ink-2"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden className="size-20 fill-current">
+              <circle cx="5" cy="12" r="1.75" />
+              <circle cx="12" cy="12" r="1.75" />
+              <circle cx="19" cy="12" r="1.75" />
+            </svg>
+          </Pressable>
         </div>
-        <Pressable
-          onClick={onActions}
-          aria-label={t('dayActions', { name: day.name })}
-          className="tap-area shrink-0 rounded-full text-ink-2"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden className="size-20 fill-current">
-            <circle cx="5" cy="12" r="1.75" />
-            <circle cx="12" cy="12" r="1.75" />
-            <circle cx="19" cy="12" r="1.75" />
-          </svg>
-        </Pressable>
+        <p className="text-label text-ink-3">
+          {items.length === 0
+            ? t('noItems')
+            : t('dayFigures', {
+                count: items.length,
+                duration: duration(estimateDayS(items, custom)),
+              })}
+        </p>
       </div>
       {items.length > 0 && (
         <div className="flex flex-col">
@@ -237,6 +237,7 @@ export function PlanEditor({ state }: { state: PlanState }) {
             void repositories.plans.update(plan.id, { name })
           }}
           className="-mx-8 px-8 text-title"
+          wraps
         />
         {active && <p className="text-label text-ink-2">{t('isActive')}</p>}
       </div>

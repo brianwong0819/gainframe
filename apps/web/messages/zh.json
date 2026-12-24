@@ -283,7 +283,8 @@
     "setTitle": "第 {n} 组 · {name}",
     "warmUpTitle": "热身第 {n} 组 · {name}",
     "deleteWorkout": "删除这次训练",
-    "deleteWorkoutConfirm": "确认删除（连同 {sets} 组记录）"
+    "deleteWorkoutConfirm": "确认删除（连同 {sets} 组记录）",
+    "toWorkout": "去开始训练"
   },
   "food": {
     "title": "饮食",
@@ -386,8 +387,8 @@
     "proteinPerDay": "蛋白质 · 克/天",
     "proteinDown": "降低蛋白质目标",
     "proteinUp": "提高蛋白质目标",
-    "energy": "热量目标（千卡）",
-    "energyPerDay": "热量 · 千卡/天",
+    "energy": "热量目标（kcal）",
+    "energyPerDay": "热量 · kcal/天",
     "energyDown": "降低热量目标",
     "energyUp": "提高热量目标",
     "close": "关闭",
@@ -616,8 +617,8 @@
   },
   "settings": {
     "title": "设置",
-    "profile": "个人资料和目标",
-    "profileHint": "性别、出生年、身高，每天的蛋白质和热量",
+    "profile": "每日目标",
+    "profileHint": "蛋白质和热量，按性别、出生年、身高来算",
     "dataBackup": "数据和备份",
     "dataBackupHint": "导出、导入或清空你的记录",
     "diagnostics": "诊断",
@@ -903,7 +904,7 @@
     "wait": "正在估算，通常要 3 到 8 秒。照片只用于这次估算。",
     "itemCount": "{count} 样",
     "protein": "蛋白质 {value} g",
-    "kcal": "{value} 千卡",
+    "kcal": "{value} kcal",
     "reaches": "记入后{past, select, true {{day}的} other {今天}}蛋白质 {value} / {target} g，达标",
     "short": "记入后{past, select, true {{day}的} other {今天}}蛋白质 {value} / {target} g，还差 {gap} g",
     "modelFigures": "AI 数据",
@@ -935,7 +936,7 @@
     "confidenceLabel": "把握",
     "proteinLabel": "蛋白质",
     "kcalLabel": "热量",
-    "unitKcal": "千卡",
+    "unitKcal": "kcal",
     "oilSauce": "油和酱",
     "oilSauceChoice": {
       "less": "少",
@@ -943,7 +944,7 @@
       "more": "多"
     },
     "oilSauceUsual": "正常的油和酱已经算在里面。",
-    "oilSauceKcal": "油和酱 {sign}{value} 千卡",
+    "oilSauceKcal": "油和酱 {sign}{value} kcal",
     "correct": "修改{name}",
     "correctTitle": "修改食物",
     "close": "关闭",
@@ -1421,7 +1422,8 @@
       "low": "{muscle}偏少",
       "empty": "练完一次，练到的肌群就会在这里上色。",
       "start": "去训练",
-      "figureLabel": "近 7 天各肌群的组数：{summary}"
+      "figureLabel": "近 7 天各肌群的组数：{summary}",
+      "none": "还没有练过的组。练完一次训练，这里就会有每周的组数和练到的肌群。"
     },
     "muscles": {
       "heading": "各肌群",
@@ -1494,7 +1496,7 @@
       "dayMet": "达标",
       "dayShort": "差 {grams} g",
       "target": "目标 {grams} g",
-      "barLabel": "{date}，蛋白质 {protein} 克，{kcal} 千卡",
+      "barLabel": "{date}，蛋白质 {protein} 克，{kcal} kcal",
       "barNone": "{date}，没记",
       "proteinNote": "只算记得完整的天，只记了一部分但已经达标的也算。吃到目标的 {share, number, percent} 就算达标。今天还没过完，不算在内。点一根柱子看那天。",
       "kcalPerDay": "kcal / 天",

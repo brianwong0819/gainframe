@@ -283,7 +283,8 @@
     "setTitle": "Set {n} · {name}",
     "warmUpTitle": "Warm-up {n} · {name}",
     "deleteWorkout": "Delete this workout",
-    "deleteWorkoutConfirm": "Confirm: delete it with its {sets, plural, one {# set} other {# sets}}"
+    "deleteWorkoutConfirm": "Confirm: delete it with its {sets, plural, one {# set} other {# sets}}",
+    "toWorkout": "Start a workout"
   },
   "food": {
     "title": "Food",
@@ -616,8 +617,8 @@
   },
   "settings": {
     "title": "Settings",
-    "profile": "Your details and targets",
-    "profileHint": "Sex, birth year, height, daily targets",
+    "profile": "Daily targets",
+    "profileHint": "Protein and energy, from your sex, birth year and height",
     "dataBackup": "Data and backup",
     "dataBackupHint": "Export, import or clear your records",
     "diagnostics": "Diagnostics",
@@ -1339,13 +1340,13 @@
       "repsUnit": "reps",
       "onceShort": "Done once",
       "chartLabel": "Best set of each workout, with records as filled blue points",
-      "legendRecord": "Record",
+      "legendRecord": "PR",
       "legendOther": "Other workouts",
       "notFound": "This exercise could not be found.",
       "workouts": "{count, plural, one {Done # time} other {Done # times}}",
       "today": "Today",
       "none": "Not done yet. Complete a set and the first point appears here.",
-      "readingRecord": "{date} · Record",
+      "readingRecord": "{date} · PR",
       "latestLabel": "{measure} · {date}",
       "needMore": "One more workout to draw the trend.",
       "rising": "Rising",
@@ -1383,7 +1384,7 @@
         "count": "Workouts"
       },
       "recent": "Recent workouts · best set",
-      "record": "Record",
+      "record": "PR",
       "timesUnit": "times"
     },
     "weekly": {
@@ -1421,7 +1422,8 @@
       "low": "{muscle} low",
       "empty": "Finish a workout and the muscles it trained are coloured here.",
       "start": "Start a workout",
-      "figureLabel": "Sets per muscle group in the last 7 days: {summary}"
+      "figureLabel": "Sets per muscle group in the last 7 days: {summary}",
+      "none": "No sets yet. After a workout, your weekly sets and the muscles you trained show here."
     },
     "muscles": {
       "heading": "By muscle",
@@ -1849,7 +1851,7 @@
           "title": "{count, number} records",
           "body": "In {workouts, number} workouts you've set {count, number} personal records.",
           "basis": "A higher estimated 1RM than before; reps for bodyweight exercises, time for holds",
-          "unit": "Each cell = {perCell, plural, one {# record} other {# records}}",
+          "unit": "Each cell = {perCell, plural, one {# PR} other {# PRs}}",
           "soft": "Less than one"
         },
         "recentRecords": {

@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-126 · 2026-12-24 · ui · A tall screenshot showed a docked button as the end of the page
+- **What happened:** the in-depth review listed "记今天体重 is the last thing on the weight page" as a fault. On a phone's screen the button is docked above the tab bar and was never out of reach (M7-28).
+- **Root cause:** the review's pictures set the viewport to the page's height, where a sticky dock has nowhere to stick and stands at its place in the flow.
+- **Fix:** none needed in the app; the ROADMAP entry says so.
+- **Prevention:** "Device QA" in `docs/design/device.md`: a fault about where something stands on the screen is confirmed at a phone's viewport.
+- **Status:** documented
+
 ### L-125 · 2026-12-24 · ui · The layer that widens a tap target covered a text field
 - **What happened:** `tap-area` (M7-27) on the label around the plan's name field took every tap in the field. The tap still focused it through the label, so nothing looked wrong, but it no longer placed the caret or selected text. Found by the code review before merging.
 - **Root cause:** the layer was drawn over the control's content, and the new test asked only whether a tap reached the control, not which part of it.

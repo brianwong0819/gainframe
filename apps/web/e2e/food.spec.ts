@@ -450,7 +450,7 @@ test('the calculator fills the daily targets from a few answers', async ({ page 
   await sheet.getByRole('button', { name: '用这个目标' }).click()
 
   await expect(sheet.getByRole('textbox', { name: '蛋白质目标（克）' })).toHaveValue('125')
-  await expect(sheet.getByRole('textbox', { name: '热量目标（千卡）' })).toHaveValue('2750')
+  await expect(sheet.getByRole('textbox', { name: '热量目标（kcal）' })).toHaveValue('2750')
   await sheet.getByRole('button', { name: '关闭' }).click()
   await expect(page.getByRole('button', { name: '修改每日目标' })).toContainText('0 / 125 g')
 
@@ -744,5 +744,21 @@ test('two taps before the targets are read again both count', async ({ page }) =
   await tapTwice('提高蛋白质目标')
   await expect(sheet.getByRole('textbox', { name: '蛋白质目标（克）' })).toHaveValue('150')
   await tapTwice('提高热量目标')
-  await expect(sheet.getByRole('textbox', { name: '热量目标（千卡）' })).toHaveValue('2900')
+  await expect(sheet.getByRole('textbox', { name: '热量目标（kcal）' })).toHaveValue('2900')
+})
+
+test('the add-food buttons stand on the tab bar while the list is short', async ({ page }) => {
+  await page.goto('/food/add')
+  const dock = page.locator('.screen-dock-band')
+  await expect(dock).toBeVisible()
+  const [box, bar] = await Promise.all([
+    dock.boundingBox(),
+    page.getByRole('navigation', { name: '主导航' }).boundingBox(),
+  ])
+  if (!box || !bar) throw new Error('the dock or the tab bar has no box')
+  expect(Math.abs(box.y + box.height - bar.y)).toBeLessThanOrEqual(1)
+  const scrolls = await page.evaluate(
+    () => document.documentElement.scrollHeight - document.documentElement.clientHeight,
+  )
+  expect(scrolls, 'the page does not scroll').toBe(0)
 })

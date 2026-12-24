@@ -38,7 +38,8 @@ export async function logPortion(food: PastFood) {
 // The user's frequent foods as one row of pills that scrolls sideways; a tap
 // logs one portion at once (design/food.md, "Food logging": the 10-second
 // path). Only foods eaten on several different days appear; the row is hidden
-// until one does.
+// until one does. A long name is cut at three quarters of the strip, so the
+// next pill still shows.
 export function FrequentFoods({ onLogged }: { onLogged: (mealId: string, name: string) => void }) {
   const t = useTranslations('food')
   const locale = useLocale()
@@ -49,7 +50,7 @@ export function FrequentFoods({ onLogged }: { onLogged: (mealId: string, name: s
     <Group heading={t('frequent')}>
       <ul className="flex gap-8 overflow-x-auto">
         {foods.map((food) => (
-          <li key={food.name} className="shrink-0">
+          <li key={food.name} className="max-w-3/4 shrink-0">
             <Pressable
               aria-label={t('logPortion', { name: food.name })}
               onClick={() => {
@@ -57,9 +58,9 @@ export function FrequentFoods({ onLogged }: { onLogged: (mealId: string, name: s
                   onLogged(meal.id, food.name)
                 })
               }}
-              className="flex flex-col items-start rounded-ctl bg-surface px-16 py-8 text-left"
+              className="flex max-w-full flex-col items-start rounded-ctl bg-surface px-16 py-8 text-left"
             >
-              <span className="text-body text-ink">{food.name}</span>
+              <span className="max-w-full truncate text-body text-ink">{food.name}</span>
               <span className="num text-label text-accent">
                 {t('proteinShort', { value: whole.format(food.proteinG) })}
               </span>

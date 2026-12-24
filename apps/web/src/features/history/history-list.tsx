@@ -13,6 +13,7 @@ import { PressableLink } from '@/ui/pressable'
 import { RecordTag } from '@/ui/record-tag'
 
 import { useDurationText } from '../workout/duration'
+import { EmptyLog } from '../workout/empty-log'
 import { findExercise } from '../workout/exercise-info'
 import { mainMuscles } from './card-lines'
 import { formatDay, formatMonth } from './dates'
@@ -38,7 +39,7 @@ export function HistoryList() {
   const entries = useLiveQuery(loadHistory)
   const custom = useLiveQuery(allCustomExercises)
   if (entries === undefined || custom === undefined) return null
-  if (entries.length === 0) return <p className="text-body text-ink-2">{t('none')}</p>
+  if (entries.length === 0) return <EmptyLog message={t('none')} />
   return <Months entries={entries} custom={custom} />
 }
 

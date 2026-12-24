@@ -296,7 +296,7 @@ export function ManualEntry() {
   )
 
   return (
-    <div className="flex flex-col gap-20">
+    <div className="flex flex-1 flex-col gap-20">
       <PageHeader title={t('title')}>
         <LogDayNote day={logDay} />
       </PageHeader>
@@ -372,7 +372,7 @@ export function ManualEntry() {
       )}
       {/* The dock writes, so it renders only once the foods have loaded (L-028). */}
       {foods !== undefined && (
-        <div className="screen-dock-band flex gap-8">
+        <div className="screen-dock-band mt-auto flex gap-8">
           <Button
             kind="second"
             onClick={() => {
