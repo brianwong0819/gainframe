@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { BUILT_IN_EXERCISES, PLAN_TEMPLATES, toLocalDate } from '@gainframe/shared'
 
 import { clearAllData } from './clear'
+import { loadActive } from './load-active'
 import { createPlanStore, type PlanStore } from './plans'
 import { createRepositories, type Repositories } from './repositories'
 import { GainframeDb } from './schema'
@@ -239,7 +240,7 @@ describe('plan store', () => {
 
     const session = createWorkoutSession(db, repos, () => clock)
     await session.startFromPlanDay(day?.id ?? '', 'Asia/Kuala_Lumpur')
-    const active = await session.loadActive()
+    const active = await loadActive(session)
     expect(active?.slots.map(({ slot }) => slot.supersetGroup)).toEqual([0, 0])
 
     await plans.linkWithNext(bench.id, false)

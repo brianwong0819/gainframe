@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { createRepositories, type Repositories } from './repositories'
 import { GainframeDb } from './schema'
+import { loadActive } from './load-active'
 import { createWorkoutSession, type WorkoutSession } from './workout-session'
 import { loadWorkoutSummary } from './workout-summary'
 
@@ -34,7 +35,7 @@ function advance(minutes: number) {
 async function benchWorkout(sets: readonly [number, number][]) {
   const workout = await session.start(ZONE)
   const slot = await session.addExercise(workout.id, BENCH)
-  const created = await session.loadActive()
+  const created = await loadActive(session)
   let setId = created?.slots[0]?.sets[0]?.id
   for (const [index, [weightKg, reps]] of sets.entries()) {
     if (index > 0) setId = (await session.addSet(slot.id)).id
@@ -51,7 +52,7 @@ async function benchWorkout(sets: readonly [number, number][]) {
 // A finished workout of the plan day with its first set done at `weightKg` × 5.
 async function dayWorkout(planDayId: string, weightKg: number) {
   const workout = await session.startFromPlanDay(planDayId, ZONE)
-  const setId = (await session.loadActive())?.slots[0]?.sets[0]?.id
+  const setId = (await loadActive(session))?.slots[0]?.sets[0]?.id
   if (setId === undefined) throw new Error('No set')
   advance(3)
   await repos.workoutSets.update(setId, { weightKg, reps: 5, completedAt: clock.toISOString() })

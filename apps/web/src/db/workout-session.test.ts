@@ -8,6 +8,7 @@ import { createRepositories, type Repositories } from './repositories'
 import { GainframeDb } from './schema'
 import { createWeightStepStore } from './weight-steps'
 import { createWeightUnitStore } from './weight-units'
+import { loadActive } from './load-active'
 import { createWorkoutSession, type WorkoutSession } from './workout-session'
 
 const BENCH = '01960000-0000-7000-8000-000000000001'
@@ -78,7 +79,7 @@ describe('start', () => {
 
 describe('loadActive', () => {
   it('is null when no workout is open', async () => {
-    expect(await session.loadActive()).toBeNull()
+    expect(await loadActive(session)).toBeNull()
   })
 
   it("lists live slots and sets in order, with last time's sets", async () => {
@@ -95,7 +96,7 @@ describe('loadActive', () => {
     await repos.workoutExercises.remove(removed.id)
     const second = await session.addSet(bench.id)
 
-    const state = await session.loadActive()
+    const state = await loadActive(session)
     expect(state?.workout.id).toBe(workout.id)
     expect(state?.slots.map(({ slot }) => slot.id)).toEqual([bench.id])
     expect(state?.slots[0]?.sets.map((set) => set.position)).toEqual([0, second.position])
@@ -269,7 +270,7 @@ describe('startFromPlanDay', () => {
     const workout = await session.startFromPlanDay(day.id, ZONE)
     expect(workout.planDayId).toBe(day.id)
 
-    const state = await session.loadActive()
+    const state = await loadActive(session)
     expect(state?.slots.map(({ slot }) => [slot.exerciseId, slot.restS])).toEqual([
       [BENCH, 150],
       [SQUAT, null],
@@ -289,7 +290,7 @@ describe('startFromPlanDay', () => {
   it("prefills last time's weights and reps and shows the best weight of earlier workouts", async () => {
     const day = await pushDay()
     const first = await session.startFromPlanDay(day.id, ZONE)
-    const firstState = await session.loadActive()
+    const firstState = await loadActive(session)
     const [heavy, light] = firstState?.slots[0]?.sets ?? []
     if (heavy === undefined || light === undefined) throw new Error('No sets')
     await complete(heavy.id, 70, 9)
@@ -298,7 +299,7 @@ describe('startFromPlanDay', () => {
 
     advance(86_400_000)
     await session.startFromPlanDay(day.id, ZONE)
-    const state = await session.loadActive()
+    const state = await loadActive(session)
     // The third set had no match last time, so it repeats the last one.
     expect(state?.slots[0]?.sets.map((set) => [set.weightKg, set.reps])).toEqual([
       [70, 9],
@@ -312,12 +313,12 @@ describe('startFromPlanDay', () => {
   it("carries a completed set's weight to the later sets that have none yet", async () => {
     const day = await pushDay()
     const first = await session.startFromPlanDay(day.id, ZONE)
-    const [one, two, three] = (await session.loadActive())?.slots[0]?.sets ?? []
+    const [one, two, three] = (await loadActive(session))?.slots[0]?.sets ?? []
     if (one === undefined || two === undefined || three === undefined) throw new Error('No sets')
     await repos.workoutSets.update(one.id, { weightKg: 70 })
     await session.completeSet(one.id)
     const weights = async () =>
-      (await session.loadActive())?.slots[0]?.sets.map((set) => set.weightKg)
+      (await loadActive(session))?.slots[0]?.sets.map((set) => set.weightKg)
     expect(await weights()).toEqual([70, 70, 70])
 
     // A lighter second set leaves the third as it is: it has a weight now.
@@ -325,7 +326,7 @@ describe('startFromPlanDay', () => {
     await session.completeSet(two.id)
     expect(await weights()).toEqual([70, 65, 70])
     // The other exercise of the day is untouched.
-    expect((await session.loadActive())?.slots[1]?.sets.map((set) => set.weightKg)).toEqual([0, 0])
+    expect((await loadActive(session))?.slots[1]?.sets.map((set) => set.weightKg)).toEqual([0, 0])
     await session.finish(first.id)
   })
 
@@ -344,7 +345,7 @@ describe('moveSlot', () => {
     const squat = await session.addExercise(workout.id, SQUAT)
     const row = await session.addExercise(workout.id, '01960000-0000-7000-8000-000000000003')
     await session.linkWithNext(bench.id, true)
-    const order = async () => (await session.loadActive())?.slots.map(({ slot }) => slot.id) ?? []
+    const order = async () => (await loadActive(session))?.slots.map(({ slot }) => slot.id) ?? []
 
     await session.moveSlot(row.id, -1)
     expect(await order()).toEqual([row.id, bench.id, squat.id])
@@ -418,7 +419,7 @@ describe('rest', () => {
     await session.addSet(a2.id)
     await repos.workoutExercises.update(a2.id, { restS: 120 })
     await session.linkWithNext(a1.id, true)
-    const state = await session.loadActive()
+    const state = await loadActive(session)
     expect(state?.slots.map(({ slot }) => slot.supersetGroup)).toEqual([0, 0])
     // The bench's default 180 s is longer than the squat's 120 s.
     expect(state?.slots.map(({ slot }) => slot.restS)).toEqual([180, 180])
@@ -441,7 +442,7 @@ describe('rest', () => {
     ])
 
     await session.linkWithNext(a1.id, false)
-    const split = await session.loadActive()
+    const split = await loadActive(session)
     expect(split?.slots.map(({ slot }) => slot.supersetGroup)).toEqual([null, null])
   })
 
@@ -450,7 +451,7 @@ describe('rest', () => {
     const { workout, slot: a1 } = await workoutWithSets(BUILT_IN_BENCH, 3)
     const a2 = await session.addExercise(workout.id, BUILT_IN_SQUAT)
     const counts = async () =>
-      (await session.loadActive())?.slots.map(({ sets }) => sets.length) ?? []
+      (await loadActive(session))?.slots.map(({ sets }) => sets.length) ?? []
 
     await session.linkWithNext(a1.id, true)
     expect(await counts()).toEqual([3, 3])
@@ -459,7 +460,7 @@ describe('rest', () => {
     expect(await counts()).toEqual([4, 4])
 
     await session.setSupersetRest(a2.id, 75)
-    const rests = (await session.loadActive())?.slots.map(({ slot }) => slot.restS)
+    const rests = (await loadActive(session))?.slots.map(({ slot }) => slot.restS)
     expect(rests).toEqual([75, 75])
   })
 
@@ -512,7 +513,7 @@ describe('progression', () => {
   // finishes the workout a day before the next one.
   async function logDay(dayId: string, weightKg: number, reps: readonly number[]) {
     const workout = await session.startFromPlanDay(dayId, ZONE)
-    const sets = (await session.loadActive())?.slots[0]?.sets ?? []
+    const sets = (await loadActive(session))?.slots[0]?.sets ?? []
     for (const [index, set] of sets.entries()) await complete(set.id, weightKg, reps[index] ?? 0)
     await session.finish(workout.id)
     advance(86_400_000)
@@ -520,7 +521,7 @@ describe('progression', () => {
 
   async function nextDay(dayId: string) {
     await session.startFromPlanDay(dayId, ZONE)
-    const slot = (await session.loadActive())?.slots[0]
+    const slot = (await loadActive(session))?.slots[0]
     if (slot === undefined) throw new Error('No slot')
     return slot
   }
@@ -636,7 +637,7 @@ describe('progression', () => {
     await repos.lighterWeeks.create({ startsOn, endsOn })
 
     const lighter = await nextDay(day.id)
-    expect((await session.loadActive())?.lighter).toBe(true)
+    expect((await loadActive(session))?.lighter).toBe(true)
     expect(lighter.progression).toBeNull()
     expect(lighter.sets.map((set) => [set.weightKg, set.reps])).toEqual([
       [20, 12],
@@ -649,7 +650,7 @@ describe('progression', () => {
     // The two workouts before the week still confirm the weight, and the
     // last-time column shows the last full workout.
     const slot = await nextDay(day.id)
-    expect((await session.loadActive())?.lighter).toBe(false)
+    expect((await loadActive(session))?.lighter).toBe(false)
     expect(slot.progression).toMatchObject({ kind: 'heavier', sets: 3 })
     expect(slot.sets.map((set) => set.weightKg)).toEqual([22, 22, 22])
     expect(slot.previous).toHaveLength(3)
@@ -667,7 +668,7 @@ describe('progression', () => {
     await repos.lighterWeeks.create({ startsOn, endsOn })
     const lighter = await nextDay(day.id)
     expect(lighter.slot.workoutId).toBeTruthy()
-    expect((await session.loadActive())?.lighter).toBe(true)
+    expect((await loadActive(session))?.lighter).toBe(true)
     expect(lighter.progression).toBeNull()
     expect(lighter.sets.map((set) => set.weightKg)).toEqual([40, 40])
     for (const set of lighter.sets) await complete(set.id, 40, 12)
@@ -748,14 +749,14 @@ describe('progression', () => {
     await repos.exerciseUnits.create({ exerciseId: DUMBBELL_PRESS, weightUnit: 'lb' })
     const first = await session.start(ZONE)
     const slot = await session.addExercise(first.id, DUMBBELL_PRESS)
-    const [set] = (await session.loadActive())?.slots[0]?.sets ?? []
+    const [set] = (await loadActive(session))?.slots[0]?.sets ?? []
     if (set === undefined) throw new Error('No set')
     await complete(set.id, toKg(45, 'lb'), 12)
     await session.finish(first.id)
     advance(86_400_000)
     const again = await session.start(ZONE)
     await session.addExercise(again.id, DUMBBELL_PRESS)
-    const [repeat] = (await session.loadActive())?.slots[0]?.sets ?? []
+    const [repeat] = (await loadActive(session))?.slots[0]?.sets ?? []
     if (repeat === undefined) throw new Error('No set')
     await complete(repeat.id, toKg(45, 'lb'), 12)
     await session.finish(again.id)
@@ -763,7 +764,7 @@ describe('progression', () => {
 
     const second = await session.start(ZONE)
     await session.addExercise(second.id, slot.exerciseId)
-    const [next] = (await session.loadActive())?.slots[0]?.sets ?? []
+    const [next] = (await loadActive(session))?.slots[0]?.sets ?? []
     expect(next && fromKg(next.weightKg, 'lb')).toBe(50)
     expect(next?.reps).toBe(8)
   })
@@ -864,7 +865,7 @@ async function startDay(items: { exerciseId: string; supersetGroup?: number }[])
 
 // Each slot as "exercise: done or planned sets", with its superset group.
 async function slots() {
-  const state = await session.loadActive()
+  const state = await loadActive(session)
   return (state?.slots ?? []).map(({ slot, sets }) => ({
     slot,
     sets,
@@ -997,7 +998,7 @@ describe('swapExercise', () => {
     const swap = await session.swapExercise((await slotOf(BARBELL)).slot.id, DUMBBELL)
     const laterRow = swap.splitSlots[0]?.toId ?? ''
     await session.addSet(laterRow)
-    const state = await session.loadActive()
+    const state = await loadActive(session)
     const later = state?.slots.find(({ slot }) => slot.id === laterRow)
     expect(later?.sets.map(({ weightKg }) => weightKg)).toEqual([55, 50, 45])
     expect(later?.previous.map(({ weightKg }) => weightKg)).toEqual([55, 50, 45])
@@ -1071,7 +1072,7 @@ describe('warm-up sets', () => {
   const kinds = async (exerciseId: string) =>
     (await slotOf(exerciseId)).sets.map(({ kind, weightKg, reps }) => [kind, weightKg, reps])
   const offers = async () =>
-    (await session.loadActive())?.slots.map(({ warmUps }) =>
+    (await loadActive(session))?.slots.map(({ warmUps }) =>
       warmUps.map(({ weightKg, reps }) => [weightKg, reps]),
     )
   const addTo = async (exerciseId: string) => session.addWarmUps((await slotOf(exerciseId)).slot.id)
@@ -1209,7 +1210,7 @@ describe('warm-up sets', () => {
       [BARBELL, 'oo', 1],
       [CURL, 'oo', 1],
     ])
-    const later = (await session.loadActive())?.slots[2]
+    const later = (await loadActive(session))?.slots[2]
     expect(later?.previous).toHaveLength(2)
     await session.undoSwap(swap)
     expect(await shapes()).toEqual(before)
@@ -1297,7 +1298,7 @@ describe('heavy and light sets of one exercise', () => {
       [82.5, 82.5],
       [50, 50],
     ])
-    const state = await session.loadActive()
+    const state = await loadActive(session)
     const [heavy, , light] = state?.slots ?? []
     expect(heavy?.progression).toMatchObject({ kind: 'heavier', sets: 2, reps: 6 })
     expect(light?.progression).toBeNull()
@@ -1346,7 +1347,7 @@ describe('heavy and light sets of one exercise', () => {
       [90, 90],
       [50, 50],
     ])
-    expect((await session.loadActive())?.slots.map(({ progression }) => progression)).toEqual([
+    expect((await loadActive(session))?.slots.map(({ progression }) => progression)).toEqual([
       null,
       null,
       null,
@@ -1370,7 +1371,7 @@ describe('heavy and light sets of one exercise', () => {
     const [heavy = []] = await benches()
     await repos.workoutExercises.remove(heavy[0]?.workoutExerciseId ?? '')
     const { slot } = await slotOf(BARBELL)
-    const state = (await session.loadActive())?.slots.find((other) => other.slot.id === slot.id)
+    const state = (await loadActive(session))?.slots.find((other) => other.slot.id === slot.id)
     expect(state?.previous.map(({ weightKg }) => weightKg)).toEqual([50, 50])
     expect((await session.addSet(slot.id)).weightKg).toBe(50)
   })
@@ -1383,7 +1384,7 @@ describe('heavy and light sets of one exercise', () => {
     await repos.workoutSets.remove(light[0]?.id ?? '')
     const swap = await session.swapExercise(light[0]?.workoutExerciseId ?? '', DUMBBELL)
     await session.undoSwap(swap)
-    const state = await session.loadActive()
+    const state = await loadActive(session)
     const last = state?.slots
       .filter(({ slot }) => slot.exerciseId === BARBELL)
       .map(({ previous }) => previous.map(({ weightKg }) => weightKg))
@@ -1434,7 +1435,7 @@ describe('heavy and light sets of one exercise', () => {
 
     await swapped()
     expect(await weights()).toEqual([[80], [75], [50, 50]])
-    const state = await session.loadActive()
+    const state = await loadActive(session)
     const previous = state?.slots
       .filter(({ slot }) => slot.exerciseId === BARBELL)
       .map((slot) => slot.previous.map(({ weightKg }) => weightKg))

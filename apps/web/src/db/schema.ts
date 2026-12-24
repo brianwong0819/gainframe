@@ -376,6 +376,12 @@ export class GainframeDb extends Dexie {
             dismissal.exerciseId ??= null
           }),
       )
+    // M1-32: an exercise's rows of every workout but one, which the workout
+    // screen reads without observing today's (`readHistories`).
+    this.version(33).stores({
+      workoutExercises: 'id, workoutId, exerciseId, [exerciseId+workoutId]',
+      workoutSets: 'id, workoutId, exerciseId, workoutExerciseId, [exerciseId+workoutId]',
+    })
   }
 }
 

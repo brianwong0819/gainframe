@@ -14,6 +14,7 @@ import { AWKWARD, AWKWARD_TODAY, AWKWARD_ZONE, awkwardLog } from '@gainframe/sha
 import { createRepositories } from './repositories'
 import { GainframeDb } from './schema'
 import { createWeightUnitStore } from './weight-units'
+import { loadActive } from './load-active'
 import { createWorkoutSession } from './workout-session'
 
 // Starts the next workout on every training day of the awkward log (M9-12) and
@@ -50,7 +51,7 @@ async function startOn(day: LocalDate) {
   }
   const session = createWorkoutSession(db, repos, clock)
   await session.startFromPlanDay(log.planDays[0]?.id ?? '', AWKWARD_ZONE)
-  const state = await session.loadActive()
+  const state = await loadActive(session)
   if (state === null) throw new Error('No workout')
   return { log, state }
 }

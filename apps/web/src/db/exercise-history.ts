@@ -4,6 +4,7 @@ import {
   domainConfig,
   easeBackHistory,
   inLighterWeek,
+  type LighterWeek,
   performancesSinceBreak,
   previousPerformance,
   setsOfTurn,
@@ -14,6 +15,7 @@ import {
   type WorkoutExercise,
   type WorkoutSet,
 } from '@gainframe/shared'
+import { Dexie, type Table } from 'dexie'
 
 import type { GainframeDb } from './schema'
 
@@ -31,7 +33,6 @@ export interface ExerciseHistory {
   trainedThrough: boolean
   regular: DatedPerformance[]
   bestKg: number | null
-  earlier: WorkoutSet[]
 }
 
 // Which time today an exercise is trained, and how many times it is
@@ -56,27 +57,101 @@ export function turnToday(
   return { turn: turnOf.get(slot.id) ?? 0, turns: Math.max(0, ...turnOf.values()) + 1 }
 }
 
+// What was logged before a workout for some exercises.
+export interface Histories {
+  // An exercise's history as one of its slots today reads it.
+  of: (exerciseId: string, today: TurnToday) => ExerciseHistory
+  // The completed sets of all the exercises.
+  earlier: WorkoutSet[]
+}
+
+// The next string of `key`'s length before (-1) or after (1) it. A live query
+// observes both ends of a range, an excluded one too, so a range that must not
+// observe `key` ends beside it.
+const beside = (key: string, by: -1 | 1) =>
+  `${key.slice(0, -1)}${String.fromCharCode(key.charCodeAt(key.length - 1) + by)}`
+
+/**
+ * Reads everything logged for `exerciseIds` before `workout`. The workout's own
+ * rows are neither read nor observed: a live query of this runs again when an
+ * earlier workout or a lighter week changes, not when a set of today does
+ * (M1-32). All reads start together (L-026).
+ */
+export async function readHistories(
+  db: GainframeDb,
+  workout: Workout,
+  exerciseIds: readonly string[],
+): Promise<Histories> {
+  const otherRows = async <T>(table: Table<T, string>, exerciseId: string): Promise<T[]> => {
+    const index = '[exerciseId+workoutId]'
+    const parts = await Promise.all([
+      table
+        .where(index)
+        .between([exerciseId, Dexie.minKey], [exerciseId, beside(workout.id, -1)], true, true)
+        .toArray(),
+      table
+        .where(index)
+        .between([exerciseId, beside(workout.id, 1)], [exerciseId, Dexie.maxKey], true, true)
+        .toArray(),
+    ])
+    return parts.flat()
+  }
+  const [workouts, lighterWeeks, logs] = await Promise.all([
+    db.workouts.where('startedAt').belowOrEqual(beside(workout.startedAt, -1)).toArray(),
+    db.lighterWeeks.toArray(),
+    Promise.all(
+      exerciseIds.map(async (exerciseId) => {
+        const [slots, sets] = await Promise.all([
+          otherRows(db.workoutExercises, exerciseId),
+          otherRows(db.workoutSets, exerciseId),
+        ])
+        return [exerciseId, { slots, sets }] as const
+      }),
+    ),
+  ])
+  const logOf = new Map(logs)
+  // A tap asks for the same histories again.
+  const known = new Map<string, ExerciseHistory>()
+  const earlierIds = new Set(workouts.map(({ id }) => id))
+  return {
+    of: (exerciseId, today) => {
+      const log = logOf.get(exerciseId)
+      if (log === undefined) throw new Error(`The history of ${exerciseId} was not read`)
+      const key = `${exerciseId} ${String(today.turn)}/${String(today.turns)}`
+      const history =
+        known.get(key) ??
+        exerciseHistory({ ...log, workouts, lighterWeeks }, exerciseId, workout, today)
+      known.set(key, history)
+      return history
+    },
+    earlier: logs
+      .flatMap(([, { sets }]) => sets)
+      .filter((set) => live(set) && set.completedAt !== null && earlierIds.has(set.workoutId)),
+  }
+}
+
 /**
  * An exercise's earlier workouts as one of its slots today reads them. A heavy
  * and a light slot each read their own turn's; a turn never trained before starts
  * from the exercise's last workout.
  */
-export async function exerciseHistory(
-  db: GainframeDb,
+function exerciseHistory(
+  log: {
+    slots: WorkoutExercise[]
+    sets: WorkoutSet[]
+    workouts: Workout[]
+    lighterWeeks: LighterWeek[]
+  },
   exerciseId: string,
   workout: Workout,
   today: TurnToday,
-): Promise<ExerciseHistory> {
-  const all = await db.workoutSets.where('exerciseId').equals(exerciseId).toArray()
-  const slots = await db.workoutExercises.where('exerciseId').equals(exerciseId).toArray()
+): ExerciseHistory {
+  const { slots, sets: all, lighterWeeks } = log
   const sets = all.filter(live)
-  const workoutIds = [...new Set(sets.map((set) => set.workoutId))]
-  const workouts = (await db.workouts.bulkGet(workoutIds))
-    .filter((other) => other !== undefined)
-    .filter((other) => other.id !== workout.id && other.startedAt < workout.startedAt)
-  const earlierIds = new Set(workouts.map((other) => other.id))
+  const workoutIds = new Set(sets.map((set) => set.workoutId))
+  const workouts = log.workouts.filter(({ id }) => workoutIds.has(id))
+  const earlierIds = new Set(workouts.map(({ id }) => id))
   const earlier = sets.filter((set) => earlierIds.has(set.workoutId) && set.completedAt !== null)
-  const lighterWeeks = await db.lighterWeeks.toArray()
   const isRegular = ({ localDate }: DatedPerformance) => !inLighterWeek(lighterWeeks, localDate)
 
   const latestOf = (counted: readonly WorkoutSet[]): DatedPerformance[] => {
@@ -124,6 +199,5 @@ export async function exerciseHistory(
     trainedThrough,
     regular,
     bestKg: bestWeightKg(earlier),
-    earlier,
   }
 }

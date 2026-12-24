@@ -2,6 +2,7 @@ import { Dexie, liveQuery } from 'dexie'
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { loadActive } from './load-active'
 import { createPlanStore, type PlanStore } from './plans'
 import { createRepositories, type Repositories } from './repositories'
 import { GainframeDb } from './schema'
@@ -31,7 +32,7 @@ afterEach(() => {
 
 // Completes every set of the workout as 80 kg × `reps`, then finishes it.
 async function finishWith(workoutId: string, reps: number) {
-  const state = await session.loadActive()
+  const state = await loadActive(session)
   for (const set of state?.slots.flatMap((slot) => slot.sets) ?? []) {
     await repos.workoutSets.update(set.id, {
       weightKg: 80,

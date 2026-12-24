@@ -8,7 +8,7 @@ import {
 } from '@gainframe/shared'
 import { useRef, useState } from 'react'
 
-import type { ActiveWorkoutState } from '@/db/workout-session'
+import type { ActiveWorkoutState } from '@/db/workout-session-active'
 
 // The workout's sets in the order they are done in (supersets alternate, M1-07).
 function setsInOrder(state: ActiveWorkoutState) {

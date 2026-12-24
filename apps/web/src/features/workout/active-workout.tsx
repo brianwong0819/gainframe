@@ -5,8 +5,8 @@ import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 
 import { workoutSession } from '@/db/client'
-import { useLiveQuery } from '@/db/use-live-query'
-import type { ActiveWorkoutState } from '@/db/workout-session'
+import { useLiveSource } from '@/db/use-live-query'
+import type { ActiveWorkoutState } from '@/db/workout-session-active'
 import { Button } from '@/ui/button'
 import { SupersetBlock } from '@/ui/superset-block'
 import { Toast } from '@/ui/toast'
@@ -291,9 +291,7 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
   )
 }
 
-const loadActive = () => workoutSession.loadActive()
-
 // The workout in progress; null when there is none, undefined while loading.
 export function useActiveWorkout(): ActiveWorkoutState | null | undefined {
-  return useLiveQuery(loadActive)
+  return useLiveSource(workoutSession.active)
 }

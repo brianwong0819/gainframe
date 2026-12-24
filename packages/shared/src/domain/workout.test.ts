@@ -275,6 +275,14 @@ describe('findPersonalRecords', () => {
     expect(workouts.map((sets) => book.add(sets).size)).toEqual([0, 1, 1, 1, 1, 0, 0, 0, 1, 1])
   })
 
+  it('checks a workout in progress without entering its sets', () => {
+    const book = recordBook(barbellOnly)
+    book.add([set({ weightKg: 80, reps: 5 })])
+    const heavier = set({ workoutId: THURSDAY, weightKg: 90, reps: 5 })
+    expect(book.check([heavier])).toEqual(new Map([[heavier.id, 'e1rm']]))
+    expect(book.check([heavier])).toEqual(new Map([[heavier.id, 'e1rm']]))
+  })
+
   it('counts a bodyweight exercise by its most reps, whatever the added load', () => {
     const earlier = [set({ exerciseId: DIP, weightKg: 0, reps: 10 })]
     const more = set({ workoutId: THURSDAY, exerciseId: DIP, weightKg: 0, reps: 11 })

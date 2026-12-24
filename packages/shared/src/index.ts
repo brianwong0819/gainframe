@@ -416,7 +416,7 @@ export {
   cutShort,
   estimateOneRepMax,
   exerciseLogType,
-  findPersonalRecords,
+  recordBook,
   type LoadRules,
   loadRules,
   nextSetValues,

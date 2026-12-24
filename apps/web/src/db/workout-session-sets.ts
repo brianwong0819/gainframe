@@ -17,7 +17,7 @@ import {
 import { restResolver } from './exercise-rest'
 import type { Repositories } from './repositories'
 import type { GainframeDb } from './schema'
-import { firstRound, live, noRest, type SessionRows } from './workout-session-rows'
+import { firstRound, inOrder, live, noRest, type SessionRows } from './workout-session-rows'
 import { noTimedValues, type SessionPrefill } from './workout-session-prefill'
 
 // The writes to a workout's sets, and to the rest that completing one starts.
@@ -28,8 +28,9 @@ export function createSetWrites(
   prefill: SessionPrefill,
   now: () => Date,
 ) {
-  const { writeTables, getWorkout, getSlot, getSet, liveSlots, orderedSlots, slotSets } = rows
-  const { prefillTables, exerciseFacts, warmUpOffers, createSet } = prefill
+  const { writeTables, getWorkout, getSlot, getSet, liveSlots, allSlots, slotSets, workoutSets } =
+    rows
+  const { prefillTables, readSettings, exerciseFacts, warmUpOffers, createSet } = prefill
 
   // Writes a set's weight; a done set's later sets still at its old weight
   // follow it (`setsFollowingWeight`). Runs inside the caller's transaction.
@@ -76,9 +77,9 @@ export function createSetWrites(
     async addWarmUps(slotId: string): Promise<WorkoutSet | null> {
       return db.transaction('rw', prefillTables, async () => {
         const slot = await getSlot(slotId)
-        const slots = await orderedSlots(slot.workoutId)
+        const slots = inOrder(await allSlots(slot.workoutId), await workoutSets(slot.workoutId))
         const index = slots.findIndex((other) => other.slot.id === slotId)
-        const offer = (await warmUpOffers(slots))[index] ?? []
+        const offer = warmUpOffers(slots, await readSettings())[index] ?? []
         const start = firstRound(await slotSets(slotId))
         for (const { id, position } of offer.length === 0 ? [] : (slots[index]?.sets ?? [])) {
           await repos.workoutSets.update(id, { position: position + offer.length })

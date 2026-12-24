@@ -10,7 +10,7 @@ import {
 import { motion } from 'motion/react'
 import { useLocale, useTranslations } from 'next-intl'
 
-import type { SlotState } from '@/db/workout-session'
+import type { SlotState } from '@/db/workout-session-active'
 import { Button } from '@/ui/button'
 import { fade, pop } from '@/ui/motion'
 import { Pressable } from '@/ui/pressable'

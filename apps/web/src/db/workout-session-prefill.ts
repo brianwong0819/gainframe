@@ -1,30 +1,37 @@
 import {
   BUILT_IN_EXERCISES,
+  type BuiltInExercise,
+  type CustomBarWeights,
+  type CustomWeightSteps,
   defaultRepRange,
   easeBack,
   type Equipment,
+  type Exercise,
   exerciseBar,
   exerciseLogType,
   inLighterWeek,
+  type LighterWeek,
   type LocalDate,
   type LogType,
   nextSetValues,
   nextTimedValues,
   type Progression,
   progressedSets,
+  type ProgressionChoice,
   progressionFor,
   type RepRange,
   warmUpOffer,
   type WarmUpSlot,
   type WarmUpValues,
   weightStepFor,
+  type WeightUnit,
   withoutWarmUps,
   type Workout,
   type WorkoutExercise,
   type WorkoutSet,
 } from '@gainframe/shared'
 
-import { type ExerciseHistory, exerciseHistory, turnToday } from './exercise-history'
+import { type ExerciseHistory, readHistories, turnToday } from './exercise-history'
 import { createProgressionSettingStore } from './progression-settings'
 import type { Repositories } from './repositories'
 import type { GainframeDb } from './schema'
@@ -60,6 +67,29 @@ export const noTimedValues = {
   floors: null,
 } as const
 
+// What the suggestions for a workout's sets read besides the log.
+export interface SessionSettings {
+  // The user's own exercises, deleted ones included.
+  custom: Map<string, Exercise>
+  units: Map<string, WeightUnit>
+  steps: CustomWeightSteps
+  bars: CustomBarWeights
+  progression: ProgressionChoice
+  lighterWeeks: LighterWeek[]
+}
+
+// An exercise's equipment and log type; one that cannot be found counts as
+// other equipment logged with weight and reps.
+function factsOf(exercise: BuiltInExercise | Exercise | undefined): {
+  equipment: Equipment
+  logType: LogType
+} {
+  return {
+    equipment: exercise?.equipment ?? 'other',
+    logType: exercise === undefined ? 'weight_reps' : exerciseLogType(exercise),
+  }
+}
+
 // What a new set starts with, worked out from earlier workouts, the plan and the
 // user's settings.
 export function createSessionPrefill(db: GainframeDb, repos: Repositories, rows: SessionRows) {
@@ -80,25 +110,48 @@ export function createSessionPrefill(db: GainframeDb, repos: Repositories, rows:
     db.lighterWeeks,
   ]
 
+  // Read together: in a live query, a read started later may go unobserved (L-026).
+  async function readSettings(): Promise<SessionSettings> {
+    const [custom, units, steps, bars, progression, lighterWeeks] = await Promise.all([
+      db.exercises.toArray(),
+      weightUnits.all(),
+      weightSteps.all(),
+      barWeights.all(),
+      progressionSettings.get(),
+      db.lighterWeeks.toArray(),
+    ])
+    return {
+      custom: new Map(custom.map((exercise) => [exercise.id, exercise])),
+      units,
+      steps,
+      bars,
+      progression,
+      lighterWeeks,
+    }
+  }
+
   const isLighter = async (day: LocalDate) => inLighterWeek(await db.lighterWeeks.toArray(), day)
 
   // What a slot's earlier workouts suggest for its sets today, in the
   // exercise's unit and with the user's weight step for its equipment. The
   // user's setting turns off adding weight, not the lighter start after a break.
   // A lighter week keeps the last weight.
-  async function slotProgression(
+  function slotProgression(
     slot: WorkoutExercise,
     history: ExerciseHistory,
     today: LocalDate,
-  ): Promise<Progression | null> {
+    settings: SessionSettings,
+  ): Progression | null {
     if (history.performances.length === 0) return null
-    const { equipment, logType } = await exerciseFacts(slot.exerciseId)
+    const { equipment, logType } = factsOf(
+      builtIns.get(slot.exerciseId) ?? settings.custom.get(slot.exerciseId),
+    )
     if (logType !== 'weight_reps') return null
-    const unit = (await weightUnits.all()).get(slot.exerciseId) ?? 'kg'
+    const unit = settings.units.get(slot.exerciseId) ?? 'kg'
     const exercise = {
       range: planRange(slot),
       bodyweight: equipment === 'bodyweight',
-      step: weightStepFor(equipment, unit, await weightSteps.all()),
+      step: weightStepFor(equipment, unit, settings.steps),
       unit,
     }
     const back = history.trainedThrough
@@ -106,39 +159,28 @@ export function createSessionPrefill(db: GainframeDb, repos: Repositories, rows:
       : easeBack({ ...exercise, performances: history.performances, today })
     // The climb back waits during the week; only a first workout after the
     // break still starts lighter.
-    if (await isLighter(today)) return back?.workout === 1 ? back : null
+    if (inLighterWeek(settings.lighterWeeks, today)) return back?.workout === 1 ? back : null
     if (back !== null) return back
-    const setting = await progressionSettings.get()
-    if (!setting.enabled) return null
+    if (!settings.progression.enabled) return null
     return progressionFor({
       ...exercise,
       performances: history.regular.map(({ sets }) => sets),
-      topWorkouts: setting.topWorkouts,
+      topWorkouts: settings.progression.topWorkouts,
     })
   }
 
-  // A built-in or custom exercise's equipment and log type; an exercise that
-  // cannot be found counts as other equipment logged with weight and reps.
-  async function exerciseFacts(
-    exerciseId: string,
-  ): Promise<{ equipment: Equipment; logType: LogType }> {
-    const exercise = builtIns.get(exerciseId) ?? (await db.exercises.get(exerciseId))
-    return {
-      equipment: exercise?.equipment ?? 'other',
-      logType: exercise === undefined ? 'weight_reps' : exerciseLogType(exercise),
-    }
+  async function exerciseFacts(exerciseId: string) {
+    return factsOf(builtIns.get(exerciseId) ?? (await db.exercises.get(exerciseId)))
   }
 
   // The warm-up sets to offer for each of the workout's slots, given in order.
-  async function warmUpOffers(
+  function warmUpOffers(
     slots: readonly { slot: WorkoutExercise; sets: readonly WorkoutSet[] }[],
-  ): Promise<WarmUpValues[][]> {
-    const units = await weightUnits.all()
-    const steps = await weightSteps.all()
-    const bars = await barWeights.all()
+    { custom, units, steps, bars }: SessionSettings,
+  ): WarmUpValues[][] {
     const all: WarmUpSlot[] = []
     for (const { slot, sets } of slots) {
-      const exercise = builtIns.get(slot.exerciseId) ?? (await db.exercises.get(slot.exerciseId))
+      const exercise = builtIns.get(slot.exerciseId) ?? custom.get(slot.exerciseId)
       // An exercise that cannot be found has no muscle to warm up.
       all.push({
         exercise: exercise ?? { id: slot.exerciseId, muscle: 'full_body', equipment: 'other' },
@@ -162,10 +204,9 @@ export function createSessionPrefill(db: GainframeDb, repos: Repositories, rows:
   // A timed or cardio set starts from `nextTimedValues` instead.
   async function createSet(slot: WorkoutExercise, workout: Workout): Promise<WorkoutSet> {
     const all = await slotSets(slot.id)
-    const history = await exerciseHistory(
-      db,
+    const histories = await readHistories(db, workout, [slot.exerciseId])
+    const history = histories.of(
       slot.exerciseId,
-      workout,
       turnToday(slot, await allSlots(workout.id), await workoutSets(workout.id)),
     )
     const { logType } = await exerciseFacts(slot.exerciseId)
@@ -187,7 +228,7 @@ export function createSessionPrefill(db: GainframeDb, repos: Repositories, rows:
         ),
       })
     }
-    const progression = await slotProgression(slot, history, workout.localDate)
+    const progression = slotProgression(slot, history, workout.localDate, await readSettings())
     const start = progressedSets(
       history.previous,
       progression,
@@ -204,6 +245,7 @@ export function createSessionPrefill(db: GainframeDb, repos: Repositories, rows:
 
   return {
     prefillTables,
+    readSettings,
     isLighter,
     slotProgression,
     exerciseFacts,

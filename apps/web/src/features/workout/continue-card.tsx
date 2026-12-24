@@ -3,7 +3,7 @@
 import { formatClock, type Exercise } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 
-import type { ActiveWorkoutState } from '@/db/workout-session'
+import type { ActiveWorkoutState } from '@/db/workout-session-active'
 import { buttonClass } from '@/ui/button'
 import { PressableLink } from '@/ui/pressable'
 

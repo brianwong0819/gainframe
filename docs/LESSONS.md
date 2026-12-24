@@ -6,7 +6,7 @@ The project's memory of mistakes. Read "Active rules" before every task. Add an 
 
 Rules from recent lessons that have not yet moved into `CLAUDE.md`, a `docs/*` file or an automated check. Each links to the lesson that created it. At each milestone retro, rules that have proved themselves move into the matching doc (and leave this list); rules that turned out wrong are deleted.
 
-- A live query on a page with quick taps reads only what the tap can change; count its reads with a long log (L-127, until M1-32 guards it).
+None now.
 
 Lessons whose rule is written in a doc or guarded by a check are in [archive/lessons.md](archive/lessons.md), with their numbers and area tags; search it for the area you are about to touch (`· ui ·`). Where each rule now lives: [archive/lessons-promoted.md](archive/lessons-promoted.md). Past retros: [archive/retros.md](archive/retros.md).
 
@@ -32,9 +32,9 @@ _Newest first._
 ### L-127 · 2026-12-24 · workout, ui · The speed test watched for busy pages, not for late answers
 - **What happened:** with two years of log a tap on the weight shows its figure after about 0.4 s, and 0.8 s on a slowed CPU; with eight weeks it is 0.1 and 0.3 s. M7-16 had made long logs fast and its test stayed green. The in-depth review saw the late rest sheet but not that every weight tap has the same cause.
 - **Root cause:** `e2e/long-log.spec.ts` measures the longest task while a page loads. The delay here is hundreds of small database reads with the main thread idle, after a tap, which is neither.
-- **Fix:** M1-32.
-- **Prevention:** M1-32 adds a test on the number of reads of a tap, which does not depend on the machine. Until then: a change to a live query of the workout states its reads per tap.
-- **Status:** open
+- **Fix:** M1-32, PR `m1/32-fast-taps`.
+- **Prevention:** `e2e/workout-reads.spec.ts` counts the rows a tap on a set reads, which does not depend on the machine, with eight weeks and with two years of log. The rule for other pages is in "React" in `docs/conventions.md`.
+- **Status:** guarded
 
 ## Retros
 
