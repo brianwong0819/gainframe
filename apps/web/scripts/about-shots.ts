@@ -35,9 +35,23 @@ const shots: {
     cards: async (page) => {
       await page.getByRole('button', { name: /^开始「|^Start / }).click()
       // An exercise whose last sets all hit the top of the range, so its card
-      // says when the weight goes up.
+      // says when the weight goes up. One exercise is open at a time, so each is
+      // opened in turn until one says so.
       const hint = page.getByText(/做满 \d+ 次|hit \d+ reps/)
+      const exercises = page.locator('[data-block]')
+      await exercises.first().waitFor()
+      for (const exercise of (await exercises.all()).slice(1)) {
+        if (await hint.first().isVisible()) break
+        await exercise.getByRole('button').first().click()
+        await exercise.getByRole('list').waitFor()
+      }
       await hint.first().waitFor()
+      // Its sets fade in, later than usual because the page's clock stands still.
+      await page.waitForFunction(() =>
+        [...document.querySelectorAll('[data-opens]')].every(
+          (part) => getComputedStyle(part).opacity === '1',
+        ),
+      )
       return [cardOf(hint)]
     },
   },

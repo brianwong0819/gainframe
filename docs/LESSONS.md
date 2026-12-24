@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-122 · 2026-12-24 · tooling · The intro page's picture script had stopped working
+- **What happened:** `scripts/about-shots.ts` timed out waiting for the "做满" hint, and the task's entry blamed the plan day. Walked through on seven days, both plan days always had the hint, inside an exercise that was closed.
+- **Root cause:** M1-22 keeps one exercise open at a time; the script still expected every exercise open. No check runs the script, and its last run was the day before. Once it opened the right exercise it finished but cut a card without its sets, still faded out, which only looking at the picture showed.
+- **Fix:** the PR `m7/25-small-faults`: the script opens each exercise until one has the hint and waits for its sets to show.
+- **Prevention:** rule in "Tests" of `docs/conventions.md`: a change to a screen these scripts open runs them. Not a CI job, since it would take a minute of each run for pictures cut a few times a year.
+- **Status:** documented
+
 ### L-121 · 2026-12-24 · food, ui · The Food tab's entry button moved under the tap
 - **What happened:** `food.spec.ts` failed once on `main` (issue #430): a tap on "手动添加" opened nothing. Sampled frame by frame on the sample, the button appeared at 317 px and stood at 418 px about 70 ms later.
 - **Root cause:** the page waited for the day and the targets only. The meal offer and the usual foods read their own data and stand above the entry buttons. Today and Progress had the gate for this (L-070, L-076); the test of it did not open the Food tab.

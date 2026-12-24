@@ -23,6 +23,19 @@ test('the sample opens from Since day one with its facts and their basis', async
   await expect(page.getByText(/^根据 \d+ 次训练/)).toBeVisible()
 })
 
+// The hour is written as everywhere else in the app: the sample trains at 19:00.
+test.describe('in English', () => {
+  test.use({ locale: 'en-GB' })
+
+  test('the usual start time is written with AM or PM', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Load sample data' }).click()
+    await expect(page.getByTestId('demo-notice')).toBeVisible()
+    await page.goto('/progress/known')
+    await expect(page.getByRole('button', { name: /7:00\sPM/ })).toBeVisible()
+  })
+})
+
 // M9-11: the verdict on the weight page is a fact here too.
 test('the sample knows its gain is likely muscle', async ({ page }) => {
   await page.goto('/')

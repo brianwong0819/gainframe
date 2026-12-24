@@ -19,14 +19,14 @@ import { type ReactNode, useCallback, useState } from 'react'
 import { factCorrections, planStore } from '@/db/client'
 import type { AppliedRest } from '@/db/plans'
 import { exerciseName, findLibraryEntry } from '@/features/exercises/library'
-import { formatShortDay, formatWeekday } from '@/features/history/dates'
+import { formatShortDay, formatTimeOfDay, formatWeekday } from '@/features/history/dates'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { Chevron } from '@/ui/chevron'
 import { fade, reducedFade, std } from '@/ui/motion'
 import { Pressable } from '@/ui/pressable'
 import { Toast } from '@/ui/toast'
 
-import { clock, CorrectionEditor, weekdayDate } from './correction-editor'
+import { CorrectionEditor, weekdayDate } from './correction-editor'
 import { type KnownView, useKnown } from './use-known'
 
 type Group = 'body' | 'training' | 'food'
@@ -173,10 +173,12 @@ function useItems(
       { id: 'start', group: 'training' },
       {
         learned: ({ hour, minute, steady }) => ({
-          statement: t(steady ? 'start' : 'startLoose', { time: clock(hour, minute) }),
+          statement: t(steady ? 'start' : 'startLoose', {
+            time: formatTimeOfDay(hour, minute, locale),
+          }),
           detail: null,
         }),
-        own: ({ hour, minute }) => t('start', { time: clock(hour, minute) }),
+        own: ({ hour, minute }) => t('start', { time: formatTimeOfDay(hour, minute, locale) }),
       },
       {
         learned: ({ hour, minute }) => ({ fact: 'startTime', hour, minute }),

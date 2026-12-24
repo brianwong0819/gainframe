@@ -55,9 +55,10 @@ Short on purpose. If a rule here is enforceable by ESLint, TypeScript or CI, it 
     - Reload the page after seeding it with `put` (`e2e/seed.ts`): Dexie does not see that write and may answer from its cache (L-093).
     - A seed that derives IDs from other rows changes a digit the app's own IDs never have there (the version), not only random ones: a rare match overwrites a row (L-116).
     - A spec that needs an exercise missing from the library, or a set number of search results, says so in a comment; a change to the built-in catalog runs the specs that search it (`grep -l searchbox apps/web/e2e`) before pushing (L-036).
+    - The scripts that cut the intro page's media (`apps/web/scripts/about-shots.ts`, `demo-clips.ts`) walk through the app as a spec does, but no CI job runs them: a change to a screen they open runs them too (L-122).
   - *Waiting, taps and gestures*
     - After a write, wait for the screen to show the stored value before navigating or reloading (L-024); assert each entered value right away (`toHaveValue`) and enter text with `fill` (L-027).
-    - After loading the sample by its button, a test that taps something on Today without a new `goto` waits for `dataLoaded` (`e2e/loaded.ts`): the cards land one after the other and move what is under them (L-114).
+    - After loading the sample by its button, wait for its notice (`demo-notice`) before the next tap: Today hides its cards until all of them have read the sample, then shows them in place (L-114, guarded by `e2e/layout-shift.spec.ts`).
     - After a tap that moves the next button ("加一组" adds a row above itself, joining a superset changes the sheet's height), wait for the result before the next tap (L-076). It also selects the new set once stored, unless another row was picked first: a test about the new set waits for its `aria-pressed` (L-109).
     - A tap that WebKit would lose because its target moves between press and release still counts in Chromium. Test it with the mouse held down and compare the target's box before the release (`tap` in `e2e/leave-field.spec.ts`, L-112).
     - Swipes and drags dispatch touch pointer events (`swipeLeft` in `e2e/food.spec.ts`); Playwright's mouse in emulated WebKit ends a drag as a click (L-029).
