@@ -12,7 +12,7 @@ import { SheetBack } from '@/ui/sheet-back'
 import { Stepper } from '@/ui/stepper'
 
 import { FoodForm, type FoodToEdit } from './food-form'
-import { GRAM_STEP, parseGrams } from './grams'
+import { fitsMealItem, GRAM_STEP, parseGrams } from './grams'
 import type { NewFood } from './new-food-sheet'
 
 export interface FoodAmount {
@@ -96,6 +96,12 @@ function AmountForm({
   const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 })
   const [grams, setGrams] = useState(chosenGrams ?? food.grams)
   const portion = portionOf(per100G(food), grams)
+  const change = (next: (current: number) => number | null) => {
+    setGrams((current) => {
+      const value = next(current)
+      return value !== null && fitsMealItem(portionOf(per100G(food), value)) ? value : current
+    })
+  }
   const { servings } = edit
   const picked = servings.findIndex((serving) => serving.grams === grams)
   // One serving without a name that is already the row's portion offers nothing to pick.
@@ -127,10 +133,10 @@ function AmountForm({
         decreaseLabel={tFood('gramsDown', { name: food.name })}
         increaseLabel={tFood('gramsUp', { name: food.name })}
         onStep={(direction) => {
-          setGrams((current) => parseGrams(String(current + direction * GRAM_STEP)) ?? current)
+          change((current) => current + direction * GRAM_STEP)
         }}
         onEnter={(text) => {
-          setGrams((current) => parseGrams(text) ?? current)
+          change(() => parseGrams(text))
         }}
       />
       {offersServings && (
@@ -139,7 +145,7 @@ function AmountForm({
           options={servings.map((_, index) => String(index))}
           value={picked === -1 ? null : String(picked)}
           onChange={(index) => {
-            setGrams((current) => servings[Number(index)]?.grams ?? current)
+            change(() => servings[Number(index)]?.grams ?? null)
           }}
           optionLabel={(index) => {
             const serving = servings[Number(index)]

@@ -33,6 +33,7 @@ import { AmountSheet, type FoodAmount } from './amount-sheet'
 import { setPendingText } from './describe'
 import type { FoodToEdit } from './food-form'
 import { loadFoodTable } from './food-table'
+import { fitsMealItem } from './grams'
 import { dayHash, LogDayNote, useLogDay } from './log-day'
 import { type NewFood, NewFoodSheet } from './new-food-sheet'
 
@@ -45,6 +46,11 @@ interface Pick {
 
 const readFoods = () => knownFoods(db, 'frequent')
 const readSaved = () => savedFoods(db)
+const timesPortion = (food: NewFood, count: number) => ({
+  grams: food.grams * count,
+  proteinG: food.proteinG * count,
+  kcal: food.kcal * count,
+})
 const key = (name: string) => name.trim().toLocaleLowerCase()
 
 function Sign({ plus }: { plus: boolean }) {
@@ -133,6 +139,7 @@ export function ManualEntry() {
       const next = new Map(current)
       const count = (current.get(key(food.name))?.count ?? 0) + delta
       if (count <= 0) next.delete(key(food.name))
+      else if (!fitsMealItem(timesPortion(food, count))) return current
       else next.set(key(food.name), { food, count, source })
       return next
     })
@@ -150,9 +157,7 @@ export function ManualEntry() {
       mealType,
       items: chosen.map(({ food, count, source }) => ({
         name: food.name,
-        grams: food.grams * count,
-        proteinG: food.proteinG * count,
-        kcal: food.kcal * count,
+        ...timesPortion(food, count),
         source,
         aiRaw: null,
       })),

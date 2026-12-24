@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-117 · 2026-12-24 · food · An amount within the gram limit could still not be saved
+- **What happened:** the self-review of M3-16 found that 1,500 g of whey powder was accepted into a meal, and saving then failed without a word: its protein is over the item schema's limit.
+- **Root cause:** only the typed field (grams) was checked against the schema, not the figures worked out from it.
+- **Fix:** the M3-16 PR.
+- **Prevention:** `fitsMealItem` (`features/food/grams.ts`) checks the whole portion, for the sheet and for the plus button; `e2e/food.spec.ts` types 1,500 g of whey powder.
+- **Status:** guarded
+
 ## Retros
 
 At the end of each milestone, append a short retro here:

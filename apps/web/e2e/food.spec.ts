@@ -199,18 +199,24 @@ test("a food's named serving is one tap in its amount sheet", async ({ page }) =
   await page.getByRole('searchbox', { name: '搜索食物' }).fill('乳清蛋白粉')
   await page.getByRole('button', { name: '填乳清蛋白粉吃了多少' }).click()
   const sheet = page.getByRole('dialog', { name: '乳清蛋白粉' })
+  const grams = sheet.getByRole('textbox', { name: '乳清蛋白粉的克数' })
   const scoop = sheet.getByRole('button', { name: '1 勺 · 31 g' })
   await expect(scoop).toHaveAttribute('aria-pressed', 'true')
   await sheet.getByRole('button', { name: '增加乳清蛋白粉' }).click()
   await expect(scoop).toHaveAttribute('aria-pressed', 'false')
   await scoop.click()
-  await expect(sheet.getByRole('textbox', { name: '乳清蛋白粉的克数' })).toHaveValue('31')
+  await expect(grams).toHaveValue('31')
+
+  // 1,500 g would hold more protein than a meal item can, so it is not taken.
+  await grams.fill('1500')
+  await grams.press('Enter')
+  await expect(grams).toHaveValue('31')
 
   // Going to edit the food and back keeps the amount.
   await sheet.getByRole('button', { name: '增加乳清蛋白粉' }).click()
   await sheet.getByRole('button', { name: /^编辑食物/ }).click()
   await page.getByRole('dialog', { name: '编辑食物' }).getByRole('button', { name: '返回' }).click()
-  await expect(sheet.getByRole('textbox', { name: '乳清蛋白粉的克数' })).toHaveValue('41')
+  await expect(grams).toHaveValue('41')
   await scoop.click()
   await sheet.getByRole('button', { name: '加入这餐' }).click()
   await expect(sheet).toBeHidden()
