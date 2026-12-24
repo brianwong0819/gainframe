@@ -13,18 +13,18 @@ Estimates assume 10–15 hours a week. Daily gym use from week 5, MVP in week 16
 
 ---
 
-## Next batch (2026-12-23, after M1-18)
+## Next batch (2026-12-24, after M3-15)
 
-The batch planned after M8 (M7-15 to M1-18, PRs #387 to #393) is done. Every other open task waits on bw ([checks.md](checks.md)). bw asked again on 2026-12-23 to go on with what can be done, so these run in this order, one task a thread; bw may reorder or drop any. None calls a model or adds a cost. The first is about reliability, the next three make built features easier to find or use, and the last four correct known faults.
+The batch planned after M1-18 (M7-17 to M3-15, PRs #398 to #409) is done. Every other open task waits on bw ([checks.md](checks.md)). This batch adds no card and no page to the daily screens: bw asked on 2026-12-23 that the app not feel cluttered, so it makes the existing screens shorter and plainer and corrects suspected faults. The tasks run in this order, one task a thread; bw may reorder or drop any. None calls a model or adds a cost.
 
-1. **M7-17 No lost first tap**: done (2026-12-23).
-2. **M8-04 Strength standing on Progress**: done (2026-12-23).
-3. **M5-08 Past weekly reports**: done (2026-12-24).
-4. **M9-15 Start a lighter week yourself**: done (2026-12-24).
-5. **M1-19 Heavy and light sets of one lift in a day**: done (2026-12-24).
-6. **M1-20 History keeps its place**: done (2026-12-24).
-7. **M1-21 Templates pass their own check**: done (2026-12-24).
-8. **M3-15 Food table clean-up**: done (2026-12-24).
+1. **M7-19 A flaky device test does not hold back a deploy**
+2. **M1-22 One exercise open at a time**
+3. **M1-23 Typing and quick taps on the iPhone**
+4. **M7-20 Settings in plain words**
+5. **M7-21 AI offered once to people without it**
+6. **M8-05 Strength standing for a beginner**
+7. **M7-22 English fits the screens**
+8. **M7-23 Shorter documents for each session**
 
 ## M0 Foundation (weeks 1–2)
 
@@ -111,6 +111,10 @@ Done when: a full week of training is logged only in Gainframe, at ≤ 5 seconds
 - [x] **M1-21 Templates pass their own check** (review, 2026-12-23; found by M9-14): raise the calf and core sets of the five templates that train them directly under 5 sets a week, with the session length checked again, or change what the template says where more sets would not fit.
   Built 2026-12-24 in PR `m1/21-templates-pass-check`. Three templates were short when measured, not five: calves in the machine and dumbbell full body plans (3 sets a week, now 6) and core in the five-day push/pull/legs + upper/lower plan (3.5, now 5.5). Each gets two sets on its other day instead of a longer block on one, so the muscle is trained on two days of the rotation. The longest day of each stays at about 40 minutes, so no template text changed. Plans already copied keep their sets; their own page offers the change.
   Verify: a unit test runs `planFit` over every template at its own number of days and finds no muscle to add sets for.
+- [ ] **M1-22 One exercise open at a time** (review, 2026-12-24): the workout page shows every exercise with its whole set table and its own "加一组" and warm-up buttons, so a day of six exercises is 3 screens long (63 buttons and links on the sample) while one exercise is being done. Show the exercise of the selected set in full, a superset's members together, and every other one as a single row: its name, the sets done of the total, and today's weight and reps. A tap on a row opens it and selects its next set, so moving to another exercise stays one tap, and finishing an exercise opens the next one. A finished exercise opens the same way to correct a set. The set panel, the rest timer and the order of exercises do not change.
+  Verify: an e2e test logs a day in order, out of order and with a superset with no more taps than before, and `layout-shift.spec.ts` shows no button moving under a tap; screenshots before and after at 390×844, light and dark.
+- [ ] **M1-23 Typing and quick taps on the iPhone** (review, 2026-12-24; three suspected faults from STATUS): (a) digits typed into a stepper may be appended to the old value ("8" then "5" gives "85"); (b) on `/food/add` the dock may jump between press and release when the search field loses focus, which loses the tap on "记入…"; (c) a set picked right after "加一组" loses the panel to the new set. Measure (a) and (b) first with a spec in CI's WebKit (L-023); fix what is confirmed, and record in STATUS what is not. For (c) the later choice wins.
+  Verify: each confirmed fault has a spec that fails without its fix on the WebKit devices; the real keyboard stays a step in `docs/checks.md`.
 
 ## M2 Accounts and sync (weeks 6–7)
 
@@ -340,6 +344,16 @@ Verify (all of M7): someone new to the project understands it and tries it succe
 - [x] **M7-18 Layout review 4** (bw asked 2026-12-23 that the app not feel cluttered, before the next batch): every page photographed on sample data; Today (2.4 screens) and Progress (2.8 screens) had collected a card per feature, while the others needed no change. bw chose to simplify both as pictured. (a) Today: at most one suggestion at a time, the weight as one row, the weekly report, Progress and the coach as rows of one card, and no week or records card, which the Workout tab and history already show; the energy target is suggested only when both weight rates agree (L-103). (b) Progress: three headed parts (body, training, food), the muscle verdict and the measurements in one card, the strength standing as rows of the strength card; the record tag in one style everywhere.
   Verify: e2e covers one suggestion at a time and the report's sheet; `reachable.spec.ts` and `layout-shift.spec.ts` stay green; screenshots at 390×844, light and dark.
   Built 2026-12-24 in two parts: (a) PR `m7/18-simplify-today` (Today is 1.2 screens on the sample), (b) PR `m7/18-simplify-progress` (Progress is 2.3 screens). The measurement rows open in place on Progress instead of only on the weight page, so logging shows its result.
+- [x] **M7-19 A flaky device test does not hold back a deploy** (review, 2026-12-24): since the device tests run as parallel jobs, four of `main`'s runs have failed on one test each (`food.spec.ts` twice, `layout.spec.ts` and `workout.spec.ts` once), always on an iPhone size that pull requests do not run, and each time the deploy was skipped until the next merge. On `main` only, run a failed test once more: failing twice still fails the job, and passing the second time lets the deploy go on while the run names the test as flaky in a warning and in one open issue. The rule that a flaky test is a defect stays (L-041), so the next session starts from that issue. Pull requests keep no retry, so a new flaky test still fails there.
+  Verify: a test that fails once by design, on a branch, gives a green job with the warning; one that always fails keeps it red; the PR shows both runs and leaves neither test in.
+- [ ] **M7-20 Settings in plain words** (review, 2026-12-24): exporting, importing and clearing the records sit under "诊断", a word for developers (Usability rule 5), and sex, birth year and height can be changed only inside the daily target calculator on the Food tab. Give Settings a "数据和备份" page (export, import, clear) and a "个人资料和目标" row that opens the existing targets sheet with those fields. "诊断" keeps the version, the storage state and the errors, as the last row. Move, do not copy: each thing has one place.
+  Verify: `reachable.spec.ts` finds the new page; an e2e test exports and changes the birth year by taps from Settings; every link and sentence that names 诊断, including `docs/checks.md`, still leads to the right place; screenshots at 390×844, light and dark.
+- [ ] **M7-21 AI offered once to people without it** (review, 2026-12-24): without AI access, the greyed-out entry and "登录后，请管理员为你的账号开通 AI 功能" appear on Today, the Food tab, the add-food page, the exercise search, the plateau card and the coach page. Most users cannot get access (the allowlist), so the app keeps offering what it then refuses. Keep the coach row on Today, whose page says what AI does here and how access works, and leave the other entries out for them. With the sample, the stored AI answers stay visible, since they show reviewers the features. Members of the group `ai` see no change.
+  Verify: e2e covers the Food tab signed out, with the sample and with access; the manual entry takes the space of the photo button; screenshots at 390×844, light and dark.
+- [ ] **M7-22 English fits the screens** (review, 2026-12-24): the layout was tuned in Chinese, and a reviewer of the portfolio reads English. Found on the sample at 390 px: "Not trained directly" wraps to three lines in the volume rows, the usual foods on Today and an exercise on Progress lose their ends, the milestone line on Progress wraps and is cut, and "Find Biceps exercises" has a capital inside. Read every page and sheet in English, shorten the words first, and change a layout only where words cannot do it. The Chinese screens stay as they are.
+  Verify: an e2e check in English on the narrowest device fails when a verdict or a state wraps past two lines or a figure is cut; names the user typed may still be cut; screenshots before and after at 390×844.
+- [ ] **M7-23 Shorter documents for each session** (review, 2026-12-24; mechanical, Sonnet): `ROADMAP.md` and `LESSONS.md` are about 135 KB each and `design-system.md` is 99 KB, and nearly all of the roadmap describes finished tasks. Move finished milestones' entries to `docs/archive/` with one line left for each milestone, and lessons whose rule is promoted or guarded to an archive with their numbers kept; split the design system by area with an index at the top. Move text without rewriting it. Update `/start-task`, `/finish-task`, `/retro` and the links.
+  Verify: every relative link and every `L-0xx` reference resolves (a script run in the PR); the PR states the size a session reads before and after.
 
 ## M9 What the app knows about you (after the MVP)
 
@@ -416,3 +430,5 @@ If time runs short, compress M4 and M7 first; M5 and M6 are the differentiators 
 - [x] **M8-04 Strength standing on Progress** (review, 2026-12-23): one card on Progress for the lifts that have norms (bench press, squat, deadlift) and were done lately: the lift, its percentile on the thin scale and a link to its page, where the full comparison stays. It uses `strengthStanding` as it is. Without sex, birth year or a recent weight it names what is missing once, with the link that opens the right sheet; with none of the three lifts done it is not shown. The reads are shared, not one whole-log read per lift.
   Verify: an e2e test reaches the comparison from Today by taps with the sample; screenshots at 390×844, light and dark, with figures and with a profile still missing; `long-log.spec.ts` stays green.
   Built 2026-12-23 in PR `m8/04-standing-on-progress`: `StandingCard` under the strength card, from one read (`useStandings`). A lift under the 5th percentile also names the 1RM that enters the table. When only the weigh-in is missing, the card opens the weigh-in sheet itself. Outside the ages of the data the card is left out; the lift's page says why.
+- [ ] **M8-05 Strength standing for a beginner** (review, 2026-12-24): on the sample both rows on Progress read "不到 5%", and so will most people's in their first year, because the comparison is with people who compete. The figure is true but says nothing about what comes next. Under the 5th percentile a row shows the estimated 1RM that enters the table and how far away it is, as the exercise page already states, and the exercise page leads with the same line. Its notes under the comparison group fold into one "怎么比的" that opens in place, with the comparison group left visible (ADR-0006 asks for the source and its bias to be stated). The percentile rule does not change.
+  Verify: unit and e2e tests below, at and above the 5th percentile; screenshots at 390×844, light and dark.

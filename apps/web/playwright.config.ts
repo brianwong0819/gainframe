@@ -9,7 +9,9 @@ const port = 4173
 export default defineConfig({
   testDir: 'e2e',
   forbidOnly: Boolean(process.env.CI),
-  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
+  reporter: process.env.CI
+    ? [['list'], ['html', { open: 'never' }], ['./e2e/flaky-reporter.ts']]
+    : 'list',
   use: {
     baseURL: `http://localhost:${String(port)}`,
     // Each test loads a fresh page; a cached shell would hide layout changes.

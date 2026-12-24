@@ -6,7 +6,7 @@ The project's memory of mistakes. Read "Active rules" before every task. Add an 
 
 Rules from recent lessons that have not yet moved into `CLAUDE.md`, a `docs/*` file or an automated check. Each links to the lesson that created it. At each milestone retro, rules that have proved themselves move into the matching doc (and leave this list); rules that turned out wrong are deleted.
 
-None at the moment: the review of 2026-12-23 found every rule from L-093 to L-101 already in its doc or guarded by a test.
+None at the moment: the review of 2026-12-24 found every rule from L-102 to L-106 in its doc or guarded by a test, after moving L-105's into `docs/conventions.md`.
 
 Promoted at the M1 retro (2026-11-16), so read them where they now live:
 
@@ -88,6 +88,16 @@ Checked at the review after M1-18 (2026-12-23), covering L-093 to L-101:
 | A feature nobody can find | L-099, L-101 | "Tests" in `docs/conventions.md` (pages guarded by `e2e/reachable.spec.ts`) |
 | A tap before hydration | L-100 | "React" in `docs/conventions.md` (guarded on every page by `e2e/first-tap.spec.ts`) |
 
+Checked at the review after M3-15 (2026-12-24), covering L-102 to L-106:
+
+| Area | Lessons | Now in |
+|---|---|---|
+| What the build prerendered: the clock's choice, early typing | L-102 | "React" in `docs/conventions.md` (guarded by `e2e/first-tap.spec.ts`) |
+| Two cards that judge the same thing | L-103 | Usability rule 9 in `docs/design-system.md` |
+| Dates on a sheet after midnight | L-104 | "React" in `docs/conventions.md` |
+| A rule that leaves rows out is applied by every reader | L-105 | "TypeScript" in `docs/conventions.md` |
+| Repeated foods | L-106 | guarded by `food-table.test.ts` |
+
 ## How to write a lesson
 
 Copy this block to the top of the log. Keep it short; the point is the rule change.
@@ -107,12 +117,26 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-108 · 2026-12-24 · process · A finished fix stayed unmerged for a day
+- **What happened:** the review after M3-15 found #400 open since 2026-12-23 with green CI. It fixes a fault bw can meet: the plan editor's sheet shows a day's old name right after a rename. Nine later pull requests were merged past it.
+- **Root cause:** the thread was resolved when its first pull request (#399) merged, while its second was still in CI. The next thread looked at STATUS, which did not mention #400, and not at the open pull requests, although "Check before starting" asks for it.
+- **Fix:** reported to the coordinator for its own thread to finish.
+- **Prevention:** "Close finished threads" in `docs/working-with-claude.md`: before resolving, list the open pull requests and leave none of the thread's own. `/start-task` lists the open pull requests too.
+- **Status:** documented
+
 ### L-106 · 2026-12-24 · food · The task listed seven repeated foods; the table had 32
 - **What happened:** the review of 2026-12-23 named seven foods listed twice. A comparison of every English name found 32, among them pineapple, potato chips and rolled oats. One of the seven, "Beef burger", was two different foods from the same source.
 - **Root cause:** SG FoodID rows that repeat a MyFCD or USDA food are left out by hand in the curation, and nothing checked the result. The one name test compared Chinese names, which the curation had made different ("榔色果" and "榔色果（Langsat）").
 - **Fix:** PR `m3/15-food-table-clean-up`.
 - **Prevention:** `food-table.test.ts` fails when two sources give one English name, whatever its word order or punctuation.
 - **Status:** guarded
+
+### L-109 · 2026-12-24 · workout · A set picked right after "加一组" lost the panel to the new set
+- **What happened:** after #408 merged, main's device run failed once on iPhone 17 and the deploy was skipped: `workout.spec.ts` tapped "加一组", then "组 1", and waited 30 s for the panel's "完成第 1 组". The pull request ran the same test green on two other iPhones.
+- **Root cause:** "加一组" selects the new set once it is stored. A row tapped before that is selected first and then loses the panel to the new set. The CI log shows the panel's button found, then detached for good; two taps in the same tick gave the same result in Chromium, 3 of 3. The superset tests already waited for each new set (L-076), this older test did not.
+- **Fix:** PR `m1/21-add-set-test`: the test waits until the new set is the selected one.
+- **Prevention:** "Tests" in `docs/conventions.md` names the wait. A user would have to tap a row within the few milliseconds of the write, so the app is unchanged (follow-up in STATUS).
+- **Status:** documented
 
 ### L-105 · 2026-12-24 · workout · The day offered again would have named the given-up workout as its last time
 - **What happened:** the review of M1-19 found that `nextPlanDay` skipped a workout with only warm-ups done while `lastOfPlanDay` and the finish screen, which describe the same day, still read it. The card would have offered the day with the warm-up's few minutes as "last time". Found before the merge.

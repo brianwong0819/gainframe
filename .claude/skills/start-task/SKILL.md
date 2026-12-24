@@ -3,7 +3,7 @@ name: start-task
 description: Start the next Gainframe ROADMAP task — load status, lessons and the task, create the branch, and post a plan for bw before writing code.
 ---
 
-1. Read `docs/STATUS.md`, the "Active rules" in `docs/LESSONS.md` (plus any lessons tagged with this task's area), and the task's entry in `docs/ROADMAP.md`. If the user named a task ID in the arguments, use that one; otherwise use STATUS's current task.
+1. Read `docs/STATUS.md`, the "Active rules" in `docs/LESSONS.md` (plus any lessons tagged with this task's area), and the task's entry in `docs/ROADMAP.md`. If the user named a task ID in the arguments, use that one; otherwise use STATUS's current task. List the open pull requests: a finished one that nobody merged comes first (L-108). List the open issues too: "Flaky device tests on main" comes before a new task, because a flaky test is a defect (L-041).
 2. Read only the docs the task touches (see the table in `CLAUDE.md`). For library APIs, look them up with context7 for the versions in `package.json`.
 3. `git switch main && git pull`, then `git switch -c m<milestone>/<nn>-<slug>`.
 4. Post a plan to the owner in chat, covering:
