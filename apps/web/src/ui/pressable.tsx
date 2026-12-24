@@ -7,6 +7,7 @@ import type { ComponentProps } from 'react'
 
 import { pop, press, PRESS_SCALE, reducedFade } from './motion'
 import { useHydrated } from './use-hydrated'
+import { useOpenPage } from './use-open-page'
 
 /** Scale to 0.96 on press and spring back with `pop`; with Reduce Motion, dim instead. */
 function usePressMotion() {
@@ -32,6 +33,7 @@ export function Pressable({ type = 'button', disabled = false, ...props }: Press
   return (
     <motion.button
       type={type}
+      data-pressable
       {...usePressMotion()}
       {...props}
       disabled={disabled || hydrating}
@@ -42,9 +44,24 @@ export function Pressable({ type = 'button', disabled = false, ...props }: Press
 
 const MotionLink = motion.create(Link)
 
-type PressableLinkProps = Omit<ComponentProps<typeof MotionLink>, 'whileTap' | 'transition'>
+type PressableLinkProps = Omit<
+  ComponentProps<typeof MotionLink>,
+  'href' | 'whileTap' | 'transition' | 'onNavigate' | 'replace' | 'scroll'
+> & { href: string }
 
 /** A link with the same press feel as <Pressable>, for navigation such as tabs. */
-export function PressableLink(props: PressableLinkProps) {
-  return <MotionLink {...usePressMotion()} {...props} />
+export function PressableLink({ href, ...props }: PressableLinkProps) {
+  const openPage = useOpenPage()
+  return (
+    <MotionLink
+      data-pressable
+      {...usePressMotion()}
+      {...props}
+      href={href}
+      onNavigate={(event) => {
+        event.preventDefault()
+        openPage(href)
+      }}
+    />
+  )
 }

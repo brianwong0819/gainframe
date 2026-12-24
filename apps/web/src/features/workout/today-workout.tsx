@@ -2,12 +2,12 @@
 
 import { formatClock, type Exercise } from '@gainframe/shared'
 import { useTranslations } from 'next-intl'
-import { useRouter } from 'next/navigation'
 
 import { db, workoutSession } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { Pressable, PressableLink } from '@/ui/pressable'
+import { useOpenPage } from '@/ui/use-open-page'
 
 import { estimateDayS } from '../plans/estimate'
 import { useDurationText } from './duration'
@@ -59,7 +59,7 @@ function UpNextRow({
 }) {
   const t = useTranslations('plans')
   const duration = useDurationText()
-  const router = useRouter()
+  const openPage = useOpenPage()
   const custom = useLiveQuery(allCustomExercises) ?? []
   const { day, items } = upNext
   const estimateS = estimateDayS(items, custom, lighter)
@@ -77,7 +77,7 @@ function UpNextRow({
         aria-label={t('startDay', { day: day.name })}
         onClick={() => {
           void workoutSession.startFromPlanDay(day.id, deviceTimeZone()).then(() => {
-            router.push('/workout/session')
+            openPage('/workout/session')
           })
         }}
         className={buttonClass}
@@ -91,14 +91,14 @@ function UpNextRow({
 function EmptyRow() {
   const t = useTranslations('workout')
   const tPlans = useTranslations('plans')
-  const router = useRouter()
+  const openPage = useOpenPage()
   return (
     <section className={rowClass}>
       <p className="min-w-0 text-body font-semibold text-ink">{tPlans('emptyWorkout')}</p>
       <Pressable
         onClick={() => {
           void workoutSession.start(deviceTimeZone()).then(() => {
-            router.push('/workout/session')
+            openPage('/workout/session')
           })
         }}
         className={buttonClass}

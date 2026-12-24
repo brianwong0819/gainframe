@@ -1,7 +1,6 @@
 'use client'
 
 import { useLocale, useTranslations } from 'next-intl'
-import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
 import { clearAllData } from '@/db/clear'
@@ -14,6 +13,7 @@ import { Mark } from '@/pwa/mark-svg'
 import { CloseIcon } from '@/ui/close-icon'
 import { ConfirmButton } from '@/ui/confirm-button'
 import { Pressable, PressableLink } from '@/ui/pressable'
+import { useOpenPage } from '@/ui/use-open-page'
 
 import { canLoadDemo, demoLoadedAt, loadDemo } from './load'
 
@@ -131,10 +131,10 @@ const readDemoState = async (): Promise<DemoState> => {
 // before it can be tapped (L-026).
 export function DemoTry() {
   const t = useTranslations('demo')
-  const router = useRouter()
+  const openPage = useOpenPage()
   const state = useLiveQuery(readDemoState)
   const { load, loading, failed } = useLoadDemo(() => {
-    router.push('/')
+    openPage('/')
   })
   const button = 'flex justify-center rounded-ctl bg-ink py-12 text-body font-semibold text-bg'
 

@@ -83,6 +83,7 @@ Only these. Implemented once in `apps/web/src/ui/motion.ts` (Motion spring confi
 Rules:
 - Animate only `transform` and `opacity` (60 fps on iPhone). Ring/line drawing via `stroke-dashoffset` is the one allowed exception.
 - Every pressable thing uses `<Pressable>` (`src/ui/pressable.tsx`): scale 0.96 on press, `pop` on release. Nothing else on plain buttons.
+- A tap that opens a page has no spring back: the control is at rest at once and the page opens two frames later (`src/ui/use-open-page.ts`, used by `<PressableLink>` and by every button that opens a page). iOS keeps a picture of the page being left and shows it during the swipe back, so a control still pressed would look pressed on the way back (L-117; lint-guarded, `e2e/open-page.spec.ts`).
 - The CSS `--ease-*` / `--dur-*` curves are sampled from the spring numbers in `motion.ts`; `src/ui/motion.test.ts` fails if the two drift apart.
 - Number changes roll digit by digit, 28 ms stagger.
 - `prefers-reduced-motion: reduce` → every motion becomes a 200 ms fade; a change of screen never fades (two screens fading overlap their text, L-018); celebrations are off. `<MotionProvider>` (in the root layout) makes Motion skip transform animations, `globals.css` limits CSS transitions to opacity, and `<Pressable>` dims to 0.6 instead of scaling.

@@ -219,6 +219,19 @@
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
+
+  /* A page is opening: the tapped control is at rest at once, not springing
+   * back, so the picture iOS keeps for the swipe back does not show it pressed
+   * (L-117, src/ui/use-open-page.ts). */
+  html[data-opening-page] [data-pressable] {
+    transform: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html[data-opening-page] [data-pressable]:not(:disabled) {
+      opacity: 1 !important;
+    }
+  }
 }
 
 @layer components {

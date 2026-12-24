@@ -9,7 +9,6 @@ import {
   mealTypeSchema,
   type PhotoIssue,
 } from '@gainframe/shared'
-import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { type ReactNode, useCallback, useEffect, useState } from 'react'
 
@@ -23,6 +22,7 @@ import { ChoiceGroup } from '@/ui/choice-group'
 import { ConfirmButton } from '@/ui/confirm-button'
 import { Pressable, PressableLink } from '@/ui/pressable'
 import { useIdFromHash } from '@/ui/use-id-from-hash'
+import { useOpenPage } from '@/ui/use-open-page'
 
 import { EstimateConfirm, type EstimateRow, toRows } from './estimate-confirm'
 import { type EstimateProblem, problemOf } from './estimate-error'
@@ -77,7 +77,7 @@ export function PhotoEstimate() {
 
 function NewPhotoEstimate() {
   const t = useTranslations('estimate')
-  const router = useRouter()
+  const openPage = useOpenPage()
   // The photo, when it was chosen and the run of its estimate: a retake or a
   // retry starts a new run, and only the current run's result is shown.
   const [handoff] = useState(pendingPhoto)
@@ -172,7 +172,7 @@ function NewPhotoEstimate() {
             }),
           )
           .then(() => {
-            router.push(`/food${dayHash(day)}`)
+            openPage(`/food${dayHash(day)}`)
           })
       }}
       className={problemActionClass}
@@ -229,7 +229,7 @@ function storedPhase(row: PendingPhoto): Phase | null {
 // discarded instead.
 function KeptPhotoEstimate({ id }: { id: string }) {
   const t = useTranslations('estimate')
-  const router = useRouter()
+  const openPage = useOpenPage()
   const read = useCallback(() => db.pendingPhotos.get(id).then((row) => row ?? null), [id])
   const row = useLiveQuery(read)
   // Run 0 shows what the row holds; each retry is a further run.
@@ -273,7 +273,7 @@ function KeptPhotoEstimate({ id }: { id: string }) {
     result?.run === run ? result.phase : ((run === 0 ? stored : null) ?? { kind: 'estimating' })
   const discard = () => {
     void discardPhoto(db, id).then(() => {
-      router.push('/food')
+      openPage('/food')
     })
   }
   return (

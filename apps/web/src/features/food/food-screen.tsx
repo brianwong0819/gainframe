@@ -15,6 +15,7 @@ import { Chevron } from '@/ui/chevron'
 import { Pressable, PressableLink } from '@/ui/pressable'
 import { Toast } from '@/ui/toast'
 import { useIdFromHash } from '@/ui/use-id-from-hash'
+import { useOpenPage } from '@/ui/use-open-page'
 import { WideColumns } from '@/ui/wide-columns'
 
 import { formatDay } from '../history/dates'
@@ -41,6 +42,7 @@ export function FoodScreen() {
   const t = useTranslations('food')
   const locale = useLocale()
   const router = useRouter()
+  const openPage = useOpenPage()
   const [today] = useState(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
   const [date, setDate] = useState<LocalDate>(today)
   const hashDay = useLogDay()
@@ -136,7 +138,7 @@ export function FoodScreen() {
                       <PhotoPicker
                         onPick={(photo) => {
                           setPendingPhoto({ photo, day: pastDay })
-                          router.push('/food/photo')
+                          openPage('/food/photo')
                         }}
                         className="min-w-0 flex-1 rounded-full bg-accent px-16 py-12 text-center text-body font-semibold text-accent-ink"
                       >

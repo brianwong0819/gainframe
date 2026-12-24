@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-117 · 2026-12-24 · ui · A tapped row still looked pressed after swiping back
+- **What happened:** bw's recording: the row "每周总结" on Progress opens its page; swiping back from the screen's edge shows the row still shrunk to 0.96, and about half a second later it jumps to full size. The test below found the same for a row, a tab and a button.
+- **Root cause:** when a history entry is added, WebKit takes a picture of the page as last painted (`WebPageProxy::recordNavigationSnapshot`) and shows it during the swipe back until the page has drawn again. Next adds the entry within a few frames of the tap, before the press has sprung back. No test looked at the moment a page is left.
+- **Fix:** PR `m1/29-tap-effect-after-back`: opening a page first puts every pressable control at rest, waits until that is painted, then adds the entry.
+- **Prevention:** `useOpenPage` is the way to open a page from code (`router.push` is a lint error) and `<PressableLink>` uses it; `e2e/open-page.spec.ts` reads what the screen shows when the entry is added (6 of 6 cases failed before the fix). Rule in "Motion" of `docs/design-system.md`.
+- **Status:** guarded
+
 ## Retros
 
 At the end of each milestone, append a short retro here:

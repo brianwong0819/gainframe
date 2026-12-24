@@ -76,6 +76,12 @@ export default defineConfig([
           message: 'Call focus({ preventScroll: true }); see L-020 in docs/archive/lessons.md.',
         },
         {
+          // iOS shows a picture of the page left while the user swipes back, with
+          // the tapped control still pressed unless the page waits for it (L-117).
+          selector: "CallExpression[callee.object.name='router'][callee.property.name='push']",
+          message: 'Open the page with useOpenPage; see L-117 in docs/LESSONS.md.',
+        },
+        {
           // A new function on each render resubscribes the query, whose result
           // renders again: a read loop that never stops (L-069).
           selector:
