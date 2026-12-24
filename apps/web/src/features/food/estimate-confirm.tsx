@@ -13,6 +13,7 @@ import {
   oilSauceSchema,
   portionGrams,
   type PortionSize,
+  proteinReached,
   scalePortion,
   spreadKcal,
   toLocalDate,
@@ -261,6 +262,9 @@ export function EstimateConfirm({
   }
 
   const afterToday = (day?.totals.proteinG ?? 0) + totals.proteinG
+  const pastDay = mealDay < today
+  const reachesTarget = (targetG: number) =>
+    pastDay ? proteinReached(afterToday, targetG) : afterToday >= targetG
   const refiguring = items.some((item) => item.refigure === 'pending')
 
   return (
@@ -285,15 +289,15 @@ export function EstimateConfirm({
         </div>
         {proteinTarget !== undefined && proteinTarget !== null && day !== undefined && (
           <p className="text-body text-ink-2">
-            {afterToday >= proteinTarget
+            {reachesTarget(proteinTarget)
               ? t('reaches', {
-                  past: String(mealDay < today),
+                  past: String(pastDay),
                   day: formatShortDay(mealDay, locale),
                   value: whole.format(afterToday),
                   target: whole.format(proteinTarget),
                 })
               : t('short', {
-                  past: String(mealDay < today),
+                  past: String(pastDay),
                   day: formatShortDay(mealDay, locale),
                   value: whole.format(afterToday),
                   target: whole.format(proteinTarget),

@@ -176,8 +176,9 @@ describe('reportDate', () => {
 
 describe('onTargetDay', () => {
   const at = (kcal: number) => fed(120, kcal)
-  it('needs the protein target and a meal', () => {
-    expect(onTargetDay(fed(119, 3000), targets, 'bulk')).toBe(false)
+  it('needs 95% of the protein target and a meal', () => {
+    expect(onTargetDay(fed(114, 3000), targets, 'bulk')).toBe(true)
+    expect(onTargetDay(fed(113, 3000), targets, 'bulk')).toBe(false)
     expect(onTargetDay({ ...fed(130, 3000), meals: 0 }, targets, 'bulk')).toBe(false)
   })
 

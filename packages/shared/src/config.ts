@@ -185,7 +185,11 @@ export const domainConfig = {
   // docs/design/progress.md): the days it looks back over, ending yesterday; the
   // full days (`fullDay`) below which it asks for more instead of averaging;
   // and the gap from the energy target that still reads as on target.
-  foodCheck: { days: 14, minLoggedDays: 4, closeKcal: 50 },
+  // `proteinMetShare`: a day that is over, or an average over such days, meets
+  // the protein target from this share of it (M4-21). The target is an estimate
+  // and so is a logged meal; at 1.8 g/kg the share is 1.7 g/kg, inside the 1.6
+  // to 2.2 g/kg the target comes from.
+  foodCheck: { days: 14, minLoggedDays: 4, closeKcal: 50, proteinMetShare: 0.95 },
   // Which logged days count as a full day of eating (M9-05): the user usually
   // eats three main meals when at least `usualShare` of the logged days hold
   // all three (more than the two weekend days of a week), else

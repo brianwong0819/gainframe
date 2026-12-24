@@ -1,6 +1,12 @@
 'use client'
 
-import { domainConfig, type FoodCheck, type IntakeCheck, type Phase } from '@gainframe/shared'
+import {
+  domainConfig,
+  type FoodCheck,
+  type IntakeCheck,
+  type Phase,
+  proteinReached,
+} from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 
 import { Verdict } from '@/ui/verdict'
@@ -48,7 +54,7 @@ function AverageVerdict({ check, targetG }: { check: SpanCheck; targetG: number 
     average: whole.format(average),
     target: whole.format(targetG),
   })
-  return average >= targetG ? (
+  return proteinReached(average, targetG) ? (
     <Verdict tone="ok" word={t('onTarget')}>
       {figures}
     </Verdict>

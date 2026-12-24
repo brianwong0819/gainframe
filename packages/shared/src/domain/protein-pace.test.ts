@@ -9,6 +9,12 @@ describe('proteinPace', () => {
     expect(proteinPace(150, 140, null)).toEqual({ status: 'met' })
   })
 
+  it('counts a day that is over from 95% of the target, and today only from all of it', () => {
+    expect(proteinPace(133, 140, null)).toEqual({ status: 'met' })
+    expect(proteinPace(132.9, 140, null)).toMatchObject({ status: 'missed' })
+    expect(proteinPace(139, 140, 20)).toEqual({ status: 'onPace' })
+  })
+
   it('judges nothing before the eating window opens', () => {
     expect(proteinPace(0, 140, 6.5)).toEqual({ status: 'early' })
     expect(proteinPace(0, 140, 7)).toEqual({ status: 'early' })

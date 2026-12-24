@@ -61,9 +61,10 @@ describe('intakeCheck', () => {
 })
 
 describe('proteinMet', () => {
-  it('needs a logged day at or above the target', () => {
+  it('needs a logged day at or above 95% of the target', () => {
     expect(proteinMet(day(140, 2000), 140)).toBe(true)
-    expect(proteinMet(day(139.9, 2000), 140)).toBe(false)
+    expect(proteinMet(day(133, 2000), 140)).toBe(true)
+    expect(proteinMet(day(132.9, 2000), 140)).toBe(false)
     expect(proteinMet(day(0, 0, 0), 0.1)).toBe(false)
   })
 })

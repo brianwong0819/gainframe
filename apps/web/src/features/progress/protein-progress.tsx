@@ -1,6 +1,13 @@
 'use client'
 
-import { foodCheck, intakeCheck, type LocalDate, proteinMet, toLocalDate } from '@gainframe/shared'
+import {
+  domainConfig,
+  foodCheck,
+  intakeCheck,
+  type LocalDate,
+  proteinMet,
+  toLocalDate,
+} from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
@@ -142,7 +149,9 @@ export function ProteinProgress() {
             label={t('chartLabel', { met: check.proteinMetDays, logged: check.proteinDays })}
           />
         </div>
-        <p className="pt-8 text-label text-ink-2">{t('proteinNote')}</p>
+        <p className="pt-8 text-label text-ink-2">
+          {t('proteinNote', { share: domainConfig.foodCheck.proteinMetShare })}
+        </p>
       </section>
 
       <section className="flex flex-col gap-4 rounded-group bg-surface p-16">
