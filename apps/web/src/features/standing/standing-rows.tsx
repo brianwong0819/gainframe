@@ -1,6 +1,6 @@
 'use client'
 
-import type { LocalDate, StrengthStanding } from '@gainframe/shared'
+import type { LocalDate, StrengthStanding, WeightUnit } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 
 import { WeighInButton } from '@/features/body/weigh-in-button'
@@ -8,7 +8,7 @@ import { exerciseName, findLibraryEntry } from '@/features/exercises/library'
 import { Chevron } from '@/ui/chevron'
 import { PressableLink } from '@/ui/pressable'
 
-import { percentText, StandingNeeds } from './standing'
+import { percentText, StandingNeeds, useNextPlace } from './standing'
 import { useStandings } from './use-standing'
 
 type Placed = Extract<StrengthStanding, { kind: 'standing' }>
@@ -16,9 +16,10 @@ type Placed = Extract<StrengthStanding, { kind: 'standing' }>
 /**
  * The foot of the Progress page's strength card ("Strength standing" in
  * docs/design-system.md): each lift with norms done lately, with its place
- * among powerlifters, opening the exercise page and its full comparison. What
- * is missing is the same for every lift, so it is asked for once. Nothing when
- * no such lift was done lately or the age is outside the data.
+ * among powerlifters, or under the table the estimated 1RM that enters it,
+ * opening the exercise page and its full comparison. What is missing is the
+ * same for every lift, so it is asked for once. Nothing when no such lift was
+ * done lately or the age is outside the data.
  */
 export function StandingRows({ today }: { today: LocalDate }) {
   const t = useTranslations('standing')
@@ -27,8 +28,8 @@ export function StandingRows({ today }: { today: LocalDate }) {
   const needs = state.lifts.flatMap(({ standing }) =>
     standing.kind === 'needs' ? [standing.needs] : [],
   )[0]
-  const placed = state.lifts.flatMap(({ exerciseId, standing }) =>
-    standing.kind === 'standing' ? [{ exerciseId, standing }] : [],
+  const placed = state.lifts.flatMap(({ exerciseId, standing, unit }) =>
+    standing.kind === 'standing' ? [{ exerciseId, standing, unit }] : [],
   )
   if (needs === undefined && placed.length === 0) return null
 
@@ -64,9 +65,18 @@ export function StandingRows({ today }: { today: LocalDate }) {
   )
 }
 
-function LiftRow({ exerciseId, standing }: { exerciseId: string; standing: Placed }) {
+function LiftRow({
+  exerciseId,
+  standing,
+  unit,
+}: {
+  exerciseId: string
+  standing: Placed
+  unit: WeightUnit
+}) {
   const t = useTranslations('standing')
   const locale = useLocale()
+  const next = useNextPlace(standing, unit)
   const entry = findLibraryEntry(exerciseId, [])
   if (entry === undefined) return null
   return (
@@ -75,10 +85,19 @@ function LiftRow({ exerciseId, standing }: { exerciseId: string; standing: Place
         href={`/progress/exercise#${exerciseId}`}
         className="flex items-center justify-between gap-12 py-12 text-body"
       >
-        <span className="min-w-0 truncate">{exerciseName(entry, locale)}</span>
+        <span className="flex min-w-0 flex-col gap-4">
+          <span className="truncate">{exerciseName(entry, locale)}</span>
+          {standing.beyond === 'below' && next !== null && (
+            <span className="text-label text-ink-2">{next.reachShort}</span>
+          )}
+        </span>
         <span className="flex shrink-0 items-center gap-8">
           <span className="num font-semibold">
-            {t(`place.${standing.beyond ?? 'within'}`, { share: percentText(standing.percentile) })}
+            {standing.beyond === 'below'
+              ? next?.missing((weight) => weight)
+              : t(`place.${standing.beyond ?? 'within'}`, {
+                  share: percentText(standing.percentile),
+                })}
           </span>
           <span className="text-ink-3">
             <Chevron direction="right" />

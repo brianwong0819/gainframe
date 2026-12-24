@@ -30,6 +30,14 @@ export function displayWeight(kg: number, unit: WeightUnit): number {
   return onGrid ? round(kg, 2) : round(kg, 1)
 }
 
+// A weight to reach in `unit`, rounded up to 0.1, so that the weight shown is
+// never short of it.
+export function displayWeightUp(kg: number, unit: WeightUnit): number {
+  const value = unit === 'lb' ? kg / KG_PER_LB : kg
+  // The tolerance keeps a value on the grid from moving a whole step.
+  return Math.ceil(value * 10 - 1e-6) / 10
+}
+
 // One tap of a stepper of `step` from `value`, both in the shown unit: the next
 // multiple of `step` up or down, so taps from an off-grid weight (4.54 kg, from
 // 10 lb) land on the grid (5, 7.5, 10) instead of carrying the odd remainder.

@@ -993,6 +993,7 @@ describe('the list of rules', () => {
       'toKg',
       'fromKg',
       'displayWeight',
+      'displayWeightUp',
     ] as const),
     ...(['stepToGrid', 'formatClock', 'clockDigits', 'parseClock', 'stepClock'] as const),
     ...(['distanceUnitFor', 'fromMeters', 'toMeters', 'stepDistance', 'stepLevel'] as const),
@@ -1009,6 +1010,7 @@ describe('the list of rules', () => {
     // One day's or one set's figures against a limit.
     ...(['energyBalance', 'proteinPace', 'proteinMet', 'onTargetDay', 'muscleZone'] as const),
     ...(['muscleHeat', 'setFitsLogType', 'cardioMet', 'standingLift', 'liftPercentile'] as const),
+    'nextPlace',
     ...(['workoutRunning', 'restSeconds', 'restState', 'adjustRestEnd', 'warmUpRestS'] as const),
     // Exercises, plans, templates and the order of slots.
     ...(['builtInId', 'exerciseLogType', 'exerciseMuscles', 'loadRules', 'searchByName'] as const),

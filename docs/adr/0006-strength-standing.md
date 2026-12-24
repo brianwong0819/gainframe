@@ -24,6 +24,8 @@ Amended 2026-12-22 (M8-01): the table holds each lift as a multiple of body weig
 
 Amended 2026-12-22 (M8-02): the standing uses the best set of 1 to 5 reps only when its e1RM is within 5% of the best from any set; otherwise that set was tired or easy and the best of all is used. The sumo deadlift is compared too, as a deadlift: meets allow both stances and the data does not tell them apart.
 
+Amended 2026-12-24 (M8-05): under the 5th percentile the app leads with the estimated 1RM that enters the table and how far away it is, since most people in their first year stay there for months. The comparison group and the data's name stay in view; the set the figure rests on and the "for reference only" note open in place under "怎么比的 / How this is worked out". The percentile rule is unchanged.
+
 ## Consequences
 
 - The comparison group is people who train for and enter powerlifting meets, so it is strong: most gym-goers sit below its median. The UI names the group exactly ("raw tested lifters, 66–74 kg, 18–35") instead of implying "people like you", and avoids level names such as "beginner" or "elite" that would imply a general population.

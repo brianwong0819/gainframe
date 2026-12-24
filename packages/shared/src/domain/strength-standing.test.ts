@@ -6,6 +6,7 @@ import type { Workout, WorkoutSet } from '../schemas/workout.ts'
 import { strengthNorms } from '../strength-norms.ts'
 import {
   liftPercentile,
+  nextPlace,
   standingExerciseIds,
   type StandingInput,
   standingLift,
@@ -101,6 +102,46 @@ describe('liftPercentile', () => {
   it('is null for an age outside the table', () => {
     expect(at(70, 100, 13)).toBeNull()
     expect(at(70, 100, 76)).toBeNull()
+  })
+})
+
+describe('nextPlace', () => {
+  const place = (e1rmKg: number, unit: 'kg' | 'lb' = 'kg') => {
+    const found = liftPercentile({
+      lift: 'bench',
+      sex: 'male',
+      age: 25,
+      bodyWeightKg: 70.3,
+      e1rmKg,
+    })
+    return nextPlace(found?.next ?? null, e1rmKg, unit)
+  }
+  const [p5 = 0, p10 = 0] = band(74).pct.map((pct) => (pct / 100) * 70.3)
+
+  it('names the weight that enters the table and how far away it is', () => {
+    const next = place(p5 - 20)
+    expect(next?.percentile).toBe(5)
+    expect(next?.e1rm).toBeCloseTo(Math.ceil(p5 * 10) / 10)
+    expect(next?.missing).toBeCloseTo(20, 0)
+  })
+
+  it('moves on to the next percentile once a lift is on one', () => {
+    // A hair over, as the product above need not be exact.
+    expect(place(p5 + 1e-9)?.percentile).toBe(10)
+    expect(place(p5 + 0.1)).toMatchObject({ percentile: 10, e1rm: Math.ceil(p10 * 10) / 10 })
+  })
+
+  it.each(['kg', 'lb'] as const)('names a weight in %s that is enough, never 0 away', (unit) => {
+    for (let short = 0.01; short < 3; short += 0.01) {
+      const next = place(p5 - short, unit)
+      const reached = (next?.e1rm ?? 0) * (unit === 'lb' ? 0.45359237 : 1)
+      expect(reached).toBeGreaterThanOrEqual(p5 - 1e-6)
+      expect(next?.missing).toBeGreaterThanOrEqual(0.1)
+    }
+  })
+
+  it('is null past the top of the table', () => {
+    expect(place(400)).toBeNull()
   })
 })
 

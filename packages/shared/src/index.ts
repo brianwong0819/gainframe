@@ -361,7 +361,7 @@ export {
 } from './domain/training-break.ts'
 export { setsOfTurn, slotTurns } from './domain/slot-turns.ts'
 export { swapCandidates } from './domain/exercise-swap.ts'
-export { displayWeight, fromKg, stepToGrid, toKg } from './domain/weight-unit.ts'
+export { displayWeight, displayWeightUp, fromKg, stepToGrid, toKg } from './domain/weight-unit.ts'
 export {
   type CustomWeightSteps,
   latestWeightSteps,
@@ -424,6 +424,7 @@ export {
 export {
   liftPercentile,
   type LiftPercentile,
+  nextPlace,
   type StandingGroup,
   standingExerciseIds,
   standingHistory,

@@ -2,18 +2,23 @@
 
 import {
   type LocalDate,
+  nextPlace,
   type StandingGroup,
   standingLift,
   type StandingNeed,
   type StrengthStanding,
+  type WeightUnit,
 } from '@gainframe/shared'
+import { motion, useReducedMotion } from 'motion/react'
 import { useLocale, useTranslations } from 'next-intl'
-import type { ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 
 import { TARGETS_HREF } from '@/features/food/targets-link'
 import { formatShortDay } from '@/features/history/dates'
 import { formatWeight } from '@/features/workout/exercise-info'
-import { PressableLink } from '@/ui/pressable'
+import { Chevron } from '@/ui/chevron'
+import { fade, reducedFade, std } from '@/ui/motion'
+import { Pressable, PressableLink } from '@/ui/pressable'
 
 import { type StandingState, useStanding } from './use-standing'
 
@@ -21,9 +26,10 @@ type Placed = Extract<StrengthStanding, { kind: 'standing' }>
 
 /**
  * Where a lift sits among powerlifters ("Strength standing" in
- * docs/design-system.md): the percentile with its scale, who it is compared
- * with, the set it rests on and the caveat, or what is still missing. Nothing
- * for an exercise without norms or not done lately.
+ * docs/design-system.md): the percentile with its scale, or under the table the
+ * estimated 1RM that enters it, who it is compared with and, folded, how; or
+ * what is still missing. Nothing for an exercise without norms or not done
+ * lately.
  */
 export function StrengthStandingSection({
   exerciseId,
@@ -103,21 +109,31 @@ export function StandingNeeds({ needs, weighIn }: { needs: StandingNeed[]; weigh
 
 function StandingFigures({ standing, unit }: { standing: Placed; unit: StandingState['unit'] }) {
   const t = useTranslations('standing')
-  const tWorkout = useTranslations('workout')
   const locale = useLocale()
   const band = useBandText()
-  const { best, beyond, group, next } = standing
+  const { beyond, group } = standing
+  const next = useNextPlace(standing, unit)
   const number = new Intl.NumberFormat(locale)
-  const unitText = tWorkout(`unit.${unit}`)
-  const weight = (kg: number) => `${formatWeight(kg, unit)} ${unitText}`
+  const reach = next !== null && <p className="text-body font-semibold">{next.reach}</p>
   return (
     <>
       <div className="flex flex-col gap-8">
-        <p className="flex flex-wrap items-baseline gap-x-8">
-          {beyond !== null && <span className="text-body font-semibold">{t(beyond)}</span>}
-          <span className="num text-title">{percentText(standing.percentile)}</span>
-          <span className="text-label text-ink-2">{t('ofGroup')}</span>
-        </p>
+        {beyond === 'below' ? (
+          <>
+            <p className="text-body font-semibold">
+              {next?.missing((weight) => (
+                <span className="num text-title">{weight}</span>
+              ))}
+            </p>
+            {reach}
+          </>
+        ) : (
+          <p className="flex flex-wrap items-baseline gap-x-8">
+            {beyond !== null && <span className="text-body font-semibold">{t(beyond)}</span>}
+            <span className="num text-title">{percentText(standing.percentile)}</span>
+            <span className="text-label text-ink-2">{t('ofGroup')}</span>
+          </p>
+        )}
         <Scale percentile={standing.percentile} />
         <div aria-hidden className="num flex justify-between text-label text-ink-3">
           <span>0</span>
@@ -125,11 +141,7 @@ function StandingFigures({ standing, unit }: { standing: Placed; unit: StandingS
           <span>100</span>
         </div>
       </div>
-      {next !== null && (
-        <p className="text-body font-semibold">
-          {t('next', { e1rm: weight(next.e1rmKg), share: percentText(next.percentile) })}
-        </p>
-      )}
+      {beyond !== 'below' && reach}
       <p className="text-body">
         {t(`group.${group.sex}`, {
           band: band(group),
@@ -138,18 +150,80 @@ function StandingFigures({ standing, unit }: { standing: Placed; unit: StandingS
           lifters: number.format(group.lifters),
         })}
       </p>
-      <p className="text-label text-ink-2">
-        {t('basis', {
-          date: formatShortDay(best.localDate, locale),
-          set: `${weight(best.set.weightKg)} × ${best.set.reps.toString()}`,
-          e1rm: weight(best.value),
-          bodyWeight: number.format(standing.bodyWeightKg),
-        })}
-      </p>
-      {!standing.fewReps && <p className="text-label text-ink-2">{t('manyReps')}</p>}
-      <p className="text-label font-normal text-ink-2">{t('note')}</p>
+      <HowCompared standing={standing} unit={unit} />
     </>
   )
+}
+
+// What the comparison rests on and how to read it, opened in place.
+function HowCompared({ standing, unit }: { standing: Placed; unit: WeightUnit }) {
+  const t = useTranslations('standing')
+  const tWorkout = useTranslations('workout')
+  const locale = useLocale()
+  const reduce = useReducedMotion() === true
+  const [open, setOpen] = useState(false)
+  const { best } = standing
+  const weight = (kg: number) => `${formatWeight(kg, unit)} ${tWorkout(`unit.${unit}`)}`
+  return (
+    <div className="-my-12 flex flex-col">
+      <Pressable
+        aria-expanded={open}
+        onClick={() => {
+          setOpen(!open)
+        }}
+        className="flex w-full items-center justify-between gap-12 py-12 text-left text-label font-semibold text-ink-2"
+      >
+        {t('how')}
+        <motion.span
+          aria-hidden
+          className="text-ink-3"
+          animate={{ rotate: open ? 90 : 0 }}
+          transition={reduce ? reducedFade : std}
+        >
+          <Chevron direction="right" />
+        </motion.span>
+      </Pressable>
+      {open && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={reduce ? reducedFade : fade}
+          className="flex flex-col gap-8 pb-12 text-label text-ink-2"
+        >
+          <p>
+            {t('basis', {
+              date: formatShortDay(best.localDate, locale),
+              set: `${weight(best.set.weightKg)} × ${best.set.reps.toString()}`,
+              e1rm: weight(best.value),
+              bodyWeight: new Intl.NumberFormat(locale).format(standing.bodyWeightKg),
+            })}
+          </p>
+          {!standing.fewReps && <p>{t('manyReps')}</p>}
+          <p className="font-normal">{t('note')}</p>
+        </motion.div>
+      )}
+    </div>
+  )
+}
+
+/**
+ * The next percentile up in words: the estimated 1RM that reaches it, and how
+ * far away it is with the weight drawn by `draw`. Null past the top.
+ */
+export function useNextPlace({ next, best }: Placed, unit: WeightUnit) {
+  const t = useTranslations('standing')
+  const tWorkout = useTranslations('workout')
+  const place = nextPlace(next, best.value, unit)
+  if (place === null) return null
+  const weight = (value: number) => `${value.toString()} ${tWorkout(`unit.${unit}`)}`
+  const figures = { e1rm: weight(place.e1rm), share: percentText(place.percentile) }
+  return {
+    reach: t('next', figures),
+    // The same on one line of a list row.
+    reachShort: t('enter', figures),
+    missing: (draw: (weight: ReactNode) => ReactNode) =>
+      t.rich('missing', { weight: draw, value: weight(place.missing) }),
+  }
 }
 
 /** One line for the workout summary; only when there is a standing to show. */
@@ -167,7 +241,7 @@ function LoadedLine({ exerciseId, date }: { exerciseId: string; date: LocalDate 
   if (state?.standing?.kind !== 'standing') return null
   const { standing, unit } = state
   // Below the table the line names the first percentile and what reaches it.
-  const target = formatWeight(standing.next?.e1rmKg ?? standing.best.value, unit)
+  const target = nextPlace(standing.next, standing.best.value, unit)?.e1rm.toString() ?? ''
   return (
     <div className="flex flex-col gap-8">
       <Scale percentile={standing.percentile} />
