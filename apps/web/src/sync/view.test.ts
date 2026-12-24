@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { SyncPhase } from './engine'
-import { backupView } from './view'
+import { backupStanding, backupView } from './view'
 
 const now = new Date('2026-11-22T12:00:00.000Z')
 const signedIn = { expired: false }
@@ -51,5 +51,22 @@ describe('backup view', () => {
     expect(view('idle', { pending: 2 }).state).toBe('busy')
     expect(view('signedOut', { pending: 2 }).state).toBe('busy')
     expect(view('syncing').state).toBe('busy')
+  })
+})
+
+describe('backup standing', () => {
+  const synced = { sample: false, signedIn: true, pending: 0, lastSyncAt: now.toISOString() }
+
+  it('says backed up only after a finished backup with nothing waiting', () => {
+    expect(backupStanding(synced)).toBe('backedUp')
+    expect(backupStanding({ ...synced, pending: 2 })).toBe('waiting')
+    expect(backupStanding({ ...synced, lastSyncAt: null })).toBe('never')
+    expect(backupStanding({ ...synced, pending: 2, lastSyncAt: null })).toBe('never')
+    expect(backupStanding({ ...synced, signedIn: false })).toBe('signedOut')
+  })
+
+  it('never calls the sample backed up', () => {
+    expect(backupStanding({ ...synced, sample: true })).toBe('sample')
+    expect(backupStanding({ ...synced, sample: true, signedIn: false })).toBe('sample')
   })
 })

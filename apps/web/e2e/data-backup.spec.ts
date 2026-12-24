@@ -2,6 +2,8 @@ import { readFile } from 'node:fs/promises'
 
 import { expect, test } from '@playwright/test'
 
+import { put, signInAs } from './seed.ts'
+
 test.use({ locale: 'zh-CN' })
 
 // ROADMAP M7-20: the records and the personal details are found from Settings
@@ -169,3 +171,85 @@ test('refuses a file that is not an export and writes nothing', async ({ page })
   await sheet.getByRole('button', { name: '关闭' }).click()
   await expect(sheet).toBeHidden()
 })
+
+// ROADMAP M2-12: the page says only what is known about the backup.
+const words = {
+  'zh-CN': {
+    loadSample: '看示例数据',
+    never: ['这台手机还没有完成过备份，', '还没备份过'],
+    waiting: ['还有 1 条改动没备份，', '还有 1 条改动没备份'],
+    backedUp: ['记录已备份在账号里。', '它们都已备份在账号里'],
+    sample: ['现在是示例数据，不会备份。', '删除这台设备上的示例数据'],
+    backUp: '先备份',
+    claim: '已备份在账号里',
+  },
+  'en-US': {
+    loadSample: 'Load sample data',
+    never: ['This phone has not finished a backup yet;', 'Not backed up yet'],
+    waiting: ['1 change is not backed up yet;', '1 change is not backed up'],
+    backedUp: ['Your records are backed up', 'They are all backed up in your account'],
+    sample: ['This is sample data, which is not backed up.', 'Deletes the sample on this device'],
+    backUp: 'Back up first',
+    claim: 'backed up in your account',
+  },
+}
+
+for (const [locale, text] of Object.entries(words)) {
+  test.describe(locale, () => {
+    test.use({ locale })
+
+    test('words follow the state of the backup', async ({ page }) => {
+      await page.goto('/settings/data')
+      await signInAs(page, [])
+      const hint = page.getByTestId('backup-hint')
+      const backUp = page.getByRole('button', { name: text.backUp })
+      const shows = async ([above, below]: string[]) => {
+        await expect(hint).toContainText(above ?? '')
+        await expect(page.getByText(below ?? '').first()).toBeVisible()
+      }
+
+      await shows(text.never)
+      await expect(backUp).toBeVisible()
+
+      await put(page, {
+        settings: [{ key: 'lastSyncAt', value: new Date().toISOString() }],
+        outbox: [{ table: 'workouts', rowId: 'waiting' }],
+      })
+      await page.reload()
+      await shows(text.waiting)
+      await expect(backUp).toBeVisible()
+
+      await page.evaluate(
+        () =>
+          new Promise<void>((resolve) => {
+            const open = indexedDB.open('gainframe')
+            open.onsuccess = () => {
+              const transaction = open.result.transaction('outbox', 'readwrite')
+              transaction.objectStore('outbox').clear()
+              transaction.oncomplete = () => {
+                open.result.close()
+                resolve()
+              }
+            }
+          }),
+      )
+      await page.reload()
+      await shows(text.backedUp)
+      await expect(backUp).toHaveCount(0)
+    })
+
+    test('the sample never reads as backed up', async ({ page }) => {
+      await page.goto('/')
+      await page.getByRole('button', { name: text.loadSample }).click()
+      await expect(page.getByTestId('demo-notice')).toBeVisible()
+
+      await page.goto('/settings/data')
+      await expect(page.getByTestId('backup-hint')).toContainText(text.sample[0] ?? '')
+      // Also with a session on the device, which sign-in normally prevents here.
+      await signInAs(page, [])
+      await expect(page.getByTestId('backup-hint')).toContainText(text.sample[0] ?? '')
+      await expect(page.getByText(text.sample[1] ?? '')).toBeVisible()
+      await expect(page.getByText(text.claim)).toHaveCount(0)
+    })
+  })
+}
