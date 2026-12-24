@@ -11,6 +11,7 @@ import {
   type RecordKind,
   recordBook,
   totalVolumeKg,
+  withoutWarmUps,
 } from './workout.ts'
 
 export interface ExerciseSummary {
@@ -246,6 +247,21 @@ export function bestSets(sets: readonly WorkoutSet[]): Map<string, WorkoutSet> {
     if (top !== null) best.set(exerciseId, top)
   }
   return best
+}
+
+/**
+ * When each exercise was last trained, by exercise id: the instant of its
+ * latest completed set. `sets` are not deleted; an exercise with only warm-ups
+ * has no entry, as in `bestSets`.
+ */
+export function lastTrained(sets: readonly WorkoutSet[]): Map<string, string> {
+  const last = new Map<string, string>()
+  for (const { exerciseId, completedAt } of withoutWarmUps(sets)) {
+    if (completedAt !== null && completedAt > (last.get(exerciseId) ?? '')) {
+      last.set(exerciseId, completedAt)
+    }
+  }
+  return last
 }
 
 // The heaviest set, then the most reps; for a timed set (0 reps) the longest

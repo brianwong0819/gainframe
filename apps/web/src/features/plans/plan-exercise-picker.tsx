@@ -17,12 +17,15 @@ import { ExercisePicker } from '../workout/exercise-picker'
 // once: its detail would only repeat what was just entered.
 export function PlanExercisePicker({
   day,
+  taken,
   picked,
   onPick,
   onBack,
   onAdd,
 }: {
   day: PlanDay
+  // The ids of the day's exercises.
+  taken: ReadonlySet<string>
   picked: LibraryEntry | null
   onPick: (exercise: LibraryEntry) => void
   onBack: () => void
@@ -43,6 +46,7 @@ export function PlanExercisePicker({
     <div ref={root} className="flex flex-col gap-16">
       <div hidden={picked !== null}>
         <ExercisePicker
+          taken={taken}
           onPick={(exercise) => {
             listScrollTop.current = panel()?.scrollTop ?? 0
             onPick(exercise)

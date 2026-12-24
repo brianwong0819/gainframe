@@ -49,6 +49,25 @@ export function libraryEntries(
   return searchByName(all, query)
 }
 
+/**
+ * The library as an exercise is added (M1-26): the ones the user has trained,
+ * most recent first and without those already `taken` by the workout or plan
+ * day, then the rest in the library's order. A taken exercise stays among the
+ * rest, since one exercise may be done twice in a workout (heavy and light).
+ */
+export function yoursFirst<T extends { id: string }>(
+  entries: readonly T[],
+  lastTrained: ReadonlyMap<string, string>,
+  taken: ReadonlySet<string>,
+): { yours: T[]; rest: T[] } {
+  const isYours = ({ id }: T) => lastTrained.has(id) && !taken.has(id)
+  const trainedAt = ({ id }: T) => lastTrained.get(id) ?? ''
+  return {
+    yours: entries.filter(isYours).toSorted((a, b) => trainedAt(b).localeCompare(trainedAt(a))),
+    rest: entries.filter((entry) => !isYours(entry)),
+  }
+}
+
 // The name in the app's language, else the other one (a custom exercise may
 // have only one).
 export function exerciseName(

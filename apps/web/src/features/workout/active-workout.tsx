@@ -166,6 +166,7 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
     return slot ? slotRepRange(slot) : null
   }
   const slotRows = state.slots.map(({ slot }) => slot)
+  const exerciseIds = new Set(slotRows.map(({ exerciseId }) => exerciseId))
   const labels = supersetLabels(slotRows)
   const blocks = supersetBlocks(slotRows)
   // The one exercise or superset shown in full (M1-22): the reopened one, else
@@ -638,6 +639,7 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
         )}
         {sheet?.kind === 'picker' && (
           <ExercisePicker
+            taken={exerciseIds}
             onPick={({ id }) => {
               setSheetOpen(false)
               void workoutSession.addExercise(workout.id, id)
@@ -650,6 +652,7 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
         )}
         {sheet?.kind === 'swap' && (
           <ExercisePicker
+            taken={exerciseIds}
             onPick={({ id }) => {
               swapTo(sheet.slotId, id)
             }}

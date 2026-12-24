@@ -34,13 +34,11 @@ import {
   libraryEntries,
   newDraft,
 } from './library'
+import { MuscleChips } from './muscle-chips'
 import { useBestSets } from './use-best-sets'
 import { useCustomExercises } from './use-custom-exercises'
 
 const loadWeightUnits = () => weightUnits.all()
-
-const chipClass =
-  'shrink-0 rounded-full border border-line px-16 py-8 text-label text-ink-2 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-bg'
 
 interface Editing {
   exercise: Exercise | null
@@ -108,7 +106,6 @@ export function ExerciseLibrary() {
   const t = useTranslations('exercises')
   const tForm = useTranslations('exerciseForm')
   const tDetail = useTranslations('exerciseDetail')
-  const tMuscle = useTranslations('muscle')
   const tVolume = useTranslations('progress.volume')
   const custom = useCustomExercises()
   const [query, setQuery] = useState('')
@@ -184,31 +181,20 @@ export function ExerciseLibrary() {
         className="w-full rounded-ctl bg-surface px-16 py-12 text-input text-ink placeholder:text-ink-3"
       />
 
-      <div role="group" aria-label={t('filterLabel')} className="flex gap-8 overflow-x-auto">
-        {hasDone && (
-          <Pressable
-            aria-pressed={doneOnly}
-            onClick={() => {
-              setDoneOnly(!doneOnly)
-            }}
-            className={chipClass}
-          >
-            {t('done')}
-          </Pressable>
-        )}
-        {[null, ...muscleGroupSchema.options].map((option) => (
-          <Pressable
-            key={option ?? 'all'}
-            aria-pressed={option === muscle}
-            onClick={() => {
-              setMuscle(option)
-            }}
-            className={chipClass}
-          >
-            {option === null ? t('all') : tMuscle(option)}
-          </Pressable>
-        ))}
-      </div>
+      <MuscleChips
+        muscle={muscle}
+        onMuscle={setMuscle}
+        done={
+          hasDone
+            ? {
+                on: doneOnly,
+                onToggle: () => {
+                  setDoneOnly(!doneOnly)
+                },
+              }
+            : undefined
+        }
+      />
 
       {custom !== undefined &&
         (entries.length > 0 ? (

@@ -414,6 +414,8 @@
     "searchLabel": "Search",
     "filterLabel": "Muscle group",
     "listLabel": "Exercises",
+    "yours": "Your exercises",
+    "others": "Other exercises",
     "all": "All",
     "custom": "Custom",
     "restLabel": "Rest {rest}",

@@ -14,6 +14,7 @@ import {
   type MuscleSelection,
   newDraft,
   pickMuscle,
+  yoursFirst,
 } from './library'
 
 function custom(fields: Partial<Exercise> & Pick<Exercise, 'id' | 'createdAt'>): Exercise {
@@ -68,6 +69,34 @@ describe('libraryEntries', () => {
     const muscles = libraryEntries([], null, '').map((entry) => order.indexOf(entry.muscle))
     expect(muscles).toEqual([...muscles].sort((a, b) => a - b))
     expect(muscles).toHaveLength(BUILT_IN_EXERCISES.length)
+  })
+})
+
+describe('yoursFirst', () => {
+  const entries = ['bench', 'fly', 'row', 'squat'].map((id) => ({ id }))
+  const ids = (list: { id: string }[]) => list.map(({ id }) => id)
+  const last = new Map([
+    ['squat', '2026-12-20T10:00:00.000Z'],
+    ['bench', '2026-12-18T10:00:00.000Z'],
+    ['row', '2026-12-22T10:00:00.000Z'],
+  ])
+
+  it('lists the trained exercises by their last day, then the rest in library order', () => {
+    const { yours, rest } = yoursFirst(entries, last, new Set())
+    expect(ids(yours)).toEqual(['row', 'squat', 'bench'])
+    expect(ids(rest)).toEqual(['fly'])
+  })
+
+  it('leaves an exercise already in the workout in its place in the library', () => {
+    const { yours, rest } = yoursFirst(entries, last, new Set(['row']))
+    expect(ids(yours)).toEqual(['squat', 'bench'])
+    expect(ids(rest)).toEqual(['fly', 'row'])
+  })
+
+  it('keeps the library as it is before anything was trained', () => {
+    const { yours, rest } = yoursFirst(entries, new Map(), new Set(['bench']))
+    expect(yours).toEqual([])
+    expect(rest).toEqual(entries)
   })
 })
 
