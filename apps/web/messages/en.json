@@ -243,10 +243,11 @@
     "vsLast": "vs last time",
     "vsLastDay": "vs last {day}",
     "topDelta": "top set {delta} vs last time",
+    "topReps": "{reps, plural, one {# more rep} other {# more reps}} than last time",
     "newRecord": "PR",
     "recordE1rm": "est. 1RM {weight}",
-    "recordReps": "rep PR",
-    "recordHold": "hold PR",
+    "recordReps": "more reps than before",
+    "recordHold": "longer than before",
     "none": "No sets were ticked, so nothing was recorded.",
     "missing": "This workout no longer exists.",
     "done": "Done",
@@ -1817,7 +1818,7 @@
         "records": {
           "title": "{count, number} records",
           "body": "In {workouts, number} workouts you've set {count, number} personal records.",
-          "basis": "New estimated 1RM, weight or rep records; warm-ups don't count",
+          "basis": "A higher estimated 1RM than before; reps for bodyweight exercises, time for holds",
           "unit": "Each cell = {perCell, number} record(s)",
           "soft": "Less than one"
         },

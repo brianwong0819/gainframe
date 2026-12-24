@@ -204,12 +204,11 @@ export function standingHistory(input: Omit<StandingInput, 'today'>): StandingPo
   const [first] = placed
   const end = first?.standing.beyond ?? null
   if (end !== null && placed.every(({ standing }) => standing.beyond === end)) return []
-  let highest = first?.standing.percentile ?? 0
-  return placed.map(({ point, standing: { percentile, beyond } }) => {
-    const record = percentile > highest
-    highest = Math.max(highest, percentile)
-    return { ...point, value: percentile, beyond, record }
-  })
+  return placed.map(({ point, standing: { percentile, beyond } }) => ({
+    ...point,
+    value: percentile,
+    beyond,
+  }))
 }
 
 // The highest estimated 1RM of the last weeks: from a set of few reps when one

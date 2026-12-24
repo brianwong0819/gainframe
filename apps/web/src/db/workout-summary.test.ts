@@ -93,7 +93,7 @@ describe('loadWorkoutSummary', () => {
     expect(state?.summary.durationS).toBe(16 * 60)
     expect(state?.summary.volumeKg).toBe(85 * 5 + 80 * 5)
     expect(state?.summary.recordCount).toBe(1)
-    expect(state?.summary.exercises[0]?.records[0]?.set.weightKg).toBe(85)
+    expect(state?.summary.exercises[0]?.record?.set.weightKg).toBe(85)
   })
 
   it('does not compare with later or deleted workouts', async () => {

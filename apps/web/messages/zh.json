@@ -243,10 +243,11 @@
     "vsLast": "比上次",
     "vsLastDay": "比上次「{day}」",
     "topDelta": "最重一组比上次 {delta}",
+    "topReps": "比上次多 {reps} 次",
     "newRecord": "新纪录",
     "recordE1rm": "估算 1RM {weight}",
-    "recordReps": "同重量次数最多",
-    "recordHold": "同负重坚持最久",
+    "recordReps": "次数超过以往",
+    "recordHold": "时长超过以往",
     "none": "没有打勾的组，这次没有记录。",
     "missing": "这次训练已不存在。",
     "done": "完成",
@@ -1817,7 +1818,7 @@
         "records": {
           "title": "破了 {count, number} 次纪录",
           "body": "{workouts, number} 次训练里，你一共破了 {count, number} 次个人纪录。",
-          "basis": "新的估算 1RM、重量或次数纪录，热身组不算",
+          "basis": "估算 1RM 超过以往；自重动作看次数，计时动作看时长",
           "unit": "每格 = {perCell, number} 次纪录",
           "soft": "不到一格"
         },

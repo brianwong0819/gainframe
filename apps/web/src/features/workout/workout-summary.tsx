@@ -34,9 +34,9 @@ const allCustomExercises = (): Promise<Exercise[]> => db.exercises.toArray()
 const loadWeightUnits = () => weightUnits.all()
 
 // What a workout added up to: volume first, compared with the last time the
-// same plan day was done, then each exercise with its top set and records.
+// same plan day was done, then each exercise with its top set and record.
 // Shown when a workout ends and in history, where
-// `setList` adds each exercise's sets below its records; `setText` formats a
+// `setList` adds each exercise's sets below its record; `setText` formats a
 // set as the summary does ("80 kg × 5"). `children` are the page's buttons below
 // the exercises: they appear with them, so none moves under a finger.
 export function WorkoutSummaryView({
@@ -114,7 +114,7 @@ export function WorkoutSummaryView({
       {exercises.length === 0 && <p className="text-body text-ink-2">{t('none')}</p>}
       <ul className="flex flex-col gap-8">
         {exercises.map((exerciseSummary) => {
-          const { slot, topSet, records } = exerciseSummary
+          const { slot, topSet, record } = exerciseSummary
           const exercise = findExercise(slot.exerciseId, custom)
           const unit = units?.get(slot.exerciseId) ?? 'kg'
           const logType = exerciseLogType(exercise)
@@ -122,10 +122,10 @@ export function WorkoutSummaryView({
           const setText = setTextFor(exercise, unit, tWorkout).full
           const topDeltaKg =
             logType === 'cardio' ? 0 : (comparison?.topWeightDeltaKg.get(slot.id) ?? 0)
+          const moreReps = comparison?.topRepsDelta.get(slot.id) ?? 0
           // The top set is shown once: a record on it adds the tag beside it and
-          // its reasons to the second line; records on other sets keep a row.
-          const topRecord = topSet ? records.find(({ set }) => set.id === topSet.id) : undefined
-          const otherRecords = records.filter(({ set }) => set.id !== topSet?.id)
+          // its reason to the second line; a record on another set keeps a row.
+          const onTop = record !== null && record.set.id === topSet?.id
           const totalS = exerciseSummary.sets.reduce((sum, set) => sum + (set.durationS ?? 0), 0)
           const details = [
             ...exerciseLine(exerciseSummary, logType, totalS),
@@ -136,8 +136,8 @@ export function WorkoutSummaryView({
                     delta: `${topDeltaKg > 0 ? '+' : '−'}${formatWeight(Math.abs(topDeltaKg), unit)} ${unitLabel}`,
                   }),
                 ]),
-            ...(topRecord?.kinds.map((kind) => recordText(kind, topRecord.set, unit, unitLabel)) ??
-              []),
+            ...(moreReps > 0 ? [t('topReps', { reps: moreReps })] : []),
+            ...(onTop ? [recordText(record.kind, record.set, unit, unitLabel)] : []),
           ]
           // Cardio reads as its totals ("25:00 · 3.2 km"), the other log
           // types as their top set.
@@ -164,7 +164,7 @@ export function WorkoutSummaryView({
                   </h2>
                   {headline && (
                     <p className="flex shrink-0 items-baseline gap-8 text-label text-ink-3">
-                      {topRecord && <RecordTag>{t('newRecord')}</RecordTag>}
+                      {onTop && <RecordTag>{t('newRecord')}</RecordTag>}
                       <span>
                         {headline.label}{' '}
                         <span className="num text-body text-ink">{headline.text}</span>
@@ -174,15 +174,15 @@ export function WorkoutSummaryView({
                 </div>
                 <p className="text-label text-ink-3">{details.join(' · ')}</p>
               </div>
-              {otherRecords.map(({ set, kinds }) => (
-                <div key={set.id} className="flex flex-wrap items-center gap-8">
+              {record !== null && !onTop && (
+                <div className="flex flex-wrap items-center gap-8">
                   <RecordTag>{t('newRecord')}</RecordTag>
-                  <span className="num text-body text-ink">{setText(set)}</span>
+                  <span className="num text-body text-ink">{setText(record.set)}</span>
                   <span className="text-label text-ink-2">
-                    {kinds.map((kind) => recordText(kind, set, unit, unitLabel)).join(' · ')}
+                    {recordText(record.kind, record.set, unit, unitLabel)}
                   </span>
                 </div>
-              ))}
+              )}
               <StandingLine exerciseId={slot.exerciseId} date={state.workout.localDate} />
               {setList?.(exerciseSummary, setText)}
             </li>

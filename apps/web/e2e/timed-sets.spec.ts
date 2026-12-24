@@ -177,7 +177,7 @@ test('built-in holds and cardio: a longer hold is a record, and the summary read
   const hold = page.getByRole('listitem').filter({ hasText: '平板支撑' })
   await expect(hold).toContainText('新纪录')
   await expect(hold).toContainText('最佳 1:00')
-  await expect(hold).toContainText('1 组 · 共 1:00 · 同负重坚持最久')
+  await expect(hold).toContainText('1 组 · 共 1:00 · 时长超过以往')
   // 20 minutes at 9.3 MET and 60 kg.
   await expect(page.getByRole('listitem').filter({ hasText: '爬楼机' })).toContainText(
     '20:00约 186 kcal',

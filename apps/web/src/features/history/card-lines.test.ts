@@ -20,7 +20,7 @@ function exercise(exerciseId: string, setsDone: number): ExerciseSummary {
     restS: null,
     planNote: null,
   }
-  return { slot, sets: [], setsDone, volumeKg: 0, topSet: null, records: [] }
+  return { slot, sets: [], setsDone, volumeKg: 0, topSet: null, record: null }
 }
 
 describe('history card lines', () => {
