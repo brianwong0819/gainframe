@@ -2,15 +2,14 @@
 
 import {
   currentLighterWeek,
+  doneOn,
   type Exercise,
   inLighterWeek,
   lastOfPlanDay,
   type LighterWeek,
   type LocalDate,
-  toLocalDate,
 } from '@gainframe/shared'
 import { useTranslations } from 'next-intl'
-import { useState } from 'react'
 
 import { db, workoutSession } from '@/db/client'
 import type { UpNext } from '@/db/plans'
@@ -19,6 +18,7 @@ import { loadWorkoutHistory } from '@/db/workout-history'
 import type { WorkoutSummaryState } from '@/db/workout-summary'
 import type { ActiveWorkoutState } from '@/db/workout-session'
 import { deviceTimeZone } from '@/i18n/time-zone'
+import { useToday } from '@/i18n/use-today'
 import { Pressable } from '@/ui/pressable'
 import { useOpenPage } from '@/ui/use-open-page'
 
@@ -36,6 +36,8 @@ export interface WorkoutOverview {
   upNext: UpNext | null
   // Finished workouts, newest first.
   history: WorkoutSummaryState[]
+  // Today's latest workout, unless it was cut short; null while today's is still to do.
+  doneToday: WorkoutSummaryState | null
   custom: Exercise[]
   today: LocalDate
   // The lighter week in progress or about to start (M9-10).
@@ -54,13 +56,14 @@ export function useWorkoutOverview(): WorkoutOverview | undefined {
   const history = useLiveQuery(loadHistory)
   const lighterWeeks = useLiveQuery(loadLighterWeeks)
   const custom = useLiveQuery(allCustomExercises) ?? noExercises
-  const [today] = useState(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
+  const today = useToday()
   if (active === undefined || upNext === undefined) return undefined
   if (history === undefined || lighterWeeks === undefined) return undefined
   return {
     active,
     upNext,
     history,
+    doneToday: doneOn(history, today),
     custom,
     today,
     lighterWeek: currentLighterWeek(lighterWeeks, today),
@@ -70,14 +73,16 @@ export function useWorkoutOverview(): WorkoutOverview | undefined {
 
 // The one workout action of the moment: continue the workout in progress,
 // start the plan's next day, or start an empty workout when there is no plan.
+// Once today's workout is done, a further one is offered with a quiet button.
 export function NextWorkout({ overview }: { overview: WorkoutOverview }) {
   const t = useTranslations('workout')
   const openPage = useOpenPage()
-  const { active, upNext, history, custom, lighter } = overview
+  const { active, upNext, history, doneToday, custom, lighter } = overview
   if (active) return <ContinueCard state={active} custom={custom} />
+  const quiet = doneToday !== null
   if (upNext) {
     const last = lastOfPlanDay(history, upNext.day.id)
-    return <UpNextCard upNext={upNext} last={last} lighter={lighter} />
+    return <UpNextCard upNext={upNext} last={last} lighter={lighter} quiet={quiet} />
   }
   return (
     <Pressable
@@ -87,7 +92,7 @@ export function NextWorkout({ overview }: { overview: WorkoutOverview }) {
           openPage('/workout/session')
         })
       }}
-      className="rounded-ctl bg-accent py-12 text-body font-semibold text-accent-ink"
+      className={`rounded-ctl py-12 text-body font-semibold ${quiet ? 'bg-surface text-ink' : 'bg-accent text-accent-ink'}`}
     >
       {t('start')}
     </Pressable>

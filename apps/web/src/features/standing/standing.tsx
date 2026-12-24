@@ -1,13 +1,14 @@
 'use client'
 
 import {
-  type LocalDate,
   nextPlace,
+  type PlacedStanding,
   type StandingGroup,
   standingLift,
   type StandingNeed,
   type StrengthStanding,
   type WeightUnit,
+  type Workout,
 } from '@gainframe/shared'
 import { motion, useReducedMotion } from 'motion/react'
 import { useLocale, useTranslations } from 'next-intl'
@@ -20,9 +21,7 @@ import { Chevron } from '@/ui/chevron'
 import { fade, reducedFade, std } from '@/ui/motion'
 import { Pressable, PressableLink } from '@/ui/pressable'
 
-import { type StandingState, useStanding } from './use-standing'
-
-type Placed = Extract<StrengthStanding, { kind: 'standing' }>
+import { type StandingState, useRaisedStanding, useStanding } from './use-standing'
 
 /**
  * Where a lift sits among powerlifters ("Strength standing" in
@@ -107,7 +106,13 @@ export function StandingNeeds({ needs, weighIn }: { needs: StandingNeed[]; weigh
   )
 }
 
-function StandingFigures({ standing, unit }: { standing: Placed; unit: StandingState['unit'] }) {
+function StandingFigures({
+  standing,
+  unit,
+}: {
+  standing: PlacedStanding
+  unit: StandingState['unit']
+}) {
   const t = useTranslations('standing')
   const locale = useLocale()
   const band = useBandText()
@@ -156,7 +161,7 @@ function StandingFigures({ standing, unit }: { standing: Placed; unit: StandingS
 }
 
 // What the comparison rests on and how to read it, opened in place.
-function HowCompared({ standing, unit }: { standing: Placed; unit: WeightUnit }) {
+function HowCompared({ standing, unit }: { standing: PlacedStanding; unit: WeightUnit }) {
   const t = useTranslations('standing')
   const tWorkout = useTranslations('workout')
   const locale = useLocale()
@@ -210,7 +215,7 @@ function HowCompared({ standing, unit }: { standing: Placed; unit: WeightUnit })
  * The next percentile up in words: the estimated 1RM that reaches it, and how
  * far away it is with the weight drawn by `draw`. Null past the top.
  */
-export function useNextPlace({ next, best }: Placed, unit: WeightUnit) {
+export function useNextPlace({ next, best }: PlacedStanding, unit: WeightUnit) {
   const t = useTranslations('standing')
   const tWorkout = useTranslations('workout')
   const place = nextPlace(next, best.value, unit)
@@ -226,30 +231,25 @@ export function useNextPlace({ next, best }: Placed, unit: WeightUnit) {
   }
 }
 
-/** One line for the workout summary; only when there is a standing to show. */
-export function StandingLine({ exerciseId, date }: { exerciseId: string; date: LocalDate }) {
+/** One line for the workout summary, when the workout raised the standing to a new step. */
+export function StandingLine({ exerciseId, workout }: { exerciseId: string; workout: Workout }) {
   return standingLift(exerciseId) === null ? null : (
-    <LoadedLine exerciseId={exerciseId} date={date} />
+    <LoadedLine exerciseId={exerciseId} workout={workout} />
   )
 }
 
-function LoadedLine({ exerciseId, date }: { exerciseId: string; date: LocalDate }) {
+function LoadedLine({ exerciseId, workout }: { exerciseId: string; workout: Workout }) {
   const t = useTranslations('standing')
   const band = useBandText()
-  const tWorkout = useTranslations('workout')
-  const state = useStanding(exerciseId, date)
-  if (state?.standing?.kind !== 'standing') return null
-  const { standing, unit } = state
-  // Below the table the line names the first percentile and what reaches it.
-  const target = nextPlace(standing.next, standing.best.value, unit)?.e1rm.toString() ?? ''
+  const standing = useRaisedStanding(exerciseId, workout)
+  if (standing === undefined || standing === null) return null
   return (
     <div className="flex flex-col gap-8">
       <Scale percentile={standing.percentile} />
       <p className="text-label text-ink-2">
-        {t(`line.${standing.beyond ?? 'within'}`, {
+        {t(standing.beyond === 'above' ? 'line.above' : 'line.within', {
           share: percentText(standing.percentile),
           band: band(standing.group),
-          e1rm: `${target} ${tWorkout(`unit.${unit}`)}`,
         })}
       </p>
     </div>

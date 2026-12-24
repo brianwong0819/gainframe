@@ -193,6 +193,26 @@ test('the summary and the exercise detail show the same standing', async ({ page
   await expect(page.getByRole('dialog').getByText(share, { exact: true })).toBeVisible()
 })
 
+// M1-31: the same place after every workout says nothing new.
+test('the summary names the standing only when the workout raised it to a new step', async ({
+  page,
+}) => {
+  await openApp(page)
+  await putBody(page, 4)
+  const line = page.getByText(/的力量举选手（/)
+  const open = async (workoutId: string) => {
+    await page.goto(`/workout/summary#${workoutId}`)
+    await page.reload()
+    await expect(page.getByRole('heading', { name: '杠铃卧推' })).toBeVisible()
+  }
+  await open(await putBench(page, 3, 40))
+  await expect(line).toHaveCount(0)
+  await open(await putBench(page, 2, 70))
+  await expect(line).toBeVisible()
+  await open(await putBench(page, 1, 70))
+  await expect(line).toHaveCount(0)
+})
+
 test('the chart shows the place among powerlifters over time', async ({ page }) => {
   await openApp(page)
   await putBody(page, 13)

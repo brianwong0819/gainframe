@@ -3,6 +3,8 @@
 import {
   type BodyMetric,
   type LocalDate,
+  type PlacedStanding,
+  raisedStanding,
   standingExerciseIds,
   standingHistory,
   type StandingInput,
@@ -12,6 +14,7 @@ import {
   strengthStanding,
   toLocalDate,
   type WeightUnit,
+  type Workout,
 } from '@gainframe/shared'
 import { useCallback, useState } from 'react'
 
@@ -42,19 +45,30 @@ async function readLog(exerciseIds: readonly string[]): Promise<Log> {
 }
 
 /**
- * Where the user's best lately in an exercise sits among powerlifters, as of
- * `date` (today when left out), kept current; undefined while loading.
+ * Where the user's best lately in an exercise sits among powerlifters today,
+ * kept current; undefined while loading.
  */
-export function useStanding(exerciseId: string, date?: LocalDate): StandingState | undefined {
+export function useStanding(exerciseId: string): StandingState | undefined {
   const [today] = useState(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
-  const day = date ?? today
   const read = useCallback(async (): Promise<StandingState> => {
     const [log, units] = await Promise.all([readLog([exerciseId]), weightUnits.all()])
     return {
-      standing: strengthStanding({ ...log, exerciseId, today: day }),
+      standing: strengthStanding({ ...log, exerciseId, today }),
       unit: units.get(exerciseId) ?? 'kg',
     }
-  }, [exerciseId, day])
+  }, [exerciseId, today])
+  return useLiveQuery(read)
+}
+
+/** The standing in an exercise if `workout` raised it (`raisedStanding`); undefined while loading. */
+export function useRaisedStanding(
+  exerciseId: string,
+  workout: Workout,
+): PlacedStanding | null | undefined {
+  const read = useCallback(
+    async () => raisedStanding({ ...(await readLog([exerciseId])), exerciseId, workout }),
+    [exerciseId, workout],
+  )
   return useLiveQuery(read)
 }
 

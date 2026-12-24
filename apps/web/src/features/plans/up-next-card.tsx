@@ -34,11 +34,14 @@ export function UpNextCard({
   upNext,
   last,
   lighter,
+  quiet,
 }: {
   upNext: UpNext
   last: WorkoutSummaryEntry | null
   // In a lighter week (M9-10): half the sets, so a shorter day.
   lighter: boolean
+  // Today's workout is done, so this day is for next time.
+  quiet: boolean
 }) {
   const t = useTranslations('plans')
   const tWorkout = useTranslations('workout')
@@ -105,7 +108,7 @@ export function UpNextCard({
         onClick={() => {
           startDay(day.id)
         }}
-        className="rounded-ctl bg-accent py-12 text-body font-semibold text-accent-ink"
+        className={`rounded-ctl py-12 text-body font-semibold ${quiet ? 'bg-sunk text-ink' : 'bg-accent text-accent-ink'}`}
       >
         {t('startDay', { day: day.name })}
       </Pressable>

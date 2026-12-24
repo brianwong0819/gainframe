@@ -48,6 +48,9 @@
     "library": "动作库",
     "libraryCount": "{count} 个内置动作",
     "start": "开始训练",
+    "doneDay": "{day} 练完了 · {sets} 组",
+    "doneToday": "今天练完了 · {sets} 组",
+    "nextDay": "下一练：{day}",
     "active": "训练中",
     "addExercise": "添加动作",
     "setsDone": "{done}/{total} 组",
@@ -349,7 +352,6 @@
     "trainedToday": "今天练过了",
     "trainedDay": "今天练了{day}",
     "afterSession": "{sets} 组 · 睡前把蛋白补上",
-    "fromTraining": "训练联动",
     "fillHeading": "用你常吃的补上",
     "usualAt": "{meal, select, breakfast {早餐常吃} lunch {午餐常吃} dinner {晚餐常吃} other {加餐常吃}}",
     "leanFood": "高蛋白低热量",
@@ -2201,7 +2203,6 @@
     "note": "仅供参考。他们专门练这三个动作去比赛，一般健身的人大多排在中间以下；比赛对动作的要求也比平时训练严。",
     "line": {
       "within": "超过 {share} 的力量举选手（{band}、同年龄段）",
-      "below": "估算 1RM 到 {e1rm}，就超过 {share} 的力量举选手（{band}、同年龄段）",
       "above": "超过 {share} 以上的力量举选手（{band}、同年龄段）"
     },
     "place": {

@@ -48,6 +48,9 @@
     "library": "Exercise library",
     "libraryCount": "{count} built-in exercises",
     "start": "Start workout",
+    "doneDay": "{day} done · {sets, plural, one {# set} other {# sets}}",
+    "doneToday": "Workout done · {sets, plural, one {# set} other {# sets}}",
+    "nextDay": "Next: {day}",
     "active": "Workout",
     "addExercise": "Add exercise",
     "setsDone": "{done}/{total} sets",
@@ -349,7 +352,6 @@
     "trainedToday": "Trained today",
     "trainedDay": "Trained {day} today",
     "afterSession": "{sets} working sets · close the gap before bed",
-    "fromTraining": "From training",
     "fillHeading": "Fill it with your usual",
     "usualAt": "{meal, select, breakfast {Breakfast} lunch {Lunch} dinner {Dinner} other {Snack}}",
     "leanFood": "Lean protein",
@@ -2201,7 +2203,6 @@
     "note": "For reference only. They train these lifts to compete, so most gym-goers sit below the middle, and a meet judges each lift more strictly than a gym set.",
     "line": {
       "within": "Ahead of {share} of powerlifters ({band}, your age group)",
-      "below": "An estimated 1RM of {e1rm} passes {share} of powerlifters ({band}, your age group)",
       "above": "Ahead of over {share} of powerlifters ({band}, your age group)"
     },
     "place": {

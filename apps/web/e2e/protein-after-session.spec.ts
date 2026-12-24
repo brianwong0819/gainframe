@@ -125,7 +125,7 @@ async function seed(page: Page, workingSets: number) {
 }
 
 function proteinCard(page: Page) {
-  return page.locator('section').filter({ has: page.getByText('训练联动') })
+  return page.locator('section').filter({ has: page.getByRole('button', { name: /^修改/ }) })
 }
 
 test('a hard session with a large gap in the evening names the session and the gap', async ({

@@ -21,6 +21,7 @@ import { StalledLiftCard } from '@/features/progress/stalled-lift-card'
 import { WeeklyReportRow } from '@/features/progress/weekly-report-row'
 import { useWorkoutOverview } from '@/features/workout/next-workout'
 import { TodayWorkout } from '@/features/workout/today-workout'
+import { useToday } from '@/i18n/use-today'
 import { UpdatePrompt } from '@/pwa/update-prompt'
 import { SettleGate } from '@/ui/settle-gate'
 import { WideColumns } from '@/ui/wide-columns'
@@ -55,12 +56,14 @@ function trainedToday(history: WorkoutSummaryState[], today: string) {
 // wide screen the day's tasks and the rest take a column each. The cards appear together once their reads have returned
 // (`SettleGate`), not one by one. Loading the sample opens the page anew, so
 // its cards wait for each other again instead of moving as each reads the
-// sample (L-114).
+// sample (L-114). So does the first look on a new day, whose cards each read
+// their own date.
 export default function TodayPage() {
+  const today = useToday()
   const [samplesLoaded, setSamplesLoaded] = useState(0)
   return (
     <Today
-      key={samplesLoaded}
+      key={`${today} ${samplesLoaded.toString()}`}
       onSampleLoaded={() => {
         setSamplesLoaded((count) => count + 1)
       }}

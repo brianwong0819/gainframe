@@ -7,6 +7,7 @@ import { strengthNorms } from '../strength-norms.ts'
 import {
   liftPercentile,
   nextPlace,
+  raisedStanding,
   standingExerciseIds,
   type StandingInput,
   standingLift,
@@ -268,6 +269,57 @@ describe('strengthStanding', () => {
 
   it('has nothing to say about an exercise without norms', () => {
     expect(strengthStanding(input({ exerciseId: builtInId(2) }))).toBeNull()
+  })
+
+  describe('raisedStanding', () => {
+    const before = workout('before', '2026-12-10')
+    const now = workout('now', '2026-12-12')
+    const later = workout('later', '2026-12-14')
+    // The weight whose set of five is worth `percent` % of 70 kg body weight.
+    const five = (percent: number) => ((percent / 100) * 70) / (1 + 5 / 30)
+    const [p5 = 0, p10 = 0, p20 = 0] = band(74).pct
+    const top = band(74).pct.at(-1) ?? 0
+    const raised = (sets: WorkoutSet[], fields: Partial<StandingInput> = {}) =>
+      raisedStanding({
+        ...input({ weighIns: [weighIn('2026-12-09', 70)], ...fields }),
+        workouts: [later, now, before],
+        sets,
+        workout: now,
+      })
+
+    it('is the standing after a workout that passes a percentile of the table', () => {
+      const standing = raised([set('before', five(p10 - 1), 5), set('now', five(p10 + 1), 5)])
+      expect(standing?.next?.percentile).toBe(20)
+      expect(standing?.best.workoutId).toBe('now')
+    })
+
+    it('is null for a rise within a step, the same lift again and a lighter day', () => {
+      const from = set('before', five(p10 + 1), 5)
+      for (const percent of [p20 - 1, p10 + 1, p5 + 1]) {
+        expect(raised([from, set('now', five(percent), 5)])).toBeNull()
+      }
+    })
+
+    it('is null while the lift lies under the table, and not once it enters', () => {
+      expect(raised([set('before', five(p5 - 9), 5), set('now', five(p5 - 1), 5)])).toBeNull()
+      expect(raised([set('now', five(p5 - 1), 5)])).toBeNull()
+      expect(raised([set('before', five(p5 - 9), 5), set('now', five(p5 + 1), 5)])).not.toBeNull()
+    })
+
+    it('counts passing the top of the table once', () => {
+      const past = set('now', five(top + 5), 5)
+      expect(raised([set('before', five(top - 1), 5), past])?.beyond).toBe('above')
+      expect(raised([set('before', five(top + 1), 5), past])).toBeNull()
+    })
+
+    it('counts a first standing, and nothing lifted later', () => {
+      const first = set('now', five(p10 + 1), 5)
+      expect(raised([first, set('later', five(top), 5)])?.best.workoutId).toBe('now')
+    })
+
+    it('is null while sex, birth year or body weight is missing', () => {
+      expect(raised([set('now', five(p10 + 1), 5)], { profile: null })).toBeNull()
+    })
   })
 
   describe('standingHistory', () => {

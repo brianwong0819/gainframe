@@ -26,9 +26,9 @@ const readTargets = () => currentTargets(db)
 // Today's protein card (option C in design/food.md, "Food logging"): the
 // Food tab's day card, then, while protein is short, up to three habit foods
 // ranked to fill the gap (`suggestGapFoods`), each logged with one tap. After a
-// workout today the heading names it, with the "From training" tag; after a
-// hard session, in the evening, with a large gap still open
-// (`proteinAfterSession`), the verdict line names it with its working sets instead.
+// workout today the heading names it; after a hard session, in the evening, with
+// a large gap still open (`proteinAfterSession`), the verdict line names it with
+// its working sets instead.
 export function TodayProteinCard({
   trained,
 }: {
@@ -75,13 +75,8 @@ export function TodayProteinCard({
           hour,
         })
   const heading =
-    session === null ? undefined : (
-      <div className="flex items-center gap-8">
-        <h2 className="text-label text-ink-3">{afterSession === null ? session : t('protein')}</h2>
-        <span className="rounded-full bg-accent-wash px-8 text-label text-accent">
-          {t('fromTraining')}
-        </span>
-      </div>
+    session === null || afterSession !== null ? undefined : (
+      <h2 className="text-label text-ink-3">{session}</h2>
     )
   return (
     <>

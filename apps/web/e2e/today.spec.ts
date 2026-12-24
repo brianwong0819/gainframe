@@ -34,8 +34,9 @@ test('Today starts a workout, and the Workout tab shows the week it counts for',
   await expect(page).toHaveURL(/\/workout\/summary\/?#.+$/)
 
   await page.getByRole('link', { name: '今天', exact: true }).click()
-  // With nothing in progress and no plan, the start button is back.
-  await expect(page.getByRole('button', { name: '开始训练' })).toBeVisible()
+  // Today's workout is done, so the row names it instead of offering another (M1-31).
+  await expect(page.getByRole('link', { name: '今天练完了 · 1 组' })).toBeVisible()
+  await expect(page.getByRole('button', { name: '开始训练' })).toHaveCount(0)
   await expect(page.getByText('还没有完成的训练。')).toBeHidden()
   await expect(page.getByRole('heading', { name: '本周' })).toHaveCount(0)
 
