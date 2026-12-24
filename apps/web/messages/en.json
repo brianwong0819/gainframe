@@ -290,7 +290,14 @@
     "targetMet": "Target met",
     "energyOfTarget": "Energy {eaten} / {target} kcal",
     "energyEaten": "Energy {eaten} kcal",
-    "surplus": "Surplus",
+    "energyVerdict": {
+      "toEat": "<figure></figure> kcal to go",
+      "mayEat": "<figure></figure> kcal left",
+      "surplus": "Surplus <figure></figure> kcal",
+      "belowMaintenance": "Deficit <figure></figure> kcal",
+      "aboveMaintenance": "Surplus <figure></figure> kcal",
+      "atMaintenance": "At maintenance"
+    },
     "setTargets": "Set daily targets",
     "meals": "Meals",
     "mealType": {

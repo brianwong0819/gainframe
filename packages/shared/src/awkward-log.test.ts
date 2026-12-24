@@ -1032,8 +1032,9 @@ describe('the list of rules', () => {
     ...(['targetRange', 'rateStatus', 'currentLighterWeek', 'newLighterWeek'] as const),
     ...(['lighterSets', 'groupsAllowAi'] as const),
     // One day's or one set's figures against a limit.
-    ...(['energyBalance', 'proteinPace', 'proteinMet', 'onTargetDay', 'muscleZone'] as const),
-    ...(['muscleHeat', 'setFitsLogType', 'cardioMet', 'standingLift', 'liftPercentile'] as const),
+    ...(['energyBalance', 'energyVerdict', 'proteinPace', 'proteinMet'] as const),
+    ...(['onTargetDay', 'muscleZone', 'muscleHeat'] as const),
+    ...(['setFitsLogType', 'cardioMet', 'standingLift', 'liftPercentile'] as const),
     'nextPlace',
     ...(['workoutRunning', 'restSeconds', 'restState', 'adjustRestEnd', 'warmUpRestS'] as const),
     // Exercises, plans, templates and the order of slots.

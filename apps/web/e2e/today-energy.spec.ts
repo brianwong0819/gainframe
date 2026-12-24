@@ -3,8 +3,9 @@ import { expect, type Page, test } from '@playwright/test'
 import { DAY_MS, put, uuidv7 } from './seed'
 
 // ROADMAP M4-03: logging a meal on Today rolls its numbers to their new values,
-// and the energy gauge shows the surplus against maintenance (the bulking
-// target of 2,800 kcal less the planned 300 kcal: 2,500 kcal).
+// and the energy gauge splits at maintenance (the bulking target of 2,800 kcal
+// less the planned 300 kcal: 2,500 kcal). ROADMAP M4-19: the day still going
+// says what is left to the target, a day that is over how it ended.
 test.use({ locale: 'zh-CN', timezoneId: 'Asia/Kuala_Lumpur' })
 
 const NOW = new Date('2026-12-02T15:00:00+08:00')
@@ -83,7 +84,7 @@ function fillScale(page: Page, from: number) {
     .evaluate((element) => new DOMMatrix(getComputedStyle(element).transform).a)
 }
 
-test('logging a meal on Today rolls the protein, energy and surplus to their new values', async ({
+test('logging a meal on Today rolls the protein, energy and energy left to their new values', async ({
   page,
 }) => {
   await page.clock.setFixedTime(NOW)
@@ -91,7 +92,7 @@ test('logging a meal on Today rolls the protein, energy and surplus to their new
   const card = page.locator('section').filter({ hasText: '用你常吃的补上' })
   await expect(card).toContainText('还差100')
   await expect(card).toContainText('热量 1,500 / 2,800 kcal')
-  await expect(card).toContainText('盈余−1,000')
+  await expect(card).toContainText('还差 1,300 kcal')
   // Up to maintenance in the first part; the surplus part is still empty.
   await expect.poll(() => fillScale(page, 0)).toBeCloseTo(1500 / 2500, 2)
   await expect.poll(() => fillScale(page, 2500)).toBeCloseTo(0, 2)
@@ -99,6 +100,16 @@ test('logging a meal on Today rolls the protein, energy and surplus to their new
   await card.getByRole('button', { name: '记一份鸡胸肉' }).click()
   await expect(card).toContainText('还差60')
   await expect(card).toContainText('热量 1,715 / 2,800 kcal')
-  await expect(card).toContainText('盈余−785')
+  await expect(card).toContainText('还差 1,085 kcal')
   await expect.poll(() => fillScale(page, 0)).toBeCloseTo(1715 / 2500, 2)
+})
+
+test('a day that is over says how far below maintenance it ended', async ({ page }) => {
+  await page.clock.setFixedTime(NOW)
+  await seed(page)
+  await page.goto('/food')
+  await expect(page.getByText('还差 1,300 kcal')).toBeVisible()
+  await page.getByRole('button', { name: '前一天' }).click()
+  await expect(page.getByText('热量 215 / 2,800 kcal')).toBeVisible()
+  await expect(page.getByText('比维持少 2,285 kcal')).toBeVisible()
 })

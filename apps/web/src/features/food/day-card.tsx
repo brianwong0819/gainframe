@@ -149,7 +149,12 @@ export function DayCard({
           {t('energyEaten', { eaten: whole.format(totals.kcal) })}
         </p>
       ) : (
-        <EnergyGauge eatenKcal={totals.kcal} targetKcal={targets.kcal} phase={targets.phase} />
+        <EnergyGauge
+          eatenKcal={totals.kcal}
+          targetKcal={targets.kcal}
+          phase={targets.phase}
+          past={past}
+        />
       )}
       {(targets === null || action !== undefined) && (
         <div className="flex flex-wrap gap-8">
