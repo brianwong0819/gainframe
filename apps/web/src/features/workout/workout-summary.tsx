@@ -194,7 +194,7 @@ export function WorkoutSummaryView({
                   </span>
                 </div>
               )}
-              <StandingLine exerciseId={slot.exerciseId} date={state.workout.localDate} />
+              <StandingLine exerciseId={slot.exerciseId} workout={state.workout} />
               {setList?.(exerciseSummary, setText)}
             </li>
           )

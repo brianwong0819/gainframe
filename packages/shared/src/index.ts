@@ -130,6 +130,7 @@ export {
 export {
   averageFullWeeks,
   estimateDurationS,
+  doneOn,
   lastOfPlanDay,
   summarizeWeek,
   totalWorkouts,
@@ -441,6 +442,8 @@ export {
   standingLift,
   type StandingNeed,
   type StrengthStanding,
+  type PlacedStanding,
+  raisedStanding,
   strengthStanding,
 } from './domain/strength-standing.ts'
 export {

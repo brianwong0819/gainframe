@@ -130,14 +130,16 @@ export type StrengthStanding =
   | { kind: 'needs'; needs: StandingNeed[] }
   // Younger or older than the table covers.
   | { kind: 'outsideAges' }
-  | (LiftPercentile & {
-      kind: 'standing'
-      // The lift the percentile rests on: `value` is its estimated 1RM in kg.
-      best: StrengthPoint
-      // Whether it comes from a set of few reps, whose estimate is closer.
-      fewReps: boolean
-      bodyWeightKg: number
-    })
+  | PlacedStanding
+
+export type PlacedStanding = LiftPercentile & {
+  kind: 'standing'
+  // The lift the percentile rests on: `value` is its estimated 1RM in kg.
+  best: StrengthPoint
+  // Whether it comes from a set of few reps, whose estimate is closer.
+  fewReps: boolean
+  bodyWeightKg: number
+}
 
 export interface StandingInput {
   exerciseId: string
@@ -179,6 +181,29 @@ export function strengthStanding(input: StandingInput): StrengthStanding | null 
   const found = liftPercentile({ lift, sex, age, bodyWeightKg, e1rmKg: recent.best.value })
   if (found === null) return { kind: 'outsideAges' }
   return { kind: 'standing', ...found, ...recent, bodyWeightKg }
+}
+
+/**
+ * The standing after `workout` when that workout raised it past a percentile
+ * of the table, as of its day; else null, so also while the lift lies under
+ * the table. A first standing inside the table counts as raised.
+ */
+export function raisedStanding(
+  input: Omit<StandingInput, 'today'> & { workout: Workout },
+): PlacedStanding | null {
+  const { workout } = input
+  const standingFrom = (workouts: readonly Workout[]) => {
+    const standing = strengthStanding({ ...input, workouts, today: workout.localDate })
+    return standing?.kind === 'standing' ? standing : null
+  }
+  const earlier = input.workouts.filter(({ startedAt }) => startedAt < workout.startedAt)
+  const after = standingFrom([...earlier, workout])
+  if (after === null || after.beyond === 'below') return null
+  const before = standingFrom(earlier)
+  if (before === null || before.beyond === 'below') return after
+  // On the same step both have the same next percentile; null is past the top.
+  const nextStep = ({ next }: PlacedStanding) => next?.percentile ?? Infinity
+  return nextStep(after) > nextStep(before) ? after : null
 }
 
 // A day on the chart of the standing; `beyond` as in `LiftPercentile`.

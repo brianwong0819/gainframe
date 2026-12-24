@@ -5,7 +5,9 @@ import { useTranslations } from 'next-intl'
 
 import { db, workoutSession } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
+import type { WorkoutSummaryState } from '@/db/workout-summary'
 import { deviceTimeZone } from '@/i18n/time-zone'
+import { Chevron } from '@/ui/chevron'
 import { Pressable, PressableLink } from '@/ui/pressable'
 import { useOpenPage } from '@/ui/use-open-page'
 
@@ -21,12 +23,14 @@ const buttonClass =
   'shrink-0 rounded-full bg-accent px-16 py-12 text-label font-semibold text-accent-ink'
 
 // The Today tab's workout row: the day to do (or the one in progress) with its
-// length and one button. The exercise list, the other days and the empty
-// workout stay on the Workout tab, which leads with the full card.
+// length and one button, or, once today's workout is done, that workout. The
+// exercise list, the other days and the empty workout stay on the Workout tab,
+// which leads with the full card.
 export function TodayWorkout({ overview }: { overview: WorkoutOverview }) {
-  const { active, upNext, lighter } = overview
+  const { active, upNext, doneToday, lighter } = overview
   if (active)
     return <ActiveRow startedAt={active.workout.startedAt} dayId={active.workout.planDayId} />
+  if (doneToday) return <DoneRow done={doneToday} nextDay={upNext?.day.name ?? null} />
   if (upNext) return <UpNextRow upNext={upNext} lighter={lighter} />
   return <EmptyRow />
 }
@@ -46,6 +50,30 @@ function ActiveRow({ startedAt, dayId }: { startedAt: string; dayId: string | nu
         </span>
       </span>
       <span className={buttonClass}>{t('continue')}</span>
+    </PressableLink>
+  )
+}
+
+// Today's workout is done: what it was, opening it, and the plan's next day. A
+// further workout starts from the Workout tab.
+function DoneRow({ done, nextDay }: { done: WorkoutSummaryState; nextDay: string | null }) {
+  const t = useTranslations('workout')
+  const sets = done.summary.setsDone
+  return (
+    <PressableLink href={`/workout/past#${done.workout.id}`} className={rowClass}>
+      <span className="flex min-w-0 flex-col">
+        <span className="text-body font-semibold text-ink">
+          {done.dayName === null
+            ? t('doneToday', { sets })
+            : t('doneDay', { day: done.dayName, sets })}
+        </span>
+        {nextDay !== null && (
+          <span className="truncate text-label text-ink-3">{t('nextDay', { day: nextDay })}</span>
+        )}
+      </span>
+      <span className="text-ink-3">
+        <Chevron direction="right" />
+      </span>
     </PressableLink>
   )
 }

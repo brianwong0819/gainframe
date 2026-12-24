@@ -677,7 +677,14 @@ describe('the history', () => {
   )
 
   check(
-    ['strengthHistory', 'journeyLifts', 'estimateOneRepMax', 'standingHistory', 'strengthStanding'],
+    [
+      'strengthHistory',
+      'journeyLifts',
+      'estimateOneRepMax',
+      'standingHistory',
+      'strengthStanding',
+      'raisedStanding',
+    ],
     'plots one point a workout, never of a warm-up, a drop set or a hold',
     () => {
       const lifts = new Map(shared.journeyLifts(all).map((lift) => [lift.exerciseId, lift.points]))
@@ -705,6 +712,11 @@ describe('the history', () => {
       expect(standing).toMatchObject({ kind: 'standing', best: { set: { kind: 'working' } } })
       const history = shared.standingHistory(input).map(({ workoutId }) => workoutId)
       expect(new Set(history).size).toBe(history.length)
+      const raised = all.workouts.flatMap(
+        (workout) => shared.raisedStanding({ ...input, workout }) ?? [],
+      )
+      expect(raised.length).toBeGreaterThan(0)
+      for (const { best } of raised) expect(isWorking(best.set)).toBe(true)
     },
   )
 
@@ -795,6 +807,7 @@ describe('the history', () => {
       'latestPlanWorkout',
       'cutShort',
       'lastOfPlanDay',
+      'doneOn',
       'planItemsFromWorkout',
       'swapCandidates',
       'cardioEnergy',
@@ -811,6 +824,8 @@ describe('the history', () => {
       )
       expect(shared.nextPlanDay([day, givenUp, later], workouts, all.slots, all.sets)).toBe(givenUp)
       expect(shared.lastOfPlanDay(entries, day.id)?.workout.localDate).toBe(addDays(TODAY, -2))
+      expect(shared.doneOn(entries, addDays(TODAY, -2))).not.toBeNull()
+      expect(shared.doneOn(entries, YESTERDAY)).toBeNull()
       for (const { id } of all.workouts) {
         const slots = all.slots.filter(({ workoutId }) => workoutId === id)
         const own = all.sets.filter(({ workoutId }) => workoutId === id)

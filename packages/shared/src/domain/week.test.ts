@@ -4,6 +4,7 @@ import { localDateSchema } from '../schemas/row.ts'
 import type { Workout, WorkoutSet } from '../schemas/workout.ts'
 import {
   averageFullWeeks,
+  doneOn,
   estimateDurationS,
   lastOfPlanDay,
   summarizeWeek,
@@ -121,6 +122,32 @@ describe('lastOfPlanDay', () => {
 
   it('is null for a day never done', () => {
     expect(lastOfPlanDay(entries, PULL)).toBeNull()
+  })
+})
+
+describe('doneOn', () => {
+  const today = date('2026-11-18')
+  const cutShort = (from: WorkoutSummaryEntry): WorkoutSummaryEntry => ({
+    ...from,
+    summary: { ...from.summary, cutShort: { done: 1, total: 6 } },
+  })
+
+  it('takes the latest workout of the day', () => {
+    const morning = entry(1, '2026-11-18', PUSH, 12, 3000)
+    const evening = entry(2, '2026-11-18', null, 4, 500)
+    evening.workout.startedAt = '2026-11-18T18:00:00.000Z'
+    expect(doneOn([morning, evening], today)).toBe(evening)
+  })
+
+  it('looks past a workout cut short', () => {
+    const full = entry(1, '2026-11-18', PUSH, 12, 3000)
+    const short = cutShort(entry(2, '2026-11-18', PULL, 1, 100))
+    expect(doneOn([short, full], today)).toBe(full)
+    expect(doneOn([short], today)).toBeNull()
+  })
+
+  it('is null when the last workout was on another day', () => {
+    expect(doneOn([entry(1, '2026-11-17', PUSH, 12, 3000)], today)).toBeNull()
   })
 })
 

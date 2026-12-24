@@ -1,6 +1,6 @@
 'use client'
 
-import type { LocalDate, StrengthStanding, WeightUnit } from '@gainframe/shared'
+import type { LocalDate, PlacedStanding, WeightUnit } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 
 import { WeighInButton } from '@/features/body/weigh-in-button'
@@ -10,8 +10,6 @@ import { PressableLink } from '@/ui/pressable'
 
 import { percentText, StandingNeeds, useNextPlace } from './standing'
 import { useStandings } from './use-standing'
-
-type Placed = Extract<StrengthStanding, { kind: 'standing' }>
 
 /**
  * The foot of the Progress page's strength card ("Strength standing" in
@@ -71,7 +69,7 @@ function LiftRow({
   unit,
 }: {
   exerciseId: string
-  standing: Placed
+  standing: PlacedStanding
   unit: WeightUnit
 }) {
   const t = useTranslations('standing')

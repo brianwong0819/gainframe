@@ -48,8 +48,13 @@ export async function put(page: Page, tables: Record<string, unknown[]>) {
   )
 }
 
-// A current plan with one day of these exercises, `sets` sets each.
-export async function putPlan(page: Page, dayName: string, exerciseIds: string[], sets: number) {
+// A current plan with one day of these exercises, `sets` sets each; returns its ID.
+export async function putPlan(
+  page: Page,
+  dayName: string,
+  exerciseIds: string[],
+  sets: number,
+): Promise<string> {
   const at = Date.parse('2026-11-01T00:00:00Z')
   const instant = new Date(at).toISOString()
   const row = { userId: null, deletedAt: null, createdAt: instant, updatedAt: instant }
@@ -73,6 +78,7 @@ export async function putPlan(page: Page, dayName: string, exerciseIds: string[]
       note: null,
     })),
   })
+  return planId
 }
 
 // Stores a session whose access token is in the given Cognito groups, as the

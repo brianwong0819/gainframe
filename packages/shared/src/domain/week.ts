@@ -71,6 +71,20 @@ export function lastOfPlanDay(
   )
 }
 
+// The latest finished workout that counts for `date`, those cut short aside;
+// null when there is none, so a workout is still to be done that day.
+export function doneOn<Entry extends WorkoutSummaryEntry>(
+  entries: readonly Entry[],
+  date: LocalDate,
+): Entry | null {
+  return (
+    entries
+      .filter(({ workout, summary }) => workout.localDate === date && !summary.cutShort)
+      .toSorted((a, b) => Date.parse(b.workout.startedAt) - Date.parse(a.workout.startedAt))[0] ??
+    null
+  )
+}
+
 interface DurationItem {
   sets: number
   restS: number
