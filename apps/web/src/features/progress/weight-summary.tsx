@@ -132,6 +132,8 @@ export function WeightSummary() {
   const status = weekly === null ? null : rateStatus(weekly.pctPerWeek, data.phase)
   const range = targetRange(points, data.phase)
   const values = [
+    // The only value when the last weigh-in is older than the span.
+    latest.averageKg,
     ...points.map(({ averageKg }) => averageKg),
     ...range.flatMap(({ lowKg, highKg }) => [lowKg, highKg]),
   ]

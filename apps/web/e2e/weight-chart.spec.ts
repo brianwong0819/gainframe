@@ -9,14 +9,14 @@ test.use({ locale: 'zh-CN' })
 
 const WEIGH_INS = 30
 
-// Thirty mornings ending today, rising about 0.04 kg a day, written straight
+// Thirty mornings ending `daysAgo` days ago, rising about 0.04 kg a day, written straight
 // into IndexedDB once the app has created it.
-async function seedWeighIns(page: Page) {
+async function seedWeighIns(page: Page, daysAgo = 0) {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: '体重' })).toBeVisible()
-  const now = Date.now()
+  const last = Date.now() - daysAgo * DAY_MS
   const rows = Array.from({ length: WEIGH_INS }, (_, index) => {
-    const at = new Date(now - (WEIGH_INS - 1 - index) * DAY_MS)
+    const at = new Date(last - (WEIGH_INS - 1 - index) * DAY_MS)
     const localDate = at.toLocaleDateString('en-CA')
     const instant = at.toISOString()
     return {
@@ -80,6 +80,15 @@ test('two years of weigh-ins fill the chart, and both pages judge today alike', 
   await page.goto('/progress/journey')
   await expect(page.getByText('65.0', { exact: true })).toBeVisible()
   expect(await latestFill()).toBe(onWeightPage)
+})
+
+test('the Progress card still draws the average after months without a weigh-in', async ({
+  page,
+}) => {
+  await seedWeighIns(page, 100)
+  await page.goto('/progress')
+  const dot = page.getByRole('img', { name: /近 12 周体重/ }).locator('circle')
+  await expect(dot).toHaveAttribute('cy', /^[\d.]+$/)
 })
 
 // Before seven weigh-ins the Progress page shows the first-days card: the
