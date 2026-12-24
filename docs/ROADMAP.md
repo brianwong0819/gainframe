@@ -23,7 +23,7 @@ The batch planned after M8 (M7-15 to M1-18, PRs #387 to #393) is done. Every oth
 4. **M9-15 Start a lighter week yourself**: done (2026-12-24).
 5. **M1-19 Heavy and light sets of one lift in a day**: done (2026-12-24).
 6. **M1-20 History keeps its place**: done (2026-12-24).
-7. **M1-21 Templates pass their own check**: five of eight templates get "add a set" advice right after they are copied (M9-14).
+7. **M1-21 Templates pass their own check**: done (2026-12-24).
 8. **M3-15 Food table clean-up**: seven foods are listed twice with different figures.
 
 ## M0 Foundation (weeks 1–2)
@@ -108,7 +108,8 @@ Done when: a full week of training is logged only in Gainframe, at ≤ 5 seconds
   Verify: fixture tests for a heavy and a light slot, a slot missing last time, and a split superset; the awkward log's checks cover both changes; an e2e test starts such a day again and sees both weights.
 - [x] **M1-20 History keeps its place** (review, 2026-12-23): going back from a past workout to History returns to the card that was opened. The list draws its first 20 workouts before the rest (M7-16), so the position is kept with the list and restored once the cards above it are drawn.
   Verify: an e2e test on two years of log opens a workout far down, goes back by the link and by the browser, and finds the same card on screen; `long-log.spec.ts` stays green.
-- [ ] **M1-21 Templates pass their own check** (review, 2026-12-23; found by M9-14): raise the calf and core sets of the five templates that train them directly under 5 sets a week, with the session length checked again, or change what the template says where more sets would not fit.
+- [x] **M1-21 Templates pass their own check** (review, 2026-12-23; found by M9-14): raise the calf and core sets of the five templates that train them directly under 5 sets a week, with the session length checked again, or change what the template says where more sets would not fit.
+  Built 2026-12-24 in PR `m1/21-templates-pass-check`. Three templates were short when measured, not five: calves in the machine and dumbbell full body plans (3 sets a week, now 6) and core in the five-day push/pull/legs + upper/lower plan (3.5, now 5.5). Each gets two sets on its other day instead of a longer block on one, so the muscle is trained on two days of the rotation. The longest day of each stays at about 40 minutes, so no template text changed. Plans already copied keep their sets; their own page offers the change.
   Verify: a unit test runs `planFit` over every template at its own number of days and finds no muscle to add sets for.
 
 ## M2 Accounts and sync (weeks 6–7)

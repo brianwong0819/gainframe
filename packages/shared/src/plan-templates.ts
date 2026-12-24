@@ -17,9 +17,11 @@ function day(nameZh: string, nameEn: string, ...items: Item[]): Day {
 // templates"). They are original layouts built on published hypertrophy
 // findings, not copies of named programmes: each muscle trained about twice a
 // week, around 10 or more weekly sets for the main groups once past the first
-// months, compounds at 6–10 reps and isolation at 10–20, all taken close to
-// failure. Weekly sets, session length and equipment are computed from the
-// days (`planTemplateWeeklySets` and the plan estimate), never written here.
+// months and at least 5 for every muscle with its own exercise, so a fresh copy
+// passes the plan check (`planFit`), compounds at 6–10 reps and isolation at
+// 10–20, all taken close to failure. Weekly sets, session length and equipment
+// are computed from the days (`planTemplateWeeklySets` and the plan estimate),
+// never written here.
 export const PLAN_TEMPLATES: readonly PlanTemplate[] = [
   {
     id: 'full-body-beginner',
@@ -96,6 +98,7 @@ export const PLAN_TEMPLATES: readonly PlanTemplate[] = [
         item(54, 2, 10, 15),
         item(76, 2, 12, 15),
         item(109, 2, 10, 15),
+        item(58, 2, 10, 15),
       ),
       day(
         '全身 B',
@@ -139,6 +142,7 @@ export const PLAN_TEMPLATES: readonly PlanTemplate[] = [
         item(52, 3, 8, 12),
         item(27, 2, 12, 20),
         item(33, 2, 10, 15),
+        item(137, 2, 10, 15),
       ),
       day(
         '全身 B',
@@ -441,6 +445,7 @@ export const PLAN_TEMPLATES: readonly PlanTemplate[] = [
         item(50, 2, 12, 15),
         item(53, 2, 10, 15),
         item(58, 3, 10, 15),
+        item(60, 2, 10, 15),
       ),
       day(
         '上肢',
