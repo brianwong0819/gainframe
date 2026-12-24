@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useId, useState } from 'react'
 
 import { Pressable } from '@/ui/pressable'
+import { SearchField } from '@/ui/search-field'
 import { SheetBack } from '@/ui/sheet-back'
 
 import { ExerciseForm } from '../exercises/exercise-form'
@@ -95,17 +96,12 @@ export function ExercisePicker({
   return (
     <>
       <div hidden={creating !== null} className="flex flex-col gap-12">
-        <input
-          type="search"
+        <SearchField
           value={query}
-          enterKeyHint="search"
-          autoComplete="off"
-          aria-label={t('searchLabel')}
+          onChange={setQuery}
+          label={t('searchLabel')}
           placeholder={t('search')}
-          onChange={(event) => {
-            setQuery(event.target.value)
-          }}
-          className="w-full rounded-ctl bg-bg px-16 py-12 text-input text-ink placeholder:text-ink-3"
+          ground="bg-bg"
         />
         <MuscleChips muscle={muscle} onMuscle={setMuscle} />
         {yours.length > 0 && (

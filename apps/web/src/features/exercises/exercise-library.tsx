@@ -17,6 +17,7 @@ import { useLiveQuery } from '@/db/use-live-query'
 import { PageHeader } from '@/ui/page-header'
 import { Button } from '@/ui/button'
 import { Pressable } from '@/ui/pressable'
+import { SearchField } from '@/ui/search-field'
 import { Sheet } from '@/ui/sheet'
 import { useEarlyText } from '@/ui/use-early-text'
 import { useIdFromHash } from '@/ui/use-id-from-hash'
@@ -167,18 +168,13 @@ export function ExerciseLibrary() {
         }
       />
 
-      <input
+      <SearchField
         ref={earlyQuery}
-        type="search"
         value={query}
-        enterKeyHint="search"
-        autoComplete="off"
-        aria-label={t('searchLabel')}
+        onChange={setQuery}
+        label={t('searchLabel')}
         placeholder={t('search')}
-        onChange={(event) => {
-          setQuery(event.target.value)
-        }}
-        className="w-full rounded-ctl bg-surface px-16 py-12 text-input text-ink placeholder:text-ink-3"
+        ground="bg-surface"
       />
 
       <MuscleChips

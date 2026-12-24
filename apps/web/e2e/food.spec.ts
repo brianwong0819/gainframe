@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test'
 
 import { dataLoaded, delayScripts, trackReads } from './loaded.ts'
-import { DAY_MS, put, signInAs, uuidv7 } from './seed.ts'
+import { DAY_MS, keepEstimatedPhoto, mealPhoto, put, signInAs, uuidv7 } from './seed.ts'
 
 // ROADMAP M3-02: the daily targets are set on the Food tab, from the day card.
 test.use({ locale: 'zh-CN' })
@@ -585,17 +585,12 @@ test('with AI access the Food tab offers the photo and the sentence', async ({ p
 // ROADMAP M3-06: a photo chosen on the Food tab opens the estimate screen,
 // shrunk on the device. This build has no sign-in, so the screen explains why
 // an account is needed and offers the manual screen instead.
-const photo = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAGCAIAAABxZ0isAAAAEUlEQVR4nGM40ROAFTEMpAQAKq9OwUUQEEcAAAAASUVORK5CYII=',
-  'base64',
-)
-
 test('a meal photo opens the estimate screen, which asks to sign in first', async ({ page }) => {
   await page.goto('/food')
   await signInAs(page, ['ai'])
   await page
     .getByLabel('拍照')
-    .setInputFiles({ name: 'meal.png', mimeType: 'image/png', buffer: photo })
+    .setInputFiles({ name: 'meal.png', mimeType: 'image/png', buffer: mealPhoto })
   await expect(page).toHaveURL(/\/food\/photo\/?$/)
   await expect(page.getByRole('img', { name: '这餐的照片' })).toBeVisible()
   await expect(page.getByRole('heading', { name: '登录后才能用 AI 估算' })).toBeVisible()
@@ -619,65 +614,6 @@ test('a food missing from the search can be described for an AI estimate', async
   await expect(page.getByRole('heading', { name: '登录后才能用 AI 估算' })).toBeVisible()
   await expect(page.getByRole('link', { name: '登录' })).toBeVisible()
 })
-
-// Stores a photo kept while offline whose estimate has arrived.
-async function keepEstimatedPhoto(page: Page, takenAt: Date) {
-  await page.evaluate(
-    ({ base64, taken }) =>
-      new Promise<void>((resolve, reject) => {
-        const open = indexedDB.open('gainframe')
-        open.onerror = () => {
-          reject(new Error('IndexedDB did not open'))
-        }
-        open.onsuccess = () => {
-          const takenAt = new Date(taken)
-          const pad = (value: number) => String(value).padStart(2, '0')
-          const localDate = `${String(takenAt.getFullYear())}-${pad(takenAt.getMonth() + 1)}-${pad(takenAt.getDate())}`
-          const item = {
-            name: 'Nasi lemak',
-            entryId: null,
-            grams: 300,
-            proteinG: 18,
-            kcal: 640,
-            nutrients: 'model',
-            confidence: 'medium',
-            alternativeIds: [],
-            raw: {
-              seen: 'nasi lemak with egg',
-              entryId: null,
-              grams: 300,
-              confidence: 'medium',
-              alternativeIds: [],
-              proteinPer100G: 6,
-              kcalPer100G: 213,
-            },
-          }
-          const transaction = open.result.transaction('pendingPhotos', 'readwrite')
-          transaction.objectStore('pendingPhotos').put({
-            id: '01960000-0000-7000-8000-0000000000aa',
-            takenAt: takenAt.toISOString(),
-            localDate,
-            mealType: 'dinner',
-            photo: { type: 'image/png', base64 },
-            estimate: {
-              dishName: 'Nasi lemak',
-              photoIssue: null,
-              items: [item],
-              model: 'fake',
-              promptVersion: 2,
-            },
-            stoppedBy: null,
-          })
-          transaction.oncomplete = () => {
-            open.result.close()
-            resolve()
-          }
-        }
-      }),
-    { base64: photo.toString('base64'), taken: takenAt.toISOString() },
-  )
-  await page.reload()
-}
 
 // ROADMAP M3-03: a photo taken offline waits on the device and is estimated
 // once the app is online again (unit tests in photo-queue.test.ts). Here its
@@ -708,6 +644,60 @@ test('a photo kept offline is confirmed from the Food tab once estimated', async
   await expect(meal.getByText(/AI 原估/)).toHaveCount(0)
   await meal.getByRole('button', { name: '增加Nasi lemak' }).click()
   await expect(meal.getByText('AI 看到的：nasi lemak with egg · AI 原估 300 g')).toBeVisible()
+})
+
+// ROADMAP M3-17: the photo missed a food, which is added on the same screen as
+// the user's own entry.
+test('a food the photo missed is added to its estimate and logged with it', async ({ page }) => {
+  await page.goto('/food')
+  await expect(page.getByText('今天还没有记录饮食。')).toBeVisible()
+  await keepEstimatedPhoto(page, new Date(Date.now() - 60_000))
+  await page.getByRole('link', { name: /估算好了，点开确认/ }).click()
+
+  const add = page.getByRole('button', { name: '加一样食物' })
+  const sheet = page.getByRole('dialog', { name: '加一样食物' })
+  await add.click()
+  await expect(sheet).toContainText('搜索漏掉的食物，点一下就加进这餐。')
+  await sheet.getByRole('searchbox', { name: '搜索食物' }).fill('烤鸡胸肉')
+  await sheet
+    .getByRole('button', { name: /烤鸡胸肉/ })
+    .first()
+    .click()
+  await expect(sheet).toBeHidden()
+
+  // The added row has the usual portion and its stepper, and no AI confidence.
+  const row = page.getByRole('main').getByRole('listitem').filter({ hasText: '烤鸡胸肉' })
+  await expect(row).toContainText('蛋白质 37 g · 198 kcal')
+  await expect(row.getByRole('textbox')).toHaveValue('120')
+  await expect(row).not.toContainText('把握')
+  // More oil belongs to the estimated food only.
+  await page.getByRole('button', { name: '多', exact: true }).click()
+  await expect(page.getByText('油和酱 +81 kcal')).toBeVisible()
+  await expect(row).toContainText('198 kcal')
+
+  // A food in no list is typed from its label.
+  await add.click()
+  await sheet.getByRole('searchbox', { name: '搜索食物' }).fill('zzz')
+  await sheet.getByRole('button', { name: '新建食物' }).click()
+  const form = page.getByRole('dialog', { name: '新建食物' })
+  await form.getByRole('textbox', { name: '名称' }).fill('妈妈的汤')
+  await form.getByRole('textbox', { name: '每份克数' }).fill('200')
+  await form.getByRole('textbox', { name: '蛋白质 g' }).fill('5')
+  await form.getByRole('textbox', { name: '热量 kcal' }).fill('60')
+  await form.getByRole('button', { name: '加入这餐' }).click()
+  await expect(form).toBeHidden()
+  await page.getByRole('button', { name: '去掉妈妈的汤' }).click()
+  await expect(page.getByRole('button', { name: '去掉妈妈的汤' })).toHaveCount(0)
+
+  await page.getByRole('button', { name: '记入晚餐' }).click()
+  await expect(page).toHaveURL(/\/food\/?$/)
+  await page.getByRole('button', { name: /晚餐 · AI Nasi lemak/ }).click()
+  const meal = page.getByRole('dialog', { name: 'Nasi lemak' })
+  const items = meal.getByRole('listitem')
+  await expect(items).toHaveCount(2)
+  await expect(items.first()).toContainText('把握中')
+  await expect(items.last()).toContainText('烤鸡胸肉')
+  await expect(items.last()).not.toContainText('AI')
 })
 
 test('a photo confirmed on a later day names the day it counts for', async ({ page }) => {

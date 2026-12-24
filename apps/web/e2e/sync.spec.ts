@@ -169,3 +169,72 @@ test('a failed text estimate offers one way to send it again', async ({ browser 
   await expect(again).toBeVisible()
   await expect(retry).toHaveCount(0)
 })
+
+// ROADMAP M3-17: answering a question estimates the description again, which
+// must not drop a food the user had added, also when that call fails first.
+test('a food added to a text estimate stays when a question is answered', async ({
+  browser,
+}, info) => {
+  const page = await device(browser, info, `e2e-${randomUUID()}`)
+  const estimate = (questions: { question: string; options: string[] }[], grams: number) => ({
+    dishName: null,
+    questions,
+    assumptions: null,
+    items: [
+      {
+        name: '云吞面',
+        entryId: null,
+        grams,
+        proteinG: 20,
+        kcal: 400,
+        nutrients: 'model',
+        confidence: 'medium',
+        alternativeIds: [],
+        raw: {
+          seen: '云吞面',
+          entryId: null,
+          grams,
+          confidence: 'medium',
+          alternativeIds: [],
+          proteinPer100G: 5,
+          kcalPer100G: 100,
+        },
+      },
+    ],
+    model: 'fake',
+    promptVersion: 4,
+  })
+  const unavailable = {
+    error: { code: 'ai_unavailable', message: 'unavailable', requestId: 'e2e' },
+  }
+  // The answered call finds the AI unavailable; sent again, it answers.
+  const replies = [
+    estimate([{ question: '多大一碗？', options: ['小碗', '大碗'] }], 400),
+    null,
+    estimate([], 550),
+  ]
+  await page.route('**/api/food/estimate-text', (route) => {
+    const reply = replies.shift()
+    return reply
+      ? route.fulfill({ json: reply })
+      : route.fulfill({ status: 503, json: unavailable })
+  })
+  await page.goto(`${origin}/food/describe`)
+  await page.getByRole('textbox', { name: '吃了什么？' }).fill('一碗云吞面')
+  await page.getByRole('button', { name: '估算', exact: true }).click()
+  await page.getByRole('button', { name: '加一样食物' }).click()
+  const sheet = page.getByRole('dialog', { name: '加一样食物' })
+  await sheet.getByRole('searchbox', { name: '搜索食物' }).fill('烤鸡胸肉')
+  await sheet
+    .getByRole('button', { name: /烤鸡胸肉/ })
+    .first()
+    .click()
+  await expect(sheet).toBeHidden()
+
+  await page.getByRole('button', { name: '大碗' }).click()
+  await page.getByRole('button', { name: '按回答更新估算' }).click()
+  await expect(page.getByText('AI 服务暂时用不了')).toBeVisible()
+  await page.getByRole('button', { name: '重新估算' }).click()
+  await expect(page.getByRole('textbox', { name: /云吞面/ })).toHaveValue('550')
+  await expect(page.getByRole('button', { name: '去掉烤鸡胸肉' })).toBeVisible()
+})

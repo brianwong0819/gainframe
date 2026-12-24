@@ -12,7 +12,6 @@ import {
   mealTypeSchema,
   type PastFood,
   per100G,
-  portionOf,
   searchByName,
 } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
@@ -26,6 +25,7 @@ import { Button } from '@/ui/button'
 import { ChoiceGroup } from '@/ui/choice-group'
 import { Chevron } from '@/ui/chevron'
 import { Pressable } from '@/ui/pressable'
+import { SearchField } from '@/ui/search-field'
 import { useHydrated } from '@/ui/use-hydrated'
 import { useOpenPage } from '@/ui/use-open-page'
 
@@ -35,6 +35,7 @@ import { setPendingText } from './describe'
 import type { FoodToEdit } from './food-form'
 import { loadFoodTable } from './food-table'
 import { fitsMealItem } from './grams'
+import { libraryPortion, librarySource, nameKey } from './library-portion'
 import { dayHash, LogDayNote, useLogDay } from './log-day'
 import { type NewFood, NewFoodSheet } from './new-food-sheet'
 import { PageHeader } from '@/ui/page-header'
@@ -54,7 +55,6 @@ const timesPortion = (food: NewFood, count: number) => ({
   proteinG: food.proteinG * count,
   kcal: food.kcal * count,
 })
-const key = (name: string) => name.trim().toLocaleLowerCase()
 
 function Sign({ plus }: { plus: boolean }) {
   return (
@@ -68,17 +68,6 @@ function Sign({ plus }: { plus: boolean }) {
       <path d={plus ? 'M6 12h12M12 6v12' : 'M6 12h12'} />
     </svg>
   )
-}
-
-// A library food as a food to pick: its first serving, named when the serving
-// has a name ("1 scoop").
-function libraryFood(food: LibraryFood): NewFood {
-  const serving = food.servings[0] ?? { label: null, grams: 100 }
-  return {
-    name: food.name,
-    ...portionOf(food, serving.grams),
-    ...(serving.label !== null && { serving: serving.label }),
-  }
 }
 
 const toEdit = (food: LibraryFood): FoodToEdit => ({
@@ -140,10 +129,10 @@ export function ManualEntry() {
   const change = (food: NewFood, source: MealItemSource, delta: number) => {
     setPicks((current) => {
       const next = new Map(current)
-      const count = (current.get(key(food.name))?.count ?? 0) + delta
-      if (count <= 0) next.delete(key(food.name))
+      const count = (current.get(nameKey(food.name))?.count ?? 0) + delta
+      if (count <= 0) next.delete(nameKey(food.name))
       else if (!fitsMealItem(timesPortion(food, count))) return current
-      else next.set(key(food.name), { food, count, source })
+      else next.set(nameKey(food.name), { food, count, source })
       return next
     })
   }
@@ -169,7 +158,7 @@ export function ManualEntry() {
   }
 
   const row = (usual: NewFood, source: MealItemSource, edit: FoodToEdit) => {
-    const pick = picks.get(key(usual.name))
+    const pick = picks.get(nameKey(usual.name))
     const count = pick?.count ?? 0
     // Once chosen, the row shows the portion that was chosen.
     const food = pick?.food ?? usual
@@ -179,7 +168,7 @@ export function ManualEntry() {
       kcal: whole.format(food.kcal),
     }
     return (
-      <li key={key(food.name)} className="flex items-center justify-between gap-12 py-8">
+      <li key={nameKey(food.name)} className="flex items-center justify-between gap-12 py-8">
         <Pressable
           aria-label={t('amount', { name: food.name })}
           onClick={() => {
@@ -244,21 +233,21 @@ export function ManualEntry() {
   // Own foods and edits win a name shared with a table entry.
   const byName = new Map(
     [...library.filter((food) => food.origin === 'table'), ...mine].map((food) => [
-      key(food.name),
+      nameKey(food.name),
       food,
     ]),
   )
   const editOf = (food: NewFood) => {
-    const known = byName.get(key(food.name))
+    const known = byName.get(nameKey(food.name))
     return known === undefined ? pastToEdit(food) : toEdit(known)
   }
-  const needle = key(query)
+  const needle = nameKey(query)
   const mineMatches = searchByName(mine, query)
-  const shown = new Set(mineMatches.map((food) => key(food.name)))
+  const shown = new Set(mineMatches.map((food) => nameKey(food.name)))
   const pastMatches = (foods ?? []).filter(
-    (food) => key(food.name).includes(needle) && !shown.has(key(food.name)),
+    (food) => nameKey(food.name).includes(needle) && !shown.has(nameKey(food.name)),
   )
-  for (const food of pastMatches) shown.add(key(food.name))
+  for (const food of pastMatches) shown.add(nameKey(food.name))
   const recent = (foods ?? []).toSorted((a, b) => b.lastAt.localeCompare(a.lastAt))
   const tableMatches =
     table === null || needle === ''
@@ -267,7 +256,7 @@ export function ManualEntry() {
           library.filter((food) => food.origin === 'table'),
           query,
         )
-          .filter((food) => !shown.has(key(food.name)))
+          .filter((food) => !shown.has(nameKey(food.name)))
           .slice(0, domainConfig.foodTableResults)
   const section = (title: string, rows: ReactNode[]) =>
     rows.length > 0 && (
@@ -276,23 +265,21 @@ export function ManualEntry() {
       </Group>
     )
   const libraryRows = (entries: LibraryFood[]) =>
-    entries.map((food) =>
-      row(libraryFood(food), food.origin === 'own' ? 'manual' : 'table', toEdit(food)),
-    )
+    entries.map((food) => row(libraryPortion(food), librarySource(food), toEdit(food)))
   const pastRows = (entries: PastFood[]) =>
     entries.map((food) => row(food, 'frequent', editOf(food)))
   const frequent = (foods ?? []).slice(0, domainConfig.frequentFoods)
   // A food in the frequent list is not repeated under it.
-  const usual = new Set(frequent.map((food) => key(food.name)))
+  const usual = new Set(frequent.map((food) => nameKey(food.name)))
   const latest = recent
-    .filter((food) => !usual.has(key(food.name)))
+    .filter((food) => !usual.has(nameKey(food.name)))
     .slice(0, domainConfig.frequentFoods)
   // A saved food already in the frequent or recent list is listed there only.
-  const listed = new Set([...frequent, ...latest].map((food) => key(food.name)))
-  const mineUnlisted = mine.filter((food) => !listed.has(key(food.name)))
-  const mineNames = new Set(mine.map((food) => key(food.name)))
+  const listed = new Set([...frequent, ...latest].map((food) => nameKey(food.name)))
+  const mineUnlisted = mine.filter((food) => !listed.has(nameKey(food.name)))
+  const mineNames = new Set(mine.map((food) => nameKey(food.name)))
   const tablePicks = chosen.filter(
-    (pick) => pick.source === 'table' && !mineNames.has(key(pick.food.name)),
+    (pick) => pick.source === 'table' && !mineNames.has(nameKey(pick.food.name)),
   )
 
   return (
@@ -310,17 +297,12 @@ export function ManualEntry() {
       />
       {foods !== undefined && aiAccess !== undefined && (
         <>
-          <input
-            type="search"
+          <SearchField
             value={query}
-            enterKeyHint="search"
-            autoComplete="off"
-            aria-label={t('searchLabel')}
+            onChange={setQuery}
+            label={t('searchLabel')}
             placeholder={t('search')}
-            onChange={(event) => {
-              setQuery(event.target.value)
-            }}
-            className="w-full rounded-ctl bg-surface px-16 py-12 text-input text-ink placeholder:text-ink-3"
+            ground="bg-surface"
           />
           {/* A food the lists lack is described in a sentence for the AI (M3-10),
               offered only with AI access; the search text is the start of the
@@ -424,12 +406,14 @@ export function ManualEntry() {
         onChoose={(food) => {
           if (measuring === null || food.grams === measuring.chosenGrams) return
           const { source } = measuring
-          setPicks((current) => new Map(current).set(key(food.name), { food, count: 1, source }))
+          setPicks((current) =>
+            new Map(current).set(nameKey(food.name), { food, count: 1, source }),
+          )
         }}
         onEdited={(name) => {
           setPicks((current) => {
             const next = new Map(current)
-            next.delete(key(name))
+            next.delete(nameKey(name))
             return next
           })
         }}
