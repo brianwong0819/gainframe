@@ -101,3 +101,13 @@ Checked at the review after M7-23 (2026-12-24), covering L-107 to L-116:
 | Taps lost while a page moves or a field closes | L-109, L-112, L-113, L-114 | "React" and "Tests" in `docs/conventions.md` (guarded by `e2e/leave-field.spec.ts` and `e2e/layout-shift.spec.ts`; the sample's load is M7-25) |
 | A video in WebKit | L-110, L-111 | "Tests" in `docs/conventions.md` (guarded by `e2e/about.spec.ts`) |
 | A test that depends on its machine or on chance | L-115, L-116 | "Tests" in `docs/conventions.md` |
+
+Checked at the review after M1-28 (2026-12-24), covering L-117 to L-122:
+
+| Area | Lessons | Now in |
+|---|---|---|
+| A limit is checked on the figures worked out, not only on the typed one | L-117 | guarded by `e2e/food.spec.ts` |
+| Leaving a page with a control still pressed | L-118 | "Motion" in `docs/design-system.md` (guarded by lint and `e2e/open-page.spec.ts`) |
+| A failed build under a passing test; scripts that open a changed screen | L-119, L-122 | "Before pushing" and "Tests" in `docs/conventions.md` |
+| A rule read on the server gets the same rows as on the device | L-120 | guarded by `toolbox.int.test.ts` |
+| Entry buttons that move while the page loads | L-121 | guarded by `e2e/layout-shift.spec.ts` |
