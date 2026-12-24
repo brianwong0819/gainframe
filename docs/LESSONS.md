@@ -6,7 +6,7 @@ The project's memory of mistakes. Read "Active rules" before every task. Add an 
 
 Rules from recent lessons that have not yet moved into `CLAUDE.md`, a `docs/*` file or an automated check. Each links to the lesson that created it. At each milestone retro, rules that have proved themselves move into the matching doc (and leave this list); rules that turned out wrong are deleted.
 
-None at the moment: the review of 2026-12-23 found every rule from L-093 to L-101 already in its doc or guarded by a test.
+None at the moment: the review of 2026-12-24 found every rule from L-102 to L-106 in its doc or guarded by a test, after moving L-105's into `docs/conventions.md`.
 
 Promoted at the M1 retro (2026-11-16), so read them where they now live:
 
@@ -88,6 +88,16 @@ Checked at the review after M1-18 (2026-12-23), covering L-093 to L-101:
 | A feature nobody can find | L-099, L-101 | "Tests" in `docs/conventions.md` (pages guarded by `e2e/reachable.spec.ts`) |
 | A tap before hydration | L-100 | "React" in `docs/conventions.md` (guarded on every page by `e2e/first-tap.spec.ts`) |
 
+Checked at the review after M3-15 (2026-12-24), covering L-102 to L-106:
+
+| Area | Lessons | Now in |
+|---|---|---|
+| What the build prerendered: the clock's choice, early typing | L-102 | "React" in `docs/conventions.md` (guarded by `e2e/first-tap.spec.ts`) |
+| Two cards that judge the same thing | L-103 | Usability rule 9 in `docs/design-system.md` |
+| Dates on a sheet after midnight | L-104 | "React" in `docs/conventions.md` |
+| A rule that leaves rows out is applied by every reader | L-105 | "TypeScript" in `docs/conventions.md` |
+| Repeated foods | L-106 | guarded by `food-table.test.ts` |
+
 ## How to write a lesson
 
 Copy this block to the top of the log. Keep it short; the point is the rule change.
@@ -106,6 +116,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 ## Log
 
 _Newest first._
+
+### L-108 · 2026-12-24 · process · A finished fix stayed unmerged for a day
+- **What happened:** the review after M3-15 found #400 open since 2026-12-23 with green CI. It fixes a fault bw can meet: the plan editor's sheet shows a day's old name right after a rename. Nine later pull requests were merged past it.
+- **Root cause:** the thread was resolved when its first pull request (#399) merged, while its second was still in CI. The next thread looked at STATUS, which did not mention #400, and not at the open pull requests, although "Check before starting" asks for it.
+- **Fix:** reported to the coordinator for its own thread to finish.
+- **Prevention:** "Close finished threads" in `docs/working-with-claude.md`: before resolving, list the open pull requests and leave none of the thread's own. `/start-task` lists the open pull requests too.
+- **Status:** documented
 
 ### L-106 · 2026-12-24 · food · The task listed seven repeated foods; the table had 32
 - **What happened:** the review of 2026-12-23 named seven foods listed twice. A comparison of every English name found 32, among them pineapple, potato chips and rolled oats. One of the seven, "Beef burger", was two different foods from the same source.

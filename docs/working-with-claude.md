@@ -36,7 +36,7 @@ Most work runs in project threads started by the coordinator. Each thread carrie
 - **A PR belongs to its thread.** Another thread touches it only to unblock a merge (a conflict, a broken import after a main change) and says so in the PR.
 - **Hand over before the context is long.** After about three PRs, or once a thread has been compacted, stop at a clean point: update the "Current task" line in `docs/STATUS.md`, then ask the coordinator for a new thread with a handoff of at most ten lines (goal, what is merged, open PRs, the next step, what waits on bw, container notes).
 - **Do not park threads.** A thread waiting on bw or an outside party (AWS Support, a console step) records the wait under "Blocked on bw" in `docs/STATUS.md` and is resolved; a new thread picks the work up when the wait ends. A thread stays open only while it owes a next step itself.
-- **Close finished threads.** A thread is resolved when its PRs are merged and nothing is owed.
+- **Close finished threads.** A thread is resolved when its PRs are merged and nothing is owed. List the open PRs first: a second PR still in CI is easy to leave behind (L-108).
 - **Pick the model per thread** from the table above; the coordinator states it when starting the thread.
 
 ## Budget habits
