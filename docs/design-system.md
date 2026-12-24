@@ -131,7 +131,7 @@ Rules for bringing something in:
 
 _Format: pattern — where we use it — source — credits entry._
 
-- Swipe a row left to reveal one action, a tap on an open row closes it — history set rows (`src/ui/swipe-row.tsx`) — iOS list swipe actions (Apple Human Interface Guidelines), reimplemented without code from the source — none needed.
+- Swipe a row left to reveal one action, a tap on an open row closes it — the Food tab's meals (`src/ui/swipe-row.tsx`) — iOS list swipe actions (Apple Human Interface Guidelines), reimplemented without code from the source — none needed.
 - A product story page: one block per feature, a numbered kicker, a headline, one sentence and the card it is about cut from its screen (a clip or a still), rising into place once as it scrolls in, parted by hairlines, sides alternating on a wide screen — the intro page (`/about`) — Apple's product pages, reimplemented with our tokens and `std` — none needed.
 - The tab bar as a vertical rail at the left edge on a wide screen — the wide layout (`.tab-bar` in `globals.css`) — the navigation rail of Material Design 3 and the iPadOS sidebar, reimplemented as our own capsule — none needed.
 

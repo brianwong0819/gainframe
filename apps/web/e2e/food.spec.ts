@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test'
+import { expect, type Locator, type Page, test } from '@playwright/test'
 
 import { dataLoaded, delayScripts, trackReads } from './loaded.ts'
 import { DAY_MS, put, signInAs, uuidv7 } from './seed.ts'
@@ -286,7 +286,34 @@ async function seedEarlierMeals(page: Page, name: string) {
   )
 }
 
-test('a frequent food is logged in one tap and undone, and a meal is edited', async ({ page }) => {
+// Drags a row left with touch pointer events, as a finger would. Playwright's
+// mouse in emulated WebKit ends a drag with a click, which a finger does not.
+async function swipeLeft(row: Locator, distance: number) {
+  await row.evaluate((element, dx) => {
+    const box = element.getBoundingClientRect()
+    const y = box.top + box.height / 2
+    const startX = box.right - 20
+    const event = (type: string, x: number) =>
+      new PointerEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        pointerId: 1,
+        pointerType: 'touch',
+        isPrimary: true,
+        clientX: x,
+        clientY: y,
+      })
+    element.dispatchEvent(event('pointerdown', startX))
+    for (let step = 1; step <= 10; step += 1) {
+      window.dispatchEvent(event('pointermove', startX - (dx * step) / 10))
+    }
+    window.dispatchEvent(event('pointerup', startX - dx))
+  }, distance)
+}
+
+test('a frequent food is logged in one tap and undone, and a meal is edited and swiped away', async ({
+  page,
+}) => {
   await page.goto('/food/add')
   await page.getByRole('button', { name: '新建食物' }).click()
   const sheet = page.getByRole('dialog', { name: '新建食物' })
@@ -329,6 +356,11 @@ test('a frequent food is logged in one tap and undone, and a meal is edited', as
   await expect(protein).toHaveValue('40')
   await meal.getByRole('button', { name: '关闭' }).click()
   await expect(meals.getByText('蛋白质 40 g')).toBeVisible()
+
+  await expect(meal).toBeHidden()
+  await swipeLeft(meals.getByRole('button').first(), 140)
+  await meals.getByText('删除', { exact: true }).click()
+  await expect(page.getByText('今天还没有记录饮食。')).toBeVisible()
 })
 
 // A food eaten at lunch on each of the three days before today.

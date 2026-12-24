@@ -1,7 +1,7 @@
 import type { ExerciseSummary, MuscleGroup } from '@gainframe/shared'
 import { describe, expect, it } from 'vitest'
 
-import { exerciseLines, mainMuscles } from './card-lines'
+import { mainMuscles } from './card-lines'
 
 function exercise(exerciseId: string, setsDone: number): ExerciseSummary {
   const slot = {
@@ -23,34 +23,33 @@ function exercise(exerciseId: string, setsDone: number): ExerciseSummary {
   return { slot, sets: [], setsDone, volumeKg: 0, topSet: null, record: null }
 }
 
-describe('history card lines', () => {
-  it('merges slots of the same exercise and leaves out exercises with no sets', () => {
-    const lines = exerciseLines([
-      exercise('bench', 3),
-      exercise('fly', 3),
-      exercise('bench', 4),
-      exercise('dip', 0),
-    ])
-    expect(lines).toEqual([
-      { exerciseId: 'bench', sets: 7 },
-      { exerciseId: 'fly', sets: 3 },
-    ])
-  })
+describe('main muscles of a history card', () => {
+  const muscles = new Map<string, MuscleGroup>([
+    ['bench', 'chest'],
+    ['fly', 'chest'],
+    ['curl', 'biceps'],
+    ['row', 'back'],
+  ])
+  const muscleOf = (id: string) => muscles.get(id) ?? null
 
   it('ranks muscles by sets and skips unknown exercises', () => {
-    const muscles = new Map<string, MuscleGroup>([
-      ['bench', 'chest'],
-      ['fly', 'chest'],
-      ['curl', 'biceps'],
-      ['row', 'back'],
-    ])
-    const lines = [
-      { exerciseId: 'bench', sets: 3 },
-      { exerciseId: 'row', sets: 4 },
-      { exerciseId: 'fly', sets: 2 },
-      { exerciseId: 'curl', sets: 1 },
-      { exerciseId: 'missing', sets: 9 },
+    const exercises = [
+      exercise('bench', 3),
+      exercise('row', 4),
+      exercise('fly', 2),
+      exercise('curl', 1),
+      exercise('missing', 9),
     ]
-    expect(mainMuscles(lines, (id) => muscles.get(id) ?? null, 2)).toEqual(['chest', 'back'])
+    expect(mainMuscles(exercises, muscleOf, 2)).toEqual(['chest', 'back'])
+  })
+
+  it('adds up the slots of one exercise and leaves out an exercise with no sets', () => {
+    const exercises = [
+      exercise('row', 3),
+      exercise('bench', 2),
+      exercise('bench', 2),
+      exercise('curl', 0),
+    ]
+    expect(mainMuscles(exercises, muscleOf, 3)).toEqual(['chest', 'back'])
   })
 })

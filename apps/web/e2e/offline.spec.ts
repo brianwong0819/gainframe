@@ -84,7 +84,7 @@ test('a workout logged offline is listed in history', async ({ page }) => {
   await expect(page).toHaveURL(/\/workout\/history\/?$/)
   const card = page.getByRole('main').getByRole('listitem')
   await expect(card).toHaveCount(1)
-  await expect(card).toContainText('杠铃卧推')
+  await expect(card).toContainText('胸')
   // 60 × 8 + 62.5 × 8 + 65 × 8
   await expect(card).toContainText('3 组 · 1,500 kg')
   expect(await page.evaluate(() => 'sameDocument' in window)).toBe(true)

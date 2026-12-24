@@ -1,33 +1,10 @@
-import { expect, type Locator, type Page, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
+
+import { earlierToday, put, uuidv7 } from './seed.ts'
 
 // Finished workouts are listed in history and open to their summary (ROADMAP
 // M1-10). The test runs in Chinese, the language the export renders.
 test.use({ locale: 'zh-CN' })
-
-// Drags a row left with touch pointer events, as a finger would. Playwright's
-// mouse in emulated WebKit ends a drag with a click, which a finger does not.
-async function swipeLeft(row: Locator, distance: number) {
-  await row.evaluate((element, dx) => {
-    const box = element.getBoundingClientRect()
-    const y = box.top + box.height / 2
-    const startX = box.right - 20
-    const event = (type: string, x: number) =>
-      new PointerEvent(type, {
-        bubbles: true,
-        cancelable: true,
-        pointerId: 1,
-        pointerType: 'touch',
-        isPrimary: true,
-        clientX: x,
-        clientY: y,
-      })
-    element.dispatchEvent(event('pointerdown', startX))
-    for (let step = 1; step <= 10; step += 1) {
-      window.dispatchEvent(event('pointermove', startX - (dx * step) / 10))
-    }
-    window.dispatchEvent(event('pointerup', startX - dx))
-  }, distance)
-}
 
 // Finishes a workout of bench press with one 80 kg × 5 set per entry of
 // `sets`, then returns to the Workout tab.
@@ -83,7 +60,7 @@ test('a finished workout is listed in history and opens to its summary', async (
   const card = page.getByRole('main').getByRole('listitem')
   await expect(card).toHaveCount(1)
   await expect(card).toContainText('自由训练')
-  await expect(card).toContainText('胸杠铃卧推')
+  await expect(card).toContainText('胸')
   await expect(card).toContainText('不到 1 分钟 · 1 组 · 400 kg')
   // The month's heading adds its workouts up.
   await expect(page.getByRole('main')).toContainText('1 次 · 1 组 · 400 kg')
@@ -100,7 +77,7 @@ test('a finished workout is listed in history and opens to its summary', async (
   await expect(page).toHaveURL(/\/workout\/history\/?$/)
 })
 
-test('a past set can be edited, swiped away, and the workout deleted', async ({ page }) => {
+test('a past set can be edited and deleted by taps, and the workout deleted', async ({ page }) => {
   await finishBench(page, 2)
   await page.getByRole('link', { name: /训练历史/ }).click()
   await page.getByRole('main').getByRole('listitem').getByRole('link').click()
@@ -118,14 +95,24 @@ test('a past set can be edited, swiped away, and the workout deleted', async ({ 
   await expect(sheet).toBeHidden()
   await expect(figures.nth(0)).toHaveText('880 kg')
 
-  // Swipe set 2 left and delete it.
+  // Set 2 stands beside set 1, a full tap target; its sheet deletes it.
   const row = page.getByRole('button', { name: '编辑第 2 组：80 kg × 5' })
-  await swipeLeft(row, 140)
+  await expect(row).toContainText('80×5')
+  const [first, second] = await page
+    .getByRole('button', { name: /^编辑第 \d 组/ })
+    .evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const { top, left, width, height } = button.getBoundingClientRect()
+        return { top, left, width, height }
+      }),
+    )
+  expect(second?.top).toBe(first?.top)
+  expect(second?.left).toBeGreaterThan(first?.left ?? Infinity)
+  expect(Math.min(second?.width ?? 0, second?.height ?? 0)).toBeGreaterThanOrEqual(44)
+  await row.click()
   await page
-    .getByRole('listitem')
-    .filter({ has: row })
-    .last()
-    .getByText('删除', { exact: true })
+    .getByRole('dialog', { name: '第 2 组 · 杠铃卧推' })
+    .getByRole('button', { name: '从这次训练删除这一组' })
     .click()
   await expect(row).toBeHidden()
   await expect(figures.nth(0)).toHaveText('480 kg')
@@ -137,3 +124,84 @@ test('a past set can be edited, swiped away, and the workout deleted', async ({ 
   await expect(page).toHaveURL(/\/workout\/history\/?$/)
   await expect(page.getByText('还没有完成的训练。')).toBeVisible()
 })
+
+test('cards name the plan only once the list holds more than one', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: '看示例数据' }).click()
+  await expect(page.getByTestId('demo-notice')).toBeVisible()
+  await page.goto('/workout/history')
+  const cards = page.getByRole('main').getByRole('listitem')
+  await expect(cards.first()).toContainText('全身')
+  await expect(cards.filter({ hasText: '新手全身 A/B' })).toHaveCount(0)
+
+  await putWorkoutOfAnotherPlan(page)
+  await page.reload()
+  await expect(cards.filter({ hasText: '上肢日' })).toContainText('上下肢分化')
+  await expect(cards.filter({ hasText: '新手全身 A/B' })).not.toHaveCount(0)
+})
+
+// A finished workout of one set that followed the day "上肢日" of a second plan.
+async function putWorkoutOfAnotherPlan(page: Page) {
+  const at = earlierToday()
+  const instant = new Date(at).toISOString()
+  const row = { userId: null, deletedAt: null, createdAt: instant, updatedAt: instant }
+  const planId = uuidv7(at)
+  const planDayId = uuidv7(at + 1)
+  const workoutId = uuidv7(at + 2)
+  const slotId = uuidv7(at + 3)
+  const exerciseId = '00000000-0000-7000-8000-000000000001'
+  await put(page, {
+    plans: [{ ...row, id: planId, name: '上下肢分化', activatedAt: null }],
+    planDays: [{ ...row, id: planDayId, planId, name: '上肢日', position: 0 }],
+    workouts: [
+      {
+        ...row,
+        id: workoutId,
+        startedAt: instant,
+        endedAt: new Date(at + 60_000).toISOString(),
+        planDayId,
+        localDate: new Date(at).toLocaleDateString('en-CA'),
+        note: null,
+        restStartedAt: null,
+        restEndsAt: null,
+      },
+    ],
+    workoutExercises: [
+      {
+        ...row,
+        id: slotId,
+        workoutId,
+        exerciseId,
+        position: 0,
+        supersetGroup: null,
+        note: null,
+        repsMin: null,
+        repsMax: null,
+        restS: null,
+        planNote: null,
+      },
+    ],
+    workoutSets: [
+      {
+        ...row,
+        id: uuidv7(at + 4),
+        workoutExerciseId: slotId,
+        workoutId,
+        exerciseId,
+        position: 0,
+        kind: 'working',
+        weightKg: 60,
+        reps: 8,
+        rpe: null,
+        durationS: null,
+        distanceM: null,
+        level: null,
+        energyKcal: null,
+        avgHeartRateBpm: null,
+        inclinePct: null,
+        floors: null,
+        completedAt: instant,
+      },
+    ],
+  })
+}
