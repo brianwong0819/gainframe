@@ -1,7 +1,6 @@
 'use client'
 
 import { leadingWarmUps, supersetLabels, supersetValue } from '@gainframe/shared'
-import { AnimatePresence } from 'motion/react'
 import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 
@@ -20,7 +19,7 @@ import { ExerciseRow } from './exercise-row'
 import { useExerciseSwap } from './exercise-swap'
 import { OpenInPlace } from './open-in-place'
 import { watchRestCue } from './rest-cue'
-import { type NextSet, RestPill, useRest } from './rest-timer'
+import { type NextSet, RestCountdown, useRest } from './rest-timer'
 import { SessionHeader } from './session-header'
 import { useSetCompletion } from './set-completion'
 import { useSetInView } from './set-in-view'
@@ -79,9 +78,17 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
   const done = doneSets.length
   const remainingS = estimateRemainingS(state.slots, custom)
   // The rest sheet closes by itself when the rest ends; closed while the rest
-  // runs, it collapses to the pill.
-  const restSheet = sheet?.kind === 'rest'
-  const shown = sheetOpen && !(restSheet && rest === null)
+  // runs, it leaves the countdown in the docked panel.
+  const shown = sheetOpen && !(sheet?.kind === 'rest' && rest === null)
+  const countdown = (
+    <RestCountdown
+      workout={workout}
+      rest={rest}
+      onOpen={() => {
+        open({ kind: 'rest' })
+      }}
+    />
+  )
 
   // One exercise: its card when it is open, else its row.
   function slotCard(slotId: string, isOpen: boolean) {
@@ -216,56 +223,53 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
       >
         {t('addExercise')}
       </Pressable>
-      <div className="screen-dock flex flex-col gap-8">
-        <Toast
-          docked
-          toast={swapToast}
-          actionLabel={t('swapUndo')}
-          onAction={undoSwap}
-          onDone={dismissSwap}
-        />
-        <AnimatePresence>
-          {rest && !(shown && restSheet) && (
-            <RestPill
-              key="rest"
-              workout={workout}
-              rest={rest}
-              onOpen={() => {
-                open({ kind: 'rest' })
-              }}
+      {(selected !== undefined || done > 0 || rest !== null) && (
+        <div className="screen-dock-band">
+          <div className="relative">
+            <Toast
+              docked
+              toast={swapToast}
+              actionLabel={t('swapUndo')}
+              onAction={undoSwap}
+              onDone={dismissSwap}
             />
-          )}
-        </AnimatePresence>
-        {selected && (
-          <SetPanel
-            key={selected.set.id}
-            set={selected.set}
-            n={selected.n}
-            place={`${setName(selected, t)}/${String(selected.of)}`}
-            exerciseId={selected.exerciseId}
-            exercise={findExercise(selected.exerciseId, custom)}
-            supersetLabel={labels.get(selected.slotId) ?? null}
-            unit={unitOf(selected.exerciseId)}
-            repRange={repRangeOf(state, selected.slotId)}
-            onDetails={() => {
-              open({ kind: 'set', setId: selected.set.id, n: selected.n })
-            }}
-            onComplete={(anchor) => {
-              toggleDone(selected.set, anchor)
-            }}
-          />
-        )}
-        {!selected && done > 0 && (
-          <DonePanel
-            done={done}
-            volumeKg={volumeKg}
-            records={recordIds.size}
-            onFinish={() => {
-              open({ kind: 'finish' })
-            }}
-          />
-        )}
-      </div>
+            {selected ? (
+              <SetPanel
+                key={selected.set.id}
+                set={selected.set}
+                n={selected.n}
+                place={`${setName(selected, t)}/${String(selected.of)}`}
+                exerciseId={selected.exerciseId}
+                exercise={findExercise(selected.exerciseId, custom)}
+                supersetLabel={labels.get(selected.slotId) ?? null}
+                unit={unitOf(selected.exerciseId)}
+                repRange={repRangeOf(state, selected.slotId)}
+                countdown={countdown}
+                resting={rest !== null}
+                onDetails={() => {
+                  open({ kind: 'set', setId: selected.set.id, n: selected.n })
+                }}
+                onComplete={(anchor) => {
+                  toggleDone(selected.set, anchor)
+                }}
+              />
+            ) : done > 0 ? (
+              <DonePanel
+                done={done}
+                volumeKg={volumeKg}
+                records={recordIds.size}
+                countdown={countdown}
+                onFinish={() => {
+                  open({ kind: 'finish' })
+                }}
+              />
+            ) : (
+              // Every set was deleted during the rest, which can still be ended.
+              <div className="flex justify-center">{countdown}</div>
+            )}
+          </div>
+        </div>
+      )}
       <WorkoutSheet
         state={state}
         exercises={exercises}

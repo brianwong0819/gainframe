@@ -113,7 +113,7 @@ A large figure answers "how much"; the line under it answers "so what" (bw chose
 
 ## Screens defined by the prototype
 
-Today (energy gauge, today's workout, weight 7-day average with target corridor, weekly AI summary) · Workout (set table, steppers, rest sheet that collapses to a pill). The prototype's protein ring and food screens are superseded by "Food logging" above.
+Today (energy gauge, today's workout, weight 7-day average with target corridor, weekly AI summary) · Workout (set table, steppers, rest sheet, whose countdown then stands in the set panel). The prototype's protein ring and food screens are superseded by "Food logging" above.
 
 ## Learning from great UI (encouraged)
 

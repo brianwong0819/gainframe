@@ -8,7 +8,7 @@ import {
   type Workout,
   type WorkoutSet,
 } from '@gainframe/shared'
-import { motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 
@@ -207,9 +207,28 @@ export function RestPanel({
   )
 }
 
-// The rest collapsed to a pill above the set panel. A tap opens the sheet
-// while the rest runs; once over, a tap stops the cue and ends the rest.
-export function RestPill({
+// The rest in the first line of the docked panel (M1-30), where it covers
+// nothing. The panel is a new one for each set, so a rest already running shows
+// at once in it.
+export function RestCountdown({
+  workout,
+  rest,
+  onOpen,
+}: {
+  workout: Workout
+  rest: RestView | null
+  onOpen: () => void
+}) {
+  return (
+    <AnimatePresence initial={false}>
+      {rest && <RestPill workout={workout} rest={rest} onOpen={onOpen} />}
+    </AnimatePresence>
+  )
+}
+
+// A tap opens the sheet while the rest runs; once over, a tap stops the cue and
+// ends the rest. The button is taller than the pill it shows, for the thumb.
+function RestPill({
   workout,
   rest,
   onOpen,
@@ -224,7 +243,7 @@ export function RestPill({
   const over = state.phase === 'over'
   return (
     <motion.div
-      className="self-center"
+      className="shrink-0"
       initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.8 }}
@@ -236,14 +255,17 @@ export function RestPill({
           else onOpen()
         }}
         aria-label={over ? t('restStop') : t('restOpen')}
-        className={`flex items-center gap-8 rounded-full py-8 pr-16 pl-8 text-label font-semibold ${over ? 'bg-accent text-accent-ink' : 'bg-ink text-bg'}`}
+        className="-my-8 block py-8"
       >
-        <span className="size-28">
-          <Ring state={state} size="small" />
-        </span>
-        <span>{over ? t('restOver') : t('rest')}</span>
-        <span className="num">
-          {over ? `+${clock(state.overdueMs)}` : clock(state.remainingMs)}
+        <span
+          className={`flex items-center gap-8 rounded-full py-8 pr-12 pl-8 text-label font-semibold ${over ? 'bg-accent text-accent-ink' : 'bg-ink text-bg'}`}
+        >
+          <span className="size-16">
+            <Ring state={state} size="small" />
+          </span>
+          <span className="num">
+            {over ? `+${clock(state.overdueMs)}` : clock(state.remainingMs)}
+          </span>
         </span>
       </Pressable>
     </motion.div>

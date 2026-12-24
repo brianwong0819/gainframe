@@ -2,7 +2,7 @@
 
 import { exerciseLogType, formatClock, type WeightUnit, type WorkoutSet } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 
 import { repositories } from '@/db/client'
 
@@ -26,6 +26,9 @@ interface SetPanelProps {
   unit: WeightUnit
   // The plan's rep range for this exercise; null when it has none.
   repRange: string | null
+  countdown: ReactNode
+  // Whether the countdown shows a rest now.
+  resting: boolean
   onDetails: () => void
   // Completes the set; the caller also starts the rest after it.
   // The tapped button, where the celebration starts.
@@ -43,6 +46,8 @@ export function SetPanel({
   supersetLabel,
   unit,
   repRange,
+  countdown,
+  resting,
   onDetails,
   onComplete,
 }: SetPanelProps) {
@@ -53,20 +58,40 @@ export function SetPanel({
   // A hold can be timed by the app; the start of the running timer, or null.
   const hold = exerciseLogType(exercise) === 'duration'
   const [timerStart, setTimerStart] = useState<string | null>(null)
+  const details = t(exerciseLogType(exercise) === 'cardio' ? 'detailsCardio' : 'details')
 
   return (
     <div className="set-panel dock-panel flex flex-col gap-12 rounded-group bg-surface p-16">
-      <div className="flex items-center justify-between gap-12">
-        <p className="min-w-0 truncate text-label font-semibold text-accent">
-          {supersetLabel !== null && `${supersetLabel} · `}
-          {exerciseName(exercise, locale)} · {place}
-          {set.kind !== 'working' && set.kind !== 'warmup' && ` · ${tKind(set.kind)}`}
+      <div className="flex items-center gap-8">
+        {/* A long name is cut; the set's place never is. */}
+        <p className="flex min-w-0 flex-1 text-label font-semibold whitespace-pre text-accent">
+          <span className="truncate">
+            {supersetLabel !== null && `${supersetLabel} · `}
+            {exerciseName(exercise, locale)}
+          </span>
+          <span className="shrink-0"> · {place}</span>
+          {set.kind !== 'working' && set.kind !== 'warmup' && (
+            <span className="truncate"> · {tKind(set.kind)}</span>
+          )}
         </p>
+        {countdown}
+        {/* During a rest the button gives its words' room to the countdown. */}
         <Pressable
           onClick={onDetails}
-          className="shrink-0 rounded-full bg-sunk px-12 py-8 text-label font-semibold text-ink"
+          aria-label={details}
+          className="-my-8 shrink-0 py-8 text-label font-semibold text-ink"
         >
-          {t(exerciseLogType(exercise) === 'cardio' ? 'detailsCardio' : 'details')}
+          <span className="block rounded-full bg-sunk px-12 py-8">
+            {resting ? (
+              <svg viewBox="0 0 24 24" aria-hidden className="h-16 w-20 fill-current">
+                <circle cx="5" cy="12" r="1.75" />
+                <circle cx="12" cy="12" r="1.75" />
+                <circle cx="19" cy="12" r="1.75" />
+              </svg>
+            ) : (
+              details
+            )}
+          </span>
         </Pressable>
       </div>
       {timerStart === null ? (

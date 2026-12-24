@@ -22,8 +22,8 @@ export function scrollToShow(row: Span, card: Span, view: Span): number {
   return fits ? headingAtTop : row.top - view.top
 }
 
-// Room above the set panel for the rest pill, which floats there during a rest.
-const PILL_ROOM = 64
+// Space left between the row and the dock it stops above.
+const GAP = 8
 
 /**
  * Scrolls the page when another set becomes the selected one, or another
@@ -40,11 +40,11 @@ export function useSetInView(setId: string | null, openId: string | null) {
       [...document.querySelectorAll(`[data-block="${openId}"] li`)].at(-1)
     const card = row?.closest('section')
     const main = row?.closest('main')
-    const panel = document.querySelector('.set-panel, .dock-panel')
-    if (!row || !card || !main || !panel) return
+    const dock = document.querySelector('.dock-panel')?.closest('.screen-dock-band')
+    if (!row || !card || !main || !dock) return
     const by = scrollToShow(row.getBoundingClientRect(), card.getBoundingClientRect(), {
       top: parseFloat(getComputedStyle(main).paddingTop),
-      bottom: panel.getBoundingClientRect().top - PILL_ROOM,
+      bottom: dock.getBoundingClientRect().top - GAP,
     })
     if (by !== 0) window.scrollBy({ top: by, behavior: reduce ? 'auto' : 'smooth' })
   }, [setId, openId, reduce])

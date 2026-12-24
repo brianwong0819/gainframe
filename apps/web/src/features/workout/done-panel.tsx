@@ -1,6 +1,7 @@
 'use client'
 
 import { useLocale, useTranslations } from 'next-intl'
+import type { ReactNode } from 'react'
 
 import { Pressable } from '@/ui/pressable'
 
@@ -10,11 +11,14 @@ export function DonePanel({
   done,
   volumeKg,
   records,
+  countdown,
   onFinish,
 }: {
   done: number
   volumeKg: number
   records: number
+  // A rest still runs when the sets after it were deleted.
+  countdown: ReactNode
   onFinish: () => void
 }) {
   const t = useTranslations('workout')
@@ -24,7 +28,10 @@ export function DonePanel({
   return (
     <div className="dock-panel flex flex-col gap-12 rounded-group bg-surface p-16">
       <div className="flex flex-col gap-4">
-        <p className="text-body font-semibold">{t('allDone', { done })}</p>
+        <div className="flex items-center justify-between gap-8">
+          <p className="text-body font-semibold">{t('allDone', { done })}</p>
+          {countdown}
+        </div>
         {/* Holds and cardio add no volume, so a workout of only those leaves it out. */}
         {(volumeKg > 0 || records > 0) && (
           <p className="text-label text-ink-2">
