@@ -88,6 +88,8 @@ test('a tap from a typed weight onto the done button completes the set', async (
   await tapNumber(page, weight)
   await page.keyboard.type('60')
   await expect(weight).toHaveValue('60')
+  // The dock moves down once, for the keyboard; on a busy machine it does so late.
+  await expect(page.getByRole('navigation', { name: '主导航' })).toBeHidden()
   await tap(page, panel.getByRole('button', { name: '完成第 1 组' }))
   await expect(page.getByRole('button', { name: '取消完成第 1 组' })).toBeAttached()
   await expect(page.locator('main')).toContainText('60')
