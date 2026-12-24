@@ -15,7 +15,7 @@ export function WeekCard({ week, today }: { week: WeekSummary; today: LocalDate 
   return (
     <section className="flex flex-col gap-12 rounded-group bg-surface p-16">
       <div className="flex items-baseline justify-between gap-12">
-        <h2 className="text-label text-ink-3">{t('title')}</h2>
+        <h2 className="text-label text-ink-2">{t('title')}</h2>
         <p className="text-label text-ink-2">
           {t.rich('figures', {
             workouts: week.workouts,

@@ -15,7 +15,7 @@ import { VolumeCard } from '@/features/progress/volume-card'
 import { WeightSummary } from '@/features/progress/weight-summary'
 import { StandingRows } from '@/features/standing/standing-rows'
 import { deviceTimeZone } from '@/i18n/time-zone'
-import { BackLink } from '@/ui/back-link'
+import { PageHeader } from '@/ui/page-header'
 import { SettleGate } from '@/ui/settle-gate'
 import { WideColumns } from '@/ui/wide-columns'
 
@@ -33,10 +33,7 @@ export default function ProgressPage() {
   const [today] = useState<LocalDate>(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
   return (
     <main className="flex flex-col gap-20">
-      <header className="flex flex-col gap-8">
-        <BackLink href="/" label={tToday('title')} />
-        <h1 className="text-title">{t('title')}</h1>
-      </header>
+      <PageHeader back={{ href: '/', label: tToday('title') }} title={t('title')} />
       <SettleGate>
         <JourneyCard />
         <WideColumns
@@ -69,7 +66,7 @@ export default function ProgressPage() {
 
 function Part({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-12">
+    <div className="flex flex-col gap-8">
       <h2 className="text-section">{title}</h2>
       {children}
     </div>

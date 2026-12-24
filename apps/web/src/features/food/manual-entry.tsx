@@ -37,6 +37,8 @@ import { loadFoodTable } from './food-table'
 import { fitsMealItem } from './grams'
 import { dayHash, LogDayNote, useLogDay } from './log-day'
 import { type NewFood, NewFoodSheet } from './new-food-sheet'
+import { PageHeader } from '@/ui/page-header'
+import { Group } from '@/ui/group'
 
 // `food` is one portion, and `count` how many of it were eaten.
 interface Pick {
@@ -188,7 +190,7 @@ export function ManualEntry() {
               source,
             })
           }}
-          className="flex min-w-0 flex-1 flex-col items-start text-left"
+          className="tap-area flex min-w-0 flex-1 flex-col items-start text-left"
         >
           <span className="flex max-w-full items-center gap-8">
             <span className="truncate text-body text-ink">{food.name}</span>
@@ -269,10 +271,9 @@ export function ManualEntry() {
           .slice(0, domainConfig.foodTableResults)
   const section = (title: string, rows: ReactNode[]) =>
     rows.length > 0 && (
-      <section className="flex flex-col gap-4">
-        <h2 className="text-label text-ink-3">{title}</h2>
+      <Group heading={title}>
         <ul className="flex flex-col rounded-group bg-surface px-16 py-8">{rows}</ul>
-      </section>
+      </Group>
     )
   const libraryRows = (entries: LibraryFood[]) =>
     entries.map((food) =>
@@ -296,8 +297,9 @@ export function ManualEntry() {
 
   return (
     <div className="flex flex-col gap-20">
-      <h1 className="text-title">{t('title')}</h1>
-      <LogDayNote day={logDay} />
+      <PageHeader title={t('title')}>
+        <LogDayNote day={logDay} />
+      </PageHeader>
       <ChoiceGroup
         label={t('mealType')}
         options={mealTypeSchema.options}

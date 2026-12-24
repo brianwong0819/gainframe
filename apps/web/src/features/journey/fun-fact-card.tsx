@@ -23,6 +23,7 @@ import { factKeys } from './fact-keys'
 import { FunFactGraphic } from './fun-fact-graphic'
 import { readRecentFacts, rememberFact } from './recent-facts'
 import type { JourneyView } from './use-journey'
+import { Group } from '@/ui/group'
 
 // A Monday, so day 1 to 7 of a fact's `day` value is Monday to Sunday.
 const MONDAY = localDateSchema.parse('2026-01-05')
@@ -49,10 +50,9 @@ export function FunFactCard({ view }: { view: JourneyView }) {
 
   if (shown === null) {
     return (
-      <section className="flex flex-col gap-8">
-        <h2 className="px-4 text-label font-semibold text-ink-2">{t('heading')}</h2>
+      <Group heading={t('heading')}>
         <p className="rounded-group bg-surface p-16 text-body text-ink-2">{t('empty')}</p>
-      </section>
+      </Group>
     )
   }
 
@@ -64,8 +64,7 @@ export function FunFactCard({ view }: { view: JourneyView }) {
   const labelValues = ({ values: own }: FunLabel): FilledValues =>
     own === undefined ? {} : values({ ...shown, values: own })
   return (
-    <section className="flex flex-col gap-8">
-      <h2 className="px-4 text-label font-semibold text-ink-2">{t('heading')}</h2>
+    <Group heading={t('heading')}>
       <div className="flex flex-col rounded-group bg-surface px-16 pb-16">
         <div className="flex items-center justify-between gap-12">
           <span className="text-label text-ink-2">{t(`group.${shown.group}`)}</span>
@@ -76,7 +75,7 @@ export function FunFactCard({ view }: { view: JourneyView }) {
                 if (next !== null) rememberFact(next.id)
                 setFact(next)
               }}
-              className="-mr-8 px-8 py-12 text-label font-semibold text-accent"
+              className="tap-area -mr-8 px-8 py-12 text-label font-semibold text-accent"
             >
               {t('next')}
             </Pressable>
@@ -103,7 +102,7 @@ export function FunFactCard({ view }: { view: JourneyView }) {
           {t('basis', { basis: t(`fact.${id}.basis`, filled) })}
         </p>
       </div>
-    </section>
+    </Group>
   )
 }
 

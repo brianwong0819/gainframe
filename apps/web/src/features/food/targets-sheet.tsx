@@ -172,7 +172,7 @@ export function TargetsSheet({ open, onClose }: { open: boolean; onClose: () => 
               onClick={() => {
                 setCalculating(true)
               }}
-              className="flex items-center justify-between gap-12 rounded-group bg-surface px-16 py-12 text-left"
+              className="flex items-center justify-between gap-12 rounded-group bg-sunk px-16 py-12 text-left"
             >
               <span className="flex min-w-0 flex-col">
                 <span className="text-body font-semibold text-ink">{t('calculate')}</span>

@@ -71,12 +71,12 @@ export function DayCard({
   return (
     <section className="flex flex-col gap-12 rounded-group bg-surface p-16">
       <div className="flex items-baseline justify-between gap-12">
-        {heading ?? <h2 className="text-label text-ink-3">{t('protein')}</h2>}
+        {heading ?? <h2 className="text-label text-ink-2">{t('protein')}</h2>}
         {targets !== null && (
           <Pressable
             aria-label={t('editTargets')}
             onClick={onEditTargets}
-            className="-my-8 flex items-center gap-4 py-8 text-label text-ink-2"
+            className="tap-area flex items-center gap-4 text-label text-ink-2"
           >
             <span className="num">
               {t('eatenOfTarget', {

@@ -121,7 +121,7 @@ export function PlanFitCard({ planId, onApply }: { planId: string; onApply: Appl
         onClick={() => {
           setOpen(!open)
         }}
-        className="-my-8 self-start py-12 text-label font-semibold text-accent"
+        className="tap-area self-start text-label font-semibold text-accent"
       >
         {t(open ? 'hideAll' : 'showAll')}
       </Pressable>

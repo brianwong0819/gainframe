@@ -65,7 +65,7 @@ export function Stepper(props: StepperProps) {
   return (
     <div className="flex items-center rounded-full bg-sunk">
       {button(-1, props.decreaseLabel, !props.canDecrease)}
-      <span className="relative min-w-0 flex-1">
+      <span className="relative flex min-w-0 flex-1 items-center justify-center self-stretch">
         <input
           aria-label={label}
           inputMode={inputMode}

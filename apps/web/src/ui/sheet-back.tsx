@@ -22,7 +22,7 @@ export function SheetBack({ label, onBack }: { label: string; onBack: () => void
     <Pressable
       ref={back}
       onClick={onBack}
-      className="flex items-center gap-4 self-start py-8 text-label text-ink-2"
+      className="tap-area flex items-center gap-4 self-start py-8 text-label text-ink-2"
     >
       <Chevron direction="left" />
       {label}

@@ -17,6 +17,7 @@ import { findExercise } from '../workout/exercise-info'
 import { mainMuscles } from './card-lines'
 import { formatDay, formatMonth } from './dates'
 import { keepPlace, keptPlace } from './place'
+import { Group } from '@/ui/group'
 
 const loadHistory = () => loadWorkoutHistory(db)
 // Custom exercises including deleted ones, so names never go missing.
@@ -82,9 +83,10 @@ function Months({
         const heading = formatMonth(first.workout.localDate, locale)
         const totals = totalWorkouts(month)
         return (
-          <section key={heading} aria-label={heading} className="flex flex-col gap-8">
-            <div className="flex items-baseline justify-between gap-8">
-              <h2 className="text-label font-semibold text-ink-3">{heading}</h2>
+          <Group
+            key={heading}
+            heading={heading}
+            aside={
               <p className="text-label text-ink-3">
                 {totals.volumeKg > 0
                   ? t('monthTotals', {
@@ -94,7 +96,8 @@ function Months({
                     })
                   : t('monthTotalsNoVolume', { workouts: totals.workouts, sets: totals.setsDone })}
               </p>
-            </div>
+            }
+          >
             <ul className="flex flex-col gap-8">
               {month
                 .filter((entry) => shown.has(entry))
@@ -107,7 +110,7 @@ function Months({
                   </li>
                 ))}
             </ul>
-          </section>
+          </Group>
         )
       })}
     </>

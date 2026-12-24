@@ -122,7 +122,7 @@ export function SessionHeader({
       <div className="flex items-end justify-between gap-12">
         <div className="flex min-w-0 flex-col gap-4">
           <h1 className="truncate text-title">{dayName}</h1>
-          {planName != null && <p className="truncate text-label text-ink-3">{planName}</p>}
+          {planName != null && <p className="truncate text-label text-ink-2">{planName}</p>}
         </div>
         <p className="flex shrink-0 flex-col items-end">
           <span className="num text-section" role="timer">

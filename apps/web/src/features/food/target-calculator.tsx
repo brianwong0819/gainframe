@@ -178,7 +178,7 @@ export function TargetCalculator({
       />
       <div role="group" aria-label={t('activity')} className="flex flex-col gap-8">
         <span className="text-label text-ink-3">{t('activity')}</span>
-        <div className="flex flex-col rounded-group bg-surface">
+        <div className="flex flex-col">
           {activityLevelSchema.options.map((level: ActivityLevel) => (
             <Pressable
               key={level}
@@ -186,7 +186,7 @@ export function TargetCalculator({
               onClick={() => {
                 set({ activityLevel: level })
               }}
-              className="flex items-center justify-between gap-12 px-16 py-12 text-left"
+              className="flex items-center justify-between gap-12 border-t border-line py-12 text-left first:border-t-0"
             >
               <span className="flex min-w-0 flex-col">
                 <span className="text-body text-ink">{t(`activityOption.${level}.name`)}</span>
@@ -209,10 +209,7 @@ export function TargetCalculator({
         }}
         optionLabel={(option) => t(`phaseOption.${option}`)}
       />
-      <section
-        aria-label={t('result')}
-        className="flex flex-col gap-8 rounded-group bg-surface p-16"
-      >
+      <section aria-label={t('result')} className="flex flex-col gap-8 border-t border-line pt-16">
         <span className="text-label text-ink-3">{t('result')}</span>
         {maintenance !== null && (
           <SegmentedControl

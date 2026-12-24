@@ -19,7 +19,7 @@ export function NameField({
   const [draft, setDraft] = useState<string | null>(null)
   return (
     <label
-      className={`flex min-w-0 items-center gap-8 rounded-ctl focus-within:bg-sunk ${className}`}
+      className={`tap-area flex min-w-0 items-center gap-8 rounded-ctl focus-within:bg-sunk ${className}`}
     >
       <input
         aria-label={label}

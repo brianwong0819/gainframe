@@ -32,7 +32,7 @@ Short on purpose. If a rule here is enforceable by ESLint, TypeScript or CI, it 
 - The static export prerenders every control, so it is visible before React attaches its handlers. A button that writes (create, start, add) renders only once the data it acts on has loaded; every new screen with such a button gets an e2e test that delays the JavaScript chunks and taps at once (L-028, L-043). `<Pressable>` stays disabled until React has hydrated it, without the look of its `disabled:` classes (L-100, guarded on every built page by `e2e/first-tap.spec.ts`, which also fails on a plain `<button>` prerendered enabled). A value worked out from the clock or the device is rendered only once `useHydrated()` is true, because React keeps the build's attribute, and a prerendered text field takes `useEarlyText` as its ref so early typing is kept (L-102, same spec).
 - A text field for a number uses `useNumberField` (`src/ui/use-number-field.ts`, inside `Stepper`), so typing replaces the number in WebKit too, and a layout rule that depends on a field's focus waits for the tap to end, as `data-typing` does (L-112, `e2e/leave-field.spec.ts`).
 - State that points at a synced row holds its id and looks the row up in the live data; a copied row goes stale when a write finishes later (L-107).
-- Every interactive element is keyboard- and screen-reader-accessible (Radix where it applies). Tap targets ≥ 44×44 px.
+- Every interactive element is keyboard- and screen-reader-accessible (Radix where it applies). Tap targets ≥ 44×44 px (`tap-area` for a control drawn smaller; "Page layout" in `docs/design-system.md`).
 - All user-facing text through next-intl. Numbers and dates formatted with `Intl` using the user's locale.
 
 ## API (apps/api)

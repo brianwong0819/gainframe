@@ -6,6 +6,7 @@ import type { PendingPhoto } from '@/db/schema'
 import { PressableLink } from '@/ui/pressable'
 
 import { formatTime } from '../history/dates'
+import { Group } from '@/ui/group'
 
 const stateOf = (row: PendingPhoto) =>
   row.estimate !== null ? 'ready' : row.stoppedBy !== null ? 'stopped' : 'waiting'
@@ -17,8 +18,7 @@ export function KeptPhotos({ rows }: { rows: readonly PendingPhoto[] }) {
   const locale = useLocale()
   if (rows.length === 0) return null
   return (
-    <section className="flex flex-col gap-8">
-      <h2 className="text-label text-ink-3">{t('keptPhotos')}</h2>
+    <Group heading={t('keptPhotos')}>
       <ol className="flex flex-col gap-8">
         {rows.map((row) => (
           <li key={row.id}>
@@ -48,6 +48,6 @@ export function KeptPhotos({ rows }: { rows: readonly PendingPhoto[] }) {
           </li>
         ))}
       </ol>
-    </section>
+    </Group>
   )
 }

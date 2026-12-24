@@ -32,7 +32,7 @@ export function Account() {
         <p className="truncate text-body font-semibold text-ink">{backup.email}</p>
       </section>
       <section className="flex flex-col gap-12 rounded-group bg-surface p-16">
-        <h2 className="text-label text-ink-3">{t('backup')}</h2>
+        <h2 className="text-label text-ink-2">{t('backup')}</h2>
         <BackupText backup={backup} />
         <div className="flex items-baseline justify-between gap-12 border-t border-line pt-12">
           <span className="text-label text-ink-2">{t('lastBackup')}</span>

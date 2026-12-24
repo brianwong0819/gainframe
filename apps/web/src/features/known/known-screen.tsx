@@ -29,6 +29,7 @@ import { Toast } from '@/ui/toast'
 
 import { CorrectionEditor, weekdayDate } from './correction-editor'
 import { type KnownView, useKnown } from './use-known'
+import { Group } from '@/ui/group'
 
 type Group = 'body' | 'training' | 'food'
 type FactId =
@@ -504,25 +505,23 @@ function KnownList({ view }: { view: KnownView }) {
         const rows = items.filter((item) => item.group === group)
         if (rows.length === 0) return null
         return (
-          <section key={group} className="flex flex-col gap-8">
-            <h2 className="px-4 text-label font-semibold text-ink-2">{t(`group.${group}`)}</h2>
+          <Group key={group} heading={t(`group.${group}`)}>
             <ul className="flex flex-col rounded-group bg-surface px-16">
               {rows.map((item) => (
                 <FactRow key={item.id} item={item} />
               ))}
             </ul>
-          </section>
+          </Group>
         )
       })}
       {learning.length > 0 && (
-        <section className="flex flex-col gap-8">
-          <h2 className="px-4 text-label font-semibold text-ink-2">{t('learning')}</h2>
+        <Group heading={t('learning')}>
           <ul className="flex flex-col rounded-group bg-surface px-16">
             {learning.map(({ id, needs }) => (
               <LearningRow key={id} id={id} needs={needs} />
             ))}
           </ul>
-        </section>
+        </Group>
       )}
       <Toast
         toast={rests}

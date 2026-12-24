@@ -92,7 +92,7 @@ export function PlateRow({
           setOpen(true)
         }}
         disabled={settings === undefined}
-        className="col-span-2 grid grid-cols-subgrid items-center py-4 text-start"
+        className="tap-area col-span-2 grid grid-cols-subgrid items-center py-4 text-start"
       >
         <span className="flex flex-col text-label text-ink-3">
           {t('perSide')}

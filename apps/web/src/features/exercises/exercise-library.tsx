@@ -14,7 +14,7 @@ import { useState } from 'react'
 
 import { weightUnits } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
-import { BackLink } from '@/ui/back-link'
+import { PageHeader } from '@/ui/page-header'
 import { Button } from '@/ui/button'
 import { Pressable } from '@/ui/pressable'
 import { Sheet } from '@/ui/sheet'
@@ -146,17 +146,15 @@ export function ExerciseLibrary() {
 
   return (
     <main className="flex flex-col gap-20">
-      <header className="flex flex-col gap-8">
-        {fromHash.success ? (
-          <BackLink href="/progress/volume" label={tVolume('title')} />
-        ) : (
-          <BackLink href="/workout" label={t('back')} />
-        )}
-        <div className="flex items-end justify-between gap-12">
-          <div className="flex flex-col gap-4">
-            <h1 className="text-title">{t('title')}</h1>
-            <p className="text-label text-ink-2">{t('count', { count: total })}</p>
-          </div>
+      <PageHeader
+        back={
+          fromHash.success
+            ? { href: '/progress/volume', label: tVolume('title') }
+            : { href: '/workout', label: t('back') }
+        }
+        title={t('title')}
+        line={t('count', { count: total })}
+        action={
           <Button
             kind="second"
             size="small"
@@ -166,8 +164,8 @@ export function ExerciseLibrary() {
           >
             {t('new')}
           </Button>
-        </div>
-      </header>
+        }
+      />
 
       <input
         ref={earlyQuery}

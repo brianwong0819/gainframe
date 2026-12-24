@@ -223,6 +223,26 @@
   }
 }
 
+/*
+ * A control drawn smaller than a finger needs keeps its look and still takes
+ * taps on --tap (44 px) each way, on an unseen layer around it. Neighbours
+ * stand far enough apart that the layers do not overlap: the later one would
+ * take the tap. A scrolling box cuts the layer off, so it pads for it.
+ */
+@utility tap-area {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--tap));
+    height: max(100%, var(--tap));
+    transform: translate(-50%, -50%);
+  }
+}
+
 @layer components {
   /* Muscle map (features/exercises/muscle-map.tsx): solid fills by level, never
    * opacity, so a tint does not mix with the grey beneath. The gaps between

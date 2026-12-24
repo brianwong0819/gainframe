@@ -9,6 +9,7 @@ import { Pressable } from '@/ui/pressable'
 
 import { useMilestoneText } from './milestone-text'
 import type { JourneyView } from './use-journey'
+import { Group } from '@/ui/group'
 
 // The reached milestones listed before "all milestones" opens the rest.
 const LISTED = 6
@@ -27,8 +28,7 @@ export function MilestoneList({ view }: { view: JourneyView }) {
   const shown = expanded ? reached : reached.slice(0, LISTED)
 
   return (
-    <section className="flex flex-col gap-8">
-      <h2 className="px-4 text-label font-semibold text-ink-2">{t('heading')}</h2>
+    <Group heading={t('heading')}>
       {next !== null && (
         <div className="flex flex-col gap-8 rounded-group bg-surface p-16">
           <h3 className="text-label text-ink-2">{t('next')}</h3>
@@ -80,6 +80,6 @@ export function MilestoneList({ view }: { view: JourneyView }) {
           </li>
         )}
       </ol>
-    </section>
+    </Group>
   )
 }

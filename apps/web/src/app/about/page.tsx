@@ -140,7 +140,7 @@ export default function AboutPage() {
           href={REPOSITORY}
           target="_blank"
           rel="noopener noreferrer"
-          className="self-start py-12 text-label text-ink-2 underline"
+          className="tap-area self-start py-12 text-label text-ink-2 underline"
         >
           {t('source')}
         </a>

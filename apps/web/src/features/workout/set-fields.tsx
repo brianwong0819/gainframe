@@ -105,7 +105,7 @@ function UnitSwitch({
         void weightUnits.set(exerciseId, otherUnit)
       }}
       aria-label={switchLabel}
-      className="flex flex-col items-start py-4 text-label"
+      className="tap-area flex flex-col items-start py-4 text-label"
     >
       <span className="text-ink-3">{word}</span>
       <span className="flex gap-4" aria-hidden>

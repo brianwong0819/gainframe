@@ -15,6 +15,8 @@ const subscribe = () => () => undefined
 // It returns to the page the person came from, wherever that was. `href` and
 // `label` name the page above this one, used when the app was opened on this
 // page (a deep link, a cold start) and there is no earlier page to return to.
+// Its 44 px of tap target reach up into the page's edge, not down over the title,
+// which on the plan page is a text field.
 export function BackLink({ href, label }: { href: string; label: string }) {
   const t = useTranslations('nav')
   const router = useRouter()
@@ -28,7 +30,7 @@ export function BackLink({ href, label }: { href: string; label: string }) {
         event.preventDefault()
         router.back()
       }}
-      className="flex items-center gap-4 self-start py-8 text-label text-ink-2"
+      className="-mt-12 flex items-center gap-4 self-start pt-20 pb-8 text-label text-ink-2"
     >
       <Chevron direction="left" />
       {hasPrevious ? t('back') : label}

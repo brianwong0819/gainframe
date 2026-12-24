@@ -10,6 +10,7 @@ import { db } from '@/db/client'
 import { reportError } from '@/diagnostics/report'
 import { Button } from '@/ui/button'
 import { ConfirmButton } from '@/ui/confirm-button'
+import { Group } from '@/ui/group'
 
 // "Clear all data": resets the device to a first launch without deleting and
 // reinstalling the Home Screen app. The language choice lives in localStorage
@@ -52,8 +53,7 @@ export function ClearData() {
       : [t('clearDevice'), t('clearDeviceHint'), t('clearDevice'), t('clearConfirm')]
 
   return (
-    <section className="flex flex-col gap-12">
-      <h2 className="text-label text-ink-3">{t('clear')}</h2>
+    <Group heading={t('clear')}>
       <div className="flex flex-col gap-12 rounded-group bg-surface p-16">
         {signedIn && <p className="text-body font-semibold text-ink">{title}</p>}
         <p className="text-label text-ink-2">{hint}</p>
@@ -68,6 +68,6 @@ export function ClearData() {
         <ConfirmButton label={label} confirmLabel={confirmLabel} onConfirm={clear} />
         {failed && <p className="text-label text-ink-2">{t('clearFailed')}</p>}
       </div>
-    </section>
+    </Group>
   )
 }

@@ -11,6 +11,7 @@ import { recentErrors } from '@/diagnostics/error-log'
 import { formatErrorReport } from '@/diagnostics/error-report'
 import { release } from '@/release'
 import { Button } from '@/ui/button'
+import { Group } from '@/ui/group'
 
 const loadErrors = () => recentErrors(db)
 
@@ -126,15 +127,16 @@ export function Diagnostics() {
         </div>
       </dl>
 
-      <section className="flex flex-col gap-12">
-        <div className="flex items-center justify-between gap-12">
-          <h2 className="text-label text-ink-3">{t('errors', { count: errors?.length ?? 0 })}</h2>
-          {errors !== undefined && (
+      <Group
+        heading={t('errors', { count: errors?.length ?? 0 })}
+        aside={
+          errors !== undefined && (
             <Button kind="second" size="small" onClick={copyReport}>
               {copy === 'copied' ? t('copied') : copy === 'failed' ? t('copyFailed') : t('copy')}
             </Button>
-          )}
-        </div>
+          )
+        }
+      >
         {errors?.length === 0 && <p className="text-body text-ink-3">{t('noErrors')}</p>}
         {errors !== undefined && errors.length > 0 && (
           <ol className="flex flex-col rounded-group bg-surface px-16">
@@ -151,7 +153,7 @@ export function Diagnostics() {
             ))}
           </ol>
         )}
-      </section>
+      </Group>
     </>
   )
 }

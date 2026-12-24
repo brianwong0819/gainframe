@@ -77,7 +77,7 @@ export function TodayProteinCard({
         })
   const heading =
     session === null || afterSession !== null ? undefined : (
-      <h2 className="text-label text-ink-3">{session}</h2>
+      <h2 className="text-label text-ink-2">{session}</h2>
     )
   return (
     <>

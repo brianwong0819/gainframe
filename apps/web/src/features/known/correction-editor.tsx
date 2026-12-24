@@ -30,7 +30,7 @@ const clock = (hour: number, minute: number) =>
   `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
 
 const chipClass =
-  'rounded-full border border-line py-8 text-label text-ink-2 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-bg'
+  'tap-area rounded-full border border-line py-8 text-label text-ink-2 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-bg'
 const fieldClass = 'num w-full rounded-ctl bg-surface px-12 py-12 text-body text-ink'
 
 /**

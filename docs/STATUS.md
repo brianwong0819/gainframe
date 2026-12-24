@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M9 is built, M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** M7-27, the sixth of the "Next batch" in `docs/ROADMAP.md`, planned by the in-depth review of 2026-12-24.
-- **Last updated:** 2026-12-24 (M7-26)
+- **Current task:** M2-12, the seventh of the "Next batch" in `docs/ROADMAP.md`, planned by the in-depth review of 2026-12-24.
+- **Last updated:** 2026-12-24 (M7-27)
 
 ## Now
 
@@ -14,7 +14,7 @@ What each task built is in its PR and ROADMAP entry; how it works is in `docs/ar
 - **Built, waiting for bw to tick:** M1-13 field week (ended 2026-11-22 by bw's choice; its open checks are in `docs/checks.md`), M3-03, M3-05, M3-06, M3-08, M3-10, M5-07, M6-01, M6-03 to M6-05, M7-06, M7-07 (its AWS console screenshots), M8-03.
 - **Not started:** M3-09 (photos, bw), M7-08 (needs M3-09). The README's second version (M7-03) waits on the eval runs and real use.
 
-- **In-depth review of 2026-12-24** (after M1-28), including design and layout: in [archive/retros.md](archive/retros.md), with what it did not cover. The screens are calm; the app does not always show what it knows where it is needed, and layout rules have drifted between pages. TypeScript 7 is still held (see below).
+- **In-depth review of 2026-12-24** (after M1-28), including design and layout: in [archive/retros.md](archive/retros.md), with what it did not cover. The screens are calm; the app does not always show what it knows where it is needed. TypeScript 7 is still held (see below).
 
 ## Blocked on bw
 
@@ -59,7 +59,6 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 - Weight steps (M4-09) are only defaults until set by hand. A rule could infer a step from the logged weights (dumbbell weights all on a 2.5 kg grid and off the 2 kg one) and offer it on the setting page; decide after M4-10 shows how often the step matters.
 - Photo confirm screen (M3-06), left out of the first version: the "+ Add food" row (the manual screen would need the estimate kept across pages), the line on a row that used a remembered correction (the endpoint does not say which corrections it applied), and the Undo toast on the Food tab after saving.
 - Wide layout (M4-05): from 768 to 1023 px (an iPad in portrait) the phone layout stretches to the full width. If reviewers use tablets in portrait, cap the one-column pages at `--measure` there too.
-- `--tap` (44 px, M7-26) is the least height of a button. Smaller controls still get their target from padding (`py-12` around 15 px text); M7-27 can use the token for them.
 - `theme-color` and the splash screens follow the system colour scheme, not a theme forced with `data-theme`; revisit if Settings adds a theme switch.
 - TypeScript is pinned to 6.0 because `typescript-eslint` 8.77 supports `<6.1`; move to TypeScript 7 once it does. `eslint-config-next` bundles plugins whose peer ranges stop at ESLint 9, so `pnpm install` prints a peer warning; lint runs clean. Re-check on each Next upgrade.
 - The two search fields (library page, exercise picker) repeat the same input markup with different backgrounds. Extract a `SearchField` in `src/ui` if a third one appears (M3-02 frequent foods).
