@@ -96,3 +96,16 @@ M2 and M3 had no retro of their own (both still wait on bw's device checks), so 
 - **Plan check:** nine tasks, none waiting on bw. M4-21 comes before the first real eval runs, so that they read the final count of days. Every follow-up on the reports, the coach and the prompts still waits for those runs.
 - **Rules changed:** `/retro` measures across pages and asks where a verdict is first seen. None removed.
 - **Cost:** the batch added no model call, schedule or AWS resource. The month's figures are in bw's consoles.
+
+### Review after M7-28 (the batch M1-30 to M7-28) · 2026-12-24
+- **Scope:** the nine changes together (Today, Progress, weight page, a full workout and the Workout tab on the sample, in Chinese light and English dark), and what the in-depth review had not covered: the time from a tap to its result with eight weeks and two years of log, the photo confirm screen with one and six items, 26 pages against axe-core 4.14, eight screens at 844×390, and the server code (sync, sign-in, account deletion, notifications, the jobs, the AI pipeline and the coach's loop).
+- **Not covered:** a real iPhone or VoiceOver, real AI answers and the prompts, the coach's single tools, and the Terraform code, which the batch did not change.
+- **The batch:** the changes fit together; no fault between them was found. Two leftovers are in M7-30: the sample no longer shows a missed protein day (M4-21), and finishing a workout with every set done still asks.
+- **Speed:** every write to a set reads the whole history of the workout's exercises twice, so taps get slower with each workout logged (L-127, M1-32). It is the finding bw would feel most, and it is already measurable with eight weeks of log.
+- **Server code:** no fault in access control: the user always comes from the token, each query is scoped, a push cannot move a row to another user, and a push endpoint can only be a known push service. Two weak spots, both about recovering later: a refused row is never sent again (M2-13), and an analysis that failed in an outage is never retried (M7-30).
+- **Accessibility:** contrast and labels only (M7-30); no control without a name on any page.
+- **Reliability:** every completed run and deploy on `main` in the batch succeeded. One test passed only on its retry (issue #440); it was measured and fixed in PR #442. No open pull request or flaky-test issue.
+- **Code and dependencies:** `pnpm audit --prod` finds nothing. `pnpm outdated -r` lists patch and minor releases only, besides TypeScript 7 (typescript-eslint accepts `<6.1.0`) and `@types/node`, both held as before.
+- **Plan check:** five tasks, not the usual eight. The other follow-ups in STATUS wait for a real eval run, for bw's use to show that they matter, or for a next change to the same screen; none was made a task to fill the batch.
+- **Rules changed:** one active rule until M1-32 guards it (L-127). None removed.
+- **Cost:** the batch added no model call, schedule or AWS resource. The month's figures are in bw's consoles.
