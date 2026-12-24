@@ -13,6 +13,7 @@ import { release } from '@/release'
 import { Button } from '@/ui/button'
 
 import { ImportData } from './import-data'
+import { Group } from '@/ui/group'
 
 // Read ahead and kept current, so the tap can hand the file to the share sheet
 // at once: Safari allows `navigator.share` only while the tap's user activation
@@ -65,8 +66,7 @@ export function ExportData() {
   }
 
   return (
-    <section className="flex flex-col gap-12">
-      <h2 className="text-label text-ink-3">{t('backup')}</h2>
+    <Group heading={t('backup')}>
       <div className="flex flex-col gap-12 rounded-group bg-surface p-16">
         <p className="text-label text-ink-2">
           {signedIn ? t('backupHintSignedIn') : t('backupHint')}
@@ -88,6 +88,6 @@ export function ExportData() {
         {failed && <p className="text-label text-ink-2">{t('exportFailed')}</p>}
         <ImportData />
       </div>
-    </section>
+    </Group>
   )
 }

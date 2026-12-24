@@ -26,6 +26,7 @@ import { SwipeRow } from '@/ui/swipe-row'
 import { formatTime } from '../history/dates'
 import { AiConfidence } from './ai-confidence'
 import { GRAM_STEP, parseGrams } from './grams'
+import { Group } from '@/ui/group'
 
 // A typed protein or energy figure, or null for anything the schema rejects.
 function parseNutrient(text: string, field: 'proteinG' | 'kcal'): number | null {
@@ -123,8 +124,7 @@ export function MealList({
     )
   }
   return (
-    <section className="flex flex-col gap-8">
-      <h2 className="text-label text-ink-3">{t('meals')}</h2>
+    <Group heading={t('meals')}>
       <ol className="flex flex-col gap-8">
         {meals.map((entry) => {
           const { meal, items, totals } = entry
@@ -318,6 +318,6 @@ export function MealList({
           </div>
         )}
       </Sheet>
-    </section>
+    </Group>
   )
 }

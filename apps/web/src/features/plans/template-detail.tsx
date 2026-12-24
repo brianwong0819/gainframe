@@ -72,7 +72,7 @@ export function TemplateDetail({ template }: { template: PlanTemplate }) {
       <section className="flex flex-col gap-12">
         <h3 className="text-label text-ink-3">{t('days', { count: template.days.length })}</h3>
         {template.days.map((day) => (
-          <div key={day.nameEn} className="flex flex-col rounded-group bg-surface px-16 py-8">
+          <div key={day.nameEn} className="flex flex-col">
             <h4 className="py-4 text-body font-semibold text-ink">
               {locale === 'zh' ? day.nameZh : day.nameEn}
             </h4>

@@ -36,7 +36,7 @@ export function ExerciseInfoButton({
     <Pressable
       aria-label={label}
       onClick={onClick}
-      className="-m-8 shrink-0 rounded-full p-8 text-ink-3"
+      className="tap-area shrink-0 rounded-full text-ink-3"
     >
       {icon}
     </Pressable>

@@ -15,6 +15,7 @@ import { cardRowClass, CardRowContent } from '@/ui/card-row'
 import { PressableLink } from '@/ui/pressable'
 
 import { useReportSpan, WeeklyReportBody } from './weekly-report'
+import { Group } from '@/ui/group'
 
 const config = readAuthConfig()
 
@@ -53,8 +54,7 @@ export function PastReports() {
   if (reports.length === 0) return <NoReports />
   const months = Map.groupBy(reports, ({ weekStart }) => formatMonth(weekStart, locale))
   return [...months].map(([month, rows]) => (
-    <section key={month} aria-label={month} className="flex flex-col gap-8">
-      <h2 className="text-label font-semibold text-ink-3">{month}</h2>
+    <Group key={month} heading={month}>
       <ul className="flex flex-col gap-8">
         {rows.map((row) => (
           <li key={row.id} className="flex flex-col gap-12 rounded-group bg-surface p-16">
@@ -63,7 +63,7 @@ export function PastReports() {
           </li>
         ))}
       </ul>
-    </section>
+    </Group>
   ))
 }
 

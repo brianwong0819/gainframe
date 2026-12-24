@@ -175,7 +175,7 @@ export function FoodForm({
                 onClick={() => {
                   setServings((current) => current.filter((_, at) => at !== index))
                 }}
-                className="p-8 text-ink-3"
+                className="tap-area p-8 text-ink-3"
               >
                 <CloseIcon className="size-16" />
               </Pressable>

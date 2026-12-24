@@ -23,31 +23,35 @@ export function PlanList() {
   return (
     <>
       {plans?.length === 0 && <p className="text-body text-ink-2">{t('none')}</p>}
-      {plans?.map(({ plan, active, days }) => (
-        <PressableLink
-          key={plan.id}
-          href={`/workout/plan#${plan.id}`}
-          className="flex items-center justify-between gap-12 rounded-group bg-surface p-16"
-        >
-          <span className="flex min-w-0 flex-col">
-            <span className="flex items-center gap-8">
-              <span className="truncate text-body font-semibold text-ink">{plan.name}</span>
-              {active && (
-                <span className="rounded-full bg-accent px-8 text-label text-accent-ink">
-                  {t('active')}
+      {plans !== undefined && plans.length > 0 && (
+        <div className="flex flex-col gap-8">
+          {plans.map(({ plan, active, days }) => (
+            <PressableLink
+              key={plan.id}
+              href={`/workout/plan#${plan.id}`}
+              className="flex items-center justify-between gap-12 rounded-group bg-surface p-16"
+            >
+              <span className="flex min-w-0 flex-col">
+                <span className="flex items-center gap-8">
+                  <span className="truncate text-body font-semibold text-ink">{plan.name}</span>
+                  {active && (
+                    <span className="rounded-full bg-accent px-8 text-label text-accent-ink">
+                      {t('active')}
+                    </span>
+                  )}
                 </span>
-              )}
-            </span>
-            <span className="truncate text-label text-ink-3">
-              {t('rotation', { count: days.length })}
-              {days.length > 0 && ` · ${days.map((day) => day.name).join(' / ')}`}
-            </span>
-          </span>
-          <span className="text-ink-3">
-            <Chevron direction="right" />
-          </span>
-        </PressableLink>
-      ))}
+                <span className="truncate text-label text-ink-3">
+                  {t('rotation', { count: days.length })}
+                  {days.length > 0 && ` · ${days.map((day) => day.name).join(' / ')}`}
+                </span>
+              </span>
+              <span className="text-ink-3">
+                <Chevron direction="right" />
+              </span>
+            </PressableLink>
+          ))}
+        </div>
+      )}
       {plans && (
         <div className="flex flex-col gap-8">
           <ButtonLink kind={plans.length === 0 ? 'main' : 'second'} href="/workout/templates">

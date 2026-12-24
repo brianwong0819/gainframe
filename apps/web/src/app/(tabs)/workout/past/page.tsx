@@ -8,7 +8,7 @@ import { useLiveQuery } from '@/db/use-live-query'
 import { loadWorkoutSummary } from '@/db/workout-summary'
 import { formatDay, formatTime } from '@/features/history/dates'
 import { PastWorkout } from '@/features/history/past-workout'
-import { BackLink } from '@/ui/back-link'
+import { PageHeader } from '@/ui/page-header'
 import { useIdFromHash } from '@/ui/use-id-from-hash'
 
 // One finished workout from history, at /workout/past#<id>: the same summary
@@ -29,23 +29,22 @@ export default function PastWorkoutPage() {
   const state = useLiveQuery(query)
   return (
     <main className="flex flex-col gap-20">
-      <header className="flex flex-col gap-8">
-        <BackLink href="/workout/history" label={t('title')} />
-        <div className="flex flex-col gap-4">
-          <h1 className="text-title">{state ? (state.dayName ?? t('untitled')) : t('title')}</h1>
-          {state && (
-            <p className="text-label text-ink-3">
-              {t('when', {
+      <PageHeader
+        back={{ href: '/workout/history', label: t('title') }}
+        title={state ? (state.dayName ?? t('untitled')) : t('title')}
+        line={
+          state
+            ? t('when', {
                 date: formatDay(state.workout.localDate, locale),
                 time: formatTime(state.workout.startedAt, locale),
-              })}
-            </p>
-          )}
-          {state && state.summary.setsDone > 0 && (
-            <p className="text-label text-ink-3">{t('editHint')}</p>
-          )}
-        </div>
-      </header>
+              })
+            : undefined
+        }
+      >
+        {state && state.summary.setsDone > 0 && (
+          <p className="text-label text-ink-3">{t('editHint')}</p>
+        )}
+      </PageHeader>
       {workoutId !== undefined && state && <PastWorkout state={state} />}
       {workoutId !== undefined && state === null && (
         <p className="text-body text-ink-2">{tSummary('missing')}</p>

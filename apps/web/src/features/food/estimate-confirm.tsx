@@ -319,7 +319,7 @@ export function EstimateConfirm({
                     onClick={() => {
                       openCorrection(index, item)
                     }}
-                    className="flex items-center gap-4 text-left text-body text-ink"
+                    className="tap-area flex items-center gap-4 text-left text-body text-ink"
                   >
                     {name}
                     <Pencil />
@@ -351,7 +351,7 @@ export function EstimateConfirm({
                   onClick={() => {
                     onItemsChange(items.filter((_, i) => i !== index))
                   }}
-                  className="shrink-0 py-4 text-label text-ink-2"
+                  className="tap-area shrink-0 py-4 text-label text-ink-2"
                 >
                   {t('removeShort')}
                 </Pressable>

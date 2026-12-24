@@ -8,7 +8,7 @@ import { useLiveQuery } from '@/db/use-live-query'
 import { loadWorkoutSummary } from '@/db/workout-summary'
 import { takeJustFinished } from '@/features/workout/just-finished'
 import { WorkoutSummaryView } from '@/features/workout/workout-summary'
-import { BackLink } from '@/ui/back-link'
+import { PageHeader } from '@/ui/page-header'
 import { ButtonLink } from '@/ui/button'
 import { celebrationTiming, ripple } from '@/ui/celebration'
 import { useIdFromHash } from '@/ui/use-id-from-hash'
@@ -45,10 +45,7 @@ export default function WorkoutSummaryPage() {
   )
   return (
     <main className="flex flex-col gap-20">
-      <header className="flex flex-col gap-8">
-        <BackLink href="/workout" label={tWorkout('title')} />
-        <h1 className="text-title">{t('title')}</h1>
-      </header>
+      <PageHeader back={{ href: '/workout', label: tWorkout('title') }} title={t('title')} />
       {workoutId !== undefined && state && (
         <WorkoutSummaryView state={state}>{done}</WorkoutSummaryView>
       )}

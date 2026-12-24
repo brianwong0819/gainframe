@@ -136,7 +136,7 @@ function Day({
         <Pressable
           onClick={onActions}
           aria-label={t('dayActions', { name: day.name })}
-          className="-m-8 shrink-0 rounded-full p-8 text-ink-2"
+          className="tap-area shrink-0 rounded-full text-ink-2"
         >
           <svg viewBox="0 0 24 24" aria-hidden className="size-20 fill-current">
             <circle cx="5" cy="12" r="1.75" />
@@ -229,17 +229,18 @@ export function PlanEditor({ state }: { state: PlanState }) {
 
   return (
     <>
-      <NameField
-        value={plan.name}
-        label={t('planName')}
-        onSave={(name) => {
-          void repositories.plans.update(plan.id, { name })
-        }}
-        className="-mx-8 px-8 text-title"
-      />
-      {active ? (
-        <p className="text-label text-ink-3">{t('isActive')}</p>
-      ) : (
+      <div className="flex flex-col gap-4">
+        <NameField
+          value={plan.name}
+          label={t('planName')}
+          onSave={(name) => {
+            void repositories.plans.update(plan.id, { name })
+          }}
+          className="-mx-8 px-8 text-title"
+        />
+        {active && <p className="text-label text-ink-2">{t('isActive')}</p>}
+      </div>
+      {!active && (
         <Button
           kind="main"
           onClick={() => {
@@ -250,26 +251,28 @@ export function PlanEditor({ state }: { state: PlanState }) {
         </Button>
       )}
       <PlanFitCard planId={plan.id} onApply={planSets.apply} />
-      {days.map((dayState, index) => (
-        <Day
-          key={dayState.day.id}
-          state={dayState}
-          n={index + 1}
-          custom={custom}
-          onAddExercise={() => {
-            open({ kind: 'picker', day: dayState.day, picked: null })
-          }}
-          onOpenItem={(item) => {
-            open({ kind: 'item', itemId: item.id })
-          }}
-          onOpenSuperset={(item) => {
-            open({ kind: 'superset', itemId: item.id })
-          }}
-          onActions={() => {
-            open({ kind: 'day', day: dayState.day })
-          }}
-        />
-      ))}
+      <div className="flex flex-col gap-8">
+        {days.map((dayState, index) => (
+          <Day
+            key={dayState.day.id}
+            state={dayState}
+            n={index + 1}
+            custom={custom}
+            onAddExercise={() => {
+              open({ kind: 'picker', day: dayState.day, picked: null })
+            }}
+            onOpenItem={(item) => {
+              open({ kind: 'item', itemId: item.id })
+            }}
+            onOpenSuperset={(item) => {
+              open({ kind: 'superset', itemId: item.id })
+            }}
+            onActions={() => {
+              open({ kind: 'day', day: dayState.day })
+            }}
+          />
+        ))}
+      </div>
       <Button
         kind="second"
         onClick={() => {

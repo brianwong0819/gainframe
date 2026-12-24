@@ -211,7 +211,7 @@ export function SetTable({
         <Pressable
           onClick={onActions}
           aria-label={t('exerciseActions', { name: exerciseName(exercise, locale) })}
-          className="-m-8 shrink-0 rounded-full p-8 text-ink-2"
+          className="tap-area shrink-0 rounded-full text-ink-2"
         >
           <svg viewBox="0 0 24 24" aria-hidden className="size-20 fill-current">
             <circle cx="5" cy="12" r="1.75" />
@@ -241,7 +241,7 @@ export function SetTable({
               className={`${columns} rounded-ctl ${set.id === selectedId ? 'bg-accent-wash' : ''}`}
             >
               <Pressable
-                className={`${span} grid grid-cols-subgrid items-center py-4 text-left`}
+                className={`${span} grid grid-cols-subgrid items-center self-stretch py-4 text-left`}
                 aria-pressed={set.id === selectedId}
                 aria-label={setName(row, t)}
                 onClick={() => {

@@ -41,7 +41,6 @@ export function WeightSteps() {
 
   return (
     <div className="flex flex-col gap-20">
-      <p className="text-body text-ink-2">{t('hint')}</p>
       <SegmentedControl
         label={t('unit')}
         options={weightUnitSchema.options}

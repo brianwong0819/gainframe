@@ -2,7 +2,7 @@
 
 import { COACH_QUESTION_CHARS_MAX, localeSchema, toLocalDate } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 
 import { db } from '@/db/client'
 import { clearCoachTurns, coachTurns, deleteCoachTurn } from '@/db/coach-turns'
@@ -20,6 +20,8 @@ import { askCoach, settleInterruptedTurns } from './ask'
 import { CoachTurnCard } from './coach-turn'
 import { pendingQuestion, setPendingQuestion } from './pending'
 import { useStarterQuestions } from './starters'
+import { PageHeader } from '@/ui/page-header'
+import { Group } from '@/ui/group'
 
 const readTurns = () => coachTurns(db)
 
@@ -45,7 +47,7 @@ const deps = {
  * offline, and for an account outside the AI group, which reads here what AI
  * does in the app and how to get it (M7-21).
  */
-export function CoachScreen({ back }: { back: ReactNode }) {
+export function CoachScreen({ back }: { back: { href: string; label: string } }) {
   const t = useTranslations('coach')
   const locale = localeSchema.catch('zh').parse(useLocale())
   const turns = useLiveQuery(readTurns)
@@ -113,25 +115,26 @@ export function CoachScreen({ back }: { back: ReactNode }) {
 
   return (
     <>
-      <div className="flex shrink-0 flex-col gap-8 pb-20">
-        {back}
-        <div className="flex items-start justify-between gap-12">
-          <div className="flex flex-col gap-4">
-            <h1 className="text-title">{t('title')}</h1>
-            <p className="text-label text-ink-2">{t('notice')}</p>
-          </div>
-          {count > 0 && !answering && (
-            <div className="shrink-0">
-              <ConfirmButton
-                label={t('clear')}
-                confirmLabel={t('clearConfirm')}
-                onConfirm={() => {
-                  void clearCoachTurns(db)
-                }}
-              />
-            </div>
-          )}
-        </div>
+      <div className="shrink-0 pb-20">
+        <PageHeader
+          back={back}
+          title={t('title')}
+          line={t('notice')}
+          action={
+            count > 0 &&
+            !answering && (
+              <div className="shrink-0">
+                <ConfirmButton
+                  label={t('clear')}
+                  confirmLabel={t('clearConfirm')}
+                  onConfirm={() => {
+                    void clearCoachTurns(db)
+                  }}
+                />
+              </div>
+            )
+          }
+        />
       </div>
       <div
         ref={scroller}
@@ -146,10 +149,7 @@ export function CoachScreen({ back }: { back: ReactNode }) {
       >
         <div ref={content} className="flex flex-col gap-20 pb-20">
           {turns !== undefined && count === 0 && starters !== undefined && (
-            <section aria-labelledby="coach-starters" className="flex flex-col gap-8">
-              <h2 id="coach-starters" className="text-label text-ink-2">
-                {t('startersHeading')}
-              </h2>
+            <Group heading={t('startersHeading')}>
               <div className="flex flex-col rounded-group bg-surface">
                 {starters.map((question) => (
                   <Pressable
@@ -164,7 +164,7 @@ export function CoachScreen({ back }: { back: ReactNode }) {
                   </Pressable>
                 ))}
               </div>
-            </section>
+            </Group>
           )}
           {turns?.map((turn) => (
             <CoachTurnCard

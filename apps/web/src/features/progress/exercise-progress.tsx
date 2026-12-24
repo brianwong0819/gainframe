@@ -43,6 +43,7 @@ import { Verdict } from '@/ui/verdict'
 import { PlateauCard } from './plateau-card'
 import { StrengthChart, StrengthLegend } from './strength-chart'
 import { recentSpan, type StrengthData, strengthSpan, useStrengthData } from './use-strength'
+import { PageHeader } from '@/ui/page-header'
 
 const weightMeasures = ['e1rm', 'heaviest'] as const
 
@@ -87,14 +88,15 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string | null }) 
   const planRows = useLiveQuery(readPlanRows)
   const planSets = usePlanSets()
   const standings = useStandingHistory(exerciseId)
-  const back = <BackLink href="/progress" label={tProgress('title')} />
-  if (data === undefined || planRows === undefined || standings === undefined) return back
+  const back = { href: '/progress', label: tProgress('title') }
+  if (data === undefined || planRows === undefined || standings === undefined)
+    return <BackLink {...back} />
 
   const entry = exerciseId === null ? undefined : findLibraryEntry(exerciseId, data.custom)
   if (entry === undefined || exerciseId === null) {
     return (
       <>
-        {back}
+        <BackLink {...back} />
         <p className="text-body text-ink-2">{t('notFound')}</p>
       </>
     )
@@ -122,14 +124,16 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string | null }) 
 
   return (
     <>
-      <header className="flex flex-col gap-8">
-        {back}
-        <h1 className="text-title">{exerciseName(entry, locale)}</h1>
-        <p className="-mt-4 text-label text-ink-2">
-          {tMuscle(entry.muscle)} · {tEquipment(entry.equipment)}
-          {count > 0 && ` · ${t('workouts', { count })}`}
-        </p>
-      </header>
+      <PageHeader
+        back={back}
+        title={exerciseName(entry, locale)}
+        line={
+          <>
+            {tMuscle(entry.muscle)} · {tEquipment(entry.equipment)}
+            {count > 0 && ` · ${t('workouts', { count })}`}
+          </>
+        }
+      />
       {/* The standing reads more than the page does; shown together, it pushes nothing down. */}
       <SettleGate>
         {!bodyweight && count > 1 && (

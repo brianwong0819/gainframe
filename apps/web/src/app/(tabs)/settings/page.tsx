@@ -7,9 +7,10 @@ import { AccountRow } from '@/features/account/account-row'
 import { TargetsSheet } from '@/features/food/targets-sheet'
 import { LanguageSwitch } from '@/features/settings/language-switch'
 import { NotificationsCard } from '@/features/settings/notifications-card'
-import { BackLink } from '@/ui/back-link'
+import { PageHeader } from '@/ui/page-header'
 import { Chevron } from '@/ui/chevron'
 import { Pressable, PressableLink } from '@/ui/pressable'
+import { Group } from '@/ui/group'
 
 // The food table's sources, named as each asks to be cited (docs/design/credits.md).
 const SOURCES = [
@@ -55,16 +56,12 @@ export default function SettingsPage() {
   const [editingTargets, setEditingTargets] = useState(false)
   return (
     <main className="flex flex-col gap-20">
-      <header className="flex flex-col gap-8">
-        <BackLink href="/" label={tToday('title')} />
-        <h1 className="text-title">{t('title')}</h1>
-      </header>
+      <PageHeader back={{ href: '/', label: tToday('title') }} title={t('title')} />
       <AccountRow />
       <NotificationsCard />
-      <section className="flex flex-col gap-8">
-        <h2 className="text-label text-ink-3">{tLanguage('label')}</h2>
+      <Group heading={tLanguage('label')}>
         <LanguageSwitch />
-      </section>
+      </Group>
       <nav className="flex flex-col rounded-group bg-surface px-16">
         <Pressable
           onClick={() => {

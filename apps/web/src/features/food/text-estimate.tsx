@@ -25,6 +25,8 @@ import { EstimateConfirm, type EstimateRow, toRows } from './estimate-confirm'
 import { type EstimateProblem, problemOf } from './estimate-error'
 import { ProblemNotice } from './estimate-problem'
 import { EstimateSkeleton } from './photo-estimate'
+import { chipClass } from '@/ui/chip'
+import { PageHeader } from '@/ui/page-header'
 
 type Phase =
   | { kind: 'estimating' }
@@ -63,9 +65,6 @@ async function estimate(request: Request, locale: 'zh' | 'en'): Promise<Phase> {
     return { kind: 'problem', problem: problemOf(error) }
   }
 }
-
-const chipClass =
-  'rounded-full border border-line px-16 py-8 text-label text-ink-2 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-bg'
 
 // The text estimate (/food/describe, M3-10): a meal described in a sentence,
 // estimated by the AI into the same confirm list as a photo. The AI may ask up
@@ -183,8 +182,9 @@ export function TextEstimate() {
 
   return (
     <div className="flex flex-col gap-20">
-      <h1 className="text-title">{t('title')}</h1>
-      <LogDayNote day={logDay} />
+      <PageHeader title={t('title')}>
+        <LogDayNote day={logDay} />
+      </PageHeader>
       <ChoiceGroup
         label={tEstimate('mealType')}
         options={mealTypeSchema.options}

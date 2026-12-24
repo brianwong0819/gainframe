@@ -8,6 +8,7 @@ import { habitFoods, logMeal } from '@/db/food'
 import { useLiveQuery } from '@/db/use-live-query'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { Pressable } from '@/ui/pressable'
+import { Group } from '@/ui/group'
 
 const readFrequent = () =>
   habitFoods(db, toLocalDate(new Date().toISOString(), deviceTimeZone())).then((foods) =>
@@ -45,8 +46,7 @@ export function FrequentFoods({ onLogged }: { onLogged: (mealId: string, name: s
   const foods = useLiveQuery(readFrequent)
   if (foods === undefined || foods.length === 0) return null
   return (
-    <section className="flex flex-col gap-8">
-      <h2 className="text-label text-ink-3">{t('frequent')}</h2>
+    <Group heading={t('frequent')}>
       <ul className="flex gap-8 overflow-x-auto">
         {foods.map((food) => (
           <li key={food.name} className="shrink-0">
@@ -67,6 +67,6 @@ export function FrequentFoods({ onLogged }: { onLogged: (mealId: string, name: s
           </li>
         ))}
       </ul>
-    </section>
+    </Group>
   )
 }

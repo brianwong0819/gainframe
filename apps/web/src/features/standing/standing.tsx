@@ -178,7 +178,7 @@ function HowCompared({ standing, unit }: { standing: PlacedStanding; unit: Weigh
         onClick={() => {
           setOpen(!open)
         }}
-        className="flex w-full items-center justify-between gap-12 py-12 text-left text-label font-semibold text-ink-2"
+        className="flex min-h-tap w-full items-center justify-between gap-12 py-12 text-left text-label font-semibold text-ink-2"
       >
         {t('how')}
         <motion.span

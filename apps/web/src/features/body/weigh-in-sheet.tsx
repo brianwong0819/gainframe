@@ -109,7 +109,7 @@ export function WeighInSheet({
         {scan === null ? (
           <Pressable
             onClick={openScan}
-            className="flex items-center justify-between gap-12 rounded-group bg-surface px-16 py-12 text-left"
+            className="flex items-center justify-between gap-12 rounded-group bg-sunk px-16 py-12 text-left"
           >
             <span className="text-body text-ink">{t('addScan')}</span>
             <span className="flex items-center gap-8 text-label text-ink-3">
@@ -125,7 +125,7 @@ export function WeighInSheet({
                 onClick={() => {
                   setScan(null)
                 }}
-                className="-my-8 py-8 text-label text-ink-2"
+                className="tap-area text-label text-ink-2"
               >
                 {t('removeScan')}
               </Pressable>

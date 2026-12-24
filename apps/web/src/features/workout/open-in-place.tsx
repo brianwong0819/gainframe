@@ -43,6 +43,6 @@ export class OpenInPlace extends Component<OpenInPlaceProps> {
   }
 
   override render() {
-    return <div className="flex flex-col gap-12">{this.props.children}</div>
+    return <div className="flex flex-col gap-8">{this.props.children}</div>
   }
 }

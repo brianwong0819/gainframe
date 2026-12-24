@@ -4,12 +4,10 @@ import { useId } from 'react'
 
 import { Pressable } from './pressable'
 import { SegmentedControl } from './segmented-control'
+import { chipClass } from './chip'
 
 // Up to this many options sit side by side as segments; more wrap as chips.
 const SEGMENTS_MAX = 4
-
-const chipClass =
-  'rounded-full border border-line px-16 py-8 text-label text-ink-2 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-bg'
 
 // A labelled choice of which exactly one is picked: segments for 2 to 4 options,
 // chips for a longer list ("Selection controls" in docs/design-system.md).

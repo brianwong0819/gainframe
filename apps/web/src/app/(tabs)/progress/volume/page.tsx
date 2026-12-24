@@ -6,7 +6,7 @@ import { useState } from 'react'
 
 import { MuscleSection } from '@/features/progress/muscle-section'
 import { WeeklyVolume } from '@/features/progress/weekly-volume'
-import { BackLink } from '@/ui/back-link'
+import { PageHeader } from '@/ui/page-header'
 
 // Training volume ("Progress charts" and "Muscle map" in
 // docs/design/progress.md): the weekly bars, then the muscle section, which
@@ -21,10 +21,7 @@ export default function VolumePage() {
   } | null>(null)
   return (
     <main className="flex flex-col gap-20">
-      <header className="flex flex-col gap-8">
-        <BackLink href="/progress" label={tProgress('title')} />
-        <h1 className="text-title">{t('title')}</h1>
-      </header>
+      <PageHeader back={{ href: '/progress', label: tProgress('title') }} title={t('title')} />
       <WeeklyVolume
         selected={selected?.index ?? null}
         onSelect={(index, week) => {

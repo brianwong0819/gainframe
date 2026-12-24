@@ -31,6 +31,7 @@ import { type EncodedPhoto, encodePhoto, pendingPhoto, setPendingPhoto } from '.
 import { PhotoPicker } from './photo-picker'
 import { requestPhotoEstimate } from './photo-request'
 import { dayHash, LogDayNote } from './log-day'
+import { PageHeader } from '@/ui/page-header'
 
 type Phase =
   | { kind: 'estimating' }
@@ -124,7 +125,7 @@ function NewPhotoEstimate() {
   if (photo === null) {
     return (
       <div className="flex flex-col gap-20">
-        <h1 className="text-title">{t('title')}</h1>
+        <PageHeader title={t('title')} />
         <div className="flex flex-col gap-4">
           <p className="text-body text-ink-2">{t('noPhoto')}</p>
           <p className="text-label text-ink-3">{t('photoTip')}</p>
@@ -258,7 +259,7 @@ function KeptPhotoEstimate({ id }: { id: string }) {
   if (row === null) {
     return (
       <div className="flex flex-col gap-20">
-        <h1 className="text-title">{t('title')}</h1>
+        <PageHeader title={t('title')} />
         <p className="text-body text-ink-2">{t('keptGone')}</p>
       </div>
     )
@@ -332,11 +333,9 @@ function PhotoEstimateView({
   const tFood = useTranslations('food')
   return (
     <div className="flex flex-col gap-20">
-      <header className="flex items-start justify-between gap-12">
-        <h1 className="text-title">{t('title')}</h1>
-        {phase.kind !== 'estimating' && headerAction}
-      </header>
-      <LogDayNote day={day} />
+      <PageHeader title={t('title')} action={phase.kind !== 'estimating' && headerAction}>
+        <LogDayNote day={day} />
+      </PageHeader>
       <div className="relative aspect-video overflow-hidden rounded-group bg-sunk">
         {previewUrl !== null && (
           <div

@@ -57,7 +57,7 @@ export function Toast({
             <span className="min-w-0 truncate text-label">{toast.message}</span>
             <Pressable
               onClick={onAction}
-              className="shrink-0 rounded-full px-16 py-12 text-label font-semibold text-bg"
+              className="min-h-tap shrink-0 rounded-full px-16 py-12 text-label font-semibold text-bg"
             >
               {actionLabel}
             </Pressable>

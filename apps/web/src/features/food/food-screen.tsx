@@ -32,6 +32,7 @@ import { setPendingPhoto } from './photo'
 import { PhotoPicker } from './photo-picker'
 import { TARGETS_HASH } from './targets-link'
 import { TargetsSheet } from './targets-sheet'
+import { PageHeader } from '@/ui/page-header'
 
 const readTargets = () => currentTargets(db)
 
@@ -96,18 +97,16 @@ export function FoodScreen() {
   )
   return (
     <main className="flex flex-col gap-20">
-      <header className="flex items-center justify-between gap-12">
-        <div className="flex flex-col gap-4">
-          <h1 className="text-title">{t('title')}</h1>
-          <p className="text-label text-ink-3">
-            {date === today ? t('today') : formatDay(date, locale)}
-          </p>
-        </div>
-        <div className="flex">
-          {dayButton(-1, t('previousDay'), false)}
-          {dayButton(1, t('nextDay'), date >= today)}
-        </div>
-      </header>
+      <PageHeader
+        title={t('title')}
+        line={date === today ? t('today') : formatDay(date, locale)}
+        action={
+          <div className="flex">
+            {dayButton(-1, t('previousDay'), false)}
+            {dayButton(1, t('nextDay'), date >= today)}
+          </div>
+        }
+      />
       {day !== undefined && targets !== undefined && aiAccess !== undefined && (
         <>
           <SettleGate ready={keptRows !== undefined}>

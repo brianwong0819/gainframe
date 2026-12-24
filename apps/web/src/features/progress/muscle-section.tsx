@@ -128,7 +128,7 @@ function MuscleSectionView({
   const zoneOf = (muscle: TrainedMuscle) => muscleZone(volume[muscle].sets, direct.has(muscle))
 
   return (
-    <section aria-labelledby="muscles-heading" className="flex flex-col gap-12">
+    <section aria-labelledby="muscles-heading" className="flex flex-col gap-8">
       <div className="flex items-baseline justify-between gap-12">
         <h2 id="muscles-heading" className="text-section">
           {t('heading')}
@@ -143,7 +143,7 @@ function MuscleSectionView({
       {weekPicked && (
         <Pressable
           onClick={onReset}
-          className="-mt-4 self-start py-8 text-label font-semibold text-accent"
+          className="tap-area self-start text-label font-semibold text-accent"
         >
           {t('backToRecent')}
         </Pressable>
