@@ -45,6 +45,72 @@ test('a done exercise shows its best set and passes the "done" filter', async ({
   await expect(page.getByText('这个筛选下还没有练过的动作。')).toBeVisible()
 })
 
+// M1-26: adding an exercise starts from the user's own, not from the library's
+// first chest press.
+test('the picker lists the exercises already trained first, narrowed by muscle', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: '看示例数据' }).click()
+  await expect(page.getByTestId('demo-notice')).toBeVisible()
+  await page.goto('/workout')
+  await page.getByRole('button', { name: '空白训练' }).click()
+  await expect(page).toHaveURL(/\/workout\/session\/?$/)
+
+  const picker = page.getByRole('dialog', { name: '添加动作' })
+  const yours = picker.getByRole('list', { name: '你练过的' }).getByRole('listitem')
+  const others = picker.getByRole('list', { name: '其他动作' }).getByRole('listitem')
+  await page.getByRole('button', { name: '添加动作' }).click()
+  await expect(others.first()).toBeVisible()
+  const trained = await yours.count()
+  expect(trained).toBeGreaterThan(3)
+
+  await picker.getByRole('button', { name: '背', exact: true }).click()
+  await expect(others.filter({ hasNotText: '背' })).toHaveCount(0)
+  await expect(yours.filter({ hasNotText: '背' })).toHaveCount(0)
+  const name = await yours.first().locator('span').first().innerText()
+  await yours.first().getByRole('button').click()
+  await expect(picker).toBeHidden()
+  await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
+
+  // Now in the workout, it has moved to its place in the library.
+  await page.getByRole('button', { name: '添加动作' }).click()
+  await expect(yours).toHaveCount(trained - 1)
+  await expect(yours.filter({ hasText: name })).toHaveCount(0)
+  await expect(others.filter({ hasText: name }).first()).toBeVisible()
+  await picker.getByRole('searchbox').fill('杠铃卧推')
+  await expect(yours).toHaveCount(0)
+  await expect(
+    picker.getByRole('list', { name: '动作' }).getByRole('listitem').first(),
+  ).toContainText('杠铃卧推')
+})
+
+test('a plan day adds from the same list, without the exercises it already has', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: '看示例数据' }).click()
+  await expect(page.getByTestId('demo-notice')).toBeVisible()
+  await page.goto('/workout/plans')
+  await page.getByRole('link', { name: /天循环/ }).click()
+  await page.getByRole('button', { name: '添加动作' }).first().click()
+  const dialog = page.getByRole('dialog')
+  const yours = dialog.getByRole('list', { name: '你练过的' }).getByRole('listitem')
+  await expect(yours.filter({ hasText: '高位下拉' })).toHaveCount(1)
+  // Day A holds the squat.
+  await expect(yours.filter({ hasText: '杠铃深蹲' })).toHaveCount(0)
+})
+
+test('before any training the picker is the plain library', async ({ page }) => {
+  await page.goto('/workout')
+  await page.getByRole('button', { name: '开始训练' }).click()
+  await page.getByRole('button', { name: '添加动作' }).click()
+  const picker = page.getByRole('dialog', { name: '添加动作' })
+  await expect(picker.getByRole('list', { name: '动作' })).toBeVisible()
+  await expect(picker.getByText('你练过的')).toHaveCount(0)
+  await expect(picker.getByText('其他动作')).toHaveCount(0)
+})
+
 // M1-16: a search that finds nothing offers the AI lookup to members of the AI
 // group only. This build has no API, so the lookup ends with the sign-in line;
 // the answers are covered by the endpoint's tests and `lookupDraft`.

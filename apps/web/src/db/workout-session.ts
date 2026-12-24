@@ -10,6 +10,7 @@ import {
   exerciseLogType,
   fromKg,
   inLighterWeek,
+  lastTrained,
   leadingWarmUps,
   lighterSets,
   linkWithNext,
@@ -715,21 +716,15 @@ export function createWorkoutSession(
       const library = [...BUILT_IN_EXERCISES, ...own.filter(live)].filter(
         ({ muscle }) => muscle === exercise.muscle,
       )
-      const lastTrained = new Map<string, string>()
-      await db.workoutSets
+      const sets = await db.workoutSets
         .where('exerciseId')
         .anyOf(library.map(({ id }) => id))
-        .filter(live)
-        .each(({ exerciseId, completedAt }) => {
-          if (completedAt !== null && completedAt > (lastTrained.get(exerciseId) ?? '')) {
-            lastTrained.set(exerciseId, completedAt)
-          }
-        })
+        .toArray()
       const offered = swapCandidates({
         exercise,
         library,
         inWorkout: new Set((await liveSlots(workout.id)).map(({ exerciseId }) => exerciseId)),
-        lastTrained,
+        lastTrained: lastTrained(sets.filter(live)),
       })
       const options: SwapOption[] = []
       for (const candidate of offered) {

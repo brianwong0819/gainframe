@@ -301,6 +301,13 @@ export function PlanEditor({ state }: { state: PlanState }) {
         {sheet?.kind === 'picker' && sheetDay && (
           <PlanExercisePicker
             day={sheetDay}
+            taken={
+              new Set(
+                days
+                  .find(({ day }) => day.id === sheetDay.id)
+                  ?.items.map(({ exerciseId }) => exerciseId),
+              )
+            }
             picked={sheet.picked}
             onPick={(picked) => {
               setSheet({ ...sheet, picked })

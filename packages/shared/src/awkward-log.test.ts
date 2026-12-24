@@ -630,6 +630,15 @@ describe('the history', () => {
     }
   })
 
+  check(['lastTrained'], 'knows when each exercise with a best set was last trained', () => {
+    const last = shared.lastTrained(all.sets)
+    expect([...last.keys()].sort()).toEqual([...shared.bestSets(all.sets).keys()].sort())
+    for (const { exerciseId, completedAt, kind } of all.sets) {
+      if (completedAt === null || kind === 'warmup') continue
+      expect((last.get(exerciseId) ?? '') >= completedAt).toBe(true)
+    }
+  })
+
   check(
     ['compareSummaries'],
     'compares slots of an exercise with their like, or the heaviest',

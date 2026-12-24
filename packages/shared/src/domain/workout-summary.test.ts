@@ -6,6 +6,7 @@ import { estimateOneRepMax, type LoadRules, type RecordKind } from './workout.ts
 import {
   bestSets,
   compareSummaries,
+  lastTrained,
   summarizeHistory,
   strengthHistory,
   summarizeWorkout,
@@ -415,6 +416,41 @@ describe('bestSets', () => {
 
   it('has no entry for an exercise with only warm-ups', () => {
     expect(bestSets([set({ weightKg: 40, reps: 10, kind: 'warmup' })]).has(BENCH)).toBe(false)
+  })
+})
+
+describe('lastTrained', () => {
+  it('gives the latest set of each exercise, whatever the order of the sets', () => {
+    const last = lastTrained([
+      set({ id: 'a', weightKg: 60, reps: 8, completedAt: '2026-11-05T10:10:00.000Z' }),
+      set({ id: 'b', weightKg: 60, reps: 8, completedAt: '2026-11-12T10:10:00.000Z' }),
+      set({ id: 'c', weightKg: 60, reps: 8, completedAt: '2026-11-08T10:10:00.000Z' }),
+      set({
+        id: 'd',
+        exerciseId: DIP,
+        weightKg: 0,
+        reps: 8,
+        completedAt: '2026-11-08T10:20:00.000Z',
+      }),
+    ])
+    expect([...last]).toEqual([
+      [BENCH, '2026-11-12T10:10:00.000Z'],
+      [DIP, '2026-11-08T10:20:00.000Z'],
+    ])
+  })
+
+  it('leaves out warm-ups and sets not done', () => {
+    const last = lastTrained([
+      set({
+        id: 'a',
+        weightKg: 60,
+        reps: 8,
+        kind: 'warmup',
+        completedAt: '2026-11-05T10:10:00.000Z',
+      }),
+      set({ id: 'b', exerciseId: DIP, weightKg: 0, reps: 8, completedAt: null }),
+    ])
+    expect(last.size).toBe(0)
   })
 })
 
