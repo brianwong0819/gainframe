@@ -862,7 +862,7 @@
     "portionKcal": "kcal",
     "addFood": "Add to meal",
     "mine": "My foods",
-    "edit": "Edit {name}",
+    "amount": "How much {name}",
     "edited": "Edited"
   },
   "estimate": {
@@ -1038,7 +1038,12 @@
     "restore": "Restore the original figures",
     "restoreConfirm": "Tap again to restore",
     "delete": "Delete this food",
-    "deleteConfirm": "Tap again to delete"
+    "deleteConfirm": "Tap again to delete",
+    "back": "Back",
+    "pickServing": "Serving",
+    "add": "Add to meal",
+    "update": "Update meal",
+    "editHint": "Its name, servings and figures, from now on"
   },
   "calculator": {
     "back": "Daily targets",

@@ -29,12 +29,14 @@ import { Pressable } from '@/ui/pressable'
 import { useHydrated } from '@/ui/use-hydrated'
 
 import { useAiAccess } from './ai-access'
+import { AmountSheet, type FoodAmount } from './amount-sheet'
 import { setPendingText } from './describe'
-import { FoodSheet, type FoodToEdit } from './food-sheet'
+import type { FoodToEdit } from './food-form'
 import { loadFoodTable } from './food-table'
 import { dayHash, LogDayNote, useLogDay } from './log-day'
 import { type NewFood, NewFoodSheet } from './new-food-sheet'
 
+// `food` is one portion, and `count` how many of it were eaten.
 interface Pick {
   food: NewFood
   count: number
@@ -77,7 +79,6 @@ const toEdit = (food: LibraryFood): FoodToEdit => ({
 
 // A food known only from logged meals, edited as a new own food of that name.
 const pastToEdit = (food: NewFood): FoodToEdit => ({
-  key: `past ${key(food.name)}`,
   origin: 'past',
   target: { id: null, tableId: null },
   source: null,
@@ -88,9 +89,10 @@ const pastToEdit = (food: NewFood): FoodToEdit => ({
 
 // The manual screen (/food/add): the user's saved foods and edits, the
 // frequent and recent lists, and for a search the bundled food table's matches,
-// chosen with plus and minus in portions. A tap on a food's name opens its
-// sheet to edit it (M3-12); a new food typed from a label is saved to the
-// library. The meal is written when it is saved.
+// chosen with plus and minus in portions. A tap on a food opens the sheet that
+// takes how much of it was eaten (M3-16) and leads to editing the food (M3-12);
+// a new food typed from a label is saved to the library. The meal is written
+// when it is saved.
 export function ManualEntry() {
   const t = useTranslations('manual')
   const tDescribe = useTranslations('describe')
@@ -102,7 +104,7 @@ export function ManualEntry() {
   const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 })
   const foods = useLiveQuery(readFoods)
   const saved = useLiveQuery(readSaved)
-  const [editing, setEditing] = useState<FoodToEdit | null>(null)
+  const [measuring, setMeasuring] = useState<(FoodAmount & { source: MealItemSource }) | null>(null)
   const [mealType, setMealType] = useState<MealType>(() => mealTypeAt(new Date().getHours()))
   // The prerendered page was built at another hour, so it shows no meal type as picked.
   const hydrated = useHydrated()
@@ -158,8 +160,11 @@ export function ManualEntry() {
     router.push(`/food${dayHash(logDay)}`)
   }
 
-  const row = (food: NewFood, source: MealItemSource, edit: FoodToEdit) => {
-    const count = picks.get(key(food.name))?.count ?? 0
+  const row = (usual: NewFood, source: MealItemSource, edit: FoodToEdit) => {
+    const pick = picks.get(key(usual.name))
+    const count = pick?.count ?? 0
+    // Once chosen, the row shows the portion that was chosen.
+    const food = pick?.food ?? usual
     const portion = {
       grams: whole.format(food.grams),
       protein: whole.format(food.proteinG),
@@ -168,9 +173,14 @@ export function ManualEntry() {
     return (
       <li key={key(food.name)} className="flex items-center justify-between gap-12 py-8">
         <Pressable
-          aria-label={t('edit', { name: food.name })}
+          aria-label={t('amount', { name: food.name })}
           onClick={() => {
-            setEditing(edit)
+            setMeasuring({
+              food,
+              chosenGrams: count > 0 ? food.grams * count : null,
+              edit,
+              source,
+            })
           }}
           className="flex min-w-0 flex-1 flex-col items-start text-left"
         >
@@ -395,12 +405,17 @@ export function ManualEntry() {
           )
         }}
       />
-      <FoodSheet
-        food={editing}
+      <AmountSheet
+        amount={measuring}
         onClose={() => {
-          setEditing(null)
+          setMeasuring(null)
         }}
-        onSaved={(name) => {
+        onChoose={(food) => {
+          if (measuring === null || food.grams === measuring.chosenGrams) return
+          const { source } = measuring
+          setPicks((current) => new Map(current).set(key(food.name), { food, count: 1, source }))
+        }}
+        onEdited={(name) => {
           setPicks((current) => {
             const next = new Map(current)
             next.delete(key(name))
