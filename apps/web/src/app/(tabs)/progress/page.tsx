@@ -1,8 +1,7 @@
 'use client'
 
-import { type LocalDate, toLocalDate } from '@gainframe/shared'
 import { useTranslations } from 'next-intl'
-import { type ReactNode, useState } from 'react'
+import { type ReactNode } from 'react'
 
 import { JourneyCard } from '@/features/journey/journey-card'
 import { KnownRow } from '@/features/known/known-row'
@@ -14,7 +13,7 @@ import { StrengthCard } from '@/features/progress/strength-card'
 import { VolumeCard } from '@/features/progress/volume-card'
 import { WeightSummary } from '@/features/progress/weight-summary'
 import { StandingRows } from '@/features/standing/standing-rows'
-import { deviceTimeZone } from '@/i18n/time-zone'
+import { useToday } from '@/i18n/use-today'
 import { PageHeader } from '@/ui/page-header'
 import { SettleGate } from '@/ui/settle-gate'
 
@@ -30,7 +29,7 @@ import { SettleGate } from '@/ui/settle-gate'
 export default function ProgressPage() {
   const t = useTranslations('progress')
   const tToday = useTranslations('today')
-  const [today] = useState<LocalDate>(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
+  const today = useToday()
   return (
     <main className="flex flex-col gap-20">
       <PageHeader back={{ href: '/', label: tToday('title') }} title={t('title')} />

@@ -1,12 +1,11 @@
 'use client'
 
-import { toLocalDate } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
-import { useState } from 'react'
 
 import { lighterWeeks } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 import { deviceTimeZone } from '@/i18n/time-zone'
+import { useToday } from '@/i18n/use-today'
 import { Button } from '@/ui/button'
 import { Sheet } from '@/ui/sheet'
 
@@ -33,7 +32,7 @@ export function LighterWeekSheet({ open, onClose }: { open: boolean; onClose: ()
 function Offer({ onStarted }: { onStarted: () => void }) {
   const t = useTranslations('lighterWeek')
   const locale = useLocale()
-  const [today] = useState(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
+  const today = useToday()
   const next = useLiveQuery(loadNext)
   return (
     <div className="flex flex-col gap-16">

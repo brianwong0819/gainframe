@@ -1,19 +1,12 @@
 'use client'
 
-import {
-  domainConfig,
-  type LocalDate,
-  muscleHeat,
-  type PlanSetAdvice,
-  toLocalDate,
-  TRAINED_MUSCLES,
-} from '@gainframe/shared'
+import { domainConfig, muscleHeat, type PlanSetAdvice, TRAINED_MUSCLES } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 import { useCallback, useState } from 'react'
 
 import { useLiveQuery } from '@/db/use-live-query'
 import { MuscleMap } from '@/features/exercises/muscle-map'
-import { deviceTimeZone } from '@/i18n/time-zone'
+import { useToday } from '@/i18n/use-today'
 import { ButtonLink } from '@/ui/button'
 import { Pressable } from '@/ui/pressable'
 import { Verdict } from '@/ui/verdict'
@@ -36,7 +29,7 @@ export function PlanFitCard({ planId, onApply }: { planId: string; onApply: Appl
   const tMuscles = useTranslations('progress.muscles')
   const locale = useLocale()
   const formatSets = useSetsFormat()
-  const [today] = useState<LocalDate>(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
+  const today = useToday()
   const [open, setOpen] = useState(false)
   const read = useCallback(() => readPlanFit(today, planId), [today, planId])
   const result = useLiveQuery(read)

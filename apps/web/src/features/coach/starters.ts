@@ -1,8 +1,7 @@
 'use client'
 
-import { type LocalDate, toLocalDate } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
-import { useCallback, useState } from 'react'
+import { useCallback } from 'react'
 
 import { db } from '@/db/client'
 import { foodDay } from '@/db/food'
@@ -11,7 +10,7 @@ import { useLiveQuery } from '@/db/use-live-query'
 import { exerciseName } from '@/features/exercises/library'
 import { lifts } from '@/features/progress/lifts'
 import { useStrengthData } from '@/features/progress/use-strength'
-import { deviceTimeZone } from '@/i18n/time-zone'
+import { useToday } from '@/i18n/use-today'
 
 const STARTERS_MAX = 3
 
@@ -24,7 +23,7 @@ const STARTERS_MAX = 3
 export function useStarterQuestions(): string[] | undefined {
   const t = useTranslations('coach.starters')
   const locale = useLocale()
-  const [today] = useState<LocalDate>(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
+  const today = useToday()
   const strength = useStrengthData()
   const readGap = useCallback(async () => {
     const [day, targets] = await Promise.all([foodDay(db, today), currentTargets(db)])

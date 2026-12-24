@@ -8,17 +8,15 @@ import {
   type LocalDate,
   type MuscleVolume,
   muscleVolume,
-  toLocalDate,
   type TrainedMuscle,
   trainedDirectly,
   withoutWarmUps,
 } from '@gainframe/shared'
-import { useState } from 'react'
 
 import { db } from '@/db/client'
 import { completedSets, liveRows } from '@/db/live-rows'
 import { useLiveQuery } from '@/db/use-live-query'
-import { deviceTimeZone } from '@/i18n/time-zone'
+import { useToday } from '@/i18n/use-today'
 
 // Live workouts, completed sets other than warm-ups, and the user's own exercises.
 export const readMuscleData = async () => {
@@ -53,7 +51,7 @@ export interface MuscleWeek {
 export function useMuscleWeek(
   week: { from: LocalDate; to: LocalDate } | null = null,
 ): MuscleWeek | undefined {
-  const [today] = useState<LocalDate>(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
+  const today = useToday()
   const data = useLiveQuery(readMuscleData)
   if (data === undefined) return undefined
 

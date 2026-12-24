@@ -1,10 +1,8 @@
 'use client'
 
-import { type LocalDate, toLocalDate } from '@gainframe/shared'
 import { useTranslations } from 'next-intl'
-import { useState } from 'react'
 
-import { deviceTimeZone } from '@/i18n/time-zone'
+import { useToday } from '@/i18n/use-today'
 import { Chevron } from '@/ui/chevron'
 import { PressableLink } from '@/ui/pressable'
 
@@ -17,7 +15,7 @@ import { type JourneyView, useJourney } from './use-journey'
  * celebration. Nothing when the workout reached none.
  */
 export function WorkoutMilestones({ workoutId }: { workoutId: string }) {
-  const [today] = useState<LocalDate>(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
+  const today = useToday()
   const view = useJourney(today)
   if (view === undefined || view === null) return null
   return <MilestoneLine view={view} workoutId={workoutId} />

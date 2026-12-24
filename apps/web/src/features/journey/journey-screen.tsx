@@ -1,12 +1,10 @@
 'use client'
 
-import { type LocalDate, toLocalDate } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
-import { useState } from 'react'
 
 import { formatShortDay } from '@/features/history/dates'
 import { KnownRow } from '@/features/known/known-row'
-import { deviceTimeZone } from '@/i18n/time-zone'
+import { useToday } from '@/i18n/use-today'
 import { ButtonLink } from '@/ui/button'
 import { RollingNumber } from '@/ui/rolling-number'
 
@@ -29,7 +27,7 @@ export function JourneyScreen() {
   const t = useTranslations('journey')
   const locale = useLocale()
   const arrived = useArrived()
-  const [today] = useState<LocalDate>(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
+  const today = useToday()
   const view = useJourney(today)
   if (view === undefined) return null
 

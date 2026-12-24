@@ -5,9 +5,7 @@ import {
   compositionChange,
   dailyWeights,
   rateStatus,
-  type LocalDate,
   targetRange,
-  toLocalDate,
   weeklyAverages,
   weeklyRate,
   weighInsNeeded,
@@ -21,7 +19,7 @@ import { db } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 import { WeighInButton } from '@/features/body/weigh-in-button'
 import { formatShortDay } from '@/features/history/dates'
-import { deviceTimeZone } from '@/i18n/time-zone'
+import { useToday } from '@/i18n/use-today'
 import { SegmentedControl } from '@/ui/segmented-control'
 import { SettleGate } from '@/ui/settle-gate'
 
@@ -65,7 +63,7 @@ export function WeightProgress() {
     maximumFractionDigits: 2,
     signDisplay: 'exceptZero',
   })
-  const [today] = useState<LocalDate>(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
+  const today = useToday()
   const [picked, setPicked] = useState<Range | null>(null)
   const [ranged, setRanged] = useState(false)
   const data = useLiveQuery(readWeight)

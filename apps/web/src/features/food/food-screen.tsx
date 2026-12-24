@@ -1,6 +1,6 @@
 'use client'
 
-import { addDays, type LocalDate, toLocalDate } from '@gainframe/shared'
+import { addDays, type LocalDate } from '@gainframe/shared'
 import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { useCallback, useState } from 'react'
@@ -10,7 +10,7 @@ import { foodDay } from '@/db/food'
 import { pendingPhotosOn } from '@/db/pending-photos'
 import { currentTargets } from '@/db/profile'
 import { useLiveQuery } from '@/db/use-live-query'
-import { deviceTimeZone } from '@/i18n/time-zone'
+import { useToday } from '@/i18n/use-today'
 import { Chevron } from '@/ui/chevron'
 import { buttonClass, ButtonLink } from '@/ui/button'
 import { Pressable } from '@/ui/pressable'
@@ -48,14 +48,16 @@ export function FoodScreen() {
   const locale = useLocale()
   const router = useRouter()
   const openPage = useOpenPage()
-  const [today] = useState(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
-  const [date, setDate] = useState<LocalDate>(today)
+  const today = useToday()
+  // The earlier day the user chose; null follows today, past midnight too.
+  const [chosen, setChosen] = useState<LocalDate | null>(null)
+  const date = chosen ?? today
   const hashDay = useLogDay()
   // The day in the URL is applied once per change, then the arrows step on.
   const [openedDay, setOpenedDay] = useState<LocalDate | null | undefined>(undefined)
   if (hashDay !== openedDay) {
     setOpenedDay(hashDay)
-    if (hashDay !== undefined) setDate(hashDay ?? today)
+    if (hashDay !== undefined) setChosen(hashDay)
   }
   // `/food#targets` opens the targets sheet; closing it drops the fragment, so
   // coming back to this entry does not open it again.
@@ -79,7 +81,8 @@ export function FoodScreen() {
     setLogged(null)
   }, [])
   const step = (days: number) => {
-    setDate((current) => addDays(current, days))
+    const next = addDays(date, days)
+    setChosen(next < today ? next : null)
   }
   const dayButton = (days: -1 | 1, label: string, disabled: boolean) => (
     <Pressable

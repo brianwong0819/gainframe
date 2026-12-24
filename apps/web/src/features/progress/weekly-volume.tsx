@@ -1,13 +1,6 @@
 'use client'
 
-import {
-  averageFullWeeks,
-  type LocalDate,
-  toLocalDate,
-  type WeekVolume,
-  weeklyVolume,
-  loadRules,
-} from '@gainframe/shared'
+import { averageFullWeeks, type WeekVolume, weeklyVolume, loadRules } from '@gainframe/shared'
 import { motion } from 'motion/react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
@@ -16,7 +9,7 @@ import { db } from '@/db/client'
 import { completedSets, liveRows } from '@/db/live-rows'
 import { useLiveQuery } from '@/db/use-live-query'
 import { formatShortDay } from '@/features/history/dates'
-import { deviceTimeZone } from '@/i18n/time-zone'
+import { useToday } from '@/i18n/use-today'
 import { fade } from '@/ui/motion'
 import { useWidth } from '@/ui/plot'
 import { Pressable } from '@/ui/pressable'
@@ -61,7 +54,7 @@ export function WeeklyVolume({
 }) {
   const t = useTranslations('progress.weekly')
   const locale = useLocale()
-  const [today] = useState<LocalDate>(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
+  const today = useToday()
   const [measure, setMeasure] = useState<Measure>('sets')
   const [switched, setSwitched] = useState(false)
   const [box, width] = useWidth()

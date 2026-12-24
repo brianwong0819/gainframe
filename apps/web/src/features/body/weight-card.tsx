@@ -2,12 +2,10 @@
 
 import {
   dailyWeights,
-  type LocalDate,
   type Phase,
   rateStatus,
   type RateStatus,
   targetRate,
-  toLocalDate,
   type WeeklyRate,
   weeklyRate,
   weighInsNeeded,
@@ -15,12 +13,11 @@ import {
 } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 import Link from 'next/link'
-import { useState } from 'react'
 
 import { weightData } from '@/db/body-metrics'
 import { db } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
-import { deviceTimeZone } from '@/i18n/time-zone'
+import { useToday } from '@/i18n/use-today'
 import { Verdict, type VerdictTone } from '@/ui/verdict'
 
 import { WeighInButton } from './weigh-in-button'
@@ -85,7 +82,7 @@ export function WeightCard() {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   })
-  const [today] = useState<LocalDate>(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
+  const today = useToday()
   const data = useLiveQuery(readWeight)
   if (data === undefined) return null
 

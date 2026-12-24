@@ -8,9 +8,7 @@ import {
   type FactUse,
   formatClock,
   type LearnedFact,
-  type LocalDate,
   type PlanRestChange,
-  toLocalDate,
 } from '@gainframe/shared'
 import { motion, useReducedMotion } from 'motion/react'
 import { useLocale, useTranslations } from 'next-intl'
@@ -20,7 +18,7 @@ import { factCorrections, planStore } from '@/db/client'
 import type { AppliedRest } from '@/db/plans'
 import { exerciseName, findLibraryEntry } from '@/features/exercises/library'
 import { formatShortDay, formatTimeOfDay, formatWeekday } from '@/features/history/dates'
-import { deviceTimeZone } from '@/i18n/time-zone'
+import { useToday } from '@/i18n/use-today'
 import { Button } from '@/ui/button'
 import { Chevron } from '@/ui/chevron'
 import { fade, reducedFade, std } from '@/ui/motion'
@@ -446,7 +444,7 @@ function LearningRow({ id, needs }: { id: FactId; needs: FactNeeds }) {
  * know. No model is called.
  */
 export function KnownScreen() {
-  const [today] = useState<LocalDate>(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
+  const today = useToday()
   const view = useKnown(today)
   if (view === undefined) return null
   return <KnownList view={view} />

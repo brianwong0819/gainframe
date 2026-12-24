@@ -199,6 +199,7 @@ function NewPhotoEstimate() {
       mealType={mealType}
       onMealType={setMealType}
       day={day}
+      startedAt={shot.takenAt}
       headerAction={
         <PhotoPicker
           onPick={retake}
@@ -315,6 +316,7 @@ function PhotoEstimateView({
   problemAction,
   kept,
   day = null,
+  startedAt,
   footer,
 }: {
   previewUrl: string | null
@@ -327,6 +329,7 @@ function PhotoEstimateView({
   kept?: { id: string; takenAt: string }
   // The earlier day a new photo's meal is logged for; null for today.
   day?: LocalDate | null
+  startedAt?: string
   footer?: ReactNode
 }) {
   const t = useTranslations('estimate')
@@ -391,6 +394,7 @@ function PhotoEstimateView({
             )
           }
           {...(kept === undefined ? {} : { kept })}
+          {...(startedAt === undefined ? {} : { startedAt })}
         />
       )}
       {footer}
