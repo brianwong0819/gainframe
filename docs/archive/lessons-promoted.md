@@ -91,3 +91,13 @@ Checked at the review after M3-15 (2026-12-24), covering L-102 to L-106:
 | Dates on a sheet after midnight | L-104 | "React" in `docs/conventions.md` |
 | A rule that leaves rows out is applied by every reader | L-105 | "TypeScript" in `docs/conventions.md` |
 | Repeated foods | L-106 | guarded by `food-table.test.ts` |
+
+Checked at the review after M7-23 (2026-12-24), covering L-107 to L-116:
+
+| Area | Lessons | Now in |
+|---|---|---|
+| State that points at a synced row holds its id | L-107 | "React" in `docs/conventions.md` (guarded in `e2e/plans.spec.ts`) |
+| A finished pull request left open | L-108 | "Project threads" in `docs/working-with-claude.md` and `/start-task` |
+| Taps lost while a page moves or a field closes | L-109, L-112, L-113, L-114 | "React" and "Tests" in `docs/conventions.md` (guarded by `e2e/leave-field.spec.ts` and `e2e/layout-shift.spec.ts`; the sample's load is M7-25) |
+| A video in WebKit | L-110, L-111 | "Tests" in `docs/conventions.md` (guarded by `e2e/about.spec.ts`) |
+| A test that depends on its machine or on chance | L-115, L-116 | "Tests" in `docs/conventions.md` |
