@@ -19,7 +19,7 @@ The batch planned after M8 (M7-15 to M1-18, PRs #387 to #393) is done. Every oth
 
 1. **M7-17 No lost first tap**: done (2026-12-23).
 2. **M8-04 Strength standing on Progress**: done (2026-12-23).
-3. **M5-08 Past weekly reports**: a report disappears for good once a new week starts, although every one is stored.
+3. **M5-08 Past weekly reports**: done (2026-12-24).
 4. **M9-15 Start a lighter week yourself**: the only way in is the advice on a stalled lift, so someone who feels worn out cannot start one.
 5. **M1-19 Heavy and light sets of one lift in a day**: the second slot starts at the first one's weight; and a workout given up after its warm-up moves the plan on.
 6. **M1-20 History keeps its place**: going back from a past workout starts again at the top.
@@ -252,8 +252,9 @@ Checked against the code at the M4 retro (2026-12-03). Three gaps apply to every
   Built so far: (a) PR `m5/06-weekly-report-core`: `weeklySnapshot`, `onTargetDay`, `reportWeekStart` and `hasActivity` (`packages/shared/src/domain/weekly-snapshot.ts`, thresholds in `domainConfig.weeklyReport`); `weeklyReportReplySchema` and `weeklySummaryRowSchema`; prompt `apps/api/prompts/weekly/v1.ts` and `writeWeeklyReport` (`apps/api/src/jobs/weekly.ts`); `loadRules` moved to `packages/shared` for the server job. (b) PR `m5/06-weekly-job`: the `weekly_summaries` table, `runWeeklyJob` (every user with a time zone; the model only for members of `ai`, read with `ListUsersInGroup`; a stored week is skipped, so a manual `{ "job": "weekly" }` run repeats nothing), the schedule `gainframe-<env>-weekly` (Monday 08:00, `Asia/Kuala_Lumpur`), the push "上周总结" that opens Today, and the job helpers shared with the plateau job (`jobs/user-data.ts`, `jobs/server-rows.ts`). `weekly.int.test.ts` checks the session count and on-target days against the tables. (c) PR `m5/06-weekly-card`: `weekly_summaries` is pulled (`pulledRowSchemas`, sync version 14, Dexie version 22); Today's first card shows last week's figures and, for a member of `ai`, the report with the `AI` tag; its × adds a `weeklyReport` dismissal that hides it until next Monday (`e2e/weekly-report.spec.ts`).
 - [ ] **M5-07 Report eval** (built 2026-12-05 in PR `m5/07-report-eval` and tested with the fake provider; ticked after the first real run on bw's computer, which needs the Anthropic key from SSM): fixed snapshots; every reference in generated text resolves to a snapshot field and no number appears outside one.
   Verify: `pnpm eval:summary` passes.
-- [ ] **M5-08 Past weekly reports** (review, 2026-12-23): the reports in `weekly_summaries` stay on the device, but only last week's is ever shown. A page below Progress lists them, newest first, each with its figures and text, using the content of Today's report sheet (M7-18). It is reached from Progress and from that sheet; an account without reports, or a signed-out device, is told when the first one comes and what it needs. No new model call.
+- [x] **M5-08 Past weekly reports** (review, 2026-12-23): the reports in `weekly_summaries` stay on the device, but only last week's is ever shown. A page below Progress lists them, newest first, each with its figures and text, using the content of Today's report sheet (M7-18). It is reached from Progress and from that sheet; an account without reports, or a signed-out device, is told when the first one comes and what it needs. No new model call.
   Verify: an e2e test puts the report away on Today and finds it again by taps; empty, signed-out and sample states in screenshots at 390×844, light and dark.
+  Built (2026-12-24, PR `m5/08-past-reports`): `/progress/reports` (`features/progress/past-reports.tsx`). The first report also needs daily targets, since the weekly job reads the time zone from the profile they create, so the page asks for them. The sample has a report for each of its full weeks.
 
 ## M6 AI coach (weeks 15–16, MVP complete)
 

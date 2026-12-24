@@ -32,6 +32,7 @@
       "weight": "Weight change",
       "noWeight": "—",
       "aiTag": "AI",
+      "past": "Past reports",
       "close": "Close"
     }
   },
@@ -2020,6 +2021,15 @@
     "failed": "The lookup did not work this time. Try again, or create it yourself.",
     "filled": "filled this in from the lookup. Check it before saving.",
     "filledUnsure": "is not sure what this exercise is. Check each field before saving."
+  },
+  "reports": {
+    "title": "Weekly reports",
+    "rowHint": "How each week went, newest first",
+    "signedOut": "Once you sign in, each Monday morning sums up the week before: workouts, days on target and weight change.",
+    "signIn": "Sign in",
+    "noTargets": "Set your daily protein and energy targets first. Each Monday morning then sums up the week before.",
+    "setTargets": "Set targets",
+    "first": "Each week gets a report once it is over. Log one workout or one meal this week, and the first report comes on {date}."
   },
   "known": {
     "title": "What it knows about you",

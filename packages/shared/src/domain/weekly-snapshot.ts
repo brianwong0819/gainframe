@@ -7,6 +7,7 @@ import type { Workout, WorkoutSet } from '../schemas/workout.ts'
 import { type DailyWeight, targetRate } from './body-weight.ts'
 import { foodCheck, proteinMet } from './food-check.ts'
 import { type ExerciseMuscles, muscleVolume, muscleZone, TRAINED_MUSCLES } from './muscle-volume.ts'
+import { toLocalDate } from './local-date.ts'
 import { addDays, type NutritionTotals } from './nutrition.ts'
 import { summarizeWeek, weekDates } from './week.ts'
 import type { WorkoutSummaryEntry } from './workout-summary.ts'
@@ -24,6 +25,20 @@ const mean = (values: readonly number[]) =>
 /** The Monday of the last full week before the week `today` falls in. */
 export function reportWeekStart(today: LocalDate): LocalDate {
   return addDays(weekDates(today)[0] ?? today, -7)
+}
+
+/**
+ * The user's date when the report on the week of `today` is written: the first
+ * run of the weekly job after that week has ended in their zone. The job runs
+ * at one instant for everyone, which is still Sunday in the Americas, so their
+ * report comes with the run a week later.
+ */
+export function reportDate(today: LocalDate, timeZone: string): LocalDate {
+  const nextMonday = addDays(reportWeekStart(today), 14)
+  const dateOfRun = (utcDate: LocalDate) =>
+    toLocalDate(`${utcDate}T${domainConfig.weeklyReport.runsAtUtc}`, timeZone)
+  const first = dateOfRun(nextMonday)
+  return first >= nextMonday ? first : dateOfRun(addDays(nextMonday, 7))
 }
 
 /**

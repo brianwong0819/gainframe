@@ -12,6 +12,7 @@ import {
   type FoodDay,
   hasActivity,
   onTargetDay,
+  reportDate,
   reportWeekStart,
   weeklySnapshot,
 } from './weekly-snapshot.ts'
@@ -157,6 +158,19 @@ describe('reportWeekStart', () => {
     expect(reportWeekStart(date('2026-11-30'))).toBe('2026-11-23')
     expect(reportWeekStart(date('2026-12-06'))).toBe('2026-11-23')
     expect(reportWeekStart(date('2026-11-29'))).toBe('2026-11-16')
+  })
+})
+
+describe('reportDate', () => {
+  it('is the next Monday where the job runs after the week has ended', () => {
+    expect(reportDate(date('2026-11-30'), 'Asia/Kuala_Lumpur')).toBe('2026-12-07')
+    expect(reportDate(date('2026-12-06'), 'Asia/Kuala_Lumpur')).toBe('2026-12-07')
+    expect(reportDate(date('2026-12-06'), 'Europe/London')).toBe('2026-12-07')
+  })
+
+  it('is the run a week later where it is still Sunday when the job runs', () => {
+    expect(reportDate(date('2026-11-30'), 'America/New_York')).toBe('2026-12-13')
+    expect(reportDate(date('2026-12-06'), 'America/New_York')).toBe('2026-12-13')
   })
 })
 

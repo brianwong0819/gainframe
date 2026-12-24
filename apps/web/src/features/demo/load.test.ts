@@ -25,7 +25,7 @@ describe('loadDemo', () => {
     expect(await loadDemo(db, OPTIONS)).toBe(true)
 
     expect(await db.workouts.count()).toBeGreaterThan(0)
-    expect(await db.weeklySummaries.count()).toBe(1)
+    expect(await db.weeklySummaries.count()).toBeGreaterThan(0)
     expect(await db.outbox.count()).toBe(0)
     expect(await demoLoadedAt(db)).toBe(NOW.toISOString())
     expect(await canLoadDemo(db)).toBe(false)

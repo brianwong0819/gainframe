@@ -936,7 +936,14 @@ describe('the list of rules', () => {
   const notRules: readonly (keyof typeof shared)[] = [
     // Dates, times, units and steppers.
     ...(['addDays', 'daysBetween', 'weekDates', 'toLocalDate', 'localHour', 'instantAt'] as const),
-    ...(['dateFormat', 'reportWeekStart', 'toKg', 'fromKg', 'displayWeight'] as const),
+    ...([
+      'dateFormat',
+      'reportDate',
+      'reportWeekStart',
+      'toKg',
+      'fromKg',
+      'displayWeight',
+    ] as const),
     ...(['stepToGrid', 'formatClock', 'clockDigits', 'parseClock', 'stepClock'] as const),
     ...(['distanceUnitFor', 'fromMeters', 'toMeters', 'stepDistance', 'stepLevel'] as const),
     ...(['stepCardioExtra', 'parseCardioExtra', 'nextStepChoice'] as const),

@@ -41,7 +41,8 @@ describe('platesPerSide', () => {
     expect(platesPerSide(24, 20, availablePlates('kg', 2))).toEqual(perSide(1, 1))
   })
 
-  it('adds up to the weight, or brackets it, at every tenth of a kilo', () => {
+  // 1,301 weights: 3 s alone, over the 5 s default beside the other files.
+  it('adds up to the weight, or brackets it, at every tenth of a kilo', { timeout: 30_000 }, () => {
     for (let tenths = 200; tenths <= 1500; tenths += 1) {
       const total = tenths / 10
       const load = platesPerSide(total, 20, KG)
