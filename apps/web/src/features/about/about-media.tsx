@@ -115,3 +115,25 @@ export function AboutClip({
     </div>
   )
 }
+
+/**
+ * The intro film (M7-24), one version for every language and colour scheme.
+ * It has sound, so it plays only when asked, and nothing but its poster
+ * loads before that.
+ */
+export function AboutFilm({ label }: { label: string }) {
+  return (
+    <video
+      aria-label={label}
+      controls
+      playsInline
+      preload="none"
+      poster="/about/film.jpg"
+      width={1920}
+      height={1080}
+      className="about-media"
+    >
+      <source src="/about/film.mp4" type="video/mp4" />
+    </video>
+  )
+}

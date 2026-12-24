@@ -4,6 +4,10 @@ English · [简体中文](README.zh.md)
 
 **[Try the live demo](https://d2qxcxb73g7chq.cloudfront.net/about)**: one tap fills the app with eight weeks of sample data. No account needed.
 
+<a href="https://d2qxcxb73g7chq.cloudfront.net/about/film.mp4"><img src="docs/media/film-poster.jpg" width="820" alt="Play the 49-second film: the name Gainframe beside the app's Today page on a phone"></a>
+
+The film (49 seconds, with sound) follows one line from a scale that will not move to one that does.
+
 Gainframe (积肌) is an offline-first web app for people who find it hard to gain muscle. It keeps training and food in one place, so it can work out the protein still to eat today, the lift that has stalled, and what to change next. It installs to the phone's home screen, in English and Chinese, light and dark.
 
 <table>
