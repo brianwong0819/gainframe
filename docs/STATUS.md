@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M9 is built, M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** none. M7-23 is done and was the last of the "Next batch" of `docs/ROADMAP.md`: next is the review that picks the following batch.
-- **Last updated:** 2026-12-24 (M7-23)
+- **Current task:** none. Next is M1-24, the first of the "Next batch" of `docs/ROADMAP.md`.
+- **Last updated:** 2026-12-24 (review after M7-23)
 
 ## Now
 
@@ -14,7 +14,7 @@ What each task built is in its PR and ROADMAP entry; how it works is in `docs/ar
 - **Built, waiting for bw to tick:** M1-13 field week (ended 2026-11-22 by bw's choice; its open checks are in `docs/checks.md`), M3-03, M3-05, M3-06, M3-08, M3-10, M5-07, M6-01, M6-03 to M6-05, M7-06, M7-07 (its AWS console screenshots), M8-03.
 - **Not started:** M3-09 (photos, bw), M7-08 (needs M3-09). The README's second version (M7-03) waits on the eval runs and real use.
 
-- **Review of 2026-12-24** (after M3-15): every page read on the sample in Chinese and English, light and dark, `main`'s CI runs of two weeks, the open pull requests and the follow-ups below. Today and Progress hold their shape since layout review 4. The longest screen in daily use was the workout page (M1-22); the rest of the findings are the eight tasks of the batch. Dependencies: only patch and minor updates are out, apart from TypeScript 7 (held, see below).
+- **Review of 2026-12-24** (after M7-23): in [archive/retros.md](archive/retros.md). The screens are calm; several marks and figures are correct but say little when they are read, and the batch is mostly about those. TypeScript 7 is still held (see below).
 
 ## Blocked on bw
 
@@ -22,9 +22,6 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 
 ## Follow-ups (noticed, not in scope yet)
 
-- `scripts/about-shots.ts` stopped at the workout card on 2026-12-24: it waits for a "做满" hint, which did not appear in that day's sample workout. The plateau pictures in English were taken without that shot. Have the script pick the plan day that shows a hint before the next full run.
-- Loading the sample moves Today's rows three times in 100 to 500 ms while its cards read their data (L-114), so a tap made at once can be lost. Show the page only when the cards are ready, as a normal launch does.
-- The fun facts on "Since day one" say "1 day(s)" in English; give their units plural forms.
 - The intro film (M7-24) pictures Today, the set panel, the coach's answer and the plan advice card as of 2026-12-24. Its source is outside the repository (bw's project files), so redraw it there when one of those screens changes in a way a viewer would notice.
 - The food table still holds some foods under two spellings, which the name check (M3-15) cannot see: Capati and Chapati, Dosai and Thosai, Sapodilla and Chiku, and the MyFCD and Singapore versions of mee goreng, mee bandung, nasi minyak and paru goreng. Decide each by hand; the Singapore hawker versions may be worth keeping as their own dishes.
 - The plate sizes (M1-18) are fixed in `domainConfig.plates`. If bw's gym lacks the 15 kg plate or loads with 25 kg ones, make the set a setting.
