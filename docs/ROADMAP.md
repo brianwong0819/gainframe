@@ -23,7 +23,7 @@ The batch planned after M7-23 (M1-24 to M1-29, M3-16, M4-19, M7-25; PRs #427 to 
 4. **M4-21 Close to the protein target counts** (done 2026-12-24): 112 g of 115 g reads as a missed day.
 5. **M7-26 One kind of button** (done 2026-12-24): the same action is a pill, a rounded bar, blue or black, depending on the page.
 6. **M7-27 One page layout** (done 2026-12-24): headings, gaps and tap sizes differ from page to page.
-7. **M2-12 True words about the backup**: the data page says the records are backed up when they are not.
+7. **M2-12 True words about the backup** (done 2026-12-24): the data page says the records are backed up when they are not.
 8. **M4-22 The target range on a long chart**: the range from the first day flattens the weight line as the log grows.
 9. **M7-28 Small faults from the in-depth review**
 
@@ -50,8 +50,9 @@ Done when: a full week of training is logged only in Gainframe, at ≤ 5 seconds
 
 Finished tasks (11): [archive/roadmap.md](archive/roadmap.md).
 
-- [ ] **M2-12 True words about the backup** (review, 2026-12-24): signed in, "数据和备份" always says "记录已备份在账号里" (`export-data.tsx` checks only that there is a session), also while a backup is failing and changes wait. With the sample loaded, "只清空这台手机" says the records are backed up and will be downloaded again, while Today says the sample is not backed up. Clearing is already safe for real records, because it counts the changes that wait (`clear-data.tsx`); only the words are wrong. Both texts read the backup's state: backed up, N changes waiting (with the way to back up now), never backed up, or sample data.
+- [x] **M2-12 True words about the backup** (review, 2026-12-24): signed in, "数据和备份" always says "记录已备份在账号里" (`export-data.tsx` checks only that there is a session), also while a backup is failing and changes wait. With the sample loaded, "只清空这台手机" says the records are backed up and will be downloaded again, while Today says the sample is not backed up. Clearing is already safe for real records, because it counts the changes that wait (`clear-data.tsx`); only the words are wrong. Both texts read the backup's state: backed up, N changes waiting (with the way to back up now), never backed up, or sample data.
   Verify: unit or e2e cases for the four states, in both languages; the sample never reads as backed up.
+  Built 2026-12-24 in PR `m2/12-backup-words`: `backupStanding` (`sync/view.ts`) reads the sample mark, the session, the changes waiting and the last finished backup, and both cards word themselves from it. "Never backed up" means no backup has finished on this phone since sign-in. With an expired session or an outdated app, the button under waiting changes signs in or updates instead of "先备份".
 
 ## M3 Food logging + AI vision (weeks 8–10)
 

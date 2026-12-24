@@ -37,3 +37,26 @@ export function backupView({ status, session, pending, online, now }: BackupInpu
   // Idle, or not run yet: changes waiting are about to go.
   return { state: pending > 0 ? 'busy' : 'ok', needsUser: false }
 }
+
+// What "Data and backup" may say about the records on this device (M2-12).
+// `sample` wins over everything: the sample is never backed up. `never`: signed
+// in, but no backup has finished here yet, so nothing can be promised about
+// the account.
+type BackupStanding = 'sample' | 'signedOut' | 'never' | 'waiting' | 'backedUp'
+
+export function backupStanding({
+  sample,
+  signedIn,
+  pending,
+  lastSyncAt,
+}: {
+  sample: boolean
+  signedIn: boolean
+  pending: number
+  lastSyncAt: string | null
+}): BackupStanding {
+  if (sample) return 'sample'
+  if (!signedIn) return 'signedOut'
+  if (lastSyncAt === null) return 'never'
+  return pending > 0 ? 'waiting' : 'backedUp'
+}

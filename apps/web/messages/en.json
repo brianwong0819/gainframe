@@ -729,7 +729,10 @@
   "dataBackup": {
     "backup": "Backup",
     "backupHint": "Your data is stored only on this device for now. Export every workout, plan and custom exercise as a JSON file and keep it in Files or on a computer.",
+    "backupHintSample": "This is sample data, which is not backed up. An export holds the sample and anything you logged on top of it.",
     "backupHintSignedIn": "Your records are backed up in your account. You can also export a JSON file with every workout, plan and custom exercise and keep it in the Files app or on a computer.",
+    "backupHintNever": "This phone has not finished a backup yet. You can also export a JSON file with every workout, plan and custom exercise.",
+    "backupHintPending": "{count, plural, one {# change is not backed up yet} other {# changes are not backed up yet}}. You can also export a JSON file with every workout, plan and custom exercise.",
     "backupCounts": "{workouts, plural, one {# workout} other {# workouts}} · {plans, plural, one {# plan} other {# plans}} · {exercises, plural, one {# custom exercise} other {# custom exercises}}",
     "export": "Export all data (JSON)",
     "exportFailed": "Export failed. Please try again.",
@@ -754,6 +757,7 @@
     },
     "clear": "Clear data",
     "clearHint": "Deletes every workout, plan, custom exercise, setting and error record on this device, so the app starts as on its first launch. This cannot be undone, so export a backup first.",
+    "clearSampleHint": "Deletes the sample on this device, along with anything you logged on top of it and your settings, so the app starts as on its first launch. To keep your own entries, export first.",
     "clearAll": "Clear all data",
     "clearConfirm": "Tap again to clear",
     "clearFailed": "Clearing failed. Please try again.",
@@ -763,6 +767,8 @@
     "clearPendingHint": "They exist only on this phone, and clearing now loses them for good. Everything else is in your account and downloads again after clearing.",
     "clearPendingAnyway": "{count, plural, one {Clear anyway and lose # change} other {Clear anyway and lose # changes}}",
     "clearPendingConfirm": "{count, plural, one {Tap again to lose # change} other {Tap again to lose # changes}}",
+    "clearNeverTitle": "Not backed up yet",
+    "clearNeverHint": "This phone has not finished a backup yet. Clearing now loses, for good, any record that is not in your account.",
     "backUpFirst": "Back up first",
     "backUpOffline": "Offline: backup starts once a connection returns."
   },

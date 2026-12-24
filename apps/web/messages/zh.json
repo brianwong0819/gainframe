@@ -729,7 +729,10 @@
   "dataBackup": {
     "backup": "备份",
     "backupHint": "数据目前只保存在这台设备上。导出一个包含全部训练、计划和自定义动作的 JSON 文件，存到「文件」App 或电脑里。",
+    "backupHintSample": "现在是示例数据，不会备份。导出的文件里也是示例和你在上面记的内容。",
     "backupHintSignedIn": "记录已备份在账号里。也可以另外导出一个包含全部训练、计划和自定义动作的 JSON 文件，存到「文件」App 或电脑里。",
+    "backupHintNever": "这台手机还没有完成过备份。也可以另外导出一个包含全部训练、计划和自定义动作的 JSON 文件。",
+    "backupHintPending": "还有 {count} 条改动没备份。也可以另外导出一个包含全部训练、计划和自定义动作的 JSON 文件。",
     "backupCounts": "{workouts} 次训练 · {plans} 个计划 · {exercises} 个自定义动作",
     "export": "导出全部数据（JSON）",
     "exportFailed": "导出失败，请再试一次。",
@@ -754,6 +757,7 @@
     },
     "clear": "清空数据",
     "clearHint": "删除这台设备上的全部训练、计划、自定义动作、设置和错误记录，App 会回到第一次打开的状态。删除后无法恢复，请先导出备份。",
+    "clearSampleHint": "删除这台设备上的示例数据，以及你在上面记的内容和设置，App 会回到第一次打开的状态。想保留自己记的内容，请先导出。",
     "clearAll": "清空全部数据",
     "clearConfirm": "再点一次确认清空",
     "clearFailed": "清空失败，请再试一次。",
@@ -763,6 +767,8 @@
     "clearPendingHint": "它们只存在这台手机上，现在清空会永远丢掉。其余记录都在账号里，清空后会自动下载回来。",
     "clearPendingAnyway": "仍然清空，丢掉 {count} 条",
     "clearPendingConfirm": "再点一次，确认丢掉 {count} 条",
+    "clearNeverTitle": "还没备份过",
+    "clearNeverHint": "这台手机还没有完成过备份。现在清空，账号里没有的记录会永远丢掉。",
     "backUpFirst": "先备份",
     "backUpOffline": "现在离线，联网后才能备份。"
   },
