@@ -220,6 +220,12 @@ test('the Workout tab shows the workout in progress, then the week it counts for
     .click()
   await expect(page.getByRole('dialog')).toBeHidden()
   await page.getByRole('button', { name: '加一组' }).click()
+  // The panel turns to the new set once it is stored; a row picked before that
+  // would lose the panel to it (L-106).
+  await expect(page.getByRole('button', { name: '组 2', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
   await page.getByRole('button', { name: '组 1', exact: true }).click()
   const panel = page.locator('.set-panel')
   await panel.getByRole('button', { name: '完成第 1 组' }).click()
