@@ -1,4 +1,5 @@
 import type { Food, FoodServing } from '../schemas/food.ts'
+import { currentEntryId } from '../food-table/replaced-entries.ts'
 import type { FoodTableEntry, FoodTableSource } from '../schemas/food-table.ts'
 
 // table: a bundled entry as shipped. edited: an entry with the user's edit.
@@ -32,11 +33,13 @@ export interface Portion {
 }
 
 // The user's live foods, keeping only the latest edit of each table entry:
-// two devices that edited the same entry before syncing both hold a row.
+// two devices that edited the same entry before syncing both hold a row. An edit
+// of an entry that has left the table is an edit of the one that replaced it.
 export function currentFoods(foods: readonly Food[]): Food[] {
   const latest = new Map<string, Food>()
-  for (const food of foods) {
-    if (food.deletedAt !== null) continue
+  for (const row of foods) {
+    if (row.deletedAt !== null) continue
+    const food = row.tableId === null ? row : { ...row, tableId: currentEntryId(row.tableId) }
     const key = food.tableId ?? food.id
     const known = latest.get(key)
     if (known === undefined || food.updatedAt > known.updatedAt) latest.set(key, food)

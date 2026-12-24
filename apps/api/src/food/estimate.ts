@@ -1,4 +1,5 @@
 import {
+  currentEntryId,
   type EstimateAiRaw,
   estimateAiRawSchema,
   type Food,
@@ -283,7 +284,7 @@ export async function recentCorrections(db: Database, userId: string): Promise<C
 }
 
 const entryLabel = (ids: PromptIds, id: string | null, seen: string) => {
-  const entry = id === null ? undefined : FOOD_ENTRIES.get(id)
+  const entry = id === null ? undefined : FOOD_ENTRIES.get(currentEntryId(id))
   return entry === undefined ? `"${seen}"` : `${ids.toPrompt(entry.id)} "${entry.nameEn}"`
 }
 

@@ -24,7 +24,7 @@ The batch planned after M8 (M7-15 to M1-18, PRs #387 to #393) is done. Every oth
 5. **M1-19 Heavy and light sets of one lift in a day**: done (2026-12-24).
 6. **M1-20 History keeps its place**: done (2026-12-24).
 7. **M1-21 Templates pass their own check**: done (2026-12-24).
-8. **M3-15 Food table clean-up**: seven foods are listed twice with different figures.
+8. **M3-15 Food table clean-up**: done (2026-12-24).
 
 ## M0 Foundation (weeks 1–2)
 
@@ -170,8 +170,9 @@ Done when: a meal is logged in under 30 seconds and the eval script reports mean
   Verify: ≥ 30 labelled entries.
 - [ ] **M3-10 Text estimate** (bw, 2026-11-23: the AI may ask a few questions the user can answer or skip; every AI-estimated item carries an AI mark): "describe it in a sentence" on the manual screen (moved forward from the post-MVP list, 2026-11-16: it reuses the M3-05 endpoint, schema and confirm screen, costs less per call than a photo, and, like the photo estimate, takes nutrients from the bundled food table). `POST /api/food/estimate-text` and `prompts/text-meal/v1.ts`; one call returns the best estimate, an assumptions line and at most two questions with tap-to-answer options (portion, cooking method); skipping uses that estimate, answering sends the sentence again once with the answers; the same daily cap as photos; `pnpm eval:vision` gains a text set of the same meals described in words.
   Verify: three sentences in Chinese and three in English return items that pass schema validation; the eval reports protein and kcal error for the text set.
-- [ ] **M3-15 Food table clean-up** (review, 2026-12-23): seven foods appear twice from two sources with different figures (Langsat, Salak, Mysore pak, Idli, Beef burger, Coleslaw, Samosa). Keep MyFCD's, as the SG FoodID curation intended, unless its row is less complete; a removed id still resolves for meals that used it. In the same task, a kept photo confirmed on a later day names that day in its "记入后今天蛋白质…" line.
+- [x] **M3-15 Food table clean-up** (review, 2026-12-23): seven foods appear twice from two sources with different figures (Langsat, Salak, Mysore pak, Idli, Beef burger, Coleslaw, Samosa). Keep MyFCD's, as the SG FoodID curation intended, unless its row is less complete; a removed id still resolves for meals that used it. In the same task, a kept photo confirmed on a later day names that day in its "记入后今天蛋白质…" line.
   Verify: a test fails on two entries with the same name; a meal logged with a removed entry keeps its figures; a test for the photo's line.
+  Built 2026-12-24 in PR `m3/15-food-table-clean-up`: comparing English names without word order or punctuation found 32 repeats, not seven, so all of them went. MyFCD's row is kept, then USDA's; none was less complete. `replaced-entries.ts` maps each removed id to the entry that took its place, so the user's edit of a removed entry, a remembered correction and a kept photo's estimate move to it; logged meals hold their own figures. "Beef burger" was two different MyFCD foods, so the fast-food one now says so. The photo's line names the day ("记入后12月22日的蛋白质…").
 
 ## M4 Goals, body weight and trends (weeks 11–12)
 

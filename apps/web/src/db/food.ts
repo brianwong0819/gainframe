@@ -1,6 +1,7 @@
 import {
   addDays,
   currentFoods,
+  entryIdsOf,
   domainConfig,
   type EatenFood,
   type Food,
@@ -164,6 +165,10 @@ export async function savedFoods(db: GainframeDb): Promise<Food[]> {
   return currentFoods(await db.foods.toArray())
 }
 
+// Every edit of a table entry, including edits of an entry it replaced.
+const editsOf = (db: GainframeDb, tableId: string) =>
+  db.foods.where('tableId').anyOf(entryIdsOf(tableId)).toArray()
+
 export type FoodValues = Omit<NewRow<Food>, 'tableId'>
 
 /**
@@ -179,9 +184,7 @@ export async function saveFood(
 ): Promise<Food> {
   return db.transaction('rw', db.foods, db.outbox, async () => {
     const edit =
-      target.tableId === null
-        ? undefined
-        : currentFoods(await db.foods.where('tableId').equals(target.tableId).toArray())[0]
+      target.tableId === null ? undefined : currentFoods(await editsOf(db, target.tableId))[0]
     const id = target.id ?? edit?.id
     if (id !== undefined) return repos.foods.update(id, values)
     return repos.foods.create({ ...values, tableId: target.tableId })
@@ -198,10 +201,7 @@ export async function removeFood(
   target: { id: string | null; tableId: string | null },
 ): Promise<void> {
   await db.transaction('rw', db.foods, db.outbox, async () => {
-    const rows =
-      target.tableId === null
-        ? []
-        : await db.foods.where('tableId').equals(target.tableId).toArray()
+    const rows = target.tableId === null ? [] : await editsOf(db, target.tableId)
     const ids = new Set([...rows.map((row) => row.id), ...(target.id === null ? [] : [target.id])])
     for (const id of ids) await repos.foods.remove(id)
   })

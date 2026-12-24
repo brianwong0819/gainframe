@@ -510,6 +510,7 @@ export {
   visionNamedReplySchema,
   visionReplySchema,
 } from './schemas/food-estimate.ts'
+export { currentEntryId, entryIdsOf } from './food-table/replaced-entries.ts'
 export {
   type FoodTableEntry,
   foodTableEntrySchema,

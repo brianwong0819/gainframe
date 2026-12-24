@@ -107,7 +107,14 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
-### L-106 · 2026-12-24 · workout · A set picked right after "加一组" lost the panel to the new set
+### L-106 · 2026-12-24 · food · The task listed seven repeated foods; the table had 32
+- **What happened:** the review of 2026-12-23 named seven foods listed twice. A comparison of every English name found 32, among them pineapple, potato chips and rolled oats. One of the seven, "Beef burger", was two different foods from the same source.
+- **Root cause:** SG FoodID rows that repeat a MyFCD or USDA food are left out by hand in the curation, and nothing checked the result. The one name test compared Chinese names, which the curation had made different ("榔色果" and "榔色果（Langsat）").
+- **Fix:** PR `m3/15-food-table-clean-up`.
+- **Prevention:** `food-table.test.ts` fails when two sources give one English name, whatever its word order or punctuation.
+- **Status:** guarded
+
+### L-109 · 2026-12-24 · workout · A set picked right after "加一组" lost the panel to the new set
 - **What happened:** after #408 merged, main's device run failed once on iPhone 17 and the deploy was skipped: `workout.spec.ts` tapped "加一组", then "组 1", and waited 30 s for the panel's "完成第 1 组". The pull request ran the same test green on two other iPhones.
 - **Root cause:** "加一组" selects the new set once it is stored. A row tapped before that is selected first and then loses the panel to the new set. The CI log shows the panel's button found, then detached for good; two taps in the same tick gave the same result in Chromium, 3 of 3. The superset tests already waited for each new set (L-076), this older test did not.
 - **Fix:** PR `m1/21-add-set-test`: the test waits until the new set is the selected one.

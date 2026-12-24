@@ -68,6 +68,8 @@ describe('pnpm eval:vision', () => {
       proteinG: (rice.proteinPer100G * rice.servingG + egg.proteinPer100G * egg.servingG) / 100,
       kcal: (rice.kcalPer100G * rice.servingG + egg.kcalPer100G * egg.servingG) / 100,
     })
+    // A label written before an entry left the table still counts.
+    expect(baselineTotals(['usda-169097'])).toEqual(baselineTotals(['myfcd-106063']))
     expect(() => baselineTotals(['no-such-food'])).toThrow('no-such-food')
   })
 

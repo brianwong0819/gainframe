@@ -50,7 +50,7 @@ Short on purpose. If a rule here is enforceable by ESLint, TypeScript or CI, it 
 - **E2E (Playwright, iPhone viewport):** the critical flows listed in ROADMAP. WebKit runs only in CI (the cloud container has Chromium only), so write each test for the slowest, strictest engine:
   - After a write, wait for the screen to show the stored value before navigating or reloading (L-024); assert each entered value right away (`toHaveValue`) and enter text with `fill` (L-027).
   - While a modal sheet is open, WebKit hides the page behind it from role queries: check the page after the sheet has closed (L-027).
-  - After a tap that moves the next button ("加一组" adds a row above itself, joining a superset changes the sheet's height), wait for the result before the next tap (L-076). It also selects the new set once stored: wait for its `aria-pressed` before picking another row (L-106).
+  - After a tap that moves the next button ("加一组" adds a row above itself, joining a superset changes the sheet's height), wait for the result before the next tap (L-076). It also selects the new set once stored: wait for its `aria-pressed` before picking another row (L-109).
   - Swipes and drags dispatch touch pointer events (`swipeLeft` in `e2e/history.spec.ts`); Playwright's mouse in emulated WebKit ends a drag as a click (L-029).
   - Offline is a server the test owns being shut down (`e2e/site-server.ts`); in WebKit `context.setOffline` and `context.route` also block navigations the service worker would answer (L-033).
   - On a page made of cards from several features (Today, Progress), locate an element inside its card (a `section` filtered by its heading), not by its label on the whole page: another card may use the same label (L-058).
