@@ -1,11 +1,9 @@
 'use client'
 
-import { type LocalDate, toLocalDate } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
-import { useState } from 'react'
 
 import { exerciseName } from '@/features/exercises/library'
-import { deviceTimeZone } from '@/i18n/time-zone'
+import { useToday } from '@/i18n/use-today'
 import { Chevron } from '@/ui/chevron'
 import { PressableLink } from '@/ui/pressable'
 
@@ -18,7 +16,7 @@ import { type JourneyView, useJourney } from './use-journey'
  * latest milestone. Hidden before the first finished workout.
  */
 export function JourneyCard() {
-  const [today] = useState<LocalDate>(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
+  const today = useToday()
   const view = useJourney(today)
   if (view === undefined || view === null) return null
   return <JourneyCardBody view={view} />

@@ -13,7 +13,6 @@ import {
   type StrengthMeasure,
   type StrengthPoint,
   strengthHistory,
-  toLocalDate,
   type WeightUnit,
   type WorkoutSet,
 } from '@gainframe/shared'
@@ -31,6 +30,7 @@ import { useStandingHistory } from '@/features/standing/use-standing'
 import { lighterWeeks } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 import { deviceTimeZone } from '@/i18n/time-zone'
+import { useToday } from '@/i18n/use-today'
 import { BackLink } from '@/ui/back-link'
 import { ButtonLink } from '@/ui/button'
 import { fade } from '@/ui/motion'
@@ -81,7 +81,7 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string | null }) 
   const tMuscle = useTranslations('muscle')
   const tEquipment = useTranslations('equipment')
   const locale = useLocale()
-  const [today] = useState<LocalDate>(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
+  const today = useToday()
   const [picked, setPicked] = useState<ChartMeasure>('e1rm')
   const [switched, setSwitched] = useState(false)
   const data = useStrengthData()

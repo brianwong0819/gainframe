@@ -110,6 +110,13 @@ export default defineConfig([
             'Use <Button kind="main"> from src/ui/button.tsx; see "Buttons" in docs/design-system.md.',
         },
         {
+          // An installed app is resumed, not loaded anew, so a date kept in
+          // state stays on the day the screen was opened.
+          selector:
+            "CallExpression[callee.name='useState'] CallExpression[callee.name='toLocalDate']:has(NewExpression[callee.name='Date'][arguments.length=0])",
+          message: 'Read the date with useToday from src/i18n/use-today.ts.',
+        },
+        {
           // A new function on each render resubscribes the query, whose result
           // renders again: a read loop that never stops (L-069).
           selector:

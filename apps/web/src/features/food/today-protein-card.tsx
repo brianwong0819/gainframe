@@ -4,7 +4,6 @@ import {
   mealTypeAt,
   proteinAfterSession,
   suggestGapFoods,
-  toLocalDate,
   type WorkoutSet,
 } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
@@ -14,7 +13,7 @@ import { db } from '@/db/client'
 import { foodDay, foodHabits } from '@/db/food'
 import { currentTargets } from '@/db/profile'
 import { useLiveQuery } from '@/db/use-live-query'
-import { deviceTimeZone } from '@/i18n/time-zone'
+import { useHour, useToday } from '@/i18n/use-today'
 import { ButtonLink } from '@/ui/button'
 import { Pressable } from '@/ui/pressable'
 import { Verdict } from '@/ui/verdict'
@@ -39,11 +38,8 @@ export function TodayProteinCard({
   const t = useTranslations('food')
   const locale = useLocale()
   const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 })
-  const [today] = useState(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
-  const [hour] = useState(() => {
-    const now = new Date()
-    return now.getHours() + now.getMinutes() / 60
-  })
+  const today = useToday()
+  const hour = useHour()
   const mealType = mealTypeAt(Math.floor(hour))
   const readDay = useCallback(() => foodDay(db, today), [today])
   const readHabits = useCallback(() => foodHabits(db, today), [today])

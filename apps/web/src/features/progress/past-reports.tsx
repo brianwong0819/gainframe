@@ -1,6 +1,6 @@
 'use client'
 
-import { reportDate, toLocalDate, type WeeklySummaryRow } from '@gainframe/shared'
+import { reportDate, type WeeklySummaryRow } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 
 import { readAuthConfig } from '@/auth/config'
@@ -10,6 +10,7 @@ import { currentProfile } from '@/db/profile'
 import { useLiveQuery } from '@/db/use-live-query'
 import { formatDay, formatMonth } from '@/features/history/dates'
 import { deviceTimeZone } from '@/i18n/time-zone'
+import { useToday } from '@/i18n/use-today'
 import { ButtonLink } from '@/ui/button'
 import { cardRowClass, CardRowContent } from '@/ui/card-row'
 import { PressableLink } from '@/ui/pressable'
@@ -68,6 +69,7 @@ export function PastReports() {
 }
 
 function NoReports() {
+  const today = useToday()
   const t = useTranslations('reports')
   const locale = useLocale()
   const signedIn = useLiveQuery(loadSignedIn)
@@ -84,7 +86,6 @@ function NoReports() {
     link = { href: '/food', label: t('setTargets') }
   } else {
     const timeZone = deviceTimeZone()
-    const today = toLocalDate(new Date().toISOString(), timeZone)
     text = t('first', { date: formatDay(reportDate(today, timeZone), locale) })
   }
   return (

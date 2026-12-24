@@ -1,19 +1,16 @@
 'use client'
 
-import { domainConfig, mealTypeAt, type PastFood, toLocalDate } from '@gainframe/shared'
+import { domainConfig, mealTypeAt, type PastFood } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
+import { useCallback } from 'react'
 
 import { db, repositories } from '@/db/client'
 import { habitFoods, logMeal } from '@/db/food'
 import { useLiveQuery } from '@/db/use-live-query'
 import { deviceTimeZone } from '@/i18n/time-zone'
+import { useToday } from '@/i18n/use-today'
 import { Pressable } from '@/ui/pressable'
 import { Group } from '@/ui/group'
-
-const readFrequent = () =>
-  habitFoods(db, toLocalDate(new Date().toISOString(), deviceTimeZone())).then((foods) =>
-    foods.slice(0, domainConfig.frequentFoods),
-  )
 
 /** Logs one portion of a past food now, as its own meal typed by the time of day. */
 export async function logPortion(food: PastFood) {
@@ -44,6 +41,11 @@ export function FrequentFoods({ onLogged }: { onLogged: (mealId: string, name: s
   const t = useTranslations('food')
   const locale = useLocale()
   const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 })
+  const today = useToday()
+  const readFrequent = useCallback(
+    () => habitFoods(db, today).then((foods) => foods.slice(0, domainConfig.frequentFoods)),
+    [today],
+  )
   const foods = useLiveQuery(readFrequent)
   if (foods === undefined || foods.length === 0) return null
   return (

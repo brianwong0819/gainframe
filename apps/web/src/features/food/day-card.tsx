@@ -3,8 +3,9 @@
 import type { MealWithItems } from '@/db/food'
 import { type NutritionTotals, type Phase, proteinPace } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
-import { type ReactNode, useState } from 'react'
+import { type ReactNode } from 'react'
 
+import { useHour } from '@/i18n/use-today'
 import { Button } from '@/ui/button'
 import { Chevron } from '@/ui/chevron'
 import { Pressable } from '@/ui/pressable'
@@ -56,10 +57,7 @@ export function DayCard({
   const t = useTranslations('food')
   const locale = useLocale()
   const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 })
-  const [hour] = useState(() => {
-    const now = new Date()
-    return now.getHours() + now.getMinutes() / 60
-  })
+  const hour = useHour()
   const eaten = Math.round(totals.proteinG)
   const toGo = targets === null ? null : Math.max(0, Math.round(targets.proteinG - totals.proteinG))
   // Each meal's share of the bar, capped at the target so the bar stays full.

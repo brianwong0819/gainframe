@@ -1,22 +1,15 @@
 'use client'
 
-import { mealTypeAt, toLocalDate } from '@gainframe/shared'
+import { mealTypeAt } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
+import { useCallback } from 'react'
 
 import { db, repositories } from '@/db/client'
 import { logMeal, mealToOffer } from '@/db/food'
 import { useLiveQuery } from '@/db/use-live-query'
 import { deviceTimeZone } from '@/i18n/time-zone'
+import { useHour, useToday } from '@/i18n/use-today'
 import { Button } from '@/ui/button'
-
-const readOffer = () => {
-  const now = new Date()
-  return mealToOffer(
-    db,
-    toLocalDate(now.toISOString(), deviceTimeZone()),
-    mealTypeAt(now.getHours()),
-  )
-}
 
 // One meal to log in one tap (`mealToOffer`): "Your usual breakfast?" in the
 // morning once the app knows it, otherwise "Same breakfast as yesterday?" when
@@ -27,9 +20,12 @@ export function MealOffer({ onLogged }: { onLogged: (mealId: string, name: strin
   const t = useTranslations('food')
   const locale = useLocale()
   const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 })
+  const today = useToday()
+  const mealType = mealTypeAt(Math.floor(useHour()))
+  const readOffer = useCallback(() => mealToOffer(db, today, mealType), [today, mealType])
   const offer = useLiveQuery(readOffer)
   if (offer === undefined || offer === null) return null
-  const { from, mealType, name } = offer
+  const { from, name } = offer
   const items = offer.items.map((item) => item.name).join(' · ')
   const proteinG = offer.items.reduce((total, item) => total + item.proteinG, 0)
   return (

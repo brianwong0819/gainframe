@@ -1,18 +1,11 @@
 'use client'
 
-import {
-  domainConfig,
-  intakeCheck,
-  type LocalDate,
-  proteinMet,
-  toLocalDate,
-} from '@gainframe/shared'
+import { domainConfig, intakeCheck, proteinMet } from '@gainframe/shared'
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
-import { useState } from 'react'
 
 import { TARGETS_HREF } from '@/features/food/targets-link'
-import { deviceTimeZone } from '@/i18n/time-zone'
+import { useToday } from '@/i18n/use-today'
 import { ButtonLink } from '@/ui/button'
 import { Chevron } from '@/ui/chevron'
 
@@ -34,7 +27,7 @@ const HEIGHT = 64
  */
 export function ProteinCard() {
   const t = useTranslations('progress.protein')
-  const [today] = useState<LocalDate>(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
+  const today = useToday()
   const intake = useIntake(today, DAYS)
   if (intake === undefined) return null
   const { days, targets } = intake

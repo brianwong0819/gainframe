@@ -26,6 +26,7 @@ import { foodDay, logMeal, savedFoods } from '@/db/food'
 import { currentTargets } from '@/db/profile'
 import { useLiveQuery } from '@/db/use-live-query'
 import { deviceTimeZone } from '@/i18n/time-zone'
+import { useToday } from '@/i18n/use-today'
 import { Button } from '@/ui/button'
 import { ChoiceGroup } from '@/ui/choice-group'
 import { Pressable } from '@/ui/pressable'
@@ -85,6 +86,7 @@ export function EstimateConfirm({
   assumptions = null,
   kept,
   logDay = null,
+  startedAt,
 }: {
   dishName: string | null
   items: readonly EstimateRow[]
@@ -101,6 +103,8 @@ export function EstimateConfirm({
   // The earlier day the meal is logged for, at its meal type's usual time;
   // null for today.
   logDay?: LocalDate | null
+  // When the photo was taken; unset, the meal starts as this screen opens.
+  startedAt?: string
 }) {
   const t = useTranslations('estimate')
   const tFood = useTranslations('food')
@@ -119,12 +123,10 @@ export function EstimateConfirm({
   })
   const saved = useLiveQuery(readSaved)
   const proteinTarget = useLiveQuery(readProteinTarget)
-  const [today] = useState(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
-  const [mealDay] = useState(() =>
-    logDay === null && kept !== undefined
-      ? toLocalDate(kept.takenAt, deviceTimeZone())
-      : (logDay ?? today),
-  )
+  const today = useToday()
+  // The meal keeps the day it was started for, however late it is confirmed.
+  const [started] = useState(() => kept?.takenAt ?? startedAt ?? new Date().toISOString())
+  const mealDay = logDay ?? toLocalDate(started, deviceTimeZone())
   const readToday = useCallback(() => foodDay(db, mealDay), [mealDay])
   const day = useLiveQuery(readToday)
 
@@ -234,11 +236,15 @@ export function EstimateConfirm({
 
   const save = async () => {
     setSaving(true)
+    const now = new Date().toISOString()
+    const nowDay = toLocalDate(now, deviceTimeZone())
     await logMeal(db, repositories, {
       eatenAt:
-        logDay === null
-          ? (kept?.takenAt ?? new Date().toISOString())
-          : mealTimeOn(logDay, mealType, deviceTimeZone(), new Date().toISOString()),
+        logDay !== null
+          ? mealTimeOn(logDay, mealType, deviceTimeZone(), now)
+          : kept === undefined && mealDay === nowDay
+            ? now
+            : started,
       timeZone: deviceTimeZone(),
       mealType,
       name: dishName,
@@ -259,7 +265,7 @@ export function EstimateConfirm({
       })),
       ...(kept === undefined ? {} : { pendingPhotoId: kept.id }),
     })
-    openPage(`/food${dayHash(logDay)}`)
+    openPage(`/food${dayHash(mealDay < nowDay ? mealDay : null)}`)
   }
 
   const afterToday = (day?.totals.proteinG ?? 0) + totals.proteinG

@@ -1,19 +1,12 @@
 'use client'
 
-import {
-  domainConfig,
-  foodCheck,
-  intakeCheck,
-  type LocalDate,
-  proteinMet,
-  toLocalDate,
-} from '@gainframe/shared'
+import { domainConfig, foodCheck, intakeCheck, proteinMet } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import type { DayIntake } from '@/db/food'
 import { formatDay, formatShortDay } from '@/features/history/dates'
-import { deviceTimeZone } from '@/i18n/time-zone'
+import { useToday } from '@/i18n/use-today'
 import { ButtonLink } from '@/ui/button'
 import { SegmentedControl } from '@/ui/segmented-control'
 import { Verdict } from '@/ui/verdict'
@@ -39,7 +32,7 @@ const HEIGHT = 120
 export function ProteinProgress() {
   const t = useTranslations('progress.protein')
   const locale = useLocale()
-  const [today] = useState<LocalDate>(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
+  const today = useToday()
   const [range, setRange] = useState<Range>('2w')
   const [selected, setSelected] = useState<number | null>(null)
   const intake = useIntake(today, rangeDays[range])

@@ -12,18 +12,17 @@ import {
   type StandingPoint,
   type StrengthStanding,
   strengthStanding,
-  toLocalDate,
   type WeightUnit,
   type Workout,
 } from '@gainframe/shared'
-import { useCallback, useState } from 'react'
+import { useCallback } from 'react'
 
 import { liveBodyMetrics } from '@/db/body-metrics'
 import { db, weightUnits } from '@/db/client'
 import { liveRows } from '@/db/live-rows'
 import { currentProfile } from '@/db/profile'
 import { useLiveQuery } from '@/db/use-live-query'
-import { deviceTimeZone } from '@/i18n/time-zone'
+import { useToday } from '@/i18n/use-today'
 
 export interface StandingState {
   // Null when there is nothing to compare (`strengthStanding`).
@@ -49,7 +48,7 @@ async function readLog(exerciseIds: readonly string[]): Promise<Log> {
  * kept current; undefined while loading.
  */
 export function useStanding(exerciseId: string): StandingState | undefined {
-  const [today] = useState(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
+  const today = useToday()
   const read = useCallback(async (): Promise<StandingState> => {
     const [log, units] = await Promise.all([readLog([exerciseId]), weightUnits.all()])
     return {

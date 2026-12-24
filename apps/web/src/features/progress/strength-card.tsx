@@ -1,11 +1,11 @@
 'use client'
 
-import { displayWeight, type LocalDate, type StrengthPoint, toLocalDate } from '@gainframe/shared'
+import { displayWeight, type StrengthPoint } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode, useState } from 'react'
 
 import { exerciseName } from '@/features/exercises/library'
-import { deviceTimeZone } from '@/i18n/time-zone'
+import { useToday } from '@/i18n/use-today'
 import { ButtonLink } from '@/ui/button'
 import { Chevron } from '@/ui/chevron'
 import { Pressable, PressableLink } from '@/ui/pressable'
@@ -30,7 +30,7 @@ const LISTED = 3
  */
 export function StrengthCard({ footer }: { footer: ReactNode }) {
   const t = useTranslations('progress.strength')
-  const [today] = useState<LocalDate>(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
+  const today = useToday()
   const [expanded, setExpanded] = useState(false)
   const data = useStrengthData()
   if (data === undefined) return null
