@@ -1,11 +1,11 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { useRouter } from 'next/navigation'
 
 import { planStore } from '@/db/client'
 import { Chevron } from '@/ui/chevron'
 import { Pressable, PressableLink } from '@/ui/pressable'
+import { useOpenPage } from '@/ui/use-open-page'
 
 import { usePlans } from './use-plans'
 
@@ -16,7 +16,7 @@ import { usePlans } from './use-plans'
 // tap then does nothing.
 export function PlanList() {
   const t = useTranslations('plans')
-  const router = useRouter()
+  const openPage = useOpenPage()
   const plans = usePlans()
 
   return (
@@ -58,9 +58,10 @@ export function PlanList() {
             {t('fromTemplate')}
           </PressableLink>
           <Pressable
+            opensPage
             onClick={() => {
               void planStore.create(t('newName'), t('dayName', { n: 1 })).then((plan) => {
-                router.push(`/workout/plan#${plan.id}`)
+                openPage(`/workout/plan#${plan.id}`)
               })
             }}
             className={`rounded-ctl py-12 text-body font-semibold ${

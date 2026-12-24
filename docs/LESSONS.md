@@ -43,6 +43,13 @@ _Newest first._
 - **Prevention:** "Before pushing" in `docs/conventions.md`: the build and the run are joined with `&&`, without a pipe after the build.
 - **Status:** documented
 
+### L-118 · 2026-12-24 · ui · A tapped row still looked pressed after swiping back
+- **What happened:** bw's recording: the row "每周总结" on Progress opens its page; swiping back from the screen's edge shows the row still shrunk to 0.96, and about half a second later it jumps to full size. The test below found the same for a row, a tab and a button.
+- **Root cause:** when a history entry is added, WebKit takes a picture of the page as last painted (`WebPageProxy::recordNavigationSnapshot`) and shows it during the swipe back until the page has drawn again. Next adds the entry within a few frames of the tap, before the press has sprung back. No test looked at the moment a page is left.
+- **Fix:** PR `m1/29-tap-effect-after-back`: a control that opens a page is released without a spring, and the page opens once two frames in a row found every control at rest. The first attempt overrode the pressed look with an `!important` CSS rule: it passed in Chromium and failed 4 of 6 cases in CI's WebKit, because Motion runs the release as a browser animation, which the rule does not reliably stop there. Ending that animation from outside failed too: Motion restarts it each frame. Change a Motion value through Motion's own `transition`.
+- **Prevention:** `useOpenPage` is the way to open a page from code (`router.push` is a lint error) and `<PressableLink>` uses it; `e2e/open-page.spec.ts` reads what the screen shows when the entry is added (6 of 6 cases failed before the fix). Rule in "Motion" of `docs/design-system.md`.
+- **Status:** guarded
+
 ### L-117 · 2026-12-24 · food · An amount within the gram limit could still not be saved
 - **What happened:** the self-review of M3-16 found that 1,500 g of whey powder was accepted into a meal, and saving then failed without a word: its protein is over the item schema's limit.
 - **Root cause:** only the typed field (grams) was checked against the schema, not the figures worked out from it.

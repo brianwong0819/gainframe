@@ -2,12 +2,12 @@
 
 import { type PlanTemplate, planTemplateWeeklySets } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
-import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
 import { planStore } from '@/db/client'
 import type { Locale } from '@/i18n/locale'
 import { Pressable } from '@/ui/pressable'
+import { useOpenPage } from '@/ui/use-open-page'
 
 import { exerciseName, findLibraryEntry } from '../exercises/library'
 import { estimateTemplateS } from './estimate'
@@ -45,7 +45,7 @@ export function templateText(template: PlanTemplate, locale: Locale) {
 export function TemplateDetail({ template }: { template: PlanTemplate }) {
   const t = useTranslations('templates')
   const locale = useLocale()
-  const router = useRouter()
+  const openPage = useOpenPage()
   const facts = useTemplateFacts()
   const [saving, setSaving] = useState(false)
   const { suits, why } = templateText(template, locale)
@@ -99,11 +99,12 @@ export function TemplateDetail({ template }: { template: PlanTemplate }) {
       </section>
       <div className="sheet-footer flex flex-col gap-8">
         <Pressable
+          opensPage
           disabled={saving}
           onClick={() => {
             setSaving(true)
             void planStore.createFromTemplate(template, locale).then((plan) => {
-              router.push(`/workout/plan#${plan.id}`)
+              openPage(`/workout/plan#${plan.id}`)
             })
           }}
           className="rounded-ctl bg-accent py-12 text-body font-semibold text-accent-ink"

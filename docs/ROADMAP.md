@@ -50,6 +50,9 @@ Done when: a full week of training is logged only in Gainframe, at ≤ 5 seconds
   Verify: screenshots at 390×844, light and dark, with the heights before and after; `history-place.spec.ts` and `history.spec.ts` stay green; a set is corrected and deleted by taps on the narrowest device.
 - [ ] **M1-28 Split the workout code** (review, 2026-12-24; no change in behaviour): three reviews said that `active-workout.tsx` and `workout-session.ts` should be split "when a task next changes them", and the first has grown from 664 to 768 lines since, about 550 of them one component. Split the component by what it owns (set selection, the rest and its celebration, the sheets) and the session by its writes (start, sets, slots, finish), then add ESLint's `max-lines` for source files, tests and data tables aside, at a limit the code then meets, so that the next growth fails a check instead of waiting for a review.
   Verify: no e2e or unit test changes apart from import paths; the lint rule fails on a file over the limit; `active-workout.tsx` under 400 lines.
+- [x] **M1-29 No press left after swiping back** (bw, 2026-12-24, with a screen recording; taken before the rest of the batch because it shows on every page): after a swipe back, the row that was tapped still looks pressed for half a second (L-118).
+  Verify: an e2e test finds no pressed control on the screen at the moment a page opens, for a row, a tab and a button, with and without Reduce Motion; the swipe itself is step 6a of [checks.md](checks.md).
+  Built 2026-12-24 in PR `m1/29-tap-effect-after-back`. A control that opens a page no longer springs back; it is at rest at once.
 
 ## M2 Accounts and sync (weeks 6–7)
 
