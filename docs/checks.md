@@ -21,7 +21,8 @@ Before starting: the prod app opened from the Home Screen icon (if it is not ins
 
 **3. 今天 → 设置 (3 min)**
 - 3a. 锁屏通知 → turn on → Allow → 发一条测试通知, then lock the phone: it arrives, and a tap opens 设置.
-- 3b. 诊断 → 导出全部数据（JSON） → save to Files. Then 从文件导入: the file can be picked, and the sheet says the records are already here. Is there an error in the list? If so, 复制 and send it.
+- 3b. 数据和备份 → 导出全部数据（JSON） → save to Files. Then 从文件导入: the file can be picked, and the sheet says the records are already here.
+- 3c. 诊断 (last row): is there an error in the list? If so, 复制 and send it.
 
 **4. 饮食 (3 min)**
 - 4a. The photo from 1b now asks for confirmation: the foods and grams are close, and saving logs it at the time it was taken. (M3-03, M3-05, M3-06)
@@ -101,7 +102,7 @@ pnpm eval:both --out C:\eval
 If something is missing, the command says what and how to fix it before it spends anything. At the end it prints the folder with `summary-report.md` and `coach-report.md`: send both files, also when one did not pass ("exit code 1" then only means that). They hold made-up data only.
 
 **B. Browser, about 5 minutes**
-- Open the prod URL and sign in: the weight, the measurement from 7b and the workouts from the phone are there. If records are still only on dev: on dev, 设置 → 诊断 → 导出全部数据, then on prod 从文件导入.
+- Open the prod URL and sign in: the weight, the measurement from 7b and the workouts from the phone are there. If records are still only on dev: on dev, 设置 → 数据和备份 → 导出全部数据, then on prod 从文件导入.
 - Neon console → project `gainframe`: this month's compute hours, of 100 free ones (L-080).
 - GitHub → Settings → Code security: turn on Dependabot alerts and Dependabot security updates.
 - AWS → SNS: each alarm topic has a confirmed email subscription (`docs/debugging.md`).

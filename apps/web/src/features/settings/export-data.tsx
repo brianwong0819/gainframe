@@ -38,7 +38,7 @@ function download(file: File) {
 // file" reads back on another device or environment. On the iPhone it opens
 // the share sheet ("Save to Files").
 export function ExportData() {
-  const t = useTranslations('diagnostics')
+  const t = useTranslations('dataBackup')
   const signedIn = (useBackup()?.state ?? 'signedOut') !== 'signedOut'
   const data = useLiveQuery(loadExport)
   const [failed, setFailed] = useState(false)

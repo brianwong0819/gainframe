@@ -21,6 +21,7 @@ import {
   currentProfile,
   latestBodyFat,
   latestBodyMetric,
+  saveDetails,
   type StoredTargets,
 } from '@/db/profile'
 import { useLiveQuery } from '@/db/use-live-query'
@@ -93,11 +94,12 @@ function convert(target: StoredTargets, mode: ProteinMode, weightKg: number): nu
 }
 
 // The protein and energy targets the Food tab and Today measure against,
-// opened from the day card. Each change is saved at once; until the first one
+// opened from the day card and from Settings. Each change is saved at once; until the first one
 // the steppers show where most lifters start, and nothing is stored. Protein
 // is grams a day, or, once there is a weigh-in, grams per kg of body weight.
 export function TargetsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const t = useTranslations('targets')
+  const tCalculator = useTranslations('calculator')
   const locale = useLocale()
   const [calculating, setCalculating] = useState(false)
   const sheet = useLiveQuery(readSheet)
@@ -148,6 +150,20 @@ export function TargetsSheet({ open, onClose }: { open: boolean; onClose: () => 
               setCalculating(false)
             })
           }}
+          onSaveDetails={
+            sheet.stored === null
+              ? null
+              : ({ weightKg: chosenKg, ...details }) => {
+                  void saveDetails(db, repositories, {
+                    details,
+                    changedWeightKg: chosenKg === sheet.answers.weightKg ? null : chosenKg,
+                    measuredAt: new Date().toISOString(),
+                    timeZone: deviceTimeZone(),
+                  }).then(() => {
+                    setCalculating(false)
+                  })
+                }
+          }
         />
       ) : (
         <div className="flex flex-col gap-16">
@@ -161,7 +177,13 @@ export function TargetsSheet({ open, onClose }: { open: boolean; onClose: () => 
               <span className="flex min-w-0 flex-col">
                 <span className="text-body font-semibold text-ink">{t('calculate')}</span>
                 <span className="text-label text-ink-3">
-                  {sheet.answers.birthYear === null ? t('calculateHint') : t('recalculateHint')}
+                  {sheet.answers.birthYear === null
+                    ? t('calculateHint')
+                    : t('recalculateHint', {
+                        sex: tCalculator(`sexOption.${sheet.answers.sex}`),
+                        birthYear: String(sheet.answers.birthYear),
+                        height: String(sheet.answers.heightCm),
+                      })}
                 </span>
               </span>
               <span className="text-ink-3">

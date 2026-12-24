@@ -1,13 +1,15 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
+import { useState } from 'react'
 
 import { AccountRow } from '@/features/account/account-row'
+import { TargetsSheet } from '@/features/food/targets-sheet'
 import { LanguageSwitch } from '@/features/settings/language-switch'
 import { NotificationsCard } from '@/features/settings/notifications-card'
 import { BackLink } from '@/ui/back-link'
 import { Chevron } from '@/ui/chevron'
-import { PressableLink } from '@/ui/pressable'
+import { Pressable, PressableLink } from '@/ui/pressable'
 
 // The food table's sources, named as each asks to be cited (docs/design/credits.md).
 const SOURCES = [
@@ -19,17 +21,38 @@ const SOURCES = [
   { key: 'sourceOpenpowerlifting', href: 'https://www.openpowerlifting.org' },
 ] as const
 
-// The pages below Settings, as rows of one card.
-const LINKS = [
-  { key: 'weightSteps', href: '/settings/weight-steps' },
-  { key: 'diagnostics', href: '/settings/diagnostics' },
-  { key: 'about', href: '/about' },
-] as const
+const ROW = 'flex items-center justify-between gap-12 py-12 text-left'
+
+type RowKey = 'profile' | 'weightSteps' | 'dataBackup' | 'about' | 'diagnostics'
+
+function RowText({ row }: { row: RowKey }) {
+  const t = useTranslations('settings')
+  return (
+    <>
+      <span className="flex min-w-0 flex-col">
+        <span className="text-body text-ink">{t(row)}</span>
+        <span className="text-label text-ink-3">{t(`${row}Hint`)}</span>
+      </span>
+      <span className="text-ink-3">
+        <Chevron direction="right" />
+      </span>
+    </>
+  )
+}
+
+function LinkRow({ row, href }: { row: RowKey; href: string }) {
+  return (
+    <PressableLink href={href} className={`${ROW} border-b border-line last:border-b-0`}>
+      <RowText row={row} />
+    </PressableLink>
+  )
+}
 
 export default function SettingsPage() {
   const t = useTranslations('settings')
   const tToday = useTranslations('today')
   const tLanguage = useTranslations('language')
+  const [editingTargets, setEditingTargets] = useState(false)
   return (
     <main className="flex flex-col gap-20">
       <header className="flex flex-col gap-8">
@@ -43,22 +66,18 @@ export default function SettingsPage() {
         <LanguageSwitch />
       </section>
       <nav className="flex flex-col rounded-group bg-surface px-16">
-        {LINKS.map(({ key, href }) => (
-          <PressableLink
-            key={key}
-            href={href}
-            className="flex items-center justify-between gap-12 border-b border-line py-12"
-          >
-            <span className="flex flex-col">
-              <span className="text-body text-ink">{t(key)}</span>
-              <span className="text-label text-ink-3">{t(`${key}Hint`)}</span>
-            </span>
-            <span className="text-ink-3">
-              <Chevron direction="right" />
-            </span>
-          </PressableLink>
-        ))}
-        <details className="group">
+        <Pressable
+          onClick={() => {
+            setEditingTargets(true)
+          }}
+          className={`${ROW} border-b border-line`}
+        >
+          <RowText row="profile" />
+        </Pressable>
+        <LinkRow row="weightSteps" href="/settings/weight-steps" />
+        <LinkRow row="dataBackup" href="/settings/data" />
+        <LinkRow row="about" href="/about" />
+        <details className="group border-b border-line">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-12 py-16 text-body text-ink [&::-webkit-details-marker]:hidden">
             {t('dataSources')}
             <span className="text-ink-3 group-open:rotate-90">
@@ -75,7 +94,14 @@ export default function SettingsPage() {
             ))}
           </ul>
         </details>
+        <LinkRow row="diagnostics" href="/settings/diagnostics" />
       </nav>
+      <TargetsSheet
+        open={editingTargets}
+        onClose={() => {
+          setEditingTargets(false)
+        }}
+      />
     </main>
   )
 }

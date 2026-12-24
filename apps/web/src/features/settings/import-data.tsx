@@ -24,7 +24,7 @@ type Step =
 // wins, as in a backup, so records only on this device stay and a second
 // import of the same file changes nothing (db/import.ts).
 export function ImportData() {
-  const t = useTranslations('diagnostics')
+  const t = useTranslations('dataBackup')
   const locale = useLocale()
   const signedIn = (useBackup()?.state ?? 'signedOut') !== 'signedOut'
   const input = useRef<HTMLInputElement>(null)

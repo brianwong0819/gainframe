@@ -10,6 +10,7 @@ import {
   latestBodyFat,
   latestBodyMetric,
   recordTimeZone,
+  saveDetails,
   saveKcalTarget,
   saveTargets,
 } from './profile'
@@ -138,6 +139,47 @@ describe('daily targets', () => {
     const profile = await saveTargets(db, repos, fixed(140, 2800))
     await repos.profiles.remove(profile.id)
     expect(await currentProfile(db)).toBeUndefined()
+  })
+})
+
+describe('saveDetails', () => {
+  const details = {
+    sex: 'female',
+    birthYear: 1998,
+    heightCm: 160,
+    activityLevel: 'light',
+    phase: 'bulk',
+  } as const
+  const save = (changedWeightKg: number | null) =>
+    saveDetails(db, repos, {
+      details,
+      changedWeightKg,
+      measuredAt: '2026-11-22T16:30:00.000Z',
+      timeZone: 'Asia/Kuala_Lumpur',
+    })
+
+  it('changes the details and leaves the targets and the weigh-ins alone', async () => {
+    await saveTargets(db, repos, fixed(140, 2800))
+    await save(null)
+    expect(await currentProfile(db)).toMatchObject({
+      ...details,
+      proteinMode: 'fixed',
+      proteinValue: 140,
+      kcalTarget: 2800,
+    })
+    expect(await db.bodyMetrics.count()).toBe(0)
+  })
+
+  it('stores a changed weight as a weigh-in on the local day', async () => {
+    await saveTargets(db, repos, fixed(140, 2800))
+    await save(61.5)
+    expect(await latestBodyMetric(db)).toMatchObject({ weightKg: 61.5, localDate: '2026-11-23' })
+  })
+
+  it('writes nothing before there are targets', async () => {
+    await save(61.5)
+    expect(await db.profiles.count()).toBe(0)
+    expect(await db.bodyMetrics.count()).toBe(0)
   })
 })
 
