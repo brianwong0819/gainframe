@@ -356,7 +356,9 @@ export {
   easeBack,
   easeBackHistory,
   performancesSinceBreak,
+  trainedThroughBreak,
 } from './domain/training-break.ts'
+export { setsOfTurn, slotTurns } from './domain/slot-turns.ts'
 export { swapCandidates } from './domain/exercise-swap.ts'
 export { displayWeight, fromKg, stepToGrid, toKg } from './domain/weight-unit.ts'
 export {
@@ -408,6 +410,7 @@ export {
   type LoadRules,
   loadRules,
   nextSetValues,
+  onlyWarmedUp,
   previousPerformance,
   type RecordKind,
   setFitsLogType,

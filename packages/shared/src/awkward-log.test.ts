@@ -137,6 +137,42 @@ describe('last time and the sets it prefills', () => {
   )
 
   check(
+    ['trainedThroughBreak'],
+    'finds no break of an exercise its own workouts were trained through',
+    () => {
+      for (const { key, id } of exercises) {
+        for (const day of days) {
+          const done = performances(awkwardLog(addDays(day, -1)), id, day)
+          const own = [day, ...done.map(({ localDate }) => localDate)]
+          expect(shared.trainedThroughBreak(own, own), `${key} on ${day}`).toBe(false)
+        }
+      }
+    },
+  )
+
+  check(
+    ['slotTurns', 'setsOfTurn'],
+    'compares the heavy bench with the heavy one and the light with the light one',
+    () => {
+      const { slots, sets } = all
+      const bench = slots.filter(({ exerciseId }) => exerciseId === AWKWARD.bench)
+      const heavyIds = new Set(bench.filter(({ position }) => position === 0).map(({ id }) => id))
+      const working = withoutWarmUps(sets.filter(({ exerciseId }) => exerciseId === AWKWARD.bench))
+      const [heavy, light] = [0, 1].map((turn) =>
+        shared.setsOfTurn({ slots: bench, sets: working, turn, turns: 2 }),
+      )
+      expect(heavy).toEqual(working.filter((set) => heavyIds.has(set.workoutExerciseId)))
+      expect(light).toEqual(working.filter((set) => !heavyIds.has(set.workoutExerciseId)))
+      expect(light).not.toEqual([])
+      // Every other exercise has one turn, the pushdown split by a swap too.
+      const turns = shared.slotTurns(slots, sets)
+      for (const { id, exerciseId } of slots) {
+        if (exerciseId !== AWKWARD.bench) expect(turns.get(id), exerciseId).toBe(0)
+      }
+    },
+  )
+
+  check(
     ['nextSetValues', 'nextTimedValues', 'setsTakingWeight', 'setsFollowingWeight'],
     'starts the planned sets from the working sets of last time',
     () => {
@@ -721,12 +757,26 @@ describe('the history', () => {
   )
 
   check(
-    ['nextPlanDay', 'lastOfPlanDay', 'planItemsFromWorkout', 'swapCandidates', 'cardioEnergy'],
+    [
+      'nextPlanDay',
+      'onlyWarmedUp',
+      'lastOfPlanDay',
+      'planItemsFromWorkout',
+      'swapCandidates',
+      'cardioEnergy',
+    ],
     'gives the next workout, a plan and a swap from what was done',
     () => {
       const [day] = all.planDays
-      expect(shared.nextPlanDay(all.planDays, all.workouts)).toEqual(day)
-      expect(shared.lastOfPlanDay(entries, day?.id ?? '')?.workout.localDate).toBe(YESTERDAY)
+      if (day === undefined) expect.fail('No plan day')
+      // Yesterday's workout was given up after its warm-up, so its day is still due.
+      const givenUp = { ...day, id: 'given up', position: 1 }
+      const later = { ...day, id: 'later', position: 2 }
+      const workouts = all.workouts.map((workout) =>
+        workout.localDate === YESTERDAY ? { ...workout, planDayId: givenUp.id } : workout,
+      )
+      expect(shared.nextPlanDay([day, givenUp, later], workouts, all.sets)).toBe(givenUp)
+      expect(shared.lastOfPlanDay(entries, day.id)?.workout.localDate).toBe(addDays(TODAY, -2))
       for (const { id } of all.workouts) {
         const slots = all.slots.filter(({ workoutId }) => workoutId === id)
         const own = all.sets.filter(({ workoutId }) => workoutId === id)

@@ -1,27 +1,32 @@
 import type { Plan, PlanDay, PlanItem } from '../schemas/plan.ts'
 import type { Workout, WorkoutExercise, WorkoutSet } from '../schemas/workout.ts'
 import { moveItem, type PositionChange } from './superset.ts'
+import { onlyWarmedUp } from './workout.ts'
 
 // The day of a plan to train next: the day after the one followed by the plan's
 // latest finished workout, wrapping round to the first day. The rotation follows
 // what was done, not the weekday, so a missed day just moves to the next session.
 // `days` are the plan's days; deleted days are skipped, and a workout that
-// followed a deleted day does not count. Undefined when the plan has no days.
+// followed a deleted day does not count, nor does one given up after its warm-up
+// (`onlyWarmedUp`), whose day is offered again. `sets` are the workouts' sets.
+// Undefined when the plan has no days.
 export function nextPlanDay(
   days: readonly PlanDay[],
   workouts: readonly Workout[],
+  sets: readonly WorkoutSet[],
 ): PlanDay | undefined {
   const rotation = days
     .filter((day) => day.deletedAt === null)
     .toSorted((a, b) => a.position - b.position)
   const index = new Map(rotation.map((day, i) => [day.id, i]))
+  const setsOf = Map.groupBy(sets, ({ workoutId }) => workoutId)
   let latest: { startedAt: string; index: number } | undefined
   for (const workout of workouts) {
     if (workout.deletedAt !== null || workout.endedAt === null || workout.planDayId === null) {
       continue
     }
     const dayIndex = index.get(workout.planDayId)
-    if (dayIndex === undefined) continue
+    if (dayIndex === undefined || onlyWarmedUp(setsOf.get(workout.id) ?? [])) continue
     if (latest === undefined || Date.parse(workout.startedAt) > Date.parse(latest.startedAt)) {
       latest = { startedAt: workout.startedAt, index: dayIndex }
     }

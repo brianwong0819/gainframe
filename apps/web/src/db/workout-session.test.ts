@@ -1243,3 +1243,201 @@ describe('warm-up sets', () => {
     expect(await shapes()).toEqual(before)
   })
 })
+
+describe('heavy and light sets of one exercise', () => {
+  async function heavyLightDay() {
+    const plan = await repos.plans.create({ name: 'Upper', activatedAt: null })
+    const day = await repos.planDays.create({ planId: plan.id, name: 'Upper', position: 0 })
+    const items = [
+      { exerciseId: BARBELL, supersetGroup: 0, repsMin: 4, repsMax: 6 },
+      { exerciseId: ROW, supersetGroup: 0, repsMin: 8, repsMax: 12 },
+      { exerciseId: BARBELL, supersetGroup: null, repsMin: 10, repsMax: 12 },
+    ]
+    for (const [position, item] of items.entries()) {
+      await repos.planItems.create({
+        ...item,
+        planId: plan.id,
+        planDayId: day.id,
+        position,
+        targetSets: 2,
+        restS: null,
+        note: null,
+      })
+    }
+    return day.id
+  }
+
+  const benches = async () =>
+    (await slots()).filter(({ slot }) => slot.exerciseId === BARBELL).map(({ sets }) => sets)
+  const weights = async () => (await benches()).map((sets) => sets.map(({ weightKg }) => weightKg))
+
+  // Does the day with these bench sets, [kg, reps] each, leaving out a slot given
+  // as null, and finishes the workout `days` days before the next one.
+  async function logDay(
+    dayId: string,
+    heavy: readonly [number, number] | null,
+    light: readonly [number, number] | null,
+    days = 3,
+  ) {
+    const workout = await session.startFromPlanDay(dayId, ZONE)
+    const [heavySets = [], lightSets = []] = await benches()
+    if (heavy !== null) for (const { id } of heavySets) await complete(id, ...heavy)
+    if (light !== null) for (const { id } of lightSets) await complete(id, ...light)
+    await session.finish(workout.id)
+    advance(days * 86_400_000)
+  }
+
+  it('starts each slot from its own last weight, with its own suggestion', async () => {
+    const day = await heavyLightDay()
+    await logDay(day, [80, 6], [50, 11])
+    await logDay(day, [80, 6], [50, 11])
+    await session.startFromPlanDay(day, ZONE)
+    // Only the heavy sets reached the top of their range twice.
+    expect(await weights()).toEqual([
+      [82.5, 82.5],
+      [50, 50],
+    ])
+    const state = await session.loadActive()
+    const [heavy, , light] = state?.slots ?? []
+    expect(heavy?.progression).toMatchObject({ kind: 'heavier', sets: 2, reps: 6 })
+    expect(light?.progression).toBeNull()
+    expect(light?.previous.map(({ weightKg }) => weightKg)).toEqual([50, 50])
+    const added = await session.addSet(light?.slot.id ?? '')
+    expect(added.weightKg).toBe(50)
+  })
+
+  it.each([
+    ['light', [80, 5], null],
+    ['heavy', null, [50, 11]],
+  ] as const)('looks further back for the %s slot when it was skipped', async (_, heavy, light) => {
+    const day = await heavyLightDay()
+    await logDay(day, [80, 5], [50, 11])
+    await logDay(day, heavy, light)
+    await session.startFromPlanDay(day, ZONE)
+    expect(await weights()).toEqual([
+      [80, 80],
+      [50, 50],
+    ])
+  })
+
+  it('does not take the light slot for the heavy one when that was removed', async () => {
+    const day = await heavyLightDay()
+    await logDay(day, [80, 5], [50, 11])
+    const workout = await session.startFromPlanDay(day, ZONE)
+    const [heavySets = [], lightSets = []] = await benches()
+    for (const { id } of heavySets) await repos.workoutSets.remove(id)
+    await repos.workoutExercises.remove(heavySets[0]?.workoutExerciseId ?? '')
+    for (const { id } of lightSets) await complete(id, 50, 12)
+    await session.finish(workout.id)
+    advance(86_400_000)
+    await session.startFromPlanDay(day, ZONE)
+    expect(await weights()).toEqual([
+      [80, 80],
+      [50, 50],
+    ])
+  })
+
+  it('takes no break from a slot left out while the other one was trained', async () => {
+    const day = await heavyLightDay()
+    await logDay(day, [80, 5], [50, 11], 7)
+    for (let week = 0; week < 3; week += 1) await logDay(day, [90, 5], null, 7)
+    await session.startFromPlanDay(day, ZONE)
+    expect(await weights()).toEqual([
+      [90, 90],
+      [50, 50],
+    ])
+    expect((await session.loadActive())?.slots.map(({ progression }) => progression)).toEqual([
+      null,
+      null,
+      null,
+    ])
+  })
+
+  it('starts both slots lighter after a break from the exercise', async () => {
+    const day = await heavyLightDay()
+    await logDay(day, [80, 5], [50, 11], 24)
+    await session.startFromPlanDay(day, ZONE)
+    expect(await weights()).toEqual([
+      [72.5, 72.5],
+      [45, 45],
+    ])
+  })
+
+  it('keeps the light slot second when the heavy one is removed today', async () => {
+    const day = await heavyLightDay()
+    await logDay(day, [80, 5], [50, 11])
+    await session.startFromPlanDay(day, ZONE)
+    const [heavy = []] = await benches()
+    await repos.workoutExercises.remove(heavy[0]?.workoutExerciseId ?? '')
+    const { slot } = await slotOf(BARBELL)
+    const state = (await session.loadActive())?.slots.find((other) => other.slot.id === slot.id)
+    expect(state?.previous.map(({ weightKg }) => weightKg)).toEqual([50, 50])
+    expect((await session.addSet(slot.id)).weightKg).toBe(50)
+  })
+
+  it('keeps both slots apart after an undone swap of one with its first set deleted', async () => {
+    const day = await heavyLightDay()
+    await logDay(day, [80, 5], [50, 11])
+    await session.startFromPlanDay(day, ZONE)
+    const [, light = []] = await benches()
+    await repos.workoutSets.remove(light[0]?.id ?? '')
+    const swap = await session.swapExercise(light[0]?.workoutExerciseId ?? '', DUMBBELL)
+    await session.undoSwap(swap)
+    const state = await session.loadActive()
+    const last = state?.slots
+      .filter(({ slot }) => slot.exerciseId === BARBELL)
+      .map(({ previous }) => previous.map(({ weightKg }) => weightKg))
+    expect(last).toEqual([
+      [80, 80],
+      [50, 50],
+    ])
+  })
+
+  it('starts a day with the exercise once from the light slot when only that was done', async () => {
+    const day = await heavyLightDay()
+    await logDay(day, [80, 5], [50, 11])
+    await logDay(day, null, [55, 11])
+    const workout = await session.start(ZONE)
+    await session.addExercise(workout.id, BARBELL)
+    expect(await weights()).toEqual([[55]])
+  })
+
+  it('starts both from the only slot of last time', async () => {
+    const earlier = await session.start(ZONE)
+    await session.addExercise(earlier.id, BARBELL)
+    await complete((await slotOf(BARBELL)).sets[0]?.id ?? '', 60, 8)
+    await session.finish(earlier.id)
+    advance(86_400_000)
+    await session.startFromPlanDay(await heavyLightDay(), ZONE)
+    expect(await weights()).toEqual([
+      [60, 60],
+      [60, 60],
+    ])
+  })
+
+  it('keeps a heavy slot split by a swap in one piece, today and last time', async () => {
+    const day = await heavyLightDay()
+    const swapped = async () => {
+      const workout = await session.startFromPlanDay(day, ZONE)
+      const [first] = (await benches())[0] ?? []
+      await complete(first?.id ?? '', 80, 5)
+      await completeNext(ROW)
+      await session.swapExercise((await slotOf(ROW)).slot.id, DUMBBELL)
+      return workout
+    }
+    const workout = await swapped()
+    const [, later = [], light = []] = await benches()
+    for (const { id } of later) await complete(id, 75, 5)
+    for (const { id } of light) await complete(id, 50, 11)
+    await session.finish(workout.id)
+    advance(86_400_000)
+
+    await swapped()
+    expect(await weights()).toEqual([[80], [75], [50, 50]])
+    const state = await session.loadActive()
+    const previous = state?.slots
+      .filter(({ slot }) => slot.exerciseId === BARBELL)
+      .map((slot) => slot.previous.map(({ weightKg }) => weightKg))
+    expect(previous).toEqual([[80, 75], [75], [50, 50]])
+  })
+})

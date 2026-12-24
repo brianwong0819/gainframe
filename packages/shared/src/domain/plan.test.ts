@@ -52,13 +52,40 @@ function workout(
   }
 }
 
+const WORKOUT = '01960000-0000-7000-8000-0000000000a1'
+let setId = 0
+const set = (slotId: string, reps: number, fields: Partial<WorkoutSet> = {}): WorkoutSet => {
+  setId += 1
+  return {
+    ...row,
+    id: `01960000-0000-7000-8000-${String(setId).padStart(12, '0')}`,
+    workoutExerciseId: slotId,
+    workoutId: WORKOUT,
+    exerciseId: '00000000-0000-7000-8000-000000000001',
+    position: setId,
+    kind: 'working',
+    weightKg: 60,
+    reps,
+    rpe: null,
+    durationS: null,
+    distanceM: null,
+    level: null,
+    energyKcal: null,
+    avgHeartRateBpm: null,
+    inclinePct: null,
+    floors: null,
+    completedAt: '2026-11-02T10:30:00.000Z',
+    ...fields,
+  }
+}
+
 describe('nextPlanDay', () => {
   it('starts a plan with no finished workouts at its first day', () => {
-    expect(nextPlanDay([legs, push, pull], [])).toBe(push)
+    expect(nextPlanDay([legs, push, pull], [], [])).toBe(push)
   })
 
   it('has no next day for a plan without days', () => {
-    expect(nextPlanDay([], [workout(null, '2026-11-02T10:00:00.000Z')])).toBeUndefined()
+    expect(nextPlanDay([], [workout(null, '2026-11-02T10:00:00.000Z')], [])).toBeUndefined()
   })
 
   it('follows the day of the latest finished workout, not the order they are given in', () => {
@@ -66,11 +93,13 @@ describe('nextPlanDay', () => {
       workout(pull, '2026-11-04T10:00:00.000Z'),
       workout(push, '2026-11-02T10:00:00.000Z'),
     ]
-    expect(nextPlanDay([push, pull, legs], workouts)).toBe(legs)
+    expect(nextPlanDay([push, pull, legs], workouts, [])).toBe(legs)
   })
 
   it('wraps round to the first day after the last one', () => {
-    expect(nextPlanDay([push, pull, legs], [workout(legs, '2026-11-06T10:00:00.000Z')])).toBe(push)
+    expect(nextPlanDay([push, pull, legs], [workout(legs, '2026-11-06T10:00:00.000Z')], [])).toBe(
+      push,
+    )
   })
 
   it('ignores workouts in progress, deleted, started empty or from another plan', () => {
@@ -82,7 +111,7 @@ describe('nextPlanDay', () => {
       workout(null, '2026-11-06T10:00:00.000Z'),
       workout(otherPlanDay, '2026-11-07T10:00:00.000Z'),
     ]
-    expect(nextPlanDay([push, pull, legs], workouts)).toBe(pull)
+    expect(nextPlanDay([push, pull, legs], workouts, [])).toBe(pull)
   })
 
   it('skips deleted days and does not count a workout that followed one', () => {
@@ -91,7 +120,26 @@ describe('nextPlanDay', () => {
       workout(push, '2026-11-02T10:00:00.000Z'),
       workout(deletedPull, '2026-11-04T10:00:00.000Z'),
     ]
-    expect(nextPlanDay([push, deletedPull, legs], workouts)).toBe(legs)
+    expect(nextPlanDay([push, deletedPull, legs], workouts, [])).toBe(legs)
+  })
+})
+
+describe('nextPlanDay after a workout given up', () => {
+  const monday = workout(push, '2026-11-02T10:00:00.000Z')
+  const thursday = workout(pull, '2026-11-05T10:00:00.000Z')
+  const next = (...sets: WorkoutSet[]) =>
+    nextPlanDay([push, pull, legs], [monday, thursday], sets)?.name
+
+  it('offers the day again when only warm-ups were done', () => {
+    const of = { workoutId: thursday.id }
+    const warmUp = set('row', 8, { ...of, kind: 'warmup' })
+    expect(next(warmUp, set('row', 8, { ...of, completedAt: null }))).toBe('Pull')
+    expect(next(warmUp, set('row', 8, { ...of, deletedAt: DELETED }))).toBe('Pull')
+    expect(next(warmUp, set('row', 8, of))).toBe('Legs')
+  })
+
+  it('moves on from a workout finished without a ticked set', () => {
+    expect(next()).toBe('Legs')
   })
 })
 
@@ -130,16 +178,15 @@ describe('movePlanDay', () => {
 
   it('offers the day after the one last trained in the new order', () => {
     const workouts = [workout(push, '2026-11-02T10:00:00.000Z')]
-    expect(nextPlanDay([push, pull, legs], workouts)?.name).toBe('Pull')
+    expect(nextPlanDay([push, pull, legs], workouts, [])?.name).toBe('Pull')
     // Push, Legs, Pull.
-    expect(nextPlanDay(moved([push, pull, legs], legs.id, -1), workouts)?.name).toBe('Legs')
+    expect(nextPlanDay(moved([push, pull, legs], legs.id, -1), workouts, [])?.name).toBe('Legs')
     // Pull, Push, Legs: the day trained is the one that moved.
-    expect(nextPlanDay(moved([push, pull, legs], push.id, 1), workouts)?.name).toBe('Legs')
+    expect(nextPlanDay(moved([push, pull, legs], push.id, 1), workouts, [])?.name).toBe('Legs')
   })
 })
 
 describe('planItemsFromWorkout', () => {
-  const WORKOUT = '01960000-0000-7000-8000-0000000000a1'
   const slot = (n: number, position: number, fields: Partial<WorkoutExercise> = {}) => ({
     ...row,
     id: `01960000-0000-7000-8000-0000000000c${String(n)}`,
@@ -154,31 +201,6 @@ describe('planItemsFromWorkout', () => {
     planNote: null,
     ...fields,
   })
-  let setId = 0
-  const set = (slotId: string, reps: number, fields: Partial<WorkoutSet> = {}): WorkoutSet => {
-    setId += 1
-    return {
-      ...row,
-      id: `01960000-0000-7000-8000-${String(setId).padStart(12, '0')}`,
-      workoutExerciseId: slotId,
-      workoutId: WORKOUT,
-      exerciseId: '00000000-0000-7000-8000-000000000001',
-      position: setId,
-      kind: 'working',
-      weightKg: 60,
-      reps,
-      rpe: null,
-      durationS: null,
-      distanceM: null,
-      level: null,
-      energyKcal: null,
-      avgHeartRateBpm: null,
-      inclinePct: null,
-      floors: null,
-      completedAt: '2026-11-02T10:30:00.000Z',
-      ...fields,
-    }
-  }
 
   it('turns completed working sets into target sets and a rep range, in slot order', () => {
     const bench = slot(1, 1, { restS: 150, planNote: 'Grip one finger out' })

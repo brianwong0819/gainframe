@@ -107,6 +107,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-105 · 2026-12-24 · workout · The day offered again would have named the given-up workout as its last time
+- **What happened:** the review of M1-19 found that `nextPlanDay` skipped a workout with only warm-ups done while `lastOfPlanDay` and the finish screen, which describe the same day, still read it. The card would have offered the day with the warm-up's few minutes as "last time". Found before the merge.
+- **Root cause:** which workouts count for a plan day was decided in each reader. The change was planned and tested for one of them.
+- **Fix:** PR `m1/19-heavy-light-slots`: one rule, `onlyWarmedUp`, used by all three.
+- **Prevention:** a unit test for each reader, and the awkward log's check now expects the workout before the given-up one. When a rule starts to leave rows out, search for the other readers of the same rows (`planDayId` here) first.
+- **Status:** guarded
+
 ### L-104 · 2026-12-24 · ui · A sheet would have named yesterday's dates after midnight
 - **What happened:** the review of M9-15 found that the lighter week sheet read its dates when the Workout tab opened. With the app left open past midnight it would have promised a last day one day before the one saved. Found before the merge.
 - **Root cause:** a live query runs again when a row changes, not when the clock does, and the hook sat in the page's lifetime although only the sheet shows the result.

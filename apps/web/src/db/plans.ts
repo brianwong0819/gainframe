@@ -8,6 +8,7 @@ import {
   moveItem,
   movePlanDay,
   nextPlanDay,
+  onlyWarmedUp,
   type Plan,
   type PlanDay,
   type PlanItem,
@@ -19,6 +20,7 @@ import {
   supersetMembers,
   supersetValue,
   unlinkFromNext,
+  type WorkoutSet,
 } from '@gainframe/shared'
 
 import { restResolver } from './exercise-rest'
@@ -408,10 +410,19 @@ export function createPlanStore(
       const days = await db.planDays.where('planId').equals(plan.id).toArray()
       const workouts = await db.workouts
         .where('planDayId')
-        .anyOf(days.map((day) => day.id))
+        .anyOf(days.filter(live).map((day) => day.id))
+        .filter((workout) => live(workout) && workout.endedAt !== null)
         .toArray()
+      // From the latest workout back to one that moved the plan on, so that a
+      // long log is not read whole (L-092).
+      const sets: WorkoutSet[] = []
+      for (const { id } of workouts.toSorted((a, b) => b.startedAt.localeCompare(a.startedAt))) {
+        const own = await db.workoutSets.where('workoutId').equals(id).toArray()
+        sets.push(...own)
+        if (!onlyWarmedUp(own)) break
+      }
       const items = await db.planItems.where('planId').equals(plan.id).filter(live).toArray()
-      const day = nextPlanDay(days, workouts)
+      const day = nextPlanDay(days, workouts, sets)
       if (day === undefined) return null
       const rotation = days.filter(live).toSorted(byPosition)
       return {
