@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test'
 import { z } from 'zod'
 
-import { DAY_MS } from './seed'
+import { openTwoYears } from './two-years'
 
 // The pages that read the whole log, with two years of it on a phone four
 // times slower than the machine the test runs on: no task may hold the page
@@ -14,79 +14,6 @@ const LONGEST_TASK_MS = 400
 const LOADS = 3
 const CPU_SLOWDOWN = 4
 const QUIET_MS = 1000
-
-// The sample covers eight weeks; twelve earlier copies make two years.
-const COPIES = 12
-const SAMPLE_DAYS = 56
-
-// Copies the sample's log back in time, each copy with its own IDs, and
-// returns how many workouts the device then holds.
-async function repeatSample(page: Page): Promise<number> {
-  return page.evaluate(
-    async ({ copies, shiftMs }) => {
-      const db = await new Promise<IDBDatabase>((resolve, reject) => {
-        const open = indexedDB.open('gainframe')
-        open.onsuccess = () => {
-          resolve(open.result)
-        }
-        open.onerror = () => {
-          reject(new Error('IndexedDB did not open'))
-        }
-      })
-      const tables = [
-        'workouts',
-        'workoutExercises',
-        'workoutSets',
-        'meals',
-        'mealItems',
-        'bodyMetrics',
-      ]
-      const ids = new Set(['id', 'workoutId', 'workoutExerciseId', 'mealId'])
-      const instants = new Set(['startedAt', 'endedAt', 'completedAt', 'eatenAt', 'measuredAt'])
-      const back = (text: string, copy: number) =>
-        new Date(Date.parse(text) - copy * shiftMs).toISOString()
-      const shifted = (row: Record<string, unknown>, copy: number) =>
-        Object.fromEntries(
-          Object.entries(row).map(([key, value]) => {
-            if (typeof value !== 'string') return [key, value]
-            // The copy's number replaces the ID's variant and next three digits.
-            if (ids.has(key)) {
-              return [
-                key,
-                `${value.slice(0, 19)}8${String(copy).padStart(3, '0')}${value.slice(23)}`,
-              ]
-            }
-            if (instants.has(key)) return [key, back(value, copy)]
-            return [key, key === 'localDate' ? back(value, copy).slice(0, 10) : value]
-          }),
-        )
-      const transaction = db.transaction(tables, 'readwrite')
-      let workouts = 0
-      for (const name of tables) {
-        const store = transaction.objectStore(name)
-        const all = store.getAll()
-        all.onsuccess = () => {
-          const rows = all.result as Record<string, unknown>[]
-          for (const row of rows) {
-            for (let copy = 1; copy <= copies; copy += 1) store.put(shifted(row, copy))
-          }
-          if (name === 'workouts') workouts = rows.length * (copies + 1)
-        }
-      }
-      await new Promise<void>((resolve, reject) => {
-        transaction.oncomplete = () => {
-          resolve()
-        }
-        transaction.onabort = () => {
-          reject(new Error('The copies were not stored'))
-        }
-      })
-      db.close()
-      return workouts
-    },
-    { copies: COPIES, shiftMs: SAMPLE_DAYS * DAY_MS },
-  )
-}
 
 // Loads the page and returns its longest task once `ready` holds and the page
 // has been idle for a moment.
@@ -110,11 +37,7 @@ test('two years of log never hold a page for long @timing', async ({ page, brows
   test.skip(browserName !== 'chromium', 'needs the Chromium DevTools protocol')
   test.setTimeout(180_000)
 
-  await page.goto('/')
-  await page.getByRole('button', { name: '看示例数据' }).click()
-  await expect(page.getByTestId('demo-notice')).toBeVisible()
-  const workouts = await repeatSample(page)
-  expect(workouts).toBeGreaterThan(250)
+  const workouts = await openTwoYears(page)
 
   await page.addInitScript(() => {
     const tasks: { end: number; ms: number }[] = []
