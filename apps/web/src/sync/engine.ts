@@ -19,6 +19,7 @@ import {
   readCursor,
   readPushBatch,
   type RejectedRow,
+  requeueRefused,
   saveLastSync,
   settlePush,
 } from '../db/sync'
@@ -42,6 +43,8 @@ const headers = { [SYNC_VERSION_HEADER]: String(SYNC_VERSION) }
 interface SyncEngineOptions {
   db: GainframeDb
   api: ApiClient
+  // This build: a new one sends the rows an older one had refused again.
+  release: string
   isOnline: () => boolean
   // Rows the server refused for good, and pulled rows this app cannot read.
   onRejected: (rows: RejectedRow[]) => void
@@ -68,6 +71,7 @@ const defaultTimer = (run: () => void, ms: number) => {
 export function createSyncEngine({
   db,
   api,
+  release,
   isOnline,
   onRejected,
   onUnreadable,
@@ -88,6 +92,7 @@ export function createSyncEngine({
   }
 
   async function push(userId: string) {
+    await requeueRefused(db, release, now())
     for (;;) {
       const batch = await readPushBatch(db, syncConfig.pushBatchMax)
       if (batch.length === 0) return
@@ -98,7 +103,8 @@ export function createSyncEngine({
         headers,
       })
       if (results.length !== batch.length) throw new Error('push answered a different row count')
-      const { removed, rejected } = await settlePush(db, userId, batch, results)
+      const attempt = { userId, release, at: now() }
+      const { removed, rejected } = await settlePush(db, attempt, batch, results)
       if (rejected.length > 0) onRejected(rejected)
       // Only rows held back for clock skew are left: stop until the next run.
       if (removed === 0) return

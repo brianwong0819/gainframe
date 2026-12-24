@@ -6,13 +6,14 @@ import {
   type PulledTableName,
   pulledTableNameSchema,
   type PushResult,
+  syncConfig,
   type SyncedTableName,
   syncedTableNameSchema,
 } from '@gainframe/shared'
 import { z } from 'zod'
 
 import { parseSession } from './auth-session'
-import type { GainframeDb, OutboxEntry } from './schema'
+import type { GainframeDb, OutboxEntry, RefusedRow } from './schema'
 
 interface SyncedRow {
   id: string
@@ -38,30 +39,56 @@ function syncedTable(db: GainframeDb, table: PulledTableName) {
 const syncedTables = (db: GainframeDb) =>
   syncedTableNameSchema.options.map((table) => syncedTable(db, table))
 
-// The number of rows with changes not yet pushed.
+// The number of rows with changes the account does not hold: queued or refused.
 export async function pendingRowCount(db: GainframeDb): Promise<number> {
-  return distinctRows(await db.outbox.toArray())
+  const [entries, refused] = await Promise.all([db.outbox.toArray(), db.refusedRows.toArray()])
+  return countPending(entries, refused).pending
 }
 
-function distinctRows(entries: OutboxEntry[]): number {
-  return new Set(entries.map((entry) => keyOf(entry.table, entry.rowId))).size
+// `pending` counts every row the account does not hold as it is here;
+// `refused` those of them that are not in the outbox, so no push is about to
+// send them.
+function countPending(entries: OutboxEntry[], refusedRows: RefusedRow[]) {
+  const queued = new Set(entries.map((entry) => keyOf(entry.table, entry.rowId)))
+  const refused = refusedRows.filter((row) => !queued.has(keyOf(row.table, row.rowId))).length
+  return { pending: queued.size + refused, refused }
 }
 
 // Everything the backup status reads, for one live query: the reads start
 // together, so Dexie observes all of them (L-026). `queued` counts outbox
-// entries, which grows with every write; `pending` counts the rows they name.
+// entries, which grows with every write; the rest is `countPending`.
 export async function readBackupState(db: GainframeDb) {
-  const [session, entries, lastSync] = await Promise.all([
+  const [session, entries, refused, lastSync] = await Promise.all([
     db.settings.get('authSession'),
     db.outbox.toArray(),
+    db.refusedRows.toArray(),
     db.settings.get('lastSyncAt'),
   ])
   return {
     session: parseSession(session),
     queued: entries.length,
-    pending: distinctRows(entries),
+    ...countPending(entries, refused),
     lastSyncAt: lastSync?.value ?? null,
   }
+}
+
+// Queues the refused rows that are due again, behind the changes already
+// waiting: those refused by another release of the app, or long enough ago.
+export async function requeueRefused(db: GainframeDb, release: string, now: Date): Promise<void> {
+  await db.transaction('rw', db.outbox, db.refusedRows, () =>
+    requeueWhere(
+      db,
+      (row) =>
+        row.release !== release ||
+        now.getTime() - Date.parse(row.refusedAt) >= syncConfig.resendRefusedAfterMs,
+    ),
+  )
+}
+
+async function requeueWhere(db: GainframeDb, due: (row: RefusedRow) => boolean) {
+  const rows = await db.refusedRows.filter(due).toArray()
+  await db.outbox.bulkAdd(rows.map(({ table, rowId }) => ({ table, rowId })))
+  await db.refusedRows.bulkDelete(rows.map(({ table, rowId }) => [table, rowId]))
 }
 
 // The next rows to push, in the order they were first changed, each once with
@@ -96,22 +123,32 @@ async function removeEntries(db: GainframeDb, settled: Omit<PushEntry, 'row'>[])
     .delete()
 }
 
-// A row the server refused for good: it stays on the device but leaves the
-// outbox, and a later edit queues it again.
+// A row the server refused for good, with its reason for the error log.
 export interface RejectedRow {
   table: SyncedTableName
   rowId: string
   result: Extract<PushResult, { status: 'rejected' }>
 }
 
+// Who pushed, with which release of the app, and when.
+export interface PushAttempt {
+  userId: string
+  release: string
+  at: Date
+}
+
 // Removes the outbox entries a push settled, and sets `userId` on each row the
 // account now holds (applied, or ignored because the account has it already),
 // which is how the device tells what is backed up (M2-06). A row rejected for
 // clock skew stays queued: once the device clock is right, the next push can
-// succeed. Returns the rows rejected for good, and how many entries were removed.
+// succeed. A row rejected for good leaves the outbox, so it cannot hold up the
+// rows behind it, and is recorded in `refusedRows` until the account holds it
+// (`requeueRefused` sends it again). Rows refused for an exercise the account
+// did not have are queued again as soon as it takes an exercise. Returns the
+// rows rejected for good, and how many entries were removed.
 export async function settlePush(
   db: GainframeDb,
-  userId: string,
+  { userId, release, at }: PushAttempt,
   batch: PushEntry[],
   results: PushResult[],
 ): Promise<{ removed: number; rejected: RejectedRow[] }> {
@@ -129,11 +166,22 @@ export async function settlePush(
     }
     settled.push(entry)
   })
-  const removed = await db.transaction('rw', [db.outbox, ...syncedTables(db)], async () => {
+  const tables = [db.outbox, db.refusedRows, ...syncedTables(db)]
+  const removed = await db.transaction('rw', tables, async () => {
     for (const entry of held) {
       const table = syncedTable(db, entry.table)
       const row = await table.get(entry.rowId)
       if (row?.userId === null) await table.put({ ...row, userId })
+    }
+    await db.refusedRows.bulkDelete(held.map(({ table, rowId }) => [table, rowId]))
+    if (held.some((entry) => entry.table === 'exercises')) {
+      await requeueWhere(db, (row) => row.reason === 'unknown_exercise')
+    }
+    for (const { table, rowId, result } of rejected) {
+      // Gone when the device was cleared while the push was on its way.
+      if ((await syncedTable(db, table).get(rowId)) === undefined) continue
+      const { reason } = result
+      await db.refusedRows.put({ table, rowId, reason, release, refusedAt: at.toISOString() })
     }
     return removeEntries(db, settled)
   })
@@ -161,10 +209,10 @@ export interface PulledRow {
 }
 
 // Applies one pulled page and stores its cursor in the same transaction, only
-// while `userId` is still the signed-in account. A row
-// replaces the local one only when its `updatedAt` is later (the server's rule),
-// and creates no outbox entry. Returns the rows that failed their schema, which
-// are skipped.
+// while `userId` is still the signed-in account. A row replaces the local one
+// only when its `updatedAt` is later (the server's rule), and creates no outbox
+// entry. A row the account holds in this version or a later one is no longer
+// refused. Returns the rows that failed their schema, which are skipped.
 export async function applyPulledPage(
   db: GainframeDb,
   userId: string,
@@ -172,7 +220,7 @@ export async function applyPulledPage(
   cursor: number,
 ): Promise<PulledRow[]> {
   const tables = pulledTableNameSchema.options.map((table) => syncedTable(db, table))
-  return db.transaction('rw', [db.settings, ...tables], async () => {
+  return db.transaction('rw', [db.settings, db.refusedRows, ...tables], async () => {
     // A sign-out or a cleared device while the page was on its way: the rows
     // belong to an account no longer on this device.
     if (parseSession(await db.settings.get('authSession'))?.userId !== userId) {
@@ -187,8 +235,12 @@ export async function applyPulledPage(
       }
       const table = syncedTable(db, pulled.table)
       const local = await table.get(parsed.data.id)
-      if (local === undefined || Date.parse(parsed.data.updatedAt) > Date.parse(local.updatedAt)) {
-        await table.put(parsed.data)
+      const { id, updatedAt } = parsed.data
+      const pulledAt = Date.parse(updatedAt)
+      const localAt = local === undefined ? -Infinity : Date.parse(local.updatedAt)
+      if (pulledAt > localAt) await table.put(parsed.data)
+      if (pulledAt >= localAt) {
+        await db.refusedRows.where({ table: pulled.table, rowId: id }).delete()
       }
     }
     await db.settings.put({ key: 'syncCursor', value: JSON.stringify({ userId, cursor }) })

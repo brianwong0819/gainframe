@@ -39,7 +39,8 @@ async function signOut(): Promise<void> {
 
 // "Sign out" ("Accounts and backup"). With nothing waiting it is one button.
 // With changes waiting the title is their count, the main button backs them up
-// first, and losing them takes two taps. It is never refused, so a broken
+// first, and losing them takes two taps. When the server refused all of them
+// there is nothing to back up first, so it names the export instead. It is never refused, so a broken
 // backup still leaves a way out.
 export function SignOutSheet({
   backup,
@@ -54,6 +55,7 @@ export function SignOutSheet({
   const online = useOnline()
   const [busy, setBusy] = useState(false)
   const count = backup.pending
+  const onlyRefused = count > 0 && backup.sending === 0
 
   function run(task: () => Promise<void>) {
     setBusy(true)
@@ -79,15 +81,23 @@ export function SignOutSheet({
             {count > 0 ? t('signOutPendingTitle', { count }) : t('signOutTitle')}
           </p>
           <p className="text-body text-ink-2">
-            {count > 0 ? t('signOutPendingBody') : t('signOutBody')}
+            {onlyRefused
+              ? t('signOutRefusedBody')
+              : count > 0
+                ? t('signOutPendingBody')
+                : t('signOutBody')}
           </p>
         </div>
         {count > 0 ? (
           <>
-            <Button kind="main" onClick={backUpThenSignOut} disabled={!online || busy}>
-              {t('backUpThenSignOut')}
-            </Button>
-            {!online && <p className="text-label text-ink-3">{t('backUpOffline')}</p>}
+            {!onlyRefused && (
+              <>
+                <Button kind="main" onClick={backUpThenSignOut} disabled={!online || busy}>
+                  {t('backUpThenSignOut')}
+                </Button>
+                {!online && <p className="text-label text-ink-3">{t('backUpOffline')}</p>}
+              </>
+            )}
             <ConfirmButton
               label={t('signOutAnyway', { count })}
               confirmLabel={t('signOutAnywayConfirm', { count })}

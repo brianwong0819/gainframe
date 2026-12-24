@@ -22,9 +22,10 @@ export function AccountRow() {
   const backupTitle = {
     signedOut: '',
     ok: tBackup('ok.title'),
-    busy: tBackup('busy.title', { count: backup.pending }),
+    busy: tBackup('busy.title', { count: backup.sending }),
     offline: tBackup('offline.title'),
     retry: tBackup('retry.title'),
+    refused: tBackup('refused.title', { count: backup.pending }),
     expired: tBackup('expired.title'),
     update: tBackup('update.title'),
   }[backup.state]

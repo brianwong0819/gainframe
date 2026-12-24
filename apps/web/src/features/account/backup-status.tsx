@@ -16,6 +16,7 @@ const marks: Record<Exclude<BackupState, 'signedOut'>, string> = {
   busy: 'M12 16v-4.6m-2 1.9l2-2 2 2',
   offline: 'M4 4l16 17',
   retry: 'M12 11v2.8M12 16v.1',
+  refused: 'M12 11v2.8M12 16v.1',
   expired: 'M12 11v2.8M12 16v.1',
   update: 'M12 11v2.8M12 16v.1',
 }
@@ -80,8 +81,8 @@ export function BackupStatus() {
         data-backup-state={backup.state}
       >
         <BackupIcon state={backup.state} />
-        {backup.state === 'offline' && backup.pending > 0 && (
-          <span className="num text-label font-semibold">{backup.pending}</span>
+        {backup.state === 'offline' && backup.sending > 0 && (
+          <span className="num text-label font-semibold">{backup.sending}</span>
         )}
       </Pressable>
       <BackupSheet

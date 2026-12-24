@@ -625,4 +625,7 @@ export const syncConfig = {
   // A backup that has kept failing this long puts a card on Today
   // ("Accounts and backup" in docs/design/accounts.md).
   needsUserAfterMs: 24 * 60 * 60 * 1000,
+  // A row the server refused is sent again after this long, or at once by a
+  // new release of the app (M2-13).
+  resendRefusedAfterMs: 24 * 60 * 60 * 1000,
 } as const

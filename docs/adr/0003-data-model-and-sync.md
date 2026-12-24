@@ -41,7 +41,7 @@ Option 1, with these rules.
 - The client reads the outbox in `seq` order, collapses entries for the same row, and sends the row's current values in batches (size limit in config).
 - For each row the server upserts by `id` when the incoming `updated_at` is later than the stored one, and ignores it otherwise. An equal `updated_at` is ignored, which makes a replayed batch a no-op.
 - A row whose `updated_at` is further in the future than the allowed clock skew (config) is rejected, so a device with a wrong clock cannot win every later conflict.
-- The response gives a status per row: `applied`, `ignored` (older or equal) or `rejected` (validation or ownership, with Zod issue paths). The client removes outbox entries up to the pushed `seq` only for rows not changed since they were read.
+- The response gives a status per row: `applied`, `ignored` (older or equal) or `rejected` (validation or ownership, with Zod issue paths). The client removes outbox entries up to the pushed `seq` only for rows not changed since they were read. Amended 2026-12-24 (M2-13): a row rejected for good (every reason but the clock) still leaves the outbox, so it cannot hold up the rows behind it, but the device records it in `refusedRows` and counts it as not backed up. The first run of another release queues it again, and the same release does so after a day, or, for `unknown_exercise`, as soon as the account takes an exercise; the record goes once the account holds the row.
 - Columns a client does not send keep their stored value. Optional fields are nullable and always sent, so clearing a field sends `null`; an omitted field means "this client version does not know it", which keeps an older app from wiping a column added later.
 
 ### Pull (`GET /api/sync/pull?cursor=`)
