@@ -116,11 +116,7 @@ export function WeightSummary() {
         <p className="text-body text-ink-2">
           {latest === undefined ? tWeight('empty') : t('weightNeedMore', { count: needed })}
         </p>
-        <WeighInButton
-          rows={data.rows}
-          today={today}
-          className="mt-4 rounded-full bg-sunk px-16 py-12 text-body font-semibold text-ink"
-        >
+        <WeighInButton rows={data.rows} today={today} kind="second" className="mt-4">
           {t('logToday')}
         </WeighInButton>
       </section>

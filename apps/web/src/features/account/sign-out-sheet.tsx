@@ -12,8 +12,8 @@ import { pendingRowCount } from '@/db/sync'
 import { reportError } from '@/diagnostics/report'
 import { forgetDevice } from '@/features/settings/notifications'
 import { api, backup as engine } from '@/sync/backup'
+import { Button } from '@/ui/button'
 import { ConfirmButton } from '@/ui/confirm-button'
-import { Pressable } from '@/ui/pressable'
 import { Sheet } from '@/ui/sheet'
 
 import type { Backup } from './use-backup'
@@ -84,13 +84,9 @@ export function SignOutSheet({
         </div>
         {count > 0 ? (
           <>
-            <Pressable
-              onClick={backUpThenSignOut}
-              disabled={!online || busy}
-              className="rounded-ctl bg-ink py-12 text-body font-semibold text-bg disabled:opacity-40"
-            >
+            <Button kind="main" onClick={backUpThenSignOut} disabled={!online || busy}>
               {t('backUpThenSignOut')}
-            </Pressable>
+            </Button>
             {!online && <p className="text-label text-ink-3">{t('backUpOffline')}</p>}
             <ConfirmButton
               label={t('signOutAnyway', { count })}
@@ -101,15 +97,15 @@ export function SignOutSheet({
             />
           </>
         ) : (
-          <Pressable
+          <Button
+            kind="main"
             onClick={() => {
               run(signOut)
             }}
             disabled={busy}
-            className="rounded-ctl bg-ink py-12 text-body font-semibold text-bg disabled:opacity-40"
           >
             {t('signOut')}
-          </Pressable>
+          </Button>
         )}
       </div>
     </Sheet>

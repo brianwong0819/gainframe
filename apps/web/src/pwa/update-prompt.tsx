@@ -5,7 +5,7 @@ import { useSyncExternalStore } from 'react'
 
 import { workoutSession } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
-import { Pressable } from '@/ui/pressable'
+import { Button } from '@/ui/button'
 
 import { appUpdate } from './update'
 
@@ -28,16 +28,18 @@ export function UpdatePrompt() {
         <span className="text-body text-ink">{t('title')}</span>
         <span className="text-label text-ink-3">{t('hint')}</span>
       </span>
-      <Pressable
+      <Button
+        kind="second"
+        size="small"
         onClick={() => {
           appUpdate.apply(navigator.serviceWorker, () => {
             window.location.reload()
           })
         }}
-        className="shrink-0 rounded-ctl bg-accent px-16 py-12 text-label font-semibold text-accent-ink"
+        className="shrink-0"
       >
         {t('apply')}
-      </Pressable>
+      </Button>
     </div>
   )
 }

@@ -17,6 +17,7 @@ import { useState } from 'react'
 import { db, planStore, repositories } from '@/db/client'
 import type { PlanDayState, PlanState } from '@/db/plans'
 import { useLiveQuery } from '@/db/use-live-query'
+import { Button } from '@/ui/button'
 import { Chevron } from '@/ui/chevron'
 import { ConfirmButton } from '@/ui/confirm-button'
 import { OrderActions } from '@/ui/order-actions'
@@ -170,12 +171,9 @@ function Day({
           )}
         </div>
       )}
-      <Pressable
-        onClick={onAddExercise}
-        className="self-start rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink"
-      >
+      <Button kind="second" size="small" onClick={onAddExercise} className="self-start">
         {t('addExercise')}
-      </Pressable>
+      </Button>
     </section>
   )
 }
@@ -242,14 +240,14 @@ export function PlanEditor({ state }: { state: PlanState }) {
       {active ? (
         <p className="text-label text-ink-3">{t('isActive')}</p>
       ) : (
-        <Pressable
+        <Button
+          kind="main"
           onClick={() => {
             void planStore.setActivePlan(plan.id)
           }}
-          className="rounded-ctl bg-accent py-12 text-body font-semibold text-accent-ink"
         >
           {t('makeActive')}
-        </Pressable>
+        </Button>
       )}
       <PlanFitCard planId={plan.id} onApply={planSets.apply} />
       {days.map((dayState, index) => (
@@ -272,14 +270,14 @@ export function PlanEditor({ state }: { state: PlanState }) {
           }}
         />
       ))}
-      <Pressable
+      <Button
+        kind="second"
         onClick={() => {
           void planStore.addDay(plan.id, t('dayName', { n: days.length + 1 }))
         }}
-        className="rounded-ctl bg-sunk py-12 text-body font-semibold text-ink"
       >
         {t('addDay')}
-      </Pressable>
+      </Button>
       <ConfirmButton
         label={t('deletePlan')}
         confirmLabel={t('deletePlanConfirm')}

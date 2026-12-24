@@ -7,7 +7,8 @@ import { ApiRequestError, NotSignedInError } from '@/api/client'
 import { reportError } from '@/diagnostics/report'
 import { useBackup } from '@/features/account/use-backup'
 import { api } from '@/sync/backup'
-import { Pressable, PressableLink } from '@/ui/pressable'
+import { Button, ButtonLink } from '@/ui/button'
+import { Pressable } from '@/ui/pressable'
 
 import {
   currentPushSupport,
@@ -173,22 +174,20 @@ export function NotificationsCard() {
         </p>
       )}
       {!signedIn && (
-        <PressableLink
-          href="/settings/sign-in"
-          className="self-start rounded-full bg-sunk px-16 py-12 text-body text-ink"
-        >
+        <ButtonLink kind="second" href="/settings/sign-in" className="self-start">
           {t('signIn')}
-        </PressableLink>
+        </ButtonLink>
       )}
       {blocked === null && on && (
         <div className="flex flex-col gap-8">
-          <Pressable
+          <Button
+            kind="second"
             disabled={test === 'sending'}
             onClick={runTest}
-            className="self-start rounded-full bg-sunk px-16 py-12 text-body text-ink disabled:text-ink-3"
+            className="self-start"
           >
             {test === 'sending' ? t('testSending') : t('test')}
-          </Pressable>
+          </Button>
           {test !== 'idle' && test !== 'sending' && (
             <p role="status" className="text-label text-ink-2">
               {t(test === 'sent' ? 'testSent' : test === 'none' ? 'testNone' : test)}

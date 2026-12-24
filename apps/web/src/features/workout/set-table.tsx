@@ -11,6 +11,7 @@ import { motion } from 'motion/react'
 import { useLocale, useTranslations } from 'next-intl'
 
 import type { SlotState } from '@/db/workout-session'
+import { Button } from '@/ui/button'
 import { fade, pop } from '@/ui/motion'
 import { Pressable } from '@/ui/pressable'
 import { RollingNumber } from '@/ui/rolling-number'
@@ -285,19 +286,13 @@ export function SetTable({
         })}
       </ol>
       <div className="flex flex-wrap gap-8" data-opens>
-        <Pressable
-          onClick={onAddSet}
-          className="rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink"
-        >
+        <Button kind="second" size="small" onClick={onAddSet}>
           {t(supersetLabel === null ? 'addSet' : 'addRound')}
-        </Pressable>
+        </Button>
         {(warmingUp || state.warmUps.length > 0) && (
-          <Pressable
-            onClick={warmingUp ? onRemoveWarmUps : onAddWarmUps}
-            className="rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink-2"
-          >
+          <Button kind="second" size="small" onClick={warmingUp ? onRemoveWarmUps : onAddWarmUps}>
             {warmingUp ? t('removeWarmUps') : t('addWarmUps', { count: state.warmUps.length })}
-          </Pressable>
+          </Button>
         )}
       </div>
     </section>

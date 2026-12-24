@@ -56,6 +56,8 @@
   --spacing-28: var(--space-28);
   --spacing-40: var(--space-40);
 
+  --min-height-tap: var(--tap);
+
   --radius-*: initial;
   --radius-ctl: var(--radius-ctl);
   --radius-group: var(--radius-group);

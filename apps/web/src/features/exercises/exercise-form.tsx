@@ -13,6 +13,7 @@ import { useTranslations } from 'next-intl'
 import { useId, useState } from 'react'
 
 import { repositories } from '@/db/client'
+import { Button } from '@/ui/button'
 import { ChoiceGroup } from '@/ui/choice-group'
 import { Pressable } from '@/ui/pressable'
 
@@ -273,29 +274,33 @@ export function ExerciseForm({
         <div className="flex items-center justify-between gap-12">
           <span className={groupLabelClass}>{t('rest')}</span>
           <div className="flex items-center gap-8">
-            <Pressable
+            <Button
+              kind="second"
+              size="small"
               aria-label={t('restLess')}
               disabled={draft.defaultRestS <= 0}
               onClick={() => {
                 set('defaultRestS', Math.max(0, draft.defaultRestS - REST_STEP_S))
               }}
-              className="num rounded-full bg-sunk px-16 py-12 text-label disabled:text-ink-3"
+              className="num"
             >
               −15s
-            </Pressable>
+            </Button>
             <output aria-live="polite" className="num min-w-0 px-8 text-section">
               {formatRest(draft.defaultRestS)}
             </output>
-            <Pressable
+            <Button
+              kind="second"
+              size="small"
               aria-label={t('restMore')}
               disabled={draft.defaultRestS >= REST_MAX_S}
               onClick={() => {
                 set('defaultRestS', Math.min(REST_MAX_S, draft.defaultRestS + REST_STEP_S))
               }}
-              className="num rounded-full bg-sunk px-16 py-12 text-label disabled:text-ink-3"
+              className="num"
             >
               +15s
-            </Pressable>
+            </Button>
           </div>
         </div>
       )}
@@ -308,13 +313,9 @@ export function ExerciseForm({
         </p>
       </div>
 
-      <Pressable
-        type="submit"
-        disabled={saving}
-        className="rounded-full bg-accent px-20 py-16 font-semibold text-accent-ink"
-      >
+      <Button kind="main" type="submit" busy={saving}>
         {t('save')}
-      </Pressable>
+      </Button>
     </form>
   )
 }

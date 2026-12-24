@@ -7,7 +7,7 @@ import { useState } from 'react'
 import { formatShortDay } from '@/features/history/dates'
 import { KnownRow } from '@/features/known/known-row'
 import { deviceTimeZone } from '@/i18n/time-zone'
-import { PressableLink } from '@/ui/pressable'
+import { ButtonLink } from '@/ui/button'
 import { RollingNumber } from '@/ui/rolling-number'
 
 import { ConsistencyGrid } from './consistency-grid'
@@ -37,12 +37,9 @@ export function JourneyScreen() {
     return (
       <section className="flex flex-col gap-12 rounded-group bg-surface p-16">
         <p className="text-body text-ink-2">{t('empty')}</p>
-        <PressableLink
-          href="/workout"
-          className="rounded-full bg-accent px-16 py-12 text-center text-body font-semibold text-accent-ink"
-        >
+        <ButtonLink kind="main" href="/workout">
           {t('start')}
-        </PressableLink>
+        </ButtonLink>
       </section>
     )
   }

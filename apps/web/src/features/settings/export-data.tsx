@@ -10,7 +10,7 @@ import { useLiveQuery } from '@/db/use-live-query'
 import { reportError } from '@/diagnostics/report'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { release } from '@/release'
-import { Pressable } from '@/ui/pressable'
+import { Button } from '@/ui/button'
 
 import { ImportData } from './import-data'
 
@@ -80,12 +80,9 @@ export function ExportData() {
                 exercises: data.tables.exercises.filter(live).length,
               })}
             </p>
-            <Pressable
-              onClick={exportFile}
-              className="rounded-ctl bg-accent py-12 text-body font-semibold text-accent-ink"
-            >
+            <Button kind="main" onClick={exportFile}>
               {t('export')}
-            </Pressable>
+            </Button>
           </>
         )}
         {failed && <p className="text-label text-ink-2">{t('exportFailed')}</p>}

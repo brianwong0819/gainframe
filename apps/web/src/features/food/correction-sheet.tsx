@@ -4,6 +4,7 @@ import { type LibraryFood, mealItemSchema, searchByName } from '@gainframe/share
 import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
+import { Button } from '@/ui/button'
 import { Pressable } from '@/ui/pressable'
 import { Sheet } from '@/ui/sheet'
 import { Switch } from '@/ui/switch'
@@ -124,15 +125,15 @@ export function CorrectionSheet({
             label={t('remember')}
             hint={t('rememberHint')}
           />
-          <Pressable
+          <Button
+            kind="main"
             disabled={choice === null}
             onClick={() => {
               if (choice !== null) onSave(choice, remember)
             }}
-            className="rounded-full bg-accent px-16 py-12 text-body font-semibold text-accent-ink disabled:bg-sunk disabled:text-ink-3"
           >
             {t('saveCorrection')}
-          </Pressable>
+          </Button>
         </div>
       )}
     </Sheet>

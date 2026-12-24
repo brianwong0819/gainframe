@@ -9,8 +9,8 @@ import { loadWorkoutSummary } from '@/db/workout-summary'
 import { takeJustFinished } from '@/features/workout/just-finished'
 import { WorkoutSummaryView } from '@/features/workout/workout-summary'
 import { BackLink } from '@/ui/back-link'
+import { ButtonLink } from '@/ui/button'
 import { celebrationTiming, ripple } from '@/ui/celebration'
-import { PressableLink } from '@/ui/pressable'
 import { useIdFromHash } from '@/ui/use-id-from-hash'
 
 // A finished workout's summary, at /workout/summary#<id>; finishing a workout
@@ -39,12 +39,9 @@ export default function WorkoutSummaryPage() {
     }, celebrationTiming.rippleDelayS * 1000)
   }, [loaded, workoutId])
   const done = (
-    <PressableLink
-      href="/workout"
-      className="rounded-ctl bg-ink py-12 text-center text-body font-semibold text-bg"
-    >
+    <ButtonLink kind="main" href="/workout">
       {t('done')}
-    </PressableLink>
+    </ButtonLink>
   )
   return (
     <main className="flex flex-col gap-20">

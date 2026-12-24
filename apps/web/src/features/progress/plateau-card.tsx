@@ -20,7 +20,7 @@ import { setPendingQuestion } from '@/features/coach/pending'
 import { useAiAccess } from '@/features/food/ai-access'
 import { type ApplyPlanSets, PlanSets } from '@/features/plans/plan-sets'
 import { formatSetWeight } from '@/features/workout/exercise-info'
-import { Pressable, PressableLink } from '@/ui/pressable'
+import { Button, ButtonLink } from '@/ui/button'
 
 // The model's explanation of this plateau (M5-05), pulled from the server:
 // the latest live analysis for the exercise and the same best workout, with
@@ -174,12 +174,9 @@ export function PlateauCard({
       <p className="text-body text-ink-2">{reason}</p>
       {planSets !== null && <PlanSets advice={planSets} custom={custom} onApply={onApplySets} />}
       {advice.kind === 'lighterWeek' && (
-        <Pressable
-          onClick={onStartLighterWeek}
-          className="rounded-full bg-sunk px-16 py-12 text-body font-semibold text-ink"
-        >
+        <Button kind="second" onClick={onStartLighterWeek}>
           {tLighterWeek('start')}
-        </Pressable>
+        </Button>
       )}
       {why !== null && next !== null && (
         <div className="flex flex-col gap-4 border-t border-line pt-12" data-testid="plateau-why">
@@ -198,15 +195,17 @@ export function PlateauCard({
         })}
       </p>
       {aiAccess === 'allowed' && (
-        <PressableLink
+        <ButtonLink
+          kind="second"
+          size="small"
           href="/coach"
           onClick={() => {
             setPendingQuestion(tCoach('starters.stalledLift', { exercise: exerciseName, weeks }))
           }}
-          className="self-start rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink"
+          className="self-start"
         >
           {tCoach('askAbout')}
-        </PressableLink>
+        </ButtonLink>
       )}
     </section>
   )

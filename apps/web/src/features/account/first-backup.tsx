@@ -7,7 +7,7 @@ import { db } from '@/db/client'
 import { countAccountRecords } from '@/db/local-records'
 import { useLiveQuery } from '@/db/use-live-query'
 import { reducedFade, soft } from '@/ui/motion'
-import { PressableLink } from '@/ui/pressable'
+import { ButtonLink } from '@/ui/button'
 import { RollingNumber } from '@/ui/rolling-number'
 
 import { BackupText } from './backup-summary'
@@ -102,12 +102,9 @@ export function FirstBackup({ uploading, since }: { uploading: boolean; since: n
           </>
         )}
       </section>
-      <PressableLink
-        href="/"
-        className={`rounded-ctl py-12 text-center text-body font-semibold ${done ? 'bg-ink text-bg' : 'bg-sunk text-ink'}`}
-      >
+      <ButtonLink kind={done ? 'main' : 'second'} href="/">
         {done ? t('start') : t('useNow')}
-      </PressableLink>
+      </ButtonLink>
     </>
   )
 }

@@ -3,7 +3,7 @@
 import type { BodyMetric, LocalDate } from '@gainframe/shared'
 import { useState } from 'react'
 
-import { Pressable } from '@/ui/pressable'
+import { Button } from '@/ui/button'
 
 import { WeighInSheet } from './weigh-in-sheet'
 
@@ -23,25 +23,28 @@ function lastScanOf(rows: readonly BodyMetric[]) {
 export function WeighInButton({
   rows,
   today,
-  className,
+  kind,
+  className = '',
   children,
 }: {
   rows: readonly BodyMetric[]
   today: LocalDate
-  className: string
+  kind: 'main' | 'second'
+  className?: string
   children: string
 }) {
   const [sheet, setSheet] = useState({ open: false, key: 0 })
   return (
     <>
-      <Pressable
+      <Button
+        kind={kind}
         onClick={() => {
           setSheet(({ key }) => ({ open: true, key: key + 1 }))
         }}
         className={className}
       >
         {children}
-      </Pressable>
+      </Button>
       <WeighInSheet
         key={sheet.key}
         open={sheet.open}

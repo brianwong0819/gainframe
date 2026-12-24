@@ -5,8 +5,8 @@ import { useTranslations } from 'next-intl'
 import { useId, useState } from 'react'
 
 import { repositories, workoutSession } from '@/db/client'
+import { Button } from '@/ui/button'
 import { OrderActions } from '@/ui/order-actions'
-import { Pressable } from '@/ui/pressable'
 
 const NOTE_MAX = 500
 
@@ -85,18 +85,20 @@ export function SlotActions({
         />
         <p className="text-label text-ink-2">{t('noteHint')}</p>
       </div>
-      <Pressable type="submit" className="rounded-ctl bg-ink py-12 text-body font-semibold text-bg">
+      <Button kind="main" type="submit">
         {t('saveNote')}
-      </Pressable>
-      <Pressable
+      </Button>
+      <Button
+        kind="delete"
+        size="small"
         onClick={() => {
           onDone()
           void repositories.workoutExercises.remove(slot.id)
         }}
-        className="self-start rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink-2"
+        className="self-start"
       >
         {t('removeExercise')}
-      </Pressable>
+      </Button>
     </form>
   )
 }

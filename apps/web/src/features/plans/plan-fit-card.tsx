@@ -14,7 +14,8 @@ import { useCallback, useState } from 'react'
 import { useLiveQuery } from '@/db/use-live-query'
 import { MuscleMap } from '@/features/exercises/muscle-map'
 import { deviceTimeZone } from '@/i18n/time-zone'
-import { Pressable, PressableLink } from '@/ui/pressable'
+import { ButtonLink } from '@/ui/button'
+import { Pressable } from '@/ui/pressable'
 import { Verdict } from '@/ui/verdict'
 
 import { useSetsFormat } from '../progress/muscle-section'
@@ -104,13 +105,14 @@ export function PlanFitCard({ planId, onApply }: { planId: string; onApply: Appl
       {toFind.length > 0 && (
         <div className="flex flex-wrap gap-8">
           {toFind.map(({ muscle }) => (
-            <PressableLink
+            <ButtonLink
+              kind="second"
+              size="small"
               key={muscle}
               href={`/workout/exercises#${muscle}`}
-              className="rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink"
             >
               {tMuscles('find', { muscle: tMuscle(muscle) })}
-            </PressableLink>
+            </ButtonLink>
           ))}
         </div>
       )}

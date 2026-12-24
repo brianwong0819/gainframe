@@ -1,9 +1,8 @@
 'use client'
 
+import { Button } from '@/ui/button'
 import { useLocale, useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
-
-import { Pressable } from '@/ui/pressable'
 
 // Takes the set panel's place once every set is done: what the workout came
 // to, and the finish button in the thumb zone.
@@ -49,12 +48,9 @@ export function DonePanel({
           </p>
         )}
       </div>
-      <Pressable
-        onClick={onFinish}
-        className="rounded-ctl bg-accent py-12 text-body font-semibold text-accent-ink"
-      >
+      <Button kind="main" onClick={onFinish}>
         {t('finish')}
-      </Pressable>
+      </Button>
     </div>
   )
 }

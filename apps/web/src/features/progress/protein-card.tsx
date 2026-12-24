@@ -13,8 +13,8 @@ import { useState } from 'react'
 
 import { TARGETS_HREF } from '@/features/food/targets-link'
 import { deviceTimeZone } from '@/i18n/time-zone'
+import { ButtonLink } from '@/ui/button'
 import { Chevron } from '@/ui/chevron'
-import { PressableLink } from '@/ui/pressable'
 
 import { DayBars } from './day-bars'
 import { ProteinCount, ProteinVerdict } from './intake-verdict'
@@ -45,12 +45,9 @@ export function ProteinCard() {
       <section className="flex flex-col gap-12 rounded-group bg-surface p-16">
         <h2 className="text-label text-ink-2">{t('heading')}</h2>
         <p className="text-body text-ink-2">{targets === null ? t('noTargets') : t('empty')}</p>
-        <PressableLink
-          href={targets === null ? TARGETS_HREF : '/food/add'}
-          className="rounded-full bg-sunk px-16 py-12 text-center text-body font-semibold text-ink"
-        >
+        <ButtonLink kind="second" href={targets === null ? TARGETS_HREF : '/food/add'}>
           {targets === null ? t('setTargets') : t('logMeal')}
-        </PressableLink>
+        </ButtonLink>
       </section>
     )
   }

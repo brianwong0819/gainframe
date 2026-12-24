@@ -12,7 +12,8 @@ import { currentTargets } from '@/db/profile'
 import { useLiveQuery } from '@/db/use-live-query'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { Chevron } from '@/ui/chevron'
-import { Pressable, PressableLink } from '@/ui/pressable'
+import { buttonClass, ButtonLink } from '@/ui/button'
+import { Pressable } from '@/ui/pressable'
 import { SettleGate } from '@/ui/settle-gate'
 import { Toast } from '@/ui/toast'
 import { useIdFromHash } from '@/ui/use-id-from-hash'
@@ -145,17 +146,18 @@ export function FoodScreen() {
                             setPendingPhoto({ photo, day: pastDay })
                             openPage('/food/photo')
                           }}
-                          className="min-w-0 flex-1 rounded-full bg-accent px-16 py-12 text-center text-body font-semibold text-accent-ink"
+                          className={buttonClass({ kind: 'main', className: 'min-w-0 flex-1' })}
                         >
                           {t('addPhoto')}
                         </PhotoPicker>
                       )}
-                      <PressableLink
+                      <ButtonLink
+                        kind={aiAccess === 'allowed' ? 'quiet' : 'main'}
+                        className="min-w-0 flex-1"
                         href={`/food/add${dayHash(pastDay)}`}
-                        className={`min-w-0 flex-1 rounded-full px-16 py-12 text-center text-body font-semibold ${aiAccess === 'allowed' ? 'bg-surface text-ink' : 'bg-accent text-accent-ink'}`}
                       >
                         {t('addManual')}
-                      </PressableLink>
+                      </ButtonLink>
                     </div>
                   </div>
                 </>

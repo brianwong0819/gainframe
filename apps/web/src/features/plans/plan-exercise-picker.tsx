@@ -1,10 +1,9 @@
 'use client'
 
+import { Button } from '@/ui/button'
 import type { PlanDay } from '@gainframe/shared'
 import { useTranslations } from 'next-intl'
 import { useLayoutEffect, useRef } from 'react'
-
-import { Pressable } from '@/ui/pressable'
 
 import { ExerciseDetailView } from '../exercises/exercise-detail-view'
 import type { LibraryEntry } from '../exercises/library'
@@ -57,14 +56,15 @@ export function PlanExercisePicker({
       {picked && (
         <ExerciseDetailView exercise={picked} backLabel={t('backToPicker')} onBack={onBack}>
           <div className="sheet-footer">
-            <Pressable
+            <Button
+              kind="main"
               onClick={() => {
                 onAdd(picked)
               }}
-              className="w-full rounded-ctl bg-accent py-12 text-body font-semibold text-accent-ink"
+              className="w-full"
             >
               {t('addToDay', { day: day.name })}
-            </Pressable>
+            </Button>
           </div>
         </ExerciseDetailView>
       )}

@@ -5,6 +5,7 @@ import { type NutritionTotals, type Phase, proteinPace } from '@gainframe/shared
 import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode, useState } from 'react'
 
+import { Button } from '@/ui/button'
 import { Chevron } from '@/ui/chevron'
 import { Pressable } from '@/ui/pressable'
 import { RollingNumber } from '@/ui/rolling-number'
@@ -162,12 +163,9 @@ export function DayCard({
       {(targets === null || action !== undefined) && (
         <div className="flex flex-wrap gap-8">
           {targets === null && (
-            <Pressable
-              onClick={onEditTargets}
-              className="rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink"
-            >
+            <Button kind="second" size="small" onClick={onEditTargets}>
               {t('setTargets')}
-            </Pressable>
+            </Button>
           )}
           {action}
         </div>

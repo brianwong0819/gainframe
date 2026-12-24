@@ -4,6 +4,7 @@ import { per100G, portionOf } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
+import { Button } from '@/ui/button'
 import { cardRowClass, CardRowContent } from '@/ui/card-row'
 import { ChoiceGroup } from '@/ui/choice-group'
 import { Pressable } from '@/ui/pressable'
@@ -155,15 +156,15 @@ function AmountForm({
           chips
         />
       )}
-      <Pressable
+      <Button
+        kind="main"
         onClick={() => {
           const label = servings[picked]?.label
           onChoose({ name: food.name, ...portion, ...(label && { serving: label }) })
         }}
-        className="rounded-full bg-accent px-16 py-12 text-body font-semibold text-accent-ink"
       >
         {chosenGrams === null ? t('add') : t('update')}
-      </Pressable>
+      </Button>
       <Pressable onClick={onEdit} className={cardRowClass}>
         <CardRowContent title={t('title')}>
           <span className="text-label text-ink-3">{t('editHint')}</span>

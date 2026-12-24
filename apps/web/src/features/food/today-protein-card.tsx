@@ -15,7 +15,8 @@ import { foodDay, foodHabits } from '@/db/food'
 import { currentTargets } from '@/db/profile'
 import { useLiveQuery } from '@/db/use-live-query'
 import { deviceTimeZone } from '@/i18n/time-zone'
-import { Pressable, PressableLink } from '@/ui/pressable'
+import { ButtonLink } from '@/ui/button'
+import { Pressable } from '@/ui/pressable'
 import { Verdict } from '@/ui/verdict'
 
 import { DayCard } from './day-card'
@@ -97,12 +98,9 @@ export function TodayProteinCard({
         }}
         action={
           habits.foods.length === 0 ? (
-            <PressableLink
-              href="/food/add"
-              className="rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink"
-            >
+            <ButtonLink kind="second" size="small" href="/food/add">
               {t('addManual')}
-            </PressableLink>
+            </ButtonLink>
           ) : undefined
         }
       >

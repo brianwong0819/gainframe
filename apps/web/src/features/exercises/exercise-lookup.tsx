@@ -6,7 +6,7 @@ import { useState } from 'react'
 
 import { useAiAccess } from '@/features/food/ai-access'
 import { type EstimateProblem, problemOf } from '@/features/food/estimate-error'
-import { Pressable } from '@/ui/pressable'
+import { Button } from '@/ui/button'
 
 import {
   type ExerciseDraft,
@@ -26,9 +26,6 @@ type LookupState =
   | { kind: 'builtIn'; entry: LibraryEntry }
   | { kind: 'unknown' }
   | { kind: 'problem'; problem: EstimateProblem }
-
-const buttonClass =
-  'rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink disabled:text-ink-3'
 
 // What a search that found nothing offers: a new exercise named after the
 // search and, for a member of the AI group, a lookup of the name (M1-16). The
@@ -87,17 +84,18 @@ export function NoExerciseFound({
           </span>
         </div>
         <div className="flex flex-wrap gap-8">
-          <Pressable
+          <Button
+            kind="main"
+            size="small"
             onClick={() => {
               onUse(entry)
             }}
-            className="rounded-full bg-accent px-16 py-12 text-label font-semibold text-accent-ink"
           >
             {t('use')}
-          </Pressable>
-          <Pressable onClick={createPlain} className={buttonClass}>
+          </Button>
+          <Button kind="second" size="small" onClick={createPlain}>
             {t('createAnyway')}
-          </Pressable>
+          </Button>
         </div>
       </div>
     )
@@ -106,20 +104,21 @@ export function NoExerciseFound({
   return (
     <div className="flex w-full flex-col items-start gap-12">
       <div className="flex flex-wrap gap-8">
-        <Pressable onClick={createPlain} className={buttonClass}>
+        <Button kind="second" size="small" onClick={createPlain}>
           {tExercises('createNamed', { query })}
-        </Pressable>
+        </Button>
         {access === 'allowed' && state.kind !== 'unknown' && (
-          <Pressable
+          <Button
+            kind="second"
+            size="small"
             disabled={state.kind === 'busy'}
             aria-busy={state.kind === 'busy'}
             onClick={() => {
               void lookUp()
             }}
-            className={buttonClass}
           >
             {state.kind === 'busy' ? t('busy') : t('ask')}
-          </Pressable>
+          </Button>
         )}
       </div>
       {state.kind === 'unknown' && (

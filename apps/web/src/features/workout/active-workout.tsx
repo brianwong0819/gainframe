@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react'
 import { workoutSession } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 import type { ActiveWorkoutState } from '@/db/workout-session'
-import { Pressable } from '@/ui/pressable'
+import { Button } from '@/ui/button'
 import { SupersetBlock } from '@/ui/superset-block'
 import { Toast } from '@/ui/toast'
 
@@ -215,14 +215,15 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
           })}
         </OpenInPlace>
       )}
-      <Pressable
+      <Button
+        kind="second"
+        size="small"
         onClick={() => {
           open({ kind: 'picker' })
         }}
-        className="rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink"
       >
         {t('addExercise')}
-      </Pressable>
+      </Button>
       {(selected !== undefined || done > 0 || rest !== null) && (
         <div className="screen-dock-band">
           <div className="relative">

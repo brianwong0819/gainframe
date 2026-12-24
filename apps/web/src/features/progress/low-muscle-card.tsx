@@ -17,8 +17,9 @@ import { exerciseName, findLibraryEntry } from '@/features/exercises/library'
 import { MuscleMap } from '@/features/exercises/muscle-map'
 import { type ApplyPlanSets, PlanSets } from '@/features/plans/plan-sets'
 import { readPlanFit } from '@/features/plans/read-plan-fit'
+import { ButtonLink } from '@/ui/button'
 import { CloseIcon } from '@/ui/close-icon'
-import { Pressable, PressableLink } from '@/ui/pressable'
+import { Pressable } from '@/ui/pressable'
 import { Verdict } from '@/ui/verdict'
 
 import { muscleLevels, useSetsFormat } from './muscle-section'
@@ -133,12 +134,9 @@ export function LowMuscleCard({
         plan !== null && <PlanSets advice={plan} custom={custom} onApply={onApplySets} />
       )}
       {plan?.kind !== 'add' && (
-        <PressableLink
-          href={`/workout/exercises#${low.muscle}`}
-          className="rounded-full bg-sunk px-16 py-12 text-center text-body font-semibold text-ink"
-        >
+        <ButtonLink kind="second" href={`/workout/exercises#${low.muscle}`}>
           {tMuscles('find', { muscle })}
-        </PressableLink>
+        </ButtonLink>
       )}
     </section>
   )

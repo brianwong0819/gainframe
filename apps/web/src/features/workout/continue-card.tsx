@@ -4,6 +4,7 @@ import { formatClock, type Exercise } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 
 import type { ActiveWorkoutState } from '@/db/workout-session'
+import { buttonClass } from '@/ui/button'
 import { PressableLink } from '@/ui/pressable'
 
 import { exerciseName } from '../exercises/library'
@@ -52,9 +53,7 @@ export function ContinueCard({
         </span>
       </span>
       <SetProgress done={done} total={sets.length} />
-      <span className="rounded-ctl bg-accent py-12 text-center text-body font-semibold text-accent-ink">
-        {t('continue')}
-      </span>
+      <span className={buttonClass({ kind: 'main' })}>{t('continue')}</span>
     </PressableLink>
   )
 }

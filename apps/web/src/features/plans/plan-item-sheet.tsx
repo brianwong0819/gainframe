@@ -16,6 +16,7 @@ import { useId, useState } from 'react'
 import { planStore, repositories } from '@/db/client'
 import { Chevron } from '@/ui/chevron'
 import { OrderActions } from '@/ui/order-actions'
+import { Button } from '@/ui/button'
 import { Pressable } from '@/ui/pressable'
 import { Stepper } from '@/ui/stepper'
 
@@ -28,7 +29,6 @@ import { withRepsMax, withRepsMin } from './item-edit'
 import { RestStepper } from './rest-stepper'
 
 const labelClass = 'text-label text-ink-3'
-const chipClass = 'rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink'
 
 type CountField = 'targetSets' | 'repsMin' | 'repsMax'
 
@@ -251,14 +251,15 @@ export function PlanItemSheet({
             {item.restS === null ? (
               <span className="text-label text-ink-3">{t('restIsDefault')}</span>
             ) : (
-              <Pressable
+              <Button
+                kind="second"
+                size="small"
                 onClick={() => {
                   save({ restS: null })
                 }}
-                className={chipClass}
               >
                 {t('useDefault', { time: formatRest(defaultRestS) })}
-              </Pressable>
+              </Button>
             )}
           </div>
         </div>
@@ -288,15 +289,17 @@ export function PlanItemSheet({
         />
       </div>
 
-      <Pressable
+      <Button
+        kind="delete"
+        size="small"
         onClick={() => {
           onRemoved()
           void repositories.planItems.remove(item.id)
         }}
-        className="self-start rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink-2"
+        className="self-start"
       >
         {t('removeItem')}
-      </Pressable>
+      </Button>
     </div>
   )
 }

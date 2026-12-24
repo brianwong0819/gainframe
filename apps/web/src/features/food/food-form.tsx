@@ -15,6 +15,7 @@ import { useState } from 'react'
 
 import { db, repositories } from '@/db/client'
 import { removeFood, saveFood } from '@/db/food'
+import { Button } from '@/ui/button'
 import { CloseIcon } from '@/ui/close-icon'
 import { ConfirmButton } from '@/ui/confirm-button'
 import { Pressable } from '@/ui/pressable'
@@ -182,14 +183,16 @@ export function FoodForm({
           </div>
         ))}
         {servings.length < domainConfig.foodServingsMax && (
-          <Pressable
+          <Button
+            kind="second"
+            size="small"
             onClick={() => {
               setServings((current) => [...current, { label: '', grams: '' }])
             }}
-            className="self-start rounded-full bg-sunk px-16 py-8 text-label font-semibold text-ink"
+            className="self-start"
           >
             {t('addServing')}
-          </Pressable>
+          </Button>
         )}
       </section>
       <section className="flex flex-col gap-8">
@@ -234,13 +237,9 @@ export function FoodForm({
         </p>
       </section>
       <p className="text-label text-ink-2">{t('pastMeals')}</p>
-      <Pressable
-        type="submit"
-        disabled={values === null || busy}
-        className="rounded-full bg-accent px-16 py-12 text-body font-semibold text-accent-ink disabled:bg-sunk disabled:text-ink-3"
-      >
+      <Button kind="main" type="submit" disabled={values === null || busy}>
         {t('save')}
-      </Pressable>
+      </Button>
       {food.origin === 'edited' && (
         <ConfirmButton
           label={t('restore')}

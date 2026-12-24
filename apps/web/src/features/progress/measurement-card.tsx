@@ -12,6 +12,7 @@ import { type ReactNode, useState } from 'react'
 import { db } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 import { formatShortDay } from '@/features/history/dates'
+import { Button } from '@/ui/button'
 import { Chevron } from '@/ui/chevron'
 import { Pressable } from '@/ui/pressable'
 import { Sparkline } from '@/ui/sparkline'
@@ -89,16 +90,17 @@ export function MeasurementCard({ today, summary }: { today: LocalDate; summary?
             </Pressable>
           </h2>
         )}
-        <Pressable
+        <Button
+          kind="second"
           onClick={() => {
             // What is logged now shows in its row, so the rows open with it.
             setExpanded(true)
             setMeasuring(true)
           }}
-          className="shrink-0 rounded-full bg-sunk px-16 py-12 text-body font-semibold text-ink"
+          className="shrink-0"
         >
           {t('log')}
-        </Pressable>
+        </Button>
       </div>
       <MeasureSheet
         open={measuring}

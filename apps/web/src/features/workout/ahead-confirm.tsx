@@ -1,8 +1,7 @@
 'use client'
 
+import { Button } from '@/ui/button'
 import { useTranslations } from 'next-intl'
-
-import { Pressable } from '@/ui/pressable'
 
 // Asks before completing a set ahead of the round in progress. Cancelling
 // writes nothing, so a running rest carries on.
@@ -24,18 +23,12 @@ export function AheadConfirm({
         <p>{body}</p>
         {resting && <p>{t('aheadRest')}</p>}
       </div>
-      <Pressable
-        onClick={onCancel}
-        className="rounded-ctl bg-ink py-12 text-body font-semibold text-bg"
-      >
+      <Button kind="main" onClick={onCancel}>
         {t('aheadCancel')}
-      </Pressable>
-      <Pressable
-        onClick={onConfirm}
-        className="rounded-ctl bg-sunk py-12 text-body font-semibold text-ink"
-      >
+      </Button>
+      <Button kind="second" onClick={onConfirm}>
         {t('aheadConfirm')}
-      </Pressable>
+      </Button>
     </div>
   )
 }

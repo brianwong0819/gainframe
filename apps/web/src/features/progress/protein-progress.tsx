@@ -14,7 +14,7 @@ import { useState } from 'react'
 import type { DayIntake } from '@/db/food'
 import { formatDay, formatShortDay } from '@/features/history/dates'
 import { deviceTimeZone } from '@/i18n/time-zone'
-import { PressableLink } from '@/ui/pressable'
+import { ButtonLink } from '@/ui/button'
 import { SegmentedControl } from '@/ui/segmented-control'
 import { Verdict } from '@/ui/verdict'
 
@@ -50,12 +50,9 @@ export function ProteinProgress() {
     return (
       <section className="flex flex-col gap-12 rounded-group bg-surface p-16">
         <p className="text-body text-ink-2">{t('noTargets')}</p>
-        <PressableLink
-          href="/food"
-          className="rounded-full bg-sunk px-16 py-12 text-center text-body font-semibold text-ink"
-        >
+        <ButtonLink kind="second" href="/food">
           {t('setTargets')}
-        </PressableLink>
+        </ButtonLink>
       </section>
     )
   }

@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import { planStore } from '@/db/client'
+import { Button } from '@/ui/button'
 import { Pressable } from '@/ui/pressable'
 
 import { usePlans } from './use-plans'
@@ -18,14 +19,14 @@ export function AddToPlan({ exerciseId }: { exerciseId: string }) {
 
   if (showing) return <PlanDayList exerciseId={exerciseId} />
   return (
-    <Pressable
+    <Button
+      kind="second"
       onClick={() => {
         setShowing(true)
       }}
-      className="rounded-full bg-sunk px-20 py-16 font-semibold text-ink"
     >
       {t('addToPlan')}
-    </Pressable>
+    </Button>
   )
 }
 

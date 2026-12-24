@@ -96,6 +96,20 @@ export default defineConfig([
           message: 'Open the page with useOpenPage; see L-118 in docs/LESSONS.md.',
         },
         {
+          // The main button had drifted into two shapes and two colours at 40
+          // places (L-123). The words of a filled, padded, bold box are a button's.
+          selector:
+            ':matches(Literal[value=/(^|\\s)py-(8|12|16)(\\s|$)/][value=/(^|\\s)font-semibold(\\s|$)/][value=/(^|\\s)(bg-sunk|bg-accent|bg-ink|bg-surface)(\\s|$)/], TemplateElement[value.raw=/(^|\\s)py-(8|12|16)(\\s|$)/][value.raw=/(^|\\s)font-semibold(\\s|$)/][value.raw=/(^|\\s)rounded-ctl(\\s|$)/])',
+          message:
+            'Use <Button> or buttonClass from src/ui/button.tsx; see "Buttons" in docs/design-system.md.',
+        },
+        {
+          selector:
+            'JSXOpeningElement[name.name=/^Pressable/] JSXAttribute[name.name="className"] :matches(Literal[value=/(^|\\s)bg-accent(\\s|$)/][value=/(^|\\s)text-accent-ink(\\s|$)/], TemplateElement[value.raw=/(^|\\s)bg-accent(\\s|$)/][value.raw=/(^|\\s)text-accent-ink(\\s|$)/])',
+          message:
+            'Use <Button kind="main"> from src/ui/button.tsx; see "Buttons" in docs/design-system.md.',
+        },
+        {
           // A new function on each render resubscribes the query, whose result
           // renders again: a read loop that never stops (L-069).
           selector:

@@ -8,8 +8,8 @@ import { useOnline } from '@/features/account/use-online'
 import { clearAllData } from '@/db/clear'
 import { db } from '@/db/client'
 import { reportError } from '@/diagnostics/report'
+import { Button } from '@/ui/button'
 import { ConfirmButton } from '@/ui/confirm-button'
-import { Pressable } from '@/ui/pressable'
 
 // "Clear all data": resets the device to a first launch without deleting and
 // reinstalling the Home Screen app. The language choice lives in localStorage
@@ -59,13 +59,9 @@ export function ClearData() {
         <p className="text-label text-ink-2">{hint}</p>
         {signedIn && count > 0 && (
           <>
-            <Pressable
-              onClick={backUpNow}
-              disabled={!online}
-              className="rounded-ctl bg-ink py-12 text-body font-semibold text-bg disabled:opacity-40"
-            >
+            <Button kind="second" onClick={backUpNow} disabled={!online}>
               {t('backUpFirst')}
-            </Pressable>
+            </Button>
             {!online && <p className="text-label text-ink-3">{t('backUpOffline')}</p>}
           </>
         )}

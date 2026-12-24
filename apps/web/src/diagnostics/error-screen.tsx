@@ -1,8 +1,7 @@
 'use client'
 
+import { Button } from '@/ui/button'
 import { useEffect } from 'react'
-
-import { Pressable } from '../ui/pressable'
 
 import { reportError } from './report'
 
@@ -33,9 +32,9 @@ export function ErrorScreen({
     <main role="alert" className="flex flex-col items-start gap-20">
       <h1 className="text-title">{text.title}</h1>
       <p className="text-body text-ink-2">{text.body}</p>
-      <Pressable onClick={retry} className="rounded-ctl bg-sunk px-20 py-12 text-body">
+      <Button kind="second" onClick={retry}>
         {text.retry}
-      </Pressable>
+      </Button>
     </main>
   )
 }

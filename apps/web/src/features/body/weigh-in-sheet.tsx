@@ -8,6 +8,7 @@ import { saveWeighIn } from '@/db/body-metrics'
 import { db, repositories } from '@/db/client'
 import { formatDay } from '@/features/history/dates'
 import { deviceTimeZone } from '@/i18n/time-zone'
+import { Button } from '@/ui/button'
 import { Chevron } from '@/ui/chevron'
 import { Pressable } from '@/ui/pressable'
 import { Sheet } from '@/ui/sheet'
@@ -157,13 +158,9 @@ export function WeighInSheet({
           </div>
         )}
         <p className="text-label text-ink-3">{t('tip')}</p>
-        <Pressable
-          disabled={saving}
-          onClick={save}
-          className="rounded-full bg-accent px-16 py-12 text-body font-semibold text-accent-ink"
-        >
+        <Button kind="main" busy={saving} onClick={save}>
           {t('save', { weight })}
-        </Pressable>
+        </Button>
       </div>
     </Sheet>
   )

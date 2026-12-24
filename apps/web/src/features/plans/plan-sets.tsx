@@ -7,7 +7,7 @@ import { type ReactNode, useCallback, useState } from 'react'
 import { db, planStore } from '@/db/client'
 import { exerciseName } from '@/features/exercises/library'
 import { findExercise } from '@/features/workout/exercise-info'
-import { Pressable } from '@/ui/pressable'
+import { Button } from '@/ui/button'
 import { Toast } from '@/ui/toast'
 
 export type ApplyPlanSets = (changes: PlanSetSuggestion[]) => void
@@ -103,14 +103,14 @@ export function PlanSets({
           </li>
         ))}
       </ul>
-      <Pressable
+      <Button
+        kind="second"
         onClick={() => {
           onApply(advice.changes)
         }}
-        className="rounded-full bg-sunk px-16 py-12 text-body font-semibold text-ink"
       >
         {t('apply')}
-      </Pressable>
+      </Button>
     </div>
   )
 }

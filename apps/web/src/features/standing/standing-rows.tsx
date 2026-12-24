@@ -49,11 +49,7 @@ export function StandingRows({ today }: { today: LocalDate }) {
         <StandingNeeds
           needs={needs}
           weighIn={
-            <WeighInButton
-              rows={state.weighIns}
-              today={today}
-              className="self-start rounded-full bg-sunk px-16 py-12 text-body font-semibold text-ink"
-            >
+            <WeighInButton rows={state.weighIns} today={today} kind="second" className="self-start">
               {t('weighIn')}
             </WeighInButton>
           }

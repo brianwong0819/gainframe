@@ -15,6 +15,7 @@ import { useState } from 'react'
 import { weightUnits } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 import { BackLink } from '@/ui/back-link'
+import { Button } from '@/ui/button'
 import { Pressable } from '@/ui/pressable'
 import { Sheet } from '@/ui/sheet'
 import { useEarlyText } from '@/ui/use-early-text'
@@ -156,14 +157,15 @@ export function ExerciseLibrary() {
             <h1 className="text-title">{t('title')}</h1>
             <p className="text-label text-ink-2">{t('count', { count: total })}</p>
           </div>
-          <Pressable
+          <Button
+            kind="second"
+            size="small"
             onClick={() => {
               open({ kind: 'form', exercise: null, initial: newDraft('', muscle), lookup: null })
             }}
-            className="rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink"
           >
             {t('new')}
-          </Pressable>
+          </Button>
         </div>
       </header>
 
@@ -250,15 +252,15 @@ export function ExerciseLibrary() {
           <ExerciseDetail exercise={content.exercise}>
             <AddToPlan key={content.exercise.id} exerciseId={content.exercise.id} />
             {content.exercise.custom && (
-              <Pressable
+              <Button
+                kind="second"
                 onClick={() => {
                   const { exercise } = content
                   if (exercise.custom) edit(exercise)
                 }}
-                className="rounded-full bg-sunk px-20 py-16 font-semibold text-ink"
               >
                 {tDetail('edit')}
-              </Pressable>
+              </Button>
             )}
           </ExerciseDetail>
         )}

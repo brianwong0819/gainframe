@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { db } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 import { BackLink } from '@/ui/back-link'
-import { Pressable } from '@/ui/pressable'
+import { Button } from '@/ui/button'
 import { Verdict } from '@/ui/verdict'
 
 const TICK_MS = 1000
@@ -115,12 +115,9 @@ export function SessionHeader({
     <header className="flex flex-col gap-8">
       <div className="flex items-center justify-between gap-12">
         <BackLink href="/workout" label={t('title')} />
-        <Pressable
-          onClick={onFinish}
-          className="rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink"
-        >
+        <Button kind="second" size="small" onClick={onFinish}>
           {t('finish')}
-        </Pressable>
+        </Button>
       </div>
       <div className="flex items-end justify-between gap-12">
         <div className="flex min-w-0 flex-col gap-4">

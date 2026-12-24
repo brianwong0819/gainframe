@@ -6,7 +6,7 @@ import { useState } from 'react'
 
 import { TARGETS_HREF } from '@/features/food/targets-link'
 import { formatWeekday } from '@/features/history/dates'
-import { PressableLink } from '@/ui/pressable'
+import { ButtonLink } from '@/ui/button'
 import { SegmentedControl } from '@/ui/segmented-control'
 
 const modes = ['trained', 'protein'] as const
@@ -122,12 +122,9 @@ export function ConsistencyGrid({ journey, today }: { journey: Journey; today: L
       {protein === null && (
         <div className="flex items-center justify-between gap-12 border-t border-line pt-12">
           <p className="text-label text-ink-2">{t('noTarget')}</p>
-          <PressableLink
-            href={TARGETS_HREF}
-            className="shrink-0 rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink"
-          >
+          <ButtonLink kind="second" size="small" href={TARGETS_HREF} className="shrink-0">
             {t('setTarget')}
-          </PressableLink>
+          </ButtonLink>
         </div>
       )}
     </section>

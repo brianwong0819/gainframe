@@ -10,7 +10,7 @@ import { useLiveQuery } from '@/db/use-live-query'
 import { recentErrors } from '@/diagnostics/error-log'
 import { formatErrorReport } from '@/diagnostics/error-report'
 import { release } from '@/release'
-import { Pressable } from '@/ui/pressable'
+import { Button } from '@/ui/button'
 
 const loadErrors = () => recentErrors(db)
 
@@ -130,12 +130,9 @@ export function Diagnostics() {
         <div className="flex items-center justify-between gap-12">
           <h2 className="text-label text-ink-3">{t('errors', { count: errors?.length ?? 0 })}</h2>
           {errors !== undefined && (
-            <Pressable
-              onClick={copyReport}
-              className="rounded-ctl bg-sunk px-16 py-8 text-label text-ink"
-            >
+            <Button kind="second" size="small" onClick={copyReport}>
               {copy === 'copied' ? t('copied') : copy === 'failed' ? t('copyFailed') : t('copy')}
-            </Pressable>
+            </Button>
           )}
         </div>
         {errors?.length === 0 && <p className="text-body text-ink-3">{t('noErrors')}</p>}

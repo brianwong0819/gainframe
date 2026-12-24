@@ -13,6 +13,7 @@ import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 
 import { workoutSession } from '@/db/client'
+import { Button } from '@/ui/button'
 import { fade, pop, reducedFade, soft } from '@/ui/motion'
 import { Pressable } from '@/ui/pressable'
 
@@ -175,33 +176,35 @@ export function RestPanel({
         </p>
       )}
       <div className="grid w-full grid-cols-[1fr_1fr_4fr] gap-8">
-        <Pressable
+        <Button
+          kind="second"
           onClick={() => {
             adjust(-step)
           }}
           disabled={state.phase === 'over'}
           aria-label={t('restLess', { s: step })}
-          className="num rounded-ctl bg-sunk py-12 text-body text-ink disabled:text-ink-3"
+          className="num"
         >
           −{step}
-        </Pressable>
-        <Pressable
+        </Button>
+        <Button
+          kind="second"
           onClick={() => {
             adjust(step)
           }}
           aria-label={t('restMore', { s: step })}
-          className="num rounded-ctl bg-sunk py-12 text-body text-ink"
+          className="num"
         >
           +{step}
-        </Pressable>
-        <Pressable
+        </Button>
+        <Button
+          kind="main"
           onClick={() => {
             endRest(workout)
           }}
-          className="rounded-ctl bg-accent py-12 text-body font-semibold text-accent-ink"
         >
           {t('restDone')}
-        </Pressable>
+        </Button>
       </div>
     </div>
   )
