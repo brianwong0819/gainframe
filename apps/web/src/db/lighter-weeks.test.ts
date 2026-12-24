@@ -53,6 +53,13 @@ describe('lighter week store', () => {
     expect(await weeks()).toEqual([['2026-12-22', '2026-12-28']])
   })
 
+  it('names beforehand the days it would cover', async () => {
+    expect(await store.next(ZONE)).toEqual({ startsOn: '2026-12-22', endsOn: '2026-12-28' })
+    await train()
+    expect(await store.next(ZONE)).toEqual({ startsOn: '2026-12-23', endsOn: '2026-12-29' })
+    expect(await weeks()).toEqual([])
+  })
+
   it('is taken back whole when stopped before any workout', async () => {
     await store.start(ZONE)
     nextDays(2)

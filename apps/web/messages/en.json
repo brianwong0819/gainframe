@@ -1320,7 +1320,6 @@
         },
         "lighterWeek": {
           "title": "Take a lighter week",
-          "start": "Start a lighter week",
           "high": "{muscle} averaged {sets} sets a week over the last {weeks} weeks, above {high}, where more sets add little. For {days} days do {percent}% of the sets of every exercise at the same weight; it ends by itself.",
           "enough": "{muscle} averaged {sets} sets a week over the last {weeks} weeks, which is enough, yet the lift has not moved: most likely fatigue. For {days} days do {percent}% of the sets of every exercise at the same weight; it ends by itself.",
           "enoughNoMuscle": "The lift has not moved for weeks: most likely fatigue. For {days} days do {percent}% of the sets of every exercise at the same weight; it ends by itself."
@@ -2131,6 +2130,11 @@
     "rowHint": "Habits and figures worked out from your log"
   },
   "lighterWeek": {
+    "open": "Take a lighter week",
+    "openDetail": "{days} days, half the sets",
+    "when": "For when you feel worn out, sleep badly, or the same weights keep getting harder: train lighter for a week, recover, then go back to your plan.",
+    "start": "Start a lighter week",
+    "close": "Close",
     "heading": "Lighter week",
     "rule": "Half the sets of every exercise, same weight",
     "until": "Until {date}, then your plan goes back to normal by itself.",

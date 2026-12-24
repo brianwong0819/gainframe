@@ -20,7 +20,7 @@ The batch planned after M8 (M7-15 to M1-18, PRs #387 to #393) is done. Every oth
 1. **M7-17 No lost first tap**: done (2026-12-23).
 2. **M8-04 Strength standing on Progress**: done (2026-12-23).
 3. **M5-08 Past weekly reports**: done (2026-12-24).
-4. **M9-15 Start a lighter week yourself**: the only way in is the advice on a stalled lift, so someone who feels worn out cannot start one.
+4. **M9-15 Start a lighter week yourself**: done (2026-12-24).
 5. **M1-19 Heavy and light sets of one lift in a day**: the second slot starts at the first one's weight; and a workout given up after its warm-up moves the plan on.
 6. **M1-20 History keeps its place**: going back from a past workout starts again at the top.
 7. **M1-21 Templates pass their own check**: five of eight templates get "add a set" advice right after they are copied (M9-14).
@@ -385,8 +385,9 @@ bw's direction (2026-12-06): the app gets to know the user over time and becomes
   Verify: fixture tests with partly logged days, one of which met the target; screenshots at 390×844, light and dark.
 - [x] **M9-14 Does the plan fit?** (M8 retro, 2026-12-22): the plan page shows the weekly sets each muscle would get, from the plan's sets and how often the user really trains, and names the muscles under the effective band with one tap to add sets or to find an exercise. Built 2026-12-22 (`planFit`, `trainingFrequency`; "Does the plan fit" in `design-system.md`). Three points differ from the plan: the limit is the effective band (5 sets) of Today's low-volume card, not the target zone; the frequency is the median week rather than the count of regular weekdays, which misses someone who trains three times on changing days; and before it is known a plan of one or two days is taken as trained three days a week, as the two-day templates are.
   Verify: fixture tests for a plan that fits, one that leaves out a muscle, one trained twice a week and supersets; screenshots at 390×844, light and dark.
-- [ ] **M9-15 Start a lighter week yourself** (review, 2026-12-23): the lighter week (M9-10) can be started only from the card of a stalled lift that advises it. Add a quiet way in on the Workout tab, which says in one line what it does before the tap and becomes the existing card after it. Decide first where it stands so that it does not compete with "start"; no rule suggests the week there. The week's length and share stay as they are.
+- [x] **M9-15 Start a lighter week yourself** (review, 2026-12-23): the lighter week (M9-10) can be started only from the card of a stalled lift that advises it. Add a quiet way in on the Workout tab, which says in one line what it does before the tap and becomes the existing card after it. Decide first where it stands so that it does not compete with "start"; no rule suggests the week there. The week's length and share stay as they are.
   Verify: an e2e test on a log without a plateau starts a lighter week by taps from the Workout tab, sees half the sets in the next workout, and cancels it; screenshots at 390×844, light and dark.
+  Built 2026-12-24 in PR `m9/15-start-lighter-week`: the last row of the Workout tab's card of links, shown once a workout is finished and no lighter week runs. It opens a sheet with when to use it, the rule and the last day, then the button; the existing card takes over.
 
 ## M8 Strength standing (after the MVP)
 

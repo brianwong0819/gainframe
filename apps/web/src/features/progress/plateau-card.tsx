@@ -73,6 +73,7 @@ export function PlateauCard({
   const t = useTranslations('progress.strength.plateau')
   const tMuscle = useTranslations('muscle')
   const tWorkout = useTranslations('workout')
+  const tLighterWeek = useTranslations('lighterWeek')
   const tCoach = useTranslations('coach')
   const locale = useLocale()
   const aiAccess = useAiAccess()
@@ -157,7 +158,7 @@ export function PlateauCard({
           onClick={onStartLighterWeek}
           className="rounded-full bg-sunk px-16 py-12 text-body font-semibold text-ink"
         >
-          {t('lighterWeek.start')}
+          {tLighterWeek('start')}
         </Pressable>
       )}
       {why !== null && next !== null && (
