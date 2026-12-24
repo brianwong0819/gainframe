@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
-import { BackupAction } from '@/features/account/backup-summary'
+import { BackupAction, BackupText } from '@/features/account/backup-summary'
 import { backUpNow } from '@/features/account/use-backup'
 import { useOnline } from '@/features/account/use-online'
 import { clearAllData } from '@/db/clear'
@@ -74,7 +74,11 @@ export function ClearData() {
         <p className="text-label text-ink-2">{hint}</p>
         {unsaved &&
           (backup.state === 'expired' || backup.state === 'update' ? (
-            <BackupAction backup={backup} kind="second" />
+            <>
+              {/* An outdated app may have no button yet, so say why. */}
+              {backup.state === 'update' && <BackupText backup={backup} />}
+              <BackupAction backup={backup} kind="second" />
+            </>
           ) : (
             <>
               <Button kind="second" onClick={backUpNow} disabled={!online}>

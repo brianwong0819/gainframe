@@ -22,6 +22,7 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 
 ## Follow-ups (noticed, not in scope yet)
 
+- A row the server rejects for good leaves the outbox (`settlePush`), so it no longer counts as waiting: the data page can say backed up (M2-12) while that row is only on the phone, and clearing loses it. Only Diagnostics records it. Keep such rows counted if a rejection ever shows there.
 - Protein from 95% of the target (M4-21): on the sample all of the last 14 days now count (9 before), so the demo no longer shows a missed day. Give two of its days clearly less protein with the next change to `sample-data.ts`, then re-record the intro page's pictures that show the count.
 - The coach's `get_nutrition_summary` counts days from 95% of the protein target (M4-21), but its description does not say so, so the coach may be asked why a 112 g day counts against 115 g. Name the share there with the next prompt change that runs `pnpm eval:coach`.
 - An app left open overnight: Today and the Workout tab read the date again when the app returns to the foreground (`useToday`, M1-31). The Food tab, the photo confirm screen, the lighter-week sheet and the strength standing still keep the date they were opened with; move them to `useToday` with the next change to each, the Food tab first.

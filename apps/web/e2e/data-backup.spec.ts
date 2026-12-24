@@ -176,8 +176,8 @@ test('refuses a file that is not an export and writes nothing', async ({ page })
 const words = {
   'zh-CN': {
     loadSample: '看示例数据',
-    never: ['这台手机还没有完成过备份，', '还没备份过'],
-    waiting: ['还有 1 条改动没备份，', '还有 1 条改动没备份'],
+    never: ['这台手机还没有完成过备份。', '还没备份过'],
+    waiting: ['还有 1 条改动没备份。', '还有 1 条改动没备份'],
     backedUp: ['记录已备份在账号里。', '它们都已备份在账号里'],
     sample: ['现在是示例数据，不会备份。', '删除这台设备上的示例数据'],
     backUp: '先备份',
@@ -185,8 +185,8 @@ const words = {
   },
   'en-US': {
     loadSample: 'Load sample data',
-    never: ['This phone has not finished a backup yet;', 'Not backed up yet'],
-    waiting: ['1 change is not backed up yet;', '1 change is not backed up'],
+    never: ['This phone has not finished a backup yet.', 'Not backed up yet'],
+    waiting: ['1 change is not backed up yet.', '1 change is not backed up'],
     backedUp: ['Your records are backed up', 'They are all backed up in your account'],
     sample: ['This is sample data, which is not backed up.', 'Deletes the sample on this device'],
     backUp: 'Back up first',
