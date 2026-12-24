@@ -12,7 +12,8 @@ import { deviceTimeZone } from '@/i18n/time-zone'
 import { Mark } from '@/pwa/mark-svg'
 import { CloseIcon } from '@/ui/close-icon'
 import { ConfirmButton } from '@/ui/confirm-button'
-import { Pressable, PressableLink } from '@/ui/pressable'
+import { Button, ButtonLink } from '@/ui/button'
+import { Pressable } from '@/ui/pressable'
 import { useOpenPage } from '@/ui/use-open-page'
 
 import { canLoadDemo, demoLoadedAt, loadDemo } from './load'
@@ -97,19 +98,12 @@ export function DemoOffer({ onLoaded }: { onLoaded: () => void }) {
         </Pressable>
       </div>
       <div className="flex flex-col gap-8">
-        <PressableLink
-          href="/about"
-          className="flex justify-center rounded-ctl bg-ink py-12 text-body font-semibold text-bg"
-        >
+        <ButtonLink kind="second" href="/about">
           {t('intro')}
-        </PressableLink>
-        <Pressable
-          onClick={load}
-          disabled={loading}
-          className="rounded-ctl bg-sunk py-12 text-body font-semibold text-ink disabled:opacity-40"
-        >
+        </ButtonLink>
+        <Button kind="second" onClick={load} disabled={loading}>
           {loading ? t('loading') : t('load')}
-        </Pressable>
+        </Button>
       </div>
       {failed && <p className="text-label text-ink-2">{t('loadFailed')}</p>}
     </section>
@@ -136,23 +130,17 @@ export function DemoTry() {
   const { load, loading, failed } = useLoadDemo(() => {
     openPage('/')
   })
-  const button = 'flex justify-center rounded-ctl bg-ink py-12 text-body font-semibold text-bg'
 
   return (
     <div className="flex flex-col gap-8">
       {state === 'offer' || state === undefined ? (
-        <Pressable
-          opensPage
-          onClick={load}
-          disabled={state === undefined || loading}
-          className={`${button} disabled:opacity-40`}
-        >
+        <Button kind="main" opensPage onClick={load} busy={state === undefined} disabled={loading}>
           {loading ? t('loading') : t('try')}
-        </Pressable>
+        </Button>
       ) : (
-        <PressableLink href="/" className={button}>
+        <ButtonLink kind="main" href="/">
           {state === 'loaded' ? t('openSample') : t('openApp')}
-        </PressableLink>
+        </ButtonLink>
       )}
       <p className="text-label text-ink-2">
         {failed ? t('loadFailed') : state === 'own' ? t('ownRecords') : t('tryText')}

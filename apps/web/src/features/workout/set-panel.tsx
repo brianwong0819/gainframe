@@ -6,6 +6,7 @@ import { type ReactNode, useState } from 'react'
 
 import { repositories } from '@/db/client'
 
+import { Button } from '@/ui/button'
 import { Pressable } from '@/ui/pressable'
 
 import { exerciseName } from '../exercises/library'
@@ -108,32 +109,34 @@ export function SetPanel({
           />
           <div className="flex gap-8">
             {hold && (
-              <Pressable
+              <Button
+                kind="second"
                 onClick={() => {
                   setTimerStart(new Date().toISOString())
                 }}
                 aria-label={t('holdStart', { n })}
-                className="flex items-center gap-8 rounded-ctl bg-sunk px-16 py-12 text-body font-semibold text-ink"
+                className="flex items-center gap-8"
               >
                 <svg viewBox="0 0 24 24" aria-hidden className="size-16 fill-current">
                   <path d="M8 5.5v13l10.5-6.5z" />
                 </svg>
                 {t('holdTimer')}
-              </Pressable>
+              </Button>
             )}
-            <Pressable
+            <Button
+              kind="main"
               onClick={(event) => {
                 onComplete(event.currentTarget)
               }}
               aria-label={t(set.kind === 'warmup' ? 'completeWarmUp' : 'complete', { n })}
-              className="flex-1 rounded-ctl bg-accent py-12 text-body font-semibold text-accent-ink"
+              className="flex-1"
             >
               {t('completeValues')}
               <span className="num">
                 {' · '}
                 {text.full(set)}
               </span>
-            </Pressable>
+            </Button>
           </div>
         </>
       ) : (
@@ -187,22 +190,20 @@ function HoldTimer({
         )}
       </div>
       <div className="flex gap-8">
-        <Pressable
-          onClick={onCancel}
-          className="rounded-ctl bg-sunk px-16 py-12 text-body font-semibold text-ink"
-        >
+        <Button kind="second" onClick={onCancel}>
           {t('holdCancel')}
-        </Pressable>
-        <Pressable
+        </Button>
+        <Button
+          kind="main"
           onClick={(event) => {
             onStop(Math.max(1, elapsedS), event.currentTarget)
           }}
           aria-label={t('holdStop', { n })}
-          className="flex-1 rounded-ctl bg-accent py-12 text-body font-semibold text-accent-ink"
+          className="flex-1"
         >
           {t('holdStopValues')}
           <span className="num"> · {formatClock(Math.max(1, elapsedS))}</span>
-        </Pressable>
+        </Button>
       </div>
     </>
   )

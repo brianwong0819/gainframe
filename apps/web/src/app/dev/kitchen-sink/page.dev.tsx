@@ -9,6 +9,7 @@ import type { Transition } from 'motion/react'
 import { useState, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
 
+import { Button } from '@/ui/button'
 import { fade, pop, soft, std } from '@/ui/motion'
 import { Pressable } from '@/ui/pressable'
 
@@ -158,14 +159,20 @@ export default function KitchenSinkPage() {
         </div>
       </Section>
 
-      <Section title="Press">
-        <div className="flex flex-wrap gap-12">
-          <Pressable className="rounded-full bg-accent px-20 py-12 font-semibold text-accent-ink">
-            Primary
-          </Pressable>
-          <Pressable className="rounded-full bg-sunk px-20 py-12 font-semibold text-ink">
-            Ghost
-          </Pressable>
+      <Section title="Buttons">
+        <div className="flex flex-col gap-12">
+          {(['large', 'small'] as const).map((size) => (
+            <div key={size} className="flex flex-wrap gap-12 rounded-group bg-surface p-16">
+              {(['main', 'second', 'quiet', 'delete'] as const).map((kind) => (
+                <Button key={kind} kind={kind} size={size}>
+                  {kind}
+                </Button>
+              ))}
+              <Button kind="main" size={size} disabled>
+                disabled
+              </Button>
+            </div>
+          ))}
         </div>
       </Section>
 
@@ -191,15 +198,16 @@ export default function KitchenSinkPage() {
               transition={fade}
             />
           </div>
-          <Pressable
-            className="self-start rounded-full bg-ink px-20 py-12 font-semibold text-bg"
+          <Button
+            kind="main"
+            className="self-start"
             onClick={() => {
               setMoved((value) => !value)
               setShown((value) => !value)
             }}
           >
             Play
-          </Pressable>
+          </Button>
         </div>
       </Section>
     </main>

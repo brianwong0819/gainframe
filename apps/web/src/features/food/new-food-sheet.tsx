@@ -4,7 +4,7 @@ import { mealItemSchema } from '@gainframe/shared'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
-import { Pressable } from '@/ui/pressable'
+import { Button } from '@/ui/button'
 import { Sheet } from '@/ui/sheet'
 
 // One portion of a food to log. `serving` names the portion when it is a unit
@@ -101,13 +101,9 @@ export function NewFoodSheet({
           {field(t('portionProtein'), protein, setProtein, 'decimal')}
           {field(t('portionKcal'), kcal, setKcal, 'numeric')}
         </div>
-        <Pressable
-          type="submit"
-          disabled={!valid}
-          className="rounded-full bg-accent px-16 py-12 text-body font-semibold text-accent-ink disabled:bg-sunk disabled:text-ink-3"
-        >
+        <Button kind="main" type="submit" disabled={!valid}>
           {t('addFood')}
-        </Pressable>
+        </Button>
       </form>
     </Sheet>
   )

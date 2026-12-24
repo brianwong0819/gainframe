@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useState, useSyncExternalStore } from 'react'
 
 import { appUpdate } from '@/pwa/update'
-import { Pressable, PressableLink } from '@/ui/pressable'
+import { Button, ButtonLink } from '@/ui/button'
 
 import { type Backup, backUpNow } from './use-backup'
 
@@ -33,43 +33,37 @@ export function BackupText({ backup }: { backup: Backup }) {
   )
 }
 
-const actionClass = {
-  ink: 'rounded-ctl bg-ink py-12 text-center text-body font-semibold text-bg',
-  sunk: 'rounded-ctl bg-sunk py-12 text-center text-body font-semibold text-ink',
-}
-
 // The state's one action, if it has one: back up now, retry, sign in again, or
 // apply a downloaded update.
-export function BackupAction({ backup, tone }: { backup: Backup; tone: 'ink' | 'sunk' }) {
+export function BackupAction({ backup, kind }: { backup: Backup; kind: 'main' | 'second' }) {
   const t = useTranslations('backup')
   const updateWaiting = useSyncExternalStore(appUpdate.subscribe, appUpdate.isWaiting, notWaiting)
-  const className = actionClass[tone]
   switch (backup.state) {
     case 'ok':
     case 'retry':
       return (
-        <Pressable onClick={backUpNow} className={className}>
+        <Button kind={kind} onClick={backUpNow}>
           {backup.state === 'ok' ? t('backUpNow') : t('retryNow')}
-        </Pressable>
+        </Button>
       )
     case 'expired':
       return (
-        <PressableLink href="/settings/sign-in" className={className}>
+        <ButtonLink kind={kind} href="/settings/sign-in">
           {t('signInAgain')}
-        </PressableLink>
+        </ButtonLink>
       )
     case 'update':
       return updateWaiting ? (
-        <Pressable
+        <Button
+          kind={kind}
           onClick={() => {
             appUpdate.apply(navigator.serviceWorker, () => {
               window.location.reload()
             })
           }}
-          className={className}
         >
           {t('updateNow')}
-        </Pressable>
+        </Button>
       ) : null
     case 'busy':
     case 'offline':

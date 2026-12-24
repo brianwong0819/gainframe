@@ -10,6 +10,7 @@ import { currentProfile } from '@/db/profile'
 import { useLiveQuery } from '@/db/use-live-query'
 import { formatDay, formatMonth } from '@/features/history/dates'
 import { deviceTimeZone } from '@/i18n/time-zone'
+import { ButtonLink } from '@/ui/button'
 import { cardRowClass, CardRowContent } from '@/ui/card-row'
 import { PressableLink } from '@/ui/pressable'
 
@@ -90,12 +91,9 @@ function NoReports() {
     <section className="flex flex-col gap-12 rounded-group bg-surface p-16">
       <p className="text-body text-ink-2">{text}</p>
       {link !== null && (
-        <PressableLink
-          href={link.href}
-          className="rounded-full bg-sunk px-16 py-12 text-center text-body font-semibold text-ink"
-        >
+        <ButtonLink kind="second" href={link.href}>
           {link.label}
-        </PressableLink>
+        </ButtonLink>
       )}
     </section>
   )

@@ -1,7 +1,4 @@
-import { Pressable } from './pressable'
-
-const buttonClass =
-  'rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink disabled:text-ink-3'
+import { Button } from './button'
 
 // The row of buttons that moves an exercise or a plan day up or down its list,
 // and joins an exercise with the next one into a superset (or splits them).
@@ -21,21 +18,22 @@ export function OrderActions({
   return (
     <div className="flex flex-wrap gap-8">
       {([-1, 1] as const).map((direction) => (
-        <Pressable
+        <Button
+          kind="second"
+          size="small"
           key={direction}
           disabled={!canMove(direction)}
           onClick={() => {
             onMove(direction)
           }}
-          className={buttonClass}
         >
           {direction === -1 ? labels.up : labels.down}
-        </Pressable>
+        </Button>
       ))}
       {link && (
-        <Pressable aria-pressed={link.linked} onClick={link.onToggle} className={buttonClass}>
+        <Button kind="second" size="small" aria-pressed={link.linked} onClick={link.onToggle}>
           {link.label}
-        </Pressable>
+        </Button>
       )}
     </div>
   )

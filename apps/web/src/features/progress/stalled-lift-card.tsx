@@ -7,8 +7,9 @@ import type { ReactNode } from 'react'
 import { db, repositories } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 import { exerciseName } from '@/features/exercises/library'
+import { ButtonLink } from '@/ui/button'
 import { CloseIcon } from '@/ui/close-icon'
-import { Pressable, PressableLink } from '@/ui/pressable'
+import { Pressable } from '@/ui/pressable'
 
 import { type Lift, lifts } from './lifts'
 import { useAdviceTitle } from './plateau-card'
@@ -90,12 +91,9 @@ function Suggestion({
         {t('title', { exercise: exerciseName(entry, locale), weeks: stalled.weeks })}
       </p>
       <p className="text-body text-ink-2">{t('advice', { advice })}</p>
-      <PressableLink
-        href={`/progress/exercise#${entry.id}`}
-        className="rounded-full bg-sunk px-16 py-12 text-center text-body font-semibold text-ink"
-      >
+      <ButtonLink kind="second" href={`/progress/exercise#${entry.id}`}>
         {t('open')}
-      </PressableLink>
+      </ButtonLink>
     </section>
   )
 }

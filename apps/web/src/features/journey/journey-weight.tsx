@@ -13,7 +13,7 @@ import { useState } from 'react'
 
 import { formatDay, formatShortDay } from '@/features/history/dates'
 import { WeightChart } from '@/features/progress/weight-chart'
-import { PressableLink } from '@/ui/pressable'
+import { ButtonLink } from '@/ui/button'
 import { RollingNumber } from '@/ui/rolling-number'
 
 import { useArrived } from './use-arrived'
@@ -66,12 +66,9 @@ export function JourneyWeight({
       <section className="flex flex-col gap-12 rounded-group bg-surface p-16">
         <h2 className="text-label text-ink-2">{t('headingLatest')}</h2>
         <p className="text-body text-ink-2">{t('empty')}</p>
-        <PressableLink
-          href="/progress/weight"
-          className="rounded-full bg-sunk px-16 py-12 text-center text-body font-semibold text-ink"
-        >
+        <ButtonLink kind="second" href="/progress/weight">
           {t('log')}
-        </PressableLink>
+        </ButtonLink>
       </section>
     )
   }

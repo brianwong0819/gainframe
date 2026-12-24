@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
 import { planStore, repositories, workoutSession } from '@/db/client'
-import { Pressable } from '@/ui/pressable'
+import { Button } from '@/ui/button'
 
 import { markJustFinished } from './just-finished'
 import { sendRestAlarm } from './use-rest-alarm'
@@ -43,17 +43,18 @@ export function FinishConfirm({
       <p className="text-body text-ink-2">
         {done === 0 ? t('finishEmptyBody') : t('finishBody', { done })}
       </p>
-      <Pressable
+      <Button
+        kind="main"
         onClick={() => {
           if (done === 0) leave(repositories.workouts.remove(workout.id), '/workout')
           else leave(workoutSession.finish(workout.id), summary)
         }}
-        className="rounded-ctl bg-ink py-12 text-body font-semibold text-bg"
       >
         {t('finishConfirm')}
-      </Pressable>
+      </Button>
       {workout.planDayId === null && done > 0 && (
-        <Pressable
+        <Button
+          kind="second"
           onClick={() => {
             leave(
               workoutSession.finish(workout.id).then(() =>
@@ -65,21 +66,22 @@ export function FinishConfirm({
               summary,
             )
           }}
-          className="rounded-ctl bg-sunk py-12 text-body font-semibold text-ink"
         >
           {t('finishAndSave')}
-        </Pressable>
+        </Button>
       )}
       {done > 0 && (
-        <Pressable
+        <Button
+          kind="delete"
+          size="small"
           onClick={() => {
             if (discarding) leave(repositories.workouts.remove(workout.id), '/workout')
             else setDiscarding(true)
           }}
-          className="self-start rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink-2"
+          className="self-start"
         >
           {discarding ? t('discardConfirm', { done }) : t('discard')}
-        </Pressable>
+        </Button>
       )}
     </div>
   )

@@ -19,7 +19,7 @@ import type { WorkoutSummaryState } from '@/db/workout-summary'
 import type { ActiveWorkoutState } from '@/db/workout-session'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { useToday } from '@/i18n/use-today'
-import { Pressable } from '@/ui/pressable'
+import { Button } from '@/ui/button'
 import { useOpenPage } from '@/ui/use-open-page'
 
 import { UpNextCard, useUpNext } from '../plans/up-next-card'
@@ -85,16 +85,16 @@ export function NextWorkout({ overview }: { overview: WorkoutOverview }) {
     return <UpNextCard upNext={upNext} last={last} lighter={lighter} quiet={quiet} />
   }
   return (
-    <Pressable
+    <Button
+      kind={quiet ? 'quiet' : 'main'}
       opensPage
       onClick={() => {
         void workoutSession.start(deviceTimeZone()).then(() => {
           openPage('/workout/session')
         })
       }}
-      className={`rounded-ctl py-12 text-body font-semibold ${quiet ? 'bg-surface text-ink' : 'bg-accent text-accent-ink'}`}
     >
       {t('start')}
-    </Pressable>
+    </Button>
   )
 }

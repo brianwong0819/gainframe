@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/ui/button'
 import { Pressable } from '@/ui/pressable'
 
 // The ⓘ that opens an exercise's detail (muscle map, cues) wherever the
@@ -14,27 +15,30 @@ export function ExerciseInfoButton({
   showLabel?: boolean
   onClick: () => void
 }) {
-  return (
-    <Pressable
-      aria-label={showLabel ? undefined : label}
-      onClick={onClick}
-      className={
-        !showLabel
-          ? '-m-8 shrink-0 rounded-full p-8 text-ink-3'
-          : 'flex items-center gap-8 self-start rounded-full bg-sunk py-8 pr-16 pl-12 text-label font-semibold text-ink'
-      }
+  const icon = (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden
+      className="size-20 fill-none stroke-current"
+      strokeWidth={1.75}
+      strokeLinecap="round"
     >
-      <svg
-        viewBox="0 0 24 24"
-        aria-hidden
-        className="size-20 fill-none stroke-current"
-        strokeWidth={1.75}
-        strokeLinecap="round"
-      >
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 11v5M12 7.5v.01" />
-      </svg>
-      {showLabel && label}
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5M12 7.5v.01" />
+    </svg>
+  )
+  return showLabel ? (
+    <Button kind="second" size="small" onClick={onClick} className="gap-8 self-start">
+      {icon}
+      {label}
+    </Button>
+  ) : (
+    <Pressable
+      aria-label={label}
+      onClick={onClick}
+      className="-m-8 shrink-0 rounded-full p-8 text-ink-3"
+    >
+      {icon}
     </Pressable>
   )
 }

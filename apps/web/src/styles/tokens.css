@@ -53,6 +53,8 @@
   --space-20: 20px;
   --space-28: 28px;
   --space-40: 40px;
+  /* The least height of a button: the smallest target a thumb hits reliably. */
+  --tap: 44px;
 
   /*
    * Safe-area insets (notch, Dynamic Island, home indicator). Read env() only

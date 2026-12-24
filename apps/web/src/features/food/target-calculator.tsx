@@ -15,6 +15,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode, useState } from 'react'
 
 import type { CalculatorAnswers } from '@/db/profile'
+import { Button } from '@/ui/button'
 import { ChoiceGroup } from '@/ui/choice-group'
 import { Pressable } from '@/ui/pressable'
 import { SegmentedControl } from '@/ui/segmented-control'
@@ -287,7 +288,8 @@ export function TargetCalculator({
           })}
         </p>
       </section>
-      <Pressable
+      <Button
+        kind="main"
         onClick={() => {
           onApply(answers, {
             proteinG: estimate.proteinG,
@@ -295,19 +297,18 @@ export function TargetCalculator({
             kcal,
           })
         }}
-        className="rounded-full bg-accent px-16 py-12 text-body font-semibold text-accent-ink"
       >
         {t('apply')}
-      </Pressable>
+      </Button>
       {onSaveDetails !== null && (
-        <Pressable
+        <Button
+          kind="second"
           onClick={() => {
             onSaveDetails(answers)
           }}
-          className="rounded-full bg-sunk px-16 py-12 text-body font-semibold text-ink"
         >
           {t('saveDetails')}
-        </Pressable>
+        </Button>
       )}
     </div>
   )

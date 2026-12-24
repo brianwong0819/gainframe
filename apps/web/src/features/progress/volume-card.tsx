@@ -5,8 +5,8 @@ import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 
 import { MuscleMap } from '@/features/exercises/muscle-map'
+import { ButtonLink } from '@/ui/button'
 import { Chevron } from '@/ui/chevron'
-import { PressableLink } from '@/ui/pressable'
 import { Verdict } from '@/ui/verdict'
 
 import { figureSummary, muscleLevels, useSetsFormat } from './muscle-section'
@@ -43,12 +43,9 @@ export function VolumeCard() {
           <p className="flex-1 text-body text-ink-2">{t('empty')}</p>
           {figure}
         </div>
-        <PressableLink
-          href="/workout"
-          className="rounded-full bg-sunk px-16 py-12 text-center text-body font-semibold text-ink"
-        >
+        <ButtonLink kind="second" href="/workout">
           {t('start')}
-        </PressableLink>
+        </ButtonLink>
       </section>
     )
   }

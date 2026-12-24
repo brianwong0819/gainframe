@@ -14,6 +14,7 @@ import { saveMeasurements } from '@/db/body-measurements'
 import { db, repositories } from '@/db/client'
 import { formatShortDay } from '@/features/history/dates'
 import { deviceTimeZone } from '@/i18n/time-zone'
+import { Button } from '@/ui/button'
 import { Chevron } from '@/ui/chevron'
 import { Pressable } from '@/ui/pressable'
 import { Sheet } from '@/ui/sheet'
@@ -115,13 +116,9 @@ export function MeasureSheet({
               {t('nothingYet')}
             </p>
           )}
-          <Pressable
-            disabled={saving}
-            onClick={save}
-            className="rounded-full bg-accent px-16 py-12 text-body font-semibold text-accent-ink"
-          >
+          <Button kind="main" busy={saving} onClick={save}>
             {count === 0 ? t('saveNone') : t('save', { count })}
-          </Pressable>
+          </Button>
         </div>
       </div>
     </Sheet>

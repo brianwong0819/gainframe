@@ -24,8 +24,8 @@ import { countLocalRecords } from '@/db/local-records'
 import { pendingRowCount } from '@/db/sync'
 import { useLiveQuery } from '@/db/use-live-query'
 import { reportError } from '@/diagnostics/report'
-import { Pressable } from '@/ui/pressable'
 import { DemoNotice, useDemo } from '@/features/demo/demo'
+import { Button } from '@/ui/button'
 
 import { FirstBackup } from './first-backup'
 import { useOnline } from './use-online'
@@ -243,12 +243,13 @@ export function SignIn() {
         <p className="text-label text-ink-2">{t('benefit')}</p>
       </section>
       <section className="flex flex-col gap-12">
-        <Pressable
+        <Button
+          kind="main"
           onClick={() => {
             signIn('google')
           }}
           disabled={!online || leaving}
-          className="flex items-center justify-center gap-12 rounded-ctl bg-ink py-12 text-body font-semibold text-bg disabled:opacity-40"
+          className="flex items-center justify-center gap-12"
         >
           {/* Google's mark on a white disc, as its branding rules require (docs/design/credits.md). */}
           <span
@@ -256,16 +257,16 @@ export function SignIn() {
             className="size-28 rounded-full bg-logo-disc bg-[url(/brand/google-g.svg)] bg-size-[16px] bg-center bg-no-repeat"
           />
           {t('google')}
-        </Pressable>
-        <Pressable
+        </Button>
+        <Button
+          kind="second"
           onClick={() => {
             signIn('email')
           }}
           disabled={!online || leaving}
-          className="rounded-ctl bg-sunk py-12 text-body font-semibold text-ink disabled:opacity-40"
         >
           {t('email')}
-        </Pressable>
+        </Button>
         <p className="text-center text-label text-ink-3">{online ? t('optional') : t('offline')}</p>
       </section>
     </>

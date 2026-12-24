@@ -8,7 +8,7 @@ Read this file for any UI work, and the file of the area you touch.
 
 | File | Sections |
 |---|---|
-| This file | Principles, Usability, Tokens, Motion, Navigation (sheets, Today), Selection controls, Verdict line, Screens defined by the prototype, Learning from great UI, Checklist |
+| This file | Principles, Usability, Tokens, Motion, Navigation (sheets, Today), Buttons, Selection controls, Verdict line, Screens defined by the prototype, Learning from great UI, Checklist |
 | [design/workout.md](design/workout.md) | Active workout, sets and plates, rest timer, plans, history, exercise library, Celebrations |
 | [design/food.md](design/food.md) | Food logging, photo flow, Today card |
 | [design/progress.md](design/progress.md) | Progress charts, weight and measurements, plateau verdict, strength standing, lighter week, plan advice, muscle map, protein |
@@ -95,6 +95,22 @@ Three tabs, Today / Workout / Food, at `/`, `/workout` and `/food` (`src/app/(ta
 **Sheets.** Forms and details that belong to the current screen open in a bottom sheet (`src/ui/sheet.tsx`): a native modal `<dialog>` (focus trap, Escape, inert page) whose panel rises with `std` over the `--scrim`, which fades with `fade`; with Reduce Motion both only fade. It closes with a close button in its header, a tap on the scrim, Escape, or a downward drag of the header (past 120 px or 600 px/s). On opening it focuses its own panel, never a text field, so the keyboard appears only when the user taps a field (L-019), and with `preventScroll`, so WebKit does not flash the panel into view (L-020); and `html:has(.sheet-dialog[open])` stops the page behind it from scrolling. The dialog has `overflow: clip`: as a scroll container it would scroll to show the rising panel, which then appears at once (L-023); `e2e/sheet.spec.ts` checks every frame of the opening. A sheet whose content scrolls keeps its main action in reach with `.sheet-footer`, which sticks to the bottom and covers the panel's bottom padding. A sheet may swap its content in place (a list, then one item's detail with a back button): keep the list mounted and hidden so its search and scroll survive the way back. iOS lays the keyboard over the page without shrinking the layout viewport, so the dialog follows the visual viewport while it is open and its panel sits on the keyboard (L-035); a sheet whose list a search shortens (the exercise picker) passes `fullHeight`, so its top does not jump while typing. `e2e/sheet.spec.ts` stands in for the keyboard with a shorter visual viewport. The exercise picker (plan day and workout) offers "新建“…” / Create “…”" under any search, as the library does; it opens the library's form named after the search in place, and the saved exercise is added at once.
 
 **Today.** The date under the title, then the day's protein card (the food day card of "Food logging"), the workout as one row (the day's name and length with one button: start, or "Continue workout" while one is in progress; the exercise list, "other day" and the empty workout stay on the Workout tab's full card; once today's workout is done, that workout in its place, M1-31 in [design/workout.md](design/workout.md)), at most one suggestion card, the weight as one row (the 7-day average, its verdict and weekly rate, opening the weight page, with "记体重 / Log weight" at the right), then one card of rows (`src/ui/card-row.tsx`): last week's report, Progress and the coach (layout review 4, M7-18, 2026-12-24: bw found the screen too full, and it had grown to 2.4 screens of cards). The suggestions stand in line, the low-volume card first, then a stalled lift (M4-20), then the energy target; the next one shows once the first is put away or has nothing left to say. This week and the records are not repeated here: the Workout tab leads with the week, and history marks the records. A new feature adds a row to an existing card, or a card only where it answers the screen's question. Before the first finished workout a sentence says where the figures will appear.
+
+## Buttons
+
+A button with words on it is `<Button>` or `<ButtonLink>` (`src/ui/button.tsx`): a pill, like the tab bar, the chips and the steppers (M7-26). `buttonClass` gives the same look to what is no button of its own: the words of a row that is a link as a whole, or a file input's label. Lint fails on the classes written out elsewhere. `/dev/kitchen-sink` shows them all.
+
+| Kind | Look | Use |
+|---|---|---|
+| `main` | `--accent` | The one main action of a screen or sheet: start, save, log. Never two at once. |
+| `second` | `--sunk` | Any other action on a card or in a sheet, and the action of a suggestion card, however useful. |
+| `quiet` | `--surface` | The same rank where `--sunk` would not show: beside the main button on the page ground, or in a `--sunk` panel. |
+| `delete` | `--sunk`, `--ink-2` text | Removing or discarding something, usually as `ConfirmButton`, which asks once more. |
+
+- No button is filled with `--ink`. That fill means "picked" (chips) or a layer over the page (the toast, the running rest).
+- Two sizes, both at least `--tap` (44 px) high: `large` (body text) for the action a card or sheet ends in, `small` (label text) inside a row or for several side by side.
+- `disabled` turns the button grey. A button that is only waiting for its own tap to finish takes `busy` instead, which keeps its look, so a save of a few milliseconds does not flash.
+- `className` says where the button stands (`flex-1`, `self-start`), never how it looks.
 
 ## Selection controls
 

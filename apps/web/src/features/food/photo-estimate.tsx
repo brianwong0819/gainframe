@@ -20,13 +20,13 @@ import { deviceTimeZone } from '@/i18n/time-zone'
 import { api } from '@/sync/backup'
 import { ChoiceGroup } from '@/ui/choice-group'
 import { ConfirmButton } from '@/ui/confirm-button'
-import { Pressable, PressableLink } from '@/ui/pressable'
+import { Button, ButtonLink, buttonClass } from '@/ui/button'
 import { useIdFromHash } from '@/ui/use-id-from-hash'
 import { useOpenPage } from '@/ui/use-open-page'
 
 import { EstimateConfirm, type EstimateRow, toRows } from './estimate-confirm'
 import { type EstimateProblem, problemOf } from './estimate-error'
-import { ProblemNotice, problemActionClass } from './estimate-problem'
+import { ProblemNotice } from './estimate-problem'
 import { type EncodedPhoto, encodePhoto, pendingPhoto, setPendingPhoto } from './photo'
 import { PhotoPicker } from './photo-picker'
 import { requestPhotoEstimate } from './photo-request'
@@ -129,35 +129,30 @@ function NewPhotoEstimate() {
           <p className="text-body text-ink-2">{t('noPhoto')}</p>
           <p className="text-label text-ink-3">{t('photoTip')}</p>
         </div>
-        <PhotoPicker
-          onPick={retake}
-          className="rounded-full bg-accent px-16 py-12 text-center text-body font-semibold text-accent-ink"
-        >
+        <PhotoPicker onPick={retake} className={buttonClass({ kind: 'main' })}>
           {t('choose')}
         </PhotoPicker>
-        <PressableLink
-          href="/food/add"
-          className="rounded-full bg-sunk px-16 py-12 text-center text-body font-semibold text-ink"
-        >
+        <ButtonLink kind="second" href="/food/add">
           {t('manual')}
-        </PressableLink>
+        </ButtonLink>
       </div>
     )
   }
 
   const retry = (
-    <Pressable
+    <Button
+      kind="main"
       onClick={() => {
         setShot((current) => ({ ...current, run: current.run + 1 }))
       }}
-      className={problemActionClass}
     >
       {t('retry')}
-    </Pressable>
+    </Button>
   )
   // Offline, the photo can wait on the device for the next connection.
   const keep = (
-    <Pressable
+    <Button
+      kind="main"
       opensPage
       onClick={() => {
         void encodeOnce(photo)
@@ -176,10 +171,9 @@ function NewPhotoEstimate() {
             openPage(`/food${dayHash(day)}`)
           })
       }}
-      className={problemActionClass}
     >
       {t('keep')}
-    </Pressable>
+    </Button>
   )
   // What a problem offers besides signing in and the frequent foods: a retry
   // for a failed request, a retake for a photo the model could not count.
@@ -189,7 +183,7 @@ function NewPhotoEstimate() {
     ) : retryable(problem) ? (
       retry
     ) : (
-      <PhotoPicker onPick={retake} className={problemActionClass}>
+      <PhotoPicker onPick={retake} className={buttonClass({ kind: 'main' })}>
         {t('retake')}
       </PhotoPicker>
     )
@@ -207,7 +201,7 @@ function NewPhotoEstimate() {
       headerAction={
         <PhotoPicker
           onPick={retake}
-          className="shrink-0 rounded-full bg-surface px-16 py-8 text-body font-semibold text-ink"
+          className={buttonClass({ kind: 'quiet', size: 'small', className: 'shrink-0' })}
         >
           {t('retake')}
         </PhotoPicker>
@@ -288,14 +282,14 @@ function KeptPhotoEstimate({ id }: { id: string }) {
       onMealType={setMealType}
       problemAction={(problem) =>
         retryable(problem) ? (
-          <Pressable
+          <Button
+            kind="main"
             onClick={() => {
               setRun((current) => current + 1)
             }}
-            className={problemActionClass}
           >
             {t('retry')}
-          </Pressable>
+          </Button>
         ) : null
       }
       kept={{ id, takenAt: row.takenAt }}
@@ -376,12 +370,9 @@ function PhotoEstimateView({
           <p className="text-label text-ink-3" role="status">
             {t('wait')}
           </p>
-          <PressableLink
-            href={`/food/add${dayHash(day)}`}
-            className="rounded-full bg-sunk px-16 py-12 text-center text-body font-semibold text-ink"
-          >
+          <ButtonLink kind="second" href={`/food/add${dayHash(day)}`}>
             {t('byHand')}
-          </PressableLink>
+          </ButtonLink>
         </>
       )}
       {phase.kind === 'problem' && (

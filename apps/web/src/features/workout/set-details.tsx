@@ -4,8 +4,8 @@ import { setKindSchema, type SetKind, type WorkoutSet } from '@gainframe/shared'
 import { useTranslations } from 'next-intl'
 
 import { repositories } from '@/db/client'
+import { Button } from '@/ui/button'
 import { ChoiceGroup } from '@/ui/choice-group'
-import { Pressable } from '@/ui/pressable'
 
 import { CardioExtras } from './cardio-extras'
 
@@ -58,15 +58,17 @@ export function SetDetails({
         optionLabel={(option) => (option === 'none' ? t('rpeNone') : option)}
       />
       <p className="text-label text-ink-3">{t('rpeHint')}</p>
-      <Pressable
+      <Button
+        kind="delete"
+        size="small"
         onClick={() => {
           onDeleted()
           void repositories.workoutSets.remove(set.id)
         }}
-        className="self-start rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink-2"
+        className="self-start"
       >
         {t('deleteSet')}
-      </Pressable>
+      </Button>
     </div>
   )
 }

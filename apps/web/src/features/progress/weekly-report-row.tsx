@@ -6,8 +6,9 @@ import { useCallback, useState } from 'react'
 
 import { db } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
+import { ButtonLink } from '@/ui/button'
 import { cardRowClass, CardRowContent } from '@/ui/card-row'
-import { Pressable, PressableLink } from '@/ui/pressable'
+import { Pressable } from '@/ui/pressable'
 import { Sheet } from '@/ui/sheet'
 
 import { useOnTargetDays, useReportSpan, useSignedKg, WeeklyReportBody } from './weekly-report'
@@ -79,12 +80,9 @@ export function WeeklyReportRow({ today }: { today: LocalDate }) {
       >
         <p className="text-label text-ink-2">{span(stored.snapshot)}</p>
         <WeeklyReportBody row={stored} />
-        <PressableLink
-          href="/progress/reports"
-          className="rounded-full bg-sunk px-16 py-12 text-center text-body font-semibold text-ink"
-        >
+        <ButtonLink kind="second" href="/progress/reports">
           {t('past')}
-        </PressableLink>
+        </ButtonLink>
       </Sheet>
     </>
   )

@@ -19,6 +19,7 @@ import { currentProfile, saveKcalTarget } from '@/db/profile'
 import { useLiveQuery } from '@/db/use-live-query'
 import { RateVerdict } from '@/features/body/weight-card'
 import { deviceTimeZone } from '@/i18n/time-zone'
+import { Button } from '@/ui/button'
 import { Chevron } from '@/ui/chevron'
 import { Pressable, PressableLink } from '@/ui/pressable'
 
@@ -146,8 +147,9 @@ export function EnergyCalibrationCard({
           to: whole.format(toKcal),
         })}
       </p>
-      <Pressable
-        className="mb-12 rounded-ctl bg-accent py-12 text-body font-semibold text-accent-ink"
+      <Button
+        kind="second"
+        className="mb-12"
         onClick={() => {
           void saveKcalTarget(db, repositories, toKcal).then(() => {
             setApplied({ from: kcalTarget, to: toKcal })
@@ -155,7 +157,7 @@ export function EnergyCalibrationCard({
         }}
       >
         {t('apply', { kcal: whole.format(toKcal) })}
-      </Pressable>
+      </Button>
     </>,
   )
 }

@@ -21,6 +21,7 @@ import type { AppliedRest } from '@/db/plans'
 import { exerciseName, findLibraryEntry } from '@/features/exercises/library'
 import { formatShortDay, formatTimeOfDay, formatWeekday } from '@/features/history/dates'
 import { deviceTimeZone } from '@/i18n/time-zone'
+import { Button } from '@/ui/button'
 import { Chevron } from '@/ui/chevron'
 import { fade, reducedFade, std } from '@/ui/motion'
 import { Pressable } from '@/ui/pressable'
@@ -199,16 +200,18 @@ function useItems(
             }),
       action:
         action === null ? null : (
-          <Pressable
+          <Button
+            kind="quiet"
+            size="small"
             onClick={() => {
               onApplyRests(action.changes, action.byS)
             }}
-            className="self-start rounded-full bg-surface px-16 py-12 text-label font-semibold text-accent"
+            className="self-start"
           >
             {t(action.byS > 0 ? 'restLengthen' : 'restShorten', {
               difference: formatClock(Math.abs(action.byS)),
             })}
-          </Pressable>
+          </Button>
         ),
     })),
     known(training.pace, ({ fastest, slowest }) => ({
@@ -321,23 +324,25 @@ function FactRow({ item }: { item: Item }) {
               {item.action}
               {correction !== null && (
                 <div className="flex flex-wrap gap-8">
-                  <Pressable
+                  <Button
+                    kind="quiet"
+                    size="small"
                     onClick={() => {
                       setEditing(true)
                     }}
-                    className="rounded-full bg-surface px-16 py-8 text-label font-semibold text-accent"
                   >
                     {t(correction.corrected ? 'correct.change' : 'correct.edit')}
-                  </Pressable>
+                  </Button>
                   {correction.corrected && (
-                    <Pressable
+                    <Button
+                      kind="quiet"
+                      size="small"
                       onClick={() => {
                         void factCorrections.clear(correction.value.fact)
                       }}
-                      className="rounded-full bg-surface px-16 py-8 text-label font-semibold text-ink-2"
                     >
                       {t('correct.reset')}
-                    </Pressable>
+                    </Button>
                   )}
                 </div>
               )}

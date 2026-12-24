@@ -121,11 +121,7 @@ export function WeightCard() {
           </>
         )}
       </Link>
-      <WeighInButton
-        rows={data.rows}
-        today={today}
-        className="shrink-0 rounded-full bg-sunk px-16 py-12 text-body font-semibold text-ink"
-      >
+      <WeighInButton rows={data.rows} today={today} kind="second" className="shrink-0">
         {data.rows.at(-1)?.localDate === today ? t('edit') : t('log')}
       </WeighInButton>
     </section>

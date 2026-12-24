@@ -11,6 +11,7 @@ import { type ReactNode, useState } from 'react'
 
 import { factCorrections } from '@/db/client'
 import { formatWeekday } from '@/features/history/dates'
+import { Button } from '@/ui/button'
 import { Pressable } from '@/ui/pressable'
 
 // A Monday, to name weekdays 1 to 7 by their date.
@@ -121,21 +122,19 @@ export function CorrectionEditor({
     <div className="flex flex-col gap-12">
       {field}
       <div className="flex gap-8">
-        <Pressable
-          onClick={onDone}
-          className="rounded-full bg-surface px-16 py-8 text-label font-semibold text-ink-2"
-        >
+        <Button kind="quiet" size="small" onClick={onDone}>
           {t('cancel')}
-        </Pressable>
-        <Pressable
+        </Button>
+        <Button
+          kind="main"
+          size="small"
           disabled={!valid}
           onClick={() => {
             void factCorrections.set(value).then(onDone)
           }}
-          className="rounded-full bg-accent px-16 py-8 text-label font-semibold text-bg disabled:opacity-40"
         >
           {t('save')}
-        </Pressable>
+        </Button>
       </div>
     </div>
   )

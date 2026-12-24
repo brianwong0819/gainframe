@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl'
 
 import type { CoachTurn } from '@/db/schema'
-import { Pressable } from '@/ui/pressable'
+import { Button } from '@/ui/button'
 
 // The data tools the coach can read (M6-02, M9-03), as the screen names them; a tool
 // the app does not know yet is left out of the line.
@@ -60,12 +60,9 @@ export function CoachTurnCard({ turn, onRetry }: { turn: CoachTurn; onRetry: () 
           <div className="flex items-center justify-between gap-12">
             <p className="text-body text-ink-2">{t(`failed.${turn.failure ?? 'failed'}`)}</p>
             {retryable && (
-              <Pressable
-                onClick={onRetry}
-                className="shrink-0 rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink"
-              >
+              <Button kind="second" size="small" onClick={onRetry} className="shrink-0">
                 {t('retry')}
-              </Pressable>
+              </Button>
             )}
           </div>
         )}

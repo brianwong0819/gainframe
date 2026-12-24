@@ -18,7 +18,8 @@ import { useState } from 'react'
 import { exerciseName, findLibraryEntry } from '@/features/exercises/library'
 import { type MuscleLevels, MuscleMap } from '@/features/exercises/muscle-map'
 import { formatShortDay } from '@/features/history/dates'
-import { PressableLink, Pressable } from '@/ui/pressable'
+import { ButtonLink } from '@/ui/button'
+import { Pressable } from '@/ui/pressable'
 
 import { type MuscleWeek, useMuscleWeek } from './use-muscle-week'
 
@@ -277,12 +278,9 @@ function SelectedCard({
           </ul>
         </div>
       )}
-      <PressableLink
-        href={`/workout/exercises#${muscle}`}
-        className="mt-4 rounded-full bg-sunk px-16 py-12 text-center text-body font-semibold text-ink"
-      >
+      <ButtonLink kind="second" href={`/workout/exercises#${muscle}`} className="mt-4">
         {t('find', { muscle: name })}
-      </PressableLink>
+      </ButtonLink>
     </div>
   )
 }

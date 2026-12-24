@@ -14,6 +14,7 @@ import { useEffect, useId, useState } from 'react'
 
 import { api } from '@/sync/backup'
 import { ChoiceGroup } from '@/ui/choice-group'
+import { Button } from '@/ui/button'
 import { Pressable } from '@/ui/pressable'
 import { useEarlyText } from '@/ui/use-early-text'
 import { useHydrated } from '@/ui/use-hydrated'
@@ -22,7 +23,7 @@ import { pendingText, setPendingText } from './describe'
 import { LogDayNote, useLogDay } from './log-day'
 import { EstimateConfirm, type EstimateRow, toRows } from './estimate-confirm'
 import { type EstimateProblem, problemOf } from './estimate-error'
-import { ProblemNotice, problemActionClass } from './estimate-problem'
+import { ProblemNotice } from './estimate-problem'
 import { EstimateSkeleton } from './photo-estimate'
 
 type Phase =
@@ -120,14 +121,14 @@ export function TextEstimate() {
   const problemAction = (problem: EstimateProblem) =>
     (problem === 'failed' || problem === 'timeout' || problem === 'offline') &&
     request !== null && (
-      <Pressable
+      <Button
+        kind="main"
         onClick={() => {
           send(request.text, request.answers)
         }}
-        className={problemActionClass}
       >
         {tEstimate('retry')}
-      </Pressable>
+      </Button>
     )
 
   const questionsCard = (questions: readonly TextQuestion[]) =>
@@ -161,7 +162,8 @@ export function TextEstimate() {
             </div>
           </div>
         ))}
-        <Pressable
+        <Button
+          kind="second"
           disabled={picked.size === 0 || request === null}
           onClick={() => {
             if (request === null) return
@@ -173,10 +175,9 @@ export function TextEstimate() {
               }),
             )
           }}
-          className="rounded-full bg-ink px-16 py-12 text-body font-semibold text-bg disabled:bg-sunk disabled:text-ink-3"
         >
           {t('update')}
-        </Pressable>
+        </Button>
       </section>
     )
 
@@ -220,13 +221,9 @@ export function TextEstimate() {
       </div>
       {showEstimate && (
         <div className="screen-dock flex">
-          <Pressable
-            disabled={!canEstimate}
-            onClick={submit}
-            className="min-w-0 flex-1 rounded-full bg-ink px-16 py-12 text-body font-semibold text-bg disabled:bg-sunk disabled:text-ink-3"
-          >
+          <Button kind="main" disabled={!canEstimate} onClick={submit} className="min-w-0 flex-1">
             {phase === null ? t('estimate') : t('estimateAgain')}
-          </Pressable>
+          </Button>
         </div>
       )}
       {phase?.kind === 'estimating' && (

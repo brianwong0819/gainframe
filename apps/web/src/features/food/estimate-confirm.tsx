@@ -26,6 +26,7 @@ import { foodDay, logMeal, savedFoods } from '@/db/food'
 import { currentTargets } from '@/db/profile'
 import { useLiveQuery } from '@/db/use-live-query'
 import { deviceTimeZone } from '@/i18n/time-zone'
+import { Button } from '@/ui/button'
 import { ChoiceGroup } from '@/ui/choice-group'
 import { Pressable } from '@/ui/pressable'
 import { Stepper } from '@/ui/stepper'
@@ -435,18 +436,19 @@ export function EstimateConfirm({
         }}
       />
       <div className="screen-dock flex">
-        <Pressable
+        <Button
+          kind="main"
           opensPage
           disabled={items.length === 0 || saving || refiguring}
           onClick={() => {
             void save()
           }}
-          className="min-w-0 flex-1 truncate rounded-full bg-accent px-16 py-12 text-body font-semibold text-accent-ink disabled:bg-sunk disabled:text-ink-3"
+          className="min-w-0 flex-1 truncate"
         >
           {items.length === 0
             ? t('nothingLeft')
             : t('save', { meal: tFood(`mealType.${mealType}`) })}
-        </Pressable>
+        </Button>
       </div>
     </>
   )

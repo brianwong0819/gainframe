@@ -7,7 +7,7 @@ import { backUpNow, useBackup } from '@/features/account/use-backup'
 import { db } from '@/db/client'
 import { checkImport, type ImportCheck, importData } from '@/db/import'
 import { reportError } from '@/diagnostics/report'
-import { Pressable } from '@/ui/pressable'
+import { Button } from '@/ui/button'
 import { Sheet } from '@/ui/sheet'
 
 type Step =
@@ -71,12 +71,9 @@ export function ImportData() {
         return null
       case 'importing':
         return (
-          <Pressable
-            disabled
-            className="rounded-ctl bg-accent py-12 text-body font-semibold text-accent-ink disabled:opacity-40"
-          >
+          <Button kind="main" disabled>
             {t('importing')}
-          </Pressable>
+          </Button>
         )
       case 'done':
         return (
@@ -89,12 +86,9 @@ export function ImportData() {
                 {signedIn ? t('importDoneSignedIn') : t('importDoneSignedOut')}
               </p>
             )}
-            <Pressable
-              onClick={close}
-              className="rounded-ctl bg-accent py-12 text-body font-semibold text-accent-ink"
-            >
+            <Button kind="main" onClick={close}>
               {t('importClose')}
-            </Pressable>
+            </Button>
           </>
         )
       case 'failed':
@@ -105,12 +99,9 @@ export function ImportData() {
           return (
             <>
               <p className="text-body text-ink-2">{t(`importRefused.${check.status}`)}</p>
-              <Pressable
-                onClick={chooseFile}
-                className="rounded-ctl bg-sunk py-12 text-body font-semibold text-ink"
-              >
+              <Button kind="second" onClick={chooseFile}>
                 {t('importOther')}
-              </Pressable>
+              </Button>
             </>
           )
         }
@@ -140,14 +131,14 @@ export function ImportData() {
                 : t('importChanges', { count: preview.changes })}
             </p>
             {preview.changes > 0 && (
-              <Pressable
+              <Button
+                kind="main"
                 onClick={() => {
                   confirm(check, step.name)
                 }}
-                className="rounded-ctl bg-accent py-12 text-body font-semibold text-accent-ink"
               >
                 {t('importConfirm', { count: preview.changes })}
-              </Pressable>
+              </Button>
             )}
           </>
         )
@@ -157,12 +148,9 @@ export function ImportData() {
 
   return (
     <>
-      <Pressable
-        onClick={chooseFile}
-        className="rounded-ctl bg-sunk py-12 text-body font-semibold text-ink"
-      >
+      <Button kind="second" onClick={chooseFile}>
         {t('import')}
-      </Pressable>
+      </Button>
       <input
         ref={input}
         type="file"

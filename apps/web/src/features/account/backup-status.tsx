@@ -54,7 +54,7 @@ function BackupSheet({
       <div className="flex flex-col gap-16">
         <BackupText backup={backup} />
         <BackupFacts backup={backup} />
-        <BackupAction backup={backup} tone="ink" />
+        <BackupAction backup={backup} kind="main" />
       </div>
     </Sheet>
   )
@@ -103,7 +103,7 @@ export function BackupCard() {
   return (
     <section className="flex flex-col gap-12 rounded-group border border-ink bg-surface p-16">
       <BackupText backup={backup} />
-      <BackupAction backup={backup} tone="ink" />
+      <BackupAction backup={backup} kind="main" />
     </section>
   )
 }

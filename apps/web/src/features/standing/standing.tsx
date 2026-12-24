@@ -17,9 +17,10 @@ import { type ReactNode, useState } from 'react'
 import { TARGETS_HREF } from '@/features/food/targets-link'
 import { formatShortDay } from '@/features/history/dates'
 import { formatWeight } from '@/features/workout/exercise-info'
+import { ButtonLink } from '@/ui/button'
 import { Chevron } from '@/ui/chevron'
 import { fade, reducedFade, std } from '@/ui/motion'
-import { Pressable, PressableLink } from '@/ui/pressable'
+import { Pressable } from '@/ui/pressable'
 
 import { type StandingState, useRaisedStanding, useStanding } from './use-standing'
 
@@ -95,12 +96,13 @@ export function StandingNeeds({ needs, weighIn }: { needs: StandingNeed[]; weigh
       {weightOnly && weighIn !== undefined ? (
         weighIn
       ) : (
-        <PressableLink
+        <ButtonLink
+          kind="second"
           href={weightOnly ? '/progress/weight' : TARGETS_HREF}
-          className="self-start rounded-full bg-sunk px-16 py-12 text-body font-semibold text-ink"
+          className="self-start"
         >
           {t(weightOnly ? 'weighIn' : 'profile')}
-        </PressableLink>
+        </ButtonLink>
       )}
     </>
   )

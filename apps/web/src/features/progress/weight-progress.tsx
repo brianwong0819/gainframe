@@ -200,11 +200,7 @@ export function WeightProgress() {
       </SettleGate>
 
       <div className="screen-dock">
-        <WeighInButton
-          rows={data.rows}
-          today={today}
-          className="w-full rounded-full bg-accent px-16 py-12 text-body font-semibold text-accent-ink"
-        >
+        <WeighInButton rows={data.rows} today={today} kind="main" className="w-full">
           {loggedToday ? t('editToday') : t('logToday')}
         </WeighInButton>
       </div>

@@ -8,7 +8,8 @@ import { useLiveQuery } from '@/db/use-live-query'
 import type { WorkoutSummaryState } from '@/db/workout-summary'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { Chevron } from '@/ui/chevron'
-import { Pressable, PressableLink } from '@/ui/pressable'
+import { Button, buttonClass } from '@/ui/button'
+import { PressableLink } from '@/ui/pressable'
 import { useOpenPage } from '@/ui/use-open-page'
 
 import { estimateDayS } from '../plans/estimate'
@@ -19,8 +20,6 @@ import { useElapsedS, useWorkoutDay } from './session-header'
 const allCustomExercises = (): Promise<Exercise[]> => db.exercises.toArray()
 
 const rowClass = 'flex items-center justify-between gap-12 rounded-group bg-surface p-16'
-const buttonClass =
-  'shrink-0 rounded-full bg-accent px-16 py-12 text-label font-semibold text-accent-ink'
 
 // The Today tab's workout row: the day to do (or the one in progress) with its
 // length and one button, or, once today's workout is done, that workout. The
@@ -49,7 +48,9 @@ function ActiveRow({ startedAt, dayId }: { startedAt: string; dayId: string | nu
           {formatClock(elapsedS)}
         </span>
       </span>
-      <span className={buttonClass}>{t('continue')}</span>
+      <span className={buttonClass({ kind: 'main', size: 'small', className: 'shrink-0' })}>
+        {t('continue')}
+      </span>
     </PressableLink>
   )
 }
@@ -104,7 +105,10 @@ function UpNextRow({
           <p className="text-label text-ink-2">{t('again', { ...again })}</p>
         )}
       </div>
-      <Pressable
+      <Button
+        kind="main"
+        size="small"
+        className="shrink-0"
         opensPage
         aria-label={t('startDay', { day: day.name })}
         onClick={() => {
@@ -112,10 +116,9 @@ function UpNextRow({
             openPage('/workout/session')
           })
         }}
-        className={buttonClass}
       >
         {t('startShort')}
-      </Pressable>
+      </Button>
     </section>
   )
 }
@@ -127,17 +130,19 @@ function EmptyRow() {
   return (
     <section className={rowClass}>
       <p className="min-w-0 text-body font-semibold text-ink">{tPlans('emptyWorkout')}</p>
-      <Pressable
+      <Button
+        kind="main"
+        size="small"
+        className="shrink-0"
         opensPage
         onClick={() => {
           void workoutSession.start(deviceTimeZone()).then(() => {
             openPage('/workout/session')
           })
         }}
-        className={buttonClass}
       >
         {t('start')}
-      </Pressable>
+      </Button>
     </section>
   )
 }

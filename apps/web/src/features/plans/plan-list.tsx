@@ -4,7 +4,8 @@ import { useTranslations } from 'next-intl'
 
 import { planStore } from '@/db/client'
 import { Chevron } from '@/ui/chevron'
-import { Pressable, PressableLink } from '@/ui/pressable'
+import { Button, ButtonLink } from '@/ui/button'
+import { PressableLink } from '@/ui/pressable'
 import { useOpenPage } from '@/ui/use-open-page'
 
 import { usePlans } from './use-plans'
@@ -49,27 +50,20 @@ export function PlanList() {
       ))}
       {plans && (
         <div className="flex flex-col gap-8">
-          <PressableLink
-            href="/workout/templates"
-            className={`rounded-ctl py-12 text-center text-body font-semibold ${
-              plans.length === 0 ? 'bg-accent text-accent-ink' : 'bg-sunk text-ink'
-            }`}
-          >
+          <ButtonLink kind={plans.length === 0 ? 'main' : 'second'} href="/workout/templates">
             {t('fromTemplate')}
-          </PressableLink>
-          <Pressable
+          </ButtonLink>
+          <Button
+            kind={plans.length === 0 ? 'second' : 'main'}
             opensPage
             onClick={() => {
               void planStore.create(t('newName'), t('dayName', { n: 1 })).then((plan) => {
                 openPage(`/workout/plan#${plan.id}`)
               })
             }}
-            className={`rounded-ctl py-12 text-body font-semibold ${
-              plans.length === 0 ? 'bg-sunk text-ink' : 'bg-accent text-accent-ink'
-            }`}
           >
             {t('create')}
-          </Pressable>
+          </Button>
         </div>
       )}
     </>

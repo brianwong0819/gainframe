@@ -32,8 +32,8 @@ import { lighterWeeks } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { BackLink } from '@/ui/back-link'
+import { ButtonLink } from '@/ui/button'
 import { fade } from '@/ui/motion'
-import { PressableLink } from '@/ui/pressable'
 import { RecordTag } from '@/ui/record-tag'
 import { RollingNumber } from '@/ui/rolling-number'
 import { SegmentedControl } from '@/ui/segmented-control'
@@ -285,12 +285,9 @@ function StrengthReadingCard({
     return (
       <section className="flex flex-col gap-12 rounded-group bg-surface p-16">
         <p className="text-body text-ink-2">{t('none')}</p>
-        <PressableLink
-          href="/workout"
-          className="rounded-full bg-sunk px-16 py-12 text-center text-body font-semibold text-ink"
-        >
+        <ButtonLink kind="second" href="/workout">
           {t('start')}
-        </PressableLink>
+        </ButtonLink>
       </section>
     )
   }

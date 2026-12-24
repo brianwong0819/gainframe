@@ -8,6 +8,7 @@ import { db, planStore, workoutSession } from '@/db/client'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import type { UpNext } from '@/db/plans'
 import { useLiveQuery } from '@/db/use-live-query'
+import { Button } from '@/ui/button'
 import { Pressable } from '@/ui/pressable'
 import { Sheet } from '@/ui/sheet'
 import { useOpenPage } from '@/ui/use-open-page'
@@ -103,35 +104,37 @@ export function UpNextCard({
           </span>
         </p>
       )}
-      <Pressable
+      <Button
+        kind={quiet ? 'second' : 'main'}
         opensPage
         onClick={() => {
           startDay(day.id)
         }}
-        className={`rounded-ctl py-12 text-body font-semibold ${quiet ? 'bg-sunk text-ink' : 'bg-accent text-accent-ink'}`}
       >
         {t('startDay', { day: day.name })}
-      </Pressable>
+      </Button>
       <div className="flex flex-wrap gap-8">
         {days.length > 1 && (
-          <Pressable
+          <Button
+            kind="second"
+            size="small"
             onClick={() => {
               setPicking(true)
             }}
-            className="rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink"
           >
             {t('otherDay')}
-          </Pressable>
+          </Button>
         )}
-        <Pressable
+        <Button
+          kind="second"
+          size="small"
           opensPage
           onClick={() => {
             start(workoutSession.start(deviceTimeZone()))
           }}
-          className="rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink"
         >
           {t('emptyWorkout')}
-        </Pressable>
+        </Button>
       </div>
       <Sheet
         open={picking}

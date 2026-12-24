@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 import { release } from '@/release'
+import { Button } from '@/ui/button'
 import { Pressable } from '@/ui/pressable'
 
 import {
@@ -268,12 +269,9 @@ export default function RestTimerPage() {
             </Pressable>
           ))}
         </div>
-        <Pressable
-          onClick={running ? stop : start}
-          className={`rounded-full px-20 py-12 font-semibold ${running ? 'bg-sunk text-ink' : 'bg-accent text-accent-ink'}`}
-        >
+        <Button kind={running ? 'second' : 'main'} onClick={running ? stop : start}>
           {running ? 'Stop' : 'Start'}
-        </Pressable>
+        </Button>
       </section>
 
       <section className="flex flex-col gap-12">

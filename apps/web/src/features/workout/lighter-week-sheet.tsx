@@ -7,7 +7,7 @@ import { useState } from 'react'
 import { lighterWeeks } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 import { deviceTimeZone } from '@/i18n/time-zone'
-import { Pressable } from '@/ui/pressable'
+import { Button } from '@/ui/button'
 import { Sheet } from '@/ui/sheet'
 
 import { formatDay } from '../history/dates'
@@ -48,14 +48,14 @@ function Offer({ onStarted }: { onStarted: () => void }) {
           </p>
         )}
       </div>
-      <Pressable
+      <Button
+        kind="main"
         onClick={() => {
           void lighterWeeks.start(deviceTimeZone()).then(onStarted)
         }}
-        className="rounded-ctl bg-accent py-12 text-body font-semibold text-accent-ink"
       >
         {t('start')}
-      </Pressable>
+      </Button>
     </div>
   )
 }

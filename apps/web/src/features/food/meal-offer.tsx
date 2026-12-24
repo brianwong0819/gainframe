@@ -7,7 +7,7 @@ import { db, repositories } from '@/db/client'
 import { logMeal, mealToOffer } from '@/db/food'
 import { useLiveQuery } from '@/db/use-live-query'
 import { deviceTimeZone } from '@/i18n/time-zone'
-import { Pressable } from '@/ui/pressable'
+import { Button } from '@/ui/button'
 
 const readOffer = () => {
   const now = new Date()
@@ -43,7 +43,9 @@ export function MealOffer({ onLogged }: { onLogged: (mealId: string, name: strin
           {t('proteinShort', { value: whole.format(proteinG) })}
         </span>
       </span>
-      <Pressable
+      <Button
+        kind="second"
+        size="small"
         aria-label={
           from === 'usual'
             ? t('usualBreakfastLogLabel', { items })
@@ -60,10 +62,10 @@ export function MealOffer({ onLogged }: { onLogged: (mealId: string, name: strin
             onLogged(meal.id, name ?? offer.items[0]?.name ?? '')
           })
         }}
-        className="shrink-0 rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink"
+        className="shrink-0"
       >
         {t('repeatLog')}
-      </Pressable>
+      </Button>
     </section>
   )
 }

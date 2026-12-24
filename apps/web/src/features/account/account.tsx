@@ -3,7 +3,8 @@
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
-import { Pressable, PressableLink } from '@/ui/pressable'
+import { ButtonLink } from '@/ui/button'
+import { Pressable } from '@/ui/pressable'
 
 import { BackupAction, BackupText, useLastBackupText } from './backup-summary'
 import { DeleteAccount } from './delete-account'
@@ -20,12 +21,9 @@ export function Account() {
   if (backup === undefined) return null
   if (backup.state === 'signedOut' || backup.email === null) {
     return (
-      <PressableLink
-        href="/settings/sign-in"
-        className="rounded-ctl bg-sunk py-12 text-center text-body font-semibold text-ink"
-      >
+      <ButtonLink kind="second" href="/settings/sign-in">
         {t('signIn')}
-      </PressableLink>
+      </ButtonLink>
     )
   }
   return (
@@ -40,7 +38,7 @@ export function Account() {
           <span className="text-label text-ink-2">{t('lastBackup')}</span>
           <span className="num text-label text-ink">{last}</span>
         </div>
-        <BackupAction backup={backup} tone="sunk" />
+        <BackupAction backup={backup} kind="second" />
       </section>
       <Pressable
         onClick={() => {

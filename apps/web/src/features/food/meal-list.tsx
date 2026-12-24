@@ -14,6 +14,7 @@ import { useState } from 'react'
 import { db, repositories } from '@/db/client'
 import { logMealAgain, type MealWithItems, stepGrams } from '@/db/food'
 import { deviceTimeZone } from '@/i18n/time-zone'
+import { Button } from '@/ui/button'
 import { ChoiceGroup } from '@/ui/choice-group'
 import { ConfirmButton } from '@/ui/confirm-button'
 import { Pressable } from '@/ui/pressable'
@@ -241,15 +242,17 @@ export function MealList({
                           }}
                         />
                       </div>
-                      <Pressable
+                      <Button
+                        kind="delete"
+                        size="small"
                         onClick={() => {
                           if (opened.items.length === 1) remove(opened.meal.id)
                           else void repositories.mealItems.remove(item.id)
                         }}
-                        className="shrink-0 rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink-2"
+                        className="shrink-0"
                       >
                         {t('removeItem')}
-                      </Pressable>
+                      </Button>
                     </div>
                     <div className="grid grid-cols-2 gap-8">
                       <NutrientField
@@ -295,14 +298,16 @@ export function MealList({
                   )}
               </div>
             )}
-            <Pressable
+            <Button
+              kind="second"
+              size="small"
               onClick={() => {
                 logAgain(opened)
               }}
-              className="self-start rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink"
+              className="self-start"
             >
               {t('logAgain')}
-            </Pressable>
+            </Button>
             <ConfirmButton
               label={t('deleteMeal')}
               confirmLabel={t('deleteMealConfirm')}

@@ -6,7 +6,7 @@ import { useState } from 'react'
 
 import { planStore } from '@/db/client'
 import type { Locale } from '@/i18n/locale'
-import { Pressable } from '@/ui/pressable'
+import { Button } from '@/ui/button'
 import { useOpenPage } from '@/ui/use-open-page'
 
 import { exerciseName, findLibraryEntry } from '../exercises/library'
@@ -98,19 +98,19 @@ export function TemplateDetail({ template }: { template: PlanTemplate }) {
         ))}
       </section>
       <div className="sheet-footer flex flex-col gap-8">
-        <Pressable
+        <Button
+          kind="main"
           opensPage
-          disabled={saving}
+          busy={saving}
           onClick={() => {
             setSaving(true)
             void planStore.createFromTemplate(template, locale).then((plan) => {
               openPage(`/workout/plan#${plan.id}`)
             })
           }}
-          className="rounded-ctl bg-accent py-12 text-body font-semibold text-accent-ink"
         >
           {t('use')}
-        </Pressable>
+        </Button>
         <p className="text-center text-label text-ink-3">{t('useHint')}</p>
       </div>
     </div>

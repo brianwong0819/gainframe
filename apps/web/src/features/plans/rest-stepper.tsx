@@ -1,8 +1,6 @@
-import { Pressable } from '@/ui/pressable'
+import { Button } from '@/ui/button'
 
 import { formatRest, REST_MAX_S } from '../exercises/library'
-
-const buttonClass = 'num rounded-full bg-sunk px-16 py-12 text-label disabled:text-ink-3'
 
 // A rest length with 15-second steps either side, shared by a plan item's
 // sheet and a superset's sheet.
@@ -23,29 +21,33 @@ export function RestStepper({
     <div className="flex items-center justify-between gap-12">
       <span className="text-label text-ink-3">{label}</span>
       <div className="flex items-center gap-8">
-        <Pressable
+        <Button
+          kind="second"
+          size="small"
+          className="num"
           aria-label={lessLabel}
           disabled={restS <= 0}
           onClick={() => {
             onStep(-1)
           }}
-          className={buttonClass}
         >
           −15s
-        </Pressable>
+        </Button>
         <output aria-live="polite" className="num min-w-0 px-8 text-section">
           {formatRest(restS)}
         </output>
-        <Pressable
+        <Button
+          kind="second"
+          size="small"
+          className="num"
           aria-label={moreLabel}
           disabled={restS >= REST_MAX_S}
           onClick={() => {
             onStep(1)
           }}
-          className={buttonClass}
         >
           +15s
-        </Pressable>
+        </Button>
       </div>
     </div>
   )

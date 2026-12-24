@@ -12,7 +12,7 @@ import { db as appDb, repositories as appRepositories } from '@/db/client'
 import { createRepositories } from '@/db/repositories'
 import { GainframeDb } from '@/db/schema'
 import { type DatabaseSummary, summarize } from '@/db/summary'
-import { Pressable } from '@/ui/pressable'
+import { Button } from '@/ui/button'
 
 import {
   logSampleWorkout,
@@ -20,8 +20,6 @@ import {
   removeSamplesFromAppDb,
   SAMPLE_DB_NAME,
 } from './sample'
-
-const button = 'rounded-full bg-sunk px-20 py-12 font-semibold text-ink'
 
 const db = new GainframeDb(SAMPLE_DB_NAME)
 const repositories = createRepositories(db)
@@ -68,31 +66,34 @@ export default function DatabasePage() {
       </section>
 
       <div className="flex flex-wrap gap-8">
-        <Pressable
-          className={button}
+        <Button
+          kind="second"
+
           onClick={() => {
             void logSampleWorkout(repositories, new Date())
           }}
         >
           Log a sample workout
-        </Pressable>
-        <Pressable
-          className={button}
+        </Button>
+        <Button
+          kind="second"
+
           disabled={latestWorkoutId === null}
           onClick={() => {
             if (latestWorkoutId !== null) void repositories.workouts.remove(latestWorkoutId)
           }}
         >
           Delete the latest workout
-        </Pressable>
-        <Pressable
-          className={button}
+        </Button>
+        <Button
+          kind="second"
+
           onClick={() => {
             void removeSamplesFromAppDb(appDb, appRepositories).then(setRemoved)
           }}
         >
           Remove old samples from the app database
-        </Pressable>
+        </Button>
       </div>
       {removed !== null && (
         <p className="text-label text-ink-2" role="status">

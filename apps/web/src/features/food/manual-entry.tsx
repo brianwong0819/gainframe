@@ -22,6 +22,7 @@ import { db, repositories } from '@/db/client'
 import { knownFoods, logMeal, saveFood, savedFoods } from '@/db/food'
 import { useLiveQuery } from '@/db/use-live-query'
 import { deviceTimeZone } from '@/i18n/time-zone'
+import { Button } from '@/ui/button'
 import { ChoiceGroup } from '@/ui/choice-group'
 import { Chevron } from '@/ui/chevron'
 import { Pressable } from '@/ui/pressable'
@@ -370,21 +371,22 @@ export function ManualEntry() {
       {/* The dock writes, so it renders only once the foods have loaded (L-028). */}
       {foods !== undefined && (
         <div className="screen-dock-band flex gap-8">
-          <Pressable
+          <Button
+            kind="second"
             onClick={() => {
               setCreating(true)
             }}
-            className="rounded-full bg-sunk px-16 py-12 text-body font-semibold text-ink"
           >
             {t('newFood')}
-          </Pressable>
-          <Pressable
+          </Button>
+          <Button
+            kind="main"
             opensPage
             disabled={chosen.length === 0 || saving}
             onClick={() => {
               void save()
             }}
-            className="min-w-0 flex-1 truncate rounded-full bg-accent px-16 py-12 text-body font-semibold text-accent-ink disabled:bg-sunk disabled:font-normal disabled:text-ink-3"
+            className="min-w-0 flex-1 truncate"
           >
             {chosen.length === 0
               ? t('chooseFirst')
@@ -393,7 +395,7 @@ export function ManualEntry() {
                   count: chosen.length,
                   protein: whole.format(proteinG),
                 })}
-          </Pressable>
+          </Button>
         </div>
       )}
       <NewFoodSheet
