@@ -70,7 +70,13 @@ export function JourneyScreen() {
           )}
         </p>
       </div>
-      <JourneyWeight weight={journey.weight} phase={view.phase} today={today} marks={weightMarks} />
+      <JourneyWeight
+        weight={journey.weight}
+        days={view.weights}
+        phase={view.phase}
+        today={today}
+        marks={weightMarks}
+      />
       <CompareTable journey={journey} />
       <FunFactCard view={view} />
       <LiftList view={view} />

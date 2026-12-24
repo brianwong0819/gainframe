@@ -307,6 +307,8 @@ export const domainConfig = {
     // man's body fat, and skeletal muscle as a share of body weight (about 45%
     // in InBody results for trained men). The user corrects both from their result sheet.
     scanStart: { bodyFatPct: 15, skeletalMuscleShare: 0.45 },
+    // How many weeks before the latest weigh-in the weight chart's target range covers.
+    targetRangeWeeks: 4,
     targetRatePct: {
       bulk: { min: 0.25, max: 0.5 },
       maintain: { min: -0.25, max: 0.25 },

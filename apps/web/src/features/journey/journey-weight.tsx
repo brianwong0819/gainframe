@@ -2,10 +2,12 @@
 
 import {
   addDays,
+  type DailyWeight,
   type LocalDate,
   type Phase,
   rateStatus,
   targetRange,
+  weeklyRate,
   type WeightJourney,
 } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
@@ -22,15 +24,19 @@ import { useArrived } from './use-arrived'
  * Weight since day one, the page's hero ("Since day one" in
  * docs/design/journey.md): the change of the 7-day average from the first
  * week, the first and latest averages, the average rate, and the chart with
- * the target range and the weight milestones as hollow points.
+ * the target range and the weight milestones as hollow points. The latest point
+ * has the colour of the weight page's verdict: the last week's rate over every
+ * weigh-in (`days`), not the average rate since day one.
  */
 export function JourneyWeight({
   weight,
+  days,
   phase,
   today,
   marks,
 }: {
   weight: WeightJourney | null
+  days: readonly DailyWeight[]
   phase: Phase | null
   today: LocalDate
   marks: readonly LocalDate[]
@@ -74,7 +80,9 @@ export function JourneyWeight({
   }
 
   const { trend, firstDate, firstKg, latest, changeKg, kgPerWeek } = weight
-  const status = kgPerWeek === null ? null : rateStatus((kgPerWeek / firstKg) * 100, phase)
+  const weekly = weeklyRate(days)
+  const status = weekly === null ? null : rateStatus(weekly.pctPerWeek, phase)
+  const range = targetRange(trend, phase)
   const span =
     (Date.parse(`${today}T12:00:00Z`) - Date.parse(`${firstDate}T12:00:00Z`)) / 86_400_000
   const xLabels = [
@@ -112,7 +120,7 @@ export function JourneyWeight({
       <div className="pt-8">
         <WeightChart
           points={trend}
-          range={targetRange(firstKg, firstDate, [firstDate, today], phase)}
+          range={range}
           status={status}
           from={firstDate}
           to={today}
@@ -125,12 +133,14 @@ export function JourneyWeight({
         />
       </div>
       <div className="flex flex-wrap gap-16 pt-8 text-label text-ink-2">
-        <span className="flex items-center gap-4">
-          <svg width="14" height="10" aria-hidden>
-            <rect width="14" height="10" rx="2" className="fill-accent-soft" />
-          </svg>
-          {tWeight('legendRange')}
-        </span>
+        {range.length > 0 && (
+          <span className="flex items-center gap-4">
+            <svg width="14" height="10" aria-hidden>
+              <rect width="14" height="10" rx="2" className="fill-accent-soft" />
+            </svg>
+            {tWeight('legendRange')}
+          </span>
+        )}
         {marks.length > 0 && (
           <span className="flex items-center gap-4">
             <svg width="10" height="10" aria-hidden>

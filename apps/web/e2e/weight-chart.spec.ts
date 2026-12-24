@@ -2,6 +2,7 @@ import { expect, type Page, test } from '@playwright/test'
 
 import { dragAlongChart } from './chart-drag'
 import { DAY_MS, put, uuidv7 } from './seed'
+import { openTwoYears } from './two-years'
 
 // ROADMAP M4-04: reading along the weight chart, timed by `dragAlongChart`.
 test.use({ locale: 'zh-CN' })
@@ -55,6 +56,30 @@ test('dragging along the weight chart reads each day without a long frame @timin
   await expect(card).toContainText('当天称重')
   await page.mouse.up()
   await expect(heading).toHaveText('今天 · 7 日平均')
+})
+
+// The range once ran from the first weigh-in, so two years of log near 64 kg
+// were drawn on a scale up to 96 kg, and "Since day one" coloured the latest
+// point by the average rate since then: too slow beside an "on target" page (M4-22).
+test('two years of weigh-ins fill the chart, and both pages judge today alike', async ({
+  page,
+}) => {
+  await openTwoYears(page)
+  await page.goto('/progress/weight')
+  await expect(page.getByText('在目标范围')).toBeVisible()
+  await page.getByRole('button', { name: '全部', exact: true }).click()
+  const chart = page.getByRole('img', { name: /体重趋势/ })
+  const latestFill = () =>
+    chart
+      .locator('circle')
+      .last()
+      .evaluate((dot) => getComputedStyle(dot).fill)
+  await expect(page.getByText('65.0', { exact: true })).toBeVisible()
+  const onWeightPage = await latestFill()
+
+  await page.goto('/progress/journey')
+  await expect(page.getByText('65.0', { exact: true })).toBeVisible()
+  expect(await latestFill()).toBe(onWeightPage)
 })
 
 // Before seven weigh-ins the Progress page shows the first-days card: the

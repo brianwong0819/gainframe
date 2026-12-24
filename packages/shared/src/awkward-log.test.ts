@@ -925,6 +925,31 @@ describe('eating and body weight', () => {
   )
 
   check(
+    ['targetRange', 'journey'],
+    'draws one target range on the weight page and since day one, over the last weeks',
+    () => {
+      for (const day of days) {
+        const log = awkwardLog(day)
+        const own = shared.dailyWeights(log.weighIns)
+        const path = shared.journey({
+          today: day,
+          entries: entriesOf(log),
+          lifts: [],
+          weights: own,
+          foodDays: [],
+          proteinTargetG: null,
+        })
+        const range = shared.targetRange(shared.weightTrend(own), 'bulk')
+        expect(shared.targetRange(path?.weight?.trend ?? [], 'bulk'), day).toEqual(range)
+        const [start, end] = range
+        if (start === undefined || end === undefined) continue
+        expect(daysBetween(start.localDate, end.localDate), day).toBeLessThanOrEqual(28)
+        expect(end.localDate, day).toBe(own.at(-1)?.localDate)
+      }
+    },
+  )
+
+  check(
     ['usualBreakfast', 'usualBreakfastFoods', 'habitualFoods', 'pastFoods', 'repeatOffer'],
     'knows the usual food although some days hold one meal',
     () => {
@@ -1054,7 +1079,7 @@ describe('the list of rules', () => {
     ...(['latestBarWeights', 'exerciseBar', 'availablePlates', 'platesPerSide'] as const),
     ...(['latestCorrections', 'withCorrection', 'dismissedThisWeek', 'suggestsPlateau'] as const),
     ...(['estimateTargets', 'targetFromMaintenance', 'dailyProteinG', 'targetRate'] as const),
-    ...(['targetRange', 'rateStatus', 'currentLighterWeek', 'newLighterWeek'] as const),
+    ...(['rateStatus', 'currentLighterWeek', 'newLighterWeek'] as const),
     ...(['lighterSets', 'groupsAllowAi'] as const),
     // One day's or one set's figures against a limit.
     ...(['energyBalance', 'energyVerdict', 'proteinPace', 'proteinMet', 'proteinReached'] as const),

@@ -24,9 +24,10 @@ const endDotClass: Record<RateStatus, string> = {
 /**
  * The weight chart ("Progress charts" in docs/design/progress.md): each
  * weigh-in as a small dot, the 7-day average as the line and the target range
- * as a wedge. Before the average can be shown (`range` is null) only the dots
- * are drawn. `reading` is the index into `points` that the hairline is on;
- * `marks` are days drawn as hollow points on the average (milestones).
+ * as a wedge over the last weeks. Before the average can be shown (`range` is
+ * null) only the dots are drawn. `reading` is the index into `points` that the
+ * hairline is on; `marks` are days drawn as hollow points on the average
+ * (milestones).
  */
 export function WeightChart({
   points,

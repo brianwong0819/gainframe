@@ -126,12 +126,11 @@ export function WeightSummary() {
   const firstDate = trend[0]?.localDate ?? today
   const spanDays = firstDate > addDays(today, 1 - SHORT_SPAN_DAYS) ? SHORT_SPAN_DAYS : SPAN_DAYS
   const points = trend.filter(({ localDate }) => localDate >= addDays(today, 1 - spanDays))
-  const first = points[0] ?? latest
   // The axis starts at the first weigh-in in the span, not at an empty edge.
-  const from = first.localDate
+  const from = points[0]?.localDate ?? latest.localDate
   const weekly = weeklyRate(days)
   const status = weekly === null ? null : rateStatus(weekly.pctPerWeek, data.phase)
-  const range = targetRange(first.averageKg, first.localDate, [first.localDate, today], data.phase)
+  const range = targetRange(points, data.phase)
   const values = [
     ...points.map(({ averageKg }) => averageKg),
     ...range.flatMap(({ lowKg, highKg }) => [lowKg, highKg]),

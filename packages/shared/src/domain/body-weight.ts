@@ -5,7 +5,7 @@ import type { LocalDate } from '../schemas/row.ts'
 import { addDays } from './nutrition.ts'
 
 const DAY_MS = 24 * 60 * 60 * 1000
-const { trendMinWeighIns, targetRatePct } = domainConfig.bodyWeight
+const { trendMinWeighIns, targetRatePct, targetRangeWeeks } = domainConfig.bodyWeight
 
 type WeighInRow = Pick<BodyMetric, 'localDate' | 'measuredAt' | 'weightKg'>
 
@@ -166,24 +166,28 @@ export function rateStatus(pctPerWeek: number, phase: Phase | null): RateStatus 
   return belowRange === (phase === 'cut') ? 'tooFast' : 'tooSlow'
 }
 
-// The target range drawn on the weight chart: a wedge that starts at
-// `startKg` on `startDate` and widens at the phase's minimum and maximum
-// rates, for each of `dates`.
-export function targetRange(
-  startKg: number,
-  startDate: LocalDate,
-  dates: readonly LocalDate[],
-  phase: Phase | null,
-): RangePoint[] {
+// The target range drawn on the weight chart, over the last weeks of `points`
+// only: a wedge from the average at their start to where the phase's minimum
+// and maximum rates put it on the latest weigh-in's day. A range from the first
+// day of a long log would outgrow the weights and set the chart's scale, and
+// would judge weeks of an earlier phase by today's. Empty when those weeks have
+// one weigh-in.
+export function targetRange(points: readonly TrendPoint[], phase: Phase | null): RangePoint[] {
+  const latest = points.at(-1)
+  if (latest === undefined) return []
+  const from = addDays(latest.localDate, -7 * targetRangeWeeks)
+  const start = points.find(({ localDate }) => localDate >= from) ?? latest
+  if (start === latest) return []
   const { min, max } = targetRate(phase)
-  return dates.map((localDate) => {
-    const weeks = daysBetween(startDate, localDate) / 7
-    return {
-      localDate,
-      lowKg: startKg * (1 + (min / 100) * weeks),
-      highKg: startKg * (1 + (max / 100) * weeks),
-    }
-  })
+  const weeks = daysBetween(start.localDate, latest.localDate) / 7
+  return [
+    { localDate: start.localDate, lowKg: start.averageKg, highKg: start.averageKg },
+    {
+      localDate: latest.localDate,
+      lowKg: start.averageKg * (1 + (min / 100) * weeks),
+      highKg: start.averageKg * (1 + (max / 100) * weeks),
+    },
+  ]
 }
 
 type ScanRow = Pick<

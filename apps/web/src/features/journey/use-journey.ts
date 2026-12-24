@@ -41,14 +41,15 @@ async function readJourney(today: LocalDate) {
   const { lifts, exercises } = liftsOf({ workouts, sets, custom })
   const liveMeals = new Set(meals.map(({ id }) => id))
   const foodDays = journeyFoodDays(meals, items)
+  const weights = dailyWeights(
+    metrics.toSorted((a, b) => Date.parse(a.measuredAt) - Date.parse(b.measuredAt)),
+  )
 
   const path = journey({
     today,
     entries,
     lifts,
-    weights: dailyWeights(
-      metrics.toSorted((a, b) => Date.parse(a.measuredAt) - Date.parse(b.measuredAt)),
-    ),
+    weights,
     foodDays,
     proteinTargetG: targets?.proteinG ?? null,
   })
@@ -56,6 +57,7 @@ async function readJourney(today: LocalDate) {
   const phase = profile?.phase ?? null
   return {
     journey: path,
+    weights,
     milestones: milestones({ journey: path, entries, phase, today }),
     funFacts: funFacts({
       journey: path,
