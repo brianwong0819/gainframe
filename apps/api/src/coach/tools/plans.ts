@@ -9,13 +9,15 @@ import {
   planSchema,
   supersetLabels,
   type Workout,
+  type WorkoutExercise,
   type WorkoutSet,
+  workoutSetSchema,
 } from '@gainframe/shared'
-import { eq } from 'drizzle-orm'
+import { and, eq, isNull } from 'drizzle-orm'
 import { z } from 'zod'
 
 import type { Database } from '../../db/client.ts'
-import { planDays, planItems, plans } from '../../db/schema.ts'
+import { planDays, planItems, plans, workoutSets } from '../../db/schema.ts'
 import { live } from '../../jobs/user-data.ts'
 import { defineTool, exerciseIndex, type NamedExercise } from '../tools.ts'
 
@@ -33,6 +35,22 @@ export async function readPlans(db: Database, userId: string) {
   }
 }
 
+// The user's live sets that were planned but not done, which the training log
+// leaves out. The next day depends on them (`cutShort`).
+async function readSetsNotDone(db: Database, userId: string): Promise<WorkoutSet[]> {
+  const rows = await db
+    .select()
+    .from(workoutSets)
+    .where(
+      and(
+        eq(workoutSets.userId, userId),
+        isNull(workoutSets.completedAt),
+        isNull(workoutSets.deletedAt),
+      ),
+    )
+  return z.array(workoutSetSchema).parse(rows)
+}
+
 /**
  * The current plan as the plan editor shows it: its days in rotation order
  * and the day due next (`nextPlanDay`), each day's exercises in order with
@@ -44,6 +62,7 @@ export function plansView(input: {
   days: readonly PlanDay[]
   items: readonly PlanItem[]
   workouts: readonly Workout[]
+  slots: readonly WorkoutExercise[]
   sets: readonly WorkoutSet[]
   exercises: ReadonlyMap<string, NamedExercise>
 }) {
@@ -59,7 +78,7 @@ export function plansView(input: {
   return {
     current: {
       name: current.name,
-      nextDay: nextPlanDay(days, input.workouts, input.sets)?.name ?? null,
+      nextDay: nextPlanDay(days, input.workouts, input.slots, input.sets)?.name ?? null,
       days: days.map((day) => {
         const items = input.items
           .filter((item) => item.planDayId === day.id)
@@ -93,14 +112,16 @@ export const getPlans = defineTool({
     "The user's current training plan: its days in rotation order and the day due next, and for each day its exercises in order with ID, name, sets, rep range, rest in seconds, superset label (A1, A2 alternate; rest comes after each round) and the user's note; plus the names of other saved plans. Use it to explain or adjust the plan, its volume or its rest times.",
   input: z.strictObject({}),
   run: async (context) => {
-    const [{ log, custom }, rows] = await Promise.all([
+    const [{ log, custom }, rows, notDone] = await Promise.all([
       context.user(),
       readPlans(context.db, context.userId),
+      readSetsNotDone(context.db, context.userId),
     ])
     return plansView({
       ...rows,
       workouts: log.workouts,
-      sets: log.sets,
+      slots: log.slots,
+      sets: [...log.sets, ...notDone],
       exercises: exerciseIndex(custom, context.locale),
     })
   },

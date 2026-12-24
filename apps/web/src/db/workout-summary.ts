@@ -3,7 +3,6 @@ import {
   inLighterWeek,
   type LoadRules,
   loadRules,
-  onlyWarmedUp,
   summarizeWorkout,
   type Workout,
   type WorkoutSummary,
@@ -25,8 +24,8 @@ export interface WorkoutSummaryState {
 
 // A workout's summary with the summary of the last time the same plan day was
 // done before it; `previous` is null for a workout started empty, for a day's
-// first time and for a lighter workout (M9-10), whose fewer sets would read as
-// a drop.
+// first time, and for a lighter workout (M9-10) or one cut short, whose fewer
+// sets would read as a drop.
 export interface WorkoutSummaryDetail extends WorkoutSummaryState {
   previous: WorkoutSummary | null
   lighter: boolean
@@ -35,8 +34,8 @@ export interface WorkoutSummaryDetail extends WorkoutSummaryState {
 }
 
 // The latest finished workout of the same plan day that started before
-// `workout`, those in a lighter week or given up after their warm-up aside, summarised without records (it is
-// only compared with).
+// `workout`, those in a lighter week or cut short aside, summarised
+// without records (it is only compared with).
 async function previousOfDay(
   db: GainframeDb,
   workout: Workout,
@@ -52,9 +51,9 @@ async function previousOfDay(
     .toSorted((a, b) => b.startedAt.localeCompare(a.startedAt))
   for (const other of previous) {
     const sets = await db.workoutSets.where('workoutId').equals(other.id).toArray()
-    if (onlyWarmedUp(sets)) continue
     const slots = await db.workoutExercises.where('workoutId').equals(other.id).toArray()
-    return summarizeWorkout({ workout: other, slots, sets, history: [], load })
+    const summary = summarizeWorkout({ workout: other, slots, sets, history: [], load })
+    if (summary.cutShort === null) return summary
   }
   return null
 }

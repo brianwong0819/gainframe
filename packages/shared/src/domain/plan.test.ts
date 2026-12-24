@@ -4,6 +4,7 @@ import type { Plan, PlanDay } from '../schemas/plan.ts'
 import { localDateSchema } from '../schemas/row.ts'
 import type { Workout, WorkoutExercise, WorkoutSet } from '../schemas/workout.ts'
 import { activePlanOf, movePlanDay, nextPlanDay, planItemsFromWorkout } from './plan.ts'
+import { cutShort } from './workout.ts'
 
 const PLAN = '01960000-0000-7000-8000-0000000000f1'
 const DELETED = '2026-11-03T09:00:00.000Z'
@@ -79,13 +80,93 @@ const set = (slotId: string, reps: number, fields: Partial<WorkoutSet> = {}): Wo
   }
 }
 
+const slotOf = (id: string, fields: Partial<WorkoutExercise> = {}): WorkoutExercise => ({
+  ...row,
+  id,
+  workoutId: WORKOUT,
+  exerciseId: '00000000-0000-7000-8000-000000000001',
+  position: 0,
+  supersetGroup: null,
+  note: null,
+  repsMin: 8,
+  repsMax: 12,
+  restS: null,
+  planNote: null,
+  ...fields,
+})
+
+describe('cutShort', () => {
+  const TODO = { completedAt: null }
+  // `done` of `total` sets of a slot.
+  const setsOf = (slotId: string, done: number, total: number) =>
+    Array.from({ length: total }, (_, n) => set(slotId, 8, n < done ? {} : TODO))
+  const press = slotOf('press')
+  const squat = slotOf('squat', { position: 1 })
+
+  it('is a workout with less than half of its planned sets done', () => {
+    const slots = [press, squat]
+    expect(cutShort(slots, [...setsOf('press', 1, 3), ...setsOf('squat', 1, 3)])).toEqual({
+      done: 2,
+      total: 6,
+    })
+    expect(cutShort(slots, [...setsOf('press', 3, 3), ...setsOf('squat', 0, 3)])).toBeNull()
+    expect(cutShort(slots, [...setsOf('press', 3, 3), ...setsOf('squat', 1, 3)])).toBeNull()
+  })
+
+  it('is a workout ended before any set', () => {
+    expect(cutShort([press], setsOf('press', 0, 3))).toEqual({ done: 0, total: 3 })
+  })
+
+  it('does not count warm-ups as planned or done', () => {
+    const warmUps = [set('press', 8, { kind: 'warmup' }), set('press', 8, { kind: 'warmup' })]
+    expect(cutShort([press], [...warmUps, ...setsOf('press', 1, 3)])).toEqual({ done: 1, total: 3 })
+    expect(cutShort([press], warmUps)).toEqual({ done: 0, total: 0 })
+  })
+
+  it('counts every member of a superset', () => {
+    const members = [
+      { ...press, supersetGroup: 1 },
+      { ...squat, supersetGroup: 1 },
+    ]
+    // One round of three, and one member of the next.
+    expect(cutShort(members, [...setsOf('press', 2, 4), ...setsOf('squat', 1, 4)])).toEqual({
+      done: 3,
+      total: 8,
+    })
+    expect(cutShort(members, [...setsOf('press', 2, 4), ...setsOf('squat', 2, 4)])).toBeNull()
+  })
+
+  it('leaves exercises added by hand out on both sides', () => {
+    const curl = slotOf('curl', { position: 2, repsMin: null, repsMax: null })
+    const slots = [press, squat, curl]
+    // Half of the plan, and an added exercise not done.
+    const half = [...setsOf('press', 3, 3), ...setsOf('squat', 0, 3)]
+    expect(cutShort(slots, [...half, ...setsOf('curl', 0, 3)])).toBeNull()
+    // One planned set, and an added exercise done in full.
+    const one = [...setsOf('press', 1, 3), ...setsOf('squat', 0, 3)]
+    expect(cutShort(slots, [...one, ...setsOf('curl', 5, 5)])).toEqual({ done: 1, total: 6 })
+    // Started empty: nothing was planned.
+    expect(cutShort([curl], setsOf('curl', 1, 5))).toBeNull()
+  })
+
+  it('does not plan for sets or exercises taken out during the workout', () => {
+    const removed = { ...squat, deletedAt: DELETED }
+    const sets = [
+      ...setsOf('press', 1, 2),
+      set('press', 8, { ...TODO, deletedAt: DELETED }),
+      ...setsOf('squat', 0, 3),
+    ]
+    expect(cutShort([press, removed], sets)).toBeNull()
+  })
+})
+
 describe('nextPlanDay', () => {
   it('starts a plan with no finished workouts at its first day', () => {
-    expect(nextPlanDay([legs, push, pull], [], [])).toBe(push)
+    expect(nextPlanDay([legs, push, pull], [], [], [])).toBe(push)
   })
 
   it('has no next day for a plan without days', () => {
-    expect(nextPlanDay([], [workout(null, '2026-11-02T10:00:00.000Z')], [])).toBeUndefined()
+    expect(nextPlanDay([], [workout(null, '2026-11-02T10:00:00.000Z')], [], [])).toBeUndefined()
   })
 
   it('follows the day of the latest finished workout, not the order they are given in', () => {
@@ -93,13 +174,13 @@ describe('nextPlanDay', () => {
       workout(pull, '2026-11-04T10:00:00.000Z'),
       workout(push, '2026-11-02T10:00:00.000Z'),
     ]
-    expect(nextPlanDay([push, pull, legs], workouts, [])).toBe(legs)
+    expect(nextPlanDay([push, pull, legs], workouts, [], [])).toBe(legs)
   })
 
   it('wraps round to the first day after the last one', () => {
-    expect(nextPlanDay([push, pull, legs], [workout(legs, '2026-11-06T10:00:00.000Z')], [])).toBe(
-      push,
-    )
+    expect(
+      nextPlanDay([push, pull, legs], [workout(legs, '2026-11-06T10:00:00.000Z')], [], []),
+    ).toBe(push)
   })
 
   it('ignores workouts in progress, deleted, started empty or from another plan', () => {
@@ -111,7 +192,7 @@ describe('nextPlanDay', () => {
       workout(null, '2026-11-06T10:00:00.000Z'),
       workout(otherPlanDay, '2026-11-07T10:00:00.000Z'),
     ]
-    expect(nextPlanDay([push, pull, legs], workouts, [])).toBe(pull)
+    expect(nextPlanDay([push, pull, legs], workouts, [], [])).toBe(pull)
   })
 
   it('skips deleted days and does not count a workout that followed one', () => {
@@ -120,7 +201,7 @@ describe('nextPlanDay', () => {
       workout(push, '2026-11-02T10:00:00.000Z'),
       workout(deletedPull, '2026-11-04T10:00:00.000Z'),
     ]
-    expect(nextPlanDay([push, deletedPull, legs], workouts, [])).toBe(legs)
+    expect(nextPlanDay([push, deletedPull, legs], workouts, [], [])).toBe(legs)
   })
 })
 
@@ -128,7 +209,7 @@ describe('nextPlanDay after a workout given up', () => {
   const monday = workout(push, '2026-11-02T10:00:00.000Z')
   const thursday = workout(pull, '2026-11-05T10:00:00.000Z')
   const next = (...sets: WorkoutSet[]) =>
-    nextPlanDay([push, pull, legs], [monday, thursday], sets)?.name
+    nextPlanDay([push, pull, legs], [monday, thursday], [], sets)?.name
 
   it('offers the day again when only warm-ups were done', () => {
     const of = { workoutId: thursday.id }
@@ -138,8 +219,26 @@ describe('nextPlanDay after a workout given up', () => {
     expect(next(warmUp, set('row', 8, of))).toBe('Legs')
   })
 
-  it('moves on from a workout finished without a ticked set', () => {
+  it('moves on from a workout with no sets planned or done', () => {
     expect(next()).toBe('Legs')
+  })
+
+  it('offers a day picked out of turn again when it was cut short', () => {
+    const slots = [slotOf('row', { workoutId: thursday.id })]
+    const of = { workoutId: thursday.id }
+    const toDo = { ...of, completedAt: null }
+    const cut = [set('row', 8, of), set('row', 8, toDo), set('row', 8, toDo)]
+    expect(nextPlanDay([push, pull, legs], [thursday], slots, cut)?.name).toBe('Pull')
+    const half = [set('row', 8, of), set('row', 8, toDo)]
+    expect(nextPlanDay([push, pull, legs], [thursday], slots, half)?.name).toBe('Legs')
+  })
+
+  it('reads only the latest workout, so an earlier one cut short is over', () => {
+    const slots = [slotOf('press', { workoutId: monday.id })]
+    const toDo = { workoutId: monday.id, completedAt: null }
+    const sets = [set('press', 8, toDo), set('press', 8, toDo)]
+    expect(nextPlanDay([push, pull, legs], [monday], slots, sets)?.name).toBe('Push')
+    expect(nextPlanDay([push, pull, legs], [monday, thursday], slots, sets)?.name).toBe('Legs')
   })
 })
 
@@ -178,11 +277,11 @@ describe('movePlanDay', () => {
 
   it('offers the day after the one last trained in the new order', () => {
     const workouts = [workout(push, '2026-11-02T10:00:00.000Z')]
-    expect(nextPlanDay([push, pull, legs], workouts, [])?.name).toBe('Pull')
+    expect(nextPlanDay([push, pull, legs], workouts, [], [])?.name).toBe('Pull')
     // Push, Legs, Pull.
-    expect(nextPlanDay(moved([push, pull, legs], legs.id, -1), workouts, [])?.name).toBe('Legs')
+    expect(nextPlanDay(moved([push, pull, legs], legs.id, -1), workouts, [], [])?.name).toBe('Legs')
     // Pull, Push, Legs: the day trained is the one that moved.
-    expect(nextPlanDay(moved([push, pull, legs], push.id, 1), workouts, [])?.name).toBe('Legs')
+    expect(nextPlanDay(moved([push, pull, legs], push.id, 1), workouts, [], [])?.name).toBe('Legs')
   })
 })
 

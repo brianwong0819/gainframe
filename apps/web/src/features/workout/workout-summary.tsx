@@ -61,12 +61,20 @@ export function WorkoutSummaryView({
     signDisplay: 'exceptZero',
   })
   const comparison = previous === null ? null : compareSummaries(summary, previous)
-  const volumeChange = comparison?.volumeChange ?? null
+  // A workout cut short states how far it got instead of a drop in volume.
+  const planned = summary.cutShort?.total ? summary.cutShort : null
+  const volumeChange = planned === null ? (comparison?.volumeChange ?? null) : null
 
   const duration = useDurationText()
   const figures = [
     { label: t('duration'), value: duration(summary.durationS ?? 0) },
-    { label: t('sets'), value: String(summary.setsDone) },
+    {
+      label: t('sets'),
+      value:
+        planned === null
+          ? String(summary.setsDone)
+          : t('setsOfPlanned', { done: planned.done, total: planned.total }),
+    },
     { label: t('records'), value: String(summary.recordCount), anchor: true },
   ]
 

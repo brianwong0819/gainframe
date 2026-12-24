@@ -783,7 +783,8 @@ describe('the history', () => {
   check(
     [
       'nextPlanDay',
-      'onlyWarmedUp',
+      'latestPlanWorkout',
+      'cutShort',
       'lastOfPlanDay',
       'planItemsFromWorkout',
       'swapCandidates',
@@ -799,7 +800,7 @@ describe('the history', () => {
       const workouts = all.workouts.map((workout) =>
         workout.localDate === YESTERDAY ? { ...workout, planDayId: givenUp.id } : workout,
       )
-      expect(shared.nextPlanDay([day, givenUp, later], workouts, all.sets)).toBe(givenUp)
+      expect(shared.nextPlanDay([day, givenUp, later], workouts, all.slots, all.sets)).toBe(givenUp)
       expect(shared.lastOfPlanDay(entries, day.id)?.workout.localDate).toBe(addDays(TODAY, -2))
       for (const { id } of all.workouts) {
         const slots = all.slots.filter(({ workoutId }) => workoutId === id)

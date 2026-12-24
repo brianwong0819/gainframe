@@ -1,3 +1,4 @@
+import { toLocalDate } from '@gainframe/shared'
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
@@ -81,6 +82,53 @@ describe('loadWorkoutSummary', () => {
     await repos.workoutSets.update(set?.id ?? '', { kind: 'warmup' })
     const again = await dayWorkout(day.id, 82.5)
     expect((await loadWorkoutSummary(db, again.id))?.previous?.volumeKg).toBe(80 * 5)
+  })
+
+  it('states the planned sets of a workout cut short and compares nothing with it', async () => {
+    const plan = await repos.plans.create({ name: 'Upper', activatedAt: null })
+    const day = await repos.planDays.create({ planId: plan.id, name: 'Upper', position: 0 })
+    const item = await repos.planItems.create({
+      planId: plan.id,
+      planDayId: day.id,
+      exerciseId: BENCH,
+      position: 0,
+      supersetGroup: null,
+      targetSets: 2,
+      repsMin: 5,
+      repsMax: 8,
+      restS: null,
+      note: null,
+    })
+    await dayWorkout(day.id, 80)
+    await repos.planItems.update(item.id, { targetSets: 5 })
+    const short = await dayWorkout(day.id, 60)
+    expect((await loadWorkoutSummary(db, short.id))?.summary.cutShort).toEqual({
+      done: 1,
+      total: 5,
+    })
+
+    // A lighter week plans three of the five sets; one is short of half, two are not.
+    const today = toLocalDate(clock.toISOString(), ZONE)
+    const week = await repos.lighterWeeks.create({ startsOn: today, endsOn: today })
+    const lighter = await dayWorkout(day.id, 60)
+    expect((await loadWorkoutSummary(db, lighter.id))?.summary.cutShort).toEqual({
+      done: 1,
+      total: 3,
+    })
+    const sets = await db.workoutSets.where('workoutId').equals(lighter.id).toArray()
+    const toDo = sets.find(({ completedAt }) => completedAt === null)
+    await repos.workoutSets.update(toDo?.id ?? '', { completedAt: clock.toISOString() })
+    expect((await loadWorkoutSummary(db, lighter.id))?.summary.cutShort).toBeNull()
+    await repos.lighterWeeks.remove(week.id)
+    await repos.workouts.remove(lighter.id)
+
+    // The next full workout is compared with the last full one.
+    await repos.planItems.update(item.id, { targetSets: 2 })
+    const full = await dayWorkout(day.id, 85)
+    expect(await loadWorkoutSummary(db, full.id)).toMatchObject({
+      previous: { volumeKg: 80 * 5 },
+      summary: { cutShort: null },
+    })
   })
 
   it('summarises a finished workout against the earlier ones', async () => {

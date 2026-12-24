@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto'
 
 import { BUILT_IN_EXERCISES, localDateSchema, uuidv7 } from '@gainframe/shared'
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { afterAll, describe, expect, it } from 'vitest'
 
 import { createDatabase, createPool } from '../db/client.ts'
@@ -289,6 +289,41 @@ describe('coach tools', () => {
         },
         otherPlans: ['Old'],
       },
+    })
+  })
+
+  it('names the same plan day again after a workout cut short', async () => {
+    const userId = await seed('Mine')
+    const [latest] = await db
+      .select()
+      .from(workouts)
+      .where(and(eq(workouts.userId, userId), eq(workouts.localDate, '2026-12-01')))
+    if (latest === undefined) throw new Error('no workout')
+    const [slot] = await db
+      .update(workoutExercises)
+      .set({ repsMin: 6, repsMax: 10 })
+      .where(eq(workoutExercises.workoutId, latest.id))
+      .returning()
+    if (slot === undefined) throw new Error('no slot')
+    // Two sets were done: of four planned that is half, of five it is not.
+    const toDo = (position: number) => ({
+      ...row(userId),
+      workoutExerciseId: slot.id,
+      workoutId: latest.id,
+      exerciseId: bench.id,
+      position,
+      kind: 'working',
+      weightKg: 80,
+      reps: 6,
+      completedAt: null,
+    })
+    await db.insert(workoutSets).values([toDo(3), toDo(4)])
+    expect(await call(userId, 'get_plans', {})).toMatchObject({
+      value: { current: { nextDay: 'Mine pull' } },
+    })
+    await db.insert(workoutSets).values(toDo(5))
+    expect(await call(userId, 'get_plans', {})).toMatchObject({
+      value: { current: { nextDay: 'Mine push' } },
     })
   })
 

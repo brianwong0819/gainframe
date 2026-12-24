@@ -93,6 +93,7 @@ export {
 export {
   activePlanOf,
   movePlanDay,
+  latestPlanWorkout,
   nextPlanDay,
   planItemsFromWorkout,
   type PlanItemValues,
@@ -410,13 +411,14 @@ export {
 export { bodyWeightOn, type CardioEnergy, cardioEnergy, cardioMet } from './domain/cardio-energy.ts'
 export {
   bestWeightKg,
+  cutShort,
   estimateOneRepMax,
   exerciseLogType,
   findPersonalRecords,
   type LoadRules,
   loadRules,
   nextSetValues,
-  onlyWarmedUp,
+  type PlannedSets,
   previousPerformance,
   type RecordKind,
   setFitsLogType,

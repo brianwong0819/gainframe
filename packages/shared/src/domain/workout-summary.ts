@@ -3,9 +3,11 @@ import type { Workout, WorkoutExercise, WorkoutSet } from '../schemas/workout.ts
 import type { LocalDate } from '../schemas/row.ts'
 import {
   beatsMeasured,
+  cutShort,
   findPersonalRecords,
   type LoadRules,
   measured,
+  type PlannedSets,
   type RecordKind,
   recordBook,
   totalVolumeKg,
@@ -32,6 +34,9 @@ export interface WorkoutSummary {
   setsDone: number
   // The exercises with a new record.
   recordCount: number
+  // The planned sets of a workout cut short (`cutShort`), else null. Known only
+  // when the workout's sets not done were given too.
+  cutShort: PlannedSets | null
   exercises: ExerciseSummary[]
 }
 
@@ -86,6 +91,7 @@ function summarize(input: {
     volumeKg: exercises.reduce((sum, exercise) => sum + exercise.volumeKg, 0),
     setsDone: exercises.reduce((sum, exercise) => sum + exercise.setsDone, 0),
     recordCount: exercises.filter(({ record }) => record !== null).length,
+    cutShort: cutShort(input.slots, input.sets),
     exercises,
   }
 }
