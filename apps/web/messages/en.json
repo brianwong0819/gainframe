@@ -2161,8 +2161,10 @@
   "standing": {
     "heading": "Compared with powerlifters",
     "ofGroup": "of the group lift less than you",
-    "below": "Under",
     "above": "Over",
+    "enter": "Est. 1RM {e1rm} passes {share}",
+    "missing": "<weight>{value}</weight> to go",
+    "how": "How this is worked out",
     "group": {
       "male": "The group: men in drug-tested meets without supportive gear, {band}, aged {from}–{to}, {lifters} lifters",
       "female": "The group: women in drug-tested meets without supportive gear, {band}, aged {from}–{to}, {lifters} lifters"
@@ -2181,7 +2183,6 @@
     },
     "place": {
       "within": "Ahead of {share}",
-      "below": "Under {share}",
       "above": "Over {share}"
     },
     "needs": "Add your {missing} to see where you stand among powerlifters.",
@@ -2196,6 +2197,6 @@
     "profile": "Fill in",
     "weighIn": "Log body weight",
     "outsideAges": "The data covers lifters aged 14 to 75 only.",
-    "next": "An estimated 1RM of {e1rm} passes {share}."
+    "next": "An estimated 1RM of {e1rm} passes {share}"
   }
 }

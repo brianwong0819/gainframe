@@ -139,9 +139,43 @@ test('the standing asks for what is missing, then places the lift in its group',
   await putBody(page, 3)
   await page.reload()
   await expect(standing).toContainText('体重 66–74 kg，18–35 岁')
+  await expect(standing.getByText(/^\d+%$/)).toBeVisible()
+  await expect(standing).toContainText('OpenPowerlifting')
+  // How it is worked out opens in place; the group above it stays.
+  await expect(standing).not.toContainText('仅供参考')
+  await standing.getByRole('button', { name: '怎么比的' }).click()
   await expect(standing).toContainText('的 70 kg × 5 估算 1RM 81.7 kg')
   await expect(standing).toContainText('仅供参考')
-  await expect(standing.getByText(/^\d+%$/)).toBeVisible()
+  await expect(standing).toContainText('体重 66–74 kg，18–35 岁')
+  await standing.getByRole('button', { name: '怎么比的' }).click()
+  await expect(standing).not.toContainText('仅供参考')
+})
+
+// M8-05: under the 5th percentile the way into the table replaces "under 5%".
+test('a lift under the table shows the 1RM that enters it and how far away it is', async ({
+  page,
+}) => {
+  await openApp(page)
+  await putBench(page, 2, 40)
+  await putBody(page, 3)
+  await page.goto('/progress')
+  const row = placesOf(page).getByRole('link')
+  await expect(row).toHaveText(/^杠铃卧推估算 1RM [\d.]+ kg 就超过 5%还差 [\d.]+ kg$/)
+  const text = (await row.textContent()) ?? ''
+  const [target = 0, missing = 0] = [/1RM ([\d.]+) kg/, /还差 ([\d.]+) kg/].map((figure) =>
+    Number(figure.exec(text)?.[1]),
+  )
+  // 40 kg × 5 is an estimated 46.7 kg.
+  expect(target - missing).toBeCloseTo(46.7)
+
+  await row.click()
+  await expect(page.getByRole('heading', { name: '杠铃卧推', level: 1 })).toBeVisible()
+  const standing = standingOf(page)
+  await expect(standing).toContainText(
+    `还差 ${missing.toString()} kg估算 1RM 到 ${target.toString()} kg，就超过 5%`,
+  )
+  await expect(standing).toContainText('体重 66–74 kg，18–35 岁')
+  await expect(standing).not.toContainText('不到')
 })
 
 test('the summary and the exercise detail show the same standing', async ({ page }) => {
@@ -188,7 +222,7 @@ test('the sample leads from Today to the full comparison by taps', async ({ page
   await expect(page.getByRole('heading', { name: '进度', level: 1 })).toBeVisible()
   const card = placesOf(page)
   await expect(card.getByRole('listitem')).toHaveText([/^杠铃深蹲/, /^杠铃卧推/])
-  await card.getByRole('link', { name: /^杠铃卧推\s*(超过|不到) \d+%/ }).click()
+  await card.getByRole('link', { name: /^杠铃卧推\s*估算 1RM [\d.]+ kg 就超过 5%\s*还差/ }).click()
   await expect(page.getByRole('heading', { name: '杠铃卧推', level: 1 })).toBeVisible()
   await expect(standingOf(page)).toContainText('同组：')
 })

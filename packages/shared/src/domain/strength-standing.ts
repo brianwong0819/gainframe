@@ -3,9 +3,10 @@ import { domainConfig } from '../config.ts'
 import type { BodyMetric } from '../schemas/body-metric.ts'
 import type { Profile, Sex } from '../schemas/profile.ts'
 import type { LocalDate } from '../schemas/row.ts'
-import type { Workout, WorkoutSet } from '../schemas/workout.ts'
+import type { WeightUnit, Workout, WorkoutSet } from '../schemas/workout.ts'
 import { strengthNorms } from '../strength-norms.ts'
 import { dailyWeights, daysBetween } from './body-weight.ts'
+import { displayWeight, displayWeightUp } from './weight-unit.ts'
 import { type StrengthPoint, strengthHistory } from './workout-summary.ts'
 
 export type StandingLift = keyof typeof strengthNorms.cells.male
@@ -104,6 +105,22 @@ function interpolate(
     percentile: lower.percentile + share * (upper.percentile - lower.percentile),
     beyond: null,
   }
+}
+
+/**
+ * The next percentile up as the app shows it in `unit`: the one-rep max that
+ * reaches it, rounded up so that lifting it is enough, and how far `e1rmKg` is
+ * from it, never 0. Null past the top.
+ */
+export function nextPlace(
+  next: LiftPercentile['next'],
+  e1rmKg: number,
+  unit: WeightUnit,
+): { percentile: number; e1rm: number; missing: number } | null {
+  if (next === null) return null
+  const e1rm = displayWeightUp(next.e1rmKg, unit)
+  const missing = Math.round((e1rm - displayWeight(e1rmKg, unit)) * 10) / 10
+  return { percentile: next.percentile, e1rm, missing: Math.max(0.1, missing) }
 }
 
 export type StandingNeed = 'sex' | 'birthYear' | 'bodyWeight'

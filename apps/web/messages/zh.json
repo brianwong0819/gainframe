@@ -2161,8 +2161,10 @@
   "standing": {
     "heading": "和力量举选手比",
     "ofGroup": "的同组选手被你超过",
-    "below": "不到",
     "above": "超过",
+    "enter": "估算 1RM {e1rm} 就超过 {share}",
+    "missing": "还差 <weight>{value}</weight>",
+    "how": "怎么比的",
     "group": {
       "male": "同组：不穿助力装备、参加药检比赛的男选手，体重 {band}，{from}–{to} 岁，共 {lifters} 人",
       "female": "同组：不穿助力装备、参加药检比赛的女选手，体重 {band}，{from}–{to} 岁，共 {lifters} 人"
@@ -2181,7 +2183,6 @@
     },
     "place": {
       "within": "超过 {share}",
-      "below": "不到 {share}",
       "above": "超过 {share}"
     },
     "needs": "补上{missing}，就能看到你和力量举选手比排在哪里。",
@@ -2196,6 +2197,6 @@
     "profile": "去填",
     "weighIn": "去记体重",
     "outsideAges": "只有 14 到 75 岁选手的数据，暂时没法比较。",
-    "next": "估算 1RM 到 {e1rm}，就超过 {share}。"
+    "next": "估算 1RM 到 {e1rm}，就超过 {share}"
   }
 }
