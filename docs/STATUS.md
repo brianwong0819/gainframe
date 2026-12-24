@@ -22,6 +22,7 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 
 ## Follow-ups (noticed, not in scope yet)
 
+- The intro film (M7-24) pictures Today, the set panel, the coach's answer and the plan advice card as of 2026-12-24. Its source is outside the repository (bw's project files), so redraw it there when one of those screens changes in a way a viewer would notice.
 - The food table still holds some foods under two spellings, which the name check (M3-15) cannot see: Capati and Chapati, Dosai and Thosai, Sapodilla and Chiku, and the MyFCD and Singapore versions of mee goreng, mee bandung, nasi minyak and paru goreng. Decide each by hand; the Singapore hawker versions may be worth keeping as their own dishes.
 - The plate sizes (M1-18) are fixed in `domainConfig.plates`. If bw's gym lacks the 15 kg plate or loads with 25 kg ones, make the set a setting.
 - Heavy and light slots (M1-19) pair by their order in the workout. Moving the light slot above the heavy one during a workout makes the next one pair them the wrong way round; match them by rep range if bw does that. The same exercise twice inside one superset that a swap then splits is paired wrongly too.

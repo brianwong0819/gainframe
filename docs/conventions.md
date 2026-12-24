@@ -51,6 +51,7 @@ Short on purpose. If a rule here is enforceable by ESLint, TypeScript or CI, it 
 - Every test runs with `TZ=America/Los_Angeles` (set in `vitest.config.ts`, guarded by `packages/shared/src/time-zone.test.ts`), so a day derived from a UTC timestamp fails locally too.
 - **E2E (Playwright, iPhone viewport):** the critical flows listed in ROADMAP. WebKit runs only in CI (the cloud container has Chromium only), so write each test for the slowest, strictest engine:
   - After a write, wait for the screen to show the stored value before navigating or reloading (L-024); assert each entered value right away (`toHaveValue`) and enter text with `fill` (L-027).
+  - An element laid over a `<video>` is positioned (`relative`): WebKit otherwise paints the video above it and takes its taps (L-111).
   - While a modal sheet is open, WebKit hides the page behind it from role queries: check the page after the sheet has closed (L-027).
   - After a tap that moves the next button ("加一组" adds a row above itself, joining a superset changes the sheet's height), wait for the result before the next tap (L-076). It also selects the new set once stored: wait for its `aria-pressed` before picking another row (L-109).
   - Swipes and drags dispatch touch pointer events (`swipeLeft` in `e2e/history.spec.ts`); Playwright's mouse in emulated WebKit ends a drag as a click (L-029).

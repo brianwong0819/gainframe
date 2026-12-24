@@ -4,7 +4,7 @@ import { motion, useInView } from 'motion/react'
 import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode, useRef } from 'react'
 
-import { AboutClip, AboutShot } from '@/features/about/about-media'
+import { AboutClip, AboutFilm, AboutShot } from '@/features/about/about-media'
 import { DemoTry } from '@/features/demo/demo'
 import { Mark } from '@/pwa/mark-svg'
 import { BackLink } from '@/ui/back-link'
@@ -99,6 +99,14 @@ export default function AboutPage() {
           <AboutClip name="workout" locale={locale} label={t('clipWorkout')} />
         </div>
       </header>
+
+      <section aria-labelledby="about-film" className="flex flex-col gap-12">
+        <h2 id="about-film" className="text-section">
+          {t('filmTitle')}
+        </h2>
+        <AboutFilm label={t('filmLabel')} playLabel={t('filmPlay')} />
+        <p className="text-label text-ink-2">{t('filmNote')}</p>
+      </section>
 
       <Stats />
 

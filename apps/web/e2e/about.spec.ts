@@ -39,3 +39,23 @@ test('Settings links to the intro page, and its back link returns', async ({ pag
   await page.getByRole('link', { name: '返回' }).click()
   await expect(page).toHaveURL(/\/settings$/)
 })
+
+test('the intro film downloads only when it is played', async ({ page }) => {
+  const film: string[] = []
+  page.on('request', (sent) => {
+    if (sent.url().endsWith('/about/film.mp4')) film.push(sent.url())
+  })
+  const poster = page.waitForResponse('**/about/film.jpg')
+  await page.goto('/about')
+  expect((await poster).ok()).toBe(true)
+  const play = page.getByRole('button', { name: '播放介绍片' })
+  await play.scrollIntoViewIfNeeded()
+  await expect(play).toBeEnabled()
+  expect(film).toEqual([])
+
+  const sent = page.waitForRequest('**/about/film.mp4')
+  await play.click()
+  await sent
+  await expect(play).toBeHidden()
+  await expect(page.getByLabel(/^介绍片/)).toHaveAttribute('controls', '')
+})
