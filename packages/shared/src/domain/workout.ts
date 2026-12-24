@@ -188,6 +188,13 @@ export function withoutWarmUps(sets: readonly WorkoutSet[]): WorkoutSet[] {
   return sets.filter(({ kind }) => kind !== 'warmup')
 }
 
+// Whether a workout was given up after its warm-up: warm-up sets done and no
+// other. `sets` are the workout's.
+export function onlyWarmedUp(sets: readonly WorkoutSet[]): boolean {
+  const done = sets.filter(isDone)
+  return done.length > 0 && withoutWarmUps(done).length === 0
+}
+
 export type SetValues = Pick<WorkoutSet, 'kind' | 'weightKg' | 'reps'>
 
 // The heaviest weight of an exercise's completed working or failure sets, in kg

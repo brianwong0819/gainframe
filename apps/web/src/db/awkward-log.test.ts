@@ -6,6 +6,7 @@ import {
   bestWeightKg,
   type LocalDate,
   previousPerformance,
+  setsOfTurn,
   type WorkoutSet,
 } from '@gainframe/shared'
 import { AWKWARD, AWKWARD_TODAY, AWKWARD_ZONE, awkwardLog } from '@gainframe/shared/awkward-log'
@@ -69,11 +70,16 @@ describe('the next workout on an awkward log', () => {
       expect(sets).toHaveLength(state.lighter ? Math.ceil(planned / 2) : planned)
       expect(sets.filter(({ kind }) => kind === 'warmup')).toEqual([])
 
-      const last = previousPerformance({
-        exerciseId: slot.exerciseId,
-        before: `${day}T00:00:00.000Z`,
-        ...log,
+      // The heavy and the light bench each start from their own last weight.
+      const of = { exerciseId: slot.exerciseId, before: `${day}T00:00:00.000Z` }
+      const same = state.slots.filter((other) => other.slot.exerciseId === slot.exerciseId)
+      const own = setsOfTurn({
+        slots: log.slots,
+        sets: log.sets.filter(({ exerciseId }) => exerciseId === slot.exerciseId),
+        turn: same.findIndex((other) => other.slot.id === slot.id),
+        turns: same.length,
       })
+      const last = previousPerformance({ ...of, workouts: log.workouts, sets: own })
       const lastKg = topKg(last)
       if (lastKg === 0) continue
       const context = `${slot.exerciseId} on ${day}`

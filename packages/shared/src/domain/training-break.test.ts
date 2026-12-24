@@ -3,7 +3,12 @@ import { describe, expect, it } from 'vitest'
 import { localDateSchema } from '../schemas/row.ts'
 import type { WorkoutSet } from '../schemas/workout.ts'
 import { addDays } from './nutrition.ts'
-import { type DatedPerformance, easeBack, performancesSinceBreak } from './training-break.ts'
+import {
+  type DatedPerformance,
+  easeBack,
+  performancesSinceBreak,
+  trainedThroughBreak,
+} from './training-break.ts'
 
 const today = localDateSchema.parse('2026-12-22')
 
@@ -208,5 +213,25 @@ describe('performancesSinceBreak', () => {
   it('keeps every workout without a break, or when it is always trained rarely', () => {
     expect(kept(3, 6, 9)).toBe(3)
     expect(kept(28, 56, 84)).toBe(3)
+  })
+})
+
+describe('trainedThroughBreak', () => {
+  const days = (...before: number[]) => [today, ...before.map((n) => addDays(today, -n))]
+
+  it('is true only when the exercise was trained in the gap of its slot', () => {
+    expect(trainedThroughBreak(days(28, 35), days(7, 14, 21, 28, 35))).toBe(true)
+    // The gap has a break in it for the exercise too.
+    expect(trainedThroughBreak(days(28, 35), days(4, 28, 35))).toBe(false)
+    expect(trainedThroughBreak(days(28, 35), days(28, 35))).toBe(false)
+  })
+
+  it('is false for a slot without a break, whatever came before for the exercise', () => {
+    expect(trainedThroughBreak(days(7, 14), days(7, 14, 40))).toBe(false)
+  })
+
+  it('looks at a break the slot is already back from', () => {
+    expect(trainedThroughBreak(days(3, 31), days(3, 10, 17, 24, 31))).toBe(true)
+    expect(trainedThroughBreak(days(3, 31), days(3, 31))).toBe(false)
   })
 })

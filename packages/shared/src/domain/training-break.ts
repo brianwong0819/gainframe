@@ -53,6 +53,26 @@ export function performancesSinceBreak(
 }
 
 /**
+ * Whether the latest break of one of an exercise's slots was none for the
+ * exercise: a light slot skipped for weeks while the heavy one was done loses no
+ * strength. Both lists hold the days trained, today first.
+ */
+export function trainedThroughBreak(
+  slotDays: readonly LocalDate[],
+  exerciseDays: readonly LocalDate[],
+): boolean {
+  const found = latestBreak(slotDays)
+  if (found === null) return false
+  const back = slotDays[found.back]
+  const last = slotDays[found.back + 1]
+  if (back === undefined || last === undefined) return false
+  const between = exerciseDays.filter((day) => day >= last && day <= back)
+  return between
+    .slice(0, -1)
+    .every((day, index) => breakLevel(daysBetween(between[index + 1] ?? day, day)) < 0)
+}
+
+/**
  * The lighter start after a break from an exercise, and the way back up.
  * `performances` are its earlier workouts, the latest first, as many as
  * `easeBackHistory` asks for.

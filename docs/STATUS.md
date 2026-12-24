@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M9 is built, M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** none. M9-15 is done: a lighter week can be started from the Workout tab. The review after M1-18 (2026-12-23, `docs/LESSONS.md`) planned the "Next batch" in `docs/ROADMAP.md`; next is M1-19 (M7-17, M8-04, M5-08 and M9-15 are done).
-- **Last updated:** 2026-12-24 (M9-15)
+- **Current task:** none. M1-19 is done: heavy and light sets of one lift each start from their own last weight. The review after M1-18 (2026-12-23, `docs/LESSONS.md`) planned the "Next batch" in `docs/ROADMAP.md`; next is M1-20 (M7-17, M8-04, M5-08, M9-15 and M1-19 are done).
+- **Last updated:** 2026-12-24 (M1-19)
 
 ## Now
 
@@ -21,6 +21,7 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 ## Follow-ups (noticed, not in scope yet)
 
 - The plate sizes (M1-18) are fixed in `domainConfig.plates`. If bw's gym lacks the 15 kg plate or loads with 25 kg ones, make the set a setting.
+- Heavy and light slots (M1-19) pair by their order in the workout. Moving the light slot above the heavy one during a workout makes the next one pair them the wrong way round; match them by rep range if bw does that. The same exercise twice inside one superset that a swap then splits is paired wrongly too.
 - Swap suggestions (M9-08) judge a similar movement by the secondary muscles in the library, so a pulldown may be offered an inverted row, which lists only the biceps. If bw meets a poor suggestion, review those muscles in `built-in-exercises.ts` (they also feed the muscle volume) before adding a movement field.
 - Body measurements (M4-18): the weekly report and "Since day one" do not read them yet, and the coach reads only the verdict on them (M9-11). Add the verdict to the report after its first real eval run (M5-07).
 - Full days (M9-05, M9-13): on "Since day one" the consistency grid still marks a partly logged day under the target as missed, and the fun fact on training-day protein still averages every logged day. The weekly report, the plateau analysis and the coach's nutrition tool still average every logged day, so a partly logged day pulls their energy and protein down. They build their days on the server (`readFoodDays`), and the report's facts are covered by `pnpm eval:summary`; change them after its first real run. Lighter week (M9-10): the coach's tools and the weekly report do not know about it, so they may read the week's fewer sets as a drop. Add it to `get_plateaus` and the weekly snapshot after the first real eval runs (M6-05, M5-07).

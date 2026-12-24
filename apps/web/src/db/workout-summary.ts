@@ -3,6 +3,7 @@ import {
   inLighterWeek,
   type LoadRules,
   loadRules,
+  onlyWarmedUp,
   summarizeWorkout,
   type Workout,
   type WorkoutSummary,
@@ -34,7 +35,7 @@ export interface WorkoutSummaryDetail extends WorkoutSummaryState {
 }
 
 // The latest finished workout of the same plan day that started before
-// `workout`, those in a lighter week aside, summarised without records (it is
+// `workout`, those in a lighter week or given up after their warm-up aside, summarised without records (it is
 // only compared with).
 async function previousOfDay(
   db: GainframeDb,
@@ -48,11 +49,14 @@ async function previousOfDay(
     .filter((other) => live(other) && other.endedAt !== null)
     .filter((other) => other.startedAt < workout.startedAt)
     .filter((other) => !inLighterWeek(lighterWeeks, other.localDate))
-    .toSorted((a, b) => b.startedAt.localeCompare(a.startedAt))[0]
-  if (previous === undefined) return null
-  const slots = await db.workoutExercises.where('workoutId').equals(previous.id).toArray()
-  const sets = await db.workoutSets.where('workoutId').equals(previous.id).toArray()
-  return summarizeWorkout({ workout: previous, slots, sets, history: [], load })
+    .toSorted((a, b) => b.startedAt.localeCompare(a.startedAt))
+  for (const other of previous) {
+    const sets = await db.workoutSets.where('workoutId').equals(other.id).toArray()
+    if (onlyWarmedUp(sets)) continue
+    const slots = await db.workoutExercises.where('workoutId').equals(other.id).toArray()
+    return summarizeWorkout({ workout: other, slots, sets, history: [], load })
+  }
+  return null
 }
 
 // A workout's summary for the finish screen and history; null when the

@@ -9,6 +9,7 @@ import {
   planSchema,
   supersetLabels,
   type Workout,
+  type WorkoutSet,
 } from '@gainframe/shared'
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
@@ -43,6 +44,7 @@ export function plansView(input: {
   days: readonly PlanDay[]
   items: readonly PlanItem[]
   workouts: readonly Workout[]
+  sets: readonly WorkoutSet[]
   exercises: ReadonlyMap<string, NamedExercise>
 }) {
   const current = activePlanOf(input.plans)
@@ -57,7 +59,7 @@ export function plansView(input: {
   return {
     current: {
       name: current.name,
-      nextDay: nextPlanDay(days, input.workouts)?.name ?? null,
+      nextDay: nextPlanDay(days, input.workouts, input.sets)?.name ?? null,
       days: days.map((day) => {
         const items = input.items
           .filter((item) => item.planDayId === day.id)
@@ -98,6 +100,7 @@ export const getPlans = defineTool({
     return plansView({
       ...rows,
       workouts: log.workouts,
+      sets: log.sets,
       exercises: exerciseIndex(custom, context.locale),
     })
   },
