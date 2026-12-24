@@ -29,7 +29,7 @@ export {
   withFoodEdits,
 } from './domain/food-estimate.ts'
 export { searchByName } from './domain/name-search.ts'
-export { dismissedThisWeek } from './domain/dismissal.ts'
+export { dismissedThisWeek, suggestsPlateau } from './domain/dismissal.ts'
 export { type LowMuscle, lowMuscle } from './domain/low-muscle.ts'
 export { proteinAfterSession, proteinNudge } from './domain/protein-after-session.ts'
 export { type ProteinPace, proteinPace } from './domain/protein-pace.ts'

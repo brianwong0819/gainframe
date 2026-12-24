@@ -18,6 +18,13 @@
       "dismiss": "这周不再提醒",
       "planEnough": "计划按一周练 {days} 天算有 {sets} 组{muscle}，已经够了。照计划练，组数就上来了。"
     },
+    "stalledLift": {
+      "heading": "力量停滞",
+      "title": "{exercise} {weeks} 周没涨",
+      "advice": "可以试试：{advice}。",
+      "open": "看原因和做法",
+      "dismiss": "这次停滞不再提醒"
+    },
     "weeklyReport": {
       "title": "上周总结",
       "rowWorkouts": "{count} 次训练",

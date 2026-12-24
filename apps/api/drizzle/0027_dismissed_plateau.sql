@@ -1,0 +1,1 @@
+ALTER TABLE "dismissals" ADD COLUMN "exercise_id" uuid;

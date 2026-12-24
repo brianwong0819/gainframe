@@ -256,7 +256,7 @@ describe('sync (real Postgres)', () => {
     expect(res.status).toBe(426)
   })
 
-  it.each(['1', '2', '3', '4', '5', '10', '11', '14', '18', '19', '20', '21'])(
+  it.each(['1', '2', '3', '4', '5', '10', '11', '14', '18', '19', '20', '21', '22'])(
     'asks a version %s app, which cannot read the newer tables, to update',
     async (version) => {
       const res = await app.request('/api/sync/pull', {
@@ -415,6 +415,29 @@ describe('sync (real Postgres)', () => {
     later.row.exerciseId = exerciseId
     expect(await push(user, [later])).toEqual(['applied'])
     expect(await push(newUser(), [later])).toEqual(['rejected'])
+  })
+
+  it('round-trips a dismissed card with and without an exercise', async () => {
+    const user = newUser()
+    const dismissal = (card: string, exerciseId: string | null) => ({
+      table: 'dismissals' as const,
+      row: {
+        id: uuidv7(),
+        createdAt: at(-10),
+        updatedAt: at(-10),
+        deletedAt: null,
+        card,
+        exerciseId,
+        localDate: '2026-11-08',
+      },
+    })
+    const lowMuscle = dismissal('lowMuscle', null)
+    const plateau = dismissal('plateau', BUILT_IN_EXERCISES[0]?.id ?? null)
+    expect(await push(user, [lowMuscle, plateau])).toEqual(['applied', 'applied'])
+    expect((await pull(user)).rows).toEqual([
+      { table: 'dismissals', row: { ...lowMuscle.row, userId: user } },
+      { table: 'dismissals', row: { ...plateau.row, userId: user } },
+    ])
   })
 
   it('pages a pull across tables in the order the rows were applied', async () => {

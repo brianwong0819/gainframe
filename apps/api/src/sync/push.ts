@@ -74,7 +74,9 @@ async function storedRows(tx: Transaction, candidates: Candidate[]) {
 // included, since past sets keep pointing at them).
 async function ownExercises(tx: Transaction, userId: string, candidates: Candidate[]) {
   const ids = candidates.flatMap(({ row }) =>
-    'exerciseId' in row && !builtInExerciseIds.has(row.exerciseId) ? [row.exerciseId] : [],
+    'exerciseId' in row && row.exerciseId !== null && !builtInExerciseIds.has(row.exerciseId)
+      ? [row.exerciseId]
+      : [],
   )
   if (ids.length === 0) return new Set<string>()
   const { exercises } = syncedTables
@@ -176,6 +178,7 @@ export async function pushRows(
         results[index] = { status: 'ignored' }
       } else if (
         'exerciseId' in row &&
+        row.exerciseId !== null &&
         !builtInExerciseIds.has(row.exerciseId) &&
         !knownExercises.has(row.exerciseId)
       ) {

@@ -6,7 +6,7 @@ The project's memory of mistakes. Read "Active rules" before every task. Add an 
 
 Rules from recent lessons that have not yet moved into `CLAUDE.md`, a `docs/*` file or an automated check. Each links to the lesson that created it. At each milestone retro, rules that have proved themselves move into the matching doc (and leave this list); rules that turned out wrong are deleted.
 
-None at the moment: the review of 2026-12-24 after M1-28 found every rule from L-117 to L-122 in its doc or guarded by a test. L-123 stays open until M4-20, M7-26 and M7-27 have added their checks.
+None at the moment: the review of 2026-12-24 after M1-28 found every rule from L-117 to L-122 in its doc or guarded by a test. L-123 stays open until M7-26 and M7-27 have added their checks (M4-20 has).
 
 Lessons whose rule is written in a doc or guarded by a check are in [archive/lessons.md](archive/lessons.md), with their numbers and area tags; search it for the area you are about to touch (`· ui ·`). Where each rule now lives: [archive/lessons-promoted.md](archive/lessons-promoted.md). Past retros: [archive/retros.md](archive/retros.md).
 
@@ -39,7 +39,7 @@ _Newest first._
 ### L-123 · 2026-12-24 · ui · Written layout rules that nothing measured had drifted
 - **What happened:** the in-depth review measured 23 pages. Six kinds of control are 34 to 42 px high against the written minimum of 44, group headings come in two weights and two indents, and the main button in two shapes and two colours. The stalled bench press of the sample, the app's main promise, was two taps away behind a closed list.
 - **Root cause:** four layout reviews looked at screenshots one page at a time, where each page looks right on its own. The rules were in the checklist of a UI pull request, but only `e2e/reachable.spec.ts` measures anything across pages, and it asks whether a page can be reached, not whether its message can be seen.
-- **Fix:** planned as M4-20, M7-26 and M7-27.
+- **Fix:** M4-20 (the stalled lift leads the strength card and stands on Today; `e2e/demo.spec.ts` checks both on the sample); planned as M7-26 and M7-27 for the rest.
 - **Prevention:** those tasks each add their check; until then, "Between batches" of `/retro` measures controls, headings and gaps over all pages instead of only reading screenshots, and asks where each verdict that needs an action is first seen.
 - **Status:** open
 

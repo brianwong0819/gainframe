@@ -1037,7 +1037,7 @@ describe('the list of rules', () => {
     // Settings, targets and a user's stored choices.
     ...(['weightStepFor', 'latestWeightSteps', 'latestProgressionSetting'] as const),
     ...(['latestBarWeights', 'exerciseBar', 'availablePlates', 'platesPerSide'] as const),
-    ...(['latestCorrections', 'withCorrection', 'dismissedThisWeek'] as const),
+    ...(['latestCorrections', 'withCorrection', 'dismissedThisWeek', 'suggestsPlateau'] as const),
     ...(['estimateTargets', 'targetFromMaintenance', 'dailyProteinG', 'targetRate'] as const),
     ...(['targetRange', 'rateStatus', 'currentLighterWeek', 'newLighterWeek'] as const),
     ...(['lighterSets', 'groupsAllowAi'] as const),

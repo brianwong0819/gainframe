@@ -24,6 +24,20 @@ test('the sample loads from an empty Today and clears back to it', async ({ page
   await expect(page.getByText('还没有完成的训练。')).toBeVisible()
 })
 
+// The sample's bench press is flat for weeks (L-123): both pages that lead to
+// its advice show it without a tap, though eleven other lifts are rising.
+test("the sample's stalled lift is seen on Today and leads the strength card", async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: '看示例数据' }).click()
+  await expect(page.getByTestId('demo-notice')).toBeVisible()
+  await expect(page.getByText(/^杠铃卧推 \d 周没涨$/)).toBeVisible()
+
+  await page.goto('/progress')
+  const first = page.getByRole('link', { name: / 的力量变化$/ }).first()
+  await expect(first).toHaveAccessibleName('杠铃卧推 的力量变化')
+  await expect(first.getByText(/^\d 周没涨$/)).toBeVisible()
+})
+
 test('the offer stays away once dismissed', async ({ page }) => {
   await page.goto('/')
   const offer = page.getByRole('region', { name: '第一次用积肌？' })

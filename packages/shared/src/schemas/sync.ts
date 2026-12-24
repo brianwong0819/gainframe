@@ -44,8 +44,10 @@ import { workoutExerciseSchema, workoutSchema, workoutSetSchema } from './workou
 // and `floors`, which an older app would clear in a push. Version 19 (M9-02)
 // adds the fact corrections, which an older app fails to parse in a pull.
 // Version 20 (M4-18) adds the body measurements, version 21 (M9-10) the lighter
-// weeks and version 22 (M1-18) the bar weights, likewise.
-export const SYNC_VERSION = 22
+// weeks and version 22 (M1-18) the bar weights, likewise. Version 23 (M4-20)
+// adds the dismissed card `plateau` and its exercise, which an older app fails
+// to parse in a pull.
+export const SYNC_VERSION = 23
 export const SYNC_VERSION_HEADER = 'x-gainframe-sync-version'
 
 // Synced tables by their Dexie names; the server's Drizzle tables use the same keys.

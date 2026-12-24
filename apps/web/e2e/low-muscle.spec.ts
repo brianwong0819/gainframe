@@ -167,18 +167,28 @@ test('one tap puts the missing sets into the plan and Undo takes them out', asyn
   await expect(change).toBeVisible()
 })
 
-// M7-18: Today shows one suggestion at a time, so the energy target waits
-// until the muscle card is put away.
-test('a second suggestion waits until the first is put away', async ({ page }) => {
+// M7-18: Today shows one suggestion at a time, in line: the
+// muscle card, the lifts that stalled (M4-20: squat and row here, always at the
+// same weight and reps), then the energy target.
+test('the next suggestion waits until the one before it is put away', async ({ page }) => {
   await page.clock.setFixedTime(FRIDAY)
   await seed(page)
   await putFlatBulk(page, FRIDAY.getTime())
   await page.reload()
   const energy = page.getByRole('heading', { name: '热量目标 · 近 3 周' })
   await expect(lowCard(page).getByText('胸练得偏少')).toBeVisible()
+  const stalled = page.getByRole('heading', { name: '力量停滞' })
+  await expect(stalled).toHaveCount(0)
   await expect(energy).toHaveCount(0)
 
   await lowCard(page).getByRole('button', { name: '这周不再提醒' }).click()
   await expect(lowCard(page)).toHaveCount(0)
+  for (const lift of ['杠铃深蹲', '杠铃划船']) {
+    await expect(page.getByText(`${lift} 3 周没涨`)).toBeVisible()
+    await expect(energy).toHaveCount(0)
+    await page.getByRole('button', { name: '这次停滞不再提醒' }).click()
+    await expect(page.getByText(`${lift} 3 周没涨`)).toHaveCount(0)
+  }
+  await expect(stalled).toHaveCount(0)
   await expect(energy).toBeVisible()
 })
