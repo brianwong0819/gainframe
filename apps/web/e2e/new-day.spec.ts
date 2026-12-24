@@ -107,7 +107,8 @@ test('Progress left open overnight counts the new day', async ({ page }) => {
   // The protein card covers the days before today, so last night's dinner is
   // counted from the morning on.
   const card = page.locator('a[href^="/progress/protein"]')
-  await expect(page.getByRole('heading', { name: '蛋白质' })).toBeVisible()
+  // Only Progress says this; Today has a protein heading too (L-128).
+  await expect(page.getByText('记了饮食，这里会显示每天蛋白质够不够。')).toBeVisible()
   await expect(card).toHaveCount(0)
   await resumeNextMorning(page)
   await expect(card).toBeVisible()

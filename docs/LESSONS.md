@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-128 · 2026-12-24 · ci · A test acted on the page it was leaving, and main could not deploy
+- **What happened:** `new-day.spec.ts` ("Progress left open overnight") failed twice on one device in main's CI after M3-17, so the deploy was skipped. The next merge (M2-13) went in before anyone saw it.
+- **Root cause:** after the tap on Progress the test waited for a heading "蛋白质" and for no protein link. Today has that heading and no such link, so both passed before the navigation finished: in 12 of 12 local runs the "next morning" event fired on Today. When Progress had rendered but not yet mounted, it kept the evening's date.
+- **Fix:** PR `m7/new-day-test`: the test waits for a sentence only Progress shows.
+- **Prevention:** rules in `docs/conventions.md`: after a navigation, wait for something the page being left does not have; before starting a task, look at main's last CI run (`start-task`).
+- **Status:** documented
+
 ### L-127 · 2026-12-24 · workout, ui · The speed test watched for busy pages, not for late answers
 - **What happened:** with two years of log a tap on the weight shows its figure after about 0.4 s, and 0.8 s on a slowed CPU; with eight weeks it is 0.1 and 0.3 s. M7-16 had made long logs fast and its test stayed green. The in-depth review saw the late rest sheet but not that every weight tap has the same cause.
 - **Root cause:** `e2e/long-log.spec.ts` measures the longest task while a page loads. The delay here is hundreds of small database reads with the main thread idle, after a tap, which is neither.
