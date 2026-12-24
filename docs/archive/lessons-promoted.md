@@ -111,3 +111,11 @@ Checked at the review after M1-28 (2026-12-24), covering L-117 to L-122:
 | A failed build under a passing test; scripts that open a changed screen | L-119, L-122 | "Before pushing" and "Tests" in `docs/conventions.md` |
 | A rule read on the server gets the same rows as on the device | L-120 | guarded by `toolbox.int.test.ts` |
 | Entry buttons that move while the page loads | L-121 | guarded by `e2e/layout-shift.spec.ts` |
+
+Checked at the review after M7-28 (2026-12-24), covering L-123 to L-126:
+
+| Area | Lessons | Now in |
+|---|---|---|
+| Layout rules that nothing measured; a layer over a text field | L-123, L-125 | guarded by `e2e/page-layout.spec.ts` |
+| A class swapped in the app that a test names | L-124 | "Before pushing" in `docs/conventions.md` |
+| A fault about where something stands on the screen | L-126 | "Device QA" in `docs/design/device.md` |
