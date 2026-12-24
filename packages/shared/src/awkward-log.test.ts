@@ -592,9 +592,33 @@ describe('the history', () => {
         expect(summary.volumeKg).toBeCloseTo(
           lifts.reduce((sum, { weightKg, reps }) => sum + weightKg * reps, 0),
         )
-        const records = summary.exercises.flatMap((exercise) => exercise.records)
-        for (const { set } of records) expect(isWorking(set)).toBe(true)
+        for (const { record } of summary.exercises) {
+          if (record !== null) expect(isWorking(record.set)).toBe(true)
+        }
       }
+    },
+  )
+
+  check(
+    ['summarizeHistory', 'strengthHistory'],
+    'names the same records on a past workout and on the exercise page',
+    () => {
+      const onPages = (measureOf: (exercise: AwkwardExercise) => shared.StrengthMeasure) =>
+        lifted.flatMap((exercise) =>
+          strengthHistory({ exerciseId: exercise.id, ...all, measure: measureOf(exercise) })
+            .filter(({ record }) => record)
+            .map(({ workoutId }) => `${workoutId} ${exercise.key}`),
+        )
+      const inWorkouts = entries.flatMap(({ workout, summary }) =>
+        lifted
+          .filter(({ id }) => summary.exercises.some(({ record }) => record?.set.exerciseId === id))
+          .map(({ key }) => `${workout.id} ${key}`),
+      )
+      const byRule = onPages(({ bodyweight }) => (bodyweight ? 'reps' : 'e1rm'))
+      expect(byRule.length).toBeGreaterThan(0)
+      expect(new Set(byRule)).toEqual(new Set(inWorkouts))
+      const byWeight = onPages(({ bodyweight }) => (bodyweight ? 'reps' : 'heaviest'))
+      expect(new Set(byWeight)).toEqual(new Set(inWorkouts))
     },
   )
 

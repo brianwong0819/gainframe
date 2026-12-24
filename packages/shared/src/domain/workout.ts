@@ -260,25 +260,52 @@ export function setsFollowingWeight(
   )
 }
 
-// e1rm: a higher estimated 1RM than any earlier set. reps: more reps than any
-// earlier set at the same or a higher weight, which also covers sets above
-// `domainConfig.e1rmMaxReps` (for a bodyweight exercise, the added load is the
-// weight). hold: a longer time than any earlier hold at the same or a higher
-// added load (M1-14).
+// What a record is by, one per exercise: 'e1rm', a higher estimated 1RM; for a
+// bodyweight exercise 'reps', more reps in one set, since the estimated 1RM of
+// the added load alone means nothing; for a timed set 'hold', a longer time
+// (M1-14).
 export type RecordKind = 'e1rm' | 'reps' | 'hold'
 
-// The sets in `current` that set a new record for their exercise, with the kinds
-// they set, in that order. Each set is compared with every earlier counted set
-// of the same kind (weight and reps, or timed): all of `history` plus the sets
-// before it in `current` (by completion time). Warm-up and drop sets never
-// count, nor do cardio sets; an exercise with no counted history has no
-// records, so a first workout is not a wall of PRs. A bodyweight exercise has
-// only rep records, since an e1RM of the added load alone means nothing.
+// A set's value by `measure`, then the figure that decides between equal
+// values; null for a set the measure cannot use (an e1RM above
+// `domainConfig.e1rmMaxReps`).
+export function measured(
+  set: WorkoutSet,
+  measure: RecordKind | 'heaviest',
+): readonly [number, number] | null {
+  switch (measure) {
+    case 'e1rm': {
+      const e1rm = estimateOneRepMax(set.weightKg, set.reps)
+      return e1rm === null || e1rm <= 0 ? null : [e1rm, set.reps]
+    }
+    case 'heaviest':
+      return [set.weightKg, set.reps]
+    case 'reps':
+      return [set.reps, set.weightKg]
+    case 'hold':
+      return set.durationS === null ? null : [set.durationS, set.weightKg]
+  }
+}
+
+export function beatsMeasured(
+  [value, tie]: readonly [number, number],
+  [bestValue, bestTie]: readonly [number, number],
+): boolean {
+  return value > bestValue || (value === bestValue && tie > bestTie)
+}
+
+// The sets of the workout `current` that hold a new record, with its kind: an
+// exercise's best set of the workout, when it beats every set of `history`, the
+// earlier workouts' sets. So an exercise has at most one record a workout, the
+// one its strength chart marks (`strengthHistory`). Warm-up and drop sets never
+// count, nor do cardio sets and those above `domainConfig.e1rmMaxReps` of a
+// loaded exercise; an exercise with no counted history has no record, so a
+// first workout is not a wall of PRs.
 export function findPersonalRecords(
   current: readonly WorkoutSet[],
   history: readonly WorkoutSet[],
   rules: RecordRules,
-): Map<string, RecordKind[]> {
+): Map<string, RecordKind> {
   const book = recordBook(rules)
   book.add(history)
   return book.add(current)
@@ -286,82 +313,55 @@ export function findPersonalRecords(
 
 type RecordRules = Pick<LoadRules, 'isBodyweight' | 'isCardio'>
 
-// The best of an exercise's sets so far: all a later set has to beat.
-interface ExerciseBests {
-  // Null until a set has an estimated 1RM.
-  e1rm: number | null
-  // The most reps and the longest hold at each weight, in kg.
-  reps: Map<number, number>
-  holdS: Map<number, number>
-}
-
 export interface RecordBook {
-  // Enters the sets, oldest first, and returns the ones that beat every counted
-  // set entered before them (see `findPersonalRecords`).
-  add: (sets: readonly WorkoutSet[]) => Map<string, RecordKind[]>
+  // Enters a workout's sets, the earliest workout first, and returns the
+  // records among them (see `findPersonalRecords`).
+  add: (sets: readonly WorkoutSet[]) => Map<string, RecordKind>
 }
 
 /**
  * The records so far, for walking a log from its first workout to its last. A
- * set is compared with the bests kept for its exercise rather than with every
- * earlier set, so a long log takes time in proportion to its length (L-092).
+ * workout is compared with the best value kept for each exercise rather than
+ * with every earlier set, so a long log takes time in proportion to its length
+ * (L-092).
  */
 export function recordBook(rules: RecordRules): RecordBook {
   const counts = (set: WorkoutSet) =>
     isDone(set) &&
     countsTowardRecords(set.kind) &&
     (isWeightReps(set) ? set.reps > 0 : !rules.isCardio(set.exerciseId))
-  const byExercise = new Map<string, ExerciseBests>()
-
-  const enter = (set: WorkoutSet): RecordKind[] => {
-    const bests = byExercise.get(set.exerciseId) ?? {
-      e1rm: null,
-      reps: new Map(),
-      holdS: new Map(),
-    }
-    byExercise.set(set.exerciseId, bests)
-    if (!isWeightReps(set)) {
-      return raise(bests.holdS, set.weightKg, set.durationS ?? 0) ? ['hold'] : []
-    }
-    const kinds: RecordKind[] = []
-    const e1rm = positiveE1rm(set)
-    if (e1rm !== null) {
-      // Needs an earlier e1RM to beat: sets above the rep limit have none.
-      if (bests.e1rm !== null && e1rm > bests.e1rm && !rules.isBodyweight(set.exerciseId)) {
-        kinds.push('e1rm')
-      }
-      bests.e1rm = Math.max(bests.e1rm ?? 0, e1rm)
-    }
-    if (raise(bests.reps, set.weightKg, set.reps)) kinds.push('reps')
-    return kinds
+  const kindOf = (set: WorkoutSet): RecordKind => {
+    if (!isWeightReps(set)) return 'hold'
+    return rules.isBodyweight(set.exerciseId) ? 'reps' : 'e1rm'
   }
+  // By exercise and kind.
+  const bests = new Map<string, number>()
 
   return {
     add: (sets) => {
       const ordered = sets
         .filter(counts)
         .toSorted((a, b) => Date.parse(a.completedAt ?? '') - Date.parse(b.completedAt ?? ''))
-      const records = new Map<string, RecordKind[]>()
+      const tops = new Map<
+        string,
+        { set: WorkoutSet; kind: RecordKind; value: readonly [number, number] }
+      >()
       for (const set of ordered) {
-        const kinds = enter(set)
-        if (kinds.length > 0) records.set(set.id, kinds)
+        const kind = kindOf(set)
+        const value = measured(set, kind)
+        if (value === null) continue
+        const key = `${set.exerciseId} ${kind}`
+        const top = tops.get(key)
+        if (top === undefined || beatsMeasured(value, top.value))
+          tops.set(key, { set, kind, value })
+      }
+      const records = new Map<string, RecordKind>()
+      for (const [key, { set, kind, value }] of tops) {
+        const best = bests.get(key)
+        if (best !== undefined && value[0] > best) records.set(set.id, kind)
+        bests.set(key, Math.max(best ?? 0, value[0]))
       }
       return records
     },
   }
-}
-
-function positiveE1rm(set: WorkoutSet): number | null {
-  const e1rm = estimateOneRepMax(set.weightKg, set.reps)
-  return e1rm === null || e1rm <= 0 ? null : e1rm
-}
-
-// Enters `value` (reps or seconds) at `weightKg` into `best`; true when it is
-// more than every earlier value at the same or a higher weight, and there was
-// an earlier value at all.
-function raise(best: Map<number, number>, weightKg: number, value: number): boolean {
-  const beats =
-    best.size > 0 && [...best].every(([weight, most]) => weight < weightKg || most < value)
-  best.set(weightKg, Math.max(best.get(weightKg) ?? 0, value))
-  return beats
 }

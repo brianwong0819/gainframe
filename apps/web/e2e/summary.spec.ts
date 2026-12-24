@@ -54,7 +54,9 @@ test('the summary totals the workout and lists a new record', async ({ page }) =
   await expect(page.getByRole('button', { name: '开始训练' })).toBeVisible()
 })
 
-test('a plan day done again is compared with its last time', async ({ page }) => {
+test('a plan day done again is compared with its last time, and more reps alone are no record', async ({
+  page,
+}) => {
   await page.goto('/workout/plans')
   await page.getByRole('button', { name: '新建计划' }).click()
   const day = page.getByRole('textbox', { name: '第 1 天的名称' })
@@ -69,14 +71,18 @@ test('a plan day done again is compared with its last time', async ({ page }) =>
   await page.getByRole('dialog').getByRole('button', { name: '加入「推」' }).click()
   await expect(page.getByRole('dialog')).toBeHidden()
 
-  // The first set of the day at `weight` × 8, the low end of the plan's range.
-  const pushDay = async (weight: string) => {
+  // The first set of the day at `weight` × `count`; 8 is the low end of the plan's range.
+  const pushDay = async (weight: string, count = '8') => {
     await page.goto('/workout')
     await page.getByRole('button', { name: '开始「推」' }).click()
     const field = page.getByRole('textbox', { name: '第 1 组重量' })
     await field.fill(weight)
     await field.press('Enter')
     await expect(field).toHaveValue(weight)
+    const reps = page.getByRole('textbox', { name: '第 1 组次数' })
+    await reps.fill(count)
+    await reps.press('Enter')
+    await expect(reps).toHaveValue(count)
     await page.getByRole('main').getByRole('button', { name: '完成第 1 组' }).last().click()
     await page
       .getByRole('dialog', { name: '组间休息' })
@@ -98,6 +104,12 @@ test('a plan day done again is compared with its last time', async ({ page }) =>
   await expect(page.getByRole('listitem').filter({ hasText: '杠铃卧推' })).toContainText(
     '最重一组比上次 +20 kg',
   )
+
+  // Fifteen reps give no estimated 1RM: the line says more reps, without a tag.
+  await pushDay('100', '15')
+  const bench = page.getByRole('listitem').filter({ hasText: '杠铃卧推' })
+  await expect(bench).toContainText('比上次多 7 次')
+  await expect(bench).not.toContainText('新纪录')
 })
 
 test.describe('with motion', () => {

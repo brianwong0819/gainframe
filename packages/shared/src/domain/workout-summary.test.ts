@@ -127,9 +127,9 @@ describe('summarizeWorkout', () => {
     expect(bench?.setsDone).toBe(3)
     expect(bench?.sets.map(({ id }) => id)).toEqual([warmup.id, record.id, second.id])
     expect(bench?.topSet?.id).toBe(record.id)
-    expect(bench?.records).toEqual([{ set: record, kinds: ['e1rm', 'reps'] }])
+    expect(bench?.record).toEqual({ set: record, kind: 'e1rm' })
     expect(dip?.volumeKg).toBe(0)
-    expect(dip?.records).toEqual([])
+    expect(dip?.record).toBeNull()
   })
 
   it('counts the records', () => {
@@ -216,7 +216,7 @@ describe('summarizeHistory', () => {
 })
 
 // Two years of four workouts a week, with every kind of set and row a real log
-// has, against the plain rule: each set compared with every earlier one.
+// has, against the plain rule: each workout's best set compared with every earlier set.
 describe('summarizeHistory on a long log', () => {
   const PLANK = '01960000-0000-7000-8000-000000000004'
   const RUN = '01960000-0000-7000-8000-000000000005'
@@ -269,44 +269,40 @@ describe('summarizeHistory on a long log', () => {
     return { workout: own, slots, sets }
   })
 
-  const byComparison = (current: WorkoutSet, before: WorkoutSet[]): RecordKind[] => {
-    const same = before.filter(
-      (other) =>
-        other.exerciseId === current.exerciseId &&
-        (other.durationS === null) === (current.durationS === null),
-    )
-    const beatsAll = (value: (other: WorkoutSet) => number) =>
-      same.length > 0 &&
-      same.every((other) => other.weightKg < current.weightKg || value(other) < value(current))
-    if (current.durationS !== null) return beatsAll((other) => other.durationS ?? 0) ? ['hold'] : []
-    const e1rm = (other: WorkoutSet) => estimateOneRepMax(other.weightKg, other.reps) ?? 0
-    const best = Math.max(0, ...same.map(e1rm))
-    const stronger = !rules.isBodyweight(current.exerciseId) && best > 0 && e1rm(current) > best
-    return [
-      ...(stronger ? (['e1rm'] as const) : []),
-      ...(beatsAll((other) => other.reps) ? (['reps'] as const) : []),
-    ]
+  const kindOf = (set: WorkoutSet): RecordKind => {
+    if (set.durationS !== null) return 'hold'
+    return rules.isBodyweight(set.exerciseId) ? 'reps' : 'e1rm'
   }
+  const valueOf = (set: WorkoutSet) =>
+    ({
+      hold: set.durationS ?? 0,
+      reps: set.reps,
+      e1rm: estimateOneRepMax(set.weightKg, set.reps) ?? 0,
+    })[kindOf(set)]
 
-  it('finds the same records as comparing each set with every earlier one', () => {
-    const expected = new Map<string, RecordKind[]>()
+  it('finds the same records as comparing each workout with every earlier set', () => {
+    const expected = new Map<string, [RecordKind, number]>()
     const before: WorkoutSet[] = []
     for (const { workout: own, sets } of log) {
       if (own.deletedAt !== null) continue
-      const counted = sets
-        .filter(
-          ({ completedAt, deletedAt, kind, exerciseId }) =>
-            completedAt !== null &&
-            deletedAt === null &&
-            (kind === 'working' || kind === 'failure') &&
-            exerciseId !== RUN,
-        )
-        .toSorted((a, b) => Date.parse(a.completedAt ?? '') - Date.parse(b.completedAt ?? ''))
-      for (const current of counted) {
-        const found = byComparison(current, before)
-        if (found.length > 0 && own.endedAt !== null) expected.set(current.id, found)
-        before.push(current)
+      const counted = sets.filter(
+        (current) =>
+          current.completedAt !== null &&
+          current.deletedAt === null &&
+          (current.kind === 'working' || current.kind === 'failure') &&
+          current.exerciseId !== RUN &&
+          valueOf(current) > 0,
+      )
+      for (const exerciseId of exerciseIds) {
+        const same = (all: WorkoutSet[]) =>
+          all.filter((each) => each.exerciseId === exerciseId).map(valueOf)
+        const best = Math.max(...same(counted))
+        const earlier = same(before)
+        const example = counted.find((each) => each.exerciseId === exerciseId)
+        if (example === undefined || earlier.length === 0 || best <= Math.max(...earlier)) continue
+        if (own.endedAt !== null) expected.set(`${own.id} ${exerciseId}`, [kindOf(example), best])
       }
+      before.push(...counted)
     }
 
     const entries = summarizeHistory({
@@ -316,10 +312,16 @@ describe('summarizeHistory on a long log', () => {
       load: rules,
     })
     const found = entries.flatMap(({ summary }) =>
-      summary.exercises.flatMap(({ records }) => records),
+      summary.exercises.flatMap(({ record }) => (record === null ? [] : [record])),
     )
-    expect(new Map(found.map((record) => [record.set.id, record.kinds]))).toEqual(expected)
-    expect(new Set([...expected.values()].flat())).toEqual(new Set(['e1rm', 'reps', 'hold']))
+    expect(
+      new Map(
+        found.map(({ set, kind }) => [`${set.workoutId} ${set.exerciseId}`, [kind, valueOf(set)]]),
+      ),
+    ).toEqual(expected)
+    expect(new Set([...expected.values()].map(([kind]) => kind))).toEqual(
+      new Set(['e1rm', 'reps', 'hold']),
+    )
     expect(entries.length).toBeGreaterThan(350)
   })
 })
@@ -348,6 +350,14 @@ describe('compareSummaries', () => {
     const current = summarize([set({ weightKg: 82.5, reps: 5 })])
     expect([...compareSummaries(current, earlier).topWeightDeltaKg]).toEqual([[BENCH_SLOT, 2.5]])
     expect(compareSummaries(earlier, current).topWeightDeltaKg.has(DIP_SLOT)).toBe(false)
+  })
+
+  it('compares the reps of top sets at the same weight', () => {
+    const current = summarize([
+      set({ weightKg: 80, reps: 7 }),
+      set({ workoutExerciseId: DIP_SLOT, exerciseId: DIP, weightKg: 5, reps: 12 }),
+    ])
+    expect([...compareSummaries(current, earlier).topRepsDelta]).toEqual([[BENCH_SLOT, 2]])
   })
 
   describe('with an exercise in two slots', () => {
@@ -440,11 +450,11 @@ describe('strengthHistory', () => {
     expect(points[0]?.localDate).toBe('2026-11-02')
   })
 
-  it('takes the heaviest set by weight, ignoring warm-ups', () => {
+  it('takes the heaviest set by weight, ignoring warm-ups, with the records of the 1RM', () => {
     const points = strengthHistory({ exerciseId: BENCH, workouts, sets, measure: 'heaviest' })
     expect(points.map(({ set: { id }, value, record }) => [id, value, record])).toEqual([
       ['b', 65, false],
-      ['c', 62.5, false],
+      ['c', 62.5, true],
       ['e', 62.5, false],
     ])
   })

@@ -54,7 +54,7 @@ export function workoutsView(input: {
       records: summary.recordCount,
       exercises: summary.exercises
         .filter(({ setsDone }) => setsDone > 0)
-        .map(({ slot, sets, topSet, records }) => {
+        .map(({ slot, sets, topSet, record }) => {
           const unit = input.units.get(slot.exerciseId) ?? 'kg'
           return {
             exerciseId: slot.exerciseId,
@@ -65,7 +65,7 @@ export function workoutsView(input: {
               topSet === null
                 ? null
                 : { weight: weightIn(topSet.weightKg, unit), reps: topSet.reps },
-            records: records.length,
+            record: record !== null,
           }
         }),
     })),

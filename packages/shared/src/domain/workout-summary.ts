@@ -2,9 +2,10 @@ import { domainConfig } from '../config.ts'
 import type { Workout, WorkoutExercise, WorkoutSet } from '../schemas/workout.ts'
 import type { LocalDate } from '../schemas/row.ts'
 import {
-  estimateOneRepMax,
+  beatsMeasured,
   findPersonalRecords,
   type LoadRules,
+  measured,
   type RecordKind,
   recordBook,
   totalVolumeKg,
@@ -19,8 +20,8 @@ export interface ExerciseSummary {
   // The heaviest completed working or failure set, most reps first among equal
   // weights; null when the slot has none.
   topSet: WorkoutSet | null
-  // This slot's record sets in the order they were done.
-  records: { set: WorkoutSet; kinds: RecordKind[] }[]
+  // The set of this slot that holds the exercise's new record, if any.
+  record: { set: WorkoutSet; kind: RecordKind } | null
 }
 
 export interface WorkoutSummary {
@@ -29,6 +30,7 @@ export interface WorkoutSummary {
   durationS: number | null
   volumeKg: number
   setsDone: number
+  // The exercises with a new record.
   recordCount: number
   exercises: ExerciseSummary[]
 }
@@ -55,8 +57,8 @@ function summarize(input: {
   workout: Workout
   slots: readonly WorkoutExercise[]
   sets: readonly WorkoutSet[]
-  // The kinds of record each record set of the workout set, by set id.
-  records: ReadonlyMap<string, RecordKind[]>
+  // The kind of record each record set of the workout holds, by set id.
+  records: ReadonlyMap<string, RecordKind>
   load: LoadRules
 }): WorkoutSummary {
   const { workout, records, load } = input
@@ -68,23 +70,22 @@ function summarize(input: {
     const sets = done
       .filter((set) => set.workoutExerciseId === slot.id)
       .toSorted((a, b) => Date.parse(a.completedAt ?? '') - Date.parse(b.completedAt ?? ''))
+    const recordSet = sets.find(({ id }) => records.has(id))
+    const kind = recordSet && records.get(recordSet.id)
     return {
       slot,
       sets,
       setsDone: sets.length,
       volumeKg: totalVolumeKg(sets, load),
       topSet: topSet(sets),
-      records: sets.flatMap((set) => {
-        const kinds = records.get(set.id)
-        return kinds === undefined ? [] : [{ set, kinds }]
-      }),
+      record: recordSet && kind ? { set: recordSet, kind } : null,
     }
   })
   return {
     durationS: durationS(workout, done),
     volumeKg: exercises.reduce((sum, exercise) => sum + exercise.volumeKg, 0),
     setsDone: exercises.reduce((sum, exercise) => sum + exercise.setsDone, 0),
-    recordCount: exercises.reduce((sum, exercise) => sum + exercise.records.length, 0),
+    recordCount: exercises.filter(({ record }) => record !== null).length,
     exercises,
   }
 }
@@ -98,6 +99,9 @@ export interface SummaryComparison {
   // slots is compared slot by slot when both workouts have as many, else only
   // its heaviest slot with the earlier heaviest.
   topWeightDeltaKg: Map<string, number>
+  // By slot id, for the slots compared whose top weight is the same both
+  // times: how many more reps the top set had, negative for fewer.
+  topRepsDelta: Map<string, number>
 }
 
 // How a workout did against an earlier one, normally the last time the same
@@ -108,6 +112,7 @@ export function compareSummaries(
 ): SummaryComparison {
   const before = topSlots(earlier)
   const topWeightDeltaKg = new Map<string, number>()
+  const topRepsDelta = new Map<string, number>()
   for (const [exerciseId, slots] of topSlots(current)) {
     const others = before.get(exerciseId) ?? []
     const pairs =
@@ -117,18 +122,21 @@ export function compareSummaries(
     for (const [slot, other] of pairs) {
       if (slot === undefined || other === undefined) continue
       topWeightDeltaKg.set(slot.slotId, slot.topKg - other.topKg)
+      if (slot.topKg === other.topKg) topRepsDelta.set(slot.slotId, slot.topReps - other.topReps)
     }
   }
   return {
     volumeChange:
       earlier.volumeKg > 0 ? (current.volumeKg - earlier.volumeKg) / earlier.volumeKg : null,
     topWeightDeltaKg,
+    topRepsDelta,
   }
 }
 
 interface TopSlot {
   slotId: string
   topKg: number
+  topReps: number
 }
 
 // Each exercise's slots that have a top set, in order.
@@ -137,13 +145,16 @@ function topSlots({ exercises }: WorkoutSummary): Map<string, TopSlot[]> {
   for (const { slot, topSet } of exercises) {
     if (topSet === null) continue
     const slots = found.get(slot.exerciseId) ?? []
-    found.set(slot.exerciseId, [...slots, { slotId: slot.id, topKg: topSet.weightKg }])
+    found.set(slot.exerciseId, [
+      ...slots,
+      { slotId: slot.id, topKg: topSet.weightKg, topReps: topSet.reps },
+    ])
   }
   return found
 }
 
 function heaviest(slots: readonly TopSlot[]): TopSlot | undefined {
-  return slots.toSorted((a, b) => b.topKg - a.topKg)[0]
+  return slots.toSorted((a, b) => b.topKg - a.topKg || b.topReps - a.topReps)[0]
 }
 
 export interface WorkoutSummaryEntry {
@@ -266,23 +277,10 @@ export interface StrengthPoint {
   set: WorkoutSet
   // In kg for e1rm and heaviest, in reps for reps.
   value: number
-  // Higher than every earlier point; the first point never is.
+  // Whether the workout holds the exercise's new record, as
+  // `findPersonalRecords` finds it: by the estimated 1RM, also on the chart of
+  // the heaviest set, or by reps when those are measured.
   record: boolean
-}
-
-// A set's value by `measure`, with the tie-break among equal values; null for
-// a set the measure cannot use (an e1RM above `domainConfig.e1rmMaxReps`).
-function measured(set: WorkoutSet, measure: StrengthMeasure): [number, number] | null {
-  switch (measure) {
-    case 'e1rm': {
-      const e1rm = estimateOneRepMax(set.weightKg, set.reps)
-      return e1rm === null || e1rm <= 0 ? null : [e1rm, set.reps]
-    }
-    case 'heaviest':
-      return [set.weightKg, set.reps]
-    case 'reps':
-      return [set.reps, set.weightKg]
-  }
 }
 
 // One point per workout that has a counted set of `exerciseId`, oldest first:
@@ -296,7 +294,7 @@ export function strengthHistory(input: {
   measure: StrengthMeasure
 }): StrengthPoint[] {
   const { exerciseId, measure } = input
-  const best = new Map<string, { set: WorkoutSet; value: [number, number] }>()
+  const best = new Map<string, { set: WorkoutSet; value: readonly [number, number] }>()
   for (const set of input.sets) {
     if (
       set.exerciseId !== exerciseId ||
@@ -310,14 +308,18 @@ export function strengthHistory(input: {
     const value = measured(set, measure)
     if (value === null) continue
     const current = best.get(set.workoutId)
-    if (
-      current === undefined ||
-      value[0] > current.value[0] ||
-      (value[0] === current.value[0] && value[1] > current.value[1])
-    ) {
+    if (current === undefined || beatsMeasured(value, current.value)) {
       best.set(set.workoutId, { set, value })
     }
   }
+  const byEstimate =
+    measure === 'heaviest'
+      ? new Set(
+          strengthHistory({ ...input, measure: 'e1rm' })
+            .filter(({ record }) => record)
+            .map(({ workoutId }) => workoutId),
+        )
+      : null
   let highest = -Infinity
   return input.workouts
     .filter((workout) => workout.deletedAt === null && best.has(workout.id))
@@ -326,7 +328,7 @@ export function strengthHistory(input: {
       const top = best.get(workout.id)
       if (top === undefined) return []
       const value = top.value[0]
-      const record = index > 0 && value > highest
+      const record = byEstimate?.has(workout.id) ?? (index > 0 && value > highest)
       highest = Math.max(highest, value)
       return [{ workoutId: workout.id, localDate: workout.localDate, set: top.set, value, record }]
     })
