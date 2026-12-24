@@ -290,7 +290,14 @@
     "targetMet": "今天达标",
     "energyOfTarget": "热量 {eaten} / {target} kcal",
     "energyEaten": "热量 {eaten} kcal",
-    "surplus": "盈余",
+    "energyVerdict": {
+      "toEat": "还差 <figure></figure> kcal",
+      "mayEat": "还可以吃 <figure></figure> kcal",
+      "surplus": "盈余 <figure></figure> kcal",
+      "belowMaintenance": "比维持少 <figure></figure> kcal",
+      "aboveMaintenance": "比维持多 <figure></figure> kcal",
+      "atMaintenance": "刚好维持"
+    },
     "setTargets": "设定每日目标",
     "meals": "餐食",
     "mealType": {

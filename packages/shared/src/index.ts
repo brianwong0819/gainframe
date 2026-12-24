@@ -171,7 +171,12 @@ export {
   proteinMet,
 } from './domain/food-check.ts'
 export { fullDays, mainMealCount } from './domain/full-days.ts'
-export { type EnergyBalance, energyBalance } from './domain/energy-balance.ts'
+export {
+  type EnergyBalance,
+  energyBalance,
+  type EnergyVerdict,
+  energyVerdict,
+} from './domain/energy-balance.ts'
 export {
   type EnergyCalibration,
   energyCalibration,
