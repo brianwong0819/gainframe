@@ -227,14 +227,18 @@
  * A control drawn smaller than a finger needs keeps its look and still takes
  * taps on --tap (44 px) each way, on an unseen layer around it. Neighbours
  * stand far enough apart that the layers do not overlap: the later one would
- * take the tap. A scrolling box cuts the layer off, so it pads for it.
+ * take the tap. A scrolling box cuts the layer off, so it pads for it. The layer
+ * lies behind the control's content, so a tap in a field's text still places
+ * the caret there.
  */
 @utility tap-area {
   position: relative;
+  isolation: isolate;
 
   &::after {
     content: '';
     position: absolute;
+    z-index: -1;
     top: 50%;
     left: 50%;
     width: max(100%, var(--tap));

@@ -90,6 +90,10 @@ function faults(page: Page): Promise<string[]> {
         found.add(`"${nameOf(control)}" is covered`)
         continue
       }
+      // The layer that widens a field's target must not cover its text.
+      if (control.matches('input, textarea') && document.elementFromPoint(x, y) !== control) {
+        found.add(`"${nameOf(control)}" does not take the caret where it is tapped`)
+      }
       const [width, height] = [run(1, 0), run(0, 1)]
       // Whole pixels are sampled, so a 44 px target may count one less.
       if (height < TAP - 1 || (width < TAP - 1 && box.height < CHART_COLUMN)) {
@@ -185,9 +189,10 @@ test('the workout in progress and the sheets keep them too', async ({ page }) =>
     if (inside !== undefined) await sheet.getByRole('button', { name: inside }).click()
     await check(`${path} ${String(button)} ${inside ?? ''}`)
   }
-  // The sample ends with today's weigh-in, so its button changes it.
-  await inSheet('/', /^修改$/)
-  await inSheet('/', /^修改$/, '加体脂率、骨骼肌量')
+  // The sample has today's weigh-in from the hour it is made at.
+  const weighIn = /^(记体重|修改)$/
+  await inSheet('/', weighIn)
+  await inSheet('/', weighIn, '加体脂率、骨骼肌量')
   await inSheet('/food', '修改每日目标')
   await inSheet('/food', '修改每日目标', '帮我算')
   await inSheet('/workout/templates', /^上下肢四分化/)

@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-125 · 2026-12-24 · ui · The layer that widens a tap target covered a text field
+- **What happened:** `tap-area` (M7-27) on the label around the plan's name field took every tap in the field. The tap still focused it through the label, so nothing looked wrong, but it no longer placed the caret or selected text. Found by the code review before merging.
+- **Root cause:** the layer was drawn over the control's content, and the new test asked only whether a tap reached the control, not which part of it.
+- **Fix:** PR #446; the layer lies behind the content (`z-index: -1` in an isolated control).
+- **Prevention:** `e2e/page-layout.spec.ts` fails when the middle of a field is not the field itself.
+- **Status:** guarded
+
 ### L-124 · 2026-12-24 · ui · A changed dock class made a passing layout test fail
 - **What happened:** the workout dock moved from `.screen-dock` to `.screen-dock-band` (M1-30), and CI's layout-shift test failed on iPhone SE: it reads a dock's place on the screen, but knew only the old class, so the page's own scroll counted as a move.
 - **Root cause:** the test names a class of the app. The full local run was on a phone where the page does not scroll, and the later run on the small one left this spec out.
