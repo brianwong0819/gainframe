@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import { domainConfig } from '../config.ts'
 import { localDateSchema } from '../schemas/row.ts'
-import { energyCalibration } from './energy-calibration.ts'
+import { targetRate, weeklyRate } from './body-weight.ts'
+import { energyCalibration, weightRate } from './energy-calibration.ts'
 import { addDays } from './nutrition.ts'
 
 const { days: DAYS, stepKcal } = domainConfig.energyCalibration
@@ -50,6 +51,18 @@ describe('energyCalibration', () => {
   it('says nothing while the rate is on target', () => {
     // 0.25 kg a week is about 0.35% of 70 kg.
     expect(energyCalibration({ ...input, weights: weights(0.25) })).toBeNull()
+  })
+
+  it('says nothing while the weekly rate the weight cards show is on target', () => {
+    // Two fast weeks, then one at the planned pace: the trend is still too
+    // fast, but the latest weekly change is not.
+    const settled = Array.from({ length: DAYS }, (_, index) => ({
+      localDate: addDays(today, index + 1 - DAYS),
+      weightKg: index < 11 ? 70 + index * 0.1 : 71 + (index - 10) * 0.03,
+    }))
+    expect(weeklyRate(settled)?.pctPerWeek).toBeLessThan(targetRate('bulk').max)
+    expect(weightRate(settled)?.pctPerWeek).toBeGreaterThan(targetRate('bulk').max)
+    expect(energyCalibration({ ...input, weights: settled })).toBeNull()
   })
 
   it('suggests one step less when a bulk gains too fast', () => {

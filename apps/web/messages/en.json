@@ -7,8 +7,7 @@
   },
   "today": {
     "title": "Today",
-    "empty": "No finished workout yet. After your first one, this week and your latest records show here.",
-    "records": "Latest records",
+    "empty": "No finished workout yet. After your first one, Progress shows your strength and volume.",
     "lowMuscle": {
       "heading": "Training volume",
       "title": "{muscle} is under-trained",
@@ -20,7 +19,11 @@
       "planEnough": "At {days, plural, one {# day} other {# days}} a week your plan already has {sets} sets for {muscle}, which is enough. Follow the plan to bring the volume up."
     },
     "weeklyReport": {
-      "heading": "Last week · {from}–{to}",
+      "title": "Last week",
+      "rowWorkouts": "{count, plural, one {# workout} other {# workouts}}",
+      "rowOnTarget": "{days} days on target",
+      "rowLogged": "{count, plural, one {# day} other {# days}} logged",
+      "span": "{from}–{to}",
       "workouts": "Workouts",
       "workoutsUnit": "",
       "onTarget": "Days on target",
@@ -29,7 +32,8 @@
       "weight": "Weight change",
       "noWeight": "—",
       "aiTag": "AI",
-      "dismiss": "Hide until next week"
+      "past": "Past reports",
+      "close": "Close"
     }
   },
   "workout": {
@@ -867,8 +871,8 @@
     "itemCount": "{count, plural, one {# item} other {# items}}",
     "protein": "{value} g protein",
     "kcal": "{value} kcal",
-    "reaches": "After logging, {past, select, true {this day's} other {today's}} protein is {value} / {target} g, on target.",
-    "short": "After logging, {past, select, true {this day's} other {today's}} protein is {value} / {target} g, {gap} g to go.",
+    "reaches": "After logging, {past, select, true {protein on {day}} other {today's protein}} is {value} / {target} g, on target.",
+    "short": "After logging, {past, select, true {protein on {day}} other {today's protein}} is {value} / {target} g, {gap} g to go.",
     "modelFigures": "AI figures",
     "labelFigures": "Pack label",
     "remove": "Remove {name}",
@@ -1105,6 +1109,7 @@
     "needMore": "{count, plural, one {Weigh in # more day} other {Weigh in # more days}} to see your 7-day average.",
     "noRate": "The weekly change needs a weigh-in last week too.",
     "rate": "{rate} a week",
+    "rateKg": "{rate} kg a week",
     "targetRate": "target {min} to {max} kg",
     "status": {
       "onTarget": "On target",
@@ -1112,9 +1117,6 @@
       "tooFast": "Too fast",
       "offTarget": "Off target"
     },
-    "today": "Today {weight} kg",
-    "notToday": "Not weighed today",
-    "trend": "Trend",
     "log": "Log weight",
     "edit": "Change"
   },
@@ -1144,6 +1146,7 @@
   },
   "measurements": {
     "heading": "Measurements",
+    "showSites": "{count, plural, one {# measurement} other {# measurements}}",
     "versusLastHeading": "vs last time",
     "empty": "Measure your arms, chest or waist with a tape and log them here to see how much each one grows.",
     "log": "Log measurements",
@@ -1183,6 +1186,11 @@
     "confirmDelete": "Tap again to delete"
   },
   "progress": {
+    "sections": {
+      "body": "Body",
+      "training": "Training",
+      "food": "Food"
+    },
     "title": "Progress",
     "weight": {
       "title": "Weight and measurements",
@@ -1312,7 +1320,6 @@
         },
         "lighterWeek": {
           "title": "Take a lighter week",
-          "start": "Start a lighter week",
           "high": "{muscle} averaged {sets} sets a week over the last {weeks} weeks, above {high}, where more sets add little. For {days} days do {percent}% of the sets of every exercise at the same weight; it ends by itself.",
           "enough": "{muscle} averaged {sets} sets a week over the last {weeks} weeks, which is enough, yet the lift has not moved: most likely fatigue. For {days} days do {percent}% of the sets of every exercise at the same weight; it ends by itself.",
           "enoughNoMuscle": "The lift has not moved for weeks: most likely fatigue. For {days} days do {percent}% of the sets of every exercise at the same weight; it ends by itself."
@@ -2014,6 +2021,15 @@
     "filled": "filled this in from the lookup. Check it before saving.",
     "filledUnsure": "is not sure what this exercise is. Check each field before saving."
   },
+  "reports": {
+    "title": "Weekly reports",
+    "rowHint": "How each week went, newest first",
+    "signedOut": "Once you sign in, each Monday morning sums up the week before: workouts, days on target and weight change.",
+    "signIn": "Sign in",
+    "noTargets": "Set your daily protein and energy targets first. Each Monday morning then sums up the week before.",
+    "setTargets": "Set targets",
+    "first": "Each week gets a report once it is over. Log one workout or one meal this week, and the first report comes on {date}."
+  },
   "known": {
     "title": "What it knows about you",
     "intro": "Worked out from your own log, with no AI. The more you log, the better it knows.",
@@ -2114,6 +2130,11 @@
     "rowHint": "Habits and figures worked out from your log"
   },
   "lighterWeek": {
+    "open": "Take a lighter week",
+    "openDetail": "{days} days, half the sets",
+    "when": "For when you feel worn out, sleep badly, or the same weights keep getting harder: train lighter for a week, recover, then go back to your plan.",
+    "start": "Start a lighter week",
+    "close": "Close",
     "heading": "Lighter week",
     "rule": "Half the sets of every exercise, same weight",
     "until": "Until {date}, then your plan goes back to normal by itself.",
@@ -2144,6 +2165,11 @@
       "within": "Ahead of {share} of powerlifters ({band}, your age group)",
       "below": "An estimated 1RM of {e1rm} passes {share} of powerlifters ({band}, your age group)",
       "above": "Ahead of over {share} of powerlifters ({band}, your age group)"
+    },
+    "place": {
+      "within": "Ahead of {share}",
+      "below": "Under {share}",
+      "above": "Over {share}"
     },
     "needs": "Add your {missing} to see where you stand among powerlifters.",
     "need": {

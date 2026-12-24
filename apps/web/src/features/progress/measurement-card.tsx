@@ -7,11 +7,12 @@ import {
   type SiteHistory,
 } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 
 import { db } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 import { formatShortDay } from '@/features/history/dates'
+import { Chevron } from '@/ui/chevron'
 import { Pressable } from '@/ui/pressable'
 import { Sparkline } from '@/ui/sparkline'
 
@@ -26,27 +27,36 @@ const readMeasurements = () => db.bodyMeasurements.toArray()
  * Body circumferences on the Progress page and the weight page ("Body
  * measurements" in docs/design-system.md): a row per measured site with its
  * trend line, the latest value and the change against the measurement before; a row opens the
- * site's chart, and the button opens the sheet that logs new ones.
+ * site's chart, and the button opens the sheet that logs new ones. On the
+ * Progress page `summary` leads the card once something has been measured, and
+ * the rows stay folded until they are asked for or something is logged.
  */
-export function MeasurementCard({ today }: { today: LocalDate }) {
+export function MeasurementCard({ today, summary }: { today: LocalDate; summary?: ReactNode }) {
   const t = useTranslations('measurements')
   const [measuring, setMeasuring] = useState(false)
+  const [expanded, setExpanded] = useState(false)
   const [site, setSite] = useState<{ name: BodySite; open: boolean } | null>(null)
   const rows = useLiveQuery(readMeasurements)
   if (rows === undefined) return null
 
   const history = measurementHistory(rows)
   const opened = history.find((entry) => entry.site === site?.name)
+  const summarised = summary !== undefined && history.length > 0
+  const folded = summarised && !expanded
 
   return (
     <section className="flex flex-col rounded-group bg-surface p-16">
-      <div className="flex justify-between gap-12 pb-8 text-label text-ink-2">
-        <h2>{t('heading')}</h2>
-        {history.length > 0 && <span>{t('versusLastHeading')}</span>}
-      </div>
-      {history.length === 0 ? (
-        <p className="pb-16 text-body text-ink-2">{t('empty')}</p>
-      ) : (
+      {summarised && summary}
+      {!folded && (
+        <div
+          className={`flex justify-between gap-12 pb-8 text-label text-ink-2 ${summarised ? 'mt-12 border-t border-line pt-12' : ''}`}
+        >
+          <h2>{t('heading')}</h2>
+          {history.length > 0 && <span>{t('versusLastHeading')}</span>}
+        </div>
+      )}
+      {history.length === 0 && <p className="pb-16 text-body text-ink-2">{t('empty')}</p>}
+      {history.length > 0 && !folded && (
         <ul className="pb-12">
           {history.map((entry) => (
             <SiteRow
@@ -59,14 +69,37 @@ export function MeasurementCard({ today }: { today: LocalDate }) {
           ))}
         </ul>
       )}
-      <Pressable
-        onClick={() => {
-          setMeasuring(true)
-        }}
-        className="rounded-full bg-sunk px-16 py-12 text-body font-semibold text-ink"
+      <div
+        className={
+          folded
+            ? 'mt-12 flex items-center justify-between gap-12 border-t border-line pt-12'
+            : 'flex flex-col'
+        }
       >
-        {t('log')}
-      </Pressable>
+        {folded && (
+          <h2 className="min-w-0 flex-1">
+            <Pressable
+              onClick={() => {
+                setExpanded(true)
+              }}
+              className="flex w-full items-center gap-4 py-12 text-left text-body font-medium text-ink-2"
+            >
+              {t('showSites', { count: history.length })}
+              <Chevron direction="right" />
+            </Pressable>
+          </h2>
+        )}
+        <Pressable
+          onClick={() => {
+            // What is logged now shows in its row, so the rows open with it.
+            setExpanded(true)
+            setMeasuring(true)
+          }}
+          className="shrink-0 rounded-full bg-sunk px-16 py-12 text-body font-semibold text-ink"
+        >
+          {t('log')}
+        </Pressable>
+      </div>
       <MeasureSheet
         open={measuring}
         onClose={() => {

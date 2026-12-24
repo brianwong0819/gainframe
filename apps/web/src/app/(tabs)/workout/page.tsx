@@ -1,16 +1,18 @@
 'use client'
 
-import { BUILT_IN_EXERCISES, summarizeWeek } from '@gainframe/shared'
+import { BUILT_IN_EXERCISES, domainConfig, summarizeWeek } from '@gainframe/shared'
 import { useTranslations } from 'next-intl'
+import { useState } from 'react'
 
 import { db, planStore } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 import { countHistory } from '@/db/workout-history'
 import { LighterWeekCard } from '@/features/workout/lighter-week-card'
+import { LighterWeekSheet } from '@/features/workout/lighter-week-sheet'
 import { NextWorkout, useWorkoutOverview } from '@/features/workout/next-workout'
 import { WeekCard } from '@/features/workout/week-card'
 import { Chevron } from '@/ui/chevron'
-import { PressableLink } from '@/ui/pressable'
+import { Pressable, PressableLink } from '@/ui/pressable'
 
 import { TabScreen } from '../tab-screen'
 
@@ -22,9 +24,11 @@ const linkDetailClass = 'flex min-w-0 items-center gap-8 text-label text-ink-3'
 
 export default function WorkoutPage() {
   const t = useTranslations('workout')
+  const tLighterWeek = useTranslations('lighterWeek')
   const overview = useWorkoutOverview()
   const activePlan = useLiveQuery(loadActivePlan)
   const finished = useLiveQuery(countFinished)
+  const [startingLighterWeek, setStartingLighterWeek] = useState(false)
 
   if (overview === undefined) return <TabScreen title={t('title')} />
   const { active, history, today, lighterWeek } = overview
@@ -75,7 +79,30 @@ export default function WorkoutPage() {
             <Chevron direction="right" />
           </span>
         </PressableLink>
+        {/* The card above takes over while a lighter week runs. */}
+        {history.length > 0 && lighterWeek === null && (
+          <Pressable
+            onClick={() => {
+              setStartingLighterWeek(true)
+            }}
+            className={`${linkRowClass} border-t border-line text-left`}
+          >
+            <span className="shrink-0 text-body text-ink">{tLighterWeek('open')}</span>
+            <span className={linkDetailClass}>
+              <span className="truncate">
+                {tLighterWeek('openDetail', { days: domainConfig.lighterWeek.days })}
+              </span>
+              <Chevron direction="right" />
+            </span>
+          </Pressable>
+        )}
       </nav>
+      <LighterWeekSheet
+        open={startingLighterWeek}
+        onClose={() => {
+          setStartingLighterWeek(false)
+        }}
+      />
     </TabScreen>
   )
 }

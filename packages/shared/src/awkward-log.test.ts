@@ -137,6 +137,42 @@ describe('last time and the sets it prefills', () => {
   )
 
   check(
+    ['trainedThroughBreak'],
+    'finds no break of an exercise its own workouts were trained through',
+    () => {
+      for (const { key, id } of exercises) {
+        for (const day of days) {
+          const done = performances(awkwardLog(addDays(day, -1)), id, day)
+          const own = [day, ...done.map(({ localDate }) => localDate)]
+          expect(shared.trainedThroughBreak(own, own), `${key} on ${day}`).toBe(false)
+        }
+      }
+    },
+  )
+
+  check(
+    ['slotTurns', 'setsOfTurn'],
+    'compares the heavy bench with the heavy one and the light with the light one',
+    () => {
+      const { slots, sets } = all
+      const bench = slots.filter(({ exerciseId }) => exerciseId === AWKWARD.bench)
+      const heavyIds = new Set(bench.filter(({ position }) => position === 0).map(({ id }) => id))
+      const working = withoutWarmUps(sets.filter(({ exerciseId }) => exerciseId === AWKWARD.bench))
+      const [heavy, light] = [0, 1].map((turn) =>
+        shared.setsOfTurn({ slots: bench, sets: working, turn, turns: 2 }),
+      )
+      expect(heavy).toEqual(working.filter((set) => heavyIds.has(set.workoutExerciseId)))
+      expect(light).toEqual(working.filter((set) => !heavyIds.has(set.workoutExerciseId)))
+      expect(light).not.toEqual([])
+      // Every other exercise has one turn, the pushdown split by a swap too.
+      const turns = shared.slotTurns(slots, sets)
+      for (const { id, exerciseId } of slots) {
+        if (exerciseId !== AWKWARD.bench) expect(turns.get(id), exerciseId).toBe(0)
+      }
+    },
+  )
+
+  check(
     ['nextSetValues', 'nextTimedValues', 'setsTakingWeight', 'setsFollowingWeight'],
     'starts the planned sets from the working sets of last time',
     () => {
@@ -562,24 +598,13 @@ describe('the history', () => {
     },
   )
 
-  check(
-    ['recentRecords', 'bestSets'],
-    'shows the latest record and the best set of each exercise once',
-    () => {
-      const best = shared.bestSets(all.sets)
-      for (const { workout, set } of shared.recentRecords(entries, Infinity)) {
-        const exercise = entries
-          .find((entry) => entry.workout.id === workout.id)
-          ?.summary.exercises.filter(({ slot }) => slot.exerciseId === set.exerciseId)
-        const last = exercise?.flatMap(({ records }) => records).at(-1)
-        expect(set).toEqual(last?.set)
-      }
-      for (const { key, id } of loaded) {
-        const mine = all.sets.filter(({ exerciseId }) => exerciseId === id)
-        expect(best.get(id)?.weightKg, key).toBe(topKg(mine))
-      }
-    },
-  )
+  check(['bestSets'], 'shows the best set of each exercise once', () => {
+    const best = shared.bestSets(all.sets)
+    for (const { key, id } of loaded) {
+      const mine = all.sets.filter(({ exerciseId }) => exerciseId === id)
+      expect(best.get(id)?.weightKg, key).toBe(topKg(mine))
+    }
+  })
 
   check(
     ['compareSummaries'],
@@ -732,12 +757,26 @@ describe('the history', () => {
   )
 
   check(
-    ['nextPlanDay', 'lastOfPlanDay', 'planItemsFromWorkout', 'swapCandidates', 'cardioEnergy'],
+    [
+      'nextPlanDay',
+      'onlyWarmedUp',
+      'lastOfPlanDay',
+      'planItemsFromWorkout',
+      'swapCandidates',
+      'cardioEnergy',
+    ],
     'gives the next workout, a plan and a swap from what was done',
     () => {
       const [day] = all.planDays
-      expect(shared.nextPlanDay(all.planDays, all.workouts)).toEqual(day)
-      expect(shared.lastOfPlanDay(entries, day?.id ?? '')?.workout.localDate).toBe(YESTERDAY)
+      if (day === undefined) expect.fail('No plan day')
+      // Yesterday's workout was given up after its warm-up, so its day is still due.
+      const givenUp = { ...day, id: 'given up', position: 1 }
+      const later = { ...day, id: 'later', position: 2 }
+      const workouts = all.workouts.map((workout) =>
+        workout.localDate === YESTERDAY ? { ...workout, planDayId: givenUp.id } : workout,
+      )
+      expect(shared.nextPlanDay([day, givenUp, later], workouts, all.sets)).toBe(givenUp)
+      expect(shared.lastOfPlanDay(entries, day.id)?.workout.localDate).toBe(addDays(TODAY, -2))
       for (const { id } of all.workouts) {
         const slots = all.slots.filter(({ workoutId }) => workoutId === id)
         const own = all.sets.filter(({ workoutId }) => workoutId === id)
@@ -947,10 +986,19 @@ describe('the list of rules', () => {
   const notRules: readonly (keyof typeof shared)[] = [
     // Dates, times, units and steppers.
     ...(['addDays', 'daysBetween', 'weekDates', 'toLocalDate', 'localHour', 'instantAt'] as const),
-    ...(['dateFormat', 'reportWeekStart', 'toKg', 'fromKg', 'displayWeight'] as const),
+    ...([
+      'dateFormat',
+      'reportDate',
+      'reportWeekStart',
+      'toKg',
+      'fromKg',
+      'displayWeight',
+    ] as const),
     ...(['stepToGrid', 'formatClock', 'clockDigits', 'parseClock', 'stepClock'] as const),
     ...(['distanceUnitFor', 'fromMeters', 'toMeters', 'stepDistance', 'stepLevel'] as const),
     ...(['stepCardioExtra', 'parseCardioExtra', 'nextStepChoice'] as const),
+    // Food table ids.
+    ...(['currentEntryId', 'entryIdsOf'] as const),
     // Settings, targets and a user's stored choices.
     ...(['weightStepFor', 'latestWeightSteps', 'latestProgressionSetting'] as const),
     ...(['latestBarWeights', 'exerciseBar', 'availablePlates', 'platesPerSide'] as const),

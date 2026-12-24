@@ -120,6 +120,8 @@ async function openApp(page: Page) {
 }
 
 const standingOf = (page: Page) => page.locator('section').filter({ hasText: '和力量举选手比' })
+// On Progress it is the foot of the strength card (M7-18).
+const placesOf = (page: Page) => page.getByRole('region', { name: '和力量举选手比' })
 
 test('the standing asks for what is missing, then places the lift in its group', async ({
   page,
@@ -174,4 +176,46 @@ test('the chart shows the place among powerlifters over time', async ({ page }) 
   await expect(chart).not.toContainText('以来')
   const recent = page.getByRole('listitem').filter({ hasText: '50 kg × 5' })
   await expect(recent).toContainText('<5')
+})
+
+// M8-04: the comparison is found from the Progress page, not only on the page
+// of each lift.
+test('the sample leads from Today to the full comparison by taps', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: '看示例数据' }).click()
+  await expect(page.getByTestId('demo-notice')).toBeVisible()
+  await page.getByRole('link', { name: /^进度/ }).click()
+  await expect(page.getByRole('heading', { name: '进度', level: 1 })).toBeVisible()
+  const card = placesOf(page)
+  await expect(card.getByRole('listitem')).toHaveText([/^杠铃深蹲/, /^杠铃卧推/])
+  await card.getByRole('link', { name: /^杠铃卧推\s*(超过|不到) \d+%/ }).click()
+  await expect(page.getByRole('heading', { name: '杠铃卧推', level: 1 })).toBeVisible()
+  await expect(standingOf(page)).toContainText('同组：')
+})
+
+test('Progress asks once for what is missing, and a weigh-in there brings the places', async ({
+  page,
+}) => {
+  await openApp(page)
+  await page.goto('/progress')
+  await expect(page.getByRole('heading', { name: '进度', level: 1 })).toBeVisible()
+  await expect(page.getByRole('link', { name: /卧推/ })).toHaveCount(0)
+  await expect(placesOf(page)).toHaveCount(0)
+
+  await putBench(page, 2, 70)
+  await page.reload()
+  await expect(placesOf(page)).toContainText('补上性别、出生年份、最近 14 天的体重')
+  await expect(placesOf(page).getByRole('link', { name: '去填' })).toHaveAttribute(
+    'href',
+    '/food#targets',
+  )
+
+  // A weigh-in too old to compare with: only the weight is asked for.
+  await putBody(page, 20)
+  await page.reload()
+  await expect(placesOf(page)).toContainText('补上最近 14 天的体重')
+  await placesOf(page).getByRole('button', { name: '去记体重' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: /^记下/ }).click()
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(placesOf(page).getByRole('link')).toHaveText(/^杠铃卧推超过 \d+%$/)
 })

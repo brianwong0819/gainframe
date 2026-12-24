@@ -1,13 +1,9 @@
 import {
   adjustRestEnd,
-  bestWeightKg,
   BUILT_IN_EXERCISES,
   type BuiltInExercise,
-  type DatedPerformance,
   defaultRepRange,
-  domainConfig,
   easeBack,
-  easeBackHistory,
   type Equipment,
   type Exercise,
   exerciseBar,
@@ -22,8 +18,6 @@ import {
   moveItem,
   nextSetValues,
   nextTimedValues,
-  performancesSinceBreak,
-  previousPerformance,
   type Progression,
   progressedSets,
   progressionFor,
@@ -51,6 +45,7 @@ import {
   type WorkoutSet,
 } from '@gainframe/shared'
 
+import { type ExerciseHistory, exerciseHistory, ONLY_TURN, turnToday } from './exercise-history'
 import { restResolver } from './exercise-rest'
 import { createProgressionSettingStore } from './progression-settings'
 import type { Repositories } from './repositories'
@@ -60,8 +55,9 @@ import { createBarWeightStore } from './bar-weights'
 import { createWeightUnitStore } from './weight-units'
 
 // One exercise slot of the active workout, as the screen shows it: its live sets
-// in order, last time's completed sets of the same exercise, the heaviest
-// weight of the exercise in earlier workouts (null if none), the completed
+// in order, last time's completed sets of the same exercise (of the same turn
+// when the workout has it twice, `setsOfTurn`), the heaviest weight of the
+// exercise in earlier workouts (null if none), the completed
 // sets of earlier workouts, which a set must beat to be a record, what
 // earlier workouts suggest for today's sets (`progressionFor`), and the warm-up
 // sets to offer (`warmUpOffer`).
@@ -73,19 +69,6 @@ export interface SlotState {
   earlier: WorkoutSet[]
   progression: Progression | null
   warmUps: WarmUpValues[]
-}
-
-// `performances` are the exercise's completed sets in its latest workouts
-// before this one, the latest first, and `regular` those since its last break
-// that were not in a lighter week (or added weight in it), which the progression rule reads.
-// `previous` is the first of `regular`, so half the sets are never taken for
-// the usual ones; without any it is the latest performance.
-interface ExerciseHistory {
-  previous: WorkoutSet[]
-  performances: DatedPerformance[]
-  regular: DatedPerformance[]
-  bestKg: number | null
-  earlier: WorkoutSet[]
 }
 
 const builtIns = new Map(BUILT_IN_EXERCISES.map((exercise) => [exercise.id, exercise]))
@@ -185,46 +168,6 @@ export function createWorkoutSession(
 
   const isLighter = async (day: LocalDate) => inLighterWeek(await db.lighterWeeks.toArray(), day)
 
-  // The completed sets of an exercise in its latest workouts and its best
-  // weight, from the workouts other than `workout` that started before it.
-  async function exerciseHistory(exerciseId: string, workout: Workout): Promise<ExerciseHistory> {
-    const sets = await db.workoutSets.where('exerciseId').equals(exerciseId).filter(live).toArray()
-    const workoutIds = [...new Set(sets.map((set) => set.workoutId))]
-    const workouts = (await db.workouts.bulkGet(workoutIds))
-      .filter((other) => other !== undefined)
-      .filter((other) => other.id !== workout.id && other.startedAt < workout.startedAt)
-    const earlierIds = new Set(workouts.map((other) => other.id))
-    const earlier = sets.filter((set) => earlierIds.has(set.workoutId) && set.completedAt !== null)
-    const performances: DatedPerformance[] = []
-    const lighterWeeks = await db.lighterWeeks.toArray()
-    const isRegular = ({ localDate }: DatedPerformance) => !inLighterWeek(lighterWeeks, localDate)
-    let before = workout.startedAt
-    const { missedWorkouts, topWorkoutsMax } = domainConfig.progression
-    const count = Math.max(missedWorkouts, topWorkoutsMax, easeBackHistory())
-    while (performances.filter(isRegular).length < count) {
-      const performance = previousPerformance({ exerciseId, before, workouts, sets })
-      const from = workouts.find(({ id }) => id === performance[0]?.workoutId)
-      if (from === undefined) break
-      performances.push({ localDate: from.localDate, sets: performance })
-      before = from.startedAt
-    }
-    const since = performancesSinceBreak(performances, workout.localDate)
-    const regular = since.filter(isRegular)
-    // More weight than before in a lighter week is the new weight.
-    const [latest] = since
-    if (latest !== undefined && latest !== regular[0] && regular[0] !== undefined) {
-      const top = ({ sets }: DatedPerformance) => bestWeightKg(withoutWarmUps(sets)) ?? 0
-      if (top(latest) > top(regular[0])) regular.unshift(latest)
-    }
-    return {
-      previous: [...((regular[0] ?? performances[0])?.sets ?? [])],
-      performances,
-      regular,
-      bestKg: bestWeightKg(earlier),
-      earlier,
-    }
-  }
-
   // What a slot's earlier workouts suggest for its sets today, in the
   // exercise's unit and with the user's weight step for its equipment. The
   // user's setting turns off adding weight, not the lighter start after a break.
@@ -244,7 +187,9 @@ export function createWorkoutSession(
       step: weightStepFor(equipment, unit, await weightSteps.all()),
       unit,
     }
-    const back = easeBack({ ...exercise, performances: history.performances, today })
+    const back = history.trainedThrough
+      ? null
+      : easeBack({ ...exercise, performances: history.performances, today })
     // The climb back waits during the week; only a first workout after the
     // break still starts lighter.
     if (await isLighter(today)) return back?.workout === 1 ? back : null
@@ -321,7 +266,7 @@ export function createWorkoutSession(
     return repos.workoutSets.update(set.id, { weightKg })
   }
 
-  // A set starts from last time's, after the progression: one step heavier
+  // A set starts from last time's of the same turn, after the progression: one step heavier
   // at the bottom of the rep range when every working set reached the top in
   // enough workouts in a row, or with more reps for a bodyweight exercise;
   // lighter after a break (`easeBack`);
@@ -330,7 +275,12 @@ export function createWorkoutSession(
   // A timed or cardio set starts from `nextTimedValues` instead.
   async function createSet(slot: WorkoutExercise, workout: Workout): Promise<WorkoutSet> {
     const all = await slotSets(slot.id)
-    const history = await exerciseHistory(slot.exerciseId, workout)
+    const history = await exerciseHistory(
+      db,
+      slot.exerciseId,
+      workout,
+      turnToday(slot, await allSlots(workout.id), await workoutSets(workout.id)),
+    )
     const { logType } = await exerciseFacts(slot.exerciseId)
     const slotFields = {
       workoutExerciseId: slot.id,
@@ -407,6 +357,15 @@ export function createWorkoutSession(
     return db.workoutExercises.where('workoutId').equals(workoutId).filter(live).toArray()
   }
 
+  // All slots and sets of the workout, deleted ones included.
+  async function allSlots(workoutId: string): Promise<WorkoutExercise[]> {
+    return db.workoutExercises.where('workoutId').equals(workoutId).toArray()
+  }
+
+  async function workoutSets(workoutId: string): Promise<WorkoutSet[]> {
+    return db.workoutSets.where('workoutId').equals(workoutId).toArray()
+  }
+
   async function clearRest(workout: Workout): Promise<Workout> {
     if (workout.restStartedAt === null) return workout
     return repos.workouts.update(workout.id, noRest)
@@ -420,14 +379,17 @@ export function createWorkoutSession(
       const workout = await findActive()
       if (workout === undefined) return null
       const slots = await orderedSlots(workout.id)
-      const allSets = await db.workoutSets.where('workoutId').equals(workout.id).toArray()
+      const allSets = await workoutSets(workout.id)
+      const everySlot = await allSlots(workout.id)
       const offers = await warmUpOffers(slots)
       const histories = new Map<string, ExerciseHistory>()
       const states: SlotState[] = []
       for (const [index, { slot, sets }] of slots.entries()) {
+        const today = turnToday(slot, everySlot, allSets)
+        const key = `${slot.exerciseId} ${String(today.turn)}`
         const history =
-          histories.get(slot.exerciseId) ?? (await exerciseHistory(slot.exerciseId, workout))
-        histories.set(slot.exerciseId, history)
+          histories.get(key) ?? (await exerciseHistory(db, slot.exerciseId, workout, today))
+        histories.set(key, history)
         const round = firstRound(allSets.filter((set) => set.workoutExerciseId === slot.id))
         states.push({
           slot,
@@ -480,8 +442,12 @@ export function createWorkoutSession(
           ...noRest,
         })
         const lighter = await isLighter(workout.localDate)
-        const ordered = items.toSorted((a, b) => a.position - b.position)
-        for (const [position, item] of ordered.entries()) {
+        // Every slot before any set: a set's prefill depends on how many slots
+        // its exercise has.
+        const planned: { slot: WorkoutExercise; sets: number }[] = []
+        for (const [position, item] of items
+          .toSorted((a, b) => a.position - b.position)
+          .entries()) {
           const slot = await repos.workoutExercises.create({
             workoutId: workout.id,
             exerciseId: item.exerciseId,
@@ -493,7 +459,12 @@ export function createWorkoutSession(
             restS: item.restS,
             planNote: item.note,
           })
-          const sets = lighter ? lighterSets(item.targetSets) : item.targetSets
+          planned.push({
+            slot,
+            sets: lighter ? lighterSets(item.targetSets) : item.targetSets,
+          })
+        }
+        for (const { slot, sets } of planned) {
           for (let n = 0; n < sets; n += 1) await createSet(slot, workout)
         }
         return workout
@@ -762,7 +733,7 @@ export function createWorkoutSession(
       })
       const options: SwapOption[] = []
       for (const candidate of offered) {
-        const { previous } = await exerciseHistory(candidate.id, workout)
+        const { previous } = await exerciseHistory(db, candidate.id, workout, ONLY_TURN)
         const last = previous.find(({ kind }) => kind !== 'warmup') ?? null
         options.push({ exercise: candidate, last })
       }
@@ -895,7 +866,17 @@ export function createWorkoutSession(
           const { supersetGroup } = swap.slot
           await repos.workoutExercises.update(swap.slot.id, { position: place, supersetGroup })
         }
-        for (const set of swap.sets) await repos.workoutSets.create({ ...set, workoutExerciseId })
+        // Sets put on a slot made anew start at the old slot's first round, so a
+        // set deleted before the swap does not make it look split (`firstRound`).
+        const start = firstRound(await slotSets(swap.slot.id))
+        const shift = swap.slotRemoved ? (swap.sets[0]?.position ?? start) - start : 0
+        for (const set of swap.sets) {
+          await repos.workoutSets.create({
+            ...set,
+            workoutExerciseId,
+            position: set.position - shift,
+          })
+        }
         for (const { fromId, toId, shift } of swap.splitSlots) {
           for (const { id, position } of (await slotSets(toId)).filter(live)) {
             await repos.workoutSets.update(id, {

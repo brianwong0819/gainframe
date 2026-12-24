@@ -1,4 +1,5 @@
 import {
+  currentEntryId,
   type FoodEstimateRequest,
   type FoodTableEntry,
   resolveEstimate,
@@ -31,7 +32,7 @@ const ENTRIES: ReadonlyMap<string, FoodTableEntry> = new Map(
 export function baselineTotals(entryIds: readonly string[]): Truth {
   return entryIds.reduce(
     (sum, id) => {
-      const entry = ENTRIES.get(id)
+      const entry = ENTRIES.get(currentEntryId(id))
       if (entry === undefined) throw new Error(`Unknown food table id in labels: ${id}`)
       return {
         proteinG: sum.proteinG + (entry.proteinPer100G * entry.servingG) / 100,

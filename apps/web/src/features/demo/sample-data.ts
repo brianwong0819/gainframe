@@ -44,8 +44,8 @@ import type { Locale } from '../../i18n/locale'
 // The sample data a stranger can load on an empty device (M7-01): eight weeks
 // of a beginner on the full-body template, three workouts a week with double
 // progression, the bench press flat for the last four weeks, three meals and
-// a snack a day of local food, a weigh-in six mornings a week, last week's
-// report and the bench press plateau analysis. Dates count back from the day
+// a snack a day of local food, a weigh-in six mornings a week, a report
+// for each full week and the bench press plateau analysis. Dates count back from the day
 // it is loaded, so the data is always recent. The report and analysis figures
 // come from the same rules the server runs over these rows; only their
 // wording is stored in advance, so loading the sample never calls a model.
@@ -434,19 +434,19 @@ export function demoData({
   }
   const stamp = now.getTime()
 
-  const weekStart = reportWeekStart(today)
-  const weekEnd = addDays(weekStart, 6)
-  const weekly: WeeklySummaryRow = {
-    ...row(stamp),
-    weekStart,
-    snapshot: weeklySnapshot({
+  // One report for each full week of the log, last week's first; only that one
+  // has text.
+  const entries = summarizeHistory({
+    workouts,
+    slots: workoutExercises,
+    sets: workoutSets,
+    load: loadRules([]),
+  })
+  const weekSnapshot = (weekStart: LocalDate) => {
+    const weekEnd = addDays(weekStart, 6)
+    return weeklySnapshot({
       weekStart,
-      entries: summarizeHistory({
-        workouts,
-        slots: workoutExercises,
-        sets: workoutSets,
-        load: loadRules([]),
-      }),
+      entries,
       workouts,
       sets: workoutSets,
       muscles: log.muscles,
@@ -454,10 +454,22 @@ export function demoData({
       foodDays: foodDays(weekStart, weekEnd),
       targets: targetsOn(weekEnd),
       phase: profile.phase,
-    }),
-    report: SAMPLE_REPORT,
-    model: null,
-    promptVersion: null,
+    })
+  }
+  const lastWeek = reportWeekStart(today)
+  const lastSnapshot = weekSnapshot(lastWeek)
+  const report = { ...row(stamp), report: null, model: null, promptVersion: null }
+  const weeklySummaries: WeeklySummaryRow[] = [
+    { ...report, weekStart: lastWeek, snapshot: lastSnapshot, report: SAMPLE_REPORT },
+  ]
+  const logStart = addDays(today, -firstDay)
+  for (let week = addDays(lastWeek, -7); week >= logStart; week = addDays(week, -7)) {
+    weeklySummaries.push({
+      ...report,
+      id: newId(stamp),
+      weekStart: week,
+      snapshot: weekSnapshot(week),
+    })
   }
 
   const bench = BUILT_IN_EXERCISES.find(({ id }) => id === BENCH)
@@ -500,7 +512,7 @@ export function demoData({
 
   // The coach's answer about last week, asked an hour ago.
   const HOUR_MS = 3_600_000
-  const coachAnswer = fillFacts(SAMPLE_COACH_TURN[locale].answer, weekly.snapshot.facts, locale)
+  const coachAnswer = fillFacts(SAMPLE_COACH_TURN[locale].answer, lastSnapshot.facts, locale)
   const coachTurns: CoachTurn[] =
     coachAnswer === null
       ? []
@@ -528,7 +540,7 @@ export function demoData({
     profiles: [profile],
     bodyMetrics,
     bodyMeasurements,
-    weeklySummaries: [weekly],
+    weeklySummaries,
     plateauAnalyses,
     coachTurns,
   }

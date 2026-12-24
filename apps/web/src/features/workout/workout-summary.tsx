@@ -19,6 +19,7 @@ import type { ReactNode } from 'react'
 import { db, weightUnits } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 import type { WorkoutSummaryDetail } from '@/db/workout-summary'
+import { RecordTag } from '@/ui/record-tag'
 import { SettleGate } from '@/ui/settle-gate'
 
 import { exerciseName } from '../exercises/library'
@@ -163,11 +164,7 @@ export function WorkoutSummaryView({
                   </h2>
                   {headline && (
                     <p className="flex shrink-0 items-baseline gap-8 text-label text-ink-3">
-                      {topRecord && (
-                        <span className="rounded-full bg-accent px-8 font-semibold text-accent-ink">
-                          {t('newRecord')}
-                        </span>
-                      )}
+                      {topRecord && <RecordTag>{t('newRecord')}</RecordTag>}
                       <span>
                         {headline.label}{' '}
                         <span className="num text-body text-ink">{headline.text}</span>
@@ -179,9 +176,7 @@ export function WorkoutSummaryView({
               </div>
               {otherRecords.map(({ set, kinds }) => (
                 <div key={set.id} className="flex flex-wrap items-center gap-8">
-                  <span className="rounded-full bg-accent px-8 text-label font-semibold text-accent-ink">
-                    {t('newRecord')}
-                  </span>
+                  <RecordTag>{t('newRecord')}</RecordTag>
                   <span className="num text-body text-ink">{setText(set)}</span>
                   <span className="text-label text-ink-2">
                     {kinds.map((kind) => recordText(kind, set, unit, unitLabel)).join(' · ')}

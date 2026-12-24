@@ -79,7 +79,9 @@ export function JourneyScreen() {
       <LiftList view={view} />
       <ConsistencyGrid journey={journey} today={today} />
       <MilestoneList view={view} />
-      <KnownRow />
+      <section className="flex flex-col rounded-group bg-surface px-16">
+        <KnownRow />
+      </section>
     </>
   )
 }

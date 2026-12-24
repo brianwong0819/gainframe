@@ -1,4 +1,5 @@
 import {
+  addDays,
   bodyMeasurementSchema,
   bodyMetricSchema,
   dailyWeights,
@@ -137,6 +138,18 @@ describe('demoData', () => {
     const change = facts.weight_change_pct?.value ?? Number.NaN
     expect(change).toBeGreaterThanOrEqual(facts.target_rate_min_pct?.value ?? Number.NaN)
     expect(change).toBeLessThanOrEqual(facts.target_rate_max_pct?.value ?? Number.NaN)
+  })
+
+  it('has a report for every full week of the log, newest first, with text for last week only', () => {
+    const weeks = data.weeklySummaries.map(({ weekStart }) => weekStart)
+    expect(weeks).toEqual(weeks.map((_, index) => addDays(reportWeekStart(TODAY), -7 * index)))
+    expect(weeks.length).toBeGreaterThanOrEqual(6)
+    expect(data.weeklySummaries.map(({ report }) => report !== null)).toEqual(
+      weeks.map((_, index) => index === 0),
+    )
+    for (const { snapshot } of data.weeklySummaries) {
+      expect(snapshot.facts.logged_days?.value, snapshot.weekStart).toBe(7)
+    }
   })
 
   it('stalls the bench press alone, with an analysis that matches the rule advice', () => {

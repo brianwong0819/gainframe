@@ -107,12 +107,40 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
-### L-103 · 2026-12-23 · ui · The add-exercise sheet kept the day's old name
+### L-107 · 2026-12-24 · ui · The add-exercise sheet kept the day's old name
 - **What happened:** after #399 merged, main's device run failed on iPhone SE: a test renamed a plan's day to "推", opened the sheet and never found "加入「推」". The deploy was held back. #399 had not touched this code.
 - **Root cause:** the sheet stored the whole day row when it opened. The new name is saved asynchronously, so a sheet opened right after typing showed the old name until it was closed. Reproduced in Chromium by renaming and opening in one task; the CI failure is consistent with it, but its trace could not be read.
 - **Fix:** the sheet looks the day up in the live plan by its id.
 - **Prevention:** `e2e/plans.spec.ts` renames and opens in one task; "React" in `docs/conventions.md` has the rule.
 - **Status:** guarded for the plan editor, documented for other sheets
+
+### L-106 · 2026-12-24 · food · The task listed seven repeated foods; the table had 32
+- **What happened:** the review of 2026-12-23 named seven foods listed twice. A comparison of every English name found 32, among them pineapple, potato chips and rolled oats. One of the seven, "Beef burger", was two different foods from the same source.
+- **Root cause:** SG FoodID rows that repeat a MyFCD or USDA food are left out by hand in the curation, and nothing checked the result. The one name test compared Chinese names, which the curation had made different ("榔色果" and "榔色果（Langsat）").
+- **Fix:** PR `m3/15-food-table-clean-up`.
+- **Prevention:** `food-table.test.ts` fails when two sources give one English name, whatever its word order or punctuation.
+- **Status:** guarded
+
+### L-105 · 2026-12-24 · workout · The day offered again would have named the given-up workout as its last time
+- **What happened:** the review of M1-19 found that `nextPlanDay` skipped a workout with only warm-ups done while `lastOfPlanDay` and the finish screen, which describe the same day, still read it. The card would have offered the day with the warm-up's few minutes as "last time". Found before the merge.
+- **Root cause:** which workouts count for a plan day was decided in each reader. The change was planned and tested for one of them.
+- **Fix:** PR `m1/19-heavy-light-slots`: one rule, `onlyWarmedUp`, used by all three.
+- **Prevention:** a unit test for each reader, and the awkward log's check now expects the workout before the given-up one. When a rule starts to leave rows out, search for the other readers of the same rows (`planDayId` here) first.
+- **Status:** guarded
+
+### L-104 · 2026-12-24 · ui · A sheet would have named yesterday's dates after midnight
+- **What happened:** the review of M9-15 found that the lighter week sheet read its dates when the Workout tab opened. With the app left open past midnight it would have promised a last day one day before the one saved. Found before the merge.
+- **Root cause:** a live query runs again when a row changes, not when the clock does, and the hook sat in the page's lifetime although only the sheet shows the result.
+- **Fix:** PR `m9/15-start-lighter-week`: the query lives in a component mounted while the sheet is open.
+- **Prevention:** an e2e test with the clock moved past midnight (`e2e/lighter-week.spec.ts`), and the rule beside `useLiveQuery` in `docs/conventions.md`.
+- **Status:** guarded for this sheet, documented for others
+
+### L-103 · 2026-12-24 · ui · Today said the weight was on target and asked to change the energy target
+- **What happened:** layout review 4 found, on the sample data, the weight card reading "在目标范围 · 每周 +0.27" directly above the energy card's "偏快 · 每周 +0.33" with a button to eat 150 kcal less. The weight page's food check added that the current eating works.
+- **Root cause:** the cards measure the rate differently, the difference of two weekly averages (M4-02) and the slope of 21 days (M4-11). Each was built and tested alone, and near a limit of the target range the two fall on either side of it. The screens had also grown by a card per feature, so nobody read them as one page.
+- **Fix:** PR `m7/18-simplify-today`: `energyCalibration` speaks only when the weekly rate is off target on the same side.
+- **Prevention:** a unit test holds a series where only the slope is off target; Usability rule 9 and the "Today" section in `docs/design-system.md` (one verdict per question, one suggestion at a time, no card per feature).
+- **Status:** guarded for the weight, documented for other verdicts
 
 ### L-102 · 2026-12-23 · ui · A page opened by its address showed the wrong meal and dropped typed text
 - **What happened:** M7-17 found that at noon `/food/describe` showed "早餐" as picked while the meal was logged as lunch, and that text typed right after the page appeared was cleared. `/food/add` had the first fault and the exercise search the second. Both were reproduced by tests before the fix.

@@ -10,7 +10,7 @@ import {
   toLocalDate,
 } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 
 import { exerciseName, findLibraryEntry, type LibraryEntry } from '@/features/exercises/library'
 import { isBodyweight } from '@/features/workout/exercise-info'
@@ -68,9 +68,10 @@ export function lifts(data: StrengthData, today: LocalDate): Lift[] {
  * (estimated 1RM, or the most reps for a bodyweight exercise), a small line
  * of its best sets, the latest value and the change over the span; each row
  * opens the exercise page. Before any exercise has been done it is the
- * first-days version with a button to the Workout tab.
+ * first-days version with a button to the Workout tab. `footer` closes the
+ * card: the lifts' places among powerlifters.
  */
-export function StrengthCard() {
+export function StrengthCard({ footer }: { footer: ReactNode }) {
   const t = useTranslations('progress.strength')
   const [today] = useState<LocalDate>(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
   const [expanded, setExpanded] = useState(false)
@@ -118,6 +119,7 @@ export function StrengthCard() {
       ) : (
         <div className="pb-4" />
       )}
+      {footer}
     </section>
   )
 }

@@ -319,6 +319,7 @@ export {
   type FoodDay,
   hasActivity,
   onTargetDay,
+  reportDate,
   reportWeekStart,
   weeklySnapshot,
 } from './domain/weekly-snapshot.ts'
@@ -355,7 +356,9 @@ export {
   easeBack,
   easeBackHistory,
   performancesSinceBreak,
+  trainedThroughBreak,
 } from './domain/training-break.ts'
+export { setsOfTurn, slotTurns } from './domain/slot-turns.ts'
 export { swapCandidates } from './domain/exercise-swap.ts'
 export { displayWeight, fromKg, stepToGrid, toKg } from './domain/weight-unit.ts'
 export {
@@ -407,6 +410,7 @@ export {
   type LoadRules,
   loadRules,
   nextSetValues,
+  onlyWarmedUp,
   previousPerformance,
   type RecordKind,
   setFitsLogType,
@@ -420,6 +424,7 @@ export {
   liftPercentile,
   type LiftPercentile,
   type StandingGroup,
+  standingExerciseIds,
   standingHistory,
   type StandingPoint,
   type StandingInput,
@@ -433,8 +438,6 @@ export {
   bestSets,
   compareSummaries,
   type ExerciseSummary,
-  type RecentRecord,
-  recentRecords,
   type StrengthMeasure,
   type StrengthPoint,
   strengthHistory,
@@ -507,6 +510,7 @@ export {
   visionNamedReplySchema,
   visionReplySchema,
 } from './schemas/food-estimate.ts'
+export { currentEntryId, entryIdsOf } from './food-table/replaced-entries.ts'
 export {
   type FoodTableEntry,
   foodTableEntrySchema,

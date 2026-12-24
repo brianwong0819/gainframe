@@ -7,8 +7,7 @@
   },
   "today": {
     "title": "今天",
-    "empty": "还没有完成的训练。练完第一次，这里会显示本周情况和最近的新纪录。",
-    "records": "最近的新纪录",
+    "empty": "还没有完成的训练。练完第一次，「进度」里就会有你的力量和训练量。",
     "lowMuscle": {
       "heading": "训练量提醒",
       "title": "{muscle}练得偏少",
@@ -20,7 +19,11 @@
       "planEnough": "计划按一周练 {days} 天算有 {sets} 组{muscle}，已经够了。照计划练，组数就上来了。"
     },
     "weeklyReport": {
-      "heading": "上周总结 · {from}–{to}",
+      "title": "上周总结",
+      "rowWorkouts": "{count} 次训练",
+      "rowOnTarget": "{days} 天饮食达标",
+      "rowLogged": "{count} 天记了饮食",
+      "span": "{from}–{to}",
       "workouts": "训练",
       "workoutsUnit": "次",
       "onTarget": "饮食达标",
@@ -29,7 +32,8 @@
       "weight": "体重变化",
       "noWeight": "—",
       "aiTag": "AI",
-      "dismiss": "收起到下周"
+      "past": "以前的总结",
+      "close": "关闭"
     }
   },
   "workout": {
@@ -867,8 +871,8 @@
     "itemCount": "{count} 样",
     "protein": "蛋白质 {value} g",
     "kcal": "{value} 千卡",
-    "reaches": "记入后{past, select, true {这天} other {今天}}蛋白质 {value} / {target} g，达标",
-    "short": "记入后{past, select, true {这天} other {今天}}蛋白质 {value} / {target} g，还差 {gap} g",
+    "reaches": "记入后{past, select, true {{day}的} other {今天}}蛋白质 {value} / {target} g，达标",
+    "short": "记入后{past, select, true {{day}的} other {今天}}蛋白质 {value} / {target} g，还差 {gap} g",
     "modelFigures": "AI 数据",
     "labelFigures": "包装标签",
     "remove": "去掉{name}",
@@ -1105,6 +1109,7 @@
     "needMore": "再称 {count} 天就能看到 7 日平均。",
     "noRate": "上周也有称重，才能算每周变化。",
     "rate": "每周 {rate}",
+    "rateKg": "每周 {rate} kg",
     "targetRate": "目标 {min} 到 {max} kg",
     "status": {
       "onTarget": "在目标范围",
@@ -1112,9 +1117,6 @@
       "tooFast": "偏快",
       "offTarget": "不在目标范围"
     },
-    "today": "今天 {weight} kg",
-    "notToday": "今天还没称",
-    "trend": "趋势",
     "log": "记体重",
     "edit": "修改"
   },
@@ -1144,6 +1146,7 @@
   },
   "measurements": {
     "heading": "围度",
+    "showSites": "围度 · {count} 个部位",
     "versusLastHeading": "比上次",
     "empty": "用软尺量手臂、胸、腰这些部位，记下来就能看到每个部位长了多少。",
     "log": "记围度",
@@ -1183,6 +1186,11 @@
     "confirmDelete": "再点一次删除"
   },
   "progress": {
+    "sections": {
+      "body": "身体",
+      "training": "训练",
+      "food": "饮食"
+    },
     "title": "进度",
     "weight": {
       "title": "体重和围度",
@@ -1312,7 +1320,6 @@
         },
         "lighterWeek": {
           "title": "练轻一周",
-          "start": "开始轻松周",
           "high": "停滞这 {weeks} 周，{muscle}平均每周 {sets} 组，超过了 {high} 组，再加也没多大用。接下来 {days} 天所有动作只做 {percent}% 的组数，重量不变，到期自动恢复。",
           "enough": "停滞这 {weeks} 周，{muscle}平均每周 {sets} 组，量已经够了，力量还是没涨，多半是累了。接下来 {days} 天所有动作只做 {percent}% 的组数，重量不变，到期自动恢复。",
           "enoughNoMuscle": "力量几周没涨，多半是累了。接下来 {days} 天所有动作只做 {percent}% 的组数，重量不变，到期自动恢复。"
@@ -2014,6 +2021,15 @@
     "filled": "已经帮你填好，保存前看一眼。",
     "filledUnsure": "不太确定是哪个动作，保存前请逐项检查。"
   },
+  "reports": {
+    "title": "每周总结",
+    "rowHint": "每周练得、吃得怎么样，从新到旧",
+    "signedOut": "登录后，每周一早上会总结上一周：练了几次、饮食达标几天、体重变了多少。",
+    "signIn": "登录",
+    "noTargets": "先设好每日蛋白质和热量目标，每周一早上就会总结上一周。",
+    "setTargets": "去设目标",
+    "first": "每周结束后会有一份总结。这周练过一次或记过一次饮食，{date}就有第一份。"
+  },
   "known": {
     "title": "它对你的了解",
     "intro": "从你自己的记录里算出来，不用 AI。记得越多，知道得越准。",
@@ -2114,6 +2130,11 @@
     "rowHint": "从记录里算出的习惯和数字"
   },
   "lighterWeek": {
+    "open": "练轻一周",
+    "openDetail": "{days} 天只做一半组数",
+    "when": "觉得累、睡不好，或者同样的重量越练越吃力时，先练轻一周，身体恢复了再照原计划练。",
+    "start": "开始轻松周",
+    "close": "关闭",
     "heading": "轻松周",
     "rule": "每个动作做一半的组数，重量不变",
     "until": "练到 {date}，之后自动恢复原计划。",
@@ -2144,6 +2165,11 @@
       "within": "超过 {share} 的力量举选手（{band}、同年龄段）",
       "below": "估算 1RM 到 {e1rm}，就超过 {share} 的力量举选手（{band}、同年龄段）",
       "above": "超过 {share} 以上的力量举选手（{band}、同年龄段）"
+    },
+    "place": {
+      "within": "超过 {share}",
+      "below": "不到 {share}",
+      "above": "超过 {share}"
     },
     "needs": "补上{missing}，就能看到你和力量举选手比排在哪里。",
     "need": {

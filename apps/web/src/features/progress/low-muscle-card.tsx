@@ -8,7 +8,7 @@ import {
   muscleVolume,
 } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
-import { useCallback } from 'react'
+import { type ReactNode, useCallback } from 'react'
 
 import { db, repositories } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
@@ -32,14 +32,17 @@ const loadDismissals = () => db.dismissals.where('card').equals('lowMuscle').toA
  * (M9-06), a line that the plan has enough when it only needs to be followed
  * (M9-14), or a button to that group's exercises when the plan has none.
  * Dismissing it hides it until next Monday, kept in a synced row so every
- * device agrees (L-051).
+ * device agrees (L-051). Today shows one suggestion at a time, so while this
+ * card has nothing to say it renders `otherwise`, the next one in line.
  */
 export function LowMuscleCard({
   today,
   onApplySets,
+  otherwise,
 }: {
   today: LocalDate
   onApplySets: ApplyPlanSets
+  otherwise: ReactNode
 }) {
   const t = useTranslations('today.lowMuscle')
   const tMuscle = useTranslations('muscle')
@@ -55,8 +58,8 @@ export function LowMuscleCard({
   }, [today])
   const result = useLiveQuery(read)
   const dismissals = useLiveQuery(loadDismissals)
-  if (result === undefined || result === null || dismissals === undefined) return null
-  if (dismissedThisWeek(dismissals, today)) return null
+  if (result === undefined || dismissals === undefined) return null
+  if (result === null || dismissedThisWeek(dismissals, today)) return otherwise
 
   const { low, recent, plan, custom } = result
   const { days, directDays } = domainConfig.muscleVolume

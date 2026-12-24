@@ -146,6 +146,36 @@ describe('plan store', () => {
     expect((await plans.upNext())?.day).toEqual(push)
   })
 
+  it('offers a day again after a workout given up in its warm-up', async () => {
+    const plan = await plans.create('Push Pull', 'Push')
+    const pull = await plans.addDay(plan.id, 'Pull')
+    const push = (await plans.upNext())?.day
+    await finishedWorkout(push?.id ?? '')
+    // Two in a row, so the workout that moved the plan on is the third one back.
+    for (let n = 0; n < 2; n += 1) {
+      const { id: workoutId } = await finishedWorkout(pull.id)
+      await repos.workoutSets.create({
+        workoutExerciseId: workoutId,
+        workoutId,
+        exerciseId: BENCH,
+        position: 0,
+        kind: 'warmup',
+        weightKg: 20,
+        reps: 8,
+        rpe: null,
+        durationS: null,
+        distanceM: null,
+        level: null,
+        energyKcal: null,
+        avgHeartRateBpm: null,
+        inclinePct: null,
+        floors: null,
+        completedAt: clock.toISOString(),
+      })
+    }
+    expect((await plans.upNext())?.day.name).toBe('Pull')
+  })
+
   it('adds a cardio exercise as one set and a hold with the usual sets', async () => {
     const plan = await plans.create('Conditioning', 'Day 1')
     const day = (await plans.upNext())?.day

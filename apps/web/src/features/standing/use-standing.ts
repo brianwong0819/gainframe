@@ -1,7 +1,9 @@
 'use client'
 
 import {
+  type BodyMetric,
   type LocalDate,
+  standingExerciseIds,
   standingHistory,
   type StandingInput,
   standingLift,
@@ -26,14 +28,17 @@ export interface StandingState {
   unit: WeightUnit
 }
 
-async function readLog(exerciseId: string): Promise<Omit<StandingInput, 'today'>> {
+type Log = Omit<StandingInput, 'exerciseId' | 'today' | 'weighIns'> & { weighIns: BodyMetric[] }
+
+async function readLog(exerciseIds: readonly string[]): Promise<Log> {
   const [workouts, sets, profile, weighIns] = await Promise.all([
     liveRows(db.workouts),
-    db.workoutSets.where('exerciseId').equals(exerciseId).toArray(),
+    // One request a lift: `anyOf` walks a cursor row by row (L-092).
+    Promise.all(exerciseIds.map((id) => db.workoutSets.where('exerciseId').equals(id).toArray())),
     currentProfile(db),
     liveBodyMetrics(db),
   ])
-  return { exerciseId, workouts, sets, profile: profile ?? null, weighIns }
+  return { workouts, sets: sets.flat(), profile: profile ?? null, weighIns }
 }
 
 /**
@@ -44,12 +49,36 @@ export function useStanding(exerciseId: string, date?: LocalDate): StandingState
   const [today] = useState(() => toLocalDate(new Date().toISOString(), deviceTimeZone()))
   const day = date ?? today
   const read = useCallback(async (): Promise<StandingState> => {
-    const [log, units] = await Promise.all([readLog(exerciseId), weightUnits.all()])
+    const [log, units] = await Promise.all([readLog([exerciseId]), weightUnits.all()])
     return {
-      standing: strengthStanding({ ...log, today: day }),
+      standing: strengthStanding({ ...log, exerciseId, today: day }),
       unit: units.get(exerciseId) ?? 'kg',
     }
   }, [exerciseId, day])
+  return useLiveQuery(read)
+}
+
+export interface Standings {
+  // The exercises with norms done lately, in the order of a meet.
+  lifts: { exerciseId: string; standing: StrengthStanding; unit: WeightUnit }[]
+  // Every live weigh-in, oldest first.
+  weighIns: BodyMetric[]
+}
+
+/** Every exercise with a standing on `today`, from one read of the log; undefined while loading. */
+export function useStandings(today: LocalDate): Standings | undefined {
+  const read = useCallback(async (): Promise<Standings> => {
+    const [log, units] = await Promise.all([readLog(standingExerciseIds), weightUnits.all()])
+    return {
+      lifts: standingExerciseIds.flatMap((exerciseId) => {
+        const standing = strengthStanding({ ...log, exerciseId, today })
+        return standing === null
+          ? []
+          : [{ exerciseId, standing, unit: units.get(exerciseId) ?? 'kg' }]
+      }),
+      weighIns: log.weighIns,
+    }
+  }, [today])
   return useLiveQuery(read)
 }
 
@@ -62,7 +91,7 @@ export function useStandingHistory(exerciseId: string | null): StandingPoint[] |
     async () =>
       exerciseId === null || standingLift(exerciseId) === null
         ? []
-        : standingHistory(await readLog(exerciseId)),
+        : standingHistory({ ...(await readLog([exerciseId])), exerciseId }),
     [exerciseId],
   )
   return useLiveQuery(read)

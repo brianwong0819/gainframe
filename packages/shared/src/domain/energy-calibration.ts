@@ -1,7 +1,7 @@
 import { domainConfig } from '../config.ts'
 import type { Phase } from '../schemas/profile.ts'
 import type { LocalDate } from '../schemas/row.ts'
-import { type DailyWeight, targetRate } from './body-weight.ts'
+import { type DailyWeight, targetRate, weeklyRate } from './body-weight.ts'
 import { foodCheck } from './food-check.ts'
 import { fullDays, type MealDay } from './full-days.ts'
 import { addDays, type NutritionTotals } from './nutrition.ts'
@@ -73,7 +73,9 @@ export function weightRate(
  * food (`fullDays`) in the same span decide between asking for a fuller log,
  * asking to eat to the target, and suggesting a new target one step away.
  * Null when there is nothing to say: no phase, targets set too recently to
- * judge, too few weigh-ins, or a trend on target. `foodDays` are the `days`
+ * judge, too few weigh-ins, a trend on target, or a weekly rate (`weeklyRate`,
+ * which the weight cards show) that does not agree with the trend, so the app
+ * never says "on target" and "change the target" at once. `foodDays` are the `days`
  * days before today; `targetsSince` is the day the targets were last set.
  */
 export function energyCalibration(input: {
@@ -95,9 +97,12 @@ export function energyCalibration(input: {
   if (rate === null) return null
   const { kgPerWeek, pctPerWeek } = rate
   const { min, max } = targetRate(phase)
-  if (pctPerWeek >= min && pctPerWeek <= max) return null
+  const directionOf = (pct: number) => (pct < min ? 1 : pct > max ? -1 : null)
+  const direction = directionOf(pctPerWeek)
+  if (direction === null) return null
+  const weekly = weeklyRate(input.weights)
+  if (weekly !== null && directionOf(weekly.pctPerWeek) !== direction) return null
 
-  const direction = pctPerWeek < min ? 1 : -1
   const check = foodCheck(fullDays(input.foodDays).full, { proteinG: 0, kcal: kcalTarget })
   const base = { direction, kgPerWeek, pctPerWeek, fullDays: check.loggedDays } as const
   if (check.loggedDays < minLoggedDays) return { ...base, kind: 'logMore', minLoggedDays }

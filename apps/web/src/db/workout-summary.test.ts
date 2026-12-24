@@ -60,6 +60,29 @@ async function dayWorkout(planDayId: string, weightKg: number) {
 }
 
 describe('loadWorkoutSummary', () => {
+  it('compares a day done again with the last real one, not one given up in its warm-up', async () => {
+    const plan = await repos.plans.create({ name: 'Upper', activatedAt: null })
+    const day = await repos.planDays.create({ planId: plan.id, name: 'Upper', position: 0 })
+    await repos.planItems.create({
+      planId: plan.id,
+      planDayId: day.id,
+      exerciseId: BENCH,
+      position: 0,
+      supersetGroup: null,
+      targetSets: 1,
+      repsMin: 8,
+      repsMax: 12,
+      restS: null,
+      note: null,
+    })
+    await dayWorkout(day.id, 80)
+    const givenUp = await dayWorkout(day.id, 40)
+    const [set] = await db.workoutSets.where('workoutId').equals(givenUp.id).toArray()
+    await repos.workoutSets.update(set?.id ?? '', { kind: 'warmup' })
+    const again = await dayWorkout(day.id, 82.5)
+    expect((await loadWorkoutSummary(db, again.id))?.previous?.volumeKg).toBe(80 * 5)
+  })
+
   it('summarises a finished workout against the earlier ones', async () => {
     await benchWorkout([[80, 5]])
     const second = await benchWorkout([

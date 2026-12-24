@@ -163,8 +163,6 @@ export const domainConfig = {
   // A workout finished this long after its last completed set was most likely
   // left open; its duration then ends at that set.
   forgottenFinishS: 30 * 60,
-  // How many of the latest records Today lists.
-  recentRecords: 3,
   // The time one set takes, for the estimated length of a planned day.
   setWorkS: 45,
   // Daily targets (M3-02): where the Settings steppers start before the user
@@ -438,7 +436,9 @@ export const domainConfig = {
   // target and its energy was on the phase's side of the energy target, or
   // within `kcalTolerance` of it (either side when maintaining). The report
   // is written only for a week with a finished workout or a logged meal.
-  weeklyReport: { kcalTolerance: 0.05 },
+  // The job runs on Mondays at `runsAtUtc`, 08:00 in Malaysia
+  // (infra/modules/scheduler).
+  weeklyReport: { kcalTolerance: 0.05, runsAtUtc: '00:00:00.000Z' },
   // "Since day one" (M7-09, docs/design-system.md). Day one is the first
   // finished workout; weigh-ins up to `weighInLeadDays` before it count as its
   // weight. The first week is compared with the last seven days only once

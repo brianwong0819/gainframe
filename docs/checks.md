@@ -38,7 +38,7 @@ Start a blank workout with two exercises you do not normally train, so your reco
 - 5f. Finish: the summary reads well.
 
 **6. 训练: history and library (2 min)**
-- 6a. 训练历史: scroll up and down with the thumb: no row slides sideways by accident.
+- 6a. 训练历史: scroll up and down with the thumb: no row slides sideways by accident. Open a workout far down and go back, once by 返回 and once by a swipe from the left edge: the list is where you left it. (M1-20)
 - 6b. Open the test workout, swipe a set away, then delete the workout.
 - 6c. 动作库: search "double track row pull back", tap 让 AI 查一下: it offers 器械划船. Then search "seal row": the form is filled in sensibly, and no field hides behind the keyboard. Close it without saving. (M1-16)
 - 6d. 训练计划 → your plan → 每周训练量: the days a week are yours, and what it calls 偏少 makes sense. (M9-14)
@@ -46,7 +46,7 @@ Start a blank workout with two exercises you do not normally train, so your reco
 **7. 今天 → 进度 (3 min)**
 - 7a. 体重: slide a finger along the chart: the line stays under the finger without stutter. (M4-17)
 - 7b. 今天 → 进度 → 围度 → 记围度: type a number and tap 记下 while the keyboard is open: the number is saved. (M4-18)
-- 7c. 杠铃卧推, 杠铃深蹲 or 传统硬拉 → 和力量举选手比: the group (sex, body weight, age) is yours, and the note is clear. (ticks M8-03)
+- 7c. 杠铃卧推, 杠铃深蹲 or 传统硬拉 → 和力量举选手比: the group (sex, body weight, age) is yours, and the note is clear. The rows under 和力量举选手比 in the strength card on 进度 show the same percentage. (ticks M8-03)
 - 7d. 从第一天起: the opening animation is smooth, the figures match your log, and 换个说法 → 换一个 gives facts that are true for you.
 - 7e. 进度 → 它对你的了解 (last row): each fact is true. Open 维持体重: the full days and the energy are believable. On 开练时间, 不对，我来改 opens the iOS time wheel; 用回推算的 puts it back.
 
@@ -70,7 +70,7 @@ When their day comes:
 
 | When | What should happen |
 |---|---|
-| Monday after 08:00 | "上周总结" arrives; the figures match last week and the Chinese reads naturally |
+| Monday after 08:00 | "上周总结" arrives as the first row of the card under the weight; the figures match last week and the Chinese reads naturally |
 | A day with 12 or more sets, and over a quarter of the protein still to eat | One protein notification between 18:00 and 21:00 (up to 23:00 if you usually train late) |
 | Breakfast, 05:00 to 11:00 | Once your usual breakfast is known, it is offered with the right foods and portions |
 | A muscle under 5 sets for two weeks | Today shows 训练量提醒, and the plan change it suggests makes sense |
