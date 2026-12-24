@@ -1,3 +1,4 @@
+import { domainConfig } from '../config.ts'
 import { fullDays, type MealDay } from './full-days.ts'
 import type { NutritionTotals } from './nutrition.ts'
 
@@ -10,9 +11,18 @@ export interface FoodCheck {
   averageProteinG: number | null
 }
 
-// Whether a day met the protein target; a day without a meal never does.
+/**
+ * Whether protein that is no longer being added to, a finished day's or an
+ * average, is close enough to the target to meet it
+ * (`domainConfig.foodCheck.proteinMetShare`). Today counts to the full target.
+ */
+export function proteinReached(proteinG: number, targetG: number): boolean {
+  return proteinG >= targetG * domainConfig.foodCheck.proteinMetShare
+}
+
+// Whether a finished day met the protein target; a day without a meal never does.
 export function proteinMet(day: { proteinG: number; meals: number }, targetG: number): boolean {
-  return day.meals > 0 && day.proteinG >= targetG
+  return day.meals > 0 && proteinReached(day.proteinG, targetG)
 }
 
 // How the food log compares with the daily targets over a span of days, over

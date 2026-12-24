@@ -280,7 +280,9 @@ export function journey(input: JourneyInput): Journey | null {
     if (target === null) return null
     const eaten = food.get(localDate)
     if (eaten === undefined || eaten.meals === 0) return 'unlogged'
-    return proteinMet(eaten, target) ? 'met' : 'missed'
+    // Today is not over, so it counts only at the full target, as on Today.
+    const met = localDate === today ? eaten.proteinG >= target : proteinMet(eaten, target)
+    return met ? 'met' : 'missed'
   }
   const weeks = journeyWeeks(sorted, dayOne, today)
   const grid = weeks.map(({ monday, workouts }) => ({

@@ -171,6 +171,7 @@ export {
   type IntakeCheck,
   intakeCheck,
   proteinMet,
+  proteinReached,
 } from './domain/food-check.ts'
 export { fullDays, mainMealCount } from './domain/full-days.ts'
 export {

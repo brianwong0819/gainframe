@@ -224,6 +224,13 @@ describe('journey', () => {
       expect(result.protein).toEqual({ loggedDays: 56, metDays: 27 })
     })
 
+    it('counts a past day from 95% of the target and today from all of it', () => {
+      const near = foodDays.map((food) => ({ ...food, proteinG: 114 }))
+      const days = journey({ ...input, foodDays: near })?.grid.flatMap((week) => week.days)
+      expect(days?.at(-2)?.protein).toBe('met')
+      expect(days?.at(-1)).toMatchObject({ localDate: today, protein: 'missed' })
+    })
+
     it('lists the milestones reached, newest first, and the closest next one', () => {
       const workoutOn = (offset: number) =>
         log.entries.find(({ workout }) => workout.localDate === addDays(dayOne, offset))?.workout.id

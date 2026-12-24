@@ -296,7 +296,7 @@
     "unitG": "g",
     "toGoLead": "还差",
     "eatenOfTarget": "{eaten} / {target} g",
-    "targetMet": "今天达标",
+    "targetMet": "{past, select, true {达标} other {今天达标}}",
     "energyOfTarget": "热量 {eaten} / {target} kcal",
     "energyEaten": "热量 {eaten} kcal",
     "energyVerdict": {
@@ -1490,7 +1490,7 @@
       "target": "目标 {grams} g",
       "barLabel": "{date}，蛋白质 {protein} 克，{kcal} 千卡",
       "barNone": "{date}，没记",
-      "proteinNote": "只算记得完整的天，只记了一部分但已经达标的也算。今天还没过完，不算在内。点一根柱子看那天。",
+      "proteinNote": "只算记得完整的天，只记了一部分但已经达标的也算。吃到目标的 {share, number, percent} 就算达标。今天还没过完，不算在内。点一根柱子看那天。",
       "kcalPerDay": "kcal / 天",
       "daysHeading": "每天",
       "daysColumns": "蛋白质 · 热量",

@@ -1490,7 +1490,7 @@
       "target": "target {grams} g",
       "barLabel": "{date}, {protein} g protein, {kcal} kcal",
       "barNone": "{date}, not logged",
-      "proteinNote": "Only fully logged days count, and partly logged days that met the target anyway. Today is not over, so it is left out. Tap a bar to see that day.",
+      "proteinNote": "Only fully logged days count, and partly logged days that met the target anyway. A day meets the target from {share, number, percent} of it. Today is not over, so it is left out. Tap a bar to see that day.",
       "kcalPerDay": "kcal a day",
       "daysHeading": "Each day",
       "daysColumns": "Protein · energy",

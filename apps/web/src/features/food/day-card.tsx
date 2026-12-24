@@ -61,11 +61,12 @@ export function DayCard({
   })
   const eaten = Math.round(totals.proteinG)
   const toGo = targets === null ? null : Math.max(0, Math.round(targets.proteinG - totals.proteinG))
-  const met = toGo === 0
   // Each meal's share of the bar, capped at the target so the bar stays full.
   const scale = targets === null ? 0 : Math.max(targets.proteinG, totals.proteinG)
   const pace =
     targets === null ? null : proteinPace(totals.proteinG, targets.proteinG, past ? null : hour)
+  // A past day counts from a little below the target (`proteinReached`).
+  const met = toGo === 0 || pace?.status === 'met'
   return (
     <section className="flex flex-col gap-12 rounded-group bg-surface p-16">
       <div className="flex items-baseline justify-between gap-12">
@@ -101,7 +102,9 @@ export function DayCard({
                 <RollingNumber value={whole.format(eaten)} />
               </span>
               <span className="text-section text-ink-2">{t('unitG')}</span>
-              <span className="text-body text-accent">{t('targetMet')}</span>
+              <span className="text-body text-accent">
+                {t('targetMet', { past: String(past) })}
+              </span>
             </>
           ) : (
             <>

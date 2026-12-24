@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M9 is built, M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** M4-21, the fourth of the "Next batch" in `docs/ROADMAP.md`, planned by the in-depth review of 2026-12-24.
-- **Last updated:** 2026-12-24 (M1-31)
+- **Current task:** M7-26, the fifth of the "Next batch" in `docs/ROADMAP.md`, planned by the in-depth review of 2026-12-24.
+- **Last updated:** 2026-12-24 (M4-21)
 
 ## Now
 
@@ -22,6 +22,8 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 
 ## Follow-ups (noticed, not in scope yet)
 
+- Protein from 95% of the target (M4-21): on the sample all of the last 14 days now count (9 before), so the demo no longer shows a missed day. Give two of its days clearly less protein with the next change to `sample-data.ts`, then re-record the intro page's pictures that show the count.
+- The coach's `get_nutrition_summary` counts days from 95% of the protein target (M4-21), but its description does not say so, so the coach may be asked why a 112 g day counts against 115 g. Name the share there with the next prompt change that runs `pnpm eval:coach`.
 - An app left open overnight: Today and the Workout tab read the date again when the app returns to the foreground (`useToday`, M1-31). The Food tab, the photo confirm screen, the lighter-week sheet and the strength standing still keep the date they were opened with; move them to `useToday` with the next change to each, the Food tab first.
 - Completing a set with two years of log (312 workouts) opens the rest sheet after about 0.8 s, against 0.2 s with the sample and with 96 workouts (Chromium in the cloud container, Reduce Motion on). The main thread is idle for most of it, so it is probably waiting for IndexedDB, but the cause is not measured. Measure and fix it before a real log passes about 150 workouts.
 - The stalled-lift card on Today (M4-20) stays after its extra sets were written into the plan, until the lift rises or the card is put away; the exercise's page then says that the plan has enough. If bw finds it repeats itself, hide it once the plan holds the advice.

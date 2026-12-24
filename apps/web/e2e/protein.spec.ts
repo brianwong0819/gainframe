@@ -4,9 +4,12 @@ import { DAY_MS, put, uuidv7 } from './seed'
 
 // ROADMAP M4-07: the protein card of the Progress page and the protein page.
 // Fourteen past days are seeded straight into IndexedDB: protein alternates
-// between 150 g and 100 g against a 140 g target, one day has no meal and one
-// only its lunch (M9-13).
+// between 150 g and 100 g against a 140 g target, one day is 5 g short of it
+// (M4-21), one has no meal and one only its lunch (M9-13).
 test.use({ locale: 'zh-CN' })
+
+// 150 g on even days ago, but 135 g four days ago; 100 g on odd ones.
+const dinnerG = (ago: number) => (ago === 4 ? 75 : ago % 2 === 0 ? 90 : 40)
 
 async function seed(page: Page, withTargets: boolean) {
   await page.goto('/')
@@ -27,7 +30,7 @@ async function seed(page: Page, withTargets: boolean) {
         : [
             { mealType: 'breakfast', proteinG: 20, kcal: 600 },
             lunch,
-            { mealType: 'dinner', proteinG: ago % 2 === 0 ? 90 : 40, kcal: 1200 },
+            { mealType: 'dinner', proteinG: dinnerG(ago), kcal: 1200 },
           ]
     for (const [index, { mealType, proteinG, kcal }] of eaten.entries()) {
       const mealId = uuidv7(at.getTime() + index * 2)
@@ -86,10 +89,11 @@ test('the protein card counts the days on target and opens the protein page', as
   await seed(page, true)
   await page.goto('/progress')
   const card = page.getByRole('link', { name: /蛋白质和热量 · 近 14 天/ })
-  // Even days ago (2, 4, … 14) met the target: seven of twelve full days. The
+  // Even days ago (2, 4, … 14) met the target, the one with 135 g of 140 g
+  // among them: seven of twelve full days. The
   // day with only its lunch counts in neither figure.
   await expect(card).toContainText('7/ 12 天达标')
-  await expect(card).toContainText('每天差 11 g · 平均 129 g · 目标 140 g')
+  await expect(card).toContainText('每天差 12 g · 平均 128 g · 目标 140 g')
   await expect(card).toContainText('另有 1 天只记了一部分，没有算进去')
   await card.click()
   await expect(page).toHaveURL(/\/progress\/protein$/)
@@ -97,7 +101,7 @@ test('the protein card counts the days on target and opens the protein page', as
   const protein = page
     .locator('section')
     .filter({ has: page.getByRole('img', { name: /每天的蛋白质/ }) })
-  await expect(protein).toContainText('每天差 11 g · 平均 129 g · 目标 140 g')
+  await expect(protein).toContainText('每天差 12 g · 平均 128 g · 目标 140 g')
   await expect(page.getByRole('listitem').filter({ hasText: '没记全' })).toHaveCount(1)
   const bars = protein.getByRole('button', { name: /，/ })
   await expect(bars).toHaveCount(14)
@@ -111,10 +115,24 @@ test('the protein card counts the days on target and opens the protein page', as
   await expect(energy.locator('.num.text-title')).toHaveText('2,600')
   await bars.last().click()
   await expect(protein.locator('.num.text-title')).toHaveText('7')
+  // Four days ago: 135 g is within 95% of the target.
+  await bars.nth(10).click()
+  await expect(protein.locator('.num.text-title')).toHaveText('135')
+  await expect(protein).toContainText('达标 · 目标 140 g')
 
   await page.getByRole('button', { name: '4 周' }).click()
   await expect(protein.getByRole('button', { name: /，/ })).toHaveCount(28)
   await expect(page.getByText('没记').first()).toBeVisible()
+})
+
+test('a past day close to the target is met on the Food tab', async ({ page }) => {
+  await seed(page, true)
+  const day = new Date(Date.now() - 4 * DAY_MS).toLocaleDateString('en-CA')
+  await page.goto(`/food#${day}`)
+  const card = page.locator('section').filter({ hasText: '135 / 140 g' })
+  await expect(card).toContainText('达标')
+  await expect(card).not.toContainText('还差 5 g')
+  await expect(card).not.toContainText('没达标')
 })
 
 test('the protein card asks for targets first', async ({ page }) => {
