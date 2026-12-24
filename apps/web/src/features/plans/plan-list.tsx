@@ -58,6 +58,7 @@ export function PlanList() {
             {t('fromTemplate')}
           </PressableLink>
           <Pressable
+            opensPage
             onClick={() => {
               void planStore.create(t('newName'), t('dayName', { n: 1 })).then((plan) => {
                 openPage(`/workout/plan#${plan.id}`)

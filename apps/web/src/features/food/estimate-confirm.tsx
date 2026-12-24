@@ -432,6 +432,7 @@ export function EstimateConfirm({
       />
       <div className="screen-dock flex">
         <Pressable
+          opensPage
           disabled={items.length === 0 || saving || refiguring}
           onClick={() => {
             void save()

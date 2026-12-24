@@ -862,7 +862,7 @@
     "portionKcal": "热量 kcal",
     "addFood": "加入这餐",
     "mine": "我的食物",
-    "edit": "编辑{name}",
+    "amount": "填{name}吃了多少",
     "edited": "已修改"
   },
   "estimate": {
@@ -1038,7 +1038,12 @@
     "restore": "恢复默认数据",
     "restoreConfirm": "再点一次恢复默认",
     "delete": "删除这个食物",
-    "deleteConfirm": "再点一次删除"
+    "deleteConfirm": "再点一次删除",
+    "back": "返回",
+    "pickServing": "份量",
+    "add": "加入这餐",
+    "update": "更新这餐",
+    "editHint": "改名称、份量和营养，以后都按新的算"
   },
   "calculator": {
     "back": "每日目标",

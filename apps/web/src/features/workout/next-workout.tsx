@@ -81,6 +81,7 @@ export function NextWorkout({ overview }: { overview: WorkoutOverview }) {
   }
   return (
     <Pressable
+      opensPage
       onClick={() => {
         void workoutSession.start(deviceTimeZone()).then(() => {
           openPage('/workout/session')

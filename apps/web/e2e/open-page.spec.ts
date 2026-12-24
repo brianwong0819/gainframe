@@ -4,7 +4,7 @@ import { dataLoaded, trackReads } from './loaded.ts'
 
 // iOS keeps a picture of the page as it was last painted when a history entry
 // is added, and shows it while the user swipes back from the screen's edge. A
-// row still pressed at that moment looks pressed on the way back (L-117).
+// row still pressed at that moment looks pressed on the way back (L-118).
 test.use({ locale: 'zh-CN' })
 
 declare global {
@@ -98,7 +98,6 @@ test('a control that stays on the screen can be pressed again after it opened a 
   const food = page.getByRole('link', { name: '饮食', exact: true })
   await press(page, food)
   await expect(page).toHaveURL(/\/food\/?$/)
-  await expect(page.locator('html')).not.toHaveAttribute('data-opening-page')
   await press(page, food)
   await expect(page).toHaveURL(/\/food\/?$/)
 })

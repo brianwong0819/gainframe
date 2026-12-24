@@ -94,6 +94,7 @@ export function UpNextCard({
         </p>
       )}
       <Pressable
+        opensPage
         onClick={() => {
           startDay(day.id)
         }}
@@ -113,6 +114,7 @@ export function UpNextCard({
           </Pressable>
         )}
         <Pressable
+          opensPage
           onClick={() => {
             start(workoutSession.start(deviceTimeZone()))
           }}
@@ -133,6 +135,7 @@ export function UpNextCard({
           {days.map((other, index) => (
             <li key={other.id} className="border-t border-line first:border-t-0">
               <Pressable
+                opensPage
                 onClick={() => {
                   setPicking(false)
                   startDay(other.id)

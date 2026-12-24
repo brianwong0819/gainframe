@@ -74,6 +74,7 @@ function UpNextRow({
         )}
       </div>
       <Pressable
+        opensPage
         aria-label={t('startDay', { day: day.name })}
         onClick={() => {
           void workoutSession.startFromPlanDay(day.id, deviceTimeZone()).then(() => {
@@ -96,6 +97,7 @@ function EmptyRow() {
     <section className={rowClass}>
       <p className="min-w-0 text-body font-semibold text-ink">{tPlans('emptyWorkout')}</p>
       <Pressable
+        opensPage
         onClick={() => {
           void workoutSession.start(deviceTimeZone()).then(() => {
             openPage('/workout/session')

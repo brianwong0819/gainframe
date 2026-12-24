@@ -5,22 +5,28 @@ import type { HTMLMotionProps } from 'motion/react'
 import Link from 'next/link'
 import type { ComponentProps } from 'react'
 
-import { pop, press, PRESS_SCALE, reducedFade } from './motion'
+import { instant, pop, press, PRESS_SCALE, reducedFade } from './motion'
 import { useHydrated } from './use-hydrated'
 import { useOpenPage } from './use-open-page'
 
-/** Scale to 0.96 on press and spring back with `pop`; with Reduce Motion, dim instead. */
-function usePressMotion() {
+/**
+ * Scale to 0.96 on press and spring back with `pop`; with Reduce Motion, dim
+ * instead. A control that opens a page is back at rest at once.
+ */
+function usePressMotion(opensPage: boolean) {
   const reduced = useReducedMotion() ?? false
   return {
     whileTap: reduced
       ? { opacity: 0.6, transition: reducedFade }
       : { scale: PRESS_SCALE, transition: press },
-    transition: reduced ? reducedFade : pop,
+    transition: opensPage ? instant : reduced ? reducedFade : pop,
   }
 }
 
-type PressableProps = Omit<HTMLMotionProps<'button'>, 'whileTap' | 'transition'>
+type PressableProps = Omit<HTMLMotionProps<'button'>, 'whileTap' | 'transition'> & {
+  /** The tap opens a page with `useOpenPage`. */
+  opensPage?: boolean
+}
 
 /**
  * The one way to make something pressable. In the prerendered page it is
@@ -28,13 +34,18 @@ type PressableProps = Omit<HTMLMotionProps<'button'>, 'whileTap' | 'transition'>
  * be lost (L-100). `data-hydrating` keeps the `disabled:` classes off it
  * meanwhile (globals.css), so nothing flashes when it becomes usable.
  */
-export function Pressable({ type = 'button', disabled = false, ...props }: PressableProps) {
+export function Pressable({
+  type = 'button',
+  disabled = false,
+  opensPage = false,
+  ...props
+}: PressableProps) {
   const hydrating = !useHydrated()
   return (
     <motion.button
       type={type}
       data-pressable
-      {...usePressMotion()}
+      {...usePressMotion(opensPage)}
       {...props}
       disabled={disabled || hydrating}
       data-hydrating={hydrating && !disabled ? '' : undefined}
@@ -55,7 +66,7 @@ export function PressableLink({ href, ...props }: PressableLinkProps) {
   return (
     <MotionLink
       data-pressable
-      {...usePressMotion()}
+      {...usePressMotion(true)}
       {...props}
       href={href}
       onNavigate={(event) => {

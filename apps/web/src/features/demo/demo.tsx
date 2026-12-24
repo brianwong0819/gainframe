@@ -142,6 +142,7 @@ export function DemoTry() {
     <div className="flex flex-col gap-8">
       {state === 'offer' || state === undefined ? (
         <Pressable
+          opensPage
           onClick={load}
           disabled={state === undefined || loading}
           className={`${button} disabled:opacity-40`}

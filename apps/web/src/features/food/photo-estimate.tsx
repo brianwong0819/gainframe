@@ -158,6 +158,7 @@ function NewPhotoEstimate() {
   // Offline, the photo can wait on the device for the next connection.
   const keep = (
     <Pressable
+      opensPage
       onClick={() => {
         void encodeOnce(photo)
           .then((jpeg) =>

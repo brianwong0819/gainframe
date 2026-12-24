@@ -18,13 +18,11 @@ import { removeFood, saveFood } from '@/db/food'
 import { CloseIcon } from '@/ui/close-icon'
 import { ConfirmButton } from '@/ui/confirm-button'
 import { Pressable } from '@/ui/pressable'
-import { Sheet } from '@/ui/sheet'
 
-// A food the sheet edits. `past` is a food known only from logged meals; saving
+// A food the form edits. `past` is a food known only from logged meals; saving
 // it makes it one of the user's own foods. `target` names the row to write: the
 // food's id, the table entry it edits, or neither for a new own food.
 export interface FoodToEdit {
-  key: string
   origin: FoodOrigin | 'past'
   target: { id: string | null; tableId: string | null }
   source: FoodTableSource | null
@@ -80,24 +78,7 @@ function parseForm(name: string, servings: readonly ServingField[], protein: str
 // 35 g; the first is the one a tap adds) and its protein and energy for the
 // first serving, as a nutrition label gives them. An edited table entry can be
 // restored and an own food deleted. Logged meals keep their figures.
-export function FoodSheet({
-  food,
-  onClose,
-  onSaved,
-}: {
-  food: FoodToEdit | null
-  onClose: () => void
-  onSaved: (name: string) => void
-}) {
-  const t = useTranslations('foodSheet')
-  return (
-    <Sheet open={food !== null} onClose={onClose} title={t('title')} closeLabel={t('close')}>
-      {food !== null && <FoodForm key={food.key} food={food} onClose={onClose} onSaved={onSaved} />}
-    </Sheet>
-  )
-}
-
-function FoodForm({
+export function FoodForm({
   food,
   onClose,
   onSaved,

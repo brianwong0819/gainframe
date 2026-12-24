@@ -99,6 +99,7 @@ export function TemplateDetail({ template }: { template: PlanTemplate }) {
       </section>
       <div className="sheet-footer flex flex-col gap-8">
         <Pressable
+          opensPage
           disabled={saving}
           onClick={() => {
             setSaving(true)

@@ -77,9 +77,9 @@ export default defineConfig([
         },
         {
           // iOS shows a picture of the page left while the user swipes back, with
-          // the tapped control still pressed unless the page waits for it (L-117).
+          // the tapped control still pressed unless the page waits for it (L-118).
           selector: "CallExpression[callee.object.name='router'][callee.property.name='push']",
-          message: 'Open the page with useOpenPage; see L-117 in docs/LESSONS.md.',
+          message: 'Open the page with useOpenPage; see L-118 in docs/LESSONS.md.',
         },
         {
           // A new function on each render resubscribes the query, whose result
