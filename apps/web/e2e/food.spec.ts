@@ -17,9 +17,10 @@ test('setting the daily targets turns the day card into protein to go', async ({
   await sheet.getByRole('button', { name: '关闭' }).click()
   await expect(sheet).toBeHidden()
 
-  await expect(page.getByText('还差')).toBeVisible()
+  await expect(page.getByText('还差', { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: '修改每日目标' })).toContainText('0 / 145 g')
   await expect(page.getByText('热量 0 / 2,800 kcal')).toBeVisible()
+  await expect(page.getByText('还差 2,800 kcal')).toBeVisible()
 
   // The target is stored: it survives a reload.
   await page.reload()
