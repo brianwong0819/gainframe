@@ -197,7 +197,13 @@ export function PlanEditor({ state }: { state: PlanState }) {
     setSheet(content)
     setSheetOpen(true)
   }
-  // The sheet shows the live item, so a change shows at once.
+  // The sheet shows the live day and item, so a change shows at once: a name typed
+  // just before the sheet opened is stored only after. The day it opened with
+  // stands in while the sheet of a deleted day closes.
+  const sheetDay =
+    sheet?.kind === 'picker' || sheet?.kind === 'day'
+      ? (planDays.find(({ id }) => id === sheet.day.id) ?? sheet.day)
+      : undefined
   const sheetItem =
     sheet?.kind === 'item'
       ? days.flatMap(({ items }) => items).find((item) => item.id === sheet.itemId)
@@ -214,9 +220,9 @@ export function PlanEditor({ state }: { state: PlanState }) {
     sheet?.kind === 'picker'
       ? sheet.picked
         ? exerciseName(sheet.picked, locale)
-        : t('pickerTitle', { day: sheet.day.name })
+        : t('pickerTitle', { day: sheetDay?.name ?? '' })
       : sheet?.kind === 'day'
-        ? sheet.day.name
+        ? (sheetDay?.name ?? '')
         : sheet?.kind === 'superset'
           ? t('supersetSheetTitle', { letter: supersetBlock?.letter ?? '' })
           : sheetItem
@@ -292,9 +298,9 @@ export function PlanEditor({ state }: { state: PlanState }) {
         title={sheetTitle}
         fullHeight={sheet?.kind === 'picker'}
       >
-        {sheet?.kind === 'picker' && (
+        {sheet?.kind === 'picker' && sheetDay && (
           <PlanExercisePicker
-            day={sheet.day}
+            day={sheetDay}
             picked={sheet.picked}
             onPick={(picked) => {
               setSheet({ ...sheet, picked })
@@ -327,7 +333,7 @@ export function PlanEditor({ state }: { state: PlanState }) {
             <ConfirmButton
               key={sheet.day.id}
               label={t('deleteDay')}
-              confirmLabel={t('deleteDayConfirm', { name: sheet.day.name })}
+              confirmLabel={t('deleteDayConfirm', { name: sheetDay?.name ?? '' })}
               onConfirm={() => {
                 setSheetOpen(false)
                 void repositories.planDays.remove(sheet.day.id)
