@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
 import { builtInId } from '../built-in-exercises.ts'
-import { domainConfig } from '../config.ts'
 import { PLAN_TEMPLATES } from '../plan-templates.ts'
 import { factCorrectionSchema } from '../schemas/fact-correction.ts'
 import { type PlanDay, planDaySchema, planItemSchema, planSchema } from '../schemas/plan.ts'
@@ -180,7 +179,7 @@ describe('planFit', () => {
     ])
   })
 
-  it('is content with the main groups of every template before the frequency is known', () => {
+  it('finds nothing to add to any template, before and after the frequency is known', () => {
     for (const template of PLAN_TEMPLATES) {
       const planDays = template.days.map((_, index) => day(index))
       const planItems = planDays.flatMap((planDay, index) =>
@@ -188,12 +187,10 @@ describe('planFit', () => {
           item(planDay, one.exerciseId, one.targetSets),
         ),
       )
-      const fit = planFit({ planDays, planItems, custom: [], frequency: null })
-      const main: readonly string[] = domainConfig.planFit.mainGroups
-      expect(
-        fit?.short.filter(({ muscle }) => main.includes(muscle)),
-        template.id,
-      ).toEqual([])
+      for (const frequency of [null, daysAWeek(template.daysPerWeek)]) {
+        const fit = planFit({ planDays, planItems, custom: [], frequency })
+        expect.soft(fit?.short, `${template.id}, ${frequency?.basis ?? 'assumed'}`).toEqual([])
+      }
     }
   })
 })

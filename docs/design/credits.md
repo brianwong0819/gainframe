@@ -38,7 +38,7 @@ The ready-made plans (`packages/shared/src/plan-templates.ts`) are original layo
 
 | Finding | Source | How the templates use it |
 |---|---|---|
-| More weekly sets per muscle grow more muscle, with diminishing returns; under 5, 5 to 9 and 10 or more weekly sets compared | Schoenfeld, Ogborn and Krieger 2017, J Sports Sci, https://pubmed.ncbi.nlm.nih.gov/27433992/ | Main groups reach the effective band (5) in beginner templates and the target zone (10) in the others |
+| More weekly sets per muscle grow more muscle, with diminishing returns; under 5, 5 to 9 and 10 or more weekly sets compared | Schoenfeld, Ogborn and Krieger 2017, J Sports Sci, https://pubmed.ncbi.nlm.nih.gov/27433992/ | Main groups reach the effective band (5) in beginner templates and the target zone (10) in the others; every other muscle with its own exercise reaches 5 |
 | Volume and frequency dose-response; indirect sets counted as a fraction | Pelland et al. 2024, SportRxiv, https://sportrxiv.org/index.php/server/preprint/view/460 | Weekly sets count secondary muscles at `secondaryShare`, and no group goes past the high band (20) |
 | Training a muscle twice a week grows more than once | Schoenfeld, Ogborn and Krieger 2016, Sports Med, https://pubmed.ncbi.nlm.nih.gov/27102172/ | Every split trains each main group about twice a week |
 | Low and high loads build similar muscle when sets go close to failure | Schoenfeld et al. 2017, J Strength Cond Res, https://pubmed.ncbi.nlm.nih.gov/28834797/ | Compounds at 4–10 reps, isolation at 10–20 |
