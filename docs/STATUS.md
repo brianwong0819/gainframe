@@ -23,6 +23,7 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 ## Follow-ups (noticed, not in scope yet)
 
 - `scripts/about-shots.ts` stopped at the workout card on 2026-12-24: it waits for a "做满" hint, which did not appear in that day's sample workout. The plateau pictures in English were taken without that shot. Have the script pick the plan day that shows a hint before the next full run.
+- Loading the sample moves Today's rows three times in 100 to 500 ms while its cards read their data (L-114), so a tap made at once can be lost. Show the page only when the cards are ready, as a normal launch does.
 - The fun facts on "Since day one" say "1 day(s)" in English; give their units plural forms.
 - The intro film (M7-24) pictures Today, the set panel, the coach's answer and the plan advice card as of 2026-12-24. Its source is outside the repository (bw's project files), so redraw it there when one of those screens changes in a way a viewer would notice.
 - The food table still holds some foods under two spellings, which the name check (M3-15) cannot see: Capati and Chapati, Dosai and Thosai, Sapodilla and Chiku, and the MyFCD and Singapore versions of mee goreng, mee bandung, nasi minyak and paru goreng. Decide each by hand; the Singapore hawker versions may be worth keeping as their own dishes.

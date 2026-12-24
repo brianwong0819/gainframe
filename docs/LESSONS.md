@@ -117,6 +117,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-114 · 2026-12-24 · ui · A tap on Today right after loading the sample was lost
+- **What happened:** `standing.spec.ts` ("the sample leads from Today to the full comparison by taps") failed once in CI on the iPhone SE in M7-22's pull request: after the tap on "进度" the page stayed on Today.
+- **Root cause:** the spec tapped as soon as the sample's notice showed. Measured in Chromium at 375 px: the link then moves three more times (866, 585, 646, 787 px) over 100 ms, or 500 ms on a slow machine, as each card reads its data. That the press and the release fell on different elements is inferred from that and L-112; the CI run left no trace of the tap.
+- **Fix:** PR `m7/22-english-fits`: the two specs that tap a link there wait for the page's reads (`dataLoaded`).
+- **Prevention:** the rule is under "Tests" in `docs/conventions.md`. The same movement for a person who loads the sample is a follow-up in STATUS.
+- **Status:** documented
+
 ### L-113 · 2026-12-24 · ui · The workout page moved down a frame after it appeared
 - **What happened:** `layout-shift.spec.ts` ("an exercise opens where its row was tapped") failed once on `main`, iPhone 17e, with the row 9 px off, and passed on the retry (issue #418).
 - **Root cause:** the header reads the plan day's names after the workout itself. Its first frame had one line, "训练中"; the second had the day and the plan, 8 px taller in Chromium. The test measured the row between the two. The app moved, not the test: a set's check moved under a tap made in that moment.

@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
-import { delayScripts } from './loaded.ts'
+import { dataLoaded, delayScripts, trackReads } from './loaded.ts'
 import { DAY_MS, put, signInAs, uuidv7 } from './seed.ts'
 
 // ROADMAP M3-02: the daily targets are set on the Food tab, from the day card.
@@ -435,9 +435,12 @@ test('without AI access the Food tab offers only the manual entry', async ({ pag
 })
 
 test('the sample keeps its AI answers but offers no AI entry on the Food tab', async ({ page }) => {
+  await trackReads(page)
   await page.goto('/')
   await page.getByRole('button', { name: '看示例数据' }).click()
   await expect(page.getByTestId('demo-notice')).toBeVisible()
+  // The sample's cards land above the link one after the other (L-114).
+  await dataLoaded(page)
   await page.getByRole('link', { name: /^教练/ }).click()
   await expect(page.getByRole('article').first().getByText('AI', { exact: true })).toBeVisible()
 

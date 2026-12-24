@@ -11,6 +11,8 @@ test.use({ locale: 'en-GB' })
 // The longest text that counts as a label; a longer one is a sentence.
 const LABEL_LENGTH = 40
 
+const SPARE_PX = 8
+
 // What does not fit on the page as it is now.
 async function misfits(page: Page): Promise<string[]> {
   return page.evaluate((labelLength) => {
@@ -69,6 +71,9 @@ async function misfits(page: Page): Promise<string[]> {
 test('labels, verdicts and figures fit in English', async ({ page, viewport }) => {
   test.skip(viewport?.width !== 360, 'only the narrowest device decides')
   test.slow()
+  // Letters are a little wider in one browser build than in another, so what
+  // fits must have some room to spare.
+  await page.setViewportSize({ width: 360 - SPARE_PX, height: 780 })
   await trackReads(page)
   await page.goto('/')
   await page.getByRole('button', { name: 'Load sample data' }).click()

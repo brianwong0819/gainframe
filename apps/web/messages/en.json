@@ -566,7 +566,7 @@
     "added": "Added",
     "estimate": "about {duration}",
     "estimateLighter": "Lighter · about {duration}",
-    "lastTime": "Last time {date}",
+    "lastTime": "Last {date}",
     "fromTemplate": "Start from a template",
     "fit": {
       "heading": "Weekly volume",
