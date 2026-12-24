@@ -246,7 +246,7 @@
     "newRecord": "PR",
     "recordE1rm": "est. 1RM {weight}",
     "recordReps": "rep PR",
-    "recordHold": "longest hold",
+    "recordHold": "hold PR",
     "none": "No sets were ticked, so nothing was recorded.",
     "missing": "This workout no longer exists.",
     "done": "Done",
