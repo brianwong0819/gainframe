@@ -29,7 +29,10 @@ async function recordMoves(page: Page) {
         'main > *, main section, main > .contents > *, main .wide-column > *',
       )
       for (const card of cards) {
-        const { top, height } = card.getBoundingClientRect()
+        const { top: onScreen, height } = card.getBoundingClientRect()
+        // Scrolling moves no card in the page (the workout scrolls to its set
+        // on a small phone); a dock stays where it is on the screen.
+        const top = card.closest('.screen-dock') ? onScreen : onScreen + scrollY
         if (height === 0 || getComputedStyle(card).visibility !== 'visible') continue
         const before = tops.get(card)
         if (before !== undefined && Math.abs(before - top) > 1) {
@@ -123,6 +126,23 @@ test('a finished workout shows its summary and buttons in place', async ({ page 
   await expect(page).toHaveURL(/\/workout\/past\/?#/)
   await page.reload()
   await expect(page.getByRole('button', { name: '删除这次训练' })).toBeVisible()
+  expect(await movesAfterLoad(page)).toEqual([])
+})
+
+// The plan day's names are read after the workout, and their line pushed every
+// exercise down 8 px a frame after the page appeared (L-113).
+test('the workout in progress shows its exercises in place', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: '体重' })).toBeVisible()
+  await putPlan(page, '推', ['00000000-0000-7000-8000-000000000001'], 3)
+  // Dexie does not see rows written straight into IndexedDB until the page loads again.
+  await page.goto('/workout')
+  await page.getByRole('button', { name: '开始「推」' }).click()
+  await expect(page.locator('.set-panel')).toBeVisible()
+
+  await recordMoves(page)
+  await page.reload()
+  await expect(page.getByText('我的计划')).toBeVisible()
   expect(await movesAfterLoad(page)).toEqual([])
 })
 

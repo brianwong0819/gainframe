@@ -117,6 +117,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-113 · 2026-12-24 · ui · The workout page moved down a frame after it appeared
+- **What happened:** `layout-shift.spec.ts` ("an exercise opens where its row was tapped") failed once on `main`, iPhone 17e, with the row 9 px off, and passed on the retry (issue #418).
+- **Root cause:** the header reads the plan day's names after the workout itself. Its first frame had one line, "训练中"; the second had the day and the plan, 8 px taller in Chromium. The test measured the row between the two. The app moved, not the test: a set's check moved under a tap made in that moment.
+- **Fix:** PR `m1/22-open-in-place-flake`: the header holds both lines blank until the names are read.
+- **Prevention:** a test in `e2e/layout-shift.spec.ts` loads a workout started from a plan and fails when anything in it moves. The page had no such test because the spec covered only pages with cards of their own reads.
+- **Status:** guarded
+
 ### L-112 · 2026-12-24 · ui · Typed digits joined the old number, and the tap that ended typing was lost
 - **What happened:** M1-23 measured two suspicions in WebKitGTK 2.52. "85" typed after a tap on a stepper showing 2.5 gave "285.5", "2.585" or "852.5", depending on where the finger was. A tap from the food search onto "记入…" did nothing: the press landed on the button and the release on the tab bar. The set panel had the same fault between a typed weight and "完成".
 - **Root cause:** (1) WebKit places the caret after the focus event, and even after the click, so selecting the text on focus did not last ([WebKit bug 22691](https://bugs.webkit.org/show_bug.cgi?id=22691)). (2) The press moves the focus, the rule for the open keyboard follows the focus at once, and the dock moved 72 px under the finger. iOS hit-tests the press and the release of a tap separately (`completeSyntheticClick` in WebKit's source). Chromium keeps the tap on the pressed button, so local runs passed, and the first was even noted in a test ("where a tap leaves the caret differs by engine") without asking what the user gets.

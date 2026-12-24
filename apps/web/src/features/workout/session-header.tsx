@@ -11,6 +11,7 @@ import { Pressable } from '@/ui/pressable'
 import { Verdict } from '@/ui/verdict'
 
 const TICK_MS = 1000
+const NO_BREAK_SPACE = '\u00a0'
 
 // Seconds since the workout started, redrawn every second and on each return
 // to the page (iOS pauses timers while the app is hidden).
@@ -104,6 +105,11 @@ export function SessionHeader({
   const tLighter = useTranslations('lighterWeek')
   const elapsedS = useElapsedS(workout.startedAt)
   const day = useWorkoutDay(workout.planDayId)
+  // The names are read after the workout; blank lines hold their place until
+  // then, so they do not push the exercises down (L-113).
+  const loading = workout.planDayId !== null && day === undefined
+  const dayName = loading ? NO_BREAK_SPACE : (day?.dayName ?? t('active'))
+  const planName = loading ? NO_BREAK_SPACE : day?.planName
 
   return (
     <header className="flex flex-col gap-8">
@@ -118,10 +124,8 @@ export function SessionHeader({
       </div>
       <div className="flex items-end justify-between gap-12">
         <div className="flex min-w-0 flex-col gap-4">
-          <h1 className="truncate text-title">{day?.dayName ?? t('active')}</h1>
-          {day?.planName != null && (
-            <p className="truncate text-label text-ink-3">{day.planName}</p>
-          )}
+          <h1 className="truncate text-title">{dayName}</h1>
+          {planName != null && <p className="truncate text-label text-ink-3">{planName}</p>}
         </div>
         <p className="flex shrink-0 flex-col items-end">
           <span className="num text-section" role="timer">
