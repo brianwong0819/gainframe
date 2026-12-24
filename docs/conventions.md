@@ -76,6 +76,7 @@ Short on purpose. If a rule here is enforceable by ESLint, TypeScript or CI, it 
     - A new screen or card has one test that reaches it by taps from a tab on an empty app, not by `goto`: the way in may depend on data a new user lacks (L-099).
     - Every page is reached by links from Today in `e2e/reachable.spec.ts`; a new page that only a button opens, or that needs data first, is named there with the reason (L-101).
   - *Before pushing, and when one fails*
+    - When an element's class is added, removed or swapped, search `apps/web/e2e` for it and run the specs that name it on iPhone SE, the smallest screen, where the workout page scrolls by itself (L-124).
     - Run a new or changed spec locally with `--repeat-each 5` before pushing (L-024), and the `@timing` specs of a page whose reads changed, with one worker (L-093).
     - Read the result line of each new or changed test, not only the end of the run, and see it fail once without the code it guards (L-097).
     - Join a build and the run that tests it with `&&`, and send the build's output to a file instead of a pipe: a failed build leaves the previous export in `out/`, and the run then tests that (L-119).

@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { putPlan } from './seed'
+
 // The rest after a set counts down from its stored end, so it survives a
 // reload, and once over it shows how long ago it ended (ROADMAP M1-06, ADR-0005).
 // The test runs in Chinese, the language the static export renders.
@@ -31,23 +33,78 @@ test('completing a set starts its rest, which survives a reload and ends on a ta
   await sheet.getByRole('button', { name: '多休息 15 秒' }).click()
   await expect(sheet.getByRole('timer')).toHaveText(/^3:(0[1-9]|1[0-5])$/)
 
-  // Closing the sheet leaves the rest running in a pill.
+  // Closing the sheet leaves the rest running in the set panel.
   await sheet.getByRole('button', { name: '关闭' }).click()
   await expect(sheet).toBeHidden()
-  const pill = page.getByRole('button', { name: '展开休息计时' })
-  await expect(pill).toContainText(/3:(0\d|1[0-5])/)
+  const countdown = page.getByRole('button', { name: '展开休息计时' })
+  await expect(countdown).toContainText(/3:(0\d|1[0-5])/)
 
   // Only the date jumps, as when iOS freezes the app; the clock also keeps
   // running in real time, so allow for the reload itself.
   await page.clock.setSystemTime(Date.now() + 60_000)
   await page.reload()
-  await expect(pill).toContainText(/(1:[3-5]\d|2:[01]\d)/)
+  await expect(countdown).toContainText(/(1:[3-5]\d|2:[01]\d)/)
 
-  // Past its end the pill shows the overdue time; a tap ends the rest.
+  // Past its end the countdown shows the overdue time; a tap ends the rest.
   await page.clock.setSystemTime(Date.now() + 240_000)
   const over = page.getByRole('button', { name: '停止提示音，结束休息' })
   await expect(over).toContainText(/\+(0:[3-5]\d|1:[01]\d)/)
   await over.click()
   await expect(over).toBeHidden()
-  await expect(pill).toBeHidden()
+  await expect(countdown).toBeHidden()
+})
+
+// ROADMAP M1-30: the countdown floated over the figures of the sets below, and
+// a slice of the row behind showed between the panel and the tab bar.
+test('a rest covers no set, and no row shows between the panel and the tab bar', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: '体重' })).toBeVisible()
+  // Three exercises, twice, so the page scrolls.
+  const day = ['33', '01', '17'].map((end) => `00000000-0000-7000-8000-0000000000${end}`)
+  await putPlan(page, '推', [...day, ...day], 3)
+  await page.goto('/workout')
+  await page.getByRole('button', { name: '开始「推」' }).click()
+  const panel = page.locator('.set-panel')
+  await panel.getByRole('button', { name: '完成第 1 组' }).click()
+  await page.getByRole('dialog', { name: '组间休息' }).getByRole('button', { name: '关闭' }).click()
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(panel.getByRole('button', { name: '展开休息计时' })).toBeVisible()
+
+  for (const share of [0, 0.5, 1]) {
+    const faults = await page.evaluate((share) => {
+      const { scrollHeight, clientWidth } = document.documentElement
+      window.scrollTo({ top: share * (scrollHeight - innerHeight), behavior: 'instant' })
+      const box = (selector: string) => {
+        const element = document.querySelector(selector)
+        if (element === null) throw new Error(`${selector} is not shown`)
+        return element.getBoundingClientRect()
+      }
+      const panel = box('.set-panel')
+      const dockTop = box('.screen-dock-band').top
+      const statusBar = box('.status-bar-fill').bottom
+      const found: string[] = []
+      // Above the dock, every point of a card shows that card.
+      for (const card of document.querySelectorAll('[data-block]')) {
+        const { left, right, top, bottom } = card.getBoundingClientRect()
+        for (let y = Math.max(top, statusBar) + 4; y < Math.min(bottom, dockTop) - 4; y += 8) {
+          for (let x = left + 4; x < right; x += 16) {
+            const hit = document.elementFromPoint(x, y)
+            if (!card.contains(hit)) found.push(`card covered at ${String(x)}, ${String(y)}`)
+          }
+        }
+      }
+      // Beside the panel and down to the tab bar (hit tests round to a pixel), only the dock's ground shows.
+      for (let y = panel.top; y < box('.tab-bar').top - 1; y += 2) {
+        for (const x of [2, ...(y > panel.bottom ? [clientWidth / 2] : []), clientWidth - 2]) {
+          const hit = document.elementFromPoint(x, y)
+          if (hit?.closest('.screen-dock-band') == null)
+            found.push(`${hit?.className ?? 'nothing'} shows at ${String(x)}, ${String(y)}`)
+        }
+      }
+      return found
+    }, share)
+    expect(faults, `scrolled to ${String(share)}`).toEqual([])
+  }
 })

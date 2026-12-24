@@ -141,7 +141,6 @@
     "progressionBreakClimb": "停练后慢慢加回 → 这次 {start}，目标 {target}",
     "progressionBreakEnd": "停练后慢慢加回 → 这次回到 {target}",
     "finishAndSave": "结束，并存成计划的新一天",
-    "rest": "休息",
     "restTitle": "组间休息",
     "restOver": "休息结束",
     "newRecord": "新纪录",

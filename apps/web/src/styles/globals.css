@@ -366,10 +366,6 @@
     border-radius: var(--radius-ctl);
     background: var(--line);
   }
-  /* The active workout's set panel stays in reach above the tab bar while the
-     sets scroll under it. */
-  /* A dock kept above the tab bar in the thumb zone: the rest pill and set
-     panel in a workout, the save button on the Food tab's manual screen. */
   /* A chart line drawing itself once when its card first appears, with
      `soft` ("Progress charts" in docs/design/progress.md). The path sets
      pathLength="1", so one dash covers the whole line. Reduce Motion ends the
@@ -388,16 +384,18 @@
     }
   }
 
+  /* A dock kept above the tab bar in the thumb zone, such as a photo
+     estimate's save button. */
   .screen-dock {
     position: sticky;
     bottom: calc(var(--tab-bar-top) + var(--space-8));
   }
 
-  /* A dock that carries only buttons sits on a full-width band in the page
-     colour with a hairline, so list rows scroll under it instead of showing
-     through the gaps beside the buttons. The band's ground runs on to the
-     screen's bottom edge, so the floating tab bar stands on it and no rows
-     show between the two. */
+  /* A dock over a list (the manual food screen's buttons, the workout's set
+     panel) sits on a full-width band in the page colour with a hairline, so
+     rows scroll under it instead of showing through the gaps beside it. The
+     band's ground runs on to the screen's bottom edge, so the floating tab bar
+     stands on it and no rows show between the two. */
   .screen-dock-band {
     position: sticky;
     bottom: var(--tab-bar-top);
@@ -418,13 +416,10 @@
   }
 
   /* The docked panel (the set being edited, or the finish prompt once every
-     set is done) floats over the exercise cards, which share its surface
-     colour: an accent ring and a shadow cast upward mark it as the layer
-     in use. */
+     set is done) shares the exercise cards' surface colour: an accent ring
+     marks it as the layer in use. */
   .dock-panel {
-    box-shadow:
-      0 0 0 2px var(--accent-soft),
-      0 calc(-1 * var(--space-8)) var(--space-28) var(--scrim);
+    box-shadow: 0 0 0 2px var(--accent-soft);
   }
 
   /* While a text field on a screen has focus, the iPhone keyboard covers the
