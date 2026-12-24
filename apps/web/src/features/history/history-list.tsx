@@ -10,6 +10,7 @@ import { loadWorkoutHistory } from '@/db/workout-history'
 import type { WorkoutSummaryState } from '@/db/workout-summary'
 import { Chevron } from '@/ui/chevron'
 import { PressableLink } from '@/ui/pressable'
+import { RecordTag } from '@/ui/record-tag'
 
 import { exerciseName } from '../exercises/library'
 import { useDurationText } from '../workout/duration'
@@ -127,9 +128,7 @@ function HistoryCard({
               {dayName ?? t('untitled')}
             </span>
             {summary.recordCount > 0 && (
-              <span className="shrink-0 rounded-full bg-accent-soft px-8 text-label font-semibold text-ink">
-                {t('records', { count: summary.recordCount })}
-              </span>
+              <RecordTag>{t('records', { count: summary.recordCount })}</RecordTag>
             )}
           </span>
           <span className="truncate text-label text-ink-3">
