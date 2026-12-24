@@ -97,6 +97,22 @@ test("an exercise's sets, rep range and rest are kept, and its detail opens", as
   await expect(page.getByRole('main').getByText('4 组 · 4 次 · 休息 3:15')).toBeVisible()
 })
 
+test('adding an exercise right after renaming the day shows the new name', async ({ page }) => {
+  await page.goto('/workout/plans')
+  await page.getByRole('button', { name: '新建计划' }).click()
+  const firstDay = page.getByRole('textbox', { name: '第 1 天的名称' })
+  await firstDay.fill('推')
+  // In one task, so the sheet opens before the new name is stored.
+  await firstDay.evaluate((field: HTMLElement) => {
+    field.blur()
+    const add = [...document.querySelectorAll('button')].find(
+      ({ textContent }) => textContent === '添加动作',
+    )
+    add?.click()
+  })
+  await expect(page.getByRole('dialog', { name: /推/ })).toBeVisible()
+})
+
 test("the Workout tab offers the current plan's next day and starts it", async ({ page }) => {
   await page.goto('/workout/plans')
   await page.getByRole('button', { name: '新建计划' }).click()

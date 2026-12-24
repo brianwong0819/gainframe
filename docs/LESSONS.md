@@ -131,6 +131,13 @@ _Newest first._
 - **Prevention:** "Close finished threads" in `docs/working-with-claude.md`: before resolving, list the open pull requests and leave none of the thread's own. `/start-task` lists the open pull requests too.
 - **Status:** documented
 
+### L-107 · 2026-12-24 · ui · The add-exercise sheet kept the day's old name
+- **What happened:** after #399 merged, main's device run failed on iPhone SE: a test renamed a plan's day to "推", opened the sheet and never found "加入「推」". The deploy was held back. #399 had not touched this code.
+- **Root cause:** the sheet stored the whole day row when it opened. The new name is saved asynchronously, so a sheet opened right after typing showed the old name until it was closed. Reproduced in Chromium by renaming and opening in one task; the CI failure is consistent with it, but its trace could not be read.
+- **Fix:** the sheet looks the day up in the live plan by its id.
+- **Prevention:** `e2e/plans.spec.ts` renames and opens in one task; "React" in `docs/conventions.md` has the rule.
+- **Status:** guarded for the plan editor, documented for other sheets
+
 ### L-106 · 2026-12-24 · food · The task listed seven repeated foods; the table had 32
 - **What happened:** the review of 2026-12-23 named seven foods listed twice. A comparison of every English name found 32, among them pineapple, potato chips and rolled oats. One of the seven, "Beef burger", was two different foods from the same source.
 - **Root cause:** SG FoodID rows that repeat a MyFCD or USDA food are left out by hand in the curation, and nothing checked the result. The one name test compared Chinese names, which the curation had made different ("榔色果" and "榔色果（Langsat）").
