@@ -766,6 +766,7 @@
     "clearDeviceHint": "删除这台手机上的全部记录和设置。它们都已备份在账号里，清空后会自动下载回来。",
     "clearPendingTitle": "还有 {count} 条改动没备份",
     "clearPendingHint": "它们只存在这台手机上，现在清空会永远丢掉。其余记录都在账号里，清空后会自动下载回来。",
+    "clearRefusedHint": "账号没有收下它们，所以只存在这台手机上，现在清空会永远丢掉。App 每天会再试一次；想现在就清空，请先在上面导出全部数据，留个底。",
     "clearPendingAnyway": "仍然清空，丢掉 {count} 条",
     "clearPendingConfirm": "再点一次，确认丢掉 {count} 条",
     "clearNeverTitle": "还没备份过",
@@ -819,6 +820,10 @@
       "title": "备份没成功",
       "body": "{count, plural, =0 {App 会自动再试。} other {# 条改动还在这台手机上，没有丢。App 会自动再试。}}"
     },
+    "refused": {
+      "title": "{count} 条改动没备份成功",
+      "body": "账号没有收下它们。它们还在这台手机上，没有丢。App 每天会再试一次，更新后也会马上再试。"
+    },
     "expired": {
       "title": "需要重新登录",
       "body": "登录过期了。{count, plural, =0 {重新登录后继续备份。} other {# 条改动存在这台手机上，重新登录后继续备份。}}"
@@ -849,6 +854,7 @@
     "signOutBody": "这台手机上的记录会清掉。它们都已备份，再登录就回来。",
     "signOutPendingTitle": "还有 {count} 条改动没备份",
     "signOutPendingBody": "这些训练和计划的改动只存在这台手机上，现在退出会永远丢掉它们。",
+    "signOutRefusedBody": "账号没有收下它们，所以只存在这台手机上，现在退出会永远丢掉。App 每天会再试一次；想现在就退出，请先在「设置」的「数据和备份」里导出，留个底。",
     "backUpThenSignOut": "先备份再退出",
     "backUpOffline": "现在离线，联网后才能备份。",
     "signOutAnyway": "仍然退出，丢掉 {count} 条",

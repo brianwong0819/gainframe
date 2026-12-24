@@ -21,8 +21,9 @@ import { useBackupStanding } from './use-backup-standing'
 // state read from the old rows. Signed in, only this device is cleared: the
 // session stays and the next sync downloads the account's records again
 // ("Accounts and backup"). The words say only what is known (M2-12): changes
-// not yet backed up are named first, with a way to back them up; clearing
-// always takes two taps and is never refused.
+// not yet backed up are named first, with a way to back them up, or to export
+// them when the server refused them (M2-13). Clearing always takes two taps and
+// is never refused.
 export function ClearData() {
   const t = useTranslations('dataBackup')
   const status = useBackupStanding()
@@ -32,6 +33,7 @@ export function ClearData() {
   const { backup, signedIn, standing } = status
   const count = backup.pending
   const unsaved = standing === 'never' || standing === 'waiting'
+  const onlyRefused = count > 0 && backup.sending === 0
 
   function clear() {
     setFailed(false)
@@ -63,7 +65,7 @@ export function ClearData() {
       ...(count > 0 ? losing : { ...device, title: t('clearNeverTitle') }),
       hint: t('clearNeverHint'),
     },
-    waiting: { ...losing, hint: t('clearPendingHint') },
+    waiting: { ...losing, hint: t(onlyRefused ? 'clearRefusedHint' : 'clearPendingHint') },
     backedUp: { ...device, title: t('clearDevice'), hint: t('clearDeviceHint') },
   }[standing]
 
@@ -79,7 +81,7 @@ export function ClearData() {
               {backup.state === 'update' && <BackupText backup={backup} />}
               <BackupAction backup={backup} kind="second" />
             </>
-          ) : (
+          ) : onlyRefused ? null : (
             <>
               <Button kind="second" onClick={backUpNow} disabled={!online}>
                 {t('backUpFirst')}

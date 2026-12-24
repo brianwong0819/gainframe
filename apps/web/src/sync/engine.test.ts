@@ -9,6 +9,7 @@ import {
   type PushResult,
   SYNC_VERSION,
   SYNC_VERSION_HEADER,
+  syncConfig,
 } from '@gainframe/shared'
 import { z } from 'zod'
 
@@ -72,10 +73,11 @@ const api: ApiClient = {
   },
 }
 
-function engine() {
+function engine(release = 'r1') {
   return createSyncEngine({
     db,
     api,
+    release,
     isOnline: () => online,
     onRejected: (rows) => rejected.push(...rows),
     onUnreadable: () => undefined,
@@ -141,7 +143,36 @@ describe('sync engine', () => {
     await engine().run()
     expect(rejected.map((row) => row.rowId)).toEqual([bad.id])
     expect(requests.filter((request) => request.method === 'POST')).toHaveLength(2)
-    await expect(pendingRowCount(db)).resolves.toBe(1)
+    await expect(pendingRowCount(db)).resolves.toBe(2)
+  })
+
+  // ROADMAP M2-13.
+  it('sends refused rows again with a new release, and never lets them hold up later rows', async () => {
+    const repos = createRepositories(db, () => NOW)
+    const refused = new Set<string>()
+    for (let index = 0; index < syncConfig.pushBatchMax; index += 1) {
+      refused.add((await repos.exercises.create(exercise)).id)
+    }
+    const later = await repos.exercises.create(exercise)
+    pushResult = (row) =>
+      refused.has(idOf.parse(row).id)
+        ? { status: 'rejected', reason: 'invalid', issues: ['muscle'] }
+        : { status: 'applied' }
+    const pushes = () => requests.filter((request) => request.method === 'POST').length
+
+    await engine().run()
+    expect((await db.exercises.get(later.id))?.userId).toBe('sub-1')
+    await expect(pendingRowCount(db)).resolves.toBe(refused.size)
+    expect(pushes()).toBe(2)
+
+    // The same release does not try them again the same day.
+    await engine().run()
+    expect(pushes()).toBe(2)
+
+    pushResult = () => ({ status: 'applied' })
+    await engine('r2').run()
+    expect(pushes()).toBe(3)
+    await expect(pendingRowCount(db)).resolves.toBe(0)
   })
 
   it('does nothing signed out and asks to sign in again once the session expired', async () => {

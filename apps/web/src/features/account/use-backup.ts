@@ -29,11 +29,14 @@ export function useBackup() {
       status,
       session: state.session,
       pending: state.pending,
+      refused: state.refused,
       online,
       now: new Date(),
     }),
     email: state.session?.email ?? null,
     pending: state.pending,
+    // The changes the next push sends; the rest of `pending` was refused.
+    sending: state.pending - state.refused,
     lastSyncAt: state.lastSyncAt,
   }
 }

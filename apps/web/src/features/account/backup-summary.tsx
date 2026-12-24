@@ -14,13 +14,14 @@ const notWaiting = () => false
 // sheet, on the account page and on the Today card).
 export function BackupText({ backup }: { backup: Backup }) {
   const t = useTranslations('backup')
-  const count = backup.pending
+  const count = backup.sending
   const text = {
     signedOut: null,
     ok: [t('ok.title'), t('ok.body')],
     busy: [t('busy.title', { count }), t('busy.body')],
     offline: [t('offline.title'), t('offline.body', { count })],
     retry: [t('retry.title'), t('retry.body', { count })],
+    refused: [t('refused.title', { count: backup.pending }), t('refused.body')],
     expired: [t('expired.title'), t('expired.body', { count })],
     update: [t('update.title'), t('update.body')],
   }[backup.state]
@@ -34,7 +35,8 @@ export function BackupText({ backup }: { backup: Backup }) {
 }
 
 // The state's one action, if it has one: back up now, retry, sign in again, or
-// apply a downloaded update.
+// apply a downloaded update. Refused changes have none: the app sends them again
+// by itself, and asking sooner would not help.
 export function BackupAction({ backup, kind }: { backup: Backup; kind: 'main' | 'second' }) {
   const t = useTranslations('backup')
   const updateWaiting = useSyncExternalStore(appUpdate.subscribe, appUpdate.isWaiting, notWaiting)
@@ -67,6 +69,7 @@ export function BackupAction({ backup, kind }: { backup: Backup; kind: 'main' | 
       ) : null
     case 'busy':
     case 'offline':
+    case 'refused':
     case 'signedOut':
       return null
   }

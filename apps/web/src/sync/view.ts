@@ -4,10 +4,12 @@ import { syncConfig } from '@gainframe/shared'
 
 import type { SyncStatus } from './engine'
 
-// signedOut: no icon. ok, busy, offline, retry: the icon and its sheet.
+// signedOut: no icon. ok, busy, offline, retry, refused: the icon and its
+// sheet; `refused` when all that is left waiting is what the server refused.
 // expired, update: also a card that leads Today; so does `retry` once it has
 // failed for longer than `syncConfig.needsUserAfterMs`.
-export type BackupState = 'signedOut' | 'ok' | 'busy' | 'offline' | 'retry' | 'expired' | 'update'
+export type BackupState =
+  'signedOut' | 'ok' | 'busy' | 'offline' | 'retry' | 'refused' | 'expired' | 'update'
 
 export interface BackupView {
   state: BackupState
@@ -19,11 +21,20 @@ interface BackupInputs {
   status: SyncStatus
   session: { expired: boolean } | null
   pending: number
+  // Those of `pending` that no push is about to send (`readBackupState`).
+  refused: number
   online: boolean
   now: Date
 }
 
-export function backupView({ status, session, pending, online, now }: BackupInputs): BackupView {
+export function backupView({
+  status,
+  session,
+  pending,
+  refused,
+  online,
+  now,
+}: BackupInputs): BackupView {
   if (session === null) return { state: 'signedOut', needsUser: false }
   if (session.expired || status.phase === 'needsSignIn')
     return { state: 'expired', needsUser: true }
@@ -35,7 +46,8 @@ export function backupView({ status, session, pending, online, now }: BackupInpu
     return { state: 'retry', needsUser: now.getTime() - since >= syncConfig.needsUserAfterMs }
   }
   // Idle, or not run yet: changes waiting are about to go.
-  return { state: pending > 0 ? 'busy' : 'ok', needsUser: false }
+  if (pending > refused) return { state: 'busy', needsUser: false }
+  return { state: refused > 0 ? 'refused' : 'ok', needsUser: false }
 }
 
 // What "Data and backup" may say about the records on this device (M2-12).

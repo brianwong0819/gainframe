@@ -103,7 +103,7 @@ All synced tables: `id uuid` (client-generated UUIDv7), `user_id`, `created_at`,
 | ai_usage | user_id, day (UTC date, so a client cannot reset its cap by sending another date), feature, calls, input_tokens, output_tokens (server-only; a call is counted before it is made, which enforces the daily cap) |
 | client_error_counts | user_id, day (UTC date), entries (server-only; the client error entries sent that day, those over the cap included) |
 
-Device-only Dexie tables, never synced or exported: `outbox`, `errors`, `settings`, and `pendingPhotos` (M3-03): a meal photo taken offline (the shrunk JPEG as base64, time, day, meal type) with its estimate once the app is online again; confirming it logs the meal and deletes the row in one transaction (`src/db/pending-photos.ts`, `src/features/food/photo-queue.ts`).
+Device-only Dexie tables, never synced or exported: `outbox`, `refusedRows` (rows the server refused for good, sent again by a new release or after a day; M2-13), `errors`, `settings`, and `pendingPhotos` (M3-03): a meal photo taken offline (the shrunk JPEG as base64, time, day, meal type) with its estimate once the app is online again; confirming it logs the meal and deletes the row in one transaction (`src/db/pending-photos.ts`, `src/features/food/photo-queue.ts`).
 
 ## Sync rules (details in [ADR-0003](adr/0003-data-model-and-sync.md))
 

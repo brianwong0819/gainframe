@@ -18,6 +18,7 @@ import {
   type PlanDay,
   type PlanItem,
   type PlateauAnalysisRow,
+  type PushRejection,
   type Profile,
   sharedValueChanges,
   type SyncedTableName,
@@ -46,6 +47,18 @@ export interface OutboxEntry {
   seq: number
   table: SyncedTableName
   rowId: string
+}
+
+// A row whose current push the server refused for good (M2-13): it is on this
+// device only, although it left the outbox. `reason`, `release` (the build that
+// sent it) and `refusedAt` decide when it is sent again (db/sync.ts). The record
+// goes once the account holds the row.
+export interface RefusedRow {
+  table: SyncedTableName
+  rowId: string
+  reason: PushRejection
+  release: string
+  refusedAt: string
 }
 
 // A recorded client error (src/diagnostics). Not synced; capped on the device.
@@ -151,6 +164,7 @@ export class GainframeDb extends Dexie {
   pendingPhotos!: Table<PendingPhoto, string>
   coachTurns!: Table<CoachTurn, string>
   outbox!: EntityTable<OutboxEntry, 'seq'>
+  refusedRows!: Table<RefusedRow, [SyncedTableName, string]>
   errors!: EntityTable<ErrorLogEntry, 'seq'>
   settings!: EntityTable<DeviceSetting, 'key'>
 
@@ -382,6 +396,8 @@ export class GainframeDb extends Dexie {
       workoutExercises: 'id, workoutId, exerciseId, [exerciseId+workoutId]',
       workoutSets: 'id, workoutId, exerciseId, workoutExerciseId, [exerciseId+workoutId]',
     })
+    // M2-13: the rows the server refused, one record per row.
+    this.version(34).stores({ refusedRows: '[table+rowId]' })
   }
 }
 

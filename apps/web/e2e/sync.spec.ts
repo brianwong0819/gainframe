@@ -8,6 +8,7 @@ import { expect, test, type Browser, type Page, type TestInfo } from '@playwrigh
 
 import {
   pullResponseSchema,
+  pushRequestSchema,
   SYNC_VERSION,
   SYNC_VERSION_HEADER,
   TOKEN_HEADER,
@@ -17,7 +18,7 @@ import {
 import { z } from 'zod'
 
 import { deviceMatrix } from './devices.ts'
-import { signInAs, tokenFor } from './seed.ts'
+import { DAY_MS, put, signInAs, tokenFor } from './seed.ts'
 import { createSiteServer } from './site-server.ts'
 
 // ROADMAP M7-05: sync between two devices of one account, through the real API
@@ -149,6 +150,45 @@ test('a weigh-in on one device reaches the same account on another, and not anot
       return weightCard(first).innerText()
     })
     .toContain('65.0')
+})
+
+// ROADMAP M2-13: a refused row is named as not backed up, and once it is due
+// again and accepted, the account holds it.
+test('a refused weigh-in stays named until a later backup takes it', async ({ browser }, info) => {
+  test.setTimeout(60_000)
+  const user = `e2e-${randomUUID()}`
+  const page = await device(browser, info, user)
+  const refuse = { status: 'rejected', reason: 'invalid', issues: ['weightKg'] }
+  await page.route('**/api/sync/push', async (route) => {
+    const { rows } = pushRequestSchema.parse(route.request().postDataJSON())
+    await route.fulfill({ json: { results: rows.map(() => refuse) } })
+  })
+  await weigh(page, '加 0.1 公斤')
+  await expect(page.locator('[data-backup-state="refused"]')).toBeVisible()
+  await page.goto(`${origin}/settings/data`)
+  await expect(page.getByTestId('backup-hint')).toContainText(/还有 \d+ 条改动没备份/)
+  await expect(page.getByText('账号没有收下它们', { exact: false })).toBeVisible()
+  expect(await serverTables(user)).not.toContain('bodyMetrics')
+
+  await page.unroute('**/api/sync/push')
+  const refused = await page.evaluate(
+    () =>
+      new Promise<unknown[]>((resolve) => {
+        const open = indexedDB.open('gainframe')
+        open.onsuccess = () => {
+          const all = open.result.transaction('refusedRows').objectStore('refusedRows').getAll()
+          all.onsuccess = () => {
+            open.result.close()
+            resolve(all.result)
+          }
+        }
+      }),
+  )
+  const refusedAt = new Date(Date.now() - DAY_MS).toISOString()
+  await put(page, { refusedRows: refused.map((row) => Object.assign({}, row, { refusedAt })) })
+  await page.reload()
+  await expect(page.getByTestId('backup-hint')).toContainText('记录已备份在账号里')
+  expect(await serverTables(user)).toContain('bodyMetrics')
 })
 
 test('a failed text estimate offers one way to send it again', async ({ browser }, info) => {

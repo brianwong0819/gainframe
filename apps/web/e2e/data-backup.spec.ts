@@ -178,6 +178,7 @@ const words = {
     loadSample: '看示例数据',
     never: ['这台手机还没有完成过备份。', '还没备份过'],
     waiting: ['还有 1 条改动没备份。', '还有 1 条改动没备份'],
+    refused: ['还有 1 条改动没备份。', '账号没有收下它们，所以只存在这台手机上'],
     backedUp: ['记录已备份在账号里。', '它们都已备份在账号里'],
     sample: ['现在是示例数据，不会备份。', '删除这台设备上的示例数据'],
     backUp: '先备份',
@@ -187,6 +188,7 @@ const words = {
     loadSample: 'Load sample data',
     never: ['This phone has not finished a backup yet.', 'Not backed up yet'],
     waiting: ['1 change is not backed up yet.', '1 change is not backed up'],
+    refused: ['1 change is not backed up yet.', 'Your account did not accept them'],
     backedUp: ['Your records are backed up', 'They are all backed up in your account'],
     sample: ['This is sample data, which is not backed up.', 'Deletes the sample on this device'],
     backUp: 'Back up first',
@@ -235,6 +237,23 @@ for (const [locale, text] of Object.entries(words)) {
       )
       await page.reload()
       await shows(text.backedUp)
+      await expect(backUp).toHaveCount(0)
+
+      // A row the server refused (M2-13): backing up first would not help.
+      const refusedAt = new Date().toISOString()
+      await put(page, {
+        refusedRows: [
+          {
+            table: 'workouts',
+            rowId: 'refused',
+            reason: 'invalid',
+            release: 'local',
+            refusedAt,
+          },
+        ],
+      })
+      await page.reload()
+      await shows(text.refused)
       await expect(backUp).toHaveCount(0)
     })
 

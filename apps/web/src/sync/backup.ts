@@ -14,6 +14,7 @@ import { readBackupState } from '../db/sync'
 import { sendErrorReports } from '../diagnostics/error-reports'
 import { reportError } from '../diagnostics/report'
 import { estimateKeptPhotos } from '../features/food/photo-queue'
+import { release } from '../release'
 
 import { createSyncEngine } from './engine'
 
@@ -37,6 +38,7 @@ export const backup =
     : createSyncEngine({
         db,
         api,
+        release,
         isOnline: () => navigator.onLine,
         onRejected: (rows) => {
           for (const { table, rowId, result } of rows) {

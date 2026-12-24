@@ -11,6 +11,7 @@ function view(phase: SyncPhase, overrides: Partial<Parameters<typeof backupView>
     status: { phase, failingSince: null },
     session: signedIn,
     pending: 0,
+    refused: 0,
     online: true,
     now,
     ...overrides,
@@ -51,6 +52,12 @@ describe('backup view', () => {
     expect(view('idle', { pending: 2 }).state).toBe('busy')
     expect(view('signedOut', { pending: 2 }).state).toBe('busy')
     expect(view('syncing').state).toBe('busy')
+  })
+
+  it('names refused changes once nothing else is waiting', () => {
+    expect(view('idle', { pending: 2, refused: 2 })).toEqual({ state: 'refused', needsUser: false })
+    expect(view('idle', { pending: 3, refused: 2 }).state).toBe('busy')
+    expect(view('offline', { pending: 2, refused: 2 }).state).toBe('offline')
   })
 })
 

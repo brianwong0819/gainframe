@@ -1,12 +1,21 @@
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import type { Exercise } from '@gainframe/shared'
+import { type Exercise, type PushResult, syncConfig } from '@gainframe/shared'
 
 import { saveSession } from './auth-session'
+import { clearAllData } from './clear'
 import { createRepositories, type NewRow } from './repositories'
 import { GainframeDb } from './schema'
-import { applyPulledPage, pendingRowCount, readCursor, readPushBatch, settlePush } from './sync'
+import {
+  applyPulledPage,
+  pendingRowCount,
+  readBackupState,
+  readCursor,
+  readPushBatch,
+  requeueRefused,
+  settlePush,
+} from './sync'
 
 let db: GainframeDb
 let clock: Date
@@ -42,6 +51,9 @@ const exercise: NewRow<Exercise> = {
   logType: 'weight_reps',
 }
 
+const attempt = () => ({ userId: 'sub-1', release: 'r1', at: clock })
+const refusal: PushResult = { status: 'rejected', reason: 'invalid', issues: ['defaultRestS'] }
+
 function tick() {
   clock = new Date(clock.getTime() + 1000)
 }
@@ -75,19 +87,19 @@ describe('push batch', () => {
     tick()
     await repos.exercises.update(row.id, { defaultRestS: 60 })
 
-    await settlePush(db, 'sub-1', batch, [{ status: 'applied' }])
+    await settlePush(db, attempt(), batch, [{ status: 'applied' }])
     await expect(pendingRowCount(db)).resolves.toBe(1)
     const [next] = await readPushBatch(db, 200)
     expect(next?.row).toMatchObject({ defaultRestS: 60 })
   })
 
-  it('drops rows rejected for good and keeps rows rejected for clock skew', async () => {
+  it('takes rows rejected for good out of the outbox and keeps rows rejected for clock skew', async () => {
     const invalid = await repos.exercises.create(exercise)
     const ahead = await repos.exercises.create(exercise)
     await repos.exercises.create(exercise)
     const batch = await readPushBatch(db, 200)
 
-    const { removed, rejected } = await settlePush(db, 'sub-1', batch, [
+    const { removed, rejected } = await settlePush(db, attempt(), batch, [
       { status: 'rejected', reason: 'invalid', issues: ['defaultRestS'] },
       { status: 'rejected', reason: 'clock_skew', issues: [] },
       { status: 'ignored' },
@@ -105,7 +117,7 @@ describe('push batch', () => {
     const ahead = await repos.exercises.create(exercise)
     const batch = await readPushBatch(db, 200)
 
-    await settlePush(db, 'sub-1', batch, [
+    await settlePush(db, attempt(), batch, [
       { status: 'applied' },
       { status: 'ignored' },
       { status: 'rejected', reason: 'not_owned', issues: [] },
@@ -125,6 +137,86 @@ describe('push batch', () => {
     await db.outbox.add({ table: 'exercises', rowId: 'missing' })
     await expect(readPushBatch(db, 200)).resolves.toEqual([])
     await expect(db.outbox.count()).resolves.toBe(0)
+  })
+})
+
+describe('refused rows', () => {
+  async function refuse(count = 1) {
+    const rows = []
+    for (let index = 0; index < count; index += 1) rows.push(await repos.exercises.create(exercise))
+    const batch = await readPushBatch(db, count)
+    await settlePush(
+      db,
+      attempt(),
+      batch,
+      batch.map(() => refusal),
+    )
+    return rows.map((row) => row.id)
+  }
+  const queuedIds = async () => (await readPushBatch(db, 200)).map((entry) => entry.rowId)
+
+  it('count as waiting, once each, until the account holds them', async () => {
+    const [id = ''] = await refuse()
+    expect(await readBackupState(db)).toMatchObject({ queued: 0, pending: 1, refused: 1 })
+
+    // An edit queues the row: it is the same waiting row, now about to be sent.
+    tick()
+    await repos.exercises.update(id, { defaultRestS: 60 })
+    expect(await readBackupState(db)).toMatchObject({ queued: 1, pending: 1, refused: 0 })
+
+    await settlePush(db, attempt(), await readPushBatch(db, 200), [{ status: 'applied' }])
+    await expect(pendingRowCount(db)).resolves.toBe(0)
+    await expect(db.refusedRows.count()).resolves.toBe(0)
+  })
+
+  it('are sent again by the same release only after the wait', async () => {
+    const [id = ''] = await refuse()
+    const after = (ms: number) => new Date(clock.getTime() + ms)
+
+    await requeueRefused(db, 'r1', after(syncConfig.resendRefusedAfterMs - 1))
+    await expect(queuedIds()).resolves.toEqual([])
+    await requeueRefused(db, 'r1', after(syncConfig.resendRefusedAfterMs))
+    await expect(queuedIds()).resolves.toEqual([id])
+    await expect(pendingRowCount(db)).resolves.toBe(1)
+  })
+
+  it('are sent again at once by another release, behind the changes waiting', async () => {
+    const [id = ''] = await refuse()
+    const waiting = await repos.exercises.create(exercise)
+
+    await requeueRefused(db, 'r2', clock)
+    await expect(queuedIds()).resolves.toEqual([waiting.id, id])
+  })
+
+  it('wait for a missing exercise only until the account takes one', async () => {
+    const step = { table: 'exerciseBars', release: 'r1', refusedAt: clock.toISOString() } as const
+    await db.refusedRows.bulkAdd([
+      { ...step, rowId: 'bar', reason: 'unknown_exercise' },
+      { ...step, rowId: 'other', reason: 'invalid' },
+    ])
+    await repos.exercises.create(exercise)
+    await settlePush(db, attempt(), await readPushBatch(db, 200), [{ status: 'applied' }])
+    expect((await db.outbox.toArray()).map((entry) => entry.rowId)).toEqual(['bar'])
+    expect((await db.refusedRows.toArray()).map((row) => row.rowId)).toEqual(['other'])
+  })
+
+  it('are forgotten once the account sends a version as new or newer', async () => {
+    const [id = ''] = await refuse()
+    const pull = async (updatedAt: string) => {
+      const row = { ...(await db.exercises.get(id)), userId: 'sub-1', updatedAt }
+      await applyPulledPage(db, 'sub-1', [{ table: 'exercises', row }], 1)
+      return pendingRowCount(db)
+    }
+    await expect(pull('2026-11-21T00:00:00.000Z')).resolves.toBe(1)
+    await expect(pull('2026-11-23T00:00:00.000Z')).resolves.toBe(0)
+  })
+
+  it('are not recorded on a device cleared while the push was on its way', async () => {
+    await repos.exercises.create(exercise)
+    const batch = await readPushBatch(db, 200)
+    await clearAllData(db)
+    await settlePush(db, attempt(), batch, [refusal])
+    await expect(pendingRowCount(db)).resolves.toBe(0)
   })
 })
 
