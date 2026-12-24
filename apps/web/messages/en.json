@@ -268,12 +268,11 @@
     "statsNoVolume": "{duration} · {sets, plural, one {# set} other {# sets}}",
     "records": "{count, plural, one {# PR} other {# PRs}}",
     "when": "{date} · {time}",
-    "editHint": "Tap a set to edit it; swipe it left to delete it.",
+    "editHint": "Tap a set to edit or delete it.",
     "editSet": "Edit set {n}: {set}",
     "editWarmUp": "Edit warm-up {n}: {set}",
     "setTitle": "Set {n} · {name}",
     "warmUpTitle": "Warm-up {n} · {name}",
-    "swipeDelete": "Delete",
     "deleteWorkout": "Delete this workout",
     "deleteWorkoutConfirm": "Confirm: delete it with its {sets, plural, one {# set} other {# sets}}"
   },

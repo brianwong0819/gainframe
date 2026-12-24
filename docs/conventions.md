@@ -60,7 +60,7 @@ Short on purpose. If a rule here is enforceable by ESLint, TypeScript or CI, it 
     - After loading the sample by its button, a test that taps something on Today without a new `goto` waits for `dataLoaded` (`e2e/loaded.ts`): the cards land one after the other and move what is under them (L-114).
     - After a tap that moves the next button ("加一组" adds a row above itself, joining a superset changes the sheet's height), wait for the result before the next tap (L-076). It also selects the new set once stored, unless another row was picked first: a test about the new set waits for its `aria-pressed` (L-109).
     - A tap that WebKit would lose because its target moves between press and release still counts in Chromium. Test it with the mouse held down and compare the target's box before the release (`tap` in `e2e/leave-field.spec.ts`, L-112).
-    - Swipes and drags dispatch touch pointer events (`swipeLeft` in `e2e/history.spec.ts`); Playwright's mouse in emulated WebKit ends a drag as a click (L-029).
+    - Swipes and drags dispatch touch pointer events (`swipeLeft` in `e2e/food.spec.ts`); Playwright's mouse in emulated WebKit ends a drag as a click (L-029).
     - While a modal sheet is open, WebKit hides the page behind it from role queries: check the page after the sheet has closed (L-027).
     - Offline is a server the test owns being shut down (`e2e/site-server.ts`); in WebKit `context.setOffline` and `context.route` also block navigations the service worker would answer (L-033).
   - *What to measure*

@@ -8,8 +8,8 @@ import { db, repositories, weightUnits } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 import type { WorkoutSummaryDetail } from '@/db/workout-summary'
 import { ConfirmButton } from '@/ui/confirm-button'
+import { Pressable } from '@/ui/pressable'
 import { Sheet } from '@/ui/sheet'
-import { SwipeRow } from '@/ui/swipe-row'
 import { useOpenPage } from '@/ui/use-open-page'
 
 import { exerciseName } from '../exercises/library'
@@ -27,9 +27,8 @@ interface Editing {
   n: number
 }
 
-// A finished workout from history: its summary with every set listed. A tap
-// on a set opens it in a sheet (weight, reps, kind, RPE, delete); a swipe to
-// the left deletes it. Figures and records follow every change, because the
+// A finished workout from history: its summary with every set as a button, side
+// by side. A tap opens the set in a sheet (weight, reps, kind, RPE, delete). Figures and records follow every change, because the
 // summary is a live query. Deleting the workout asks for a second tap.
 export function PastWorkout({ state }: { state: WorkoutSummaryDetail }) {
   const t = useTranslations('history')
@@ -39,7 +38,6 @@ export function PastWorkout({ state }: { state: WorkoutSummaryDetail }) {
   const openPage = useOpenPage()
   const custom = useLiveQuery(allCustomExercises) ?? []
   const units = useLiveQuery(loadWeightUnits)
-  const [swipedId, setSwipedId] = useState<string | null>(null)
   const [editing, setEditing] = useState<Editing | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
 
@@ -55,40 +53,33 @@ export function PastWorkout({ state }: { state: WorkoutSummaryDetail }) {
     <>
       <WorkoutSummaryView
         state={state}
-        setList={({ sets: done }, setText) => (
-          <ol className="flex flex-col gap-4">
-            {numberSets(done).map(({ set, n }) => (
-              <li key={set.id}>
-                <SwipeRow
-                  open={swipedId === set.id}
-                  onOpenChange={(open) => {
-                    setSwipedId(open ? set.id : null)
-                  }}
-                  actionLabel={t('swipeDelete')}
-                  onAction={() => {
-                    setSwipedId(null)
-                    void repositories.workoutSets.remove(set.id)
-                  }}
-                >
-                  <SetRow
+        setList={({ slot, sets: done, topSet }, setText) => {
+          // The unit is on the top set above, so a set reads "80×5"; the other
+          // log types need theirs, as does an exercise without a top set.
+          const logType = exerciseLogType(findExercise(slot.exerciseId, custom))
+          const short = logType === 'weight_reps' && topSet !== null
+          return (
+            <ol className="flex flex-wrap gap-8">
+              {numberSets(done).map(({ set, n }) => (
+                <li key={set.id}>
+                  <SetButton
                     n={n}
-                    text={setText(set)}
+                    text={short ? setText.compact(set) : setText.full(set)}
                     kind={set.kind === 'working' ? null : tKind(set.kind)}
                     label={t(set.kind === 'warmup' ? 'editWarmUp' : 'editSet', {
                       n,
-                      set: setText(set),
+                      set: setText.full(set),
                     })}
                     onEdit={() => {
-                      setSwipedId(null)
                       setEditing({ setId: set.id, n })
                       setSheetOpen(true)
                     }}
                   />
-                </SwipeRow>
-              </li>
-            ))}
-          </ol>
-        )}
+                </li>
+              ))}
+            </ol>
+          )
+        }}
       >
         <ConfirmButton
           label={t('deleteWorkout')}
@@ -135,7 +126,7 @@ export function PastWorkout({ state }: { state: WorkoutSummaryDetail }) {
   )
 }
 
-function SetRow({
+function SetButton({
   n,
   text,
   kind,
@@ -149,15 +140,14 @@ function SetRow({
   onEdit: () => void
 }) {
   return (
-    <button
-      type="button"
+    <Pressable
       onClick={onEdit}
       aria-label={label}
-      className="grid w-full grid-cols-[auto_1fr_auto] items-center gap-12 rounded-ctl bg-sunk px-12 py-12 text-left"
+      className="flex items-center gap-8 rounded-ctl bg-sunk p-12"
     >
       <span className="num text-label text-ink-3">{n}</span>
       <span className="num text-body text-ink">{text}</span>
-      <span className="text-label text-ink-3">{kind}</span>
-    </button>
+      {kind !== null && <span className="text-label text-ink-3">{kind}</span>}
+    </Pressable>
   )
 }

@@ -39,8 +39,8 @@ Start a blank workout with two exercises you do not normally train, so your reco
 - 5f. Finish: the summary reads well.
 
 **6. 训练: history and library (2 min)**
-- 6a. 训练历史: scroll up and down with the thumb: no row slides sideways by accident. Open a workout far down and go back, once by 返回 and once by a swipe from the left edge: the list is where you left it, and the card you tapped is at its full size as the page slides in. (M1-20, M1-29)
-- 6b. Open the test workout, swipe a set away, then delete the workout.
+- 6a. 训练历史: open a workout far down and go back, once by 返回 and once by a swipe from the left edge: the list is where you left it, and the card you tapped is at its full size as the page slides in. (M1-20, M1-29)
+- 6b. Open the test workout, tap a set and delete it in its sheet (从这次训练删除这一组), then delete the workout. (M1-27)
 - 6c. 动作库: search "double track row pull back", tap 让 AI 查一下: it offers 器械划船. Then search "seal row": the form is filled in sensibly, and no field hides behind the keyboard. Close it without saving. (M1-16)
 - 6d. 训练计划 → your plan → 每周训练量: the days a week are yours, and what it calls 偏少 makes sense. (M9-14)
 

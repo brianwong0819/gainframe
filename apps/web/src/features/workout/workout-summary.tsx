@@ -27,7 +27,7 @@ import { StandingLine } from '../standing/standing'
 import { WorkoutMilestones } from '../journey/workout-milestones'
 import { useDurationText } from './duration'
 import { findExercise, formatWeight } from './exercise-info'
-import { setTextFor } from './set-text'
+import { type SetText, setTextFor } from './set-text'
 
 // Custom exercises including deleted ones, so names never go missing.
 const allCustomExercises = (): Promise<Exercise[]> => db.exercises.toArray()
@@ -36,8 +36,8 @@ const loadWeightUnits = () => weightUnits.all()
 // What a workout added up to: volume first, compared with the last time the
 // same plan day was done, then each exercise with its top set and record.
 // Shown when a workout ends and in history, where
-// `setList` adds each exercise's sets below its record; `setText` formats a
-// set as the summary does ("80 kg × 5"). `children` are the page's buttons below
+// `setList` adds each exercise's sets below its record; `setText` formats
+// them. `children` are the page's buttons below
 // the exercises: they appear with them, so none moves under a finger.
 export function WorkoutSummaryView({
   state,
@@ -45,7 +45,7 @@ export function WorkoutSummaryView({
   children,
 }: {
   state: WorkoutSummaryDetail
-  setList?: (exercise: ExerciseSummary, setText: (set: WorkoutSet) => string) => ReactNode
+  setList?: (exercise: ExerciseSummary, setText: SetText) => ReactNode
   children: ReactNode
 }) {
   const t = useTranslations('summary')
@@ -127,7 +127,7 @@ export function WorkoutSummaryView({
           const unit = units?.get(slot.exerciseId) ?? 'kg'
           const logType = exerciseLogType(exercise)
           const unitLabel = tWorkout(`unit.${unit}`)
-          const setText = setTextFor(exercise, unit, tWorkout).full
+          const setText = setTextFor(exercise, unit, tWorkout)
           const topDeltaKg =
             logType === 'cardio' ? 0 : (comparison?.topWeightDeltaKg.get(slot.id) ?? 0)
           const moreReps = comparison?.topRepsDelta.get(slot.id) ?? 0
@@ -155,14 +155,17 @@ export function WorkoutSummaryView({
               : logType === 'cardio'
                 ? {
                     label: null,
-                    text: setText({
+                    text: setText.full({
                       ...topSet,
                       durationS: totalS,
                       distanceM: sumOrNull(exerciseSummary.sets.map((set) => set.distanceM)),
                       level: null,
                     }),
                   }
-                : { label: logType === 'duration' ? t('best') : t('top'), text: setText(topSet) }
+                : {
+                    label: logType === 'duration' ? t('best') : t('top'),
+                    text: setText.full(topSet),
+                  }
           return (
             <li key={slot.id} className="flex flex-col gap-8 rounded-group bg-surface p-16">
               <div className="flex flex-col gap-4">
@@ -185,7 +188,7 @@ export function WorkoutSummaryView({
               {record !== null && !onTop && (
                 <div className="flex flex-wrap items-center gap-8">
                   <RecordTag>{t('newRecord')}</RecordTag>
-                  <span className="num text-body text-ink">{setText(record.set)}</span>
+                  <span className="num text-body text-ink">{setText.full(record.set)}</span>
                   <span className="text-label text-ink-2">
                     {recordText(record.kind, record.set, unit, unitLabel)}
                   </span>

@@ -12,11 +12,10 @@ import { Chevron } from '@/ui/chevron'
 import { PressableLink } from '@/ui/pressable'
 import { RecordTag } from '@/ui/record-tag'
 
-import { exerciseName } from '../exercises/library'
 import { useDurationText } from '../workout/duration'
 import { findExercise } from '../workout/exercise-info'
-import { exerciseLines, mainMuscles } from './card-lines'
-import { formatDay, formatMonth, formatTime } from './dates'
+import { mainMuscles } from './card-lines'
+import { formatDay, formatMonth } from './dates'
 import { keepPlace, keptPlace } from './place'
 
 const loadHistory = () => loadWorkoutHistory(db)
@@ -31,8 +30,8 @@ const shownMuscles = 3
 
 // Finished workouts, newest first, under a heading per month with what the
 // month added up to. Each card shows the plan day (or "Free workout") with its
-// plan and time, the muscle groups trained most, the exercises on one line,
-// and the time, sets, volume and records; a tap opens its detail.
+// date, the muscle groups trained most, and the time, sets, volume and records;
+// a tap opens its detail. The plan is named only when the list holds several.
 export function HistoryList() {
   const t = useTranslations('history')
   const entries = useLiveQuery(loadHistory)
@@ -72,6 +71,7 @@ function Months({
   )
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 })
   const shown = new Set(entries.slice(0, drawn))
+  const plans = new Set(entries.flatMap(({ planName }) => planName ?? []))
   // Whole months, so a month's totals never count only the part drawn.
   const months = Map.groupBy(entries, ({ workout }) => workout.localDate.slice(0, 7))
   return (
@@ -103,7 +103,7 @@ function Months({
                     key={entry.workout.id}
                     ref={entry.workout.id === place?.workoutId ? returnToPlace : undefined}
                   >
-                    <HistoryCard entry={entry} custom={custom} />
+                    <HistoryCard entry={entry} custom={custom} namesPlan={plans.size > 1} />
                   </li>
                 ))}
             </ul>
@@ -117,24 +117,22 @@ function Months({
 function HistoryCard({
   entry: { workout, summary, planName, dayName },
   custom,
+  namesPlan,
 }: {
   entry: WorkoutSummaryState
   custom: readonly Exercise[]
+  namesPlan: boolean
 }) {
   const t = useTranslations('history')
   const tMuscle = useTranslations('muscle')
   const locale = useLocale()
   const duration = useDurationText()
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 })
-  const lines = exerciseLines(summary.exercises)
-  const muscles = mainMuscles(lines, (id) => findExercise(id, custom).muscle, shownMuscles)
-  const names = new Intl.ListFormat(locale, { type: 'conjunction', style: 'narrow' }).format(
-    lines.map(({ exerciseId }) => exerciseName(findExercise(exerciseId, custom), locale)),
+  const muscles = mainMuscles(
+    summary.exercises,
+    (id) => findExercise(id, custom).muscle,
+    shownMuscles,
   )
-  const when = t('when', {
-    date: formatDay(workout.localDate, locale),
-    time: formatTime(workout.startedAt, locale),
-  })
 
   return (
     <PressableLink
@@ -148,38 +146,26 @@ function HistoryCard({
       className="flex items-center justify-between gap-12 rounded-group bg-surface p-16"
     >
       <span className="flex min-w-0 flex-1 flex-col gap-8">
-        <span className="flex flex-col gap-4">
-          <span className="flex items-center gap-8">
-            <span className="truncate text-body font-semibold text-ink">
-              {dayName ?? t('untitled')}
-            </span>
-            {summary.recordCount > 0 && (
-              <RecordTag>{t('records', { count: summary.recordCount })}</RecordTag>
-            )}
+        <span className="flex items-baseline justify-between gap-12">
+          <span className="truncate text-body font-semibold text-ink">
+            {dayName ?? t('untitled')}
           </span>
-          <span className="flex text-label text-ink-3">
-            {planName !== null && (
-              <>
-                <span className="truncate">{planName}</span>
-                <span className="shrink-0 whitespace-pre"> · </span>
-              </>
-            )}
-            <span className="shrink-0">{when}</span>
+          <span className="shrink-0 text-label text-ink-3">
+            {formatDay(workout.localDate, locale)}
           </span>
         </span>
-        <span className="flex flex-col gap-4">
-          <span className="flex items-center gap-8">
-            {muscles.map((muscle) => (
-              <span
-                key={muscle}
-                className="shrink-0 rounded-full bg-sunk px-8 text-label text-ink-2"
-              >
-                {tMuscle(muscle)}
-              </span>
-            ))}
-            <span className="truncate text-label text-ink-2">{names}</span>
-          </span>
-          <span className="truncate text-label text-ink">
+        <span className="flex items-center gap-8">
+          {muscles.map((muscle) => (
+            <span key={muscle} className="shrink-0 rounded-full bg-sunk px-8 text-label text-ink-2">
+              {tMuscle(muscle)}
+            </span>
+          ))}
+          {namesPlan && planName !== null && (
+            <span className="truncate text-label text-ink-3">{planName}</span>
+          )}
+        </span>
+        <span className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+          <span className="text-label text-ink">
             {summary.volumeKg > 0
               ? t('stats', {
                   duration: duration(summary.durationS ?? 0),
@@ -191,6 +177,9 @@ function HistoryCard({
                   sets: summary.setsDone,
                 })}
           </span>
+          {summary.recordCount > 0 && (
+            <RecordTag>{t('records', { count: summary.recordCount })}</RecordTag>
+          )}
         </span>
       </span>
       <span className="text-ink-3">
