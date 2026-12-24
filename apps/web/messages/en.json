@@ -43,6 +43,7 @@
     "start": "Start workout",
     "active": "Workout",
     "addExercise": "Add exercise",
+    "setsDone": "{done}/{total} sets",
     "addSet": "Add set",
     "addRound": "Add round",
     "warmUp": "Warm-up",

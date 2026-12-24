@@ -43,6 +43,7 @@
     "start": "开始训练",
     "active": "训练中",
     "addExercise": "添加动作",
+    "setsDone": "{done}/{total} 组",
     "addSet": "加一组",
     "addRound": "加一轮",
     "warmUp": "热身",

@@ -63,14 +63,15 @@ test('a completed set stays with the old exercise, and the plan keeps it', async
     .click()
   await expect(dialog(page)).toBeHidden()
 
-  await expect(
-    card(page, '杠铃卧推').getByRole('button', { name: '取消完成第 1 组' }),
-  ).toBeVisible()
-  await expect(card(page, '杠铃卧推').getByRole('button', { name: '完成第 2 组' })).toBeHidden()
   const machine = card(page, '器械推胸')
   await expect(machine.getByRole('button', { name: '完成第 2 组' })).toBeVisible()
   await expect(machine.getByRole('button', { name: '完成第 3 组' })).toBeHidden()
   await expect(page.locator('.set-panel')).toContainText('器械推胸 · 组 1')
+  await page.getByRole('button', { name: /^杠铃卧推.*1\/1 组$/ }).click()
+  await expect(
+    card(page, '杠铃卧推').getByRole('button', { name: '取消完成第 1 组' }),
+  ).toBeVisible()
+  await expect(card(page, '杠铃卧推').getByRole('button', { name: '完成第 2 组' })).toBeHidden()
 
   await page.goto('/workout/plans')
   await page.getByRole('link', { name: /我的计划/ }).click()

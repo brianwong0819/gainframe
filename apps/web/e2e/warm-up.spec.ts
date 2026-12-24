@@ -67,7 +67,7 @@ test('the panel stays with the exercise chosen out of order', async ({ page }) =
   const cable = page
     .locator('section')
     .filter({ has: page.getByRole('heading', { name: '坐姿绳索划船', exact: true }) })
-  await cable.getByRole('button', { name: '组 1', exact: true }).click()
+  await page.getByRole('button', { name: /^坐姿绳索划船/ }).click()
   await expect(panel).toContainText('坐姿绳索划船 · 组 1/3')
   const weight = page.getByRole('textbox', { name: '第 1 组重量' })
   await weight.fill('50')

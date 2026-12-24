@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M9 is built, M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** none. M7-19 is done: `main` runs a failed device test once more and reports a flaky one instead of skipping the deploy. Next in the "Next batch" of `docs/ROADMAP.md` is M1-22.
-- **Last updated:** 2026-12-24 (M7-19)
+- **Current task:** none. M1-22 is done: the workout page shows one exercise open and the others as rows. Next in the "Next batch" of `docs/ROADMAP.md` is M1-23.
+- **Last updated:** 2026-12-24 (M1-22)
 
 ## Now
 
@@ -14,7 +14,7 @@ What each task built is in its PR and ROADMAP entry; how it works is in `docs/ar
 - **Built, waiting for bw to tick:** M1-13 field week (ended 2026-11-22 by bw's choice; its open checks are in `docs/checks.md`), M3-03, M3-05, M3-06, M3-08, M3-10, M5-07, M6-01, M6-03 to M6-05, M7-06, M7-07 (its AWS console screenshots), M8-03.
 - **Not started:** M3-09 (photos, bw), M7-08 (needs M3-09). The README's second version (M7-03) waits on the eval runs and real use.
 
-- **Review of 2026-12-24** (after M3-15): every page read on the sample in Chinese and English, light and dark, `main`'s CI runs of two weeks, the open pull requests and the follow-ups below. Today and Progress hold their shape since layout review 4. The longest screen in daily use is the workout page; the rest of the findings are the eight tasks of the batch. Dependencies: only patch and minor updates are out, apart from TypeScript 7 (held, see below).
+- **Review of 2026-12-24** (after M3-15): every page read on the sample in Chinese and English, light and dark, `main`'s CI runs of two weeks, the open pull requests and the follow-ups below. Today and Progress hold their shape since layout review 4. The longest screen in daily use was the workout page (M1-22); the rest of the findings are the eight tasks of the batch. Dependencies: only patch and minor updates are out, apart from TypeScript 7 (held, see below).
 
 ## Blocked on bw
 

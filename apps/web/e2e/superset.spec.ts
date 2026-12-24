@@ -180,6 +180,7 @@ test('moving an exercise up changes the order the panel follows', async ({ page 
   await addExercise(page, '杠铃深蹲', /^杠铃深蹲/)
   await expect(page.locator('.set-panel')).toContainText('杠铃卧推 · 组 1')
 
+  await page.getByRole('button', { name: /^杠铃深蹲/ }).click()
   await page.getByRole('button', { name: '杠铃深蹲 的选项' }).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog.getByRole('button', { name: '下移' })).toBeDisabled()
@@ -188,5 +189,7 @@ test('moving an exercise up changes the order the panel follows', async ({ page 
   await dialog.getByRole('button', { name: '关闭' }).click()
   await expect(dialog).toBeHidden()
   await expect(page.getByRole('heading', { level: 2 }).first()).toHaveText('杠铃深蹲')
+  // Loaded again, the panel starts from the order, not from the row just opened.
+  await page.reload()
   await expect(page.locator('.set-panel')).toContainText('杠铃深蹲 · 组 1')
 })

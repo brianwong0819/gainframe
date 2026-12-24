@@ -48,12 +48,12 @@ test('a day with heavy and light sets of one exercise starts again at both weigh
   await page.getByRole('button', { name: '开始「推」' }).click()
   const [heavy, light] = [cards(page).first(), cards(page).last()]
   await expect(heavy.getByRole('listitem')).toContainText('80×8')
-  await expect(light.getByRole('listitem')).toContainText('50×12')
-  await expect(light.getByText('上次这组做满 12 次 · 下次再做满就加重量')).toBeVisible()
   await expect(heavy.getByText(/做满/)).toHaveCount(0)
 
   const weight = page.getByRole('textbox', { name: '第 1 组重量' })
   await expect(weight).toHaveValue('80')
-  await light.getByRole('button', { name: '组 1' }).click()
+  await light.getByRole('button', { name: /50 kg × 12/ }).click()
   await expect(weight).toHaveValue('50')
+  await expect(light.getByRole('listitem')).toContainText('50×12')
+  await expect(light.getByText('上次这组做满 12 次 · 下次再做满就加重量')).toBeVisible()
 })

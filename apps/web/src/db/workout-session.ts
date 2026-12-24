@@ -852,11 +852,12 @@ export function createWorkoutSession(
 
     // Puts a swap back: the old exercise returns with the sets it had to do, and
     // a split superset is whole again. Does nothing once a set of the new
-    // exercise is done, so no logged set is lost.
-    async undoSwap(swap: ExerciseSwap): Promise<void> {
-      await db.transaction('rw', writeTables, async () => {
+    // exercise is done, so no logged set is lost. Returns the old exercise's slot,
+    // or null when nothing was put back.
+    async undoSwap(swap: ExerciseSwap): Promise<string | null> {
+      return db.transaction('rw', writeTables, async () => {
         const added = (await slotSets(swap.newSlotId)).filter(live)
-        if (added.some(({ completedAt }) => completedAt !== null)) return
+        if (added.some(({ completedAt }) => completedAt !== null)) return null
         const { position: place } = await getSlot(swap.newSlotId)
         await repos.workoutExercises.remove(swap.newSlotId)
         const { id: workoutExerciseId } = swap.slotRemoved
@@ -886,6 +887,7 @@ export function createWorkoutSession(
           }
           await repos.workoutExercises.remove(toId)
         }
+        return workoutExerciseId
       })
     },
 

@@ -1015,6 +1015,7 @@ describe('the list of rules', () => {
     ...(['planTemplateWeeklySets', 'planTemplateEquipment', 'estimateDurationS'] as const),
     ...(['supersetBlocks', 'supersetLabels', 'supersetMembers', 'supersetValue'] as const),
     ...(['sharedValueChanges', 'linkWithNext', 'unlinkFromNext', 'linkedWithNext'] as const),
+    ...(['itemsInProgress'] as const),
     ...(['moveItem', 'movePlanDay', 'pickFunFact', 'fillFacts', 'referenceIssues'] as const),
     // One meal, photo estimate or food entry.
     ...(['mealTypeAt', 'mealTimeOn', 'scalePortion', 'reestimatedFigures', 'per100G'] as const),
