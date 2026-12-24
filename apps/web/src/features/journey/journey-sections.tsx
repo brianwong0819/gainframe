@@ -158,7 +158,7 @@ function LiftRow({ lift, view }: { lift: LiftJourney; view: JourneyView }) {
     <li className="border-t border-line">
       <PressableLink
         href={`/progress/exercise#${entry.id}`}
-        aria-label={t('rowLabel', { name, from, best })}
+        aria-label={t('rowLabel', { name, from, best, change: percent.format(lift.change) })}
         className="flex flex-col gap-8 py-12"
       >
         {/* A long name takes the first line and the figures the next. */}

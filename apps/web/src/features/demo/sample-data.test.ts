@@ -107,6 +107,19 @@ describe('demoData', () => {
     }
   })
 
+  it('misses the protein target clearly on two recent days', () => {
+    const protein = new Map<string, number>()
+    for (const { id, localDate } of data.meals) {
+      const eaten = data.mealItems
+        .filter(({ mealId }) => mealId === id)
+        .reduce((sum, item) => sum + item.proteinG, 0)
+      protein.set(localDate, (protein.get(localDate) ?? 0) + eaten)
+    }
+    const recent = Array.from({ length: 14 }, (_, index) => addDays(TODAY, -index - 1))
+    const short = recent.filter((date) => (protein.get(date) ?? 0) < 100)
+    expect(short).toEqual(demoConfig.shortDaysAgo.map((daysAgo) => addDays(TODAY, -daysAgo)))
+  })
+
   it('has a gain that reads as muscle whichever weekday it is loaded', () => {
     for (let offset = 0; offset < 7; offset += 1) {
       const now = new Date(NOW.getTime() + offset * 24 * 60 * 60 * 1000)

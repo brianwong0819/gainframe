@@ -15,6 +15,7 @@ import { findLibraryEntry, formatRest } from '../exercises/library'
 import { estimateRemainingS, itemRestS } from '../plans/estimate'
 import { DonePanel } from './done-panel'
 import { findExercise } from './exercise-info'
+import { summaryPath, useLeaveWorkout } from './finish-confirm'
 import { ExerciseRow } from './exercise-row'
 import { useExerciseSwap } from './exercise-swap'
 import { OpenInPlace } from './open-in-place'
@@ -42,6 +43,7 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
   const { swapTo, undoSwap, dismissSwap, swapToast } = useExerciseSwap(state, selection, nameOf)
   const { workout } = state
   const rest = useRest(workout)
+  const leaveWorkout = useLeaveWorkout(workout)
   useEffect(watchRestCue, [])
   const labels = supersetLabels(state.slots.map(({ slot }) => slot))
   useSetInView(selected?.set.id ?? null, openId)
@@ -261,7 +263,10 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
                 records={recordIds.size}
                 countdown={countdown}
                 onFinish={() => {
-                  open({ kind: 'finish' })
+                  // With every set done nothing can be lost. A workout without
+                  // a plan day still asks, as it can be saved as one.
+                  if (workout.planDayId === null) open({ kind: 'finish' })
+                  else leaveWorkout(workoutSession.finish(workout.id), summaryPath(workout))
                 }}
               />
             ) : (

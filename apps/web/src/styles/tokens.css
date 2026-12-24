@@ -11,7 +11,7 @@
   --sunk: #e3e5e0;
   --ink: #0d0f11;
   --ink-2: #575e66;
-  --ink-3: #656b72;
+  --ink-3: #60666d;
   --line: #daddd7;
   --accent: #2340e0;
   --accent-ink: #ffffff;
@@ -22,8 +22,8 @@
   --heat-0: #d9dcd6;
   --heat-1: #c3cdf8;
   --heat-2: #7f93f0;
-  --short: #a85a14;
-  --short-wash: rgb(168 90 20 / 0.1);
+  --short: #a35712;
+  --short-wash: rgb(163 87 18 / 0.1);
   --scrim: rgb(13 15 17 / 0.28);
   --chalk: #b9bdb6;
   /* The white disc a third-party mark must sit on (Google's sign-in button), in both themes. */
@@ -133,7 +133,7 @@
     --bg: #0a0b0d;
     --ink: #f0f1ee;
     --ink-2: #9ba1a9;
-    --ink-3: #7e848c;
+    --ink-3: #888e96;
     --line: #25282d;
     --accent: #7389ff;
     --accent-ink: #0a0b0d;
@@ -177,7 +177,7 @@
   --bg: #0a0b0d;
   --ink: #f0f1ee;
   --ink-2: #9ba1a9;
-  --ink-3: #7e848c;
+  --ink-3: #888e96;
   --line: #25282d;
   --accent: #7389ff;
   --accent-ink: #0a0b0d;

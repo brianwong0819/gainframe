@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 import { delayScripts } from './loaded.ts'
+import { putPlan } from './seed'
 
 // A plan is made of days in rotation, each with exercises; it is kept on the
 // device like a workout (ROADMAP M1-09). The test runs in Chinese, the language
@@ -187,6 +188,29 @@ test("the Workout tab offers the current plan's next day and starts it", async (
   await page.getByRole('link', { name: '完成', exact: true }).click()
   await expect(page).toHaveURL(/\/workout\/?$/)
   await expect(page.getByText('第 2/2 天 · 新计划')).toBeVisible()
+})
+
+// M7-30: with every set done nothing can be lost, so the dock's button does not
+// ask. The header's button, which also offers to discard, still does.
+test('the finish button of a plan day with every set done does not ask', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: '体重' })).toBeVisible()
+  await putPlan(page, '推', ['00000000-0000-7000-8000-000000000001'], 1)
+  await page.goto('/workout')
+  await page.getByRole('button', { name: '开始「推」' }).click()
+  await page.locator('.set-panel').getByRole('button', { name: '完成第 1 组' }).click()
+  const prompt = page.locator('.dock-panel')
+  await expect(prompt).toContainText('1 组全部完成')
+
+  const header = page.getByRole('main').locator('header')
+  await header.getByRole('button', { name: '结束训练' }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByRole('button', { name: '放弃这次训练' })).toBeVisible()
+  await dialog.getByRole('button', { name: '关闭' }).click()
+  await expect(dialog).toBeHidden()
+
+  await prompt.getByRole('button', { name: '结束训练' }).click()
+  await expect(page).toHaveURL(/\/workout\/summary\/?#.+$/)
 })
 
 test('a day is deleted from its menu, after a second tap', async ({ page }) => {

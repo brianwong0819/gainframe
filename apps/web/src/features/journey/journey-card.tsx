@@ -49,7 +49,13 @@ function JourneyCardBody({ view }: { view: JourneyView }) {
   return (
     <PressableLink
       href="/progress/journey"
-      aria-label={t('card.open')}
+      aria-label={t('card.open', {
+        day: journey.day,
+        stats: [
+          ...stats.map(({ label, value }) => `${label} ${value}`),
+          ...(latest === undefined ? [] : [`${t('card.latest')} ${text.goal(latest)}`]),
+        ].join(t('card.statJoin')),
+      })}
       className="flex flex-col gap-12 rounded-group bg-surface p-16"
     >
       <span className="flex items-center justify-between gap-12 text-label text-ink-2">

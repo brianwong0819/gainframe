@@ -158,7 +158,7 @@
     "restNext": "下一组",
     "restLess": "少休息 {s} 秒",
     "restMore": "多休息 {s} 秒",
-    "restOpen": "展开休息计时",
+    "restOpen": "展开休息计时，还剩 {time}",
     "restStop": "停止提示音，结束休息",
     "restAwayHint": "锁屏或切到别的 App 时不会响铃，回到这里才会提醒。",
     "restLeft": "剩余",
@@ -324,12 +324,13 @@
     "deleteMeal": "删除这餐",
     "deleteMealConfirm": "再点一次删除",
     "close": "关闭",
-    "editTargets": "修改每日目标",
+    "editTargets": "修改每日目标：{eaten} / {target} g",
     "addPhoto": "拍照",
     "addManual": "手动添加",
     "loggingFor": "补记到 {day}",
     "frequent": "常吃",
     "logPortion": "记一份{name}",
+    "logPortionProtein": "记一份{name}，蛋白质 {value} g",
     "loggedFood": "已记入 {name}",
     "undo": "撤销",
     "logAgain": "今天再记一次",
@@ -894,7 +895,7 @@
     "portionKcal": "热量 kcal",
     "addFood": "加入这餐",
     "mine": "我的食物",
-    "amount": "填{name}吃了多少",
+    "amount": "填{name}吃了多少，{portion}",
     "edited": "已修改"
   },
   "estimate": {
@@ -1337,7 +1338,7 @@
       "empty": "练过的动作会列在这里，练两次就能看到变化。",
       "start": "去训练",
       "showAll": "全部练过的动作（{count}）",
-      "rowLabel": "{name} 的力量变化",
+      "rowLabel": "{name} 的力量变化：{latest}，{change}",
       "measureLabel": "看哪个数字",
       "measure": {
         "e1rm": "估算 1RM",
@@ -1696,7 +1697,7 @@
     "lifts": {
       "heading": "力量 · 第一次到最好的一次",
       "empty": "同一个动作练两次，这里就会显示从第一次到最好的一次。",
-      "rowLabel": "{name}：从 {from} 到 {best}",
+      "rowLabel": "{name}：从 {from} 到 {best}，{change}",
       "repsUnit": "次"
     },
     "consistency": {
@@ -1734,11 +1735,12 @@
     },
     "card": {
       "label": "从第一天起",
-      "open": "打开从第一天起",
+      "open": "打开从第一天起：第 {day} 天，{stats}",
       "weight": "体重",
       "workouts": "训练",
       "workoutsValue": "{count} 次",
-      "latest": "最新里程碑"
+      "latest": "最新里程碑",
+      "statJoin": "，"
     },
     "funFacts": {
       "heading": "换个说法",

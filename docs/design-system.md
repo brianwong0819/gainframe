@@ -50,10 +50,10 @@ Defined once in `apps/web/src/styles/tokens.css` as CSS variables. `apps/web/src
 | `--sunk` | `#E3E5E0` | white at 7% | tracks, steppers |
 | `--surface-opaque` / `--sunk-opaque` | `#FFFFFF` / `#E3E5E0` | `#141619` / `#1D2024` | what `--surface` / `--sunk` become on a layer above other content (see "Dark glow" below) |
 | `--glow` | none | cobalt radial gradient | the page ground's one glow (see "Dark glow" below) |
-| `--ink` / `--ink-2` / `--ink-3` | `#0D0F11` / `#575E66` / `#656B72` | `#F0F1EE` / `#9BA1A9` / `#7E848C` | text levels, each at least 4.5:1 on `--bg` and on a group (WCAG AA; `src/styles/contrast.test.ts`, M7-06) |
+| `--ink` / `--ink-2` / `--ink-3` | `#0D0F11` / `#575E66` / `#60666D` | `#F0F1EE` / `#9BA1A9` / `#888E96` | text levels, each at least 4.5:1 on `--bg`, on a group and on `--sunk`; `--short` also on its wash (WCAG AA; `src/styles/contrast.test.ts`, M7-06) |
 | `--line` | `#DADDD7` | `#25282D` | hairlines |
 | `--accent` | `#2340E0` | `#7389FF` | toward-goal only |
-| `--short` | `#A85A14` | `#E39A54` | below target only |
+| `--short` | `#A35712` | `#E39A54` | below target only |
 | `--logo-disc` | `#FFFFFF` | `#FFFFFF` | the disc under a third-party mark that its brand rules require on white (Google) |
 | `--glass` | `--bg` at 82% | `--bg` at 80% | the tab bar's ground only; the only translucent layer with a backdrop blur |
 
@@ -61,6 +61,7 @@ Defined once in `apps/web/src/styles/tokens.css` as CSS variables. `apps/web/src
 - The glow is the only gradient in the app. It never moves or animates, and there is no second one (no per-page colour, no glow behind a figure). Light mode has none: on a light ground it reads as a stain, and its groups stay opaque white.
 - No backdrop blur on groups; the tab bar's is the only one. Translucency costs nothing on scroll without it.
 - A layer above other content keeps opaque groups: sheets (`.sheet-panel`), the workout dock (`.dock-panel`) and anything drawn over a photo or another group take `.layer-opaque`, which maps `--surface` / `--sunk` to their opaque values for the layer and everything in it. A swipe row's hidden action rides beside the row, never beneath it (`src/ui/swipe-row.tsx`).
+- An accessible name that replaces the text it stands on (`aria-label` on a row, card or button) carries that text's figures too.
 - Reduce Transparency (`prefers-reduced-transparency`, not supported by WebKit yet) and Increase Contrast (`prefers-contrast: more`) turn both off: opaque groups, no glow. Reduce Motion is unaffected, since nothing moves.
 
 Type: UI uses the system stack (`-apple-system, "SF Pro Text", "PingFang SC", …`); every figure carries `num` (`tabular-nums`), and only a hero figure, with `num` on the same element as `text-display`, `text-title` or `text-section`, is set in **Martian Mono** (self-hosted). A unit beside a hero figure is its own `text-label text-ink-2` element. Display 48/300 (the rest countdown only), title 30/650, section 24/650, body 15/400, label 13/500, caption 11/500 (tab bar labels only), input 16/400 (text fields only: iOS Safari zooms the page into a field whose text is smaller than 16 px).

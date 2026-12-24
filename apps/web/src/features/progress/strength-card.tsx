@@ -97,12 +97,19 @@ function LiftRow({ lift, data }: { lift: Lift; data: StrengthData }) {
   const unitText = measure === 'reps' ? t('repsUnit') : tWorkout(`unit.${unit}`)
   const change = value(latest) - value(first)
   const name = exerciseName(entry, locale)
+  const latestText = `${number.format(value(latest))} ${unitText}`
+  const changeText =
+    lift.stalled !== null
+      ? t('flatWeeks', { weeks: lift.stalled.weeks })
+      : points.length < 2
+        ? t('onceShort')
+        : `${change > 0 ? '+' : change < 0 ? '−' : '±'}${number.format(Math.abs(change))} ${unitText}`
 
   return (
     <li className="border-t border-line">
       <PressableLink
         href={`/progress/exercise#${entry.id}`}
-        aria-label={t('rowLabel', { name })}
+        aria-label={t('rowLabel', { name, latest: latestText, change: changeText })}
         className="flex items-center justify-between gap-12 py-12"
       >
         <span className="flex min-w-0 flex-1 flex-col">
@@ -120,17 +127,15 @@ function LiftRow({ lift, data }: { lift: Lift; data: StrengthData }) {
             {number.format(value(latest))}{' '}
             <span className="text-label font-normal text-ink-2">{unitText}</span>
           </span>
-          {lift.stalled === null ? (
-            <span className="num text-label text-ink-2">
-              {points.length < 2
-                ? t('onceShort')
-                : `${change > 0 ? '+' : change < 0 ? '−' : '±'}${number.format(Math.abs(change))} ${unitText}`}
-            </span>
-          ) : (
-            <span className="text-label font-semibold text-short">
-              {t('flatWeeks', { weeks: lift.stalled.weeks })}
-            </span>
-          )}
+          <span
+            className={
+              lift.stalled === null
+                ? 'num text-label text-ink-2'
+                : 'text-label font-semibold text-short'
+            }
+          >
+            {changeText}
+          </span>
         </span>
       </PressableLink>
     </li>

@@ -11,6 +11,22 @@ import { Button } from '@/ui/button'
 import { markJustFinished } from './just-finished'
 import { sendRestAlarm } from './use-rest-alarm'
 
+// Leaves the workout after `write`: finishing opens its summary; discarding
+// returns to the tab.
+export function useLeaveWorkout(workout: Workout) {
+  const router = useRouter()
+  return (write: Promise<unknown>, to: string) => {
+    // The rest ends with the workout; this screen closes before it sees it.
+    void sendRestAlarm({ endsAt: null })
+    if (to !== '/workout') markJustFinished(workout.id)
+    void write.then(() => {
+      router.replace(to)
+    })
+  }
+}
+
+export const summaryPath = (workout: Workout) => `/workout/summary#${workout.id}`
+
 // Finishing keeps the workout; discarding deletes it with its sets, so it asks
 // twice. A workout with no completed set is not kept: finishing it deletes it,
 // so history never lists an empty workout.
@@ -25,19 +41,13 @@ export function FinishConfirm({
 }) {
   const t = useTranslations('workout')
   const tPlans = useTranslations('plans')
-  const router = useRouter()
   const [discarding, setDiscarding] = useState(false)
-  // Finishing opens the workout's summary; discarding returns to the tab.
+  const leaveWorkout = useLeaveWorkout(workout)
   const leave = (write: Promise<unknown>, to: string) => {
     onDone()
-    // The rest ends with the workout; this screen closes before it sees it.
-    void sendRestAlarm({ endsAt: null })
-    if (to !== '/workout') markJustFinished(workout.id)
-    void write.then(() => {
-      router.replace(to)
-    })
+    leaveWorkout(write, to)
   }
-  const summary = `/workout/summary#${workout.id}`
+  const summary = summaryPath(workout)
   return (
     <div className="flex flex-col gap-20">
       <p className="text-body text-ink-2">

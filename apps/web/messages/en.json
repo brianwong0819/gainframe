@@ -158,7 +158,7 @@
     "restNext": "Next",
     "restLess": "Rest {s} s less",
     "restMore": "Rest {s} s more",
-    "restOpen": "Show the rest timer",
+    "restOpen": "Show the rest timer, {time} left",
     "restStop": "Stop the sound and end the rest",
     "restAwayHint": "No sound plays while the phone is locked or in another app; you are reminded when you come back.",
     "restLeft": "left",
@@ -324,12 +324,13 @@
     "deleteMeal": "Delete meal",
     "deleteMealConfirm": "Tap again to delete",
     "close": "Close",
-    "editTargets": "Change daily targets",
+    "editTargets": "Change daily targets: {eaten} / {target} g",
     "addPhoto": "Photo",
     "addManual": "Add by hand",
     "loggingFor": "Logging for {day}",
     "frequent": "Frequent",
     "logPortion": "Log a portion of {name}",
+    "logPortionProtein": "Log a portion of {name}, {value} g protein",
     "loggedFood": "Logged {name}",
     "undo": "Undo",
     "logAgain": "Log again today",
@@ -894,7 +895,7 @@
     "portionKcal": "kcal",
     "addFood": "Add to meal",
     "mine": "My foods",
-    "amount": "How much {name}",
+    "amount": "How much {name}, {portion}",
     "edited": "Edited"
   },
   "estimate": {
@@ -1337,7 +1338,7 @@
       "empty": "Exercises you do appear here; do one twice to see its trend.",
       "start": "Start a workout",
       "showAll": "All exercises done ({count})",
-      "rowLabel": "Strength of {name}",
+      "rowLabel": "Strength of {name}: {latest}, {change}",
       "measureLabel": "Measure",
       "measure": {
         "e1rm": "Estimated 1RM",
@@ -1696,7 +1697,7 @@
     "lifts": {
       "heading": "Strength · first time to best",
       "empty": "Do an exercise twice and this shows your first time against your best.",
-      "rowLabel": "{name}: from {from} to {best}",
+      "rowLabel": "{name}: from {from} to {best}, {change}",
       "repsUnit": "reps"
     },
     "consistency": {
@@ -1734,11 +1735,12 @@
     },
     "card": {
       "label": "Since day one",
-      "open": "Open Since day one",
+      "open": "Open Since day one: day {day}, {stats}",
       "weight": "Weight",
       "workouts": "Workouts",
       "workoutsValue": "{count}",
-      "latest": "Latest"
+      "latest": "Latest",
+      "statJoin": ", "
     },
     "funFacts": {
       "heading": "Put another way",

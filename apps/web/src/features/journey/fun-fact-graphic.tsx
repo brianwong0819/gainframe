@@ -2,9 +2,10 @@
 
 import type { FunBar, FunFact, FunGraphic, FunLabel, FunTone } from '@gainframe/shared'
 import { motion, useReducedMotion } from 'motion/react'
-import { useMessages, useTranslations } from 'next-intl'
+import { useLocale, useMessages, useTranslations } from 'next-intl'
 import { Fragment } from 'react'
 
+import { formatHourTick } from '@/features/history/dates'
 import { pop, ROLL_STAGGER_S, std } from '@/ui/motion'
 
 import { type FactId, factKeys } from './fact-keys'
@@ -207,6 +208,7 @@ const TICKS = [0, 6, 12, 18, 24]
 
 function DayStrip({ hours }: { hours: readonly number[] }) {
   const t = useTranslations('journey.funFacts.day')
+  const locale = useLocale()
   const reduce = useReducedMotion() === true
   return (
     <>
@@ -228,7 +230,7 @@ function DayStrip({ hours }: { hours: readonly number[] }) {
       </svg>
       <div className="num flex justify-between text-caption text-ink-3">
         {TICKS.map((tick) => (
-          <span key={tick}>{`${String(tick)}:00`}</span>
+          <span key={tick}>{formatHourTick(tick, locale)}</span>
         ))}
       </div>
       <Legend items={[{ tone: 'soft', text: t('legend') }]} />
