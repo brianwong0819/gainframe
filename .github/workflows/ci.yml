@@ -163,21 +163,26 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+          FLAKY_TESTS_FILE: ${{ runner.temp }}/flaky-tests.txt
         # iPhone SE is the smallest WebKit screen, Galaxy S24 the narrowest
         # Chromium one; names from apps/web/e2e/devices.ts.
         #
         # The specs tagged @timing measure frames, so they run after the others
         # with one worker: a second browser drawing on the same runner made each
         # frame up to twice as long (L-056).
+        #
+        # main runs a failed test once more, so that one flaky test does not
+        # hold back a deploy; the flaky-tests job reports it. A pull request has
+        # no retry: a new flaky test fails there (M7-19).
         run: |
-          projects=()
+          options=(--retries 1)
           if [ "${EVENT}" = "pull_request" ]; then
-            projects=(--project "iPhone SE" --project "Galaxy S24")
+            options=(--project "iPhone SE" --project "Galaxy S24")
           fi
           status=0
-          pnpm test:e2e --shard "${SHARD}" "${projects[@]}" --grep-invert @timing || status=1
+          pnpm test:e2e --shard "${SHARD}" "${options[@]}" --grep-invert @timing || status=1
           PLAYWRIGHT_HTML_OUTPUT_DIR=playwright-report/timing \
-            pnpm test:e2e --shard "${SHARD}" "${projects[@]}" --grep @timing --workers 1 || status=1
+            pnpm test:e2e --shard "${SHARD}" "${options[@]}" --grep @timing --workers 1 || status=1
           exit "${status}"
       - name: Upload the report with screenshots
         if: ${{ !cancelled() && steps.scope.outputs.app != 'false' }}
@@ -186,6 +191,67 @@ jobs:
           name: device-layout-report-${{ matrix.shard }}
           path: apps/web/playwright-report/
           retention-days: 14
+      - name: Upload the list of flaky tests
+        if: ${{ !cancelled() && steps.scope.outputs.app != 'false' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: flaky-tests-${{ matrix.shard }}
+          path: ${{ runner.temp }}/flaky-tests.txt
+          # Written only when a test was flaky.
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # Names each test that needed its retry on main in a warning and in one open
+  # issue: a flaky test is a defect to measure and fix (L-041).
+  flaky-tests:
+    name: Flaky tests
+    needs: device-tests
+    if: ${{ !cancelled() && github.event_name == 'push' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # deploy.yml needs the whole run to pass; a report that fails must not
+    # hold back the deploy either.
+    continue-on-error: true
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          # One folder per shard; none when no test was flaky.
+          pattern: flaky-tests-*
+          path: flaky
+      - name: Warn and open or update the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: Flaky device tests on main
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          mkdir -p flaky
+          find flaky -type f -exec cat {} + | sort > flaky.txt
+          if [ ! -s flaky.txt ]; then
+            echo "No flaky test."
+            exit 0
+          fi
+          # A workflow command reads % as an escape.
+          sed 's/%/%25/g; s/^/::warning title=Flaky device test::/' flaky.txt
+          # Code spans, so that a tag such as @timing mentions nobody.
+          {
+            echo "Failed once and passed on the retry in [this run](${RUN_URL}) of ${GITHUB_SHA}:"
+            echo
+            sed 's/^/- `/; s/$/`/' flaky.txt
+            echo
+            echo "The run's log and its device-layout-report artifacts (kept 14 days) hold the failed attempt."
+          } > body.md
+          # Only an issue this workflow opened: anyone can open one here.
+          issue=$(gh api -X GET "repos/${GITHUB_REPOSITORY}/issues" \
+            -f state=open -f 'creator=github-actions[bot]' \
+            --jq 'map(select(.title == env.TITLE))[0].number // empty')
+          if [ -n "${issue}" ]; then
+            gh api "repos/${GITHUB_REPOSITORY}/issues/${issue}/comments" -F body=@body.md --jq .html_url
+          else
+            printf '\n%s\n' "A flaky test is a defect: measure the cause before changing the test (L-041 in docs/LESSONS.md). Later runs add a comment here; close this issue when every test it names is fixed." >> body.md
+            gh api "repos/${GITHUB_REPOSITORY}/issues" -f title="${TITLE}" -F body=@body.md --jq .html_url
+          fi
 
   # The check branch protection requires, under one name however many shards
   # run. It always runs: GitHub counts a skipped required check as passed, so
