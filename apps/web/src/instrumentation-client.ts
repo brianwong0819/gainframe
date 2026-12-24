@@ -4,9 +4,13 @@ import './zod-config'
 
 import { reportError } from './diagnostics/report'
 import { trackHistoryDepth } from './ui/history-depth'
+import { holdTypingLayout } from './ui/hold-typing-layout'
 
 // Lets every back link return to the page before it (src/ui/back-link.tsx).
 trackHistoryDepth()
+
+// A tap into a docked text field, or from one onto a docked button, lands on it.
+holdTypingLayout()
 
 // Errors no error boundary catches: event handlers, timers, failed promises.
 // Registered here so errors during the app's own start-up are recorded too.

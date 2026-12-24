@@ -117,6 +117,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-112 · 2026-12-24 · ui · Typed digits joined the old number, and the tap that ended typing was lost
+- **What happened:** M1-23 measured two suspicions in WebKitGTK 2.52. "85" typed after a tap on a stepper showing 2.5 gave "285.5", "2.585" or "852.5", depending on where the finger was. A tap from the food search onto "记入…" did nothing: the press landed on the button and the release on the tab bar. The set panel had the same fault between a typed weight and "完成".
+- **Root cause:** (1) WebKit places the caret after the focus event, and even after the click, so selecting the text on focus did not last ([WebKit bug 22691](https://bugs.webkit.org/show_bug.cgi?id=22691)). (2) The press moves the focus, the rule for the open keyboard follows the focus at once, and the dock moved 72 px under the finger. iOS hit-tests the press and the release of a tap separately (`completeSyntheticClick` in WebKit's source). Chromium keeps the tap on the pressed button, so local runs passed, and the first was even noted in a test ("where a tap leaves the caret differs by engine") without asking what the user gets.
+- **Fix:** PR `m1/23-typing-quick-taps`: `useNumberField` selects again in the task after the click, and `data-typing` changes the layout only once the tap has ended. A first version kept the `:focus` rule and blocked it from a `focusin` handler; the browser had already laid the page out for the keyboard by then, which stopped the coach's conversation from following its end (`e2e/coach.spec.ts` caught it).
+- **Prevention:** `e2e/leave-field.spec.ts` fails without either fix; the rules are under "React" and "Tests" in `docs/conventions.md`.
+- **Status:** guarded
+
 ### L-111 · 2026-12-24 · ui · The film's play button lay under the video in WebKit
 - **What happened:** after L-110's fix, CI's iPhone SE never requested the film: the tap on the play button did nothing.
 - **Root cause:** WebKit gives a `<video>` a layer of its own, painted above later siblings that are not positioned. Measured in WebKitGTK 2.52: the element at the button's centre was the video. Chromium puts the button on top.
@@ -156,8 +163,8 @@ _Newest first._
 - **What happened:** after #408 merged, main's device run failed once on iPhone 17 and the deploy was skipped: `workout.spec.ts` tapped "加一组", then "组 1", and waited 30 s for the panel's "完成第 1 组". The pull request ran the same test green on two other iPhones.
 - **Root cause:** "加一组" selects the new set once it is stored. A row tapped before that is selected first and then loses the panel to the new set. The CI log shows the panel's button found, then detached for good; two taps in the same tick gave the same result in Chromium, 3 of 3. The superset tests already waited for each new set (L-076), this older test did not.
 - **Fix:** PR `m1/21-add-set-test`: the test waits until the new set is the selected one.
-- **Prevention:** "Tests" in `docs/conventions.md` names the wait. A user would have to tap a row within the few milliseconds of the write, so the app is unchanged (follow-up in STATUS).
-- **Status:** documented
+- **Prevention:** "Tests" in `docs/conventions.md` names the wait. A user would have to tap a row within the few milliseconds of the write, so the app was left unchanged at first. M1-23 made the later choice win (`e2e/leave-field.spec.ts`).
+- **Status:** guarded
 
 ### L-105 · 2026-12-24 · workout · The day offered again would have named the given-up workout as its last time
 - **What happened:** the review of M1-19 found that `nextPlanDay` skipped a workout with only warm-ups done while `lastOfPlanDay` and the finish screen, which describe the same day, still read it. The card would have offered the day with the warm-up's few minutes as "last time". Found before the merge.

@@ -432,9 +432,15 @@
    * home-indicator inset and take a quarter of the space left for results
    * (bw's screenshot of the manual screen's search, 2026-11-23). The tab bar is
    * hidden while typing and the dock moves down to the keyboard. A wide
-   * screen keeps its rail, which docks never stand on. */
+   * screen keeps its rail, which docks never stand on. data-typing changes
+   * once the tap that enters or leaves the field has ended, so the dock does
+   * not move from under the finger; the focus is still asked for, because a
+   * field that is removed sends no blur (src/ui/hold-typing-layout.ts). */
   @media (width < 64rem) {
-    html:has(:is(input:not([type='checkbox'], [type='radio']), textarea):focus) {
+    html:is(
+      [data-typing='on']:has(:is(input:not([type='checkbox'], [type='radio']), textarea):focus),
+      [data-typing='leaving']
+    ) {
       & .tab-bar {
         display: none;
       }

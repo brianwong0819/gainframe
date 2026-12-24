@@ -1,10 +1,8 @@
 'use client'
 
-import { useState } from 'react'
-import { flushSync } from 'react-dom'
-
 import { Pressable } from './pressable'
 import { RollingNumber } from './rolling-number'
+import { useNumberField } from './use-number-field'
 
 interface StepperProps {
   /**
@@ -49,7 +47,7 @@ function Sign({ plus }: { plus: boolean }) {
  */
 export function Stepper(props: StepperProps) {
   const { value, editValue, inputMode, label, onStep, onEnter } = props
-  const [draft, setDraft] = useState<string | null>(null)
+  const field = useNumberField({ value, editValue, onEnter })
   const button = (direction: -1 | 1, buttonLabel: string, disabled: boolean) => (
     <Pressable
       aria-label={buttonLabel}
@@ -73,28 +71,7 @@ export function Stepper(props: StepperProps) {
           inputMode={inputMode}
           enterKeyHint="done"
           autoComplete="off"
-          value={draft ?? value}
-          onFocus={(event) => {
-            // Render the edit value before selecting it: when it differs from
-            // the shown value ("130" for "1:30", "" for bodyweight), a later
-            // render would replace the text and drop the selection, so typed
-            // digits were appended instead of replacing it.
-            const field = event.currentTarget
-            flushSync(() => {
-              setDraft(editValue)
-            })
-            field.select()
-          }}
-          onChange={(event) => {
-            setDraft(event.target.value)
-          }}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter') event.currentTarget.blur()
-          }}
-          onBlur={() => {
-            if (draft !== null && draft !== editValue) onEnter(draft)
-            setDraft(null)
-          }}
+          {...field}
           className="peer num absolute inset-0 w-full bg-transparent text-center text-section text-transparent caret-transparent focus:text-ink focus:caret-ink"
         />
         <span

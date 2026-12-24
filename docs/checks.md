@@ -30,7 +30,7 @@ Before starting: the prod app opened from the Home Screen icon (if it is not ins
 **5. 训练: a short test workout (5 min)**
 
 Start a blank workout with two exercises you do not normally train, so your records stay clean. It is deleted in 6b.
-- 5a. Tap the weight and type two digits: they replace the old number instead of being added behind it.
+- 5a. Tap the weight and type two digits: they replace the old number instead of being added behind it. With the keyboard still open, tap 完成: the set is done at once, with that weight. (M1-23)
 - 5b. Complete a set, tap 少休息 until about 30 seconds are left, and stay on the page (do the same in the steps below): the sound and the blue pill come at the end.
 - 5c. Complete a set and lock the phone: "休息结束" arrives within about a second of the end and names the next set, and a tap opens the workout. (M5-02)
 - 5d. Complete a set, tap 多休息 once, switch to 今天 and wait: the notification comes at the new time, and the screen stays on.
