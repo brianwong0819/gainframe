@@ -1,6 +1,7 @@
 'use client'
 
 import {
+  currentEntryId,
   type FoodEstimateItem,
   foodLibrary,
   type FoodTableEntry,
@@ -30,6 +31,7 @@ import { Pressable } from '@/ui/pressable'
 import { Stepper } from '@/ui/stepper'
 
 import { AiConfidence } from './ai-confidence'
+import { formatShortDay } from '../history/dates'
 import { type Correction, CorrectionSheet, type ItemToCorrect } from './correction-sheet'
 import { loadFoodTable } from './food-table'
 import { dayHash } from './log-day'
@@ -140,7 +142,7 @@ export function EstimateConfirm({
     library.flatMap((food) => (food.tableId === null ? [] : [[food.tableId, food] as const])),
   )
   const entryOf = (item: EstimateRow) =>
-    item.entryId === null ? undefined : byEntry.get(item.entryId)
+    item.entryId === null ? undefined : byEntry.get(currentEntryId(item.entryId))
   const nameOf = (item: EstimateRow) => entryOf(item)?.name ?? item.name
   const oilKcal = oilSauceKcal(items, oilSauce)
   // The figures as logged: the oil and sauce energy spread over the items.
@@ -216,10 +218,14 @@ export function EstimateConfirm({
         name: nameOf(item),
         seen: item.raw.seen,
         grams: item.grams,
-        alternatives: [...new Set([item.raw.entryId, ...item.alternativeIds])].flatMap((id) => {
-          const food = id === null || id === item.entryId ? undefined : byEntry.get(id)
-          return food === undefined ? [] : [food]
-        }),
+        alternatives: [
+          ...new Set(
+            [item.raw.entryId, ...item.alternativeIds].flatMap((id) => {
+              const food = id === null ? undefined : byEntry.get(currentEntryId(id))
+              return food === undefined || food === entryOf(item) ? [] : [food]
+            }),
+          ),
+        ],
       },
     })
   }
@@ -282,11 +288,13 @@ export function EstimateConfirm({
             {afterToday >= proteinTarget
               ? t('reaches', {
                   past: String(mealDay < today),
+                  day: formatShortDay(mealDay, locale),
                   value: whole.format(afterToday),
                   target: whole.format(proteinTarget),
                 })
               : t('short', {
                   past: String(mealDay < today),
+                  day: formatShortDay(mealDay, locale),
                   value: whole.format(afterToday),
                   target: whole.format(proteinTarget),
                   gap: whole.format(proteinTarget - afterToday),

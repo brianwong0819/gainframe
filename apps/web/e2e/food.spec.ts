@@ -458,22 +458,17 @@ test('a food missing from the search can be described for an AI estimate', async
   await expect(page.getByRole('link', { name: '登录' })).toBeVisible()
 })
 
-// ROADMAP M3-03: a photo taken offline waits on the device and is estimated
-// once the app is online again (unit tests in photo-queue.test.ts). Here its
-// estimate has arrived: the Food tab lists it as not counted yet, and
-// confirming it logs the meal at the time the photo was taken.
-test('a photo kept offline is confirmed from the Food tab once estimated', async ({ page }) => {
-  await page.goto('/food')
-  await expect(page.getByText(/AI 功能/)).toBeVisible()
+// Stores a photo kept while offline whose estimate has arrived.
+async function keepEstimatedPhoto(page: Page, takenAt: Date) {
   await page.evaluate(
-    (base64) =>
+    ({ base64, taken }) =>
       new Promise<void>((resolve, reject) => {
         const open = indexedDB.open('gainframe')
         open.onerror = () => {
           reject(new Error('IndexedDB did not open'))
         }
         open.onsuccess = () => {
-          const takenAt = new Date(Date.now() - 60_000)
+          const takenAt = new Date(taken)
           const pad = (value: number) => String(value).padStart(2, '0')
           const localDate = `${String(takenAt.getFullYear())}-${pad(takenAt.getMonth() + 1)}-${pad(takenAt.getDate())}`
           const item = {
@@ -517,9 +512,19 @@ test('a photo kept offline is confirmed from the Food tab once estimated', async
           }
         }
       }),
-    photo.toString('base64'),
+    { base64: photo.toString('base64'), taken: takenAt.toISOString() },
   )
   await page.reload()
+}
+
+// ROADMAP M3-03: a photo taken offline waits on the device and is estimated
+// once the app is online again (unit tests in photo-queue.test.ts). Here its
+// estimate has arrived: the Food tab lists it as not counted yet, and
+// confirming it logs the meal at the time the photo was taken.
+test('a photo kept offline is confirmed from the Food tab once estimated', async ({ page }) => {
+  await page.goto('/food')
+  await expect(page.getByText(/AI 功能/)).toBeVisible()
+  await keepEstimatedPhoto(page, new Date(Date.now() - 60_000))
   const kept = page.getByRole('link', { name: /估算好了，点开确认/ })
   await expect(kept).toContainText('晚餐')
   await expect(kept).toContainText('还没计入')
@@ -541,6 +546,25 @@ test('a photo kept offline is confirmed from the Food tab once estimated', async
   await expect(meal.getByText(/AI 原估/)).toHaveCount(0)
   await meal.getByRole('button', { name: '增加Nasi lemak' }).click()
   await expect(meal.getByText('AI 看到的：nasi lemak with egg · AI 原估 300 g')).toBeVisible()
+})
+
+test('a photo confirmed on a later day names the day it counts for', async ({ page }) => {
+  await page.goto('/food')
+  await page.getByRole('button', { name: '设定每日目标' }).click()
+  const sheet = page.getByRole('dialog', { name: '每日目标' })
+  await expect(sheet.getByRole('button', { name: /帮我算/ })).toBeVisible()
+  await sheet.getByRole('button', { name: '提高蛋白质目标' }).click()
+  await expect(sheet.getByRole('textbox', { name: '蛋白质目标（克）' })).toHaveValue('145')
+  await sheet.getByRole('button', { name: '关闭' }).click()
+  await expect(page.getByRole('button', { name: '修改每日目标' })).toContainText('0 / 145 g')
+
+  const takenAt = new Date()
+  takenAt.setDate(takenAt.getDate() - 1)
+  await keepEstimatedPhoto(page, takenAt)
+  await page.getByRole('button', { name: '前一天' }).click()
+  await page.getByRole('link', { name: /估算好了，点开确认/ }).click()
+  const day = `${String(takenAt.getMonth() + 1)}月${String(takenAt.getDate())}日`
+  await expect(page.getByText(`记入后${day}的蛋白质 18 / 145 g，还差 127 g`)).toBeVisible()
 })
 
 test('two taps before the targets are read again both count', async ({ page }) => {
