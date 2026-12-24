@@ -3,12 +3,12 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M9 is built, M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** none. M7-22 is done: the English words are short enough for the screens, checked on the narrowest device. Next in the "Next batch" of `docs/ROADMAP.md` is M7-23, the last of the batch.
-- **Last updated:** 2026-12-24 (M7-22)
+- **Current task:** none. M7-23 is done and was the last of the "Next batch" of `docs/ROADMAP.md`: next is the review that picks the following batch.
+- **Last updated:** 2026-12-24 (M7-23)
 
 ## Now
 
-What each task built is in its PR and ROADMAP entry; how it works is in `docs/architecture.md`, `docs/ai.md` and `docs/design-system.md`.
+What each task built is in its PR and ROADMAP entry; how it works is in `docs/architecture.md`, `docs/ai.md`, `docs/design-system.md` and `docs/design/`.
 
 - **Live:** the app works offline, with optional sign-in (email or Google) and backup. A merge deploys dev, then prod (ADR-0009). AI calls go to Anthropic's API (ADR-0008) and only for the Cognito group `ai`.
 - **Built, waiting for bw to tick:** M1-13 field week (ended 2026-11-22 by bw's choice; its open checks are in `docs/checks.md`), M3-03, M3-05, M3-06, M3-08, M3-10, M5-07, M6-01, M6-03 to M6-05, M7-06, M7-07 (its AWS console screenshots), M8-03.

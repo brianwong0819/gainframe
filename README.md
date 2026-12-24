@@ -129,4 +129,4 @@ pnpm db:down                              # stop the database (data is kept in a
 | [Infrastructure](docs/infra.md) | Terraform, CI/CD, cost |
 | [Security](docs/security.md) | the security review and the accepted risks |
 | [Design system](docs/design-system.md) | tokens, motion, usability rules |
-| [Lessons](docs/LESSONS.md) | mistakes, their root causes and the check that prevents each one |
+| [Lessons](docs/archive/lessons.md) | mistakes, their root causes and the check that prevents each one |

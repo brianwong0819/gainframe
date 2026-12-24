@@ -23,7 +23,7 @@ import { logPortion } from './frequent-foods'
 import { TargetsSheet } from './targets-sheet'
 
 const readTargets = () => currentTargets(db)
-// Today's protein card (option C in design-system.md, "Food logging"): the
+// Today's protein card (option C in design/food.md, "Food logging"): the
 // Food tab's day card, then, while protein is short, up to three habit foods
 // ranked to fill the gap (`suggestGapFoods`), each logged with one tap. After a
 // workout today the heading names it, with the "From training" tag; after a

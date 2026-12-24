@@ -1,5 +1,5 @@
 // One log that holds every shape that has broken a rule (M9-12; L-082 to L-088
-// in docs/LESSONS.md). For tests only: `awkward-log.test.ts` runs the rules over
+// in docs/archive/lessons.md). For tests only: `awkward-log.test.ts` runs the rules over
 // it, and the web app's tests load it into Dexie. A new shape that breaks a rule
 // is added here, so every other rule meets it too.
 import { builtInId } from './built-in-exercises.ts'

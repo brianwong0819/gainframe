@@ -1,6 +1,6 @@
 # Accounts: a Cognito user pool with email sign-in through managed login and a
 # public app client for the web app (authorization code with PKCE, no secret).
-# Design: "Accounts and backup" in docs/design-system.md. Essentials is the
+# Design: "Accounts and backup" in docs/design/accounts.md. Essentials is the
 # cheapest plan with managed login; its first 10,000 monthly active users are
 # free and the free tier does not expire (docs/infra.md, "Cost watch").
 

@@ -21,7 +21,7 @@ export interface LowMuscle {
 }
 
 /**
- * The low-volume nudge (M5-03, "Muscle map" in docs/design-system.md): a
+ * The low-volume nudge (M5-03, "Muscle map" in docs/design/progress.md): a
  * group trained as a primary muscle in the last `directDays` days that stayed
  * under the effective band in each of the last `weeks` seven-day windows
  * ending `today`. Each window must hold a completed working set, so a week

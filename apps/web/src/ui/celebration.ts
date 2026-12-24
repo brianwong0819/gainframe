@@ -2,7 +2,7 @@ import { animate } from 'motion/react'
 
 import { fade, pop } from './motion'
 
-// The three celebration tiers (docs/design-system.md, "Celebrations"), drawn
+// The three celebration tiers (docs/design/workout.md, "Celebrations"), drawn
 // on one canvas over the page: chalk dust around a completed set's check,
 // plate fragments with gravity for a record or a finished exercise, and two
 // rings pulsing out when a workout ends. Colours come from the tokens. Under

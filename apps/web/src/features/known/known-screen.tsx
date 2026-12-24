@@ -430,7 +430,7 @@ function LearningRow({ id, needs }: { id: FactId; needs: FactNeeds }) {
 }
 
 /**
- * "What it knows about you" (M9-01, "Since day one" in docs/design-system.md): what the
+ * "What it knows about you" (M9-01, "Since day one" in docs/design/journey.md): what the
  * rules have worked out from the user's own log, grouped by body, training
  * and food. A meter counts the known facts; a tap on a fact shows what it is
  * based on, and a suggested change when there is one; "Still learning" lists the rest

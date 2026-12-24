@@ -70,7 +70,7 @@ const chipClass =
 // estimated by the AI into the same confirm list as a photo. The AI may ask up
 // to two questions with options; answering sends the description again once,
 // and skipping logs the estimate as it is ("Describing a meal" in
-// docs/design-system.md).
+// docs/design/food.md).
 export function TextEstimate() {
   const t = useTranslations('describe')
   const tEstimate = useTranslations('estimate')

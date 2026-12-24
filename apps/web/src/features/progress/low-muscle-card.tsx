@@ -25,7 +25,7 @@ import { muscleLevels, useSetsFormat } from './muscle-section'
 const loadDismissals = () => db.dismissals.where('card').equals('lowMuscle').toArray()
 
 /**
- * The low-volume card on Today (M5-03, "Muscle map" in docs/design-system.md):
+ * The low-volume card on Today (M5-03, "Muscle map" in docs/design/progress.md):
  * a group trained directly in the last four weeks that stayed under the
  * effective band in each of the last two weeks, with its sets, the exercise
  * that trained it, and the change to the current plan that brings it back

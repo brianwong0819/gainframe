@@ -17,7 +17,7 @@
   --accent-ink: #ffffff;
   --accent-wash: rgb(35 64 224 / 0.1);
   --accent-soft: rgb(35 64 224 / 0.32);
-  /* Muscle map fills (docs/design-system.md, "Muscle map"): silhouette, untrained, then two tints before --accent. */
+  /* Muscle map fills (docs/design/progress.md, "Muscle map"): silhouette, untrained, then two tints before --accent. */
   --heat-sil: #eef0ec;
   --heat-0: #d9dcd6;
   --heat-1: #c3cdf8;
@@ -75,7 +75,7 @@
   --tab-bar-top: calc(var(--tab-bar-lift) + var(--tab-bar-height));
 
   /*
-   * Wide layout (64rem and up, "Wide layout" in docs/design-system.md): the
+   * Wide layout (64rem and up, "Wide layout" in docs/design/device.md): the
    * width of a one-column page and of a page of two card columns.
    */
   --measure: 640px;

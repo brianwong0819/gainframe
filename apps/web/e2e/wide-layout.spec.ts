@@ -5,7 +5,7 @@ import { pages } from './pages.ts'
 // ROADMAP M4-05: on a laptop screen no page stretches across the width. The
 // tab bar stands at the left edge clear of the page, one-column pages keep a
 // readable width in the middle, and Today, Progress and Food set their cards
-// in two columns ("Wide layout" in docs/design-system.md).
+// in two columns ("Wide layout" in docs/design/device.md).
 test.use({ viewport: { width: 1440, height: 900 }, locale: 'zh-CN' })
 
 // --measure-wide in src/styles/tokens.css.

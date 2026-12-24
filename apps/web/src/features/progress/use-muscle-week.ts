@@ -46,7 +46,7 @@ export interface MuscleWeek {
 
 /**
  * Sets per muscle group over the last seven days, today included, or over
- * `week` when a week bar is selected ("Muscle map" in docs/design-system.md),
+ * `week` when a week bar is selected ("Muscle map" in docs/design/progress.md),
  * kept current as sets change; undefined while loading. "Trained directly"
  * looks back four weeks from the range's last day.
  */

@@ -179,7 +179,7 @@ export const domainConfig = {
     proteinPerKg: { step: 0.1, min: 0.8, max: 4 },
   },
   // The weight page's comparison with the food log ("Progress charts" in
-  // docs/design-system.md): the days it looks back over, ending yesterday; the
+  // docs/design/progress.md): the days it looks back over, ending yesterday; the
   // full days (`fullDay`) below which it asks for more instead of averaging;
   // and the gap from the energy target that still reads as on target.
   foodCheck: { days: 14, minLoggedDays: 4, closeKcal: 50 },
@@ -205,7 +205,7 @@ export const domainConfig = {
   // included). A food eaten once or twice is not a habit yet.
   habitFoods: { minDays: 3, windowDays: 30 },
   // Today card's "Fill it with your usual": at most `max` habit foods, ranked
-  // by a weighted score (design-system.md, "Today card"). Protein: the share
+  // by a weighted score (design/food.md, "Today card"). Protein: the share
   // of the gap one portion covers, less `overshoot` times the share it goes
   // over (up to one gap). Energy: the kcal past what is left of the day's
   // target, as a share of `kcalOverScale`. Usual now: the share of the days a
@@ -267,7 +267,7 @@ export const domainConfig = {
     step: { heightCm: 1, weightKg: 0.5 },
   },
   // Energy target calibration (M4-11, "Energy calibration" in
-  // docs/design-system.md). The weight trend is the least-squares slope of the
+  // docs/design/progress.md). The weight trend is the least-squares slope of the
   // daily weights of the last `days` days, today included; it needs
   // `minWeighIns` weigh-ins at least `minSpanDays` apart (so the latest is
   // within the last week). The food log is the `days` days before today, of which
@@ -352,7 +352,7 @@ export const domainConfig = {
     chestGrewCm: 1,
   },
   // Weekly sets per muscle group (M4-08, "Muscle map" in
-  // docs/design-system.md). A completed set other than a warm-up counts 1 for
+  // docs/design/progress.md). A completed set other than a warm-up counts 1 for
   // the exercise's primary muscle and `secondaryShare` for each secondary
   // one: fractional counting of indirect sets fits the dose-response data
   // best (Pelland et al. 2024). Zones follow the bands Schoenfeld, Ogborn and
@@ -367,11 +367,11 @@ export const domainConfig = {
     secondaryShare: 0.5,
     zones: { effective: 5, target: 10, high: 20 },
   },
-  // Low-volume nudge (M5-03, "Muscle map" in docs/design-system.md): a group
+  // Low-volume nudge (M5-03, "Muscle map" in docs/design/progress.md): a group
   // trained directly within `muscleVolume.directDays` that stayed under the
   // effective band in each of the last `weeks` seven-day windows.
   lowMuscle: { weeks: 2 },
-  // Plateau verdict (M4-13, "Plateau verdict" in docs/design-system.md). An
+  // Plateau verdict (M4-13, "Plateau verdict" in docs/design/progress.md). An
   // exercise's estimated 1RM (most reps for a bodyweight one) is flat when its best workout is at least
   // `flatDays` days old, at least `minWorkouts` workouts followed it without
   // beating it, and the latest was within `activeDays` days (a lift no longer
@@ -439,7 +439,7 @@ export const domainConfig = {
   // The job runs on Mondays at `runsAtUtc`, 08:00 in Malaysia
   // (infra/modules/scheduler).
   weeklyReport: { kcalTolerance: 0.05, runsAtUtc: '00:00:00.000Z' },
-  // "Since day one" (M7-09, docs/design-system.md). Day one is the first
+  // "Since day one" (M7-09, docs/design/journey.md). Day one is the first
   // finished workout; weigh-ins up to `weighInLeadDays` before it count as its
   // weight. The first week is compared with the last seven days only once
   // they no longer overlap (`compareMinDays`); the `foodHabitDays` days around
@@ -614,6 +614,6 @@ export const syncConfig = {
   // a workout logged in quick succession go in one push.
   pushDelayMs: 3 * 1000,
   // A backup that has kept failing this long puts a card on Today
-  // ("Accounts and backup" in docs/design-system.md).
+  // ("Accounts and backup" in docs/design/accounts.md).
   needsUserAfterMs: 24 * 60 * 60 * 1000,
 } as const

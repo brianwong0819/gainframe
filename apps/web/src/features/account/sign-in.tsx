@@ -179,7 +179,7 @@ function stakeText(
 const readSession = () => loadSession(db)
 const readCounts = () => countLocalRecords(db)
 
-// The sign-in page (docs/design-system.md, "Accounts and backup"). Cognito's
+// The sign-in page (docs/design/accounts.md, "Accounts and backup"). Cognito's
 // redirect back also lands here (ADR-0007).
 export function SignIn() {
   const t = useTranslations('signIn')

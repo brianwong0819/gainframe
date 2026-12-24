@@ -90,7 +90,7 @@ export function MuscleLegend() {
 
 /**
  * The "By muscle" section of the volume page ("Muscle map" in
- * docs/design-system.md): the tinted figure, the selected group's card and
+ * docs/design/progress.md): the tinted figure, the selected group's card and
  * every group as a row. The rows are the control that always works; tapping
  * the figure selects the same row.
  */

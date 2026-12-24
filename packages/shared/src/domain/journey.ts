@@ -259,7 +259,7 @@ export function streakWeeks(weeks: readonly { workouts: readonly unknown[] }[]):
 }
 
 /**
- * What "Since day one" shows ("Since day one" in docs/design-system.md):
+ * What "Since day one" shows ("Since day one" in docs/design/journey.md):
  * the day count from the first finished workout, the body weight since then,
  * the first week against the last seven days, each main lift's first and best
  * value, the consistency grid with the weekly streak, and the protein days.

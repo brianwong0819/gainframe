@@ -45,7 +45,7 @@ function usePlateauAnalysis(exerciseId: string, bestDate: string) {
 
 /**
  * The plateau card on the exercise page ("Plateau verdict" in
- * docs/design-system.md): the one rule-based suggestion, why it was chosen,
+ * docs/design/progress.md): the one rule-based suggestion, why it was chosen,
  * the change to the current plan that makes it when it asks for more sets, the
  * button that starts a lighter week (M9-10) when it asks for one,
  * the model's explanation when the server has written one (M5-05), and the

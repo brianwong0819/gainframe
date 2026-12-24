@@ -15,7 +15,7 @@ const DAY_MS = 24 * 60 * 60 * 1000
 export const at = (date: LocalDate) => Date.parse(`${date}T12:00:00.000Z`)
 
 /**
- * The strength chart ("Progress charts" in docs/design-system.md): each
+ * The strength chart ("Progress charts" in docs/design/progress.md): each
  * workout's best set as one point by date, joined by the line; a record is a
  * filled accent point, other workouts are hollow. `value` converts a point to
  * the shown unit; `reading` is the index into `points` the hairline is on.

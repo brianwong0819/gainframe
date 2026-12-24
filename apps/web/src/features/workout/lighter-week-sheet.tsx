@@ -16,7 +16,7 @@ const loadNext = () => lighterWeeks.next(deviceTimeZone())
 
 /**
  * Starts a lighter week without a stalled lift asking for one ("Lighter week"
- * in docs/design-system.md): when it helps, what it changes and its last day,
+ * in docs/design/progress.md): when it helps, what it changes and its last day,
  * before the one button.
  */
 export function LighterWeekSheet({ open, onClose }: { open: boolean; onClose: () => void }) {

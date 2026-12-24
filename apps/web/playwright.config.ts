@@ -5,7 +5,7 @@ import { deviceMatrix } from './e2e/devices.ts'
 const port = 4173
 
 // Layout checks over the static export (`pnpm build` first). Docs: "Device QA"
-// in docs/design-system.md.
+// in docs/design/device.md.
 export default defineConfig({
   testDir: 'e2e',
   forbidOnly: Boolean(process.env.CI),

@@ -42,7 +42,7 @@ const SHORT_HISTORY_DAYS = rangeDays['4w']
 const WEEKS_LISTED = 5
 
 /**
- * The weight page ("Progress charts" in docs/design-system.md): the range
+ * The weight page ("Progress charts" in docs/design/progress.md): the range
  * control, the card with the 7-day average and the chart, the energy target
  * check, the comparison with the food log, whether the gain is likely muscle, the body measurements, the weekly
  * averages, the change between two scans, and "Log today's weight" docked at

@@ -64,7 +64,7 @@ export function lifts(data: StrengthData, today: LocalDate): Lift[] {
 
 /**
  * The strength card of the Progress page ("Progress charts" in
- * docs/design-system.md): the most trained exercises, each with its measure
+ * docs/design/progress.md): the most trained exercises, each with its measure
  * (estimated 1RM, or the most reps for a bodyweight exercise), a small line
  * of its best sets, the latest value and the change over the span; each row
  * opens the exercise page. Before any exercise has been done it is the

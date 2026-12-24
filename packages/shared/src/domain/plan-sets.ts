@@ -42,7 +42,7 @@ const builtInsById = new Map(BUILT_IN_EXERCISES.map((exercise) => [exercise.id, 
 
 /**
  * Turns `addSets` more sets a week of `muscle` into changes to the current plan
- * (M9-06, "Advice into the plan" in docs/design-system.md), or null without a
+ * (M9-06, "Advice into the plan" in docs/design/progress.md), or null without a
  * current plan, without an exercise in it whose primary muscle is `muscle`, or
  * when none of them has room. `exerciseId` is the exercise the advice is about
  * and is taken first; `from` to `to` are the days the advice was judged from.

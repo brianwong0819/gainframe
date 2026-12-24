@@ -69,7 +69,7 @@ function useSetText(unit: WeightUnit, bodyweight: boolean) {
 }
 
 /**
- * The exercise page ("Progress charts" in docs/design-system.md):
+ * The exercise page ("Progress charts" in docs/design/progress.md):
  * `/progress/exercise#<exercise id>`. A control between estimated 1RM and the
  * heaviest set (a bodyweight exercise shows the most reps only), the card with
  * the latest value and the chart, the exercise's bests, and its recent workouts.

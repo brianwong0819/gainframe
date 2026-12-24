@@ -27,7 +27,7 @@ const pillClass =
   'flex flex-col items-start rounded-ctl border border-line px-12 py-8 text-left aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-bg'
 
 // The sheet a tap on an estimated item's name opens ("Correcting a name" in
-// docs/design-system.md): what the model saw, its alternatives with their
+// docs/design/food.md): what the model saw, its alternatives with their
 // protein for the same weight (first, since the right answer is usually among
 // them), a search over the user's foods and the food table, and "remember
 // this correction", which sends the correction with later estimates.

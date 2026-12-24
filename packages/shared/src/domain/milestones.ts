@@ -52,7 +52,7 @@ const gaining = (phase: Phase | null) => phase === null || phase === 'bulk'
 
 /**
  * The milestones of "Since day one" ("Since day one" in
- * docs/design-system.md), reached and next: the first workout, workout
+ * docs/design/journey.md), reached and next: the first workout, workout
  * counts, streak lengths, each `weightGainStepKg` gained while gaining, and
  * each `liftStepKg` of an estimated 1RM above the lift's first one. The
  * weight milestones read the seven-day average, so one heavy weigh-in does

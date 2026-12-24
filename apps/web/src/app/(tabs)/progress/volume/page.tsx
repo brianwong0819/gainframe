@@ -9,7 +9,7 @@ import { WeeklyVolume } from '@/features/progress/weekly-volume'
 import { BackLink } from '@/ui/back-link'
 
 // Training volume ("Progress charts" and "Muscle map" in
-// docs/design-system.md): the weekly bars, then the muscle section, which
+// docs/design/progress.md): the weekly bars, then the muscle section, which
 // follows the week selected on the bars.
 export default function VolumePage() {
   const t = useTranslations('progress.volume')

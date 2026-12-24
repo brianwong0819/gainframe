@@ -20,7 +20,7 @@ const TOOL_LABELS = {
 const isKnownTool = (name: string): name is keyof typeof TOOL_LABELS => name in TOOL_LABELS
 
 /**
- * One question and its answer ("Coach" in docs/design-system.md): the question
+ * One question and its answer ("Coach" in docs/design/coach.md): the question
  * as a quiet heading, the answer as a plain card with the AI tag and the data
  * it was based on, never a chat bubble. While it streams, a line names what
  * the coach is reading; a decline shows the app's own line; a failure says why

@@ -1,7 +1,7 @@
 import { mealItemSchema } from '@gainframe/shared'
 
 // One tap on an item's gram stepper, on the meal sheet and the confirm screen
-// (design-system.md, "Food logging").
+// (design/food.md, "Food logging").
 export const GRAM_STEP = 10
 
 // Typed grams, or null for anything the item schema would reject.

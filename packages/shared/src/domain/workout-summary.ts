@@ -255,7 +255,7 @@ function topSet(sets: readonly WorkoutSet[]): WorkoutSet | null {
 }
 
 // What the strength chart plots for one exercise ("Progress charts" in
-// docs/design-system.md): the estimated 1RM, the heaviest set, or, for a
+// docs/design/progress.md): the estimated 1RM, the heaviest set, or, for a
 // bodyweight exercise, the most reps.
 export type StrengthMeasure = 'e1rm' | 'heaviest' | 'reps'
 

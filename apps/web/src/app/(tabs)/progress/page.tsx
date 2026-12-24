@@ -19,7 +19,7 @@ import { BackLink } from '@/ui/back-link'
 import { SettleGate } from '@/ui/settle-gate'
 import { WideColumns } from '@/ui/wide-columns'
 
-// Progress ("Progress charts" in docs/design-system.md): below Today, the
+// Progress ("Progress charts" in docs/design/progress.md): below Today, the
 // "Since day one" card (M7-09), then three headed parts (M7-18). Body: weight,
 // and the measurements led by whether the gain is muscle (M4-18, M9-11).
 // Training: strength with the place among powerlifters at its foot (M4-06,

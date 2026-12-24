@@ -129,4 +129,4 @@ pnpm db:down                              # 停止数据库（数据保留在 Do
 | [基础设施](docs/infra.md) | Terraform、CI/CD、成本 |
 | [安全](docs/security.md) | 安全审查和已接受的风险 |
 | [设计系统](docs/design-system.md) | 设计变量、动效、易用性规则 |
-| [经验教训](docs/LESSONS.md) | 犯过的错、根本原因，以及防止再犯的检查 |
+| [经验教训](docs/archive/lessons.md) | 犯过的错、根本原因，以及防止再犯的检查 |

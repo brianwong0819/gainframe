@@ -1,4 +1,4 @@
-// What the backup status shows ("Accounts and backup" in docs/design-system.md),
+// What the backup status shows ("Accounts and backup" in docs/design/accounts.md),
 // derived from the engine's status and what the device holds.
 import { syncConfig } from '@gainframe/shared'
 

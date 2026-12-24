@@ -44,7 +44,7 @@ function useGainVerdict(today: LocalDate) {
 
 /**
  * Whether the weight gained is likely muscle (M9-11, "Is the gain muscle" in
- * docs/design-system.md), as a card of the weight page: the verdict, the
+ * docs/design/progress.md), as a card of the weight page: the verdict, the
  * changes it rests on and the reason, or what the rule still needs. Hidden
  * until something has been measured, when the measurements card below explains
  * what measuring is for.

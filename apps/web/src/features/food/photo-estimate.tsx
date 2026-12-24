@@ -67,7 +67,7 @@ async function estimate(photo: EncodedPhoto): Promise<Phase> {
 // The photo estimate (/food/photo, M3-06): the chosen photo with a scan line
 // while the estimate runs, then the estimated items to check and log. The meal
 // type can be chosen while waiting. Each failure replaces the skeleton rows
-// with what happened and a way on ("Photo flow" in docs/design-system.md).
+// with what happened and a way on ("Photo flow" in docs/design/food.md).
 // `/food/photo#<id>` opens a photo kept while offline (M3-03).
 export function PhotoEstimate() {
   const keptId = useIdFromHash()

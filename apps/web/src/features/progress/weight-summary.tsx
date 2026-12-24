@@ -40,7 +40,7 @@ const at = (date: LocalDate) => Date.parse(`${date}T12:00:00.000Z`)
 
 /**
  * The weight card of the Progress page ("Progress charts" in
- * docs/design-system.md): the 7-day average, the weekly rate against the
+ * docs/design/progress.md): the 7-day average, the weekly rate against the
  * target and a small chart of the last twelve weeks, opening the weight page.
  * Before seven weigh-ins it is the first-days version: the latest weigh-in,
  * the dots logged so far, how many more days the average needs, and the button

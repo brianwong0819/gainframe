@@ -8,7 +8,7 @@ import { reducedFade, std } from '@/ui/motion'
 import { RollingNumber } from '@/ui/rolling-number'
 
 // The day's energy under the protein figures (M4-03, "Food logging" in
-// design-system.md): eaten / target with the surplus against maintenance, then
+// design/food.md): eaten / target with the surplus against maintenance, then
 // a thin track in two parts split at maintenance. In a bulk the first part
 // fills in `--ink-3` up to maintenance and the second, the planned surplus,
 // in `--accent`, so the colour appears only once the day is in surplus; each

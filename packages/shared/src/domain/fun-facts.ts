@@ -19,7 +19,7 @@ export const FUN_FACT_TEMPLATES: readonly FunTemplate[] = [
 export const FUN_FACT_IDS: readonly string[] = FUN_FACT_TEMPLATES.map(({ id }) => id)
 
 /**
- * The fun facts of "换个说法" ("Since day one" in docs/design-system.md)
+ * The fun facts of "换个说法" ("Since day one" in docs/design/journey.md)
  * that hold for the user: each template's figures come from the user's own
  * data and the cited references, and a template whose condition is not met
  * gives none.

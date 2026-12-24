@@ -26,7 +26,7 @@ type Placed = Extract<StrengthStanding, { kind: 'standing' }>
 
 /**
  * Where a lift sits among powerlifters ("Strength standing" in
- * docs/design-system.md): the percentile with its scale, or under the table the
+ * docs/design/progress.md): the percentile with its scale, or under the table the
  * estimated 1RM that enters it, who it is compared with and, folded, how; or
  * what is still missing. Nothing for an exercise without norms or not done
  * lately.

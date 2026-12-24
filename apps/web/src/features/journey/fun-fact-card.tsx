@@ -28,7 +28,7 @@ import type { JourneyView } from './use-journey'
 const MONDAY = localDateSchema.parse('2026-01-05')
 
 /**
- * "Put another way" ("Since day one" in docs/design-system.md): one of the user's
+ * "Put another way" ("Since day one" in docs/design/journey.md): one of the user's
  * eligible fun facts at random, never one of the last few shown, with
  * "Another" for another, its graphic and how it was worked out.
  */

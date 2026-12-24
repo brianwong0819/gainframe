@@ -26,7 +26,7 @@ const { days: DAYS } = domainConfig.energyCalibration
 
 /**
  * The energy target check (M4-11, "Energy calibration" in
- * docs/design-system.md): when the weight trend of the last three weeks is
+ * docs/design/progress.md): when the weight trend of the last three weeks is
  * off the phase's target rate, it suggests a new daily energy target with the
  * figures behind it and applies it in one tap, asks to eat to the current
  * target first, or asks for a fuller food log. Hidden when there is nothing

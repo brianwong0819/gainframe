@@ -14,7 +14,7 @@ import { useMuscleWeek } from './use-muscle-week'
 
 /**
  * The volume card of the Progress page ("Muscle map" in
- * docs/design-system.md): the last seven days' sets, how many groups are in
+ * docs/design/progress.md): the last seven days' sets, how many groups are in
  * the target zone and the low group, beside the small figure; it opens the
  * volume page. Before any workout it is the untinted figure with a button to
  * the Workout tab.

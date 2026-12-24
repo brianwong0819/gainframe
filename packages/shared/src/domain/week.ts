@@ -117,7 +117,7 @@ export interface WeekVolume {
   volumeKg: number
 }
 
-// The volume page's weekly bars ("Progress charts" in docs/design-system.md):
+// The volume page's weekly bars ("Progress charts" in docs/design/progress.md):
 // `domainConfig.weeklyVolume.weeks` weeks, Monday to Sunday, oldest first,
 // ending with the week `today` falls in. A set counts for its workout's
 // `localDate`; deleted workouts and sets, unfinished sets and warm-ups are

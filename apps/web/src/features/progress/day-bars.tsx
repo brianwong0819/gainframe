@@ -19,7 +19,7 @@ export function barPath(x: number, width: number, top: number, base: number): st
 
 /**
  * One column per day against a target line ("Progress charts" in
- * docs/design-system.md). A day without a meal has no column. With
+ * docs/design/progress.md). A day without a meal has no column. With
  * `onSelect`, each column is a button: a tap selects the day and the
  * selection stays; tapping it again clears it. Without, the drawing is
  * decoration inside a link.

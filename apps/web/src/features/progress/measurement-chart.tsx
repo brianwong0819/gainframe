@@ -13,7 +13,7 @@ const DAY_MS = 24 * 60 * 60 * 1000
 
 /**
  * One body site's measurements by date ("Body measurements" in
- * docs/design-system.md), joined by the line, the latest one filled. `reading`
+ * docs/design/progress.md), joined by the line, the latest one filled. `reading`
  * is the index into `points` the hairline is on. Needs two points or more.
  */
 export function MeasurementChart({
