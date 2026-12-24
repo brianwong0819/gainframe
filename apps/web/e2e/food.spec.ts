@@ -115,7 +115,12 @@ test('an edited food table entry is used from then on and can be restored', asyn
   await page.goto('/food/add')
   await page.getByRole('searchbox', { name: '搜索食物' }).fill('乳清蛋白粉')
   await expect(page.getByText('1 勺 · 31 g · 蛋白质 24 g · 109 kcal')).toBeVisible()
-  await page.getByRole('button', { name: '编辑乳清蛋白粉', exact: true }).click()
+  await page.getByRole('button', { name: '填乳清蛋白粉吃了多少' }).click()
+  // Editing the food is the last row of the sheet that takes the amount.
+  const editFood = page
+    .getByRole('dialog', { name: '乳清蛋白粉' })
+    .getByRole('button', { name: /^编辑食物/ })
+  await editFood.click()
 
   const sheet = page.getByRole('dialog', { name: '编辑食物' })
   await sheet.getByRole('textbox', { name: '第 1 个份量的克数' }).fill('35')
@@ -129,11 +134,94 @@ test('an edited food table entry is used from then on and can be restored', asyn
   const mine = page.getByRole('list').filter({ hasText: '已修改' })
   await expect(mine).toContainText('1 勺 · 35 g · 蛋白质 24 g · 130 kcal')
 
-  await page.getByRole('button', { name: '编辑乳清蛋白粉', exact: true }).click()
+  await page.getByRole('button', { name: '填乳清蛋白粉吃了多少' }).click()
+  await editFood.click()
   await sheet.getByRole('button', { name: '恢复默认数据' }).click()
   await sheet.getByRole('button', { name: '再点一次恢复默认' }).click()
   await expect(sheet).toBeHidden()
   await expect(page.getByText('已修改')).toBeHidden()
+})
+
+// ROADMAP M3-16: a tap on a food takes how much of it was eaten.
+test('300 g of a food usually eaten as 480 g is logged without changing the food', async ({
+  page,
+}) => {
+  await page.goto('/food/add')
+  await expect(page.getByRole('searchbox')).toBeVisible()
+  await seedLunches(page, { name: '咖喱鸡饭', grams: 480, proteinG: 24, kcal: 720 })
+  await page.reload()
+  const row = page.getByRole('listitem').filter({ hasText: '咖喱鸡饭' })
+  await expect(row).toContainText('480 g · 蛋白质 24 g · 720 kcal')
+
+  await page.getByRole('button', { name: '填咖喱鸡饭吃了多少' }).click()
+  const sheet = page.getByRole('dialog', { name: '咖喱鸡饭' })
+  const grams = sheet.getByRole('textbox', { name: '咖喱鸡饭的克数' })
+  await expect(grams).toHaveValue('480')
+  // The tap on the button both ends the typing and takes the amount.
+  await grams.fill('300')
+  await sheet.getByRole('button', { name: '加入这餐' }).click()
+  await expect(sheet).toBeHidden()
+  await expect(row).toContainText('300 g · 蛋白质 15 g · 450 kcal')
+
+  // Plus and minus count portions of that amount; the last minus gives back the usual one.
+  const save = (protein: number) =>
+    page.getByRole('button', { name: new RegExp(`^记入.* · 1 项 · ${String(protein)} g$`) })
+  await page.getByRole('button', { name: '加一份咖喱鸡饭' }).click()
+  await expect(save(30)).toBeEnabled()
+  const less = page.getByRole('button', { name: '减一份咖喱鸡饭' })
+  await less.click()
+  await expect(save(15)).toBeEnabled()
+  await less.click()
+  await expect(less).toBeHidden()
+  await expect(row).toContainText('480 g · 蛋白质 24 g · 720 kcal')
+
+  // The stepper reaches an amount too, and a chosen food opens on what is chosen.
+  await page.getByRole('button', { name: '填咖喱鸡饭吃了多少' }).click()
+  await grams.fill('310')
+  await grams.press('Enter')
+  await sheet.getByRole('button', { name: '加入这餐' }).click()
+  await expect(sheet).toBeHidden()
+  await page.getByRole('button', { name: '填咖喱鸡饭吃了多少' }).click()
+  await expect(grams).toHaveValue('310')
+  await sheet.getByRole('button', { name: '减少咖喱鸡饭' }).click()
+  await expect(grams).toHaveValue('300')
+  await expect(sheet.getByText('450', { exact: true })).toBeVisible()
+  await sheet.getByRole('button', { name: '更新这餐' }).click()
+  await expect(sheet).toBeHidden()
+
+  await save(15).click()
+  await expect(page).toHaveURL(/\/food\/?$/)
+  await expect(page.getByRole('listitem').filter({ hasText: '450 kcal' })).toContainText('咖喱鸡饭')
+})
+
+test("a food's named serving is one tap in its amount sheet", async ({ page }) => {
+  await page.goto('/food/add')
+  await page.getByRole('searchbox', { name: '搜索食物' }).fill('乳清蛋白粉')
+  await page.getByRole('button', { name: '填乳清蛋白粉吃了多少' }).click()
+  const sheet = page.getByRole('dialog', { name: '乳清蛋白粉' })
+  const grams = sheet.getByRole('textbox', { name: '乳清蛋白粉的克数' })
+  const scoop = sheet.getByRole('button', { name: '1 勺 · 31 g' })
+  await expect(scoop).toHaveAttribute('aria-pressed', 'true')
+  await sheet.getByRole('button', { name: '增加乳清蛋白粉' }).click()
+  await expect(scoop).toHaveAttribute('aria-pressed', 'false')
+  await scoop.click()
+  await expect(grams).toHaveValue('31')
+
+  // 1,500 g would hold more protein than a meal item can, so it is not taken.
+  await grams.fill('1500')
+  await grams.press('Enter')
+  await expect(grams).toHaveValue('31')
+
+  // Going to edit the food and back keeps the amount.
+  await sheet.getByRole('button', { name: '增加乳清蛋白粉' }).click()
+  await sheet.getByRole('button', { name: /^编辑食物/ }).click()
+  await page.getByRole('dialog', { name: '编辑食物' }).getByRole('button', { name: '返回' }).click()
+  await expect(grams).toHaveValue('41')
+  await scoop.click()
+  await sheet.getByRole('button', { name: '加入这餐' }).click()
+  await expect(sheet).toBeHidden()
+  await expect(page.getByText('1 勺 · 31 g · 蛋白质 24 g · 109 kcal')).toBeVisible()
+  await expect(page.getByRole('button', { name: /^记入.* · 1 项 · 24 g$/ })).toBeEnabled()
 })
 
 // The prerendered dock shows before React attaches its handlers (L-028).
@@ -242,10 +330,11 @@ test('a frequent food is logged in one tap and undone, and a meal is edited', as
   await expect(meals.getByText('蛋白质 40 g')).toBeVisible()
 })
 
-test('Today suggests habit foods for the protein gap and logs one in one tap', async ({ page }) => {
-  await page.goto('/')
-  await expect(page.getByRole('heading', { name: '体重' })).toBeVisible()
-  // Chicken breast at lunch on the three days before today makes it a habit.
+// A food eaten at lunch on each of the three days before today.
+async function seedLunches(
+  page: Page,
+  food: { name: string; grams: number; proteinG: number; kcal: number },
+) {
   const now = Date.now()
   const base = { userId: null, deletedAt: null }
   const meals = []
@@ -272,15 +361,19 @@ test('Today suggests habit foods for the protein gap and logs one in one tap', a
       updatedAt: instant,
       mealId,
       position: 0,
-      name: '鸡胸肉',
-      grams: 100,
-      proteinG: 31,
-      kcal: 165,
+      ...food,
       source: 'manual',
       aiRaw: null,
     })
   }
   await put(page, { meals, mealItems: items })
+}
+
+test('Today suggests habit foods for the protein gap and logs one in one tap', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: '体重' })).toBeVisible()
+  // Three days in a row make it a habit.
+  await seedLunches(page, { name: '鸡胸肉', grams: 100, proteinG: 31, kcal: 165 })
   await page.reload()
   await page.getByRole('button', { name: '设定每日目标' }).click()
   await page.getByRole('dialog', { name: '每日目标' }).getByRole('button', { name: '关闭' }).click()
