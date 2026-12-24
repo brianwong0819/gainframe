@@ -229,6 +229,7 @@
     "duration": "时长",
     "volume": "容量",
     "sets": "组数",
+    "setsOfPlanned": "{done} / {total}",
     "records": "新纪录",
     "hours": "{hours} 小时 {minutes} 分",
     "minutes": "{minutes} 分钟",
@@ -575,6 +576,8 @@
     "estimate": "约 {duration}",
     "estimateLighter": "轻松周 · 约 {duration}",
     "lastTime": "上次 {date}",
+    "lastFull": "上次练完 {date}",
+    "again": "{done, plural, =0 {上次没做计划里的组，这次还是练这天} other {上次只做了 {done}/{total} 组，这次还是练这天}}",
     "fromTemplate": "从模板开始",
     "fit": {
       "heading": "每周训练量",

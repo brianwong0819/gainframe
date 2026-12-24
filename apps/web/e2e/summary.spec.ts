@@ -70,6 +70,12 @@ test('a plan day done again is compared with its last time, and more reps alone 
     .click()
   await page.getByRole('dialog').getByRole('button', { name: '加入「推」' }).click()
   await expect(page.getByRole('dialog')).toBeHidden()
+  // Two sets, so that one of them is not a workout cut short.
+  await page.getByRole('button', { name: /^杠铃卧推 3 组/ }).click()
+  await page.getByRole('dialog').getByRole('button', { name: '组数减一' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: '关闭' }).click()
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(page.getByRole('main').getByText('2 组 · 8–12 次')).toBeVisible()
 
   // The first set of the day at `weight` × `count`; 8 is the low end of the plan's range.
   const pushDay = async (weight: string, count = '8') => {

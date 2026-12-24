@@ -40,7 +40,7 @@ function entry(
   }
   return {
     workout,
-    summary: { durationS: 3600, volumeKg, setsDone, recordCount: 0, exercises: [] },
+    summary: { durationS: 3600, volumeKg, setsDone, recordCount: 0, cutShort: null, exercises: [] },
   }
 }
 
@@ -111,6 +111,12 @@ describe('lastOfPlanDay', () => {
 
   it('finds the latest workout of the day whatever the order', () => {
     expect(lastOfPlanDay(entries, PUSH)?.summary.volumeKg).toBe(3000)
+  })
+
+  it('looks past a workout cut short', () => {
+    const short = entry(5, '2026-11-20', PUSH, 1, 200)
+    short.summary.cutShort = { done: 1, total: 15 }
+    expect(lastOfPlanDay([short, ...entries], PUSH)?.summary.volumeKg).toBe(3000)
   })
 
   it('is null for a day never done', () => {

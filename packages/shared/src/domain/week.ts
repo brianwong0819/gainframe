@@ -2,7 +2,7 @@ import { domainConfig } from '../config.ts'
 import { type LocalDate, localDateSchema } from '../schemas/row.ts'
 import type { Workout, WorkoutSet } from '../schemas/workout.ts'
 import { addDays } from './nutrition.ts'
-import { type LoadRules, onlyWarmedUp, totalVolumeKg } from './workout.ts'
+import { type LoadRules, totalVolumeKg } from './workout.ts'
 import type { WorkoutSummaryEntry } from './workout-summary.ts'
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -57,16 +57,15 @@ export function summarizeWeek(
   }
 }
 
-// The latest finished workout of a plan day, those given up after their warm-up
-// aside; null when it was never done.
+// The latest finished workout of a plan day, those cut short aside;
+// null when it was never done.
 export function lastOfPlanDay(
   entries: readonly WorkoutSummaryEntry[],
   planDayId: string,
 ): WorkoutSummaryEntry | null {
   return (
     entries
-      .filter(({ workout }) => workout.planDayId === planDayId)
-      .filter(({ summary }) => !onlyWarmedUp(summary.exercises.flatMap(({ sets }) => sets)))
+      .filter(({ workout, summary }) => workout.planDayId === planDayId && !summary.cutShort)
       .toSorted((a, b) => Date.parse(b.workout.startedAt) - Date.parse(a.workout.startedAt))[0] ??
     null
   )

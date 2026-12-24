@@ -151,7 +151,7 @@ describe('plan store', () => {
     const pull = await plans.addDay(plan.id, 'Pull')
     const push = (await plans.upNext())?.day
     await finishedWorkout(push?.id ?? '')
-    // Two in a row, so the workout that moved the plan on is the third one back.
+    // Two in a row: the day stays the same.
     for (let n = 0; n < 2; n += 1) {
       const { id: workoutId } = await finishedWorkout(pull.id)
       await repos.workoutSets.create({
@@ -173,7 +173,7 @@ describe('plan store', () => {
         completedAt: clock.toISOString(),
       })
     }
-    expect((await plans.upNext())?.day.name).toBe('Pull')
+    expect(await plans.upNext()).toMatchObject({ day: pull, again: { done: 0 } })
   })
 
   it('adds a cardio exercise as one set and a hold with the usual sets', async () => {

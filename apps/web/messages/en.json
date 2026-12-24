@@ -229,6 +229,7 @@
     "duration": "Time",
     "volume": "Volume",
     "sets": "Sets",
+    "setsOfPlanned": "{done} of {total}",
     "records": "PRs",
     "hours": "{hours} h {minutes} min",
     "minutes": "{minutes} min",
@@ -575,6 +576,8 @@
     "estimate": "about {duration}",
     "estimateLighter": "Lighter · about {duration}",
     "lastTime": "Last {date}",
+    "lastFull": "Last in full {date}",
+    "again": "{done, plural, =0 {Repeated: no planned sets last time} other {Repeated: {done} of {total} sets last time}}",
     "fromTemplate": "Start from a template",
     "fit": {
       "heading": "Weekly volume",

@@ -93,6 +93,9 @@ export const domainConfig = {
     171: 5.0, // 02048 elliptical trainer, moderate effort
     172: 11.0, // 02068 rope skipping, general
   } as Readonly<Record<number, number>>,
+  // A workout from a plan day with less than this share of its planned sets
+  // done was cut short, and its day is offered again (M1-25).
+  cutShortShare: 0.5,
   // An exercise added to a plan day: the common hypertrophy range.
   newPlanItem: { targetSets: 3, repsMin: 8, repsMax: 12 },
   // A cardio exercise added to a plan day: one bout (M1-14).

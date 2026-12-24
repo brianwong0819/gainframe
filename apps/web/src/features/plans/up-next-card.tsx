@@ -26,10 +26,10 @@ export function useUpNext(): UpNext | null | undefined {
   return useLiveQuery(loadUpNext)
 }
 
-// Today's day of the active plan with its exercises, a rough length, what the
-// day came to the last time it was done (`last`, null if never) and the button
-// to start it. The user can pick another day of the plan instead, or start an
-// empty workout.
+// Today's day of the active plan with its exercises, a rough length, why it is
+// offered again after a workout cut short, what the day came to the last time
+// it was done in full (`last`, null if never) and the button to start it. The
+// user can pick another day of the plan instead, or start an empty workout.
 export function UpNextCard({
   upNext,
   last,
@@ -47,7 +47,7 @@ export function UpNextCard({
   const router = useRouter()
   const custom = useLiveQuery(allCustomExercises) ?? []
   const [picking, setPicking] = useState(false)
-  const { plan, day, n, days, items } = upNext
+  const { plan, day, n, days, items, again } = upNext
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 })
   const estimateS = estimateDayS(items, custom, lighter)
 
@@ -72,7 +72,12 @@ export function UpNextCard({
           </p>
         )}
       </div>
-      <h2 className="text-section">{day.name}</h2>
+      <div className="flex flex-col gap-4">
+        <h2 className="text-section">{day.name}</h2>
+        {again && days.length > 1 && (
+          <p className="text-label text-ink-2">{t('again', { ...again })}</p>
+        )}
+      </div>
       <p className="text-label text-ink-2">
         {items.length === 0
           ? t('noItems')
@@ -83,7 +88,9 @@ export function UpNextCard({
       {last && (
         <p className="flex items-baseline justify-between gap-12 rounded-ctl bg-bg px-12 py-8 text-label text-ink-3">
           <span className="min-w-0 truncate">
-            {t('lastTime', { date: formatDay(last.workout.localDate, locale) })}
+            {t(again ? 'lastFull' : 'lastTime', {
+              date: formatDay(last.workout.localDate, locale),
+            })}
           </span>
           <span className="shrink-0 text-ink-2">
             {duration(last.summary.durationS ?? 0)}

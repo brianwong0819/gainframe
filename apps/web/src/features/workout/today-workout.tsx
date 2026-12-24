@@ -61,7 +61,7 @@ function UpNextRow({
   const duration = useDurationText()
   const router = useRouter()
   const custom = useLiveQuery(allCustomExercises) ?? []
-  const { day, items } = upNext
+  const { day, days, items, again } = upNext
   const estimateS = estimateDayS(items, custom, lighter)
   return (
     <section className={rowClass}>
@@ -71,6 +71,9 @@ function UpNextRow({
           <p className="text-label text-ink-3">
             {t(lighter ? 'estimateLighter' : 'estimate', { duration: duration(estimateS) })}
           </p>
+        )}
+        {again && days.length > 1 && (
+          <p className="text-label text-ink-2">{t('again', { ...again })}</p>
         )}
       </div>
       <Pressable

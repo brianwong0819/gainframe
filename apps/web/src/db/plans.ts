@@ -1,17 +1,19 @@
 import {
   activePlanOf,
   BUILT_IN_EXERCISES,
+  cutShort,
   exerciseLogType,
   domainConfig,
+  latestPlanWorkout,
   linkWithNext,
   type Locale,
   moveItem,
   movePlanDay,
   nextPlanDay,
-  onlyWarmedUp,
   type Plan,
   type PlanDay,
   type PlanItem,
+  type PlannedSets,
   planItemsFromWorkout,
   type PlanRestChange,
   type PlanSetChange,
@@ -20,7 +22,6 @@ import {
   supersetMembers,
   supersetValue,
   unlinkFromNext,
-  type WorkoutSet,
 } from '@gainframe/shared'
 
 import { restResolver } from './exercise-rest'
@@ -50,6 +51,9 @@ export interface UpNext {
   n: number
   days: PlanDay[]
   items: PlanItem[]
+  // The planned sets of the plan's latest workout when it was cut short, so
+  // that `day` is offered again; else null.
+  again: PlannedSets | null
 }
 
 // A plan as the plan list shows it.
@@ -413,16 +417,12 @@ export function createPlanStore(
         .anyOf(days.filter(live).map((day) => day.id))
         .filter((workout) => live(workout) && workout.endedAt !== null)
         .toArray()
-      // From the latest workout back to one that moved the plan on, so that a
-      // long log is not read whole (L-092).
-      const sets: WorkoutSet[] = []
-      for (const { id } of workouts.toSorted((a, b) => b.startedAt.localeCompare(a.startedAt))) {
-        const own = await db.workoutSets.where('workoutId').equals(id).toArray()
-        sets.push(...own)
-        if (!onlyWarmedUp(own)) break
-      }
+      // Only the latest workout decides, so a long log is not read whole (L-092).
+      const latest = latestPlanWorkout(days, workouts)?.id ?? ''
+      const slots = await db.workoutExercises.where('workoutId').equals(latest).toArray()
+      const sets = await db.workoutSets.where('workoutId').equals(latest).toArray()
       const items = await db.planItems.where('planId').equals(plan.id).filter(live).toArray()
-      const day = nextPlanDay(days, workouts, sets)
+      const day = nextPlanDay(days, workouts, slots, sets)
       if (day === undefined) return null
       const rotation = days.filter(live).toSorted(byPosition)
       return {
@@ -431,6 +431,7 @@ export function createPlanStore(
         n: rotation.indexOf(day) + 1,
         days: rotation,
         items: items.filter((item) => item.planDayId === day.id).toSorted(byPosition),
+        again: cutShort(slots, sets),
       }
     },
   }

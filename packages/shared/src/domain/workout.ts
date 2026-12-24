@@ -1,7 +1,7 @@
 import { BUILT_IN_EXERCISES } from '../built-in-exercises.ts'
 import { domainConfig } from '../config.ts'
 import type { Exercise, LogType } from '../schemas/exercise.ts'
-import type { SetKind, Workout, WorkoutSet } from '../schemas/workout.ts'
+import type { SetKind, Workout, WorkoutExercise, WorkoutSet } from '../schemas/workout.ts'
 
 // Warm-ups are excluded everywhere; drop sets add volume but are too fatigued to
 // stand as records.
@@ -190,9 +190,38 @@ export function withoutWarmUps(sets: readonly WorkoutSet[]): WorkoutSet[] {
 
 // Whether a workout was given up after its warm-up: warm-up sets done and no
 // other. `sets` are the workout's.
-export function onlyWarmedUp(sets: readonly WorkoutSet[]): boolean {
+function onlyWarmedUp(sets: readonly WorkoutSet[]): boolean {
   const done = sets.filter(isDone)
   return done.length > 0 && withoutWarmUps(done).length === 0
+}
+
+// The planned sets of a workout and how many of them were done.
+export interface PlannedSets {
+  done: number
+  total: number
+}
+
+// The planned sets of a workout cut short: ended with less than
+// `domainConfig.cutShortShare` of them done, or with nothing but warm-ups; null
+// for any other. Such a workout is no round of its plan day: the day is offered
+// again and nothing is compared with it. `slots` and `sets` are the workout's,
+// the sets not done included. A lighter week needs no case of its own, since
+// its workouts hold only the sets it plans. Counted are the sets of the slots
+// that came from the plan (they carry its rep range), warm-ups aside: an
+// exercise added by hand neither makes up for planned sets nor adds to them.
+export function cutShort(
+  slots: readonly WorkoutExercise[],
+  sets: readonly WorkoutSet[],
+): PlannedSets | null {
+  const fromPlan = new Set(
+    slots.filter((slot) => slot.deletedAt === null && slot.repsMin !== null).map(({ id }) => id),
+  )
+  const planned = withoutWarmUps(sets).filter(
+    (set) => set.deletedAt === null && fromPlan.has(set.workoutExerciseId),
+  )
+  const count = { done: planned.filter(isDone).length, total: planned.length }
+  const short = count.done < count.total * domainConfig.cutShortShare
+  return short || onlyWarmedUp(sets) ? count : null
 }
 
 export type SetValues = Pick<WorkoutSet, 'kind' | 'weightKg' | 'reps'>
