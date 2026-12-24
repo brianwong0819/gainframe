@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-121 · 2026-12-24 · food, ui · The Food tab's entry button moved under the tap
+- **What happened:** `food.spec.ts` failed once on `main` (issue #430): a tap on "手动添加" opened nothing. Sampled frame by frame on the sample, the button appeared at 317 px and stood at 418 px about 70 ms later.
+- **Root cause:** the page waited for the day and the targets only. The meal offer and the usual foods read their own data and stand above the entry buttons. Today and Progress had the gate for this (L-070, L-076); the test of it did not open the Food tab.
+- **Fix:** the PR `m3/food-tab-in-place`: the tab's cards are in a `SettleGate`.
+- **Prevention:** `e2e/layout-shift.spec.ts` loads the Food tab with the sample and fails when a card or button moves (it failed before the fix).
+- **Status:** guarded
+
 ### L-120 · 2026-12-24 · ai · The coach would have named another next day than the app
 - **What happened:** the review of M1-25 found that `cutShort` got only completed sets on the server, where every workout then looks complete.
 - **Root cause:** `readUser` leaves out the sets not done, which no rule had needed before; the types of both logs are the same, so nothing failed.

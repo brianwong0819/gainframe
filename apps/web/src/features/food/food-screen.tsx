@@ -13,6 +13,7 @@ import { useLiveQuery } from '@/db/use-live-query'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { Chevron } from '@/ui/chevron'
 import { Pressable, PressableLink } from '@/ui/pressable'
+import { SettleGate } from '@/ui/settle-gate'
 import { Toast } from '@/ui/toast'
 import { useIdFromHash } from '@/ui/use-id-from-hash'
 import { useOpenPage } from '@/ui/use-open-page'
@@ -37,7 +38,9 @@ const readTargets = () => currentTargets(db)
 // meals. The header steps between days; the next day stops at today. An
 // earlier day keeps the photo and manual entries, which log for that day;
 // `/food#<date>` opens on that day, where a meal logged for it returns. Without
-// AI access there is no photo entry, and the manual one is the main button.
+// AI access there is no photo entry, and the manual one is the main button. The
+// cards show together once each has read its data (`SettleGate`), so the offers
+// do not push the entry buttons down under a tap.
 export function FoodScreen() {
   const t = useTranslations('food')
   const locale = useLocale()
@@ -65,7 +68,8 @@ export function FoodScreen() {
   const readDay = useCallback(() => foodDay(db, date), [date])
   const day = useLiveQuery(readDay)
   const readKept = useCallback(() => pendingPhotosOn(db, date), [date])
-  const kept = useLiveQuery(readKept) ?? []
+  const keptRows = useLiveQuery(readKept)
+  const kept = keptRows ?? []
   const targets = useLiveQuery(readTargets)
   const aiAccess = useAiAccess()
   const [logged, setLogged] = useState<{ id: string; message: string } | null>(null)
@@ -105,76 +109,78 @@ export function FoodScreen() {
       </header>
       {day !== undefined && targets !== undefined && aiAccess !== undefined && (
         <>
-          <WideColumns
-            start={
-              <>
-                <DayCard
-                  meals={day.meals}
-                  totals={day.totals}
-                  targets={targets}
-                  past={date < today}
-                  onEditTargets={() => {
-                    setEditingTargets(true)
-                  }}
-                />
-                {date === today && (
-                  <MealOffer
-                    onLogged={(mealId, name) => {
-                      setLogged({ id: mealId, message: t('loggedAgain', { name }) })
-                    }}
-                  />
-                )}
-                {date === today && (
-                  <FrequentFoods
-                    onLogged={(mealId, name) => {
-                      setLogged({ id: mealId, message: t('loggedFood', { name }) })
-                    }}
-                  />
-                )}
-                <div className="flex flex-col gap-8">
-                  <LogDayNote day={pastDay} />
-                  <div className="flex gap-8">
-                    {aiAccess === 'allowed' && (
-                      <PhotoPicker
-                        onPick={(photo) => {
-                          setPendingPhoto({ photo, day: pastDay })
-                          openPage('/food/photo')
-                        }}
-                        className="min-w-0 flex-1 rounded-full bg-accent px-16 py-12 text-center text-body font-semibold text-accent-ink"
-                      >
-                        {t('addPhoto')}
-                      </PhotoPicker>
-                    )}
-                    <PressableLink
-                      href={`/food/add${dayHash(pastDay)}`}
-                      className={`min-w-0 flex-1 rounded-full px-16 py-12 text-center text-body font-semibold ${aiAccess === 'allowed' ? 'bg-surface text-ink' : 'bg-accent text-accent-ink'}`}
-                    >
-                      {t('addManual')}
-                    </PressableLink>
-                  </div>
-                </div>
-              </>
-            }
-            end={
-              <>
-                <KeptPhotos rows={kept} />
-                {day.meals.length === 0 ? (
-                  kept.length === 0 && (
-                    <p className="text-body text-ink-2">
-                      {date === today ? t('empty') : t('emptyDay')}
-                    </p>
-                  )
-                ) : (
-                  <MealList
+          <SettleGate ready={keptRows !== undefined}>
+            <WideColumns
+              start={
+                <>
+                  <DayCard
                     meals={day.meals}
-                    onLoggedAgain={(mealId, name) => {
-                      setLogged({ id: mealId, message: t('loggedAgain', { name }) })
+                    totals={day.totals}
+                    targets={targets}
+                    past={date < today}
+                    onEditTargets={() => {
+                      setEditingTargets(true)
                     }}
                   />
-                )}
-              </>
-            }
-          />
+                  {date === today && (
+                    <MealOffer
+                      onLogged={(mealId, name) => {
+                        setLogged({ id: mealId, message: t('loggedAgain', { name }) })
+                      }}
+                    />
+                  )}
+                  {date === today && (
+                    <FrequentFoods
+                      onLogged={(mealId, name) => {
+                        setLogged({ id: mealId, message: t('loggedFood', { name }) })
+                      }}
+                    />
+                  )}
+                  <div className="flex flex-col gap-8">
+                    <LogDayNote day={pastDay} />
+                    <div className="flex gap-8">
+                      {aiAccess === 'allowed' && (
+                        <PhotoPicker
+                          onPick={(photo) => {
+                            setPendingPhoto({ photo, day: pastDay })
+                            openPage('/food/photo')
+                          }}
+                          className="min-w-0 flex-1 rounded-full bg-accent px-16 py-12 text-center text-body font-semibold text-accent-ink"
+                        >
+                          {t('addPhoto')}
+                        </PhotoPicker>
+                      )}
+                      <PressableLink
+                        href={`/food/add${dayHash(pastDay)}`}
+                        className={`min-w-0 flex-1 rounded-full px-16 py-12 text-center text-body font-semibold ${aiAccess === 'allowed' ? 'bg-surface text-ink' : 'bg-accent text-accent-ink'}`}
+                      >
+                        {t('addManual')}
+                      </PressableLink>
+                    </div>
+                  </div>
+                </>
+              }
+              end={
+                <>
+                  <KeptPhotos rows={kept} />
+                  {day.meals.length === 0 ? (
+                    kept.length === 0 && (
+                      <p className="text-body text-ink-2">
+                        {date === today ? t('empty') : t('emptyDay')}
+                      </p>
+                    )
+                  ) : (
+                    <MealList
+                      meals={day.meals}
+                      onLoggedAgain={(mealId, name) => {
+                        setLogged({ id: mealId, message: t('loggedAgain', { name }) })
+                      }}
+                    />
+                  )}
+                </>
+              }
+            />
+          </SettleGate>
           <Toast
             toast={logged}
             actionLabel={t('undo')}

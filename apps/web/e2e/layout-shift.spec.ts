@@ -82,6 +82,20 @@ test('Today and Progress show their cards in place with eight weeks of data', as
   expect(await movesAfterLoad(page)).toEqual([])
 })
 
+// The usual foods are read last and pushed the entry buttons down 101 px, about
+// 70 ms after they appeared, so a tap could miss them (L-121).
+test('the Food tab shows its cards and entry buttons in place', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: '看示例数据' }).click()
+  await expect(page.getByTestId('demo-notice')).toBeVisible()
+
+  await recordMoves(page)
+  await page.goto('/food')
+  await expect(page.getByRole('heading', { name: '常吃' })).toBeVisible()
+  await expect(page.getByRole('link', { name: '手动添加' })).toBeVisible()
+  expect(await movesAfterLoad(page)).toEqual([])
+})
+
 // The volume card has its own read and stands above the plan's days (M9-14).
 test('a plan shows its volume card and days in place', async ({ page }) => {
   await page.goto('/')
