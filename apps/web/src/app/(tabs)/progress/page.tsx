@@ -8,6 +8,7 @@ import { JourneyCard } from '@/features/journey/journey-card'
 import { KnownRow } from '@/features/known/known-row'
 import { GainSummary } from '@/features/progress/gain-verdict-card'
 import { MeasurementCard } from '@/features/progress/measurement-card'
+import { ReportsRow } from '@/features/progress/past-reports'
 import { ProteinCard } from '@/features/progress/protein-card'
 import { StrengthCard } from '@/features/progress/strength-card'
 import { VolumeCard } from '@/features/progress/volume-card'
@@ -22,9 +23,10 @@ import { WideColumns } from '@/ui/wide-columns'
 // "Since day one" card (M7-09), then three headed parts (M7-18). Body: weight,
 // and the measurements led by whether the gain is muscle (M4-18, M9-11).
 // Training: strength with the place among powerlifters at its foot (M4-06,
-// M8-04) and volume by muscle (M4-08). Food: protein and energy (M4-07). What
-// the app has learned (M9-01) closes the page. The cards appear together once
-// their reads have returned (`SettleGate`).
+// M8-04) and volume by muscle (M4-08). Food: protein and energy (M4-07). A
+// card of rows closes the page: the weekly reports (M5-08) and what the app has
+// learned (M9-01). The cards appear together once their reads have returned
+// (`SettleGate`).
 export default function ProgressPage() {
   const t = useTranslations('progress')
   const tToday = useTranslations('today')
@@ -53,7 +55,10 @@ export default function ProgressPage() {
               <Part title={t('sections.food')}>
                 <ProteinCard />
               </Part>
-              <KnownRow />
+              <section className="flex flex-col rounded-group bg-surface px-16">
+                <ReportsRow />
+                <KnownRow />
+              </section>
             </>
           }
         />

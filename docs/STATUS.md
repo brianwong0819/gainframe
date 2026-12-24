@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M9 has one more task in the "Next batch", M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** none. M7-18 (layout review 4, which bw put before the rest of the batch) is done: Today and Progress are simplified. The review after M1-18 (2026-12-23, `docs/LESSONS.md`) planned the "Next batch" in `docs/ROADMAP.md`; next is M5-08 (M7-17 and M8-04 are done).
-- **Last updated:** 2026-12-24 (M7-18)
+- **Current task:** none. M5-08 is done: every weekly report is listed on a page below Progress. The review after M1-18 (2026-12-23, `docs/LESSONS.md`) planned the "Next batch" in `docs/ROADMAP.md`; next is M9-15 (M7-17, M8-04 and M5-08 are done).
+- **Last updated:** 2026-12-24 (M5-08)
 
 ## Now
 
@@ -20,7 +20,6 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 
 ## Follow-ups (noticed, not in scope yet)
 
-- `plate-load.test.ts`'s sweep of every tenth of a kilo has no timeout of its own and took 6.3 s on a slow container (2026-12-23), over the 5 s default. Give it one ("Tests" in `docs/conventions.md`, L-068).
 - The plate sizes (M1-18) are fixed in `domainConfig.plates`. If bw's gym lacks the 15 kg plate or loads with 25 kg ones, make the set a setting.
 - Swap suggestions (M9-08) judge a similar movement by the secondary muscles in the library, so a pulldown may be offered an inverted row, which lists only the biceps. If bw meets a poor suggestion, review those muscles in `built-in-exercises.ts` (they also feed the muscle volume) before adding a movement field.
 - Body measurements (M4-18): the weekly report and "Since day one" do not read them yet, and the coach reads only the verdict on them (M9-11). Add the verdict to the report after its first real eval run (M5-07).

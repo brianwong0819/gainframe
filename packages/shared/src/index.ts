@@ -319,6 +319,7 @@ export {
   type FoodDay,
   hasActivity,
   onTargetDay,
+  reportDate,
   reportWeekStart,
   weeklySnapshot,
 } from './domain/weekly-snapshot.ts'

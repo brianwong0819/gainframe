@@ -436,7 +436,9 @@ export const domainConfig = {
   // target and its energy was on the phase's side of the energy target, or
   // within `kcalTolerance` of it (either side when maintaining). The report
   // is written only for a week with a finished workout or a logged meal.
-  weeklyReport: { kcalTolerance: 0.05 },
+  // The job runs on Mondays at `runsAtUtc`, 08:00 in Malaysia
+  // (infra/modules/scheduler).
+  weeklyReport: { kcalTolerance: 0.05, runsAtUtc: '00:00:00.000Z' },
   // "Since day one" (M7-09, docs/design-system.md). Day one is the first
   // finished workout; weigh-ins up to `weighInLeadDays` before it count as its
   // weight. The first week is compared with the last seven days only once
