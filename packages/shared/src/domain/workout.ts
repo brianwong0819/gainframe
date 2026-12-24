@@ -346,6 +346,9 @@ export interface RecordBook {
   // Enters a workout's sets, the earliest workout first, and returns the
   // records among them (see `findPersonalRecords`).
   add: (sets: readonly WorkoutSet[]) => Map<string, RecordKind>
+  // The records `add` would return, without entering the sets: for a workout
+  // in progress, checked again after every change.
+  check: (sets: readonly WorkoutSet[]) => Map<string, RecordKind>
 }
 
 /**
@@ -366,31 +369,42 @@ export function recordBook(rules: RecordRules): RecordBook {
   // By exercise and kind.
   const bests = new Map<string, number>()
 
+  // The best set of each exercise and kind.
+  function topsOf(sets: readonly WorkoutSet[]) {
+    const ordered = sets
+      .filter(counts)
+      .toSorted((a, b) => Date.parse(a.completedAt ?? '') - Date.parse(b.completedAt ?? ''))
+    const tops = new Map<
+      string,
+      { set: WorkoutSet; kind: RecordKind; value: readonly [number, number] }
+    >()
+    for (const set of ordered) {
+      const kind = kindOf(set)
+      const value = measured(set, kind)
+      if (value === null) continue
+      const key = `${set.exerciseId} ${kind}`
+      const top = tops.get(key)
+      if (top === undefined || beatsMeasured(value, top.value)) tops.set(key, { set, kind, value })
+    }
+    return tops
+  }
+
+  function recordsAmong(tops: ReturnType<typeof topsOf>): Map<string, RecordKind> {
+    const records = new Map<string, RecordKind>()
+    for (const [key, { set, kind, value }] of tops) {
+      const best = bests.get(key)
+      if (best !== undefined && value[0] > best) records.set(set.id, kind)
+    }
+    return records
+  }
+
   return {
     add: (sets) => {
-      const ordered = sets
-        .filter(counts)
-        .toSorted((a, b) => Date.parse(a.completedAt ?? '') - Date.parse(b.completedAt ?? ''))
-      const tops = new Map<
-        string,
-        { set: WorkoutSet; kind: RecordKind; value: readonly [number, number] }
-      >()
-      for (const set of ordered) {
-        const kind = kindOf(set)
-        const value = measured(set, kind)
-        if (value === null) continue
-        const key = `${set.exerciseId} ${kind}`
-        const top = tops.get(key)
-        if (top === undefined || beatsMeasured(value, top.value))
-          tops.set(key, { set, kind, value })
-      }
-      const records = new Map<string, RecordKind>()
-      for (const [key, { set, kind, value }] of tops) {
-        const best = bests.get(key)
-        if (best !== undefined && value[0] > best) records.set(set.id, kind)
-        bests.set(key, Math.max(best ?? 0, value[0]))
-      }
+      const tops = topsOf(sets)
+      const records = recordsAmong(tops)
+      for (const [key, { value }] of tops) bests.set(key, Math.max(bests.get(key) ?? 0, value[0]))
       return records
     },
+    check: (sets) => recordsAmong(topsOf(sets)),
   }
 }

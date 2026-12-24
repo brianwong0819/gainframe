@@ -19,6 +19,22 @@ export function nextPosition(rows: readonly { position: number }[]): number {
   return rows.reduce((max, row) => Math.max(max, row.position + 1), 0)
 }
 
+// A workout's live slots in order, each with its live sets in order.
+export function inOrder(
+  slots: readonly WorkoutExercise[],
+  sets: readonly WorkoutSet[],
+): { slot: WorkoutExercise; sets: WorkoutSet[] }[] {
+  return slots
+    .filter(live)
+    .toSorted((a, b) => a.position - b.position)
+    .map((slot) => ({
+      slot,
+      sets: sets
+        .filter((set) => live(set) && set.workoutExerciseId === slot.id)
+        .toSorted((a, b) => a.position - b.position),
+    }))
+}
+
 // The reads that the writes of a workout share: its rows, live or all of them.
 export function createSessionRows(db: GainframeDb, repos: Repositories) {
   // The tables a write to the workout itself may change.
@@ -65,20 +81,6 @@ export function createSessionRows(db: GainframeDb, repos: Repositories) {
     return db.workoutSets.where('workoutId').equals(workoutId).toArray()
   }
 
-  // The workout's live slots in order, each with its live sets in order.
-  async function orderedSlots(
-    workoutId: string,
-  ): Promise<{ slot: WorkoutExercise; sets: WorkoutSet[] }[]> {
-    const slots = (await liveSlots(workoutId)).toSorted((a, b) => a.position - b.position)
-    const sets = await db.workoutSets.where('workoutId').equals(workoutId).filter(live).toArray()
-    return slots.map((slot) => ({
-      slot,
-      sets: sets
-        .filter((set) => set.workoutExerciseId === slot.id)
-        .toSorted((a, b) => a.position - b.position),
-    }))
-  }
-
   async function slotSets(slotId: string): Promise<WorkoutSet[]> {
     const sets = await db.workoutSets.where('workoutExerciseId').equals(slotId).toArray()
     return sets.toSorted((a, b) => a.position - b.position)
@@ -92,7 +94,6 @@ export function createSessionRows(db: GainframeDb, repos: Repositories) {
     getSet,
     liveSlots,
     allSlots,
-    orderedSlots,
     slotSets,
     workoutSets,
   }

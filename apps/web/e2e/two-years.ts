@@ -7,8 +7,9 @@ const COPIES = 12
 const SAMPLE_DAYS = 56
 
 // Copies the sample's log back in time, each copy with its own IDs, and
-// returns how many workouts the device then holds.
-async function repeatSample(page: Page): Promise<number> {
+// returns how many workouts the device then holds. Reload before reading them
+// (L-093).
+export async function repeatSample(page: Page): Promise<number> {
   return page.evaluate(
     async ({ copies, shiftMs }) => {
       const db = await new Promise<IDBDatabase>((resolve, reject) => {

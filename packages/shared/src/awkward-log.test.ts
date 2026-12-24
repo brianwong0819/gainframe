@@ -571,7 +571,7 @@ describe('the history', () => {
   const entries = entriesOf(all)
 
   check(
-    ['summarizeHistory', 'summarizeWorkout', 'findPersonalRecords', 'totalVolumeKg'],
+    ['summarizeHistory', 'summarizeWorkout', 'recordBook', 'totalVolumeKg'],
     'lists each workout once and gives records only to working sets and holds',
     () => {
       expect(entries.map(({ workout }) => workout.id)).toEqual(
@@ -595,6 +595,12 @@ describe('the history', () => {
         for (const { record } of summary.exercises) {
           if (record !== null) expect(isWorking(record.set)).toBe(true)
         }
+        // The workout in progress checks its records against the same book.
+        const book = shared.recordBook(load)
+        book.add(history)
+        expect([...book.check(own).keys()].toSorted()).toEqual(
+          summary.exercises.flatMap(({ record }) => record?.set.id ?? []).toSorted(),
+        )
       }
     },
   )

@@ -11,7 +11,7 @@ import {
   type WorkoutSet,
 } from '@gainframe/shared'
 
-import { exerciseHistory, ONLY_TURN } from './exercise-history'
+import { ONLY_TURN, readHistories } from './exercise-history'
 import type { Repositories } from './repositories'
 import type { GainframeDb } from './schema'
 import { firstRound, live, type SessionRows } from './workout-session-rows'
@@ -71,13 +71,15 @@ export function createSwapWrites(
         inWorkout: new Set((await liveSlots(workout.id)).map(({ exerciseId }) => exerciseId)),
         lastTrained: lastTrained(sets.filter(live)),
       })
-      const options: SwapOption[] = []
-      for (const candidate of offered) {
-        const { previous } = await exerciseHistory(db, candidate.id, workout, ONLY_TURN)
-        const last = previous.find(({ kind }) => kind !== 'warmup') ?? null
-        options.push({ exercise: candidate, last })
-      }
-      return options
+      const histories = await readHistories(
+        db,
+        workout,
+        offered.map(({ id }) => id),
+      )
+      return offered.map((exercise) => {
+        const { previous } = histories.of(exercise.id, ONLY_TURN)
+        return { exercise, last: previous.find(({ kind }) => kind !== 'warmup') ?? null }
+      })
     },
 
     // Puts another exercise in a slot's place for this workout; the plan stays

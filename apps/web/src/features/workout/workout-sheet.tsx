@@ -4,7 +4,7 @@ import { exerciseLogType, supersetBlocks, type WorkoutSet } from '@gainframe/sha
 import { useLocale, useTranslations } from 'next-intl'
 
 import { workoutSession } from '@/db/client'
-import type { ActiveWorkoutState } from '@/db/workout-session'
+import type { ActiveWorkoutState } from '@/db/workout-session-active'
 import type { SwapOption } from '@/db/workout-session-swap'
 import { Sheet } from '@/ui/sheet'
 

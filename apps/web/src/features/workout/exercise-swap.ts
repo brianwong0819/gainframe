@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl'
 import { useCallback, useState } from 'react'
 
 import { workoutSession } from '@/db/client'
-import type { ActiveWorkoutState } from '@/db/workout-session'
+import type { ActiveWorkoutState } from '@/db/workout-session-active'
 import type { ExerciseSwap } from '@/db/workout-session-swap'
 
 import type { SetSelection } from './set-selection'

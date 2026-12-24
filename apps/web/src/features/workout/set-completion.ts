@@ -1,8 +1,8 @@
 import {
   earlierRoundToDo,
-  findPersonalRecords,
   leadingWarmUps,
   loadRules,
+  recordBook,
   supersetLabels,
   totalVolumeKg,
   type Exercise,
@@ -12,7 +12,7 @@ import { useTranslations } from 'next-intl'
 import { useMemo } from 'react'
 
 import { workoutSession } from '@/db/client'
-import type { ActiveWorkoutState } from '@/db/workout-session'
+import type { ActiveWorkoutState } from '@/db/workout-session-active'
 import { celebrationsOff, celebrationTiming, chalk, plates, recordBadge } from '@/ui/celebration'
 
 import { prepareRestCue } from './rest-cue'
@@ -31,22 +31,15 @@ export function useSetCompletion(
   // The records of this workout so far, and whether completing `set` now
   // would set one.
   const rules = useMemo(() => loadRules(custom), [custom])
-  const earlier = useMemo(
-    () => [
-      ...new Map(
-        state.slots.flatMap(({ earlier }) => earlier).map((set) => [set.id, set]),
-      ).values(),
-    ],
-    [state.slots],
-  )
+  const book = useMemo(() => {
+    const records = recordBook(rules)
+    records.add(state.earlier)
+    return records
+  }, [rules, state.earlier])
   const doneSets = state.slots.flatMap(({ sets }) => sets.filter((set) => set.completedAt !== null))
-  const recordIds = new Set(findPersonalRecords(doneSets, earlier, rules).keys())
+  const recordIds = new Set(book.check(doneSets).keys())
   const wouldBeRecord = (set: WorkoutSet) =>
-    findPersonalRecords(
-      [...doneSets, { ...set, completedAt: new Date().toISOString() }],
-      earlier,
-      rules,
-    ).has(set.id)
+    book.check([...doneSets, { ...set, completedAt: new Date().toISOString() }]).has(set.id)
 
   // Completing a set starts the rest after it (M1-06) and celebrates it at
   // the tapped button: chalk always, plates and the "New PR" tag for a record,
