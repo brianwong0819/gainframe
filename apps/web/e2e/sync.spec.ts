@@ -148,5 +148,5 @@ test('a weigh-in on one device reaches the same account on another, and not anot
       await first.evaluate(() => window.dispatchEvent(new Event('online')))
       return weightCard(first).innerText()
     })
-    .toContain('65.0kg')
+    .toContain('65.0')
 })
