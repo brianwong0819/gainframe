@@ -13,18 +13,19 @@ Estimates assume 10–15 hours a week. Daily gym use from week 5, MVP in week 16
 
 ---
 
-## Next batch (2026-12-24, after M7-23)
+## Next batch (2026-12-24, after M1-28)
 
-The batch planned after M3-15 (M7-19 to M7-23, PRs #412 to #424) is done. Every other open task waits on bw ([checks.md](checks.md)). The theme of this batch is that what the app says is true and useful at the moment it is read, and that the largest tap target does the most common job. It adds no card and no page. The tasks run in this order, one task a thread; bw may reorder or drop any. None calls a model or adds a cost.
+The batch planned after M7-23 (M1-24 to M1-29, M3-16, M4-19, M7-25; PRs #427 to #437) is done. Every other open task waits on bw ([checks.md](checks.md)). This batch comes from the in-depth review of design and layout that bw asked for: every page and the sheets of the daily flows, in both schemes and languages, from 360 to 1280 px, empty, signed in, with a failing server and with two years of log. The theme is that the app already knows the right thing and now shows it at the right moment, and that every page follows the same few layout rules. It adds no page. The tasks run in this order, one task a thread; bw may reorder or drop any. None calls a model or adds a cost.
 
-1. **M1-24 A new record means something**: the tag is on every workout, so it no longer says anything.
-2. **M3-16 Tap a food to say how much**: today a different amount can only be set after the meal is saved.
-3. **M4-19 Energy still to eat**: the surplus reads "−510" before dinner on a normal day.
-4. **M1-25 A workout cut short**: one set of fifteen moves the plan on and is compared with a full workout.
-5. **M1-26 Add an exercise: yours first**: the list always starts with chest presses.
-6. **M1-27 History in fewer lines**: after the record tag has settled (M1-24).
-7. **M7-25 Small faults from the reviews**
-8. **M1-28 Split the workout code**: last, so that it moves the code the tasks above leave behind.
+1. **M1-30 Rest inside the set panel**: the countdown pill covers the figures of the sets below it, in every rest.
+2. **M4-20 A stalled lift is seen**: the app's main promise is hidden behind "全部练过的动作（12）".
+3. **M1-31 Today knows the workout is done**: minutes after a workout, Today offers the next one in the accent colour.
+4. **M4-21 Close to the protein target counts**: 112 g of 115 g reads as a missed day.
+5. **M7-26 One kind of button**: the same action is a pill, a rounded bar, blue or black, depending on the page.
+6. **M7-27 One page layout**: headings, gaps and tap sizes differ from page to page.
+7. **M2-12 True words about the backup**: the data page says the records are backed up when they are not.
+8. **M4-22 The target range on a long chart**: the range from the first day flattens the weight line as the log grows.
+9. **M7-28 Small faults from the in-depth review**
 
 ## M0 Foundation (weeks 1–2)
 
@@ -32,38 +33,27 @@ Built: 14 tasks, M0-01 to M0-14. Entries: [archive/roadmap.md](archive/roadmap.m
 
 ## M1 Workout logging + rest timer (weeks 3–5, local data only)
 
-Finished tasks (22): [archive/roadmap.md](archive/roadmap.md).
+Finished tasks (28): [archive/roadmap.md](archive/roadmap.md).
 
 Done when: a full week of training is logged only in Gainframe, at ≤ 5 seconds per set.
 
 - [ ] **M1-13 👤 Field week**: the owner logs every session in Gainframe for a week; problems become issues (with the copied Diagnostics entry), severe ones fixed that week.
   Verify: the week's sessions are in history; the issue list is the bug list.
-- [x] **M1-24 A new record means something** (review, 2026-12-24): on the sample every workout read in History carries "5 个新纪录" or "6 个新纪录", one for nearly every exercise. A rep record is more reps than ever at the same or a higher weight, so the first set at a new weight always is one: walked through the app's own double progression, 11 of 11 sessions after the first set a record, 4 of them with an estimated 1RM below the best. The exercise page marks only estimated 1RM records, so the two disagree about the same day (Usability rule 9). One rule decides what is called "新纪录" everywhere: a higher estimated 1RM than ever, or for a bodyweight exercise and a hold the most reps or seconds. More reps at a known weight stays visible as a quiet line against last time, without the tag, the plates or the longer pause before the rest sheet. Every reader changes together: the celebration, the summary, History, the exercise page, the fun facts, the weekly snapshot and the coach's workout tool.
-  Verify: unit tests on the double progression, a bodyweight exercise, sets above the 1RM rep limit and the awkward log; a test that the exercise page and the past workout name the same records; the PR states records per workout on the sample before and after.
-  Built 2026-12-24 in PR `m1/24-meaningful-records`: an exercise has at most one record a workout, its best set's. The exercise page marks the same workouts under every measure. More reps than last time at the same weight is a plain line on the summary.
-- [x] **M1-25 A workout cut short** (review, 2026-12-24): ending after 1 of 15 sets counts as the whole plan day. The summary says "-90.8% 比上次「全身 A」", Today offers day B, and the exercises left out wait for the next round. When less than half of the planned sets were done (threshold in config), the summary states the sets done of those planned instead of the change in volume, and the same day is offered again with one line saying why; the day after it stays one tap away in "换一天". `nextPlanDay` already skips a day given up after its warm-up; its other readers (`onlyWarmedUp`, L-105) are searched first. A lighter week plans half the sets, so it is measured against its own plan.
-  Verify: unit tests at, below and above the threshold, for a lighter week, a superset and a workout with added exercises; an e2e test ends a workout after one set and finds the same day on Today; the awkward log passes.
-  Built 2026-12-24 in PR `m1/25-cut-short`: one rule, `cutShort`, read by the next day, the card's last time, the summary and the comparison with last time, in place of `onlyWarmedUp`. Only the plan's latest workout decides, so a day picked out of turn and cut short is the one offered again. Exercises added by hand count on neither side. The coach's `get_plans` names the same next day.
-- [x] **M1-26 Add an exercise: yours first** (review, 2026-12-24): the picker in a workout and in the plan editor lists 172 exercises from the first chest press, with a search as the only way through; the library page already has "练过" and muscle filters. Without a search the picker shows the exercises the user has done, most recent first and without those already in the workout, then the rest of the library, with the library's muscle chips above. The chips and the filter are shared with the library page, not copied.
-  Verify: e2e: an exercise done before is added to a workout in two taps, one of another muscle in three; a user with no log sees the library as today; the plan editor uses the same list.
-  Built 2026-12-24 in PR `m1/26-yours-first`: also in the picker of a swap. An exercise already in the workout stays in the second list, so a heavy and a light slot (M1-19) can still be added by hand. The picker has the muscle chips without the library's "练过" chip, since those exercises already lead.
-- [x] **M1-27 History in fewer lines** (review, 2026-12-24): a card is four lines, two of which repeat on every card: the plan's name, and an exercise list that is always cut off after about two names. A year of three workouts a week is about 150 cards. A card becomes the day's name and date, the muscle groups, and time, sets and volume; the plan's name shows only when the list holds more than one plan. On a past workout each set is a row of its own (16 sets, about 1,800 px); an exercise's sets go side by side as buttons of at least 44 px and wrap, with the same tap to correct; a delete button in the set's sheet replaces the swipe.
-  Verify: screenshots at 390×844, light and dark, with the heights before and after; `history-place.spec.ts` and `history.spec.ts` stay green; a set is corrected and deleted by taps on the narrowest device.
-  Built 2026-12-24 in PR `m1/27-shorter-history`: a card is three lines, 105 px instead of 122, and the sample's latest past workout 1,292 px instead of 1,790. The record tag moved to the line of figures, the start time to the workout's page. Weight sets read "80×5" under a top set that states the unit. The set's sheet already had its delete button.
-- [x] **M1-28 Split the workout code** (review, 2026-12-24; no change in behaviour): three reviews said that `active-workout.tsx` and `workout-session.ts` should be split "when a task next changes them", and the first has grown from 664 to 768 lines since, about 550 of them one component. Split the component by what it owns (set selection, the rest and its celebration, the sheets) and the session by its writes (start, sets, slots, finish), then add ESLint's `max-lines` for source files, tests and data tables aside, at a limit the code then meets, so that the next growth fails a check instead of waiting for a review.
-  Verify: no e2e or unit test changes apart from import paths; the lint rule fails on a file over the limit; `active-workout.tsx` under 400 lines.
-  Built 2026-12-24 in PR `m1/28-split-workout-code`: the page is 294 lines beside three hooks (selection, completing a set, swapping) and the sheet; the session is 100 lines beside its shared reads, the prefill and four files of writes. The limit is 500 lines of code, without blank lines and comments.
-- [x] **M1-29 No press left after swiping back** (bw, 2026-12-24, with a screen recording; taken before the rest of the batch because it shows on every page): after a swipe back, the row that was tapped still looks pressed for half a second (L-118).
-  Verify: an e2e test finds no pressed control on the screen at the moment a page opens, for a row, a tab and a button, with and without Reduce Motion; the swipe itself is step 6a of [checks.md](checks.md).
-  Built 2026-12-24 in PR `m1/29-tap-effect-after-back`. A control that opens a page no longer springs back; it is at rest at once.
+- [ ] **M1-30 Rest inside the set panel** (review, 2026-12-24): when the rest sheet is closed, its pill floats above the set panel and covers what lies there: at 390×844 the weight and reps of the third set, on a scrolled page the name of the next exercise. A slice of the row behind also shows between the panel and the tab bar. The countdown moves into the panel's first line, between "杠铃深蹲 · 组 2/3" and the set-type button, with the same states: the ring and the time, the accent when the rest is over, a tap to reopen the sheet or to stop the cue. Where the line is too narrow in English at 360 px, the set-type button gives way first. The panel stands on the page's ground, as the add-food dock does (`.screen-dock-band`), so no row shows below it. "Rest timer" in [design/workout.md](design/workout.md) changes with it.
+  Verify: an e2e test finds nothing drawn over the set table during a rest and no row between the panel and the tab bar, on every device; `rest-timer.spec.ts` passes; screenshots of a rest running and over at 390×844 and 375×667, light and dark, in both languages.
+- [ ] **M1-31 Today knows the workout is done** (review, 2026-12-24): right after "全身 A" is finished, Today and the Workout tab offer "全身 B" with the accent button, as if nothing had been done; only the protein card's heading names the workout. On a day with a finished workout Today's row says so ("全身 A 练完了 · 15 组", opening that workout) and names the next day in its second line; the Workout tab's card keeps the next day with a quiet button. A workout cut short (M1-25) keeps today's offer to repeat the day. The summary repeats "估算 1RM 到 106.9 kg，就超过 5% 的力量举选手" under each big lift after every workout, which tells a beginner the same discouraging thing three times a week: show the standing there only when the workout raised it to a new step. The "训练联动" tag beside the protein heading goes, since the heading already says it.
+  Verify: e2e: after a full workout Today names it and nothing on Today or the Workout tab offers a workout in the accent colour; after one cut short the same day is offered; an extra workout still starts in two taps; the next morning the usual row is back; the summary of a workout without a new step has no standing line.
 
 ## M2 Accounts and sync (weeks 6–7)
 
-Built: 11 tasks, M2-01 to M2-11. Entries: [archive/roadmap.md](archive/roadmap.md).
+Finished tasks (11): [archive/roadmap.md](archive/roadmap.md).
+
+- [ ] **M2-12 True words about the backup** (review, 2026-12-24): signed in, "数据和备份" always says "记录已备份在账号里" (`export-data.tsx` checks only that there is a session), also while a backup is failing and changes wait. With the sample loaded, "只清空这台手机" says the records are backed up and will be downloaded again, while Today says the sample is not backed up. Clearing is already safe for real records, because it counts the changes that wait (`clear-data.tsx`); only the words are wrong. Both texts read the backup's state: backed up, N changes waiting (with the way to back up now), never backed up, or sample data.
+  Verify: unit or e2e cases for the four states, in both languages; the sample never reads as backed up.
 
 ## M3 Food logging + AI vision (weeks 8–10)
 
-Finished tasks (8): [archive/roadmap.md](archive/roadmap.md).
+Finished tasks (9): [archive/roadmap.md](archive/roadmap.md).
 
 Done when: a meal is logged in under 30 seconds and the eval script reports mean protein error.
 
@@ -79,16 +69,17 @@ Done when: a meal is logged in under 30 seconds and the eval script reports mean
   Verify: ≥ 30 labelled entries.
 - [ ] **M3-10 Text estimate** (bw, 2026-11-23: the AI may ask a few questions the user can answer or skip; every AI-estimated item carries an AI mark): "describe it in a sentence" on the manual screen (moved forward from the post-MVP list, 2026-11-16: it reuses the M3-05 endpoint, schema and confirm screen, costs less per call than a photo, and, like the photo estimate, takes nutrients from the bundled food table). `POST /api/food/estimate-text` and `prompts/text-meal/v1.ts`; one call returns the best estimate, an assumptions line and at most two questions with tap-to-answer options (portion, cooking method); skipping uses that estimate, answering sends the sentence again once with the answers; the same daily cap as photos; `pnpm eval:vision` gains a text set of the same meals described in words.
   Verify: three sentences in Chinese and three in English return items that pass schema validation; the eval reports protein and kcal error for the text set.
-- [x] **M3-16 Tap a food to say how much** (review, 2026-12-24): on "添加食物" the plus adds whole portions only, and a tap on the food, the largest target of the row, opens "编辑食物", which changes the food's own figures for the future. So 300 g of a 480 g plate is logged by saving the meal and then correcting it. A tap on a row opens an amount sheet: grams on a stepper, prefilled with the usual portion, the named servings as chips, and the protein and energy they come to; "加进这餐" chooses it with that amount. Editing the food moves to a quiet row at the bottom of that sheet. The plus stays the one-tap way. M9-04's usual breakfast and "再记一次" do not change.
-  Verify: e2e: 300 g of a frequent food is logged in three taps and typing, with the right figures; the food's own figures are unchanged; editing a food is reached from the sheet; the plus and minus work as before on a food with an amount chosen.
 
 ## M4 Goals, body weight and trends (weeks 11–12)
 
-Built: 18 tasks, M4-01 to M4-18. Entries: [archive/roadmap.md](archive/roadmap.md).
+Finished tasks (19): [archive/roadmap.md](archive/roadmap.md).
 
-- [x] **M4-19 Energy still to eat** (review, 2026-12-24): under the protein figure the day card shows the balance against maintenance, "盈余 −510" before dinner on a day that is going to plan. A negative surplus is a term, not an answer (Usability rule 5), and it reads as a failure. Until the target is reached the line says what is left to it, "还差 810 kcal"; the surplus is named once the day is above maintenance, and a finished day below it reads "比维持少 N kcal". The track with its split at maintenance stays. In a cut and at maintenance the words follow the phase. The rule is a pure function beside `energyBalance`.
-  Verify: unit tests for each phase below, at and above maintenance and the target, for today and a past day; screenshots of Today and the Food tab at 390×844, light and dark, in both languages.
-  Built 2026-12-24 in PR `m4/19-energy-left`: the line keeps to one answer, so between maintenance and the target of a bulk today still says what is left, and the accent part of the track shows the surplus begun; an earlier day there says the surplus. In a cut what is left reads "还可以吃 N kcal", since the target is a limit. English says "Deficit N kcal", because "N kcal below maintenance" takes two lines at 390 px.
+- [ ] **M4-20 A stalled lift is seen** (review, 2026-12-24): on the sample the bench press has been flat for four weeks, and the advice for it, with its one-tap change to the plan, is ready on the exercise's page. Nothing leads there: the strength card on Progress lists the three most trained lifts, all of them rising, the bench is seventh behind "全部练过的动作（12）", and Today does not mention it. The last weekly report does, and points to "the plateau card" without a link. In the strength card a stalled lift comes first, with its "4 周没涨". On Today it joins the line of suggestions, one at a time and after low volume: the lift, the weeks and the advice in one sentence, a button that opens the exercise's page, and a way to put it away until the next plateau of that lift. The rule stays `plateauVerdict`; when the low-volume card already asks for sets for the same muscle, it speaks for both (Usability rule 9).
+  Verify: unit tests of the order and of the choice between the suggestions; e2e on the sample: the stalled bench is on Progress without a tap, and Today reaches its advice in one; a log without a plateau shows no change; the awkward log passes.
+- [ ] **M4-21 Close to the protein target counts** (review, 2026-12-24): a finished day of 112 g against a 115 g target is grey and "missed", though the target is itself an estimate, a logged meal is less exact than 3 g, and the energy verdict on the same page already allows a margin. On the sample all five missed days of the last fourteen are at 97% or more. A finished day counts from 95% of the target (`domainConfig`; at the usual 1.8 g/kg that is 1.7 g/kg, inside the 1.6 to 2.2 g/kg range the target comes from). Today's figure still counts down to the full target. One rule, read by every reader: the protein card and page, the consistency grid, the facts, the weekly report's days, the plateau analysis and the coach's nutrition tool. bw can change the share, or set it back to 100%.
+  Verify: unit tests at, below and above the share; a test that the device and the server count the same days on the same log; the PR states the days on target of the sample before and after.
+- [ ] **M4-22 The target range on a long chart** (review, 2026-12-24): the range on the weight chart starts at the first weigh-in shown and widens to today, so over a long span it decides the scale: with two years of log around 64 kg it reaches 96 kg and the weight is a flat line at the bottom. It is also drawn for today's phase over the whole span, so changing from bulk to cut redraws the past as if it had been a cut. On "从第一天起" today's dot is judged against that range, and can read as short while the weight page says "在目标范围" (Usability rule 9). The range covers the recent weeks that the verdict judges, the scale follows the weights, and both pages use the weight page's verdict for the dot.
+  Verify: unit tests of the range for 8, 26 and 104 weeks and after a change of phase; screenshots of "全部" and "从第一天起" with the sample and with two years of log; the two pages never disagree on the awkward log.
 
 ## M5 Insights: nudges, plateau detection and weekly report (weeks 13–14)
 
@@ -128,7 +119,7 @@ Checked against the code at the M5 retro (2026-12-06); every open point was sett
 
 ## M7 Polish and showcase (weeks 17–18)
 
-Finished tasks (20): [archive/roadmap.md](archive/roadmap.md).
+Finished tasks (21): [archive/roadmap.md](archive/roadmap.md).
 
 Done when: a stranger understands the project and tries it within 5 minutes.
 
@@ -147,10 +138,24 @@ Checked against the code at the M6 retro (2026-12-10). Open points for bw to set
 - [ ] **M7-07 Demo media** (rerun `scripts/about-shots.ts` first: `--ink-3` changed in M7-06): GIFs of the app (for the README and `/about`, beside the screenshots `scripts/about-shots.ts` takes) and screenshots of the Terraform plan comment, deploys and alarms.
   Done so far (2026-12-20): PR `m7/07-about-shots` retook the `/about` screenshots with the AA `--ink-3` and the "Since day one" card, at a fixed 12:30 in Kuala Lumpur so the logged foods show a lunchtime whenever the script runs. PR `m7/07-demo-clips` (bw chose MP4 on the page and GIF in the README, encoded with `ffmpeg-static`, 2026-12-20; bw asked that the page impress and show what the app does best, and a design review set its structure): `scripts/demo-clips.ts` records four clips of the sample with Chromium's screencast (the hero's set and rest timer; the protein card, the body map and the fun fact card, each cut to its card) into `public/about/` (MP4 and poster per language and scheme) and `docs/media/` (light GIF per language); `scripts/about-shots.ts` now cuts stills to their cards (the exercise card, the bench press chart and the rule's advice, the coach's question and answer, an exercise card with its weight-increase line); the sample gains one answered coach question about last week (device-only, like any coach turn). `/about` is a hero with the workout clip, the sample's three figures rolling in (checked against "Since day one" in `e2e/about.spec.ts`), six numbered stories (training and food, workout logging, muscle volume, plateau, AI coach, since day one) and the sample button again at the end. Left: screenshots of the Terraform plan comment, a deploy and an alarm.
 - [ ] **M7-08 Blog post**: e.g. "How accurate is AI at estimating protein?"
-- [x] **M7-25 Small faults from the reviews** (review, 2026-12-24): six faults, each small and each seen on the sample. Loading the sample moves Today's rows three times within half a second, so a quick tap can be lost (L-114): show the page once its cards are ready, as a normal launch does. "Since day one" says "1 day(s)" in English: plural forms for its units. Its consistency grid prints the first two month names over each other ("10月11月") when the first month has one week. "What it knows about you" says "19:00" in English, where the rest of the app says "7:00 PM": one format. `scripts/about-shots.ts` stops when the day's sample workout has no "做满" hint: let it pick a plan day that has one. A digit that leaves a rolling number is drawn outside the number while it fades (seen in M4-19 on switching the day on the Food tab): `RollingNumber` hides its overflow, but the leaving digit is positioned against an element further out, so nothing clips it.
-  Verify: `layout-shift.spec.ts` covers the load of the sample; a unit test for the plurals; an e2e check that no two month labels overlap on any start day of the week; the script finishes on seven consecutive days; an e2e check that a leaving digit is positioned inside its number.
-  Built 2026-12-24 in PR `m7/25-small-faults`: Today is opened anew once the sample is stored. The first month's name is left out when the month has one week. The hint was on every plan day, inside a closed exercise (M1-22), so the picture script opens each in turn (L-122); the workout card's pictures are cut again. The other counts of the fun facts that can be 1 have plural forms too.
 Verify (all of M7): someone new to the project understands it and tries it successfully within 5 minutes.
+- [ ] **M7-26 One kind of button** (review, 2026-12-24; no change in behaviour): the class names of the main button are written out at about 40 places, and have drifted: a rounded bar in the workout, plan and settings areas, a pill in the food, weight and progress areas; accent for "开始" and "记下", black for "结束", "完成", "保存" and signing in. The Workout tab and the Food tab show both shapes one tap apart. One `Button` in `src/ui` with four kinds (main, second, quiet, delete) and two sizes, both at least 44 px high, takes their place; the shape and when each kind is used are written under "Selection controls" in [design-system.md](design-system.md), and `/dev/kitchen-sink` shows them. Recommended: the pill, which the tab bar, the chips and the steppers already have; accent for the one main action of a screen or sheet, and black for none. bw may prefer the bar. Split the pull request by area if it passes 400 lines.
+  Verify: a lint rule or test fails on `bg-accent` with `text-accent-ink` on a `Pressable` outside `src/ui`; screenshots of one page of each area before and after, light and dark; no e2e test changes.
+- [ ] **M7-27 One page layout** (review, 2026-12-24): measured on 23 pages at 390 px. The heading of a group of cards is 13 px in weight 500 on some pages and 600 on others, and 4 px further in on "从第一天起" and "它对你的了解". A page's explaining line is a label or body text, right under the title or 28 px below it. Cards of one list stand 8, 12 or 20 px apart. The rule of 44 px for tap targets is broken by the back link (34 px high), the chips (36), the small pills (42), "修改每日目标" (34), "复制" in Diagnostics (34) and the food rows' amount button (39). Two rows in sheets ("帮我算", "加体脂率、骨骼肌量") are white on white, so their text only looks misplaced by 16 px. Write the few rules in [design-system.md](design-system.md) (title, line under it, group heading, gaps), put the heading and the line in shared components, and give small controls a 44 px target without making them look larger.
+  Verify: an e2e test over `e2e/pages.ts` fails on a control under 44×44 px (chart bars and text links in a sentence aside) and on a group heading with another size or indent; screenshots of six pages before and after.
+- [ ] **M7-28 Small faults from the in-depth review** (review, 2026-12-24): each seen on a screenshot.
+  - "当前" beside a long plan name is squeezed into a two-line circle, and the start button's text touches its edges with a long day name.
+  - A long food name fills the whole "常吃" strip as one chip.
+  - The plan day's "⋯" stands 5 px higher than the pencil beside it; at 360 px the plan's title is cut in English ("Beginner full body A/").
+  - After a failed text estimate two black buttons, "重新估算" and "重试", do the same thing.
+  - Energy reads "kcal" on the pages and "千卡" in the sheets; a record is "PR" and "Record" in English.
+  - "个人资料和目标" in Settings opens a sheet called "每日目标", where the personal details are one more tap away.
+  - The add-food buttons float in the middle of the screen while the list is short, instead of staying above the tab bar; "记今天体重" is the last thing on the 1,900 px long weight page.
+  - An empty log shows a full page of zeros on "训练量", and "训练历史" has no button to start a workout (Usability rule 4).
+  - The comparison with powerlifters sets its unit in the figure's own size.
+  - The phone at the top of `/about` still shows the Workout tab of an earlier version ("157 个内置动作").
+  - On a wide screen the left column of Progress ends half-way down the right one; "饮食" fits under "身体".
+  Verify: a screenshot of each before and after; `english.spec.ts` covers the plan's title.
 
 ## M9 What the app knows about you (after the MVP)
 

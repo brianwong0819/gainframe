@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M9 is built, M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** none. The "Next batch" of `docs/ROADMAP.md` is done. Next is the review between batches (`/retro`), which also looks at design and layout (bw, 2026-12-24) and names the next batch.
-- **Last updated:** 2026-12-24 (M1-28)
+- **Current task:** M1-30, the first of the "Next batch" in `docs/ROADMAP.md`, planned by the in-depth review of 2026-12-24.
+- **Last updated:** 2026-12-24 (in-depth review after M1-28)
 
 ## Now
 
@@ -14,7 +14,7 @@ What each task built is in its PR and ROADMAP entry; how it works is in `docs/ar
 - **Built, waiting for bw to tick:** M1-13 field week (ended 2026-11-22 by bw's choice; its open checks are in `docs/checks.md`), M3-03, M3-05, M3-06, M3-08, M3-10, M5-07, M6-01, M6-03 to M6-05, M7-06, M7-07 (its AWS console screenshots), M8-03.
 - **Not started:** M3-09 (photos, bw), M7-08 (needs M3-09). The README's second version (M7-03) waits on the eval runs and real use.
 
-- **Review of 2026-12-24** (after M7-23): in [archive/retros.md](archive/retros.md). The screens are calm; several marks and figures are correct but say little when they are read, and the batch is mostly about those. TypeScript 7 is still held (see below).
+- **In-depth review of 2026-12-24** (after M1-28), including design and layout: in [archive/retros.md](archive/retros.md), with what it did not cover. The screens are calm; the app does not always show what it knows where it is needed, and layout rules have drifted between pages. TypeScript 7 is still held (see below).
 
 ## Blocked on bw
 
@@ -22,6 +22,7 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 
 ## Follow-ups (noticed, not in scope yet)
 
+- Completing a set with two years of log (312 workouts) opens the rest sheet after about 0.8 s, against 0.2 s with the sample and with 96 workouts (Chromium in the cloud container, Reduce Motion on). The main thread is idle for most of it, so it is probably waiting for IndexedDB, but the cause is not measured. Measure and fix it before a real log passes about 150 workouts.
 - The fun facts' 24-hour strip ("earliest start", "latest start") labels its axis 0:00 to 24:00 in English too, where the text above it says "7:00 PM" (M7-25). Give it English labels with the next change to that card.
 - New records (M1-24): on the sample, a beginner who adds a rep nearly every time, 22 of 24 workouts still hold a record, 3.6 on average instead of 5.3, and 1 to 3 in the last weeks. Each is a real rise in estimated 1RM. If bw's own History still shows the tag on most workouts, ask for a minimum rise in `domainConfig` (about 2.5%), and keep the plateau rule on the same measure.
 - New records (M1-24): a bodyweight exercise goes by its most reps whatever the added load, so a heavier weighted pull-up or dip with fewer reps is no record. If bw trains with a belt, give those exercises a rule that counts the load.
