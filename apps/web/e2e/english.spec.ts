@@ -11,21 +11,30 @@ test.use({ locale: 'en-GB' })
 // The longest text that counts as a label; a longer one is a sentence.
 const LABEL_LENGTH = 40
 
-const SPARE_PX = 8
+// The app uses the phone's own font, which no test machine has: CI falls back
+// to DejaVu Sans, 6% wider than Inter, which a cloud container may have (L-115).
+// The check names a font that both have. It is 7% narrower than Inter, so the
+// screen is made as much narrower.
+const FONT = 'Liberation Sans'
+const SPARE_PX = 24
 
 // What does not fit on the page as it is now.
 async function misfits(page: Page): Promise<string[]> {
   return page.evaluate((labelLength) => {
     // The lines a text takes: pieces whose middles are at one height.
     const linesOf = (element: Element) => {
-      const range = document.createRange()
-      range.selectNodeContents(element)
-      const middles = [...range.getClientRects()]
-        .filter(({ width }) => width > 0)
-        .map(({ top, height }) => top + height / 2)
+      const middles: number[] = []
+      const texts = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+      while (texts.nextNode()) {
+        const range = document.createRange()
+        range.selectNodeContents(texts.currentNode)
+        for (const { top, width, height } of range.getClientRects()) {
+          if (width > 0) middles.push(top + height / 2)
+        }
+      }
+      return middles
         .toSorted((a, b) => a - b)
-      return middles.filter((middle, index) => middle - (middles[index - 1] ?? -Infinity) > 8)
-        .length
+        .filter((middle, index, all) => middle - (all[index - 1] ?? -Infinity) > 8).length
     }
     // What hides the text that runs out of it; a list that scrolls hides none.
     const clipOf = (element: Element): Element | null => {
@@ -71,8 +80,6 @@ async function misfits(page: Page): Promise<string[]> {
 test('labels, verdicts and figures fit in English', async ({ page, viewport }) => {
   test.skip(viewport?.width !== 360, 'only the narrowest device decides')
   test.slow()
-  // Letters are a little wider in one browser build than in another, so what
-  // fits must have some room to spare.
   await page.setViewportSize({ width: 360 - SPARE_PX, height: 780 })
   await trackReads(page)
   await page.goto('/')
@@ -80,6 +87,7 @@ test('labels, verdicts and figures fit in English', async ({ page, viewport }) =
   await expect(page.getByTestId('demo-notice')).toBeVisible()
 
   const check = async (name: string) => {
+    await page.addStyleTag({ content: `:root { --font-ui: '${FONT}' }` })
     await dataLoaded(page)
     // Polled, since a figure is clipped while it rolls into place.
     await expect.soft.poll(() => misfits(page), { message: name }).toEqual([])

@@ -117,6 +117,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-115 · 2026-12-24 · ci · A text that fitted in one place did not fit in CI
+- **What happened:** the new English check (M7-22) passed in the cloud container and failed in CI twice. The first fix, 8 px of spare room for "a slightly wider browser build", guessed the cause and failed too.
+- **Root cause:** the app uses the phone's own font. The container has Inter installed and CI does not, so CI drew DejaVu Sans, 6% wider than Inter and 13% wider than Liberation Sans (measured on one sentence at 13 px). Setting DejaVu Sans locally gave CI's failures.
+- **Fix:** PR `m7/22-english-fits`: the check names Liberation Sans, which both have, on a screen narrowed by the difference to Inter.
+- **Prevention:** the rule is under "Tests" in `docs/conventions.md`.
+- **Status:** documented
+
 ### L-114 · 2026-12-24 · ui · A tap on Today right after loading the sample was lost
 - **What happened:** `standing.spec.ts` ("the sample leads from Today to the full comparison by taps") failed once in CI on the iPhone SE in M7-22's pull request: after the tap on "进度" the page stayed on Today.
 - **Root cause:** the spec tapped as soon as the sample's notice showed. Measured in Chromium at 375 px: the link then moves three more times (866, 585, 646, 787 px) over 100 ms, or 500 ms on a slow machine, as each card reads its data. That the press and the release fell on different elements is inferred from that and L-112; the CI run left no trace of the tap.
