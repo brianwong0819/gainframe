@@ -3,7 +3,7 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M9 has one more task in the "Next batch", M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** M7-18, layout review 4 (bw put it before the rest of the batch): Today is simplified (PR `m7/18-simplify-today`); Progress is part (b). The review after M1-18 (2026-12-23, `docs/LESSONS.md`) planned the "Next batch" in `docs/ROADMAP.md`; after M7-18 comes M5-08 (M7-17 and M8-04 are done).
+- **Current task:** none. M7-18 (layout review 4, which bw put before the rest of the batch) is done: Today and Progress are simplified. The review after M1-18 (2026-12-23, `docs/LESSONS.md`) planned the "Next batch" in `docs/ROADMAP.md`; next is M5-08 (M7-17 and M8-04 are done).
 - **Last updated:** 2026-12-24 (M7-18)
 
 ## Now

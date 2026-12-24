@@ -34,6 +34,7 @@ import { deviceTimeZone } from '@/i18n/time-zone'
 import { BackLink } from '@/ui/back-link'
 import { fade } from '@/ui/motion'
 import { PressableLink } from '@/ui/pressable'
+import { RecordTag } from '@/ui/record-tag'
 import { RollingNumber } from '@/ui/rolling-number'
 import { SegmentedControl } from '@/ui/segmented-control'
 import { SettleGate } from '@/ui/settle-gate'
@@ -474,11 +475,7 @@ function RecentWorkouts({
           >
             <span className="flex items-center gap-8 text-body">
               {formatShortDay(point.localDate, locale)}
-              {point.record && (
-                <span className="rounded-full bg-accent-wash px-8 text-label text-accent">
-                  {t('record')}
-                </span>
-              )}
+              {point.record && <RecordTag>{t('record')}</RecordTag>}
             </span>
             <span className="flex items-baseline gap-16">
               <span className="num text-label text-ink-2">{setText(point.set)}</span>

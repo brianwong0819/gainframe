@@ -1145,6 +1145,7 @@
   },
   "measurements": {
     "heading": "围度",
+    "showSites": "围度 · {count} 个部位",
     "versusLastHeading": "比上次",
     "empty": "用软尺量手臂、胸、腰这些部位，记下来就能看到每个部位长了多少。",
     "log": "记围度",
@@ -1184,6 +1185,11 @@
     "confirmDelete": "再点一次删除"
   },
   "progress": {
+    "sections": {
+      "body": "身体",
+      "training": "训练",
+      "food": "饮食"
+    },
     "title": "进度",
     "weight": {
       "title": "体重和围度",
@@ -2151,7 +2157,6 @@
       "below": "不到 {share}",
       "above": "超过 {share}"
     },
-    "cardNote": "百分比是同性别、同体重级、同年龄段的力量举参赛选手里，被你超过的比例，仅供参考。",
     "needs": "补上{missing}，就能看到你和力量举选手比排在哪里。",
     "need": {
       "sex": "性别",

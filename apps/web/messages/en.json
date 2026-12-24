@@ -1145,6 +1145,7 @@
   },
   "measurements": {
     "heading": "Measurements",
+    "showSites": "{count, plural, one {# measurement} other {# measurements}}",
     "versusLastHeading": "vs last time",
     "empty": "Measure your arms, chest or waist with a tape and log them here to see how much each one grows.",
     "log": "Log measurements",
@@ -1184,6 +1185,11 @@
     "confirmDelete": "Tap again to delete"
   },
   "progress": {
+    "sections": {
+      "body": "Body",
+      "training": "Training",
+      "food": "Food"
+    },
     "title": "Progress",
     "weight": {
       "title": "Weight and measurements",
@@ -2151,7 +2157,6 @@
       "below": "Under {share}",
       "above": "Over {share}"
     },
-    "cardNote": "The share of competing powerlifters of your sex, weight class and age group who lift less than you, for reference only.",
     "needs": "Add your {missing} to see where you stand among powerlifters.",
     "need": {
       "sex": "sex",

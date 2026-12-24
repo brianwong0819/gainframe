@@ -34,26 +34,65 @@ const toneOf: Record<GainVerdict, VerdictTone> = {
   smallGain: 'plain',
 }
 
+// The verdict's rule over the device's rows; null until something has been
+// measured, undefined while loading.
+function useGainVerdict(today: LocalDate) {
+  const body = useLiveQuery(readBody)
+  if (body === undefined) return undefined
+  return body.measurements.length === 0 ? null : gainVerdict({ today, ...body })
+}
+
 /**
  * Whether the weight gained is likely muscle (M9-11, "Is the gain muscle" in
- * docs/design-system.md): the verdict, the changes it rests on and the reason,
- * or what the rule still needs. Hidden until something has been measured,
- * when the measurements card below explains what measuring is for.
+ * docs/design-system.md), as a card of the weight page: the verdict, the
+ * changes it rests on and the reason, or what the rule still needs. Hidden
+ * until something has been measured, when the measurements card below explains
+ * what measuring is for.
  */
 export function GainVerdictCard({ today }: { today: LocalDate }) {
   const t = useTranslations('progress.gain')
-  const locale = useLocale()
-  const { tenth, signed } = useCentimetres()
-  const body = useLiveQuery(readBody)
-  if (body === undefined || body.measurements.length === 0) return null
+  const { tenth } = useCentimetres()
+  const fact = useGainVerdict(today)
+  if (fact === undefined || fact === null) return null
+  return (
+    <section className="flex flex-col gap-12 rounded-group bg-surface p-16">
+      <GainFigures fact={fact} />
+      {fact.status !== 'learning' && (
+        <>
+          <p className="text-body">
+            {t(`reason.${fact.value.verdict}`, {
+              untrained: tenth.format(fact.value.untrainedWaistCm),
+              min: tenth.format(domainConfig.gainVerdict.minGainKg),
+            })}
+          </p>
+          <p className="text-label font-normal text-ink-2">{t('note')}</p>
+        </>
+      )}
+    </section>
+  )
+}
 
-  const fact = gainVerdict({ today, ...body })
+/** The verdict and its figures alone, leading the measurements card of the Progress page. */
+export function GainSummary({ today }: { today: LocalDate }) {
+  const fact = useGainVerdict(today)
+  if (fact === undefined || fact === null) return null
+  return (
+    <div className="flex flex-col gap-12">
+      <GainFigures fact={fact} />
+    </div>
+  )
+}
+
+function GainFigures({ fact }: { fact: ReturnType<typeof gainVerdict> }) {
+  const t = useTranslations('progress.gain')
+  const locale = useLocale()
+  const { signed } = useCentimetres()
   if (fact.status === 'learning') {
     return (
-      <section className="flex flex-col gap-8 rounded-group bg-surface p-16">
+      <>
         <h2 className="text-label text-ink-2">{t('heading')}</h2>
         <NeedsLine needs={fact.needs} />
-      </section>
+      </>
     )
   }
 
@@ -65,7 +104,7 @@ export function GainVerdictCard({ today }: { today: LocalDate }) {
     { key: 'waist', change: value.waistCm, unit: 'cm' },
   ] as const
   return (
-    <section className="flex flex-col gap-12 rounded-group bg-surface p-16">
+    <>
       <div className="flex justify-between gap-12 text-label text-ink-2">
         <h2>{t('heading')}</h2>
         <span>
@@ -90,14 +129,7 @@ export function GainVerdictCard({ today }: { today: LocalDate }) {
             ),
         )}
       </dl>
-      <p className="text-body">
-        {t(`reason.${value.verdict}`, {
-          untrained: tenth.format(value.untrainedWaistCm),
-          min: tenth.format(domainConfig.gainVerdict.minGainKg),
-        })}
-      </p>
-      <p className="text-label font-normal text-ink-2">{t('note')}</p>
-    </section>
+    </>
   )
 }
 

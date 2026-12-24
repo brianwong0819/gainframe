@@ -194,7 +194,7 @@ function useBandText() {
 
 // The group from its weakest (left) to its strongest, with the user's place.
 // The text beside it says the same.
-export function Scale({ percentile }: { percentile: number }) {
+function Scale({ percentile }: { percentile: number }) {
   return (
     <div aria-hidden className="flex h-12 items-center">
       <div className="relative h-4 w-full rounded-full bg-line">

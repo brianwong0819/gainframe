@@ -180,6 +180,17 @@ test("the sample's four changes fit the gain card", async ({ page }) => {
   expect(await card.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0)
 })
 
+// M7-18: on Progress the verdict leads and the sites open in place.
+test('Progress folds the measurements behind the verdict until asked for', async ({ page }) => {
+  await seedMeasurements(page)
+  await page.goto('/progress')
+  const card = cardOf(page)
+  await expect(card.getByRole('heading', { name: '涨的是不是肌肉' })).toBeVisible()
+  await expect(card.getByRole('listitem')).toHaveCount(0)
+  await card.getByRole('button', { name: '围度 · 2 个部位' }).click()
+  await expect(card.getByRole('listitem')).toHaveCount(2)
+})
+
 // The way in must not wait for the seven weigh-ins of the average (L-099).
 test('an empty app leads to the measurements and the weight page by taps', async ({ page }) => {
   await page.goto('/')
