@@ -117,6 +117,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-111 · 2026-12-24 · ui · The film's play button lay under the video in WebKit
+- **What happened:** after L-110's fix, CI's iPhone SE never requested the film: the tap on the play button did nothing.
+- **Root cause:** WebKit gives a `<video>` a layer of its own, painted above later siblings that are not positioned. Measured in WebKitGTK 2.52: the element at the button's centre was the video. Chromium puts the button on top.
+- **Fix:** PR `m7/24-intro-video`: the button is `relative`, and the film plays in WebKitGTK after a real click.
+- **Prevention:** `e2e/about.spec.ts` taps the button on every device. `docs/conventions.md` says to position anything laid over a video.
+- **Status:** guarded
+
 ### L-110 · 2026-12-24 · ui · WebKit downloaded a film nobody had played
 - **What happened:** the intro film (M7-24, 6 MB) was a `<video preload="none">` with a poster. CI's iPhone SE requested the file as soon as `/about` opened; Chromium did not.
 - **Root cause:** `preload` is only a hint in the HTML standard, and a browser may ignore it. The local run has Chromium only, so it could not show this.

@@ -122,7 +122,8 @@ export function AboutClip({
  * The intro film (M7-24), one version for every language and colour scheme.
  * It gets its file only on the tap that plays it: WebKit downloads a film that
  * is in the page even under `preload="none"`. Play starts inside the tap, as
- * Safari asks of a film with sound.
+ * Safari asks of a film with sound. The button is positioned because WebKit
+ * otherwise paints a video above it and takes the tap (L-111).
  */
 export function AboutFilm({ label, playLabel }: { label: string; playLabel: string }) {
   const video = useRef<HTMLVideoElement>(null)
@@ -155,7 +156,7 @@ export function AboutFilm({ label, playLabel }: { label: string; playLabel: stri
         <Pressable
           aria-label={playLabel}
           onClick={play}
-          className="flex items-end justify-start p-12"
+          className="relative flex items-end justify-start p-12"
         >
           <span className="rounded-full bg-accent p-12 text-accent-ink">
             <svg viewBox="0 0 24 24" className="size-20" fill="currentColor" aria-hidden="true">
