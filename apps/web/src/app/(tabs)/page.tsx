@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl'
 import Link from 'next/link'
+import { useState } from 'react'
 
 import type { WorkoutSummaryState } from '@/db/workout-summary'
 import { WeightCard } from '@/features/body/weight-card'
@@ -51,8 +52,22 @@ function trainedToday(history: WorkoutSummaryState[], today: string) {
 // left under-trained, else a new energy target), body weight as one row, and
 // one card of rows to last week's report, Progress and the coach (M7-18). On a
 // wide screen the day's tasks and the rest take a column each. The cards appear together once their reads have returned
-// (`SettleGate`), not one by one.
+// (`SettleGate`), not one by one. Loading the sample opens the page anew, so
+// its cards wait for each other again instead of moving as each reads the
+// sample (L-114).
 export default function TodayPage() {
+  const [samplesLoaded, setSamplesLoaded] = useState(0)
+  return (
+    <Today
+      key={samplesLoaded}
+      onSampleLoaded={() => {
+        setSamplesLoaded((count) => count + 1)
+      }}
+    />
+  )
+}
+
+function Today({ onSampleLoaded }: { onSampleLoaded: () => void }) {
   const t = useTranslations('today')
   const locale = useLocale()
   const overview = useWorkoutOverview()
@@ -71,7 +86,7 @@ export default function TodayPage() {
       <SettleGate ready={overview !== undefined}>
         <BackupCard />
         <UpdatePrompt />
-        <DemoOffer />
+        <DemoOffer onLoaded={onSampleLoaded} />
         <DemoNotice />
         {overview && (
           <WideColumns

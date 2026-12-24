@@ -24,8 +24,9 @@ const roll: Variants = {
  * Text whose characters roll into place when it changes: each changed
  * character slides out and its replacement slides in with `std`, one 28 ms
  * after the other. Characters are keyed by their place from the right, so 9 → 10
- * rolls the ones digit and brings in the tens. With Reduce Motion, Motion skips
- * the slide and only the fade remains.
+ * rolls the ones digit and brings in the tens. A leaving character is
+ * positioned absolutely, so the number is `relative`: that is what clips it.
+ * With Reduce Motion, Motion skips the slide and only the fade remains.
  */
 export function RollingNumber({ value }: { value: string }) {
   const [shown, setShown] = useState(value)
@@ -36,7 +37,7 @@ export function RollingNumber({ value }: { value: string }) {
   }
   const chars = Array.from(graphemes.segment(value), (part) => part.segment)
   return (
-    <span className="inline-flex overflow-hidden">
+    <span className="relative inline-flex overflow-hidden">
       {chars.map((char, index) => (
         <span key={chars.length - index} className="inline-block">
           <AnimatePresence initial={false} mode="popLayout" custom={sign}>

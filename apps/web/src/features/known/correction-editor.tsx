@@ -24,7 +24,8 @@ export const weekdayDate = (day: number): LocalDate =>
       .slice(0, 10),
   )
 
-export const clock = (hour: number, minute: number) =>
+// The value a time field takes, whatever the language.
+const clock = (hour: number, minute: number) =>
   `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
 
 const chipClass =

@@ -11,11 +11,10 @@ test.use({ locale: 'zh-CN' })
 
 const BENCH = '00000000-0000-7000-8000-000000000001'
 
-// One finished bench press workout earlier today, with no weigh-in and no meal.
-async function seedOneWorkout(page: Page) {
+// One finished bench press workout, with no weigh-in and no meal.
+async function seedOneWorkout(page: Page, at = new Date(earlierToday())) {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: '体重' })).toBeVisible()
-  const at = new Date(earlierToday())
   const started = at.toISOString()
   const ended = new Date(at.getTime() + 40 * 60 * 1000).toISOString()
   const row = { userId: null, deletedAt: null, createdAt: started, updatedAt: ended }
@@ -114,6 +113,27 @@ test('one workout without weigh-ins or meals says what each section needs', asyn
   await expect(page.getByText(/^设好每天的蛋白质目标/)).toBeVisible()
   await expect(page.getByText(/^练得越久、记得越多/)).toBeVisible()
   await expect(page.getByRole('heading', { name: '下一个' })).toBeVisible()
+})
+
+// A first month with one week only had its name printed over the next one's.
+// The week of Monday 28 September 2026 is such a month: the next is October's.
+test('the month names under the consistency grid never overlap', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-25T12:00:00'))
+  // Each workout is a day earlier, so the log starts on each day of that week.
+  for (let day = 4; day >= -2; day -= 1) {
+    await seedOneWorkout(page, new Date(2026, 9, day, 10))
+    await page.goto('/progress/journey')
+    const months = page.getByRole('img', { name: /每天有没有训练/ }).getByText(/^\d+月$/)
+    await expect(months).toHaveText(['10月', '11月'])
+    const boxes = await months.evaluateAll((labels) =>
+      labels
+        .map((label) => label.getBoundingClientRect())
+        .map(({ left, right }) => ({ left, right })),
+    )
+    for (const [index, { left }] of boxes.entries()) {
+      expect(left).toBeGreaterThan(boxes[index - 1]?.right ?? 0)
+    }
+  }
 })
 
 test('before the first workout the page sends the user to train', async ({ page }) => {

@@ -1,7 +1,7 @@
 import { localDateSchema } from '@gainframe/shared'
 import { describe, expect, it } from 'vitest'
 
-import { formatDay, formatMonth, formatTime } from './dates'
+import { formatDay, formatMonth, formatTime, formatTimeOfDay } from './dates'
 
 // Vitest runs in America/Los_Angeles, where midnight UTC is still the day before.
 const day = localDateSchema.parse('2026-11-14')
@@ -22,5 +22,11 @@ describe('history dates', () => {
     const instant = '2026-11-14T15:05:00.000Z'
     expect(formatTime(instant, 'en')).toBe('7:05 AM')
     expect(formatTime(instant, 'zh')).toBe('07:05')
+  })
+
+  it('writes a time of day without a date the same way, in any time zone', () => {
+    expect(formatTimeOfDay(19, 0, 'en')).toBe('7:00 PM')
+    expect(formatTimeOfDay(19, 0, 'zh')).toBe('19:00')
+    expect(formatTimeOfDay(7, 5, 'zh')).toBe('07:05')
   })
 })

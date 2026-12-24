@@ -104,6 +104,33 @@ test('logging a meal on Today rolls the protein, energy and energy left to their
   await expect.poll(() => fillScale(page, 0)).toBeCloseTo(1715 / 2500, 2)
 })
 
+// A digit that rolls away is laid out absolutely. Positioned against anything
+// outside its number, the number does not clip it (seen in M4-19).
+test('a digit rolling away stays inside its number', async ({ page }) => {
+  await page.clock.setFixedTime(NOW)
+  await seed(page)
+  await page.goto('/food')
+  await expect(page.getByText('还差 1,300 kcal')).toBeVisible()
+  await page.evaluate(() => {
+    const inside: boolean[] = []
+    Object.assign(window, { leavingInside: inside })
+    new MutationObserver(() => {
+      for (const digit of document.querySelectorAll<HTMLElement>('[data-motion-pop-id]')) {
+        if (getComputedStyle(digit).position !== 'absolute') continue
+        const number = digit.parentElement?.parentElement
+        inside.push(number !== undefined && digit.offsetParent === number)
+      }
+    }).observe(document.body, { subtree: true, childList: true, attributes: true })
+  })
+  await page.getByRole('button', { name: '前一天' }).click()
+  await expect(page.getByText('比维持少 2,285 kcal')).toBeVisible()
+  const inside = await page.evaluate(
+    () => (window as unknown as { leavingInside: boolean[] }).leavingInside,
+  )
+  expect(inside.length).toBeGreaterThan(0)
+  expect(inside).not.toContain(false)
+})
+
 test('a day that is over says how far below maintenance it ended', async ({ page }) => {
   await page.clock.setFixedTime(NOW)
   await seed(page)

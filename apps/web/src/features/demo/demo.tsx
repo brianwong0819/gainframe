@@ -33,7 +33,7 @@ export function useDemo(): boolean | undefined {
  * Loads the sample on this device, then calls `onLoaded`. A failure is
  * reported to Diagnostics and leaves `failed` set, so the button can say so.
  */
-function useLoadDemo(onLoaded?: () => void) {
+function useLoadDemo(onLoaded: () => void) {
   const locale = useLocale()
   const [loading, setLoading] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -48,7 +48,7 @@ function useLoadDemo(onLoaded?: () => void) {
     }).then(
       () => {
         setLoading(false)
-        onLoaded?.()
+        onLoaded()
       },
       (reason: unknown) => {
         setLoading(false)
@@ -67,10 +67,10 @@ function useLoadDemo(onLoaded?: () => void) {
 // directly. The cross hides it for good. Shown only while `canLoadDemo`, so
 // it goes away by itself once the user logs anything of their own, and never
 // shows on a signed-in device.
-export function DemoOffer() {
+export function DemoOffer({ onLoaded }: { onLoaded: () => void }) {
   const t = useTranslations('demo')
   const offered = useLiveQuery(readOffer)
-  const { load, loading, failed } = useLoadDemo()
+  const { load, loading, failed } = useLoadDemo(onLoaded)
   if (offered !== true) return null
 
   return (

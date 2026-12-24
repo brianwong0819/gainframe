@@ -30,6 +30,10 @@ describe('message catalogues', () => {
     expect(keys(zh).sort()).toEqual(keys(en).sort())
   })
 
+  it('write a plural form instead of "day(s)"', () => {
+    expect(JSON.stringify(en)).not.toMatch(/\w\(e?s\)/)
+  })
+
   it('leave no Chinese text in the code, so English mode shows none', () => {
     const offenders = appFiles.filter((file) => han.test(readFileSync(join(src, file), 'utf8')))
     expect(offenders).toEqual([])

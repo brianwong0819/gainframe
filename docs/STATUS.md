@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M9 is built, M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** none. Next is M7-25, the seventh of the "Next batch" of `docs/ROADMAP.md`.
-- **Last updated:** 2026-12-24 (M1-27)
+- **Current task:** none. Next is M1-28, the eighth and last of the "Next batch" of `docs/ROADMAP.md`.
+- **Last updated:** 2026-12-24 (M7-25)
 
 ## Now
 
@@ -22,6 +22,7 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 
 ## Follow-ups (noticed, not in scope yet)
 
+- The fun facts' 24-hour strip ("earliest start", "latest start") labels its axis 0:00 to 24:00 in English too, where the text above it says "7:00 PM" (M7-25). Give it English labels with the next change to that card.
 - New records (M1-24): on the sample, a beginner who adds a rep nearly every time, 22 of 24 workouts still hold a record, 3.6 on average instead of 5.3, and 1 to 3 in the last weeks. Each is a real rise in estimated 1RM. If bw's own History still shows the tag on most workouts, ask for a minimum rise in `domainConfig` (about 2.5%), and keep the plateau rule on the same measure.
 - New records (M1-24): a bodyweight exercise goes by its most reps whatever the added load, so a heavier weighted pull-up or dip with fewer reps is no record. If bw trains with a belt, give those exercises a rule that counts the load.
 - A workout cut short (M1-25) is still a round for the rules that average over rounds: the sets a plan exercise lately had (`planSetAdvice`) and how often the plan is trained (`plan-fit.ts`). The sets were really few and the visit real, so they stay; leave such workouts out there if an advice card reads wrongly after one. A user who always does less than half of a day is offered that day until picking another; if that happens, offer to shorten the day.

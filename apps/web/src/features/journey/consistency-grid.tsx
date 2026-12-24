@@ -12,6 +12,8 @@ import { SegmentedControl } from '@/ui/segmented-control'
 const modes = ['trained', 'protein'] as const
 type Mode = (typeof modes)[number]
 
+const monthOf = (week: { monday: LocalDate } | undefined) => week?.monday.slice(0, 7)
+
 const lit = (day: GridDay, mode: Mode) => (mode === 'trained' ? day.trained : day.protein === 'met')
 
 // Scrolls a grid wider than its card to the latest week.
@@ -88,8 +90,12 @@ export function ConsistencyGrid({ journey, today }: { journey: Journey; today: L
             className="flex w-max gap-4 pr-28"
           >
             {grid.map((week, index) => {
+              // A month is named under its first week. When the first month has
+              // one week only, the next month's name needs the room.
               const starts =
-                index === 0 || week.monday.slice(0, 7) !== grid[index - 1]?.monday.slice(0, 7)
+                index === 0
+                  ? grid[1] === undefined || monthOf(week) === monthOf(grid[1])
+                  : monthOf(week) !== monthOf(grid[index - 1])
               return (
                 <div key={week.monday} className="flex flex-col gap-4">
                   {week.days.map((day) => (

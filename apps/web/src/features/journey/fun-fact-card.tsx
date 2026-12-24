@@ -16,7 +16,7 @@ import { useLocale, useMessages, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import { exerciseName } from '@/features/exercises/library'
-import { formatShortDay, formatWeekday } from '@/features/history/dates'
+import { formatShortDay, formatTimeOfDay, formatWeekday } from '@/features/history/dates'
 import { Pressable } from '@/ui/pressable'
 
 import { factKeys } from './fact-keys'
@@ -117,11 +117,6 @@ export type FilledValues = Record<string, string | number>
 export function useFactValues(view: JourneyView): (fact: FunFact) => FilledValues {
   const locale = useLocale()
   const tWorkout = useTranslations('workout')
-  const clock = new Intl.DateTimeFormat(locale, {
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone: 'UTC',
-  })
   return (fact) => {
     const { values } = fact
     const exerciseId = typeof values.exerciseId === 'string' ? values.exerciseId : null
@@ -142,7 +137,7 @@ export function useFactValues(view: JourneyView): (fact: FunFact) => FilledValue
       filled.weekday = formatWeekday(addDays(MONDAY, values.day - 1), locale, 'long')
     }
     if (typeof values.hour === 'number' && typeof values.minute === 'number') {
-      filled.time = clock.format(Date.UTC(2026, 0, 5, values.hour, values.minute))
+      filled.time = formatTimeOfDay(values.hour, values.minute, locale)
     }
     if (fact.graphic.kind === 'units') filled.perCell = fact.graphic.perCell
     return filled

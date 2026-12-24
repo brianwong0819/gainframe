@@ -19,35 +19,42 @@ interface Move {
   to: number
 }
 
-async function recordMoves(page: Page) {
-  await page.addInitScript((sampleMs: number) => {
-    const moves: { card: string; from: number; to: number }[] = []
-    const tops = new Map<Element, number>()
-    Object.assign(window, { cardMoves: moves })
-    const sample = () => {
-      const cards = document.querySelectorAll(
-        'main > *, main section, main > .contents > *, main .wide-column > *',
-      )
-      for (const card of cards) {
-        const { top: onScreen, height } = card.getBoundingClientRect()
-        // Scrolling moves no card in the page (the workout scrolls to its set
-        // on a small phone); a dock stays where it is on the screen.
-        const top = card.closest('.screen-dock') ? onScreen : onScreen + scrollY
-        if (height === 0 || getComputedStyle(card).visibility !== 'visible') continue
-        const before = tops.get(card)
-        if (before !== undefined && Math.abs(before - top) > 1) {
-          moves.push({ card: card.outerHTML.slice(0, 120), from: before, to: top })
-        }
-        tops.set(card, top)
+// Runs in the page: samples the cards for `sampleMs` from now.
+function sampleCards(sampleMs: number) {
+  const moves: { card: string; from: number; to: number }[] = []
+  const tops = new Map<Element, number>()
+  const until = performance.now() + sampleMs
+  Object.assign(window, { cardMoves: moves, cardMovesUntil: until })
+  const sample = () => {
+    const cards = document.querySelectorAll(
+      'main > *, main section, main > .contents > *, main .wide-column > *',
+    )
+    for (const card of cards) {
+      const { top: onScreen, height } = card.getBoundingClientRect()
+      // Scrolling moves no card in the page (the workout scrolls to its set
+      // on a small phone); a dock stays where it is on the screen.
+      const top = card.closest('.screen-dock') ? onScreen : onScreen + scrollY
+      if (height === 0 || getComputedStyle(card).visibility !== 'visible') continue
+      const before = tops.get(card)
+      if (before !== undefined && Math.abs(before - top) > 1) {
+        moves.push({ card: card.outerHTML.slice(0, 120), from: before, to: top })
       }
-      if (performance.now() < sampleMs) requestAnimationFrame(sample)
+      tops.set(card, top)
     }
-    requestAnimationFrame(sample)
-  }, SAMPLE_MS)
+    if (performance.now() < until) requestAnimationFrame(sample)
+  }
+  requestAnimationFrame(sample)
+}
+
+/** Samples the cards from the start of every page load that follows. */
+async function recordMoves(page: Page) {
+  await page.addInitScript(sampleCards, SAMPLE_MS)
 }
 
 async function movesAfterLoad(page: Page): Promise<Move[]> {
-  await page.waitForFunction((sampleMs) => performance.now() > sampleMs, SAMPLE_MS)
+  await page.waitForFunction(
+    () => performance.now() > (window as unknown as { cardMovesUntil: number }).cardMovesUntil,
+  )
   return page.evaluate(() => (window as unknown as { cardMoves: Move[] }).cardMoves)
 }
 
@@ -79,6 +86,19 @@ test('Today and Progress show their cards in place with eight weeks of data', as
 
   await page.goto('/progress/exercise#00000000-0000-7000-8000-000000000001')
   await expect(page.getByRole('heading', { name: '和力量举选手比' })).toBeVisible()
+  expect(await movesAfterLoad(page)).toEqual([])
+})
+
+// Every card of Today reads the sample as it lands, and the rows moved three
+// times within half a second of the tap (L-114).
+test('Today shows its cards in place once the sample is loaded', async ({ page }) => {
+  await page.goto('/')
+  const load = page.getByRole('button', { name: '看示例数据' })
+  await expect(load).toBeVisible()
+  await page.evaluate(sampleCards, SAMPLE_MS)
+  await load.click()
+  await expect(page.getByTestId('demo-notice')).toBeVisible()
+  await expect(page.getByRole('button', { name: /^上周总结/ })).toBeVisible()
   expect(await movesAfterLoad(page)).toEqual([])
 })
 
