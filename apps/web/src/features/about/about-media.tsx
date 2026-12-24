@@ -135,7 +135,7 @@ export function AboutFilm({ label, playLabel }: { label: string; playLabel: stri
     // A browser may still refuse to play; its own controls are there by then.
     element.play().catch(() => undefined)
     setStarted(true)
-    element.focus()
+    element.focus({ preventScroll: true })
   }
 
   return (
