@@ -7,8 +7,8 @@ import { cardRowClass, CardRowContent } from '@/ui/card-row'
 import { PressableLink } from '@/ui/pressable'
 
 // The row on Today that opens the coach. For an account outside the AI group
-// it is greyed, with the line that says how to get AI in place of the hint;
-// the page stays reachable so earlier answers can be read.
+// it is the one AI entry point left (M7-21): greyed, with the line that says
+// how to get AI in place of the hint. Its page says what AI does here.
 export function CoachRow() {
   const t = useTranslations('coach')
   const access = useAiAccess()

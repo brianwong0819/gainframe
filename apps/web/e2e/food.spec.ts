@@ -404,20 +404,53 @@ test('with a body fat reading the calculator can estimate from lean mass', async
 })
 
 // The AI features are offered only to members of the AI group ("Who can use
-// AI" in docs/ai.md): signed out, or signed in outside the group, the photo
-// button and the describe row are greyed out and say how to get them.
-test('the AI entry points are greyed out outside the AI group', async ({ page }) => {
-  await page.goto('/food')
-  await expect(page.getByLabel('拍照')).toBeDisabled()
-  await expect(page.getByText('登录后，请管理员为你的账号开通 AI 功能。')).toBeVisible()
+// AI" in docs/ai.md). For everyone else the Food tab and the manual screen leave
+// their AI entries out, without a word about access: the coach row on Today is
+// the one place that offers it (M7-21).
+async function expectNoAiOffer(page: Page) {
+  const manual = page.getByRole('link', { name: '手动添加' })
+  await expect(manual).toBeVisible()
+  await expect(page.getByLabel('拍照')).toHaveCount(0)
+  await expect(page.getByText(/管理员/)).toHaveCount(0)
+  // The manual entry takes the space of both buttons.
+  const [button, row] = await Promise.all([
+    manual.boundingBox(),
+    manual.locator('..').boundingBox(),
+  ])
+  expect(button?.width).toBeCloseTo(row?.width ?? 0, 0)
 
+  await manual.click()
+  await expect(page.getByRole('searchbox')).toBeVisible()
+  await expect(page.getByRole('button', { name: /写一句话来记/ })).toHaveCount(0)
+  await expect(page.getByText(/管理员/)).toHaveCount(0)
+}
+
+test('without AI access the Food tab offers only the manual entry', async ({ page }) => {
+  await page.goto('/food')
+  await expectNoAiOffer(page)
+
+  await page.goto('/food')
   await signInAs(page, [])
-  const notEnabled = '这个账号还没开通 AI 功能，请联系管理员开通。'
-  await expect(page.getByLabel('拍照')).toBeDisabled()
-  await expect(page.getByText(notEnabled)).toBeVisible()
+  await expectNoAiOffer(page)
+})
+
+test('the sample keeps its AI answers but offers no AI entry on the Food tab', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: '看示例数据' }).click()
+  await expect(page.getByTestId('demo-notice')).toBeVisible()
+  await page.getByRole('link', { name: /^教练/ }).click()
+  await expect(page.getByRole('article').first().getByText('AI', { exact: true })).toBeVisible()
+
+  await page.goto('/food')
+  await expectNoAiOffer(page)
+})
+
+test('with AI access the Food tab offers the photo and the sentence', async ({ page }) => {
+  await page.goto('/food')
+  await signInAs(page, ['ai'])
+  await expect(page.getByLabel('拍照')).toBeEnabled()
   await page.getByRole('link', { name: '手动添加' }).click()
-  await expect(page.getByRole('button', { name: /写一句话来记/ })).toBeDisabled()
-  await expect(page.getByText(notEnabled)).toBeVisible()
+  await expect(page.getByRole('button', { name: /写一句话来记/ })).toBeEnabled()
 })
 
 // ROADMAP M3-06: a photo chosen on the Food tab opens the estimate screen,
@@ -523,7 +556,7 @@ async function keepEstimatedPhoto(page: Page, takenAt: Date) {
 // confirming it logs the meal at the time the photo was taken.
 test('a photo kept offline is confirmed from the Food tab once estimated', async ({ page }) => {
   await page.goto('/food')
-  await expect(page.getByText(/AI 功能/)).toBeVisible()
+  await expect(page.getByText('今天还没有记录饮食。')).toBeVisible()
   await keepEstimatedPhoto(page, new Date(Date.now() - 60_000))
   const kept = page.getByRole('link', { name: /估算好了，点开确认/ })
   await expect(kept).toContainText('晚餐')

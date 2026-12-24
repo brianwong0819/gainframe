@@ -85,8 +85,14 @@ export function tokenFor(userId: string, groups: string[]): string {
 }
 
 export async function signInAs(page: Page, groups: string[], userId = 'e2e-user') {
-  // The note appears once the app has opened its database and read the session.
-  await expect(page.getByText(/AI 功能/)).toBeVisible()
+  // The app creates the database; opening it here first would make an empty one.
+  await expect
+    .poll(() =>
+      page.evaluate(async () =>
+        (await indexedDB.databases()).some(({ name }) => name === 'gainframe'),
+      ),
+    )
+    .toBe(true)
   const session = {
     userId,
     email: 'e2e@example.com',

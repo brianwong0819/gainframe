@@ -19,6 +19,8 @@ test('the coach is greyed out outside the AI group, and its page keeps a way bac
   await expect(row).toContainText('这个账号还没开通 AI 功能')
   await row.click()
   await expect(page).toHaveURL(/\/coach\/?$/)
+  await expect(page.getByText(/^AI 会回答这里的问题/)).toBeVisible()
+  await expect(page.getByText(/请联系管理员开通/)).toBeVisible()
   await expect(page.getByRole('textbox', { name: '问题' })).toBeDisabled()
   await expect(page.getByRole('button', { name: '我哪个动作停滞了？为什么？' })).toBeDisabled()
   await page.getByRole('link', { name: '返回' }).click()
