@@ -104,7 +104,7 @@ export default function AboutPage() {
         <h2 id="about-film" className="text-section">
           {t('filmTitle')}
         </h2>
-        <AboutFilm label={t('filmLabel')} />
+        <AboutFilm label={t('filmLabel')} playLabel={t('filmPlay')} />
         <p className="text-label text-ink-2">{t('filmNote')}</p>
       </section>
 

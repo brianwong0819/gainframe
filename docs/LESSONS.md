@@ -117,6 +117,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-110 · 2026-12-24 · ui · WebKit downloaded a film nobody had played
+- **What happened:** the intro film (M7-24, 6 MB) was a `<video preload="none">` with a poster. CI's iPhone SE requested the file as soon as `/about` opened; Chromium did not.
+- **Root cause:** `preload` is only a hint in the HTML standard, and a browser may ignore it. The local run has Chromium only, so it could not show this.
+- **Fix:** PR `m7/24-intro-video`: the player gets its file on the tap that plays it, behind a play button of our own.
+- **Prevention:** `e2e/about.spec.ts` fails when the film is requested before the tap, on every device of the matrix.
+- **Status:** guarded
+
 ### L-108 · 2026-12-24 · process · A finished fix stayed unmerged for a day
 - **What happened:** the review after M3-15 found #400 open since 2026-12-23 with green CI. It fixes a fault bw can meet: the plan editor's sheet shows a day's old name right after a rename. Nine later pull requests were merged past it.
 - **Root cause:** the thread was resolved when its first pull request (#399) merged, while its second was still in CI. The next thread looked at STATUS, which did not mention #400, and not at the open pull requests, although "Check before starting" asks for it.

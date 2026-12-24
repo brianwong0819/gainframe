@@ -1,7 +1,9 @@
 'use client'
 
 import { useReducedMotion } from 'motion/react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+
+import { Pressable } from '@/ui/pressable'
 
 import sizes from './media-sizes.json'
 
@@ -118,22 +120,50 @@ export function AboutClip({
 
 /**
  * The intro film (M7-24), one version for every language and colour scheme.
- * It has sound, so it plays only when asked, and nothing but its poster
- * loads before that.
+ * It gets its file only on the tap that plays it: WebKit downloads a film that
+ * is in the page even under `preload="none"`. Play starts inside the tap, as
+ * Safari asks of a film with sound.
  */
-export function AboutFilm({ label }: { label: string }) {
+export function AboutFilm({ label, playLabel }: { label: string; playLabel: string }) {
+  const video = useRef<HTMLVideoElement>(null)
+  const [started, setStarted] = useState(false)
+
+  function play() {
+    const element = video.current
+    if (element === null) return
+    element.src = '/about/film.mp4'
+    // A browser may still refuse to play; its own controls are there by then.
+    element.play().catch(() => undefined)
+    setStarted(true)
+    element.focus()
+  }
+
   return (
-    <video
-      aria-label={label}
-      controls
-      playsInline
-      preload="none"
-      poster="/about/film.jpg"
-      width={1920}
-      height={1080}
-      className="about-media"
-    >
-      <source src="/about/film.mp4" type="video/mp4" />
-    </video>
+    <div className="about-clip">
+      <video
+        ref={video}
+        aria-label={label}
+        tabIndex={-1}
+        controls={started}
+        playsInline
+        poster="/about/film.jpg"
+        width={1920}
+        height={1080}
+        className="about-media"
+      />
+      {!started && (
+        <Pressable
+          aria-label={playLabel}
+          onClick={play}
+          className="flex items-end justify-start p-12"
+        >
+          <span className="rounded-full bg-accent p-12 text-accent-ink">
+            <svg viewBox="0 0 24 24" className="size-20" fill="currentColor" aria-hidden="true">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+          </span>
+        </Pressable>
+      )}
+    </div>
   )
 }
