@@ -137,6 +137,20 @@ export function supersetMembers<T extends GroupedItem>(items: readonly T[], id: 
   return item === undefined ? [] : membersOf(items, item)
 }
 
+// The exercise being done, with the rest of its superset: the one whose set was
+// completed last. Empty before the first completed set.
+export function itemsInProgress<T extends GroupedItem>(
+  items: readonly T[],
+  sets: readonly Pick<RoundSet, 'workoutExerciseId' | 'completedAt'>[],
+): T[] {
+  let last: { slotId: string; at: string } | null = null
+  for (const { workoutExerciseId, completedAt } of sets) {
+    if (completedAt === null || (last !== null && completedAt < last.at)) continue
+    last = { slotId: workoutExerciseId, at: completedAt }
+  }
+  return last === null ? [] : supersetMembers(items, last.slotId)
+}
+
 export interface ValueChange {
   id: string
   value: number

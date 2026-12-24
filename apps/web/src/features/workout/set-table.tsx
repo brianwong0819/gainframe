@@ -85,7 +85,16 @@ function Check({ done }: { done: boolean }) {
   )
 }
 
-// One exercise of the workout: its sets with last time's numbers beside them.
+// The exercise's place in its superset ("A1"), before its name.
+export function SupersetTag({ label }: { label: string }) {
+  return (
+    <span className="num shrink-0 rounded-full bg-accent px-8 text-label font-semibold text-accent-ink">
+      {label}
+    </span>
+  )
+}
+
+// The open exercise of the workout: its sets with last time's numbers beside them.
 // Tapping a row selects the set for the panel, or opens a done set's details;
 // the check completes it.
 export function SetTable({
@@ -172,11 +181,7 @@ export function SetTable({
       <div className="flex items-start justify-between gap-12">
         <div className="flex min-w-0 flex-col gap-4">
           <div className="flex items-center gap-8">
-            {supersetLabel !== null && (
-              <span className="num shrink-0 rounded-full bg-accent px-8 text-label font-semibold text-accent-ink">
-                {supersetLabel}
-              </span>
-            )}
+            {supersetLabel !== null && <SupersetTag label={supersetLabel} />}
             <h2 className="text-body font-semibold text-ink">{exerciseName(exercise, locale)}</h2>
             {onInfo && (
               <ExerciseInfoButton
@@ -214,7 +219,7 @@ export function SetTable({
           </svg>
         </Pressable>
       </div>
-      <div className={`${columns} text-label whitespace-nowrap text-ink-3`} aria-hidden>
+      <div className={`${columns} text-label whitespace-nowrap text-ink-3`} aria-hidden data-opens>
         <span>{t('colSet')}</span>
         <span>{t('colLast')}</span>
         {text.headings.map((heading) => (
@@ -222,7 +227,7 @@ export function SetTable({
         ))}
         <span className="box-content w-40 px-4" />
       </div>
-      <ol className="flex flex-col">
+      <ol className="flex flex-col" data-opens>
         {numberSets(state.sets).map((row) => {
           const { set, warmUp, n } = row
           const last = previous.find((other) => other.warmUp === warmUp && other.n === n)?.set
@@ -279,7 +284,7 @@ export function SetTable({
           )
         })}
       </ol>
-      <div className="flex flex-wrap gap-8">
+      <div className="flex flex-wrap gap-8" data-opens>
         <Pressable
           onClick={onAddSet}
           className="rounded-full bg-sunk px-16 py-12 text-label font-semibold text-ink"

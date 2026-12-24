@@ -5,12 +5,15 @@ import {
   type Exercise,
   exerciseLogType,
   findPersonalRecords,
+  itemsInProgress,
   setOrder,
   supersetBlocks,
   supersetLabels,
+  supersetMembers,
   supersetValue,
   totalVolumeKg,
   type Workout,
+  type WorkoutExercise,
   type WorkoutSet,
   leadingWarmUps,
   loadRules,
@@ -39,7 +42,9 @@ import { AheadConfirm } from './ahead-confirm'
 import { DonePanel } from './done-panel'
 import { findExercise } from './exercise-info'
 import { ExercisePicker } from './exercise-picker'
+import { ExerciseRow } from './exercise-row'
 import { markJustFinished } from './just-finished'
+import { OpenInPlace } from './open-in-place'
 import { prepareRestCue, watchRestCue } from './rest-cue'
 import { createRestAlarmSender, watchRestAlarm } from './rest-alarm'
 import { type NextSet, RestPanel, RestPill, useRest } from './rest-timer'
@@ -83,11 +88,9 @@ type SheetContent =
       superset: boolean
     }
 
-// The set the panel edits: the one the user tapped while it is still there and
-// not done, else the first set not done yet in the order they are done in
-// (supersets alternate, M1-07).
-export function selectedSet(state: ActiveWorkoutState, chosenId: string | null) {
-  const sets = setOrder(
+// The workout's sets in the order they are done in (supersets alternate, M1-07).
+function setsInOrder(state: ActiveWorkoutState) {
+  return setOrder(
     state.slots.map(({ slot, sets }) => ({
       slot,
       sets: numberSets(sets).map((row) => ({
@@ -98,9 +101,38 @@ export function selectedSet(state: ActiveWorkoutState, chosenId: string | null) 
       })),
     })),
   )
+}
+
+// The exercise being done, with the rest of its superset.
+const slotsInProgress = (state: ActiveWorkoutState) =>
+  itemsInProgress(
+    state.slots.map(({ slot }) => slot),
+    state.slots.flatMap(({ sets }) => sets),
+  )
+
+// What the user turned to: an exercise, and its set for the panel.
+interface Chosen {
+  slotId: string
+  setId: string | null
+}
+
+// The set the panel edits: the chosen one while it is still there and not done,
+// else the next one of the chosen exercise, else of the exercise being done, so
+// an exercise started out of order is finished first (M1-22), else the first set
+// not done yet.
+export function selectedSet(state: ActiveWorkoutState, chosen: Chosen | null) {
+  const toDo = setsInOrder(state).filter(({ set }) => set.completedAt === null)
+  const nextOf = (slots: readonly WorkoutExercise[]) =>
+    toDo.find(({ slotId }) => slots.some(({ id }) => id === slotId))
+  const chosenSlots = supersetMembers(
+    state.slots.map(({ slot }) => slot),
+    chosen?.slotId ?? '',
+  )
   return (
-    sets.find(({ set }) => set.id === chosenId && set.completedAt === null) ??
-    sets.find(({ set }) => set.completedAt === null)
+    toDo.find(({ set }) => set.id === chosen?.setId) ??
+    nextOf(chosenSlots) ??
+    nextOf(slotsInProgress(state)) ??
+    toDo[0]
   )
 }
 
@@ -115,7 +147,9 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
   const custom = useLiveQuery(allCustomExercises) ?? noExercises
   const units = useLiveQuery(loadWeightUnits)
   const unitOf = (exerciseId: string) => units?.get(exerciseId) ?? 'kg'
-  const [chosenId, setChosenId] = useState<string | null>(null)
+  const [chosen, setChosen] = useState<Chosen | null>(null)
+  // An exercise with nothing left to do, opened to correct it.
+  const [reopenedId, setReopenedId] = useState<string | null>(null)
   const [sheet, setSheet] = useState<SheetContent | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
   const [swap, setSwap] = useState<ExerciseSwap | null>(null)
@@ -125,14 +159,25 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
   const { workout } = state
   const rest = useRest(workout)
   useEffect(watchRestCue, [])
-  const selected = selectedSet(state, chosenId)
-  useSetInView(selected?.set.id ?? null)
+  const selected = selectedSet(state, chosen)
   const rangeOf = (slotId: string) => {
     const slot = state.slots.find((slotState) => slotState.slot.id === slotId)?.slot
     return slot ? slotRepRange(slot) : null
   }
   const slotRows = state.slots.map(({ slot }) => slot)
   const labels = supersetLabels(slotRows)
+  const blocks = supersetBlocks(slotRows)
+  // The one exercise or superset shown in full (M1-22): the reopened one, else
+  // the selected set's, else, with every set done, the last one trained.
+  const blockOf = (slotId: string | undefined) =>
+    blocks.find(({ items }) => items.some(({ id }) => id === slotId))
+  const openBlock =
+    blockOf(reopenedId ?? undefined) ??
+    blockOf(selected?.slotId) ??
+    blockOf(slotsInProgress(state)[0]?.id) ??
+    blocks[0]
+  const openId = openBlock?.items[0]?.id ?? null
+  useSetInView(selected?.set.id ?? null, openId)
   const nameOf = (exerciseId: string) => exerciseName(findExercise(exerciseId, custom), locale)
   const total = state.slots.reduce((count, { sets }) => count + sets.length, 0)
   // The records of this workout so far, and whether completing `set` now
@@ -197,7 +242,7 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
     const selectedSlot = selected?.slotId
     void workoutSession.swapExercise(slotId, exerciseId).then((made) => {
       // The panel stays with the place it was at.
-      if (selectedSlot === slotId) setChosenId(made.firstSetId)
+      if (selectedSlot === slotId) setChosen({ slotId: made.newSlotId, setId: made.firstSetId })
       setSwap(made)
     })
   }
@@ -216,9 +261,11 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
   // cue's audio.
   function toggleDone(set: WorkoutSet, anchor: Element) {
     if (set.completedAt !== null) {
+      setChosen({ slotId: set.workoutExerciseId, setId: set.id })
       void workoutSession.uncompleteSet(set.id)
       return
     }
+    setReopenedId(null)
     prepareRestCue()
     const record = wouldBeRecord(set)
     const slotSets = state.slots.find(({ sets }) => sets.some(({ id }) => id === set.id))?.sets
@@ -286,7 +333,7 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
     sheet?.kind === 'actions' ? state.slots.find(({ slot }) => slot.id === sheet.slotId) : undefined
   const sheetSuperset =
     sheet?.kind === 'superset'
-      ? supersetBlocks(slotRows).find(
+      ? blocks.find(
           ({ letter, items }) => letter !== null && items.some(({ id }) => id === sheet.slotId),
         )
       : undefined
@@ -307,10 +354,36 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
     ahead: t('aheadTitle'),
   }
 
-  // One exercise's card.
-  function slotCard(slotId: string) {
+  // Opens an exercise on its next set, or a finished one to correct it. A
+  // superset opens whole, on the next set of its round.
+  function openExercise(slotId: string) {
+    const members = blockOf(slotId)?.items.map(({ id }) => id) ?? []
+    const next = setsInOrder(state).find(
+      ({ set, slotId: id }) => set.completedAt === null && members.includes(id),
+    )
+    if (next) setChosen({ slotId, setId: next.set.id })
+    setReopenedId(next ? null : slotId)
+  }
+
+  // One exercise: its card when it is open, else its row.
+  function slotCard(slotId: string, isOpen: boolean) {
     const slotState = state.slots.find(({ slot }) => slot.id === slotId)
     if (slotState === undefined) return null
+    if (!isOpen) {
+      return (
+        <ExerciseRow
+          key={slotId}
+          sets={slotState.sets}
+          exercise={findExercise(slotState.slot.exerciseId, custom)}
+          unit={unitOf(slotState.slot.exerciseId)}
+          supersetLabel={labels.get(slotId) ?? null}
+          current={selected?.slotId === slotId}
+          onOpen={() => {
+            openExercise(slotId)
+          }}
+        />
+      )
+    }
     return (
       <SetTable
         key={slotId}
@@ -319,7 +392,7 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
         unit={unitOf(slotState.slot.exerciseId)}
         selectedId={selected?.set.id ?? null}
         onSelect={(set, n) => {
-          if (set.completedAt === null) setChosenId(set.id)
+          if (set.completedAt === null) setChosen({ slotId, setId: set.id })
           else open({ kind: 'set', setId: set.id, n })
         }}
         onActions={() => {
@@ -339,7 +412,7 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
         onToggle={tapCheck}
         onAddSet={() => {
           void workoutSession.addSet(slotId).then((set) => {
-            setChosenId(set.id)
+            setChosen({ slotId, setId: set.id })
           })
         }}
         onAddWarmUps={() => {
@@ -347,7 +420,7 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
           // and stays where it is when they are for another one.
           const here = selected?.slotId === slotId
           void workoutSession.addWarmUps(slotId).then((first) => {
-            if (here && first !== null) setChosenId(first.id)
+            if (here && first !== null) setChosen({ slotId, setId: first.id })
           })
         }}
         onRemoveWarmUps={() => {
@@ -355,7 +428,7 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
             const next = slotState.sets.find(
               ({ kind, completedAt }) => kind !== 'warmup' && completedAt === null,
             )
-            setChosenId(next?.id ?? null)
+            setChosen({ slotId, setId: next?.id ?? null })
           }
           void workoutSession.removeWarmUps(slotId)
         }}
@@ -390,25 +463,34 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
         }}
       />
       {state.slots.length === 0 && <p className="text-body text-ink-2">{t('noExercises')}</p>}
-      {supersetBlocks(slotRows).map(({ letter, items }) => {
-        const cards = items.map((slot) => slotCard(slot.id))
-        if (letter === null) return cards
-        return (
-          <SupersetBlock
-            key={letter}
-            title={t('supersetTitle', { letter })}
-            detail={t('supersetDetail', {
-              round: roundOf(items.map(({ id }) => id)),
-              time: formatRest(supersetValue(items, (slot) => itemRestS(slot, custom))),
-            })}
-            onEdit={() => {
-              if (items[0]) open({ kind: 'superset', slotId: items[0].id })
-            }}
-          >
-            {cards}
-          </SupersetBlock>
-        )
-      })}
+      {blocks.length > 0 && (
+        <OpenInPlace openId={openId}>
+          {blocks.map((block) => {
+            const { letter, items } = block
+            const cards = items.map((slot) => slotCard(slot.id, block === openBlock))
+            return (
+              <div key={letter ?? items[0]?.id} data-block={items[0]?.id}>
+                {letter === null ? (
+                  cards
+                ) : (
+                  <SupersetBlock
+                    title={t('supersetTitle', { letter })}
+                    detail={t('supersetDetail', {
+                      round: roundOf(items.map(({ id }) => id)),
+                      time: formatRest(supersetValue(items, (slot) => itemRestS(slot, custom))),
+                    })}
+                    onEdit={() => {
+                      if (items[0]) open({ kind: 'superset', slotId: items[0].id })
+                    }}
+                  >
+                    {cards}
+                  </SupersetBlock>
+                )}
+              </div>
+            )
+          })}
+        </OpenInPlace>
+      )}
       <Pressable
         onClick={() => {
           open({ kind: 'picker' })
@@ -423,7 +505,12 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
           toast={swapToast}
           actionLabel={t('swapUndo')}
           onAction={() => {
-            if (swap !== null) void workoutSession.undoSwap(swap)
+            if (swap !== null) {
+              const here = selected?.slotId === swap.newSlotId
+              void workoutSession.undoSwap(swap).then((slotId) => {
+                if (here && slotId !== null) setChosen({ slotId, setId: null })
+              })
+            }
             dismissSwap()
           }}
           onDone={dismissSwap}

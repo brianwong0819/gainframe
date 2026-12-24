@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   earlierRoundToDo,
   type GroupedItem,
+  itemsInProgress,
   linkedWithNext,
   linkWithNext,
   moveItem,
@@ -156,6 +157,28 @@ describe('earlierRoundToDo', () => {
   it('ignores the sets of other exercises', () => {
     const others = [...sets('s0', 3), ...sets('s1', 3), ...sets('s2', 3, 1)]
     expect(earlierRoundToDo(slots, others, 's2', 1)).toBeNull()
+  })
+})
+
+describe('itemsInProgress', () => {
+  const slots = items(null, 0, 0, null)
+  const at = (slotId: string, minute: string | null) => ({
+    workoutExerciseId: slotId,
+    completedAt: minute === null ? null : `2026-11-14T10:${minute}:00.000Z`,
+  })
+  const ids = (sets: ReturnType<typeof at>[]) => itemsInProgress(slots, sets).map(({ id }) => id)
+
+  it('is empty before the first completed set', () => {
+    expect(ids([at('s0', null), at('s1', null)])).toEqual([])
+  })
+
+  it('is the exercise whose set was completed last, wherever it stands', () => {
+    expect(ids([at('s0', '05'), at('s0', null), at('s3', '09'), at('s3', null)])).toEqual(['s3'])
+    expect(ids([at('s0', '12'), at('s0', null), at('s3', '09')])).toEqual(['s0'])
+  })
+
+  it('is the whole superset of that exercise', () => {
+    expect(ids([at('s0', '05'), at('s2', '09')])).toEqual(['s1', 's2'])
   })
 })
 

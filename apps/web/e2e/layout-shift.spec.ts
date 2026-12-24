@@ -1,5 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 
+import { putPlan } from './seed'
+
 // Today's and Progress's cards read Dexie one by one; shown as each read
 // returned, they pushed each other down by a cumulative layout shift of 0.48
 // (Today, empty device) and 0.16 (Progress) (Lighthouse and the Layout
@@ -122,4 +124,30 @@ test('a finished workout shows its summary and buttons in place', async ({ page 
   await page.reload()
   await expect(page.getByRole('button', { name: '删除这次训练' })).toBeVisible()
   expect(await movesAfterLoad(page)).toEqual([])
+})
+
+// Opening an exercise closes the longer card above it, which would pull the
+// tapped row up the page (M1-22).
+test('an exercise opens where its row was tapped', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: '体重' })).toBeVisible()
+  const ids = Array.from(
+    { length: 8 },
+    (_, n) => `00000000-0000-7000-8000-00000000000${String(n + 1)}`,
+  )
+  await putPlan(page, '推', ids, 3)
+  // Dexie does not see rows written straight into IndexedDB until the page loads again.
+  await page.goto('/workout')
+  await page.getByRole('button', { name: '开始「推」' }).click()
+  await expect(page.locator('.set-panel')).toBeVisible()
+
+  const card = page.locator('[data-block]').nth(4)
+  const top = () => card.evaluate((element) => element.getBoundingClientRect().top)
+  await card.evaluate((element) => {
+    window.scrollBy(0, element.getBoundingClientRect().top - 60)
+  })
+  const before = await top()
+  await card.getByRole('button').click()
+  await expect(card.getByRole('list')).toBeVisible()
+  expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(1)
 })

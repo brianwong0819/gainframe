@@ -109,6 +109,7 @@ export {
   leadingWarmUps,
   type GroupChange,
   type GroupedItem,
+  itemsInProgress,
   linkedWithNext,
   linkWithNext,
   moveItem,

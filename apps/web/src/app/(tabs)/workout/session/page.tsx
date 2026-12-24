@@ -12,7 +12,7 @@ export default function WorkoutSessionPage() {
   const t = useTranslations('workout')
   const active = useActiveWorkout()
   return (
-    <main className="flex flex-col gap-20">
+    <main className="flex flex-col gap-20 [overflow-anchor:none]">
       {!active && (
         <header className="flex flex-col gap-8">
           <BackLink href="/workout" label={t('title')} />
