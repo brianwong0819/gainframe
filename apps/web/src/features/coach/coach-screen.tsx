@@ -42,7 +42,8 @@ const deps = {
  * above the keyboard. Rendered in a `.viewport-screen`: the back link and
  * header stay at the top while the conversation scrolls on its own (L-067).
  * One question at a time; the field stays closed while an answer streams,
- * offline, and for an account outside the AI group.
+ * offline, and for an account outside the AI group, which reads here what AI
+ * does in the app and how to get it (M7-21).
  */
 export function CoachScreen({ back }: { back: ReactNode }) {
   const t = useTranslations('coach')
@@ -229,6 +230,9 @@ export function CoachScreen({ back }: { back: ReactNode }) {
             </span>
           </Pressable>
         </form>
+        {access !== undefined && !allowed && (
+          <p className="text-label text-ink-2">{t('whatAiDoes')}</p>
+        )}
         <AiLockedNote access={access} id="coach-locked" />
       </div>
     </>

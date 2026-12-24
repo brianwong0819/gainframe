@@ -28,7 +28,7 @@ Most of what makes the app smart is arithmetic on the user's own data, and that 
 AI calls cost money per call, so the AI features are open only to members of the Cognito group `ai` (bw, 2026-11-24). Everyone else, signed in or not, keeps every other feature.
 
 - The API reads the groups from the verified access token (`cognito:groups`, `AI_GROUP` in `packages/shared/src/ai-access.ts`) and answers 403 `ai_not_enabled` before any model call or cap count (`apps/api/src/routes/food.ts`). Later AI routes (coach, weekly report) use the same check.
-- The web app reads the same claim from the stored token (`src/auth/groups.ts`) only to choose what to show: the AI entry points are greyed out with one line saying how to get them (signed out: sign in, then ask the administrator; signed in: ask the administrator). A 403 that still arrives, for example after a removal, shows its own problem state.
+- The web app reads the same claim from the stored token (`src/auth/groups.ts`) only to choose what to show. Without access the AI entry points are left out, except the coach's row on Today, which says how to get access (signed out: sign in, then ask the administrator; signed in: ask the administrator) and whose page says what AI does here (M7-21). A new AI feature adds no second offer: its entry shows only for `useAiAccess() === 'allowed'`. A 403 that still arrives, for example after a removal, shows its own problem state.
 - The group is created by Terraform (`infra/modules/auth`); bw adds a member in the Cognito console (User pool, Groups, `ai`, Add user). A new member's access token carries the group from its next refresh, within an hour, or at once after signing out and in.
 - The per-user daily caps stay in place for members.
 

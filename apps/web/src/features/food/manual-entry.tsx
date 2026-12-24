@@ -28,7 +28,7 @@ import { Chevron } from '@/ui/chevron'
 import { Pressable } from '@/ui/pressable'
 import { useHydrated } from '@/ui/use-hydrated'
 
-import { AiLockedNote, useAiAccess } from './ai-access'
+import { useAiAccess } from './ai-access'
 import { setPendingText } from './describe'
 import { FoodSheet, type FoodToEdit } from './food-sheet'
 import { loadFoodTable } from './food-table'
@@ -290,69 +290,66 @@ export function ManualEntry() {
         optionLabel={(option) => tFood(`mealType.${option}`)}
         chips
       />
-      {foods !== undefined && (
-        <input
-          type="search"
-          value={query}
-          enterKeyHint="search"
-          autoComplete="off"
-          aria-label={t('searchLabel')}
-          placeholder={t('search')}
-          onChange={(event) => {
-            setQuery(event.target.value)
-          }}
-          className="w-full rounded-ctl bg-surface px-16 py-12 text-input text-ink placeholder:text-ink-3"
-        />
-      )}
-      {/* A food the lists lack is described in a sentence for the AI (M3-10);
-          the search text is the start of the description. */}
-      <Pressable
-        disabled={aiAccess !== 'allowed'}
-        aria-describedby="describe-locked"
-        onClick={() => {
-          setPendingText(query.trim())
-          router.push(`/food/describe${dayHash(logDay)}`)
-        }}
-        className="flex items-center justify-between gap-12 rounded-group bg-surface px-16 py-12 text-left disabled:text-ink-3"
-      >
-        <span className="flex flex-col">
-          <span className={`text-body ${aiAccess === 'allowed' ? 'text-ink' : 'text-ink-3'}`}>
-            <span className={`text-label ${aiAccess === 'allowed' ? 'text-accent' : ''}`}>
-              {tEstimate('aiTag')}
-            </span>{' '}
-            {tDescribe('entry')}
-          </span>
-          {aiAccess === 'allowed' ? (
-            <span className="text-label text-ink-3">{tDescribe('entryHint')}</span>
+      {foods !== undefined && aiAccess !== undefined && (
+        <>
+          <input
+            type="search"
+            value={query}
+            enterKeyHint="search"
+            autoComplete="off"
+            aria-label={t('searchLabel')}
+            placeholder={t('search')}
+            onChange={(event) => {
+              setQuery(event.target.value)
+            }}
+            className="w-full rounded-ctl bg-surface px-16 py-12 text-input text-ink placeholder:text-ink-3"
+          />
+          {/* A food the lists lack is described in a sentence for the AI (M3-10),
+              offered only with AI access; the search text is the start of the
+              description. */}
+          {aiAccess === 'allowed' && (
+            <Pressable
+              onClick={() => {
+                setPendingText(query.trim())
+                router.push(`/food/describe${dayHash(logDay)}`)
+              }}
+              className="flex items-center justify-between gap-12 rounded-group bg-surface px-16 py-12 text-left"
+            >
+              <span className="flex flex-col">
+                <span className="text-body text-ink">
+                  <span className="text-label text-accent">{tEstimate('aiTag')}</span>{' '}
+                  {tDescribe('entry')}
+                </span>
+                <span className="text-label text-ink-3">{tDescribe('entryHint')}</span>
+              </span>
+              <span className="text-ink-3">
+                <Chevron direction="right" />
+              </span>
+            </Pressable>
+          )}
+          {needle === '' ? (
+            <>
+              {section(t('mine'), libraryRows(mineUnlisted))}
+              {section(
+                t('table'),
+                tablePicks.map((pick) => row(pick.food, 'table', editOf(pick.food))),
+              )}
+              {section(t('frequent'), pastRows(frequent))}
+              {section(t('recent'), pastRows(latest))}
+            </>
           ) : (
-            <AiLockedNote access={aiAccess} id="describe-locked" />
+            <>
+              {section(t('results'), [...libraryRows(mineMatches), ...pastRows(pastMatches)])}
+              {section(t('table'), libraryRows(tableMatches))}
+            </>
           )}
-        </span>
-        <span className="text-ink-3">
-          <Chevron direction="right" />
-        </span>
-      </Pressable>
-      {needle === '' ? (
-        <>
-          {section(t('mine'), libraryRows(mineUnlisted))}
-          {section(
-            t('table'),
-            tablePicks.map((pick) => row(pick.food, 'table', editOf(pick.food))),
+          {foods.length === 0 && mine.length === 0 && needle === '' && (
+            <p className="text-body text-ink-2">{t('noFoods')}</p>
           )}
-          {section(t('frequent'), pastRows(frequent))}
-          {section(t('recent'), pastRows(latest))}
+          {needle !== '' && table !== null && shown.size === 0 && tableMatches.length === 0 && (
+            <p className="text-body text-ink-2">{t('noMatch')}</p>
+          )}
         </>
-      ) : (
-        <>
-          {section(t('results'), [...libraryRows(mineMatches), ...pastRows(pastMatches)])}
-          {section(t('table'), libraryRows(tableMatches))}
-        </>
-      )}
-      {foods?.length === 0 && mine.length === 0 && needle === '' && (
-        <p className="text-body text-ink-2">{t('noFoods')}</p>
-      )}
-      {needle !== '' && table !== null && shown.size === 0 && tableMatches.length === 0 && (
-        <p className="text-body text-ink-2">{t('noMatch')}</p>
       )}
       {/* The dock writes, so it renders only once the foods have loaded (L-028). */}
       {foods !== undefined && (

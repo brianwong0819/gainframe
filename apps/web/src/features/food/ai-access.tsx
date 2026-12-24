@@ -9,8 +9,8 @@ import { useLiveQuery } from '@/db/use-live-query'
 
 // Whether the AI features are open to this device's user: only a signed-in
 // member of the AI group ("Who can use AI" in docs/ai.md). The API enforces the
-// same rule; the screens grey out the AI entry points for everyone else and
-// say how to get them.
+// same rule. For everyone else the screens leave their AI entry points out, and
+// the coach (its row on Today and its page) says how to get access (M7-21).
 export type AiAccess = 'allowed' | 'signedOut' | 'notEnabled'
 
 const readAiAccess = () =>
@@ -24,8 +24,8 @@ export function useAiAccess(): AiAccess | undefined {
   return useLiveQuery(readAiAccess)
 }
 
-// The line under a greyed-out AI entry point; a span, since it also sits
-// inside a button.
+// The line that says how to get AI access; a span, since it also sits inside
+// a link.
 export function AiLockedNote({ access, id }: { access: AiAccess | undefined; id: string }) {
   const t = useTranslations('estimate.locked')
   if (access === undefined || access === 'allowed') return null

@@ -24,7 +24,7 @@ import { KeptPhotos } from './kept-photos'
 import { dayHash, LogDayNote, useLogDay } from './log-day'
 import { MealList } from './meal-list'
 import { MealOffer } from './meal-offer'
-import { AiLockedNote, useAiAccess } from './ai-access'
+import { useAiAccess } from './ai-access'
 import { setPendingPhoto } from './photo'
 import { PhotoPicker } from './photo-picker'
 import { TARGETS_HASH } from './targets-link'
@@ -35,7 +35,8 @@ const readTargets = () => currentTargets(db)
 // The Food tab: one day's protein and energy against the targets and its
 // meals. The header steps between days; the next day stops at today. An
 // earlier day keeps the photo and manual entries, which log for that day;
-// `/food#<date>` opens on that day, where a meal logged for it returns.
+// `/food#<date>` opens on that day, where a meal logged for it returns. Without
+// AI access there is no photo entry, and the manual one is the main button.
 export function FoodScreen() {
   const t = useTranslations('food')
   const locale = useLocale()
@@ -100,7 +101,7 @@ export function FoodScreen() {
           {dayButton(1, t('nextDay'), date >= today)}
         </div>
       </header>
-      {day !== undefined && targets !== undefined && (
+      {day !== undefined && targets !== undefined && aiAccess !== undefined && (
         <>
           <WideColumns
             start={
@@ -131,25 +132,24 @@ export function FoodScreen() {
                 <div className="flex flex-col gap-8">
                   <LogDayNote day={pastDay} />
                   <div className="flex gap-8">
-                    <PhotoPicker
-                      disabled={aiAccess !== 'allowed'}
-                      describedBy="photo-locked"
-                      onPick={(photo) => {
-                        setPendingPhoto({ photo, day: pastDay })
-                        router.push('/food/photo')
-                      }}
-                      className={`min-w-0 flex-1 rounded-full px-16 py-12 text-center text-body font-semibold ${aiAccess === 'allowed' ? 'bg-accent text-accent-ink' : 'bg-surface text-ink-3'}`}
-                    >
-                      {t('addPhoto')}
-                    </PhotoPicker>
+                    {aiAccess === 'allowed' && (
+                      <PhotoPicker
+                        onPick={(photo) => {
+                          setPendingPhoto({ photo, day: pastDay })
+                          router.push('/food/photo')
+                        }}
+                        className="min-w-0 flex-1 rounded-full bg-accent px-16 py-12 text-center text-body font-semibold text-accent-ink"
+                      >
+                        {t('addPhoto')}
+                      </PhotoPicker>
+                    )}
                     <PressableLink
                       href={`/food/add${dayHash(pastDay)}`}
-                      className="min-w-0 flex-1 rounded-full bg-surface px-16 py-12 text-center text-body font-semibold text-ink"
+                      className={`min-w-0 flex-1 rounded-full px-16 py-12 text-center text-body font-semibold ${aiAccess === 'allowed' ? 'bg-surface text-ink' : 'bg-accent text-accent-ink'}`}
                     >
                       {t('addManual')}
                     </PressableLink>
                   </div>
-                  <AiLockedNote access={aiAccess} id="photo-locked" />
                 </div>
               </>
             }

@@ -1520,6 +1520,7 @@
     "aiTag": "AI",
     "rowHint": "Ask about training, food and recovery",
     "notice": "Answers from your training, food and weight records. Not medical advice.",
+    "whatAiDoes": "AI answers questions here, estimates meals from photos, explains plateaus and writes a weekly summary.",
     "startersHeading": "Try asking",
     "starters": {
       "stalled": "Which lift has stalled, and why?",
