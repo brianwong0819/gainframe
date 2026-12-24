@@ -22,16 +22,21 @@ export function createLighterWeekStore(
     (await db.workouts
       .filter((row) => row.deletedAt === null && row.localDate >= from && row.localDate <= to)
       .first()) !== undefined
+  // Its one read runs before any await, so a live query observes it (L-026).
+  const daysFrom = async (today: LocalDate) =>
+    newLighterWeek(today, await workoutBetween(today, today))
 
   return {
+    // The days a lighter week started now would cover.
+    next: (timeZone: string) => daysFrom(toLocalDate(now().toISOString(), timeZone)),
+
     // Starts a lighter week; does nothing when one is in progress or about to
     // start, so a double tap starts one.
     async start(timeZone: string): Promise<void> {
       const today = toLocalDate(now().toISOString(), timeZone)
       await db.transaction('rw', tables, async () => {
         if (currentLighterWeek(await liveWeeks(), today) !== null) return
-        const days = newLighterWeek(today, await workoutBetween(today, today))
-        await repositories.lighterWeeks.create(days)
+        await repositories.lighterWeeks.create(await daysFrom(today))
       })
     },
 

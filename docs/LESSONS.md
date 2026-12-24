@@ -107,6 +107,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-104 · 2026-12-24 · ui · A sheet would have named yesterday's dates after midnight
+- **What happened:** the review of M9-15 found that the lighter week sheet read its dates when the Workout tab opened. With the app left open past midnight it would have promised a last day one day before the one saved. Found before the merge.
+- **Root cause:** a live query runs again when a row changes, not when the clock does, and the hook sat in the page's lifetime although only the sheet shows the result.
+- **Fix:** PR `m9/15-start-lighter-week`: the query lives in a component mounted while the sheet is open.
+- **Prevention:** an e2e test with the clock moved past midnight (`e2e/lighter-week.spec.ts`), and the rule beside `useLiveQuery` in `docs/conventions.md`.
+- **Status:** guarded for this sheet, documented for others
+
 ### L-103 · 2026-12-24 · ui · Today said the weight was on target and asked to change the energy target
 - **What happened:** layout review 4 found, on the sample data, the weight card reading "在目标范围 · 每周 +0.27" directly above the energy card's "偏快 · 每周 +0.33" with a button to eat 150 kcal less. The weight page's food check added that the current eating works.
 - **Root cause:** the cards measure the rate differently, the difference of two weekly averages (M4-02) and the slope of 21 days (M4-11). Each was built and tested alone, and near a limit of the target range the two fall on either side of it. The screens had also grown by a card per feature, so nobody read them as one page.
