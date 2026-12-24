@@ -76,8 +76,8 @@ function JourneyCardBody({ view }: { view: JourneyView }) {
       {latest !== undefined && (
         <span className="flex items-center gap-8 text-label text-ink-2">
           <span className="size-4 shrink-0 rounded-full bg-accent" aria-hidden />
-          <span className="text-accent">{t('card.latest')}</span>
-          <span className="min-w-0 truncate">{text.goal(latest)}</span>
+          <span className="shrink-0 text-accent">{t('card.latest')}</span>
+          <span className="min-w-0">{text.goal(latest)}</span>
         </span>
       )}
     </PressableLink>

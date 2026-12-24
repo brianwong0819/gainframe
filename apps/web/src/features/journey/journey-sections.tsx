@@ -163,7 +163,7 @@ function LiftRow({ lift, view }: { lift: LiftJourney; view: JourneyView }) {
       >
         <span className="flex items-center justify-between gap-12">
           <span className="flex min-w-0 items-center gap-8">
-            <span className="truncate text-body font-semibold">{name}</span>
+            <span className="line-clamp-2 text-body font-semibold">{name}</span>
             <span className="num shrink-0 rounded-full bg-accent-wash px-8 py-4 text-label text-accent">
               {percent.format(lift.change)}
             </span>

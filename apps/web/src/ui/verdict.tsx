@@ -26,7 +26,7 @@ export function Verdict({
 }) {
   const { dot, word: wordClass } = toneClass[tone]
   return (
-    <p className={`flex items-start gap-8 text-label ${className}`}>
+    <p data-verdict className={`flex items-start gap-8 text-label ${className}`}>
       {/* As tall as one line, so the dot stays on the first when the figures wrap. */}
       <span aria-hidden className="flex h-lh shrink-0 items-center">
         <span className={`size-8 rounded-full ${dot}`} />

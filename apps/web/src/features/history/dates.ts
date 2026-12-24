@@ -14,22 +14,23 @@ export function formatDay(date: LocalDate, locale: string): string {
   }).format(asDay(date))
 }
 
-// "November 2026", the heading of a month in history.
+// "Nov 2026", the heading of a month in history.
 export function formatMonth(date: LocalDate, locale: string): string {
   return dateFormat(locale, {
     year: 'numeric',
-    month: 'long',
+    month: 'short',
     timeZone: 'UTC',
   }).format(asDay(date))
 }
 
-// When a workout started, on the device's clock ("18:30"). The format is made
+// When a workout started, on the device's clock ("18:30", or "6:30 PM" in English). The format is made
 // anew each time, since a kept one would stay in the time zone the app was
 // opened in.
 export function formatTime(instant: string, locale: string): string {
-  return new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(
-    new Date(instant),
-  )
+  return new Intl.DateTimeFormat(locale, {
+    hour: locale === 'en' ? 'numeric' : '2-digit',
+    minute: '2-digit',
+  }).format(new Date(instant))
 }
 
 // A weekday for a column of days: one letter when narrow ("M"), else in full.

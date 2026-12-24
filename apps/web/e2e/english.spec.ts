@@ -1,0 +1,110 @@
+import { expect, type Page, test } from '@playwright/test'
+
+import { dataLoaded, trackReads } from './loaded.ts'
+import { pages } from './pages.ts'
+
+// ROADMAP M7-22: the screens were laid out in Chinese, whose words are shorter.
+// In English on the narrowest phone, a label or verdict may take two lines at
+// most and no figure may be cut. Names may be cut, and paragraphs may wrap.
+test.use({ locale: 'en-GB' })
+
+// The longest text that counts as a label; a longer one is a sentence.
+const LABEL_LENGTH = 40
+
+// What does not fit on the page as it is now.
+async function misfits(page: Page): Promise<string[]> {
+  return page.evaluate((labelLength) => {
+    // The lines a text takes: pieces whose middles are at one height.
+    const linesOf = (element: Element) => {
+      const range = document.createRange()
+      range.selectNodeContents(element)
+      const middles = [...range.getClientRects()]
+        .filter(({ width }) => width > 0)
+        .map(({ top, height }) => top + height / 2)
+        .toSorted((a, b) => a - b)
+      return middles.filter((middle, index) => middle - (middles[index - 1] ?? -Infinity) > 8)
+        .length
+    }
+    // What hides the text that runs out of it; a list that scrolls hides none.
+    const clipOf = (element: Element): Element | null => {
+      for (let each: Element | null = element; each !== null; each = each.parentElement) {
+        const { overflowX, display } = getComputedStyle(each)
+        if (overflowX === 'auto' || overflowX === 'scroll') return null
+        if (overflowX === 'hidden' && display !== 'inline') return each
+      }
+      return null
+    }
+    const found = new Set<string>()
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+    while (walker.nextNode()) {
+      const node = walker.currentNode
+      const text = node.textContent?.trim() ?? ''
+      let block = node.parentElement
+      if (text === '' || block?.checkVisibility() !== true) continue
+      if (block.closest('.sr-only') !== null) continue
+      const clip = clipOf(block)?.getBoundingClientRect()
+      if (clip !== undefined) {
+        for (const { index } of (node.textContent ?? '').matchAll(/\d/g)) {
+          const range = document.createRange()
+          // A tall digit's box may pass a tight line, so its middle decides downwards.
+          range.setStart(node, index)
+          range.setEnd(node, index + 1)
+          const { right, top, height } = range.getBoundingClientRect()
+          if (right > clip.right + 1 || top + height / 2 > clip.bottom)
+            found.add(`figure cut: ${text}`)
+        }
+      }
+      while (getComputedStyle(block).display === 'inline' && block.parentElement !== null) {
+        block = block.parentElement
+      }
+      const whole = block.textContent.trim()
+      const isLabel = whole.length <= labelLength && block.tagName !== 'H1'
+      const isVerdict = block.closest('[data-verdict]') !== null
+      if ((isLabel || isVerdict) && linesOf(block) > 2) found.add(`over two lines: ${whole}`)
+    }
+    return [...found]
+  }, LABEL_LENGTH)
+}
+
+test('labels, verdicts and figures fit in English', async ({ page, viewport }) => {
+  test.skip(viewport?.width !== 360, 'only the narrowest device decides')
+  test.slow()
+  await trackReads(page)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Load sample data' }).click()
+  await expect(page.getByTestId('demo-notice')).toBeVisible()
+
+  const check = async (name: string) => {
+    await dataLoaded(page)
+    // Polled, since a figure is clipped while it rolls into place.
+    await expect.soft.poll(() => misfits(page), { message: name }).toEqual([])
+  }
+  // These need a row named in the address, so a link or a button opens them below.
+  const opened = ['past-workout', 'plan', 'exercise-progress', 'workout-session', 'workout-summary']
+  for (const { name, path } of pages) {
+    if (path.startsWith('/dev/') || opened.includes(name)) continue
+    await page.goto(path)
+    await check(name)
+  }
+  for (const [name, from, href] of [
+    ['past-workout', '/workout/history', '/workout/past'],
+    ['plan', '/workout/plans', '/workout/plan#'],
+    ['exercise-progress', '/progress', '/progress/exercise'],
+  ] as const) {
+    await page.goto(from)
+    await page.locator(`a[href^="${href}"]`).first().click()
+    await expect(page).toHaveURL(new RegExp(href))
+    await check(name)
+  }
+
+  await page.goto('/workout')
+  await page.getByRole('button', { name: /^Start “/ }).click()
+  await expect(page).toHaveURL(/\/workout\/session/)
+  await check('workout-session')
+  await page.getByRole('button', { name: 'Complete set 1', exact: true }).first().click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Start next set' }).click()
+  await page.getByRole('button', { name: 'Finish workout' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Finish', exact: true }).click()
+  await expect(page).toHaveURL(/\/workout\/summary/)
+  await check('workout-summary')
+})

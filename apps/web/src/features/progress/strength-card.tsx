@@ -152,7 +152,7 @@ function LiftRow({ lift, data }: { lift: Lift; data: StrengthData }) {
         className="flex items-center justify-between gap-12 py-12"
       >
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-body font-semibold">{name}</span>
+          <span className="line-clamp-2 text-body font-semibold">{name}</span>
           <span className="text-label text-ink-2">{t(`measure.${measure}`)}</span>
         </span>
         {points.length > 1 && (
