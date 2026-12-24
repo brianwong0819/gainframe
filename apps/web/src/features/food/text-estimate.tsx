@@ -21,7 +21,8 @@ import { useHydrated } from '@/ui/use-hydrated'
 
 import { pendingText, setPendingText } from './describe'
 import { LogDayNote, useLogDay } from './log-day'
-import { EstimateConfirm, type EstimateRow, toRows } from './estimate-confirm'
+import { EstimateConfirm } from './estimate-confirm'
+import { type AddedRow, addedRows, type EstimateRow, toRows } from './estimate-rows'
 import { type EstimateProblem, problemOf } from './estimate-error'
 import { ProblemNotice } from './estimate-problem'
 import { EstimateSkeleton } from './photo-estimate'
@@ -43,6 +44,8 @@ interface Request {
   run: number
   text: string
   answers: TextAnswer[]
+  // Foods the user had added to the estimate this one replaces.
+  added: AddedRow[]
 }
 
 async function estimate(request: Request, locale: 'zh' | 'en'): Promise<Phase> {
@@ -59,7 +62,7 @@ async function estimate(request: Request, locale: 'zh' | 'en'): Promise<Phase> {
       dishName: response.dishName,
       questions: response.questions,
       assumptions: response.assumptions,
-      items: toRows(response.items),
+      items: [...toRows(response.items), ...request.added],
     }
   } catch (error) {
     return { kind: 'problem', problem: problemOf(error) }
@@ -105,9 +108,9 @@ export function TextEstimate() {
     }
   }, [request, locale])
 
-  const send = (description: string, answers: TextAnswer[]) => {
+  const send = (description: string, answers: TextAnswer[], added: AddedRow[]) => {
     setPicked(new Map())
-    setRequest((current) => ({ run: (current?.run ?? 0) + 1, text: description, answers }))
+    setRequest((current) => ({ run: (current?.run ?? 0) + 1, text: description, answers, added }))
   }
   const description = text.trim()
   const canEstimate = description !== '' && phase?.kind !== 'estimating'
@@ -121,21 +124,22 @@ export function TextEstimate() {
   const showEstimate =
     phase === null || (phase.kind === 'problem' && !retryable) || request?.text !== description
   const submit = () => {
-    if (canEstimate) send(description, [])
+    // The same description sent again keeps the foods added to its estimate.
+    if (canEstimate) send(description, [], request?.text === description ? request.added : [])
   }
 
   const retry = retryable && (
     <Button
       kind="main"
       onClick={() => {
-        send(request.text, request.answers)
+        send(request.text, request.answers, request.added)
       }}
     >
       {tEstimate('retry')}
     </Button>
   )
 
-  const questionsCard = (questions: readonly TextQuestion[]) =>
+  const questionsCard = (questions: readonly TextQuestion[], items: readonly EstimateRow[]) =>
     questions.length > 0 && (
       <section className="flex flex-col gap-16 rounded-group bg-surface p-16">
         <div className="flex flex-col gap-4">
@@ -177,6 +181,7 @@ export function TextEstimate() {
                 const answer = picked.get(index)
                 return answer === undefined ? [] : [{ question: question.question, answer }]
               }),
+              addedRows(items),
             )
           }}
         >
@@ -260,7 +265,7 @@ export function TextEstimate() {
                   {t('assumed', { assumptions: phase.assumptions })}
                 </p>
               )}
-              {questionsCard(phase.questions)}
+              {questionsCard(phase.questions, phase.items)}
             </>
           }
         />

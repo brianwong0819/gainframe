@@ -903,6 +903,8 @@
     "photoTip": "Shoot the whole plate in good light, with the cutlery in view, for a closer estimate.",
     "wait": "Estimating, usually 3 to 8 seconds. The photo is only used for this estimate.",
     "itemCount": "{count, plural, one {# item} other {# items}}",
+    "addFood": "Add a food",
+    "addFoodHint": "Search for what is missing; one tap adds it to this meal.",
     "protein": "{value} g protein",
     "kcal": "{value} kcal",
     "reaches": "After logging, {past, select, true {protein on {day}} other {today's protein}} is {value} / {target} g, on target.",
@@ -1004,7 +1006,7 @@
     "issueNote": {
       "dark": "The photo is dark, so check the foods below.",
       "blurry": "The photo is blurry, so check the foods below.",
-      "cut_off": "Part of the meal is out of frame; add anything missing by hand."
+      "cut_off": "Part of the meal is out of frame; add anything missing below."
     },
     "confidence": {
       "high": "High",

@@ -6,6 +6,7 @@ import { useState } from 'react'
 
 import { Button } from '@/ui/button'
 import { Pressable } from '@/ui/pressable'
+import { SearchField } from '@/ui/search-field'
 import { Sheet } from '@/ui/sheet'
 import { Switch } from '@/ui/switch'
 
@@ -90,17 +91,11 @@ export function CorrectionSheet({
               <div className="flex flex-wrap gap-8">{shown.alternatives.map(pill)}</div>
             </section>
           )}
-          <input
-            type="search"
+          <SearchField
             value={query}
-            enterKeyHint="search"
-            autoComplete="off"
-            aria-label={t('somethingElse')}
-            placeholder={t('somethingElse')}
-            onChange={(event) => {
-              setQuery(event.target.value)
-            }}
-            className="w-full rounded-ctl bg-sunk px-16 py-12 text-input text-ink placeholder:text-ink-3"
+            onChange={setQuery}
+            label={t('somethingElse')}
+            ground="bg-sunk"
           />
           {(matches.length > 0 || nameOnly !== null) && (
             <div className="flex flex-wrap gap-8">

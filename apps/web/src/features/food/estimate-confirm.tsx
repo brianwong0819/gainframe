@@ -2,20 +2,17 @@
 
 import {
   currentEntryId,
-  type FoodEstimateItem,
   foodLibrary,
   type FoodTableEntry,
   type LocalDate,
   mealTimeOn,
   type MealType,
   type OilSauce,
-  oilSauceKcal,
   oilSauceSchema,
   portionGrams,
   type PortionSize,
   proteinReached,
   scalePortion,
-  spreadKcal,
   toLocalDate,
 } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
@@ -33,24 +30,21 @@ import { Pressable } from '@/ui/pressable'
 import { Stepper } from '@/ui/stepper'
 import { useOpenPage } from '@/ui/use-open-page'
 
+import { AddFoodSheet } from './add-food-sheet'
 import { AiConfidence } from './ai-confidence'
 import { formatShortDay } from '../history/dates'
 import { type Correction, CorrectionSheet, type ItemToCorrect } from './correction-sheet'
+import {
+  type EstimatedRow,
+  type EstimateRow,
+  mealItemsOf,
+  oilKcalOf,
+  totalsOf,
+} from './estimate-rows'
 import { loadFoodTable } from './food-table'
 import { dayHash } from './log-day'
 import { GRAM_STEP, parseGrams } from './grams'
 import { reestimateByName, type Refigured } from './reestimate'
-
-// An estimated item as the user has checked it: `remember` is set when its
-// name was corrected with "remember this correction" on; `refigure` follows
-// the estimate again of an item renamed to a food the library does not have.
-export type EstimateRow = FoodEstimateItem & {
-  remember: boolean
-  refigure: 'pending' | 'done' | 'failed' | null
-}
-
-export const toRows = (items: readonly FoodEstimateItem[]): EstimateRow[] =>
-  items.map((item) => ({ ...item, remember: false, refigure: null }))
 
 const portionSizes: readonly PortionSize[] = ['small', 'regular', 'large']
 
@@ -72,11 +66,25 @@ function Pencil() {
   )
 }
 
+function Plus() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden
+      className="size-20 shrink-0 fill-none stroke-current"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+    >
+      <path d="M6 12h12M12 6v12" />
+    </svg>
+  )
+}
+
 // The confirm part of a photo or text estimate ("Confirm screen" in
 // docs/design/food.md): the totals and their effect on today's protein, each
 // item with its AI tag and confidence, a name to correct, portion sizes when
 // the model is unsure and a gram stepper, the oil and sauce row, and the docked
-// save. Every item is logged as source `ai` with the model's output in `aiRaw`.
+// save. A row under the items adds a food the estimate missed (M3-17).
 export function EstimateConfirm({
   dishName,
   items,
@@ -113,6 +121,7 @@ export function EstimateConfirm({
   const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 })
   const [oilSauce, setOilSauce] = useState<OilSauce>('usual')
   const [correcting, setCorrecting] = useState<{ index: number; item: ItemToCorrect } | null>(null)
+  const [adding, setAdding] = useState(false)
   const [saving, setSaving] = useState(false)
   const [table, setTable] = useState<readonly FoodTableEntry[] | null>(null)
   // The rows and their setter as last rendered, for an estimate that answers
@@ -145,16 +154,14 @@ export function EstimateConfirm({
   const byEntry = new Map(
     library.flatMap((food) => (food.tableId === null ? [] : [[food.tableId, food] as const])),
   )
-  const entryOf = (item: EstimateRow) =>
+  const entryOf = (item: EstimatedRow) =>
     item.entryId === null ? undefined : byEntry.get(currentEntryId(item.entryId))
-  const nameOf = (item: EstimateRow) => entryOf(item)?.name ?? item.name
-  const oilKcal = oilSauceKcal(items, oilSauce)
-  // The figures as logged: the oil and sauce energy spread over the items.
-  const logged = spreadKcal(items, oilKcal)
-  const totals = logged.reduce(
-    (sum, item) => ({ proteinG: sum.proteinG + item.proteinG, kcal: sum.kcal + item.kcal }),
-    { proteinG: 0, kcal: 0 },
-  )
+  const nameOf = (item: EstimateRow) =>
+    (item.kind === 'estimated' ? entryOf(item)?.name : undefined) ?? item.name
+  const oilKcal = oilKcalOf(items, oilSauce)
+  const hasEstimated = items.some((item) => item.kind === 'estimated')
+  const logged = mealItemsOf(items, { oilSauce, assumptions, nameOf })
+  const totals = totalsOf(logged)
   const setGrams = (index: number, grams: number) => {
     onItemsChange(
       items.map((item, i) => (i === index ? { ...item, ...scalePortion(item, grams) } : item)),
@@ -163,11 +170,16 @@ export function EstimateConfirm({
 
   // Applies a renamed item's new figures, at the grams it has by then; a row
   // removed or renamed again in the meantime is left alone.
-  const refigure = (row: EstimateRow, figures: Refigured | null) => {
+  const refigure = (row: EstimatedRow, figures: Refigured | null) => {
     const current = latest.current
     current.onItemsChange(
       current.items.map((item) => {
-        if (item.raw !== row.raw || item.name !== row.name || item.refigure !== 'pending') {
+        if (
+          item.kind !== 'estimated' ||
+          item.raw !== row.raw ||
+          item.name !== row.name ||
+          item.refigure !== 'pending'
+        ) {
           return item
         }
         if (figures === null) return { ...item, refigure: 'failed' }
@@ -184,9 +196,9 @@ export function EstimateConfirm({
   const correct = (index: number, correction: Correction, remember: boolean) => {
     onItemsChange(
       items.map((item, i) => {
-        if (i !== index) return item
+        if (i !== index || item.kind !== 'estimated') return item
         if (correction.kind === 'name') {
-          const renamed: EstimateRow = {
+          const renamed: EstimatedRow = {
             ...item,
             name: correction.name,
             entryId: null,
@@ -215,7 +227,7 @@ export function EstimateConfirm({
     )
     setCorrecting(null)
   }
-  const openCorrection = (index: number, item: EstimateRow) => {
+  const openCorrection = (index: number, item: EstimatedRow) => {
     setCorrecting({
       index,
       item: {
@@ -247,22 +259,9 @@ export function EstimateConfirm({
             : started,
       timeZone: deviceTimeZone(),
       mealType,
-      name: dishName,
-      items: logged.map((item) => ({
-        name: nameOf(item),
-        grams: item.grams,
-        proteinG: item.proteinG,
-        kcal: item.kcal,
-        source: 'ai',
-        // JSON has no undefined: an item from before vision v5 stores a null label.
-        aiRaw: {
-          ...item.raw,
-          label: item.raw.label ?? null,
-          remember: item.remember,
-          oilSauce,
-          assumptions,
-        },
-      })),
+      // The dish the model named, unless nothing of it is left.
+      name: hasEstimated ? dishName : null,
+      items: logged,
       ...(kept === undefined ? {} : { pendingPhotoId: kept.id }),
     })
     openPage(`/food${dayHash(mealDay < nowDay ? mealDay : null)}`)
@@ -272,7 +271,7 @@ export function EstimateConfirm({
   const pastDay = mealDay < today
   const reachesTarget = (targetG: number) =>
     pastDay ? proteinReached(afterToday, targetG) : afterToday >= targetG
-  const refiguring = items.some((item) => item.refigure === 'pending')
+  const refiguring = items.some((item) => item.kind === 'estimated' && item.refigure === 'pending')
 
   return (
     <>
@@ -316,21 +315,29 @@ export function EstimateConfirm({
       <ul className="flex flex-col divide-y divide-line rounded-group bg-surface px-16">
         {items.map((item, index) => {
           const name = nameOf(item)
+          const estimate = item.kind === 'estimated' ? item : null
           return (
-            <li key={`${String(index)} ${item.raw.seen}`} className="flex flex-col gap-8 py-12">
+            <li
+              key={`${String(index)} ${estimate?.raw.seen ?? name}`}
+              className="flex flex-col gap-8 py-12"
+            >
               <div className="flex items-start justify-between gap-12">
                 <span className="flex min-w-0 flex-col items-start">
-                  <Pressable
-                    aria-label={t('correct', { name })}
-                    onClick={() => {
-                      openCorrection(index, item)
-                    }}
-                    className="tap-area flex items-center gap-4 text-left text-body text-ink"
-                  >
-                    {name}
-                    <Pencil />
-                  </Pressable>
-                  {item.refigure === 'pending' ? (
+                  {estimate === null ? (
+                    <span className="text-body text-ink">{name}</span>
+                  ) : (
+                    <Pressable
+                      aria-label={t('correct', { name })}
+                      onClick={() => {
+                        openCorrection(index, estimate)
+                      }}
+                      className="tap-area flex items-center gap-4 text-left text-body text-ink"
+                    >
+                      {name}
+                      <Pencil />
+                    </Pressable>
+                  )}
+                  {estimate?.refigure === 'pending' ? (
                     <span role="status" className="text-label text-ink-3">
                       {t('reestimating')}
                     </span>
@@ -341,16 +348,16 @@ export function EstimateConfirm({
                       </span>
                       {' · '}
                       {t('kcal', { value: whole.format(item.kcal) })}
-                      {item.nutrients === 'model' && ` · ${t('modelFigures')}`}
-                      {item.nutrients === 'label' && ` · ${t('labelFigures')}`}
+                      {estimate?.nutrients === 'model' && ` · ${t('modelFigures')}`}
+                      {estimate?.nutrients === 'label' && ` · ${t('labelFigures')}`}
                     </span>
                   )}
-                  {(item.refigure === 'done' || item.refigure === 'failed') && (
+                  {(estimate?.refigure === 'done' || estimate?.refigure === 'failed') && (
                     <span className="text-label text-ink-3">
-                      {t(item.refigure === 'done' ? 'reestimated' : 'reestimateFailed')}
+                      {t(estimate.refigure === 'done' ? 'reestimated' : 'reestimateFailed')}
                     </span>
                   )}
-                  <AiConfidence confidence={item.confidence} />
+                  {estimate !== null && <AiConfidence confidence={estimate.confidence} />}
                 </span>
                 <Pressable
                   aria-label={t('remove', { name })}
@@ -362,7 +369,7 @@ export function EstimateConfirm({
                   {t('removeShort')}
                 </Pressable>
               </div>
-              {item.confidence === 'low' && (
+              {estimate?.confidence === 'low' && (
                 <div
                   role="group"
                   aria-label={t('portionSize', { name })}
@@ -370,7 +377,7 @@ export function EstimateConfirm({
                 >
                   {portionSizes.map((size) => {
                     const grams = portionGrams(
-                      entryOf(item)?.servings[0]?.grams ?? item.raw.grams,
+                      entryOf(estimate)?.servings[0]?.grams ?? estimate.raw.grams,
                       size,
                     )
                     return (
@@ -411,7 +418,18 @@ export function EstimateConfirm({
             </li>
           )
         })}
-        {items.length > 0 && (
+        <li>
+          <Pressable
+            onClick={() => {
+              setAdding(true)
+            }}
+            className="flex w-full items-center gap-8 py-12 text-left text-body text-ink-2"
+          >
+            <Plus />
+            {t('addFood')}
+          </Pressable>
+        </li>
+        {hasEstimated && (
           <li className="flex flex-col gap-8 py-12">
             <ChoiceGroup
               label={t('oilSauce')}
@@ -439,6 +457,19 @@ export function EstimateConfirm({
         }}
         onSave={(correction, remember) => {
           if (correcting !== null) correct(correcting.index, correction, remember)
+        }}
+      />
+      <AddFoodSheet
+        open={adding}
+        library={library}
+        tableLoaded={table !== null}
+        listed={items.map(nameOf)}
+        onClose={() => {
+          setAdding(false)
+        }}
+        onAdd={(food, source) => {
+          setAdding(false)
+          onItemsChange([...items, { ...food, kind: 'added', source }])
         }}
       />
       <div className="screen-dock flex">

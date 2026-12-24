@@ -903,6 +903,8 @@
     "photoTip": "拍整盘，光线亮一点，最好把餐具也拍进去，估算会更准。",
     "wait": "正在估算，通常要 3 到 8 秒。照片只用于这次估算。",
     "itemCount": "{count} 样",
+    "addFood": "加一样食物",
+    "addFoodHint": "搜索漏掉的食物，点一下就加进这餐。",
     "protein": "蛋白质 {value} g",
     "kcal": "{value} kcal",
     "reaches": "记入后{past, select, true {{day}的} other {今天}}蛋白质 {value} / {target} g，达标",
@@ -1004,7 +1006,7 @@
     "issueNote": {
       "dark": "照片偏暗，请核对下面的食物。",
       "blurry": "照片有点模糊，请核对下面的食物。",
-      "cut_off": "有部分食物没拍进去，缺的请手动补上。"
+      "cut_off": "有部分食物没拍进去，缺的可以在下面加上。"
     },
     "confidence": {
       "high": "高",

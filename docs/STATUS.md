@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M9 is built, M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** none. M7-29 is built; the next one is M3-17, the third of "Next batch" in [ROADMAP.md](ROADMAP.md) (planned at the review of 2026-12-24 after M7-28).
-- **Last updated:** 2026-12-24 (M7-29)
+- **Current task:** none. M3-17 is built; the next one is M2-13, the fourth of "Next batch" in [ROADMAP.md](ROADMAP.md) (planned at the review of 2026-12-24 after M7-28).
+- **Last updated:** 2026-12-24 (M3-17)
 
 ## Now
 
@@ -56,5 +56,4 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 - Wide layout (M4-05): from 768 to 1023 px (an iPad in portrait) the phone layout stretches to the full width. If reviewers use tablets in portrait, cap the one-column pages at `--measure` there too.
 - `theme-color` and the splash screens follow the system colour scheme, not a theme forced with `data-theme`; revisit if Settings adds a theme switch.
 - TypeScript is pinned to 6.0 because `typescript-eslint` 8.77 supports `<6.1`; move to TypeScript 7 once it does. `eslint-config-next` bundles plugins whose peer ranges stop at ESLint 9, so `pnpm install` prints a peer warning; lint runs clean. Re-check on each Next upgrade.
-- The two search fields (library page, exercise picker) repeat the same input markup with different backgrounds. Extract a `SearchField` in `src/ui` if a third one appears (M3-02 frequent foods).
 - The health response shape is declared in `apps/api`, not as a schema in `packages/shared`; move it there when the web app first consumes an API response.

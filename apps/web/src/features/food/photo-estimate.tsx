@@ -24,7 +24,8 @@ import { Button, ButtonLink, buttonClass } from '@/ui/button'
 import { useIdFromHash } from '@/ui/use-id-from-hash'
 import { useOpenPage } from '@/ui/use-open-page'
 
-import { EstimateConfirm, type EstimateRow, toRows } from './estimate-confirm'
+import { EstimateConfirm } from './estimate-confirm'
+import { estimatedRows, type EstimateRow, toRows } from './estimate-rows'
 import { type EstimateProblem, problemOf } from './estimate-error'
 import { ProblemNotice } from './estimate-problem'
 import { type EncodedPhoto, encodePhoto, pendingPhoto, setPendingPhoto } from './photo'
@@ -356,7 +357,7 @@ function PhotoEstimateView({
         )}
         <span className="layer-opaque absolute top-8 left-8 flex items-center gap-8 rounded-full bg-surface px-8 text-label text-ink">
           <span className="text-accent">{t('aiTag')}</span>
-          {phase.kind === 'ready' && t('itemCount', { count: phase.items.length })}
+          {phase.kind === 'ready' && t('itemCount', { count: estimatedRows(phase.items).length })}
         </span>
       </div>
       <ChoiceGroup

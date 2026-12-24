@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 
 import { dataLoaded, trackReads } from './loaded.ts'
+import { keepEstimatedPhoto } from './seed.ts'
 
 // "Page layout" in docs/design-system.md, measured on the pages as drawn with
 // the sample's eight weeks: written rules that nothing measured had drifted
@@ -198,6 +199,18 @@ test('the workout in progress and the sheets keep them too', async ({ page }) =>
   await inSheet('/workout/templates', /^上下肢四分化/)
   await inSheet('/workout/exercises', '新建')
   await inSheet('/workout/exercises', /^杠铃卧推/)
+
+  // The confirm screen of an estimate, reached from a kept photo.
+  await page.goto('/food')
+  await keepEstimatedPhoto(page, new Date())
+  await page.getByRole('link', { name: /估算好了，点开确认/ }).click()
+  const addFood = page.getByRole('button', { name: '加一样食物' })
+  await expect(addFood).toBeVisible()
+  await check('the confirm screen')
+  await addFood.click()
+  await opened()
+  await expect(sheet.getByRole('listitem').first()).toBeVisible()
+  await check('adding a food to an estimate')
 
   await page.goto('/workout')
   await page.getByRole('button', { name: /^开始/ }).click()

@@ -189,3 +189,68 @@ export async function putFlatBulk(page: Page, now: number) {
   }
   await put(page, { profiles, bodyMetrics, meals, mealItems })
 }
+
+// A PNG small enough to write out, standing in for a meal photo.
+export const mealPhoto = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAGCAIAAABxZ0isAAAAEUlEQVR4nGM40ROAFTEMpAQAKq9OwUUQEEcAAAAASUVORK5CYII=',
+  'base64',
+)
+
+// Stores a photo kept while offline whose estimate has arrived.
+export async function keepEstimatedPhoto(page: Page, takenAt: Date) {
+  await page.evaluate(
+    ({ base64, taken }) =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open('gainframe')
+        open.onerror = () => {
+          reject(new Error('IndexedDB did not open'))
+        }
+        open.onsuccess = () => {
+          const takenAt = new Date(taken)
+          const pad = (value: number) => String(value).padStart(2, '0')
+          const localDate = `${String(takenAt.getFullYear())}-${pad(takenAt.getMonth() + 1)}-${pad(takenAt.getDate())}`
+          const item = {
+            name: 'Nasi lemak',
+            entryId: null,
+            grams: 300,
+            proteinG: 18,
+            kcal: 640,
+            nutrients: 'model',
+            confidence: 'medium',
+            alternativeIds: [],
+            raw: {
+              seen: 'nasi lemak with egg',
+              entryId: null,
+              grams: 300,
+              confidence: 'medium',
+              alternativeIds: [],
+              proteinPer100G: 6,
+              kcalPer100G: 213,
+            },
+          }
+          const transaction = open.result.transaction('pendingPhotos', 'readwrite')
+          transaction.objectStore('pendingPhotos').put({
+            id: '01960000-0000-7000-8000-0000000000aa',
+            takenAt: takenAt.toISOString(),
+            localDate,
+            mealType: 'dinner',
+            photo: { type: 'image/png', base64 },
+            estimate: {
+              dishName: 'Nasi lemak',
+              photoIssue: null,
+              items: [item],
+              model: 'fake',
+              promptVersion: 2,
+            },
+            stoppedBy: null,
+          })
+          transaction.oncomplete = () => {
+            open.result.close()
+            resolve()
+          }
+        }
+      }),
+    { base64: mealPhoto.toString('base64'), taken: takenAt.toISOString() },
+  )
+  await page.reload()
+}
