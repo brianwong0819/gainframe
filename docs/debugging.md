@@ -4,7 +4,7 @@ From "something broke" to the log line that explains it. The design behind it is
 
 ## 1. Get the evidence
 
-- **On the phone.** Settings → Diagnostics → "复制错误报告" copies every recorded error with its time, page, release and, for a failed request, the status and `x-request-id`. The request ID is the key to step 3.
+- **On the phone.** Settings → Diagnostics → "复制 / Copy" copies every recorded error with its time, page, release and, for a failed request, the status and `x-request-id`. The request ID is the key to step 3.
 - **From an alarm email.** The subject names the alarm (table below) and the environment (`gainframe-dev-…` or `gainframe-prod-…`). An alarm sends a second email when it returns to OK.
 
 | Alarm | Means | Look at |

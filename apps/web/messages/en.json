@@ -377,7 +377,7 @@
     "close": "Close",
     "calculate": "Work it out for me",
     "calculateHint": "Estimate from height, weight, activity and goal",
-    "recalculateHint": "Estimate again from your last answers",
+    "recalculateHint": "Your details: {sex} · born {birthYear} · {height} cm. Change them here, or estimate again",
     "proteinMode": "Set protein as",
     "proteinModeOption": {
       "fixed": "g a day",
@@ -596,8 +596,12 @@
   },
   "settings": {
     "title": "Settings",
+    "profile": "Your details and targets",
+    "profileHint": "Sex, birth year, height, daily protein and energy",
+    "dataBackup": "Data and backup",
+    "dataBackupHint": "Export, import or clear your records",
     "diagnostics": "Diagnostics",
-    "diagnosticsHint": "Export and import records, error log, clear data",
+    "diagnosticsHint": "Version, storage on this device and error log",
     "weightSteps": "Weight steps",
     "weightStepsHint": "How much + and − add, and automatic weight increases",
     "account": "Sign in and back up",
@@ -702,18 +706,7 @@
     "exercises": "{count, plural, one {# custom exercise} other {# custom exercises}}",
     "ready": "Your account is ready"
   },
-  "diagnostics": {
-    "release": "Version",
-    "persisted": "Storage on this device",
-    "persistedYes": "Persistent",
-    "persistedNo": "Not persistent",
-    "persistedUnknown": "Unknown",
-    "persistedNoHint": "The system may clear data on this device when space runs low. Opening the app from the Home Screen asks again.",
-    "errors": "Recent errors ({count})",
-    "copy": "Copy",
-    "copied": "Copied",
-    "copyFailed": "Copy failed",
-    "noErrors": "No errors recorded.",
+  "dataBackup": {
     "backup": "Backup",
     "backupHint": "Your data is stored only on this device for now. Export every workout, plan and custom exercise as a JSON file and keep it in Files or on a computer.",
     "backupHintSignedIn": "Your records are backed up in your account. You can also export a JSON file with every workout, plan and custom exercise and keep it in the Files app or on a computer.",
@@ -744,9 +737,6 @@
     "clearAll": "Clear all data",
     "clearConfirm": "Tap again to clear",
     "clearFailed": "Clearing failed. Please try again.",
-    "outbox": "Waiting to upload (outbox)",
-    "lastSync": "Last successful sync",
-    "lastSyncNever": "Not yet",
     "clearDevice": "Clear this phone only",
     "clearDeviceHint": "Deletes every record and setting on this phone. They are all backed up in your account and download again after clearing.",
     "clearPendingTitle": "{count, plural, one {# change is not backed up} other {# changes are not backed up}}",
@@ -755,6 +745,22 @@
     "clearPendingConfirm": "{count, plural, one {Tap again to lose # change} other {Tap again to lose # changes}}",
     "backUpFirst": "Back up first",
     "backUpOffline": "Offline: backup starts once a connection returns."
+  },
+  "diagnostics": {
+    "release": "Version",
+    "persisted": "Storage on this device",
+    "persistedYes": "Persistent",
+    "persistedNo": "Not persistent",
+    "persistedUnknown": "Unknown",
+    "persistedNoHint": "The system may clear data on this device when space runs low. Opening the app from the Home Screen asks again.",
+    "errors": "Recent errors ({count})",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Copy failed",
+    "noErrors": "No errors recorded.",
+    "outbox": "Waiting to upload (outbox)",
+    "lastSync": "Last successful sync",
+    "lastSyncNever": "Not yet"
   },
   "update": {
     "title": "A new version is ready",
@@ -824,7 +830,7 @@
     "dismiss": "Don't remind me",
     "delete": "Delete account and all records",
     "deleteConfirm": "Tap again to delete for good",
-    "deleteBody": "This deletes the account and every workout, plan, meal and body record, in the cloud and on this phone. It cannot be undone; export from Diagnostics first if you need a copy.",
+    "deleteBody": "This deletes the account and every workout, plan, meal and body record, in the cloud and on this phone. It cannot be undone; export from Data and backup in Settings first if you need a copy.",
     "deleting": "Deleting…",
     "deleteOffline": "Deleting the account needs a connection.",
     "deleteFailed": "The account was not deleted; it and its records are still here. Check the connection and try again."
@@ -1035,7 +1041,7 @@
   },
   "calculator": {
     "back": "Daily targets",
-    "intro": "Answer a few questions for an estimate of daily energy and protein by the Mifflin-St Jeor equation. You can still adjust the result. Sex, birth year and height are used only for this.",
+    "intro": "Answer a few questions for an estimate of daily energy and protein by the Mifflin-St Jeor equation. You can still adjust the result. Sex, birth year and height are used only for this and for comparing your lifts with powerlifters.",
     "sex": "Sex",
     "sexOption": {
       "male": "Male",
@@ -1085,6 +1091,7 @@
     "howEnergy": "Energy = resting {resting} × activity {factor} {change} kcal",
     "howProtein": "Protein = weight {weight} kg × {perKg} g/kg",
     "apply": "Use these targets",
+    "saveDetails": "Save my details, keep the targets",
     "howEnergyBalance": "Energy = resting {resting} × activity {factor}",
     "restingFrom": "Resting energy from",
     "restingOption": {

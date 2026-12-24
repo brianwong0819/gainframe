@@ -121,7 +121,7 @@ test('text typed before the app has started stays in every prerendered field', a
 
 test('"从文件导入" asks for a file even when tapped as soon as it shows', async ({ page }) => {
   await delayScripts(page)
-  await page.goto('/settings/diagnostics', { waitUntil: 'commit' })
+  await page.goto('/settings/data', { waitUntil: 'commit' })
   const chooser = page.waitForEvent('filechooser')
   await page.getByRole('button', { name: '从文件导入' }).click()
   await chooser

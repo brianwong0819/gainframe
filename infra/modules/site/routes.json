@@ -17,6 +17,7 @@
     "/progress/weight",
     "/settings",
     "/settings/account",
+    "/settings/data",
     "/settings/diagnostics",
     "/settings/sign-in",
     "/settings/weight-steps",

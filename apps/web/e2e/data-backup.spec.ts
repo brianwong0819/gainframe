@@ -1,0 +1,171 @@
+import { readFile } from 'node:fs/promises'
+
+import { expect, test } from '@playwright/test'
+
+test.use({ locale: 'zh-CN' })
+
+// ROADMAP M7-20: the records and the personal details are found from Settings
+// by their plain names.
+test('Settings leads to the export and to the birth year', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'canShare', { value: undefined })
+  })
+  await page.goto('/')
+  await page.getByRole('link', { name: '设置' }).click()
+  await page.getByRole('link', { name: /^数据和备份/ }).click()
+  await expect(page).toHaveURL(/\/settings\/data\/?$/)
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: '导出全部数据（JSON）' }).click()
+  await download
+  await page.locator('[data-back-link]').click()
+  await expect(page).toHaveURL(/\/settings\/?$/)
+
+  const profile = page.getByRole('button', { name: /^个人资料和目标/ })
+  const sheet = page.getByRole('dialog', { name: '每日目标' })
+  const details = sheet.getByRole('button', { name: /^帮我算/ })
+  await profile.click()
+  await details.click()
+  // Without targets there is nothing to keep, so only the estimate is offered.
+  await expect(sheet.getByRole('button', { name: '用这个目标' })).toBeVisible()
+  await expect(sheet.getByRole('button', { name: '只存资料，目标不变' })).toHaveCount(0)
+  await sheet.getByRole('button', { name: '用这个目标' }).click()
+
+  // A target set by hand survives a corrected birth year.
+  const protein = sheet.getByRole('textbox', { name: '蛋白质目标（克）' })
+  await protein.fill('151')
+  await protein.press('Enter')
+  await expect(protein).toHaveValue('151')
+  await details.click()
+  const birthYear = sheet.getByRole('textbox', { name: '出生年份' })
+  await birthYear.fill('1998')
+  await birthYear.press('Enter')
+  await expect(birthYear).toHaveValue('1998')
+  await sheet.getByRole('button', { name: '只存资料，目标不变' }).click()
+  await expect(details).toContainText('1998 年生')
+  await expect(protein).toHaveValue('151')
+
+  await page.reload()
+  await profile.click()
+  await expect(details).toContainText('1998 年生')
+  await expect(protein).toHaveValue('151')
+})
+
+// ROADMAP M1-11: "Export all data (JSON)" as a backup. On the iPhone the file
+// goes to the share sheet; elsewhere it downloads.
+test('exports all data through the share sheet', async ({ page }) => {
+  await page.addInitScript(() => {
+    const shared: string[] = []
+    Object.defineProperty(window, '__shared', { value: shared })
+    Object.defineProperty(navigator, 'canShare', { value: () => true })
+    Object.defineProperty(navigator, 'share', {
+      value: async ({ files }: { files: File[] }) => {
+        for (const file of files) shared.push(`${file.name}\n${await file.text()}`)
+      },
+    })
+  })
+  await page.goto('/workout')
+  await page.getByRole('button', { name: '开始训练' }).click()
+  await expect(page).toHaveURL(/\/workout\/session\/?$/)
+
+  await page.goto('/settings/data')
+  await expect(page.getByTestId('export-counts')).toHaveText('1 次训练 · 0 个计划 · 0 个自定义动作')
+  await page.getByRole('button', { name: '导出全部数据（JSON）' }).click()
+  await expect
+    .poll(() => page.evaluate(() => Number(Reflect.get(Reflect.get(window, '__shared'), 'length'))))
+    .toBe(1)
+  const shared = await page.evaluate(() => String(Reflect.get(Reflect.get(window, '__shared'), 0)))
+  const [name = '', ...lines] = shared.split('\n')
+  expect(name).toMatch(/^gainframe-\d{4}-\d{2}-\d{2}\.json$/)
+  const data: unknown = JSON.parse(lines.join('\n'))
+  expect(data).toMatchObject({
+    format: 'gainframe-export',
+    formatVersion: 1,
+    release: 'local',
+    tables: { workouts: [{ endedAt: null }], plans: [], exercises: [] },
+  })
+})
+
+test('downloads the export where there is no share sheet', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'canShare', { value: undefined })
+  })
+  await page.goto('/settings/data')
+  await expect(page.getByTestId('export-counts')).toHaveText('0 次训练 · 0 个计划 · 0 个自定义动作')
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: '导出全部数据（JSON）' }).click()
+  const file = await download
+  expect(file.suggestedFilename()).toMatch(/^gainframe-\d{4}-\d{2}-\d{2}\.json$/)
+  const path = await file.path()
+  const data: unknown = JSON.parse(await readFile(path, 'utf8'))
+  expect(data).toMatchObject({ format: 'gainframe-export', tables: { workouts: [] } })
+})
+
+// "Clear all data" resets the device without reinstalling the Home Screen app:
+// two taps, then the app reopens at Today with empty tables.
+test('clears all data after a second tap and reopens at Today', async ({ page }) => {
+  await page.goto('/workout')
+  await page.getByRole('button', { name: '开始训练' }).click()
+  await expect(page).toHaveURL(/\/workout\/session\/?$/)
+
+  await page.goto('/settings/data')
+  await expect(page.getByTestId('export-counts')).toHaveText('1 次训练 · 0 个计划 · 0 个自定义动作')
+  await page.getByRole('button', { name: '清空全部数据' }).click()
+  await expect(page).toHaveURL(/\/settings\/data\/?$/)
+  await page.getByRole('button', { name: '再点一次确认清空' }).click()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByRole('heading', { name: '今天' })).toBeVisible()
+
+  await page.goto('/settings/data')
+  await expect(page.getByTestId('export-counts')).toHaveText('0 次训练 · 0 个计划 · 0 个自定义动作')
+})
+
+// "Import from a file" reads an export back, for moving the records to another
+// environment or phone. The sheet summarises the file before anything changes.
+test('imports an exported file after showing what it holds', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'canShare', { value: undefined })
+  })
+  await page.goto('/workout')
+  await page.getByRole('button', { name: '开始训练' }).click()
+  await expect(page).toHaveURL(/\/workout\/session\/?$/)
+
+  await page.goto('/settings/data')
+  await expect(page.getByTestId('export-counts')).toHaveText('1 次训练 · 0 个计划 · 0 个自定义动作')
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: '导出全部数据（JSON）' }).click()
+  const exported = await (await download).path()
+  await page.getByRole('button', { name: '清空全部数据' }).click()
+  await page.getByRole('button', { name: '再点一次确认清空' }).click()
+  await expect(page).toHaveURL(/\/$/)
+
+  await page.goto('/settings/data')
+  await expect(page.getByTestId('export-counts')).toHaveText('0 次训练 · 0 个计划 · 0 个自定义动作')
+  await page.getByTestId('import-file').setInputFiles(exported)
+  const sheet = page.getByRole('dialog', { name: '从文件导入' })
+  await expect(sheet.getByTestId('import-counts')).toHaveText(
+    '1 次训练 · 0 个计划 · 0 个自定义动作 · 0 餐 · 0 次体重',
+  )
+  await sheet.getByRole('button', { name: /^导入 \d+ 条记录$/ }).click()
+  await expect(sheet.getByTestId('import-result')).toHaveText(/^已导入 \d+ 条记录$/)
+  await expect(sheet.getByText('目前只在这台手机上。登录后就能备份。')).toBeVisible()
+  await sheet.getByRole('button', { name: '关闭' }).last().click()
+  await expect(sheet).toBeHidden()
+  await expect(page.getByTestId('export-counts')).toHaveText('1 次训练 · 0 个计划 · 0 个自定义动作')
+
+  await page.getByTestId('import-file').setInputFiles(exported)
+  await expect(sheet.getByText('文件里的记录这台手机上都已经有了。')).toBeVisible()
+})
+
+test('refuses a file that is not an export and writes nothing', async ({ page }) => {
+  await page.goto('/settings/data')
+  await page.getByTestId('import-file').setInputFiles({
+    name: 'notes.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from('{"hello":"world"}'),
+  })
+  const sheet = page.getByRole('dialog', { name: '从文件导入' })
+  await expect(sheet.getByText('这不是积肌导出的文件。', { exact: false })).toBeVisible()
+  await expect(sheet.getByRole('button', { name: '选择其他文件' })).toBeVisible()
+  await sheet.getByRole('button', { name: '关闭' }).click()
+  await expect(sheet).toBeHidden()
+})

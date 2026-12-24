@@ -80,8 +80,9 @@ function NumberField({
 
 // The target calculator (M4-01, moved forward on 2026-11-23): a few answers
 // and a phase give protein and energy targets, shown with how they were
-// reached. Nothing is saved until "Use these targets"; the steppers of the
-// targets sheet can change the result afterwards. With a body fat reading in
+// reached. Nothing is saved until "Use these targets", or, once targets
+// exist, "Save my details", which leaves them alone (M7-20); the steppers of
+// the targets sheet can change the result afterwards. With a body fat reading in
 // the weigh-ins, resting energy can come from lean mass (Katch-McArdle)
 // instead; height and age stay the default, as home scales read body fat
 // loosely. Once the app knows the user's maintenance energy from their own
@@ -95,6 +96,7 @@ export function TargetCalculator({
   year,
   onBack,
   onApply,
+  onSaveDetails,
 }: {
   initial: CalculatorAnswers
   bodyFat: { pct: number; date: string } | null
@@ -105,6 +107,8 @@ export function TargetCalculator({
     answers: CalculatorAnswers,
     targets: { proteinG: number; proteinGPerKg: number; kcal: number },
   ) => void
+  /** Null before there are targets to keep. */
+  onSaveDetails: ((answers: CalculatorAnswers) => void) | null
 }) {
   const t = useTranslations('calculator')
   const locale = useLocale()
@@ -295,6 +299,16 @@ export function TargetCalculator({
       >
         {t('apply')}
       </Pressable>
+      {onSaveDetails !== null && (
+        <Pressable
+          onClick={() => {
+            onSaveDetails(answers)
+          }}
+          className="rounded-full bg-sunk px-16 py-12 text-body font-semibold text-ink"
+        >
+          {t('saveDetails')}
+        </Pressable>
+      )}
     </div>
   )
 }

@@ -19,7 +19,7 @@ import { Pressable } from '@/ui/pressable'
 // ("Accounts and backup"). Changes not yet backed up are named first, with a
 // way to back them up, and clearing them takes two taps; it is never refused.
 export function ClearData() {
-  const t = useTranslations('diagnostics')
+  const t = useTranslations('dataBackup')
   const backup = useBackup()
   const online = useOnline()
   const [failed, setFailed] = useState(false)

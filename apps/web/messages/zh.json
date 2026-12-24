@@ -377,7 +377,7 @@
     "close": "关闭",
     "calculate": "帮我算",
     "calculateHint": "按身高、体重、活动量和目标估算",
-    "recalculateHint": "按你上次的回答重新估算",
+    "recalculateHint": "你的资料：{sex} · {birthYear} 年生 · {height} cm。在这里改，或重新估算",
     "proteinMode": "蛋白质目标的设法",
     "proteinModeOption": {
       "fixed": "克/天",
@@ -596,8 +596,12 @@
   },
   "settings": {
     "title": "设置",
+    "profile": "个人资料和目标",
+    "profileHint": "性别、出生年、身高，每天的蛋白质和热量",
+    "dataBackup": "数据和备份",
+    "dataBackupHint": "导出、导入或清空你的记录",
     "diagnostics": "诊断",
-    "diagnosticsHint": "导出和导入记录、错误记录、清空数据",
+    "diagnosticsHint": "版本、本机存储和错误记录",
     "weightSteps": "每次加多少",
     "weightStepsHint": "加减的重量，和要不要自动加重量",
     "account": "登录并备份",
@@ -702,18 +706,7 @@
     "exercises": "{count} 个自定义动作",
     "ready": "账号已经准备好"
   },
-  "diagnostics": {
-    "release": "版本",
-    "persisted": "本机存储",
-    "persistedYes": "已持久保存",
-    "persistedNo": "未持久保存",
-    "persistedUnknown": "无法确认",
-    "persistedNoHint": "空间不足时系统可能清除本机数据。从主屏幕打开 App 会再次申请。",
-    "errors": "最近错误（{count}）",
-    "copy": "复制",
-    "copied": "已复制",
-    "copyFailed": "复制失败",
-    "noErrors": "没有错误记录。",
+  "dataBackup": {
     "backup": "备份",
     "backupHint": "数据目前只保存在这台设备上。导出一个包含全部训练、计划和自定义动作的 JSON 文件，存到「文件」App 或电脑里。",
     "backupHintSignedIn": "记录已备份在账号里。也可以另外导出一个包含全部训练、计划和自定义动作的 JSON 文件，存到「文件」App 或电脑里。",
@@ -744,9 +737,6 @@
     "clearAll": "清空全部数据",
     "clearConfirm": "再点一次确认清空",
     "clearFailed": "清空失败，请再试一次。",
-    "outbox": "等待上传（outbox）",
-    "lastSync": "上次同步成功",
-    "lastSyncNever": "还没有",
     "clearDevice": "只清空这台手机",
     "clearDeviceHint": "删除这台手机上的全部记录和设置。它们都已备份在账号里，清空后会自动下载回来。",
     "clearPendingTitle": "还有 {count} 条改动没备份",
@@ -755,6 +745,22 @@
     "clearPendingConfirm": "再点一次，确认丢掉 {count} 条",
     "backUpFirst": "先备份",
     "backUpOffline": "现在离线，联网后才能备份。"
+  },
+  "diagnostics": {
+    "release": "版本",
+    "persisted": "本机存储",
+    "persistedYes": "已持久保存",
+    "persistedNo": "未持久保存",
+    "persistedUnknown": "无法确认",
+    "persistedNoHint": "空间不足时系统可能清除本机数据。从主屏幕打开 App 会再次申请。",
+    "errors": "最近错误（{count}）",
+    "copy": "复制",
+    "copied": "已复制",
+    "copyFailed": "复制失败",
+    "noErrors": "没有错误记录。",
+    "outbox": "等待上传（outbox）",
+    "lastSync": "上次同步成功",
+    "lastSyncNever": "还没有"
   },
   "update": {
     "title": "有新版本",
@@ -824,7 +830,7 @@
     "dismiss": "不再提醒",
     "delete": "删除账号和全部记录",
     "deleteConfirm": "再点一次，永久删除",
-    "deleteBody": "会永久删除账号，以及云端和这台手机上的所有训练、计划、饮食和身体记录。删除后无法恢复，需要的话先在诊断页导出。",
+    "deleteBody": "会永久删除账号，以及云端和这台手机上的所有训练、计划、饮食和身体记录。删除后无法恢复，需要的话先在「设置」的「数据和备份」里导出。",
     "deleting": "正在删除…",
     "deleteOffline": "删除账号需要网络。",
     "deleteFailed": "没删成，账号和记录都还在。请检查网络后再试。"
@@ -1035,7 +1041,7 @@
   },
   "calculator": {
     "back": "每日目标",
-    "intro": "回答几个问题，按 Mifflin-St Jeor 公式估算每天的热量和蛋白质。结果可以再手动调。性别、年份和身高只用来算这个。",
+    "intro": "回答几个问题，按 Mifflin-St Jeor 公式估算每天的热量和蛋白质。结果可以再手动调。性别、出生年份和身高只用来算这个，以及和力量举选手比。",
     "sex": "性别",
     "sexOption": {
       "male": "男",
@@ -1085,6 +1091,7 @@
     "howEnergy": "热量 = 基础代谢 {resting} × 活动系数 {factor} {change} kcal",
     "howProtein": "蛋白质 = 体重 {weight} kg × {perKg} g/kg",
     "apply": "用这个目标",
+    "saveDetails": "只存资料，目标不变",
     "howEnergyBalance": "热量 = 基础代谢 {resting} × 活动系数 {factor}",
     "restingFrom": "基础代谢的算法",
     "restingOption": {

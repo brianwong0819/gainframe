@@ -178,6 +178,52 @@ export interface CalculatorAnswers {
 }
 
 /**
+ * Saves the calculator's answers and leaves the targets as they are, for a
+ * detail to correct under targets set by hand. The weight is stored as a
+ * weigh-in only when it was changed. Does nothing before a profile exists.
+ */
+export async function saveDetails(
+  db: GainframeDb,
+  repos: Repositories,
+  values: {
+    details: Omit<CalculatorAnswers, 'weightKg'>
+    changedWeightKg: number | null
+    measuredAt: string
+    timeZone: string
+  },
+): Promise<void> {
+  const { details, changedWeightKg, measuredAt, timeZone } = values
+  await db.transaction('rw', db.profiles, db.bodyMetrics, db.outbox, async () => {
+    const profile = await currentProfile(db)
+    if (profile === undefined) return
+    await repos.profiles.update(profile.id, {
+      ...details,
+      ...energyTargetStamp(repos, profile, details),
+    })
+    if (changedWeightKg !== null) {
+      await createWeighIn(repos, changedWeightKg, measuredAt, timeZone)
+    }
+  })
+}
+
+function createWeighIn(
+  repos: Repositories,
+  weightKg: number,
+  measuredAt: string,
+  timeZone: string,
+) {
+  return repos.bodyMetrics.create({
+    measuredAt,
+    localDate: toLocalDate(measuredAt, timeZone),
+    weightKg,
+    bodyFatPct: null,
+    skeletalMuscleKg: null,
+    fatMassKg: null,
+    source: 'manual',
+  })
+}
+
+/**
  * Saves the calculator's answers and the targets it suggested in one
  * transaction: the profile's body fields and targets, and the weight as a
  * weigh-in (M4-02 starts its trend from it). The protein target keeps the
@@ -220,14 +266,6 @@ export async function applyEstimate(
     const localDate = toLocalDate(values.measuredAt, values.timeZone)
     const latest = await latestBodyMetric(db)
     if (latest?.localDate === localDate && latest.weightKg === weightKg) return
-    await repos.bodyMetrics.create({
-      measuredAt: values.measuredAt,
-      localDate,
-      weightKg,
-      bodyFatPct: null,
-      skeletalMuscleKg: null,
-      fatMassKg: null,
-      source: 'manual',
-    })
+    await createWeighIn(repos, weightKg, values.measuredAt, values.timeZone)
   })
 }

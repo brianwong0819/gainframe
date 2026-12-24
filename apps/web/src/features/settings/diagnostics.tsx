@@ -12,9 +12,6 @@ import { formatErrorReport } from '@/diagnostics/error-report'
 import { release } from '@/release'
 import { Pressable } from '@/ui/pressable'
 
-import { ClearData } from './clear-data'
-import { ExportData } from './export-data'
-
 const loadErrors = () => recentErrors(db)
 
 // How long "Copied" shows on the button before it reads "Copy" again.
@@ -30,8 +27,8 @@ function usePersisted(): boolean | null | undefined {
 }
 
 // What a developer needs from the phone without Web Inspector: the build, the
-// storage guarantee, a backup of the data, the errors recorded by
-// src/diagnostics and a reset of the device's data.
+// storage guarantee, what waits for backup and the errors recorded by
+// src/diagnostics.
 export function Diagnostics() {
   const t = useTranslations('diagnostics')
   const locale = useLocale()
@@ -129,8 +126,6 @@ export function Diagnostics() {
         </div>
       </dl>
 
-      <ExportData />
-
       <section className="flex flex-col gap-12">
         <div className="flex items-center justify-between gap-12">
           <h2 className="text-label text-ink-3">{t('errors', { count: errors?.length ?? 0 })}</h2>
@@ -160,8 +155,6 @@ export function Diagnostics() {
           </ol>
         )}
       </section>
-
-      <ClearData />
     </>
   )
 }
