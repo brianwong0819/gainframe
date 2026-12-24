@@ -111,24 +111,29 @@ export function TextEstimate() {
   }
   const description = text.trim()
   const canEstimate = description !== '' && phase?.kind !== 'estimating'
-  // The button is offered until the description has been estimated as typed.
-  const showEstimate = phase === null || phase.kind === 'problem' || request?.text !== description
+  // A failed call is sent again from the notice while the text is unchanged.
+  const retryable =
+    phase?.kind === 'problem' &&
+    (phase.problem === 'failed' || phase.problem === 'timeout' || phase.problem === 'offline') &&
+    request?.text === description
+  // The button is offered until the description has been estimated as typed,
+  // and never beside a retry that would do the same.
+  const showEstimate =
+    phase === null || (phase.kind === 'problem' && !retryable) || request?.text !== description
   const submit = () => {
     if (canEstimate) send(description, [])
   }
 
-  const problemAction = (problem: EstimateProblem) =>
-    (problem === 'failed' || problem === 'timeout' || problem === 'offline') &&
-    request !== null && (
-      <Button
-        kind="main"
-        onClick={() => {
-          send(request.text, request.answers)
-        }}
-      >
-        {tEstimate('retry')}
-      </Button>
-    )
+  const retry = retryable && (
+    <Button
+      kind="main"
+      onClick={() => {
+        send(request.text, request.answers)
+      }}
+    >
+      {tEstimate('retry')}
+    </Button>
+  )
 
   const questionsCard = (questions: readonly TextQuestion[]) =>
     questions.length > 0 && (
@@ -235,11 +240,7 @@ export function TextEstimate() {
         </>
       )}
       {phase?.kind === 'problem' && (
-        <ProblemNotice
-          problem={phase.problem}
-          action={problemAction(phase.problem)}
-          day={logDay ?? null}
-        />
+        <ProblemNotice problem={phase.problem} action={retry} day={logDay ?? null} />
       )}
       {phase?.kind === 'ready' && request !== null && (
         <EstimateConfirm

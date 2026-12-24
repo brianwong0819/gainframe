@@ -108,6 +108,13 @@ test('labels, verdicts and figures fit in English', async ({ page, viewport }) =
     await page.locator(`a[href^="${href}"]`).first().click()
     await expect(page).toHaveURL(new RegExp(href))
     await check(name)
+    if (name === 'plan') {
+      const title = page.getByRole('textbox', { name: 'Plan name' })
+      expect(
+        await title.evaluate((field) => field.scrollWidth - field.clientWidth),
+        'the plan title is cut',
+      ).toBe(0)
+    }
   }
 
   await page.goto('/workout')

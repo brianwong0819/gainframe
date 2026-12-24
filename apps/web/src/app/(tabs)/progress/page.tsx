@@ -17,7 +17,6 @@ import { StandingRows } from '@/features/standing/standing-rows'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { PageHeader } from '@/ui/page-header'
 import { SettleGate } from '@/ui/settle-gate'
-import { WideColumns } from '@/ui/wide-columns'
 
 // Progress ("Progress charts" in docs/design/progress.md): below Today, the
 // "Since day one" card (M7-09), then three headed parts (M7-18). Body: weight,
@@ -26,7 +25,8 @@ import { WideColumns } from '@/ui/wide-columns'
 // M8-04) and volume by muscle (M4-08). Food: protein and energy (M4-07). A
 // card of rows closes the page: the weekly reports (M5-08) and what the app has
 // learned (M9-01). The cards appear together once their reads have returned
-// (`SettleGate`).
+// (`SettleGate`). On a wide screen Training takes the right column and the rest
+// stand in the left one, in the same reading order.
 export default function ProgressPage() {
   const t = useTranslations('progress')
   const tToday = useTranslations('today')
@@ -36,29 +36,23 @@ export default function ProgressPage() {
       <PageHeader back={{ href: '/', label: tToday('title') }} title={t('title')} />
       <SettleGate>
         <JourneyCard />
-        <WideColumns
-          start={
-            <Part title={t('sections.body')}>
-              <WeightSummary />
-              <MeasurementCard today={today} summary={<GainSummary today={today} />} />
-            </Part>
-          }
-          end={
-            <>
-              <Part title={t('sections.training')}>
-                <StrengthCard footer={<StandingRows today={today} />} />
-                <VolumeCard />
-              </Part>
-              <Part title={t('sections.food')}>
-                <ProteinCard />
-              </Part>
-              <section className="flex flex-col rounded-group bg-surface px-16">
-                <ReportsRow />
-                <KnownRow />
-              </section>
-            </>
-          }
-        />
+        <div className="progress-columns">
+          <Part title={t('sections.body')}>
+            <WeightSummary />
+            <MeasurementCard today={today} summary={<GainSummary today={today} />} />
+          </Part>
+          <Part title={t('sections.training')}>
+            <StrengthCard footer={<StandingRows today={today} />} />
+            <VolumeCard />
+          </Part>
+          <Part title={t('sections.food')}>
+            <ProteinCard />
+          </Part>
+          <section className="flex flex-col rounded-group bg-surface px-16">
+            <ReportsRow />
+            <KnownRow />
+          </section>
+        </div>
       </SettleGate>
     </main>
   )

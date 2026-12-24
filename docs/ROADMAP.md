@@ -150,7 +150,7 @@ Verify (all of M7): someone new to the project understands it and tries it succe
 - [x] **M7-27 One page layout** (review, 2026-12-24): measured on 23 pages at 390 px. The heading of a group of cards is 13 px in weight 500 on some pages and 600 on others, and 4 px further in on "从第一天起" and "它对你的了解". A page's explaining line is a label or body text, right under the title or 28 px below it. Cards of one list stand 8, 12 or 20 px apart. The rule of 44 px for tap targets is broken by the back link (34 px high), the chips (36), "修改每日目标" (34) and the food rows' amount button (39). Two rows in sheets ("帮我算", "加体脂率、骨骼肌量") are white on white, so their text only looks misplaced by 16 px. Write the few rules in [design-system.md](design-system.md) (title, line under it, group heading, gaps), put the heading and the line in shared components, and give small controls a 44 px target without making them look larger.
   Verify: an e2e test over `e2e/pages.ts` fails on a control under 44×44 px (chart bars and text links in a sentence aside) and on a group heading with another size or indent; screenshots of six pages before and after.
   Built 2026-12-24 in PR `m7/27-one-page-layout`: `PageHeader` and `Group` in `src/ui`, the `tap-area` utility, "Page layout" in [design-system.md](design-system.md) and `e2e/page-layout.spec.ts`. The explaining line is a label right under the title, cards of one list stand 8 px apart and everything else 20. The number fields of the steppers, the plan's name fields, the "⋯" and "ⓘ" buttons were under 44 px too. In the sheets, the target calculator's and the plan template's cards had the same white on white and lost their side padding.
-- [ ] **M7-28 Small faults from the in-depth review** (review, 2026-12-24): each seen on a screenshot.
+- [x] **M7-28 Small faults from the in-depth review** (review, 2026-12-24): each seen on a screenshot.
   - "当前" beside a long plan name is squeezed into a two-line circle, and the start button's text touches its edges with a long day name.
   - A long food name fills the whole "常吃" strip as one chip.
   - The plan day's "⋯" stands 5 px higher than the pencil beside it; at 360 px the plan's title is cut in English ("Beginner full body A/").
@@ -163,6 +163,7 @@ Verify (all of M7): someone new to the project understands it and tries it succe
   - The phone at the top of `/about` still shows the Workout tab of an earlier version ("157 个内置动作").
   - On a wide screen the left column of Progress ends half-way down the right one; "饮食" fits under "身体".
   Verify: a screenshot of each before and after; `english.spec.ts` covers the plan's title.
+  Built 2026-12-24 in PR `m7/28-small-faults`: nine faults fixed. Two needed no change: the weigh-in button is docked above the tab bar already (the review's tall screenshots showed it at the page's end, L-126), and M7-27 had recorded the phone clip of `/about` again. Words: energy is "kcal" everywhere, a record is "PR" in English, and the Settings row is named "每日目标 / Daily targets" like the sheet it opens.
 
 ## M9 What the app knows about you (after the MVP)
 

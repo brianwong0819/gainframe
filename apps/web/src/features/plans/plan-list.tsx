@@ -35,7 +35,7 @@ export function PlanList() {
                 <span className="flex items-center gap-8">
                   <span className="truncate text-body font-semibold text-ink">{plan.name}</span>
                   {active && (
-                    <span className="rounded-full bg-accent px-8 text-label text-accent-ink">
+                    <span className="shrink-0 rounded-full bg-accent px-8 text-label text-accent-ink">
                       {t('active')}
                     </span>
                   )}

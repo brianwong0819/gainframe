@@ -150,3 +150,22 @@ test('a weigh-in on one device reaches the same account on another, and not anot
     })
     .toContain('65.0')
 })
+
+test('a failed text estimate offers one way to send it again', async ({ browser }, info) => {
+  const page = await device(browser, info, `e2e-${randomUUID()}`)
+  await page.route('**/api/food/estimate-text', (route) => route.fulfill({ status: 500 }))
+  await page.goto(`${origin}/food/describe`)
+  const text = page.getByRole('textbox', { name: '吃了什么？' })
+  await text.fill('一碗云吞面')
+  await page.getByRole('button', { name: '估算', exact: true }).click()
+
+  const retry = page.getByRole('button', { name: '重试' })
+  const again = page.getByRole('button', { name: '重新估算' })
+  await expect(retry).toBeVisible()
+  await expect(again).toHaveCount(0)
+
+  // A changed description is estimated afresh, so the old one is not offered.
+  await text.fill('一碗云吞面加蛋')
+  await expect(again).toBeVisible()
+  await expect(retry).toHaveCount(0)
+})

@@ -128,8 +128,11 @@ function StandingFigures({
         {beyond === 'below' ? (
           <>
             <p className="text-body font-semibold">
-              {next?.missing((weight) => (
-                <span className="num text-title">{weight}</span>
+              {next?.missing(() => (
+                <>
+                  <span className="num text-title">{next.gap.value}</span>{' '}
+                  <span className="text-label font-normal text-ink-2">{next.gap.unit}</span>
+                </>
               ))}
             </p>
             {reach}
@@ -228,6 +231,8 @@ export function useNextPlace({ next, best }: PlacedStanding, unit: WeightUnit) {
     reach: t('next', figures),
     // The same on one line of a list row.
     reachShort: t('enter', figures),
+    // The distance in two parts, for a place that draws the figure large.
+    gap: { value: place.missing.toString(), unit: tWorkout(`unit.${unit}`) },
     missing: (draw: (weight: ReactNode) => ReactNode) =>
       t.rich('missing', { weight: draw, value: weight(place.missing) }),
   }

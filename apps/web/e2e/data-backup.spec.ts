@@ -22,7 +22,7 @@ test('Settings leads to the export and to the birth year', async ({ page }) => {
   await page.locator('[data-back-link]').click()
   await expect(page).toHaveURL(/\/settings\/?$/)
 
-  const profile = page.getByRole('button', { name: /^个人资料和目标/ })
+  const profile = page.getByRole('button', { name: /^每日目标/ })
   const sheet = page.getByRole('dialog', { name: '每日目标' })
   const details = sheet.getByRole('button', { name: /^帮我算/ })
   await profile.click()

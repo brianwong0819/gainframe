@@ -111,7 +111,8 @@ export function UpNextCard({
           startDay(day.id)
         }}
       >
-        {t('startDay', { day: day.name })}
+        {/* A long day name wraps: the inset keeps it off the pill's round ends. */}
+        <span className="block px-8 text-balance">{t('startDay', { day: day.name })}</span>
       </Button>
       <div className="flex flex-wrap gap-8">
         {days.length > 1 && (

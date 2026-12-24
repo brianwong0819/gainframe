@@ -11,7 +11,7 @@ test.use({ viewport: { width: 1440, height: 900 }, locale: 'zh-CN' })
 // --measure-wide in src/styles/tokens.css.
 const MEASURE_WIDE = 1040
 
-const twoColumnPages = new Set(['/', '/progress', '/food'])
+const twoColumnPages = new Set(['/', '/food'])
 
 for (const { name, path } of pages) {
   test(`${name} keeps a centred width at 1440 px`, async ({ page }) => {
@@ -53,6 +53,25 @@ for (const { name, path } of pages) {
     }
   })
 }
+
+test('Progress keeps Food under Body, beside Training', async ({ page }) => {
+  await page.goto('/progress')
+  const part = (name: string) => page.getByRole('heading', { name, exact: true })
+  await expect(part('饮食')).toBeVisible()
+  const [body, training, food] = await page
+    .locator('.progress-columns > *')
+    .evaluateAll((elements) =>
+      elements.map((element) => {
+        const { x, y, width, bottom } = element.getBoundingClientRect()
+        return { x, y, width, bottom }
+      }),
+    )
+  if (!body || !training || !food) throw new Error('a part has no box')
+  expect(training.x, 'Training stands in the right column').toBeGreaterThan(body.x + body.width)
+  expect(training.y).toBe(body.y)
+  expect(food.x).toBe(body.x)
+  expect(food.y - body.bottom, 'Food follows Body at one gap').toBeLessThanOrEqual(20)
+})
 
 test('the tab bar stands upright and its selected capsule follows the tab', async ({ page }) => {
   await page.goto('/')

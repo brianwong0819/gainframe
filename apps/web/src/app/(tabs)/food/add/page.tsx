@@ -10,7 +10,7 @@ export default function ManualEntryPage() {
   const logDay = useLogDay()
   const t = useTranslations('food')
   return (
-    <main className="flex flex-col gap-8">
+    <main className="screen-fill flex flex-col gap-8">
       <BackLink href={`/food${dayHash(logDay)}`} label={t('title')} />
       <ManualEntry />
     </main>
