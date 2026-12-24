@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-124 · 2026-12-24 · ui · A changed dock class made a passing layout test fail
+- **What happened:** the workout dock moved from `.screen-dock` to `.screen-dock-band` (M1-30), and CI's layout-shift test failed on iPhone SE: it reads a dock's place on the screen, but knew only the old class, so the page's own scroll counted as a move.
+- **Root cause:** the test names a class of the app. The full local run was on a phone where the page does not scroll, and the later run on the small one left this spec out.
+- **Fix:** PR #439; the test knows both docks.
+- **Prevention:** "Before pushing" in `docs/conventions.md`: a class added, removed or swapped on an element is searched in `apps/web/e2e`, and those specs run on iPhone SE.
+- **Status:** documented
+
 ### L-123 · 2026-12-24 · ui · Written layout rules that nothing measured had drifted
 - **What happened:** the in-depth review measured 23 pages. Six kinds of control are 34 to 42 px high against the written minimum of 44, group headings come in two weights and two indents, and the main button in two shapes and two colours. The stalled bench press of the sample, the app's main promise, was two taps away behind a closed list.
 - **Root cause:** four layout reviews looked at screenshots one page at a time, where each page looks right on its own. The rules were in the checklist of a UI pull request, but only `e2e/reachable.spec.ts` measures anything across pages, and it asks whether a page can be reached, not whether its message can be seen.

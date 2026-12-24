@@ -33,7 +33,7 @@ function sampleCards(sampleMs: number) {
       const { top: onScreen, height } = card.getBoundingClientRect()
       // Scrolling moves no card in the page (the workout scrolls to its set
       // on a small phone); a dock stays where it is on the screen.
-      const top = card.closest('.screen-dock') ? onScreen : onScreen + scrollY
+      const top = card.closest('.screen-dock, .screen-dock-band') ? onScreen : onScreen + scrollY
       if (height === 0 || getComputedStyle(card).visibility !== 'visible') continue
       const before = tops.get(card)
       if (before !== undefined && Math.abs(before - top) > 1) {
