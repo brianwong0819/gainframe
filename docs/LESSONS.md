@@ -29,14 +29,14 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
-### L-119 · 2026-12-24 · ai · The coach would have named another next day than the app
+### L-120 · 2026-12-24 · ai · The coach would have named another next day than the app
 - **What happened:** the review of M1-25 found that `cutShort` got only completed sets on the server, where every workout then looks complete.
 - **Root cause:** `readUser` leaves out the sets not done, which no rule had needed before; the types of both logs are the same, so nothing failed.
 - **Fix:** the M1-25 PR: `get_plans` reads the sets not done as well.
 - **Prevention:** `toolbox.int.test.ts` ends a workout at half and below half of its sets and checks the day the coach names.
 - **Status:** guarded
 
-### L-118 · 2026-12-24 · tooling · A failed build left the old app under test
+### L-119 · 2026-12-24 · tooling · A failed build left the old app under test
 - **What happened:** the new M1-25 spec passed with its rule switched off. The builds before it had failed on a temporary spec's type error, a pipe to `tail` hid that, and Playwright tested the export of an earlier build.
 - **Root cause:** a pipe returns the exit status of its last command, and a failed `next build` leaves the old `out/` in place.
 - **Fix:** the M1-25 PR; the runs were repeated on builds that had succeeded.
