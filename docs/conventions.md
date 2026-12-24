@@ -15,6 +15,7 @@ Short on purpose. If a rule here is enforceable by ESLint, TypeScript or CI, it 
 - A rule that averages what the user ate reads full days (`fullDays`), not every day with a meal, and its tests include partly logged days (L-082).
 - A plan counts sets a workout and the volume rules count sets a week: a rule that turns one into the other divides by how often the plan is trained, and its tests include a plan trained more than once a week (L-083).
 - A rule that starts to leave rows out (a workout with only warm-ups) is one shared function, used by every reader of those rows: search for the other readers first, or two places describe the same day differently (L-105).
+- A source file holds at most 500 lines of code, blank lines and comments aside (ESLint's `max-lines`; tests and data tables are exempt). A file that reaches it is split by what each part owns, as the workout page (`set-selection.ts`, `set-completion.ts`, `exercise-swap.ts`, `workout-sheet.tsx`) and the workout session's writes (`src/db/workout-session-*.ts`) are; the limit is not raised.
 - No barrel files (`index.ts` re-exporting everything) except the public entry of `packages/shared`.
 - `packages/shared` declares `"sideEffects": false`, so a page bundles only the exports it imports: a module there must not run code when imported (no registration or global setup at the top level). Data a page needs only after a tap, such as the sample (`features/demo/load.ts`), is loaded with `import()` at that tap.
 

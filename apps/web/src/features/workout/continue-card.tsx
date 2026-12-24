@@ -7,7 +7,7 @@ import type { ActiveWorkoutState } from '@/db/workout-session'
 import { PressableLink } from '@/ui/pressable'
 
 import { exerciseName } from '../exercises/library'
-import { selectedSet } from './active-workout'
+import { selectedSet } from './set-selection'
 import { findExercise } from './exercise-info'
 import { setName } from './set-text'
 import { SetProgress, useElapsedS, useWorkoutDay } from './session-header'

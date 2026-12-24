@@ -47,6 +47,20 @@ export default defineConfig([
     },
   },
   {
+    // A file past this owns more than one thing: split it by what each part owns.
+    ignores: [
+      '**/*.test.{ts,tsx}',
+      'apps/web/e2e/**',
+      // Data tables, and the list of what packages/shared exports.
+      'packages/shared/src/built-in-exercise{s,-cues}.ts',
+      'packages/shared/src/food-table/*-curation.ts',
+      'packages/shared/src/index.ts',
+    ],
+    rules: {
+      'max-lines': ['error', { max: 500, skipBlankLines: true, skipComments: true }],
+    },
+  },
+  {
     // Application code logs through apps/api/src/log.ts or apps/web/src/diagnostics.
     files: ['apps/**', 'packages/**'],
     ignores: ['apps/api/src/log.ts'],

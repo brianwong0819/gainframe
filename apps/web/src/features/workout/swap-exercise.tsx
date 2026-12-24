@@ -3,7 +3,7 @@
 import { type WeightUnit, type WorkoutSet, withoutWarmUps } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 
-import type { SwapOption } from '@/db/workout-session'
+import type { SwapOption } from '@/db/workout-session-swap'
 import { Chevron } from '@/ui/chevron'
 import { Pressable } from '@/ui/pressable'
 
