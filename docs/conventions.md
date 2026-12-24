@@ -62,6 +62,7 @@ Short on purpose. If a rule here is enforceable by ESLint, TypeScript or CI, it 
   - After loading the sample by its button, a test that taps something on Today without a new `goto` waits for `dataLoaded` (`e2e/loaded.ts`): the cards land one after the other and move what is under them (L-114).
   - A test that judges whether a text fits names its font, as `e2e/english.spec.ts` does: the app uses the phone's own, and each test machine falls back to another (L-115).
   - Reload the page after seeding it with `put` (`e2e/seed.ts`): Dexie does not see that write and may answer from its cache (L-093).
+  - A seed that derives IDs from other rows changes a digit the app's own IDs never have there (the version), not only random ones: a rare match overwrites a row (L-116).
   - A new screen or card has one test that reaches it by taps from a tab on an empty app, not by `goto`: the way in may depend on data a new user lacks (L-099).
   - Every page is reached by links from Today in `e2e/reachable.spec.ts`; a new page that only a button opens, or that needs data first, is named there with the reason (L-101).
   - Run a new or changed spec locally with `--repeat-each 5` before pushing (L-024), and the `@timing` specs of a page whose reads changed, with one worker (L-093).

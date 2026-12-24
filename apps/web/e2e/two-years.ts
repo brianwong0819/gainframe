@@ -36,11 +36,13 @@ async function repeatSample(page: Page): Promise<number> {
         Object.fromEntries(
           Object.entries(row).map(([key, value]) => {
             if (typeof value !== 'string') return [key, value]
-            // The copy's number replaces the ID's variant and next three digits.
+            // The copy's number replaces the ID's variant and next three digits,
+            // and its version becomes 8: the app only makes version 7, so a copy
+            // never takes the ID of a row of the sample (L-116).
             if (ids.has(key)) {
               return [
                 key,
-                `${value.slice(0, 19)}8${String(copy).padStart(3, '0')}${value.slice(23)}`,
+                `${value.slice(0, 14)}8${value.slice(15, 19)}8${String(copy).padStart(3, '0')}${value.slice(23)}`,
               ]
             }
             if (instants.has(key)) return [key, back(value, copy)]

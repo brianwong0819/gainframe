@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-116 · 2026-12-24 · ci · A copied workout overwrote the one it was copied from
+- **What happened:** `history-place.spec.ts` failed once on `main`, Pixel 7 (issue #423), and passed on the retry: History listed 311 workouts of 312 for 20 seconds. The app was right; the log held 311.
+- **Root cause:** `e2e/two-years.ts` gives each copy of a sample row the row's ID with a fixed variant digit and the copy's number (1 to 12) in place of 14 random bits. A sample row whose own bits already read so is overwritten by its copy. For the 24 workouts that is 24 × 12 / 16,384, or 1.8% of the runs, and it happened in 1 of 40 local runs.
+- **Fix:** PR `m7/two-years-ids`: a copy's ID is version 8, which the app never makes.
+- **Prevention:** the rule is under "Tests" in `docs/conventions.md`: a seed that derives IDs marks them so that they cannot equal a real one.
+- **Status:** documented
+
 ## Retros
 
 At the end of each milestone, append a short retro here:
