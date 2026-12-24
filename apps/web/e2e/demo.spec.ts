@@ -15,7 +15,7 @@ test('the sample loads from an empty Today and clears back to it', async ({ page
   const notice = page.getByTestId('demo-notice')
   await expect(notice).toBeVisible()
   await expect(offer).toBeHidden()
-  await expect(page.getByRole('heading', { name: /^上周总结/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^上周总结/ })).toBeVisible()
   await expect(page.getByText('还没有完成的训练。')).toBeHidden()
 
   await notice.getByRole('button', { name: '清空示例，开始自己用' }).click()

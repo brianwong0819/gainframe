@@ -434,8 +434,6 @@ export {
   bestSets,
   compareSummaries,
   type ExerciseSummary,
-  type RecentRecord,
-  recentRecords,
   type StrengthMeasure,
   type StrengthPoint,
   strengthHistory,

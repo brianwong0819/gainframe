@@ -4,7 +4,7 @@ import { put, uuidv7 } from './seed'
 
 // ROADMAP M5-06: last week's report, stored by the server's Monday job and
 // pulled to the device, shows on Today with its figures and the model's text
-// filled in from the snapshot; dismissing it hides it until next Monday.
+// filled in from the snapshot, behind one row (M7-18), until the next report.
 test.use({ locale: 'zh-CN', timezoneId: 'Asia/Kuala_Lumpur' })
 
 // Monday 30 November, the morning the report for 23 to 29 November arrives.
@@ -53,8 +53,8 @@ async function seed(page: Page, rows: unknown[]) {
   await expect(page.getByRole('heading', { name: '体重' })).toBeVisible()
 }
 
-const reportCard = (page: Page) =>
-  page.locator('section').filter({ has: page.getByRole('heading', { name: /^上周总结/ }) })
+const reportRow = (page: Page) => page.getByRole('button', { name: /^上周总结/ })
+const reportSheet = (page: Page) => page.getByRole('dialog', { name: /^上周总结/ })
 
 test('last week’s report shows its figures and the filled-in text', async ({ page }) => {
   await page.clock.setFixedTime(MONDAY)
@@ -64,9 +64,11 @@ test('last week’s report shows its figures and the filled-in text', async ({ p
     stored('2026-11-23', '2026-11-29', true),
     stored('2026-11-16', '2026-11-22', false),
   ])
-  const card = reportCard(page)
-  await expect(card).toHaveCount(1)
-  await expect(card.getByRole('heading', { name: '上周总结 · 11月23日–11月29日' })).toBeVisible()
+  await expect(reportRow(page)).toHaveCount(1)
+  await expect(reportRow(page)).toContainText('3 次训练 · 2/5 天饮食达标 · +0.3 kg')
+  await reportRow(page).click()
+  const card = reportSheet(page)
+  await expect(card.getByText('11月23日–11月29日', { exact: true })).toBeVisible()
   await expect(card.getByText('2/5', { exact: true })).toBeVisible()
   await expect(card.getByText('+0.3', { exact: true })).toBeVisible()
   const text = card.getByTestId('weekly-text')
@@ -81,24 +83,24 @@ test('a report without text shows the figures alone', async ({ page }) => {
   await page.clock.setFixedTime(MONDAY)
   await open(page)
   await seed(page, [stored('2026-11-23', '2026-11-29', false)])
-  await expect(reportCard(page).getByText('2/5', { exact: true })).toBeVisible()
-  await expect(reportCard(page).getByTestId('weekly-text')).toHaveCount(0)
+  await reportRow(page).click()
+  await expect(reportSheet(page).getByText('2/5', { exact: true })).toBeVisible()
+  await expect(reportSheet(page).getByTestId('weekly-text')).toHaveCount(0)
 })
 
-test('a dismissal hides the report until next Monday', async ({ page }) => {
+test('the next report replaces the last one on Monday', async ({ page }) => {
   await page.clock.setFixedTime(MONDAY)
   await open(page)
   await seed(page, [
     stored('2026-11-23', '2026-11-29', true),
     stored('2026-11-30', '2026-12-06', false),
   ])
-  await reportCard(page).getByRole('button', { name: '收起到下周' }).click()
-  await expect(reportCard(page)).toHaveCount(0)
+  await reportRow(page).click()
+  await expect(reportSheet(page)).toContainText('11月23日–11月29日')
 
   await page.clock.setFixedTime(NEXT_MONDAY)
   await page.reload()
   await expect(page.getByRole('heading', { name: '体重' })).toBeVisible()
-  await expect(
-    reportCard(page).getByRole('heading', { name: '上周总结 · 11月30日–12月6日' }),
-  ).toBeVisible()
+  await reportRow(page).click()
+  await expect(reportSheet(page)).toContainText('11月30日–12月6日')
 })

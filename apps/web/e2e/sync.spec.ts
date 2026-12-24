@@ -127,26 +127,26 @@ test('a weigh-in on one device reaches the same account on another, and not anot
   const user = `e2e-${randomUUID()}`
   const first = await device(browser, info, user)
   await weigh(first, '加 0.1 公斤')
-  await expect(weightCard(first)).toContainText('今天 65.1 kg')
+  await expect(weightCard(first)).toContainText('65.1kg')
 
   await expect.poll(() => serverTables(user)).toContain('bodyMetrics')
 
   // The second device downloads the account when it signs in.
   const second = await device(browser, info, user)
-  await expect(weightCard(second)).toContainText('今天 65.1 kg')
+  await expect(weightCard(second)).toContainText('65.1kg')
 
   // Someone else's account does not see it.
   const stranger = await device(browser, info, `e2e-${randomUUID()}`)
-  await expect(weightCard(stranger)).toContainText('今天还没称')
+  await expect(weightCard(stranger)).toContainText('每天起床后称一次')
 
   // A correction on the second device returns to the first when it comes back
   // to the foreground.
   await weigh(second, '减 0.1 公斤')
-  await expect(weightCard(second)).toContainText('今天 65.0 kg')
+  await expect(weightCard(second)).toContainText('65.0kg')
   await expect
     .poll(async () => {
       await first.evaluate(() => window.dispatchEvent(new Event('online')))
       return weightCard(first).innerText()
     })
-    .toContain('今天 65.0 kg')
+    .toContain('65.0kg')
 })

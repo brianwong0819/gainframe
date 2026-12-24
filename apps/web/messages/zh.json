@@ -7,8 +7,7 @@
   },
   "today": {
     "title": "今天",
-    "empty": "还没有完成的训练。练完第一次，这里会显示本周情况和最近的新纪录。",
-    "records": "最近的新纪录",
+    "empty": "还没有完成的训练。练完第一次，「进度」里就会有你的力量和训练量。",
     "lowMuscle": {
       "heading": "训练量提醒",
       "title": "{muscle}练得偏少",
@@ -20,7 +19,11 @@
       "planEnough": "计划按一周练 {days} 天算有 {sets} 组{muscle}，已经够了。照计划练，组数就上来了。"
     },
     "weeklyReport": {
-      "heading": "上周总结 · {from}–{to}",
+      "title": "上周总结",
+      "rowWorkouts": "{count} 次训练",
+      "rowOnTarget": "{days} 天饮食达标",
+      "rowLogged": "{count} 天记了饮食",
+      "span": "{from}–{to}",
       "workouts": "训练",
       "workoutsUnit": "次",
       "onTarget": "饮食达标",
@@ -29,7 +32,7 @@
       "weight": "体重变化",
       "noWeight": "—",
       "aiTag": "AI",
-      "dismiss": "收起到下周"
+      "close": "关闭"
     }
   },
   "workout": {
@@ -1105,6 +1108,7 @@
     "needMore": "再称 {count} 天就能看到 7 日平均。",
     "noRate": "上周也有称重，才能算每周变化。",
     "rate": "每周 {rate}",
+    "rateKg": "每周 {rate} kg",
     "targetRate": "目标 {min} 到 {max} kg",
     "status": {
       "onTarget": "在目标范围",
@@ -1112,9 +1116,6 @@
       "tooFast": "偏快",
       "offTarget": "不在目标范围"
     },
-    "today": "今天 {weight} kg",
-    "notToday": "今天还没称",
-    "trend": "趋势",
     "log": "记体重",
     "edit": "修改"
   },

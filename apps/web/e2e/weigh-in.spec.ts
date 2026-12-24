@@ -7,7 +7,7 @@ test.use({ locale: 'zh-CN' })
 test('Today logs the day weight in two taps and corrects it', async ({ page }) => {
   await page.goto('/')
   const card = page.locator('section').filter({ has: page.getByRole('heading', { name: '体重' }) })
-  await expect(card).toContainText('今天还没称')
+  await expect(card).toContainText('每天起床后称一次')
 
   await card.getByRole('button', { name: '记体重' }).click()
   const sheet = page.getByRole('dialog', { name: '记体重' })
@@ -16,7 +16,7 @@ test('Today logs the day weight in two taps and corrects it', async ({ page }) =
   await sheet.getByRole('button', { name: '加 0.1 公斤' }).click()
   await sheet.getByRole('button', { name: '记下 65.1 kg' }).click()
   await expect(sheet).toBeHidden()
-  await expect(card).toContainText('今天 65.1 kg')
+  await expect(card).toContainText('65.1kg')
   await expect(card).toContainText('再称 6 天就能看到 7 日平均。')
 
   await card.getByRole('button', { name: '修改' }).click()
@@ -24,6 +24,6 @@ test('Today logs the day weight in two taps and corrects it', async ({ page }) =
   await sheet.getByRole('button', { name: '减 0.1 公斤' }).click()
   await sheet.getByRole('button', { name: '减 0.1 公斤' }).click()
   await sheet.getByRole('button', { name: '记下 64.9 kg' }).click()
-  await expect(card).toContainText('今天 64.9 kg')
+  await expect(card).toContainText('64.9kg')
   await expect(card).toContainText('再称 6 天')
 })

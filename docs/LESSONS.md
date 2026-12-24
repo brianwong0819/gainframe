@@ -107,6 +107,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-103 · 2026-12-24 · ui · Today said the weight was on target and asked to change the energy target
+- **What happened:** layout review 4 found, on the sample data, the weight card reading "在目标范围 · 每周 +0.27" directly above the energy card's "偏快 · 每周 +0.33" with a button to eat 150 kcal less. The weight page's food check added that the current eating works.
+- **Root cause:** the cards measure the rate differently, the difference of two weekly averages (M4-02) and the slope of 21 days (M4-11). Each was built and tested alone, and near a limit of the target range the two fall on either side of it. The screens had also grown by a card per feature, so nobody read them as one page.
+- **Fix:** PR `m7/18-simplify-today`: `energyCalibration` speaks only when the weekly rate is off target on the same side.
+- **Prevention:** a unit test holds a series where only the slope is off target; Usability rule 9 and the "Today" section in `docs/design-system.md` (one verdict per question, one suggestion at a time, no card per feature).
+- **Status:** guarded for the weight, documented for other verdicts
+
 ### L-102 · 2026-12-23 · ui · A page opened by its address showed the wrong meal and dropped typed text
 - **What happened:** M7-17 found that at noon `/food/describe` showed "早餐" as picked while the meal was logged as lunch, and that text typed right after the page appeared was cleared. `/food/add` had the first fault and the exercise search the second. Both were reproduced by tests before the fix.
 - **Root cause:** the static export draws a page at build time. React does not correct an attribute that differs while it hydrates, so a choice worked out from the clock kept the build's hour. A controlled field keeps early text through hydration, but the next render puts the empty state back.
