@@ -60,7 +60,7 @@ export function useWidth() {
 }
 
 /**
- * The frame every chart draws in ("Progress charts" in docs/design-system.md):
+ * The frame every chart draws in ("Progress charts" in docs/design/progress.md):
  * three hairline grid lines with their values at the right, three dates
  * beneath, and reading by touch. A horizontal drag or a tap moves a hairline
  * that snaps to the nearest of `snaps` (x values) and reports its index

@@ -60,7 +60,7 @@ export function usePlanSets(): { apply: ApplyPlanSets; toast: ReactNode } {
 }
 
 /**
- * "Advice into the plan" (M9-06, docs/design-system.md), inside a card that
+ * "Advice into the plan" (M9-06, docs/design/progress.md), inside a card that
  * suggests more sets: each change by day and exercise with the button that
  * writes it, or the exercise whose planned sets were not all trained lately.
  */

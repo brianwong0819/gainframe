@@ -22,7 +22,7 @@ const HEIGHT = 120
 
 /**
  * The protein page (designed with M4-07, "Progress charts" in
- * docs/design-system.md): a range control, then protein and energy, each a
+ * docs/design/progress.md): a range control, then protein and energy, each a
  * card with its figure, a verdict line and one column per day against the
  * target, and the days as a list, which marks the partly logged days the
  * figures leave out (`intakeCheck`). Tapping a column selects that day in both

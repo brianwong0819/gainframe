@@ -249,7 +249,7 @@ jobs:
           if [ -n "${issue}" ]; then
             gh api "repos/${GITHUB_REPOSITORY}/issues/${issue}/comments" -F body=@body.md --jq .html_url
           else
-            printf '\n%s\n' "A flaky test is a defect: measure the cause before changing the test (L-041 in docs/LESSONS.md). Later runs add a comment here; close this issue when every test it names is fixed." >> body.md
+            printf '\n%s\n' "A flaky test is a defect: measure the cause before changing the test (L-041 in docs/archive/lessons.md). Later runs add a comment here; close this issue when every test it names is fixed." >> body.md
             gh api "repos/${GITHUB_REPOSITORY}/issues" -f title="${TITLE}" -F body=@body.md --jq .html_url
           fi
 

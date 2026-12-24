@@ -77,7 +77,7 @@ export interface PlanFit {
 
 /**
  * Whether a plan trains each muscle enough (M9-14, "Does the plan fit" in
- * docs/design-system.md): its sets a week at the user's training frequency, and
+ * docs/design/progress.md): its sets a week at the user's training frequency, and
  * the groups under the effective band, the limit of the low-volume card on
  * Today. A group counts as short when the plan trains it as a primary muscle,
  * or when it is one of the main groups. `planDays` and `planItems` are the

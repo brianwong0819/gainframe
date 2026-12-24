@@ -25,7 +25,7 @@ const HEIGHT = 64
 
 /**
  * The protein card of the Progress page ("Progress charts" in
- * docs/design-system.md): the fourteen days before today as columns against
+ * docs/design/progress.md): the fourteen days before today as columns against
  * the protein target, `--accent` on the days that met it, the count as the
  * large number and the average protein of the full days against its target
  * beneath (`intakeCheck`); it opens the protein page, where energy has its own

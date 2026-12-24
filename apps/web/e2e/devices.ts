@@ -26,7 +26,7 @@ export const deviceMatrix = [
     safeArea: { top: 20, right: 0, bottom: 0, left: 0 },
   },
   {
-    // The reference size in docs/design-system.md (notch).
+    // The reference size in docs/design/device.md (notch).
     name: 'iPhone 17e',
     descriptor: devices['iPhone 17e'],
     viewport: { width: 390, height: 844 },

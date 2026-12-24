@@ -2,7 +2,7 @@
  * Male front and back figure from vue-human-muscle-anatomy 1.1.0 by Luca Wahlen,
  * https://github.com/LucaWahlen/vue-human-muscle-anatomy. Only the SVG paths are
  * copied, with each component's transform applied and its muscles merged into
- * our muscle groups (docs/design-system.md, "Muscle map"; docs/design/credits.md).
+ * our muscle groups (docs/design/progress.md, "Muscle map"; docs/design/credits.md).
  *
  * MIT License
  *

@@ -15,7 +15,7 @@ type Placed = Extract<StrengthStanding, { kind: 'standing' }>
 
 /**
  * The foot of the Progress page's strength card ("Strength standing" in
- * docs/design-system.md): each lift with norms done lately, with its place
+ * docs/design/progress.md): each lift with norms done lately, with its place
  * among powerlifters, or under the table the estimated 1RM that enters it,
  * opening the exercise page and its full comparison. What is missing is the
  * same for every lift, so it is asked for once. Nothing when no such lift was

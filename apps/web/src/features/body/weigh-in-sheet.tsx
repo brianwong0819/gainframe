@@ -22,7 +22,7 @@ interface Scan {
   skeletalMuscleKg: number
 }
 
-// The weigh-in sheet ("Progress charts" in docs/design-system.md): one stepper
+// The weigh-in sheet ("Progress charts" in docs/design/progress.md): one stepper
 // prefilled with the last weigh-in, optional scan figures behind a row, and a
 // save button that names the value. Mounted afresh each time it opens, so the
 // prefill is the latest weigh-in.

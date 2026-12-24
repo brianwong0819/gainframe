@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react'
 
 // A button that opens the system picker (camera or library) through a file
-// input; there is no custom camera (design-system.md, "Photo flow").
+// input; there is no custom camera (design/food.md, "Photo flow").
 export function PhotoPicker({
   onPick,
   className,

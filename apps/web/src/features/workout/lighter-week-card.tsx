@@ -11,7 +11,7 @@ import { formatDay } from '../history/dates'
 
 /**
  * The lighter week in progress or about to start ("Lighter week" in
- * docs/design-system.md): what it changes, its last day, and the button that
+ * docs/design/progress.md): what it changes, its last day, and the button that
  * ends it early. The button asks twice, because on the exercise page it comes
  * up near the one that started the week. On the last day there is nothing
  * left to end.

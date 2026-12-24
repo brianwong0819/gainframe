@@ -19,7 +19,7 @@ import { useArrived } from './use-arrived'
 import { useJourney } from './use-journey'
 
 /**
- * "Since day one" (M7-09, "Since day one" in docs/design-system.md): the day
+ * "Since day one" (M7-09, "Since day one" in docs/design/journey.md): the day
  * count from the first finished workout, weight since then as the hero, the
  * first week against the last seven days, each main lift's first and best,
  * the consistency grid, the milestones and a row to "What it knows about you". Before the first workout it says

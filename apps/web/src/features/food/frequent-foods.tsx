@@ -35,7 +35,7 @@ export async function logPortion(food: PastFood) {
 }
 
 // The user's frequent foods as one row of pills that scrolls sideways; a tap
-// logs one portion at once (design-system.md, "Food logging": the 10-second
+// logs one portion at once (design/food.md, "Food logging": the 10-second
 // path). Only foods eaten on several different days appear; the row is hidden
 // until one does.
 export function FrequentFoods({ onLogged }: { onLogged: (mealId: string, name: string) => void }) {

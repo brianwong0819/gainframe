@@ -73,7 +73,7 @@ export default defineConfig([
         {
           selector:
             "CallExpression[callee.property.name='focus']:not(:has(Property[key.name='preventScroll']))",
-          message: 'Call focus({ preventScroll: true }); see L-020 in docs/LESSONS.md.',
+          message: 'Call focus({ preventScroll: true }); see L-020 in docs/archive/lessons.md.',
         },
         {
           // A new function on each render resubscribes the query, whose result
@@ -81,7 +81,7 @@ export default defineConfig([
           selector:
             "CallExpression[callee.name='useLiveQuery'] > :matches(ArrowFunctionExpression, FunctionExpression)",
           message:
-            'Pass useLiveQuery a module-level or memoised function; see L-069 in docs/LESSONS.md.',
+            'Pass useLiveQuery a module-level or memoised function; see L-069 in docs/archive/lessons.md.',
         },
       ],
     },

@@ -13,7 +13,7 @@ import { type JourneyView, useJourney } from './use-journey'
 
 /**
  * The milestones a workout reached, as one line in its summary that opens
- * "Since day one" ("Since day one" in docs/design-system.md): a tag, not a
+ * "Since day one" ("Since day one" in docs/design/journey.md): a tag, not a
  * celebration. Nothing when the workout reached none.
  */
 export function WorkoutMilestones({ workoutId }: { workoutId: string }) {

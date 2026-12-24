@@ -33,7 +33,7 @@ export interface Plateau {
 
 /**
  * Whether an exercise's strength has been flat ("Plateau verdict" in
- * docs/design-system.md). `points` are its `strengthHistory` by `e1rm`, or by
+ * docs/design/progress.md). `points` are its `strengthHistory` by `e1rm`, or by
  * `reps` for a bodyweight exercise, oldest first. Equalling the best is not a new best. Null when the lift is still
  * rising, has too few workouts since its best, or was not trained lately.
  * A break makes the lift weaker without being a plateau (M9-07), so after one
@@ -305,7 +305,7 @@ export interface PlateauVerdict {
  * The plateau and its suggestion for an exercise whose strength history is
  * `points`: by estimated 1RM, or by most reps for a bodyweight exercise; null
  * when it is not flat. The suggestion reads the sets per muscle group over
- * the plateau's span ("Plateau verdict" in docs/design-system.md). A
+ * the plateau's span ("Plateau verdict" in docs/design/progress.md). A
  * bodyweight exercise that carried added load since its best is not judged.
  * The device's exercise page and the server's plateau analysis (M5-05) both
  * call it, so they agree on which lifts are stuck.

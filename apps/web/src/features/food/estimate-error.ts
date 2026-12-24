@@ -3,7 +3,7 @@ import { type ApiError, type PhotoIssue } from '@gainframe/shared'
 import { ApiRequestError, NotSignedInError } from '../../api/client'
 
 // Why there is no estimate to confirm. The photo issues come from the model;
-// the rest from the request ("States" in docs/design-system.md). `no_text_food`
+// the rest from the request ("States" in docs/design/food.md). `no_text_food`
 // is a description that names no food.
 export type EstimateProblem =
   | 'signIn'

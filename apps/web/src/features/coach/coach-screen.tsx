@@ -37,7 +37,7 @@ const deps = {
 }
 
 /**
- * The coach (/coach, M6-04; "Coach" in docs/design-system.md): the
+ * The coach (/coach, M6-04; "Coach" in docs/design/coach.md): the
  * conversation kept on this device, newest at the bottom, and a field docked
  * above the keyboard. Rendered in a `.viewport-screen`: the back link and
  * header stay at the top while the conversation scrolls on its own (L-067).

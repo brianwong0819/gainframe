@@ -23,7 +23,7 @@ import { readPlanFit } from './read-plan-fit'
 import { WeeklySetsGrid } from './weekly-sets-grid'
 
 /**
- * "Does the plan fit" (M9-14, docs/design-system.md) on a plan's page: the sets
+ * "Does the plan fit" (M9-14, docs/design/progress.md) on a plan's page: the sets
  * a week the plan gives each muscle at the user's own training frequency, the
  * groups that stay short, and one tap that adds the missing sets, or the way to
  * an exercise for a group the plan cannot raise. Nothing for a plan with a day

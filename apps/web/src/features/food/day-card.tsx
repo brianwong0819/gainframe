@@ -19,7 +19,7 @@ export interface Targets {
   phase: Phase | null
 }
 
-// The day at a glance (design-system.md, "Food logging"): protein still to go
+// The day at a glance (design/food.md, "Food logging"): protein still to go
 // as the large number, which rolls to its new value when a meal is logged,
 // eaten / target beside it, a bar with one segment per meal, then the energy
 // gauge. Without targets it shows what was eaten and offers

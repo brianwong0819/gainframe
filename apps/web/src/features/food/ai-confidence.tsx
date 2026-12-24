@@ -11,7 +11,7 @@ const CONFIDENCE_STYLE: Record<EstimateAiRaw['confidence'], string> = {
 
 // An estimated item's source tag and the model's confidence as a pill, so the
 // level never reads as part of the label ("Confirm screen" in
-// docs/design-system.md). Shared by the confirm screen and the meal sheet.
+// docs/design/food.md). Shared by the confirm screen and the meal sheet.
 export function AiConfidence({ confidence }: { confidence: EstimateAiRaw['confidence'] }) {
   const t = useTranslations('estimate')
   return (

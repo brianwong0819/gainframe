@@ -9,7 +9,7 @@ import { api } from '@/sync/backup'
 export type Refigured = Pick<FoodEstimateItem, 'grams' | 'proteinG' | 'kcal' | 'nutrients'>
 
 // The figures for an estimated item the user renamed to a food the library
-// does not have ("Correcting a name" in docs/design-system.md): the name and
+// does not have ("Correcting a name" in docs/design/food.md): the name and
 // the portion go to the text estimate (POST /api/food/estimate-text), and its
 // items are scaled to the portion. Null when there is no answer to use
 // (offline, signed out, capped, failed or no food named); the caller keeps the

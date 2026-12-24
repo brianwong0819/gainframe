@@ -24,7 +24,7 @@ const delay = (index: number, count: number) =>
   Math.round((index * STAGGER_STEPS) / Math.max(count, 1)) * ROLL_STAGGER_S
 
 /**
- * A fun fact's one graphic ("Since day one" in docs/design-system.md): a unit
+ * A fun fact's one graphic ("Since day one" in docs/design/journey.md): a unit
  * grid with a legend saying what one cell is, paired bars, a barbell with its
  * plates, or a 24-hour strip, in ink and accent only.
  */

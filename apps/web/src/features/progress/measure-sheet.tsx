@@ -24,7 +24,7 @@ import { useCentimetres } from './use-centimetres'
 
 /**
  * The sheet that logs body circumferences ("Body measurements" in
- * docs/design-system.md): the sites measured last time, each with a stepper
+ * docs/design/progress.md): the sites measured last time, each with a stepper
  * that is empty until touched, and the other sites behind one row. Only the
  * touched sites are saved. Stays mounted, so figures entered before the sheet
  * was closed by accident are still there when it opens again.

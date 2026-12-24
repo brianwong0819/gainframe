@@ -371,7 +371,7 @@
   /* A dock kept above the tab bar in the thumb zone: the rest pill and set
      panel in a workout, the save button on the Food tab's manual screen. */
   /* A chart line drawing itself once when its card first appears, with
-     `soft` ("Progress charts" in docs/design-system.md). The path sets
+     `soft` ("Progress charts" in docs/design/progress.md). The path sets
      pathLength="1", so one dash covers the whole line. Reduce Motion ends the
      animation at once (below). */
   .chart-draw {
@@ -673,7 +673,7 @@
     }
   }
 
-  /* Wide layout ("Wide layout" in docs/design-system.md): from 64rem the tab
+  /* Wide layout ("Wide layout" in docs/design/device.md): from 64rem the tab
      bar stands upright at the left edge, the same capsule turned on its side,
      and pages keep a readable width centred on the screen. */
   @media (width >= 64rem) {

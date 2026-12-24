@@ -21,7 +21,7 @@ const toEnd = (element: HTMLDivElement | null) => {
 
 /**
  * The consistency grid since day one ("Since day one" in
- * docs/design-system.md): one column per week, Monday at the top, a cell per
+ * docs/design/journey.md): one column per week, Monday at the top, a cell per
  * day lit when the user trained or met protein, with the weekly streak or the
  * protein days above it. A history wider than the card scrolls sideways and
  * opens on the latest week.

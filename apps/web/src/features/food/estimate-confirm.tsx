@@ -70,7 +70,7 @@ function Pencil() {
 }
 
 // The confirm part of a photo or text estimate ("Confirm screen" in
-// docs/design-system.md): the totals and their effect on today's protein, each
+// docs/design/food.md): the totals and their effect on today's protein, each
 // item with its AI tag and confidence, a name to correct, portion sizes when
 // the model is unsure and a gram stepper, the oil and sauce row, and the docked
 // save. Every item is logged as source `ai` with the model's output in `aiRaw`.

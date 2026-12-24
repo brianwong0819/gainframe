@@ -14,7 +14,7 @@ import type { JourneyView } from './use-journey'
 const LISTED = 6
 
 /**
- * The milestones ("Since day one" in docs/design-system.md): the next one
+ * The milestones ("Since day one" in docs/design/journey.md): the next one
  * with what is left and a bar of its progress, then the reached ones as a
  * timeline, newest first.
  */

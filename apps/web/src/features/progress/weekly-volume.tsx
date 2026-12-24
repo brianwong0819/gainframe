@@ -46,7 +46,7 @@ const valueOf: Record<Measure, (week: WeekVolume) => number> = {
 }
 
 /**
- * The volume page's weekly bars ("Progress charts" in docs/design-system.md):
+ * The volume page's weekly bars ("Progress charts" in docs/design/progress.md):
  * twelve weeks, Monday to Sunday, in working sets (the default) or kg; the
  * week in progress in `--accent`, a hairline at the average of the last full
  * weeks. A tap selects a week, which the header shows and the muscle section

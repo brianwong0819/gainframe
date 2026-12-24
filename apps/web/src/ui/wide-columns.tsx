@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 // A page's cards in two columns on a wide screen ("Wide layout" in
-// docs/design-system.md). On a phone the columns drop out of the layout and
+// docs/design/device.md). On a phone the columns drop out of the layout and
 // the cards stack in order: `start` first, then `end`.
 export function WideColumns({ start, end }: { start: ReactNode; end: ReactNode }) {
   return (

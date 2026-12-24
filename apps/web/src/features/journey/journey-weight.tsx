@@ -20,7 +20,7 @@ import { useArrived } from './use-arrived'
 
 /**
  * Weight since day one, the page's hero ("Since day one" in
- * docs/design-system.md): the change of the 7-day average from the first
+ * docs/design/journey.md): the change of the 7-day average from the first
  * week, the first and latest averages, the average rate, and the chart with
  * the target range and the weight milestones as hollow points.
  */

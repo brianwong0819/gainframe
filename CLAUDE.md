@@ -10,7 +10,7 @@ All repository content — code, comments, commit messages, branch names, PR tit
 |---|---|
 | Every session, first | `docs/STATUS.md` (where we are), the task's entry in `docs/ROADMAP.md`, and "Active rules" in `docs/LESSONS.md` |
 | Anything structural (new package, route, table, AWS resource) | `docs/architecture.md` |
-| Any UI or animation | `docs/design-system.md` |
+| Any UI or animation | `docs/design-system.md`, and the file of the area in `docs/design/` that its index names |
 | Writing code or tests | `docs/conventions.md` |
 | Anything AI (prompts, models, evals) | `docs/ai.md` |
 | Terraform, CI/CD, AWS | `docs/infra.md` |
@@ -83,7 +83,7 @@ These docs are meant to get better every week. The loop:
 
 1. **Capture.** Whenever something goes wrong — a bug bw finds, a CI failure you caused, a review comment, a wrong API you used, scope you drifted into, a rule that was unclear — add an entry to `docs/LESSONS.md` *in the same PR*, using its template: what happened, root cause, the fix, and the **rule change** that prevents it next time.
 2. **Fix the system, not just the code.** A lesson is only closed when it changed something durable: a rule in this file or a `docs/*` file, a lint rule, a test, a type, a CI check or a hook. Prefer automated guards (lint/test/type/CI) over prose — prose can be ignored, a failing check cannot.
-3. **Read before repeating.** At the start of each task, skim the "Active rules" at the top of `docs/LESSONS.md` and any lessons tagged with the area you are about to touch.
+3. **Read before repeating.** At the start of each task, skim the "Active rules" at the top of `docs/LESSONS.md` and search `docs/archive/lessons.md` for lessons tagged with the area you are about to touch.
 4. **Promote and prune.** At the end of each milestone (`/retro`), group the lessons, promote recurring ones into CLAUDE.md or the matching doc, and delete rules that turned out to be wrong or redundant. Keep this file under ~200 lines: details belong in `docs/`.
 5. **bw approves rule changes.** You may propose any change to these docs, but it lands through a PR bw reviews — never edit the rules silently in an unrelated commit.
 

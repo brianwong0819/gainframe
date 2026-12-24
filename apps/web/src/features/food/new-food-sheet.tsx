@@ -30,7 +30,7 @@ function parseField(text: string, field: 'grams' | 'proteinG' | 'kcal'): number 
 // A food of the user's own, copied once from its nutrition label: a name and
 // one portion's grams, protein and energy. It is not stored on its own: the
 // manual screen adds it to the meal, and once logged it is one of the user's
-// foods (design-system.md, "Food logging").
+// foods (design/food.md, "Food logging").
 export function NewFoodSheet({
   open,
   onClose,
