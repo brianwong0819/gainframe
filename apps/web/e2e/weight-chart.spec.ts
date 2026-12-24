@@ -2,20 +2,21 @@ import { expect, type Page, test } from '@playwright/test'
 
 import { dragAlongChart } from './chart-drag'
 import { DAY_MS, put, uuidv7 } from './seed'
+import { openTwoYears } from './two-years'
 
 // ROADMAP M4-04: reading along the weight chart, timed by `dragAlongChart`.
 test.use({ locale: 'zh-CN' })
 
 const WEIGH_INS = 30
 
-// Thirty mornings ending today, rising about 0.04 kg a day, written straight
+// Thirty mornings ending `daysAgo` days ago, rising about 0.04 kg a day, written straight
 // into IndexedDB once the app has created it.
-async function seedWeighIns(page: Page) {
+async function seedWeighIns(page: Page, daysAgo = 0) {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: '体重' })).toBeVisible()
-  const now = Date.now()
+  const last = Date.now() - daysAgo * DAY_MS
   const rows = Array.from({ length: WEIGH_INS }, (_, index) => {
-    const at = new Date(now - (WEIGH_INS - 1 - index) * DAY_MS)
+    const at = new Date(last - (WEIGH_INS - 1 - index) * DAY_MS)
     const localDate = at.toLocaleDateString('en-CA')
     const instant = at.toISOString()
     return {
@@ -55,6 +56,39 @@ test('dragging along the weight chart reads each day without a long frame @timin
   await expect(card).toContainText('当天称重')
   await page.mouse.up()
   await expect(heading).toHaveText('今天 · 7 日平均')
+})
+
+// The range once ran from the first weigh-in, so two years of log near 64 kg
+// were drawn on a scale up to 96 kg, and "Since day one" coloured the latest
+// point by the average rate since then: too slow beside an "on target" page (M4-22).
+test('two years of weigh-ins fill the chart, and both pages judge today alike', async ({
+  page,
+}) => {
+  await openTwoYears(page)
+  await page.goto('/progress/weight')
+  await expect(page.getByText('在目标范围')).toBeVisible()
+  await page.getByRole('button', { name: '全部', exact: true }).click()
+  const chart = page.getByRole('img', { name: /体重趋势/ })
+  const latestFill = () =>
+    chart
+      .locator('circle')
+      .last()
+      .evaluate((dot) => getComputedStyle(dot).fill)
+  await expect(page.getByText('65.0', { exact: true })).toBeVisible()
+  const onWeightPage = await latestFill()
+
+  await page.goto('/progress/journey')
+  await expect(page.getByText('65.0', { exact: true })).toBeVisible()
+  expect(await latestFill()).toBe(onWeightPage)
+})
+
+test('the Progress card still draws the average after months without a weigh-in', async ({
+  page,
+}) => {
+  await seedWeighIns(page, 100)
+  await page.goto('/progress')
+  const dot = page.getByRole('img', { name: /近 12 周体重/ }).locator('circle')
+  await expect(dot).toHaveAttribute('cy', /^[\d.]+$/)
 })
 
 // Before seven weigh-ins the Progress page shows the first-days card: the

@@ -154,16 +154,44 @@ describe('rateStatus', () => {
 })
 
 describe('targetRange', () => {
-  it('widens from the start weight at the minimum and maximum rates', () => {
-    const range = targetRange(
-      60,
-      date('2026-11-01'),
-      [date('2026-11-01'), date('2026-11-15')],
-      'bulk',
+  // One weigh-in a day for `weeks` weeks, ending on 24 December, at 64 kg.
+  const steady = (weeks: number) =>
+    weightTrend(
+      Array.from({ length: weeks * 7 }, (_, index) => ({
+        localDate: addDays(date('2026-12-24'), index - weeks * 7 + 1),
+        weightKg: 64,
+      })),
     )
-    expect(range[0]).toEqual({ localDate: '2026-11-01', lowKg: 60, highKg: 60 })
-    expect(range[1]?.lowKg).toBeCloseTo(60.3)
-    expect(range[1]?.highKg).toBeCloseTo(60.6)
+
+  it.each([8, 26, 104])('covers the last four of %i weeks', (weeks) => {
+    const [start, end, ...rest] = targetRange(steady(weeks), 'bulk')
+    expect(rest).toEqual([])
+    expect(start).toEqual({ localDate: '2026-11-26', lowKg: 64, highKg: 64 })
+    expect(end?.localDate).toBe('2026-12-24')
+    expect(end?.lowKg).toBeCloseTo(64.64)
+    expect(end?.highKg).toBeCloseTo(65.28)
+  })
+
+  it('keeps to the same weeks after a change of phase', () => {
+    const [start, end] = targetRange(steady(104), 'cut')
+    expect(start?.localDate).toBe('2026-11-26')
+    expect(end?.lowKg).toBeCloseTo(61.44)
+    expect(end?.highKg).toBeCloseTo(62.72)
+  })
+
+  it('starts at the first weigh-in of a shorter log or after a gap', () => {
+    const range = targetRange(steady(2), 'bulk')
+    expect(range[0]?.localDate).toBe('2026-12-11')
+    expect(range[1]?.lowKg).toBeCloseTo(64 * (1 + (0.0025 * 13) / 7))
+    const gap = steady(26).filter(
+      ({ localDate }) => localDate < '2026-11-01' || localDate >= '2026-12-10',
+    )
+    expect(targetRange(gap, 'bulk')[0]?.localDate).toBe('2026-12-10')
+  })
+
+  it('is empty with fewer than two weigh-ins in those weeks', () => {
+    expect(targetRange([], 'bulk')).toEqual([])
+    expect(targetRange(steady(26).slice(-1), 'bulk')).toEqual([])
   })
 })
 

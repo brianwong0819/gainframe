@@ -81,12 +81,8 @@ export function WeightProgress() {
   const points = trend.filter(({ localDate }) => localDate >= rangeStart)
   // The axis starts at the first weigh-in in the range, not at an empty edge.
   const from = points[0]?.localDate ?? rangeStart
-  const first = points[0]
   const weekly = weeklyRate(days)
-  const wedge =
-    showTrend && first !== undefined
-      ? targetRange(first.averageKg, first.localDate, [first.localDate, today], data.phase)
-      : null
+  const wedge = showTrend ? targetRange(points, data.phase) : null
   const weeks = weeklyAverages(days, WEEKS_LISTED)
   const scans = compositionChange(data.rows)
   const loggedToday = data.rows.at(-1)?.localDate === today
