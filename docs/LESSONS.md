@@ -107,6 +107,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-106 · 2026-12-24 · food · The task listed seven repeated foods; the table had 32
+- **What happened:** the review of 2026-12-23 named seven foods listed twice. A comparison of every English name found 32, among them pineapple, potato chips and rolled oats. One of the seven, "Beef burger", was two different foods from the same source.
+- **Root cause:** SG FoodID rows that repeat a MyFCD or USDA food are left out by hand in the curation, and nothing checked the result. The one name test compared Chinese names, which the curation had made different ("榔色果" and "榔色果（Langsat）").
+- **Fix:** PR `m3/15-food-table-clean-up`.
+- **Prevention:** `food-table.test.ts` fails when two sources give one English name, whatever its word order or punctuation.
+- **Status:** guarded
+
 ### L-105 · 2026-12-24 · workout · The day offered again would have named the given-up workout as its last time
 - **What happened:** the review of M1-19 found that `nextPlanDay` skipped a workout with only warm-ups done while `lastOfPlanDay` and the finish screen, which describe the same day, still read it. The card would have offered the day with the warm-up's few minutes as "last time". Found before the merge.
 - **Root cause:** which workouts count for a plan day was decided in each reader. The change was planned and tested for one of them.

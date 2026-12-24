@@ -131,6 +131,16 @@ describe('food library', () => {
     expect((await db.foods.toArray()).every((row) => row.deletedAt !== null)).toBe(true)
   })
 
+  it('keeps an edit of an entry that left the table, on the entry that replaced it', async () => {
+    const samosa = { id: null, tableId: 'myfcd-R216012' }
+    const old = await repos.foods.create({ ...scoop(5), tableId: 'sgfoodid-F05020106' })
+    expect(await savedFoods(db)).toEqual([{ ...old, tableId: samosa.tableId }])
+
+    expect((await saveFood(db, repos, samosa, scoop(6))).id).toBe(old.id)
+    await removeFood(db, repos, samosa)
+    expect(await savedFoods(db)).toEqual([])
+  })
+
   it('creates and deletes an own food', async () => {
     const own = await saveFood(db, repos, { id: null, tableId: null }, scoop(70))
     expect(own.tableId).toBeNull()

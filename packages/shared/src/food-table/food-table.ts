@@ -85,7 +85,7 @@ export function buildFoodTable(
         id: `myfcd-${row.code}`,
         nameEn: entry.en ?? names.en,
         nameZh: entry.zh,
-        aliases: names.aliases,
+        aliases: [...names.aliases, ...(entry.aliases ?? [])],
         proteinPer100G: round1(row.proteinG),
         kcalPer100G: Math.round(row.kcal),
         servingG: entry.servingG,

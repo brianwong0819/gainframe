@@ -997,6 +997,8 @@ describe('the list of rules', () => {
     ...(['stepToGrid', 'formatClock', 'clockDigits', 'parseClock', 'stepClock'] as const),
     ...(['distanceUnitFor', 'fromMeters', 'toMeters', 'stepDistance', 'stepLevel'] as const),
     ...(['stepCardioExtra', 'parseCardioExtra', 'nextStepChoice'] as const),
+    // Food table ids.
+    ...(['currentEntryId', 'entryIdsOf'] as const),
     // Settings, targets and a user's stored choices.
     ...(['weightStepFor', 'latestWeightSteps', 'latestProgressionSetting'] as const),
     ...(['latestBarWeights', 'exerciseBar', 'availablePlates', 'platesPerSide'] as const),
