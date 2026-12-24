@@ -17,6 +17,7 @@ import { usePlanSets } from '@/features/plans/plan-sets'
 import { EnergyCalibrationCard } from '@/features/progress/energy-calibration-card'
 import { LowMuscleCard } from '@/features/progress/low-muscle-card'
 import { ProgressRow } from '@/features/progress/progress-row'
+import { StalledLiftCard } from '@/features/progress/stalled-lift-card'
 import { WeeklyReportRow } from '@/features/progress/weekly-report-row'
 import { useWorkoutOverview } from '@/features/workout/next-workout'
 import { TodayWorkout } from '@/features/workout/today-workout'
@@ -49,7 +50,7 @@ function trainedToday(history: WorkoutSummaryState[], today: string) {
 // Today: the sample data's offer on an empty device or its notice once
 // loaded (M7-01), the day's protein (with the foods that would fill the gap),
 // the workout to do now as one row, at most one suggestion (a muscle group
-// left under-trained, else a new energy target), body weight as one row, and
+// left under-trained, else a stalled lift, else a new energy target), body weight as one row, and
 // one card of rows to last week's report, Progress and the coach (M7-18). On a
 // wide screen the day's tasks and the rest take a column each. The cards appear together once their reads have returned
 // (`SettleGate`), not one by one. Loading the sample opens the page anew, so
@@ -97,7 +98,13 @@ function Today({ onSampleLoaded }: { onSampleLoaded: () => void }) {
                 <LowMuscleCard
                   today={overview.today}
                   onApplySets={planSets.apply}
-                  otherwise={<EnergyCalibrationCard today={overview.today} suggestionOnly />}
+                  otherwise={(lowMuscle) => (
+                    <StalledLiftCard
+                      today={overview.today}
+                      lowMuscle={lowMuscle}
+                      otherwise={<EnergyCalibrationCard today={overview.today} suggestionOnly />}
+                    />
+                  )}
                 />
               </>
             }

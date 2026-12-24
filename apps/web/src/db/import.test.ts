@@ -87,8 +87,14 @@ describe('checkImport', () => {
       preview: { changes: 4 },
     })
 
-    await repos.dismissals.create({ card: 'lowMuscle', localDate: date('2026-11-27') })
-    expect(await importData(target, await readyFile(await exportText(source)))).toBe(5)
+    await repos.dismissals.create({
+      card: 'lowMuscle',
+      exerciseId: null,
+      localDate: date('2026-11-27'),
+    })
+    // Written before a dismissal could name an exercise (database version 32).
+    const older = (await exportText(source)).replace(/"exerciseId":\s*null,?/, '')
+    expect(await importData(target, await readyFile(older))).toBe(5)
     expect(await target.dismissals.count()).toBe(1)
   })
 

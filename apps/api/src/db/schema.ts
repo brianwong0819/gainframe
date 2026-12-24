@@ -272,6 +272,7 @@ export const dismissals = pgTable(
   {
     ...syncedColumns,
     card: text('card').notNull(),
+    exerciseId: uuid('exercise_id'),
     localDate: date('local_date', { mode: 'string' }).notNull(),
   },
   pullIndex('dismissals'),

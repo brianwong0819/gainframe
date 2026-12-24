@@ -9,7 +9,7 @@ import { foodDay } from '@/db/food'
 import { currentTargets } from '@/db/profile'
 import { useLiveQuery } from '@/db/use-live-query'
 import { exerciseName } from '@/features/exercises/library'
-import { lifts } from '@/features/progress/strength-card'
+import { lifts } from '@/features/progress/lifts'
 import { useStrengthData } from '@/features/progress/use-strength'
 import { deviceTimeZone } from '@/i18n/time-zone'
 
@@ -35,11 +35,14 @@ export function useStarterQuestions(): string[] | undefined {
   const gap = useLiveQuery(readGap)
   if (strength === undefined || gap === undefined) return undefined
 
-  const stalled = lifts(strength, today).find(({ flatWeeks }) => flatWeeks !== null)
+  const stalled = lifts(strength, today).find((lift) => lift.stalled !== null)
   const questions: string[] = []
-  if (stalled !== undefined && stalled.flatWeeks !== null) {
+  if (stalled?.stalled) {
     questions.push(
-      t('stalledLift', { exercise: exerciseName(stalled.entry, locale), weeks: stalled.flatWeeks }),
+      t('stalledLift', {
+        exercise: exerciseName(stalled.entry, locale),
+        weeks: stalled.stalled.weeks,
+      }),
     )
   } else questions.push(t('stalled'))
   questions.push(gap === null ? t('protein') : t('proteinGap', { grams: gap }))

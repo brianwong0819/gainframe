@@ -1,70 +1,26 @@
 'use client'
 
-import {
-  addDays,
-  displayWeight,
-  type LocalDate,
-  plateauVerdict,
-  type StrengthMeasure,
-  type StrengthPoint,
-  toLocalDate,
-} from '@gainframe/shared'
+import { displayWeight, type LocalDate, type StrengthPoint, toLocalDate } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode, useState } from 'react'
 
-import { exerciseName, findLibraryEntry, type LibraryEntry } from '@/features/exercises/library'
-import { isBodyweight } from '@/features/workout/exercise-info'
+import { exerciseName } from '@/features/exercises/library'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { Chevron } from '@/ui/chevron'
 import { Pressable, PressableLink } from '@/ui/pressable'
 import { Sparkline } from '@/ui/sparkline'
 
+import { type Lift, lifts } from './lifts'
 import { at } from './strength-chart'
-import { SPAN_DAYS, type StrengthData, strengthSpan, useStrengthData } from './use-strength'
+import { type StrengthData, useStrengthData } from './use-strength'
 
-// The card lists the most trained exercises first; the rest open on a tap.
+// The card lists the stalled and the most trained exercises; the rest open on a tap.
 const LISTED = 3
-
-export interface Lift {
-  entry: LibraryEntry
-  measure: StrengthMeasure
-  points: StrengthPoint[]
-  // Workouts in the last twelve weeks, for the order.
-  recent: number
-  // Whole weeks the estimated 1RM has been flat; null when it is not.
-  flatWeeks: number | null
-}
-
-// The exercises done in the log, most trained in the last twelve weeks first,
-// with their plateau weeks; the coach's starter questions read them too.
-export function lifts(data: StrengthData, today: LocalDate): Lift[] {
-  const ids = new Set(
-    data.sets.filter((set) => set.kind !== 'warmup').map(({ exerciseId }) => exerciseId),
-  )
-  return [...ids]
-    .flatMap((id): Lift[] => {
-      const entry = findLibraryEntry(id, data.custom)
-      if (entry === undefined) return []
-      const measure = isBodyweight(entry.equipment) ? 'reps' : 'e1rm'
-      const { all, points } = strengthSpan(data, id, measure, today)
-      if (all.length === 0) return []
-      const start = addDays(today, 1 - SPAN_DAYS)
-      const recent = all.filter(({ localDate }) => localDate >= start).length
-      const verdict = plateauVerdict({ log: data, exercise: entry, points: all, today })
-      const flatWeeks = verdict === null ? null : Math.floor(verdict.plateau.days / 7)
-      return [{ entry, measure, points, recent, flatWeeks }]
-    })
-    .toSorted(
-      (a, b) =>
-        b.recent - a.recent ||
-        b.points.length - a.points.length ||
-        (b.points.at(-1)?.localDate ?? '').localeCompare(a.points.at(-1)?.localDate ?? ''),
-    )
-}
 
 /**
  * The strength card of the Progress page ("Progress charts" in
- * docs/design/progress.md): the most trained exercises, each with its measure
+ * docs/design/progress.md): a stalled lift first, then the most trained
+ * exercises, each with its measure
  * (estimated 1RM, or the most reps for a bodyweight exercise), a small line
  * of its best sets, the latest value and the change over the span; each row
  * opens the exercise page. Before any exercise has been done it is the
@@ -166,7 +122,7 @@ function LiftRow({ lift, data }: { lift: Lift; data: StrengthData }) {
             {number.format(value(latest))}{' '}
             <span className="text-label font-normal text-ink-2">{unitText}</span>
           </span>
-          {lift.flatWeeks === null ? (
+          {lift.stalled === null ? (
             <span className="num text-label text-ink-2">
               {points.length < 2
                 ? t('onceShort')
@@ -174,7 +130,7 @@ function LiftRow({ lift, data }: { lift: Lift; data: StrengthData }) {
             </span>
           ) : (
             <span className="text-label font-semibold text-short">
-              {t('flatWeeks', { weeks: lift.flatWeeks })}
+              {t('flatWeeks', { weeks: lift.stalled.weeks })}
             </span>
           )}
         </span>

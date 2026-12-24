@@ -79,8 +79,9 @@ const fileTablesSchema = z.object({
   exerciseUnits: z.array(exerciseUnitSchema),
   // A file exported before the weight steps (database version 18) has none.
   weightSteps: z.array(weightStepSchema).default([]),
-  // A file exported before the dismissals (database version 20) has none.
-  dismissals: z.array(dismissalSchema).default([]),
+  // A file exported before the dismissals (database version 20) has none, and
+  // before version 32 they name no exercise.
+  dismissals: z.array(withDefaults({ exerciseId: null }, dismissalSchema)).default([]),
   // A file exported before the progression setting (database version 24) has none.
   progressionSettings: z.array(progressionSettingSchema).default([]),
   // A file exported before the fact corrections (database version 28) has none.

@@ -241,3 +241,67 @@ test('a lighter week halves the next workout, says so, and can be cancelled', as
   await expect(page.getByRole('button', { name: '完成第 3 组', exact: true })).toHaveCount(0)
   await expect(page.getByRole('textbox', { name: '第 1 组重量' })).toHaveValue('60')
 })
+
+const stalledCard = (page: Page) =>
+  page.locator('section').filter({ has: page.getByRole('heading', { name: '力量停滞' }) })
+
+// ROADMAP M4-20: Today names the stalled lift with its suggestion, one tap from
+// the reasons, and leaves it alone once it is put away.
+test('Today suggests what to do about a flat lift until it is put away', async ({ page }) => {
+  await seedFlat(page, BENCH, 60)
+  await page.reload()
+  const card = stalledCard(page)
+  await expect(card.getByText('杠铃卧推 4 周没涨')).toBeVisible()
+  await expect(card.getByText('可以试试：每周多练 2 组胸。')).toBeVisible()
+  await card.getByRole('link', { name: '看原因和做法' }).click()
+  await expect(page.getByRole('heading', { name: '怎么突破 · 按你的记录算' })).toBeVisible()
+
+  await page.getByRole('link', { name: '返回' }).click()
+  await card.getByRole('button', { name: '这次停滞不再提醒' }).click()
+  await expect(card).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: '体重' })).toBeVisible()
+  await expect(card).toHaveCount(0)
+})
+
+// Usability rule 9: two sets a workout leave the chest under-trained as well,
+// and the low-volume card asks for the same sets.
+test('the low-volume card speaks for a flat lift of its muscle', async ({ page }) => {
+  await seedFlat(page, BENCH, 60, { setsEach: 2 })
+  await page.reload()
+  await expect(page.getByText('胸练得偏少')).toBeVisible()
+  await expect(stalledCard(page)).toHaveCount(0)
+
+  await page.getByRole('button', { name: '这周不再提醒' }).click()
+  await expect(page.getByText('胸练得偏少')).toHaveCount(0)
+  await expect(stalledCard(page)).toHaveCount(0)
+})
+
+test('Today leaves out a flat exercise the user has deleted', async ({ page }) => {
+  const id = uuidv7(Date.now() - 40 * DAY_MS)
+  await seedFlat(page, id, 60)
+  const at = new Date(Date.now() - 40 * DAY_MS).toISOString()
+  const exercise = {
+    id,
+    userId: null,
+    createdAt: at,
+    updatedAt: at,
+    deletedAt: null as string | null,
+    nameZh: '自制推胸',
+    nameEn: null,
+    muscle: 'chest',
+    secondaryMuscles: [],
+    equipment: 'machine',
+    defaultRestS: 90,
+    cues: null,
+    logType: 'weight_reps',
+  }
+  await put(page, { exercises: [exercise] })
+  await page.reload()
+  await expect(stalledCard(page).getByText('自制推胸 4 周没涨')).toBeVisible()
+
+  await put(page, { exercises: [{ ...exercise, deletedAt: new Date().toISOString() }] })
+  await page.reload()
+  await expect(page.getByRole('heading', { name: '体重' })).toBeVisible()
+  await expect(stalledCard(page)).toHaveCount(0)
+})

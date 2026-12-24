@@ -6,6 +6,7 @@ import {
   domainConfig,
   type LocalDate,
   muscleVolume,
+  type TrainedMuscle,
 } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode, useCallback } from 'react'
@@ -33,7 +34,8 @@ const loadDismissals = () => db.dismissals.where('card').equals('lowMuscle').toA
  * (M9-14), or a button to that group's exercises when the plan has none.
  * Dismissing it hides it until next Monday, kept in a synced row so every
  * device agrees (L-051). Today shows one suggestion at a time, so while this
- * card has nothing to say it renders `otherwise`, the next one in line.
+ * card has nothing to say it renders `otherwise`, the next one in line, which
+ * is told the group this card names even while it is put away.
  */
 export function LowMuscleCard({
   today,
@@ -42,7 +44,7 @@ export function LowMuscleCard({
 }: {
   today: LocalDate
   onApplySets: ApplyPlanSets
-  otherwise: ReactNode
+  otherwise: (lowMuscle: TrainedMuscle | null) => ReactNode
 }) {
   const t = useTranslations('today.lowMuscle')
   const tMuscle = useTranslations('muscle')
@@ -59,7 +61,8 @@ export function LowMuscleCard({
   const result = useLiveQuery(read)
   const dismissals = useLiveQuery(loadDismissals)
   if (result === undefined || dismissals === undefined) return null
-  if (result === null || dismissedThisWeek(dismissals, today)) return otherwise
+  if (result === null) return otherwise(null)
+  if (dismissedThisWeek(dismissals, today)) return otherwise(result.low.muscle)
 
   const { low, recent, plan, custom } = result
   const { days, directDays } = domainConfig.muscleVolume
@@ -87,7 +90,11 @@ export function LowMuscleCard({
         <Pressable
           aria-label={t('dismiss')}
           onClick={() => {
-            void repositories.dismissals.create({ card: 'lowMuscle', localDate: today })
+            void repositories.dismissals.create({
+              card: 'lowMuscle',
+              exerciseId: null,
+              localDate: today,
+            })
           }}
           className="shrink-0 rounded-full p-12 text-ink-3"
         >

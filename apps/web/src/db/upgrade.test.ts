@@ -51,7 +51,7 @@ describe('Dexie schema upgrades', () => {
     expect(await current.bodyMeasurements.count()).toBe(0)
     expect(await current.lighterWeeks.count()).toBe(0)
     expect(await current.exerciseBars.count()).toBe(0)
-    expect(current.verno).toBe(31)
+    expect(current.verno).toBe(32)
     current.close()
   })
 
@@ -87,7 +87,7 @@ describe('Dexie schema upgrades', () => {
       logType: 'weight_reps',
     })
     expect(await v3.outbox.count()).toBe(0)
-    expect(v3.verno).toBe(31)
+    expect(v3.verno).toBe(32)
     v3.close()
   })
 
@@ -191,7 +191,7 @@ describe('Dexie schema upgrades', () => {
     expect(v5.tables.map((table) => table.name)).not.toContain('templates')
     expect(await v5.settings.count()).toBe(0)
     expect(await v5.outbox.count()).toBe(0)
-    expect(v5.verno).toBe(31)
+    expect(v5.verno).toBe(32)
     v5.close()
   })
 
@@ -240,7 +240,7 @@ describe('Dexie schema upgrades', () => {
       planNote: null,
     })
     expect(await v6.outbox.count()).toBe(0)
-    expect(v6.verno).toBe(31)
+    expect(v6.verno).toBe(32)
     v6.close()
   })
 
@@ -305,7 +305,7 @@ describe('Dexie schema upgrades', () => {
     expect(await v7.planItems.get(item.id)).toEqual({ ...item, note: null })
     expect(await v7.workoutExercises.get(slot.id)).toEqual({ ...slot, planNote: null })
     expect(await v7.outbox.count()).toBe(0)
-    expect(v7.verno).toBe(31)
+    expect(v7.verno).toBe(32)
     v7.close()
   })
 
@@ -354,7 +354,7 @@ describe('Dexie schema upgrades', () => {
       restEndsAt: null,
     })
     expect(await v8.outbox.count()).toBe(0)
-    expect(v8.verno).toBe(31)
+    expect(v8.verno).toBe(32)
     v8.close()
   })
 
@@ -442,7 +442,7 @@ describe('Dexie schema upgrades', () => {
       slot(1, 0).id,
       slot(2, 0).id,
     ])
-    expect(v9.verno).toBe(31)
+    expect(v9.verno).toBe(32)
     v9.close()
   })
 
@@ -479,7 +479,7 @@ describe('Dexie schema upgrades', () => {
     expect(await v10.meals.where('localDate').equals('2026-11-22').count()).toBe(0)
     expect(await v10.profiles.count()).toBe(0)
     expect(await v10.outbox.count()).toBe(1)
-    expect(v10.verno).toBe(31)
+    expect(v10.verno).toBe(32)
     v10.close()
   })
 
@@ -534,7 +534,7 @@ describe('Dexie schema upgrades', () => {
     })
     expect(await v12.bodyMetrics.where('localDate').equals('2026-11-23').count()).toBe(0)
     expect(await v12.outbox.count()).toBe(0)
-    expect(v12.verno).toBe(31)
+    expect(v12.verno).toBe(32)
     v12.close()
   })
 
@@ -626,7 +626,7 @@ describe('Dexie schema upgrades', () => {
     const v15 = new GainframeDb('upgrade', options)
     expect(await v15.pendingPhotos.where('localDate').equals('2026-11-24').count()).toBe(0)
     expect(await v15.foods.count()).toBe(1)
-    expect(v15.verno).toBe(31)
+    expect(v15.verno).toBe(32)
     v15.close()
   })
 
@@ -786,7 +786,7 @@ describe('Dexie schema upgrades', () => {
       kcalTargetSetAt: goals.updatedAt,
     })
     expect(await v19.outbox.count()).toBe(0)
-    expect(v19.verno).toBe(31)
+    expect(v19.verno).toBe(32)
     v19.close()
   })
 
@@ -986,5 +986,33 @@ describe('Dexie schema upgrades', () => {
     })
     expect(await v27.outbox.count()).toBe(0)
     v27.close()
+  })
+
+  it('gives version 31 dismissals no exercise in version 32', async () => {
+    const indexedDB = new IDBFactory()
+    const options = { indexedDB, IDBKeyRange }
+    const dismissal = {
+      id: '01960000-0000-7000-8000-00000000000f',
+      userId: null,
+      createdAt: '2026-12-22T10:00:00.000Z',
+      updatedAt: '2026-12-22T10:00:00.000Z',
+      deletedAt: null,
+      card: 'lowMuscle',
+      localDate: '2026-12-22',
+    }
+
+    const v31 = new Dexie('upgrade', options)
+    v31.version(1).stores(STORES_V1)
+    v31.version(2).stores({ errors: '++seq' })
+    v31.version(5).stores({ templates: null, templateItems: null, plans: 'id', settings: 'key' })
+    v31.version(20).stores({ dismissals: 'id, card' })
+    v31.version(31).stores({ exerciseBars: 'id' })
+    await v31.table('dismissals').add(dismissal)
+    v31.close()
+
+    const v32 = new GainframeDb('upgrade', options)
+    expect(await v32.dismissals.get(dismissal.id)).toEqual({ ...dismissal, exerciseId: null })
+    expect(await v32.outbox.count()).toBe(0)
+    v32.close()
   })
 })

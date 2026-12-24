@@ -2,17 +2,21 @@ import { z } from 'zod'
 
 import { localDateSchema, syncedRowSchema } from './row.ts'
 
-// The cards a user can put away for the rest of the week. `weeklyReport` is no
+// The cards a user can put away: `lowMuscle` for the rest of the week,
+// `plateau` for one exercise until its next plateau. `weeklyReport` is no
 // longer written (M7-18: the report is a row, not a card), but rows of it are
 // stored and synced, so it stays readable.
-const dismissibleCardSchema = z.enum(['lowMuscle', 'weeklyReport'])
+const dismissibleCardSchema = z.enum(['lowMuscle', 'plateau', 'weeklyReport'])
 
-// The user put a card away on `localDate` (M5-03): it stays hidden until the
-// next Monday (`dismissedThisWeek`). A synced row, not a device setting, so
-// the choice survives a reinstall and holds on every device (L-051). One row
-// per dismissal; rows are never updated, so two devices cannot conflict.
+// The user put a card away on `localDate` (M5-03): `dismissedThisWeek` and
+// `suggestsPlateau` say for how long it stays hidden. A synced row, not a
+// device setting, so the choice survives a reinstall and holds on every device
+// (L-051). One row per dismissal; rows are never updated, so two devices cannot
+// conflict.
 export const dismissalSchema = syncedRowSchema.extend({
   card: dismissibleCardSchema,
+  // The stalled exercise of a `plateau` card (M4-20), null for the others.
+  exerciseId: z.uuidv7().nullable(),
   localDate: localDateSchema,
 })
 

@@ -363,6 +363,19 @@ export class GainframeDb extends Dexie {
     this.version(30).stores({ lighterWeeks: 'id' })
     // M1-18: the bar weight per exercise.
     this.version(31).stores({ exerciseBars: 'id' })
+    // M4-20: a dismissal can name the stalled exercise it is for.
+    this.version(32)
+      .stores({})
+      .upgrade((tx) =>
+        tx
+          .table<Omit<Dismissal, 'exerciseId'> & Partial<Pick<Dismissal, 'exerciseId'>>>(
+            'dismissals',
+          )
+          .toCollection()
+          .modify((dismissal) => {
+            dismissal.exerciseId ??= null
+          }),
+      )
   }
 }
 

@@ -8,6 +8,7 @@ import {
   localeSchema,
   type PlanSetAdvice,
   type PlateauVerdict,
+  type WeightUnit,
 } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 import { useCallback } from 'react'
@@ -41,6 +42,30 @@ function usePlateauAnalysis(exerciseId: string, bestDate: string) {
     [exerciseId, bestDate],
   )
   return useLiveQuery(read)
+}
+
+function useWeightText(unit: WeightUnit) {
+  const tWorkout = useTranslations('workout')
+  const locale = useLocale()
+  return (kg: number) =>
+    `${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(displayWeight(kg, unit))} ${tWorkout(`unit.${unit}`)}`
+}
+
+/** The one suggestion of a plateau in a few words, also on Today's stalled-lift card. */
+export function useAdviceTitle({ advice, unit }: Pick<PlateauVerdict, 'advice' | 'unit'>): string {
+  const t = useTranslations('progress.strength.plateau')
+  const tMuscle = useTranslations('muscle')
+  const weight = useWeightText(unit)
+  switch (advice.kind) {
+    case 'moreSets':
+      return t('moreSets.title', { sets: advice.addSets, muscle: tMuscle(advice.muscle) })
+    case 'lighterWeek':
+      return t('lighterWeek.title')
+    case 'harder':
+      return t('harder.title')
+    case 'dropLoad':
+      return t('dropLoad.title', { weight: weight(advice.toKg) })
+  }
 }
 
 /**
@@ -79,8 +104,8 @@ export function PlateauCard({
   const aiAccess = useAiAccess()
   const { plateau, advice, unit, bodyweight } = verdict
   const sets = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 })
-  const weight = (kg: number) =>
-    `${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(displayWeight(kg, unit))} ${tWorkout(`unit.${unit}`)}`
+  const weight = useWeightText(unit)
+  const title = useAdviceTitle(verdict)
   const { high, target } = domainConfig.muscleVolume.zones
   const weeks = Math.floor(plateau.days / 7)
   const percent = Math.round(
@@ -88,11 +113,9 @@ export function PlateauCard({
   )
   const { days } = domainConfig.lighterWeek
 
-  let title: string
   let reason: string
   switch (advice.kind) {
     case 'moreSets':
-      title = t('moreSets.title', { sets: advice.addSets, muscle: tMuscle(advice.muscle) })
       reason = t('moreSets.reason', {
         muscle: tMuscle(advice.muscle),
         sets: sets.format(advice.weeklySets),
@@ -101,7 +124,6 @@ export function PlateauCard({
       })
       break
     case 'lighterWeek':
-      title = t('lighterWeek.title')
       reason =
         advice.muscle === null || advice.weeklySets === null
           ? t('lighterWeek.enoughNoMuscle', { percent, days })
@@ -115,7 +137,6 @@ export function PlateauCard({
             })
       break
     case 'harder':
-      title = t('harder.title')
       reason =
         advice.muscle === null || advice.weeklySets === null
           ? t('harder.noMuscle', { reps: plateau.best.set.reps })
@@ -127,7 +148,6 @@ export function PlateauCard({
             })
       break
     case 'dropLoad':
-      title = t('dropLoad.title', { weight: weight(advice.toKg) })
       reason = t('dropLoad.reason', {
         workouts: advice.workouts,
         reps: advice.repsMin,

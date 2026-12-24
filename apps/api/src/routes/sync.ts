@@ -33,8 +33,9 @@ import { AccountDeletedError, pushRows } from '../sync/push.ts'
 // set's heart rate, incline and floors, likewise; version 19 the fact
 // corrections (M9-02), which an older app fails to parse in a pull; version 20
 // the body measurements (M4-18), version 21 the lighter weeks (M9-10) and
-// version 22 the bar weights (M1-18), likewise.
-const MIN_SYNC_VERSION = 22
+// version 22 the bar weights (M1-18), likewise; version 23 the dismissed card
+// `plateau` (M4-20), which an older app fails to parse in a pull.
+const MIN_SYNC_VERSION = 23
 
 // Distinct rejection paths kept in a push log line, enough to spot a pattern.
 const LOGGED_ISSUES_MAX = 20

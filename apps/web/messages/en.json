@@ -18,6 +18,13 @@
       "dismiss": "Hide until next week",
       "planEnough": "At {days, plural, one {# day} other {# days}} a week your plan already has enough sets for this muscle: {sets}. Follow the plan to bring the volume up."
     },
+    "stalledLift": {
+      "heading": "Stalled lift",
+      "title": "{exercise}: flat for {weeks} weeks",
+      "advice": "{advice}.",
+      "open": "See why and what to do",
+      "dismiss": "Hide until it stalls again"
+    },
     "weeklyReport": {
       "title": "Last week",
       "rowWorkouts": "{count, plural, one {# workout} other {# workouts}}",
