@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M9 is built, M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** none. M7-33 is built, the last of the five in "Next batch" of [ROADMAP.md](ROADMAP.md), after M7-35 and M7-36 (every flow walked and filmed, the AI answers with made-up replies; bw's request). What comes next waits on bw: the steps under "Blocked on bw".
-- **Last updated:** 2026-12-25 (M7-36)
+- **Current task:** M4-23, the first of the five in "Next batch" of [ROADMAP.md](ROADMAP.md); they run in order, one thread each, and none waits on bw.
+- **Last updated:** 2026-12-25 (review after M7-36)
 
 ## Now
 
@@ -14,7 +14,7 @@ What each task built is in its PR and ROADMAP entry; how it works is in `docs/ar
 - **Built, waiting for bw to tick:** M1-13 field week (ended 2026-11-22 by bw's choice; its open checks are in `docs/checks.md`), M3-03, M3-05, M3-06, M3-08, M3-10, M5-07, M6-01, M6-03 to M6-05, M7-06, M7-07 (its AWS console screenshots), M8-03.
 - **Not started:** M3-09 (photos, bw), M7-08 (needs M3-09). The README's second version (M7-03) waits on the eval runs and real use.
 
-- **Review of 2026-12-25 after M7-32**: in [archive/retros.md](archive/retros.md), with what it did not cover. It read the coach's tools and the Terraform code, tried both searches with common names, and measured the flaky test of issue #457. TypeScript 7 is still held (see below).
+- **Review of 2026-12-25 after M7-36**: in [archive/retros.md](archive/retros.md), with what it did not cover. It asked of every kind of record whether a slip noticed later can be put right. TypeScript 7 is still held (see below).
 
 ## Blocked on bw
 
@@ -22,8 +22,6 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 
 ## Follow-ups (noticed, not in scope yet)
 
-- Seen on the walk of M7-35 and left: starting an empty workout shows the "continue" card for a moment before the workout opens; the page of a past workout shows the title "History" until it has read its name; the muscle volume chart compares a week before the first workout with the average; switching a set between kg and lb makes the panel 22 px taller.
-- The exercise page (`/progress/exercise`) of a hold or cardio exercise shows no chart, bests or recent workouts: `strengthHistory` counts only sets with reps, while the exercise's detail still links there once it was done. Draw it from `timedHistory` (M6-06), or hide the link.
 - A workout logged afterwards (M1-34) is placed at noon of its day, so on a day that also has a workout with a clock it may come before or after the real order; two of them on one day share their instant. It matters only for "last time" and the plan's next day. A plan day whose exercises were all never done before is stored with no set counted; left like that, it is not in History but the plan offers that day again.
 - The workout clip on `/about` and in the README, and the intro film, may still show the particles that M7-34 removed. Record the clip again with `scripts/demo-clips.ts` (M7-07) and redraw the film with its next change.
 - Import (M2-14): a workout, meal or custom exercise the app cannot read is left out together with what belongs to it. No such record is known; if Diagnostics shows "import left out rows", fix the field it names, then the same file can be imported again.

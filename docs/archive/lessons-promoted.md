@@ -119,3 +119,14 @@ Checked at the review after M7-28 (2026-12-24), covering L-123 to L-126:
 | Layout rules that nothing measured; a layer over a text field | L-123, L-125 | guarded by `e2e/page-layout.spec.ts` |
 | A class swapped in the app that a test names | L-124 | "Before pushing" in `docs/conventions.md` |
 | A fault about where something stands on the screen | L-126 | "Device QA" in `docs/design/device.md` |
+
+Checked at the review after M7-36 (2026-12-25), covering L-127 to L-136:
+
+| Area | Lessons | Now in |
+|---|---|---|
+| Taps that wait for many small reads | L-127 | "React" in `docs/conventions.md` (guarded by `e2e/workout-reads.spec.ts`) |
+| A test that acts on the page or the day it is leaving | L-128, L-132, L-135 | rules on taps and navigation in `docs/conventions.md` |
+| Two cards for one thing | L-129 | guarded by `e2e/update-card.spec.ts` |
+| Motion that is missing, uneven or in the wrong place | L-130, L-131, L-134, L-136 | "Motion" in `docs/design-system.md` (guarded by lint, `motion.test.ts`, `e2e/motion.spec.ts`, `e2e/summary.spec.ts`, `e2e/steps-in-place.spec.ts` and `e2e/ai-steps.spec.ts`) |
+| The server's readers of a logged row | L-133 | `docs/conventions.md` (guarded by `coach/log-types.int.test.ts`) |
+| An alarm on a function that refuses by throwing | L-135 | `refusing_log_groups` in Terraform |

@@ -122,3 +122,15 @@ M2 and M3 had no retro of their own (both still wait on bw's device checks), so 
 - **Plan check:** five tasks. The follow-ups in STATUS stay: each waits for an eval run, for bw's use to show that it matters, or for the next change to its screen.
 - **Rules changed:** none.
 - **Cost:** the batch added no model call, schedule or AWS resource. The month's figures are in bw's consoles.
+
+### Review after M7-36 (the batch M3-18 to M7-33, with M7-34 to M7-36) · 2026-12-25
+- **Scope:** a small review on purpose, since every flow was walked and filmed the same day (M7-35, M7-36). It took each kind of record (weigh-in, tape measurement, meal, set, workout, custom exercise, plan) and asked whether a slip noticed on a later day can be corrected, moved or deleted. The faults were reproduced on the sample in Chromium at 390×844, in Chinese.
+- **Not covered:** a real iPhone or VoiceOver, real AI answers and the prompts, a new reading of every page, and the server code, which the batch changed only in the coach's tools.
+- **Correcting later:** sets, workouts, tape measurements, plans and the user's own foods can be put right. A weigh-in cannot after its day, and it is the record with the widest effect: one wrong digit changed the average, the verdict and the energy advice (M4-23). A custom exercise cannot be deleted, nor a set moved to the right exercise (M1-35), nor a meal to its day (M3-19). Earlier reviews tried logging, never undoing a day later.
+- **Holds and cardio:** their exercise page says that they were never trained (M4-24). A workout left open overnight is handled: its length ends at the last set.
+- **Reliability:** one failed run on `main` since the last review (#462), which skipped its deploy; the next merge carried the change. Issue #457 is fixed (M7-33) and no flaky-test issue is open.
+- **Code and dependencies:** `pnpm audit --prod` finds nothing. `pnpm outdated -r` lists patch and minor releases only, besides TypeScript 7 and `@types/node`, both held as before.
+- **Plan check:** five tasks. Two follow-ups in STATUS became M4-24 and M7-37; the others stay, each waiting for an eval run, for bw's use to show that it matters, or for the next change to its screen. After this batch the next step of most value is bw's: `docs/checks.md`.
+- **Lessons:** L-127 to L-136 are archived. Half are motion and place on the screen, now guarded frame by frame; three are tests that acted on the page or day they were leaving.
+- **Rules changed:** `/retro` asks of each new kind of record whether it can be corrected on a later day.
+- **Cost:** the batch added no model call, schedule or AWS resource. The month's figures are in bw's consoles.
