@@ -22,6 +22,7 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 
 ## Follow-ups (noticed, not in scope yet)
 
+- A sheet's content still takes taps while the sheet slides away. The exercise change (M1-35) guards against a second one; adding or swapping an exercise in a workout does not. Check whether a quick double tap there adds it twice, and if so stop the taps once in `src/ui/sheet.tsx`.
 - Sets changed to another exercise (M1-35) while another device edits one of them offline: the later edit wins with its whole row (ADR-0003), so that set can name the old exercise inside a slot of the new one. No such case is known; changing the exercise again puts it right.
 - The question about a weight far from the average (M4-23) is asked in the weigh-in sheet only. The target calculator also stores a weigh-in when its weight is changed, without the question; its slip can be put right on the weight page. Ask there too if bw meets it.
 - A workout logged afterwards (M1-34) is placed at noon of its day, so on a day that also has a workout with a clock it may come before or after the real order; two of them on one day share their instant. It matters only for "last time" and the plan's next day. A plan day whose exercises were all never done before is stored with no set counted; left like that, it is not in History but the plan offers that day again.

@@ -2,7 +2,7 @@
 
 import type { WorkoutExercise } from '@gainframe/shared'
 import { useTranslations } from 'next-intl'
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 
 import { workoutSession } from '@/db/client'
 import { Pressable } from '@/ui/pressable'
@@ -59,6 +59,9 @@ export function ChangeExercise({
   const tWorkout = useTranslations('workout')
   const { custom, nameOf } = useWorkoutExercises()
   const [changed, setChanged] = useState<{ slotId: string; from: string; to: string } | null>(null)
+  // The sheet's rows still take taps while it slides away: each opening, which
+  // has a `changing` of its own, picks once.
+  const picked = useRef<Changing | null>(null)
   const dismiss = useCallback(() => {
     setChanged(null)
   }, [])
@@ -82,8 +85,8 @@ export function ChangeExercise({
               name: nameOf(changing.slot.exerciseId),
             })}
             onPick={({ id }) => {
-              // A second tap while the sheet slides away.
-              if (!open) return
+              if (picked.current === changing) return
+              picked.current = changing
               const { id: slotId, exerciseId } = changing.slot
               onClose()
               void workoutSession.changeExercise(slotId, id).then(() => {

@@ -14,7 +14,9 @@ const setsOf = (page: Page, name: string) =>
 const labels = (page: Page, name: string) =>
   setsOf(page, name).evaluateAll((buttons) => buttons.map((b) => b.getAttribute('aria-label')))
 
-test('an exercise is changed in a past workout with its sets, and put back', async ({ page }) => {
+// The sample's latest workout; returns the button of its first exercise and that
+// exercise's name.
+async function openLatest(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: '看示例数据' }).click()
   await expect(page.getByTestId('demo-notice')).toBeVisible()
@@ -23,6 +25,11 @@ test('an exercise is changed in a past workout with its sets, and put back', asy
   const change = page.getByRole('button', { name: /^换动作：/ }).first()
   await expect(change).toBeVisible()
   const from = ((await change.getAttribute('aria-label')) ?? '').replace('换动作：', '')
+  return { change, from }
+}
+
+test('an exercise is changed in a past workout with its sets, and put back', async ({ page }) => {
+  const { change, from } = await openLatest(page)
   const before = await labels(page, from)
   expect(before.length).toBeGreaterThan(0)
 
@@ -45,4 +52,18 @@ test('an exercise is changed in a past workout with its sets, and put back', asy
   await expect(setsOf(page, from)).toHaveCount(before.length)
   expect(await labels(page, from)).toEqual(before)
   await expect(card(page, 'T 杠划船')).toHaveCount(0)
+})
+
+test('a second tap while the sheet closes changes nothing more', async ({ page }) => {
+  const { change, from } = await openLatest(page)
+  await change.click()
+  const rows = page.getByRole('dialog').getByRole('listitem').getByRole('button')
+  await expect(rows.nth(1)).toBeVisible()
+  const picked = await rows.first().locator('span').first().innerText()
+  await rows.evaluateAll((buttons) => {
+    for (const button of buttons.slice(0, 2)) if (button instanceof HTMLElement) button.click()
+  })
+  await expect(page.getByText(`已换成${picked}`)).toBeVisible()
+  await expect(card(page, picked)).toHaveCount(1)
+  await expect(card(page, from)).toHaveCount(0)
 })
