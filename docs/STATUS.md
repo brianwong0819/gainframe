@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M9 is built, M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** none. M7-30 is built, the last of "Next batch" in [ROADMAP.md](ROADMAP.md). What is left waits on bw ("Blocked on bw").
-- **Last updated:** 2026-12-24 (M7-30)
+- **Current task:** none. "Next batch" in [ROADMAP.md](ROADMAP.md) is built, and M2-14 after it. What is left waits on bw ("Blocked on bw").
+- **Last updated:** 2026-12-25 (M2-14)
 
 ## Now
 
@@ -22,7 +22,7 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 
 ## Follow-ups (noticed, not in scope yet)
 
-- Refused rows (M2-13): the clear card and the sign-out sheet name the export as a copy of changes the server refused. A row refused as `invalid` may also fail the import's check, and one such row makes the import refuse the whole file (`db/import.ts`). No refusal is known; if one appears in Diagnostics, let the import skip the rows it cannot read and count them.
+- Import (M2-14): a workout, meal or custom exercise the app cannot read is left out together with what belongs to it. No such record is known; if Diagnostics shows "import left out rows", fix the field it names, then the same file can be imported again.
 - The coach's `get_nutrition_summary` counts days from 95% of the protein target (M4-21), but its description does not say so, so the coach may be asked why a 112 g day counts against 115 g. Name the share there with the next prompt change that runs `pnpm eval:coach`.
 - The stalled-lift card on Today (M4-20) stays after its extra sets were written into the plan, until the lift rises or the card is put away; the exercise's page then says that the plan has enough. If bw finds it repeats itself, hide it once the plan holds the advice.
 - New records (M1-24): on the sample, a beginner who adds a rep nearly every time, 22 of 24 workouts still hold a record, 3.6 on average instead of 5.3, and 1 to 3 in the last weeks. Each is a real rise in estimated 1RM. If bw's own History still shows the tag on most workouts, ask for a minimum rise in `domainConfig` (about 2.5%), and keep the plateau rule on the same measure.
