@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-129 · 2026-12-25 · ui, pwa · Two cards offered the same update
+- **What happened:** after a release that raised the sync version, bw saw "Update the app" and "A new version is ready" one above the other on Today.
+- **Root cause:** the two cards were built apart (M2 backup, M1 update prompt) and each decides alone whether to show. The state in which both do, too old to back up with the release already downloaded, had no test.
+- **Fix:** M7-31, PR `m7/31-one-update-card`.
+- **Prevention:** `e2e/update-card.spec.ts` asserts one update button on Today in that state.
+- **Status:** guarded
+
 ### L-128 · 2026-12-24 · ci · A test acted on the page it was leaving, and main could not deploy
 - **What happened:** `new-day.spec.ts` ("Progress left open overnight") failed twice on one device in main's CI after M3-17, so the deploy was skipped. The next merge (M2-13) went in before anyone saw it.
 - **Root cause:** after the tap on Progress the test waited for a heading "蛋白质" and for no protein link. Today has that heading and no such link, so both passed before the navigation finished: in 12 of 12 local runs the "next morning" event fired on Today. When Progress had rendered but not yet mounted, it kept the evening's date.
