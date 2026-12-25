@@ -15,7 +15,12 @@ const leftOf = (element: Locator) => element.evaluate((node) => node.getBounding
 // moved a little and let go stayed there, half off its place (L-130).
 test('a meal row moved a little and let go returns to its place', async ({ page }) => {
   await page.getByRole('link', { name: '饮食', exact: true }).click()
+  await expect(page.getByRole('link', { name: '手动添加' })).toBeVisible()
+  // Today's meals stay under the earlier day's heading until that day is read,
+  // so a row found before they leave may be one of them.
+  const todays = await page.evaluateHandle(() => document.querySelector('main ol > li'))
   await page.getByRole('button', { name: '前一天' }).click()
+  await page.waitForFunction((row) => row?.isConnected !== true, todays)
   const meal = page.getByRole('main').getByRole('listitem').filter({ hasText: 'kcal' }).first()
   const row = meal.getByRole('button').first()
   await row.scrollIntoViewIfNeeded()

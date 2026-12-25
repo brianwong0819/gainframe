@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-131 · 2026-12-25 · ci, food · A test took hold of a row of the day it was leaving
+- **What happened:** `motion.spec.ts` ("a meal row moved a little") passed when it was written (M7-32) and failed on both devices in the pull request of M3-18, which does not touch that screen: the row it had found left the page.
+- **Root cause:** on the Food tab the heading changes with the tap on "前一天", but the day before keeps its meals on the page until the new day is read, 77 to 92 ms in two local runs. The test took the first row at once. The sample has a meal today only from some hour on, so whether there was an old row to find depended on the time of day.
+- **Fix:** the pull request of M3-18.
+- **Prevention:** the test waits until today's first row has left; the rule on taps in `docs/conventions.md` now covers a change of day.
+- **Status:** documented
+
 ### L-130 · 2026-12-25 · motion · A meal row let go halfway stayed there
 - **What happened:** bw asked whether the app's effects share one code. On the Food tab a row dragged 20 px and let go stayed 20 px off its place. A sheet dragged a little took 780 ms to return, not the 395 ms of `std`, and switches, segments, chips and four of the lists that open in place changed with no motion.
 - **Root cause:** the presets were a rule in prose. The row's spring ran only when its `open` changed, and Motion's own drag spring, slower than ours, ran where none was named.
