@@ -57,6 +57,8 @@ export {
   type Portion,
   portionOf,
   withLibraryPortions,
+  searchFoods,
+  searchPastFoods,
 } from './domain/food-library.ts'
 export {
   DECLARATIVE_WEB_PUSH,

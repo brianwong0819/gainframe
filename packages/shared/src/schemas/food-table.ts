@@ -7,12 +7,16 @@ export const foodTableSourceSchema = z.enum(['myfcd', 'usda', 'sgfoodid'])
 // One food of the bundled table. Nutrients are per 100 g of edible portion;
 // `servingG` is a typical portion, only the starting grams when it is logged;
 // `servingLabel` names it when it is a unit people measure by ("1 scoop").
+// `aliases` are part of the estimate prompts; `searchNames` are read by search
+// only, and `plain` lists a food before other equal matches.
 // An id is permanent once released: estimates and meal items refer to it.
 export const foodTableEntrySchema = z.object({
   id: z.string().regex(/^(myfcd|usda|sgfoodid)-[A-Za-z0-9]+$/),
   nameEn: z.string().min(1),
   nameZh: z.string().min(1),
   aliases: z.array(z.string().min(1)),
+  searchNames: z.array(z.string().min(1)),
+  plain: z.boolean(),
   proteinPer100G: z.number().min(0).max(100),
   kcalPer100G: z.number().min(0).max(900),
   servingG: z.number().int().positive().max(2000),

@@ -62,7 +62,7 @@ packages/
     src/schemas/
     src/domain/       e1RM, volume, targets, moving averages, plateau & nudge rules
     src/strength-norms.ts   percentiles of powerlifters' lifts, written by scripts/strength-norms.ts from an OpenPowerlifting snapshot (ADR-0006)
-    src/food-table/   the bundled food table (`@gainframe/shared/food-table`): source extracts in sources/, their curation, the table built from them, and the ids of removed entries with what replaced each
+    src/food-table/   the bundled food table (`@gainframe/shared/food-table`): source extracts in sources/, their curation, the table built from them, the everyday names and plain foods that only search reads (`everyday-names.ts`), and the ids of removed entries with what replaced each
 infra/
   bootstrap/          state bucket, GitHub OIDC, CI roles (applied once by bw)
   modules/            site, api (API, coach and jobs functions), auth, monitoring, scheduler

@@ -12,7 +12,8 @@ import {
   mealTypeSchema,
   type PastFood,
   per100G,
-  searchByName,
+  searchFoods,
+  searchPastFoods,
 } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode, useEffect, useState } from 'react'
@@ -252,22 +253,17 @@ export function ManualEntry() {
     return known === undefined ? pastToEdit(food) : toEdit(known)
   }
   const needle = nameKey(query)
-  const mineMatches = searchByName(mine, query)
+  const matches = needle === '' ? [] : searchFoods(library, query)
+  const mineMatches = matches.filter((food) => food.origin !== 'table')
   const shown = new Set(mineMatches.map((food) => nameKey(food.name)))
-  const pastMatches = (foods ?? []).filter(
-    (food) => nameKey(food.name).includes(needle) && !shown.has(nameKey(food.name)),
+  const pastMatches = searchPastFoods(foods ?? [], query).filter(
+    (food) => !shown.has(nameKey(food.name)),
   )
   for (const food of pastMatches) shown.add(nameKey(food.name))
   const recent = (foods ?? []).toSorted((a, b) => b.lastAt.localeCompare(a.lastAt))
-  const tableMatches =
-    table === null || needle === ''
-      ? []
-      : searchByName(
-          library.filter((food) => food.origin === 'table'),
-          query,
-        )
-          .filter((food) => !shown.has(nameKey(food.name)))
-          .slice(0, domainConfig.foodTableResults)
+  const tableMatches = matches
+    .filter((food) => food.origin === 'table' && !shown.has(nameKey(food.name)))
+    .slice(0, domainConfig.foodTableResults)
   const section = (title: string, rows: ReactNode[]) =>
     rows.length > 0 && (
       <Group heading={title}>

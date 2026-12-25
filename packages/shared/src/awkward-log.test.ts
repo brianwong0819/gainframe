@@ -1105,6 +1105,7 @@ describe('the list of rules', () => {
     ...(['portionOf', 'portionGrams', 'oilSauceKcal', 'spreadKcal', 'resolveEstimate'] as const),
     ...(['withFoodEdits', 'withLibraryPortions', 'visionReplyIssues'] as const),
     ...(['foodLibrary', 'currentFoods', 'suggestGapFoods'] as const),
+    ...(['searchFoods', 'searchPastFoods'] as const),
     // One body scan against another, and the sites measured last.
     ...(['compositionChange', 'usualSites', 'bodyWeightOn'] as const),
     // IDs, headers and reply schemas made for a request.
