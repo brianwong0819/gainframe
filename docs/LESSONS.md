@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-135 · 2026-12-25 · ci, infra · Five device tests failed once on main, and a planned alarm would have rung on every refusal
+- **What happened:** issue #457 collected five tests that failed once and passed on the retry. Separately, M7-33 planned to add the pre sign-up trigger's log group to `runtime_failure_log_groups`, whose pattern matches "Invoke Error", the line the runtime writes for a refused sign-up.
+- **Root cause:** two tests lost a tap to something that moved after it could be tapped (the confirm screen of an estimate; the data page). Three acted on the page they were leaving (L-128 again): the next tap or check matched a link or a list item that both pages have. The alarm task was written without reading the variable's description, which ruled the plan out.
+- **Fix:** M7-33, PR `m7/33-small-faults`; the data page by M7-35 (PR #468).
+- **Prevention:** `e2e/layout-shift.spec.ts` covers the confirm screen; the three tests wait for the next page's address. The trigger has its own pattern (`refusing_log_groups`).
+- **Status:** guarded
+
 ### L-133 · 2026-12-25 · ai, workout · The coach's tools never learned about timed sets
 - **What happened:** the review after M7-32 found that the coach was told a 20-minute run was 0 kg for 0 reps, and that a weekly plank had never been trained.
 - **Root cause:** the tools (M6-02) were built before timed and cardio sets (M1-14 came later in build order). M1-14 changed what a set can hold and updated the app's readers, not the server's; the tools' tests seed only weight and reps.

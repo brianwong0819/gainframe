@@ -14,6 +14,11 @@ variable "log_groups" {
 }
 
 variable "runtime_failure_log_groups" {
-  description = "Log groups of functions without Errors and Throttles alarms, whose crashes and timeouts count toward the error-lines alarm instead. Not the pre sign-up trigger's: it refuses a sign-up by throwing."
+  description = "Log groups of functions without Errors and Throttles alarms, whose crashes and timeouts count toward the error-lines alarm instead."
+  type        = map(string)
+}
+
+variable "refusing_log_groups" {
+  description = "As runtime_failure_log_groups, for a function that answers by throwing (the pre sign-up trigger refuses a sign-up that way): the runtime's Invoke Error line is an answer there, so only crashes and timeouts count."
   type        = map(string)
 }

@@ -27,6 +27,7 @@ import { useToday } from '@/i18n/use-today'
 import { Button } from '@/ui/button'
 import { ChoiceGroup } from '@/ui/choice-group'
 import { Pressable } from '@/ui/pressable'
+import { SettleGate } from '@/ui/settle-gate'
 import { Stepper } from '@/ui/stepper'
 import { useOpenPage } from '@/ui/use-open-page'
 
@@ -272,9 +273,13 @@ export function EstimateConfirm({
   const reachesTarget = (targetG: number) =>
     pastDay ? proteinReached(afterToday, targetG) : afterToday >= targetG
   const refiguring = items.some((item) => item.kind === 'estimated' && item.refigure === 'pending')
+  // Today's protein line stands above the items, and the names come from the
+  // food table: shown before they were read, the screen moved under a tap (L-121).
+  const read =
+    table !== null && saved !== undefined && proteinTarget !== undefined && day !== undefined
 
   return (
-    <>
+    <SettleGate ready={read}>
       {notice}
       <section className="flex flex-col gap-4">
         <div className="flex items-end gap-28">
@@ -487,6 +492,6 @@ export function EstimateConfirm({
             : t('save', { meal: tFood(`mealType.${mealType}`) })}
         </Button>
       </div>
-    </>
+    </SettleGate>
   )
 }
