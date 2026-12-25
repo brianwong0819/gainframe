@@ -628,6 +628,39 @@ describe('the history', () => {
     },
   )
 
+  check(['timedHistory'], 'follows a hold by its longest set and cardio by its totals', () => {
+    const timed = exercises.flatMap((exercise) =>
+      exercise.logType === 'weight_reps' ? [] : [{ ...exercise, logType: exercise.logType }],
+    )
+    let points = 0
+    for (const { key, id, logType } of timed) {
+      const history = shared.timedHistory({ exerciseId: id, logType, ...all })
+      const times = new Map<string, number[]>()
+      for (const set of all.sets) {
+        if (set.exerciseId !== id || set.completedAt === null || set.kind === 'warmup') continue
+        if (logType === 'duration' && set.kind === 'drop') continue
+        times.set(set.workoutId, [...(times.get(set.workoutId) ?? []), set.durationS ?? 0])
+      }
+      const expected = all.workouts.flatMap(({ id: workoutId }) => {
+        const own = times.get(workoutId)
+        if (own === undefined) return []
+        return logType === 'cardio'
+          ? own.reduce((total, seconds) => total + seconds, 0)
+          : Math.max(...own)
+      })
+      expect(
+        history.map(({ durationS }) => durationS),
+        key,
+      ).toEqual(expected)
+      expect(
+        history.map(({ localDate }) => localDate),
+        key,
+      ).toEqual(history.map(({ localDate }) => localDate).toSorted())
+      points += history.length
+    }
+    expect(points).toBeGreaterThan(0)
+  })
+
   check(['bestSets'], 'shows the best set of each exercise once', () => {
     const best = shared.bestSets(all.sets)
     for (const { key, id } of loaded) {

@@ -1,6 +1,7 @@
 import { domainConfig } from '../config.ts'
 import type { LogType } from '../schemas/exercise.ts'
-import type { WeightUnit, WorkoutSet } from '../schemas/workout.ts'
+import type { WeightUnit, Workout, WorkoutSet } from '../schemas/workout.ts'
+import type { LocalDate } from '../schemas/row.ts'
 import { stepToGrid } from './weight-unit.ts'
 import { withoutWarmUps } from './workout.ts'
 
@@ -169,4 +170,77 @@ export function nextTimedValues(
     inclinePct: cardio ? (source?.inclinePct ?? null) : null,
     floors: null,
   }
+}
+
+export interface TimedPoint {
+  localDate: LocalDate
+  // A hold's longest set of the workout (the heavier load between equal
+  // times); a cardio exercise's time and distance summed over the workout.
+  durationS: number
+  // The load added in that hold; 0 for cardio.
+  weightKg: number
+  // Null for a hold, and when a cardio set of the workout has no distance,
+  // since a total missing a set would read as complete.
+  distanceM: number | null
+}
+
+/**
+ * The progress of a timed or cardio exercise, one point per workout, oldest
+ * first. A hold counts the sets that count towards its record (working or
+ * failure); cardio counts every set but the warm-ups. Sets not done, deleted
+ * or logged by reps are skipped, and so are deleted workouts.
+ */
+export function timedHistory(input: {
+  exerciseId: string
+  logType: Exclude<LogType, 'weight_reps'>
+  workouts: readonly Workout[]
+  sets: readonly WorkoutSet[]
+}): TimedPoint[] {
+  const cardio = input.logType === 'cardio'
+  const byWorkout = Map.groupBy(
+    input.sets.filter(
+      (set) =>
+        set.exerciseId === input.exerciseId &&
+        set.deletedAt === null &&
+        set.completedAt !== null &&
+        set.durationS !== null &&
+        (cardio ? set.kind !== 'warmup' : set.kind === 'working' || set.kind === 'failure'),
+    ),
+    ({ workoutId }) => workoutId,
+  )
+  return input.workouts
+    .filter((workout) => workout.deletedAt === null)
+    .toSorted((a, b) => Date.parse(a.startedAt) - Date.parse(b.startedAt))
+    .flatMap(({ id, localDate }) => {
+      const sets = byWorkout.get(id)
+      if (sets === undefined) return []
+      if (cardio) {
+        const distances = sets.flatMap(({ distanceM }) => distanceM ?? [])
+        return [
+          {
+            localDate,
+            durationS: sets.reduce((total, set) => total + (set.durationS ?? 0), 0),
+            weightKg: 0,
+            distanceM:
+              distances.length < sets.length
+                ? null
+                : distances.reduce((total, meters) => total + meters, 0),
+          },
+        ]
+      }
+      const longest = sets.reduce((top, set) =>
+        (set.durationS ?? 0) - (top.durationS ?? 0) > 0 ||
+        (set.durationS === top.durationS && set.weightKg > top.weightKg)
+          ? set
+          : top,
+      )
+      return [
+        {
+          localDate,
+          durationS: longest.durationS ?? 0,
+          weightKg: longest.weightKg,
+          distanceM: null,
+        },
+      ]
+    })
 }

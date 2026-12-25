@@ -2,9 +2,11 @@ import {
   BUILT_IN_EXERCISES,
   type Equipment,
   type Exercise,
+  exerciseLogType,
   fromKg,
   type LocalDate,
   type Locale,
+  type LogType,
   type MuscleGroup,
   type WeightUnit,
 } from '@gainframe/shared'
@@ -80,6 +82,7 @@ export interface NamedExercise {
   aliases: readonly string[]
   muscle: MuscleGroup
   equipment: Equipment
+  logType: LogType
   defaultRestS: number
 }
 
@@ -102,6 +105,7 @@ export function exerciseIndex(
       aliases: 'aliases' in exercise ? exercise.aliases : [],
       muscle: exercise.muscle,
       equipment: exercise.equipment,
+      logType: exerciseLogType(exercise),
       defaultRestS: exercise.defaultRestS,
     })
   }
