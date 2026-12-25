@@ -1192,7 +1192,8 @@ describe('the list of rules', () => {
     ...(['itemsInProgress'] as const),
     ...(['moveItem', 'movePlanDay', 'pickFunFact', 'fillFacts', 'referenceIssues'] as const),
     // One meal, photo estimate or food entry.
-    ...(['mealTypeAt', 'mealTimeOn', 'scalePortion', 'reestimatedFigures', 'per100G'] as const),
+    ...(['mealTypeAt', 'mealTimeOn', 'movedMealTime', 'scalePortion'] as const),
+    ...(['reestimatedFigures', 'per100G'] as const),
     ...(['portionOf', 'portionGrams', 'oilSauceKcal', 'spreadKcal', 'resolveEstimate'] as const),
     ...(['withFoodEdits', 'withLibraryPortions', 'visionReplyIssues'] as const),
     ...(['foodLibrary', 'currentFoods', 'suggestGapFoods'] as const),

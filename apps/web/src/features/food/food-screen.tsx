@@ -77,10 +77,14 @@ export function FoodScreen() {
   const pastDay = day !== undefined && day.date < today ? day.date : null
   const targets = useLiveQuery(readTargets)
   const aiAccess = useAiAccess()
-  const [logged, setLogged] = useState<{ id: string; message: string } | null>(null)
+  // What was just logged or moved, with the way to take it back.
+  const [done, setDone] = useState<{ id: string; message: string; undo: () => void } | null>(null)
   const dismissToast = useCallback(() => {
-    setLogged(null)
+    setDone(null)
   }, [])
+  const logged = (mealId: string, message: string) => {
+    setDone({ id: mealId, message, undo: () => void repositories.meals.remove(mealId) })
+  }
   return (
     <main className="flex flex-col gap-20">
       <PageHeader
@@ -116,12 +120,12 @@ export function FoodScreen() {
                   <div className={pastDay === null ? 'contents' : 'hidden'}>
                     <MealOffer
                       onLogged={(mealId, name) => {
-                        setLogged({ id: mealId, message: t('loggedAgain', { name }) })
+                        logged(mealId, t('loggedAgain', { name }))
                       }}
                     />
                     <FrequentFoods
                       onLogged={(mealId, name) => {
-                        setLogged({ id: mealId, message: t('loggedFood', { name }) })
+                        logged(mealId, t('loggedFood', { name }))
                       }}
                     />
                   </div>
@@ -163,7 +167,14 @@ export function FoodScreen() {
                     <MealList
                       meals={day.meals}
                       onLoggedAgain={(mealId, name) => {
-                        setLogged({ id: mealId, message: t('loggedAgain', { name }) })
+                        logged(mealId, t('loggedAgain', { name }))
+                      }}
+                      onMoved={(to, undo) => {
+                        setDone({
+                          id: crypto.randomUUID(),
+                          message: t('mealMoved', { day: formatDay(to, locale) }),
+                          undo,
+                        })
                       }}
                     />
                   )}
@@ -172,11 +183,11 @@ export function FoodScreen() {
             />
           </SettleGate>
           <Toast
-            toast={logged}
+            toast={done}
             actionLabel={t('undo')}
             onAction={() => {
-              if (logged !== null) void repositories.meals.remove(logged.id)
-              setLogged(null)
+              done?.undo()
+              setDone(null)
             }}
             onDone={dismissToast}
           />

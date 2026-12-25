@@ -3,6 +3,7 @@
 import {
   type EstimateAiRaw,
   estimateAiRawSchema,
+  type LocalDate,
   type MealItem,
   mealItemSchema,
   mealTypeSchema,
@@ -12,7 +13,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import { db, repositories } from '@/db/client'
-import { logMealAgain, type MealWithItems, stepGrams } from '@/db/food'
+import { logMealAgain, type MealWithItems, moveMeal, stepGrams } from '@/db/food'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { Button } from '@/ui/button'
 import { ChoiceGroup } from '@/ui/choice-group'
@@ -26,6 +27,7 @@ import { SwipeRow } from '@/ui/swipe-row'
 import { formatTime } from '../history/dates'
 import { AiConfidence } from './ai-confidence'
 import { GRAM_STEP, parseGrams } from './grams'
+import { MealDayRow } from './meal-day-row'
 import { Group } from '@/ui/group'
 
 // A typed protein or energy figure, or null for anything the schema rejects.
@@ -90,13 +92,17 @@ function estimateOf(item: MealItem): EstimateAiRaw | null {
 // and its items can be changed, and an estimated item shows what the model saw,
 // its confidence and its own grams; a swipe left deletes the meal, and the sheet
 // offers the same delete for those who cannot swipe. The sheet's "Log again
-// today" logs the same items now, under the meal's type (M4-12).
+// today" logs the same items now, under the meal's type (M4-12). The sheet
+// also moves the meal to another day (M3-19).
 export function MealList({
   meals,
   onLoggedAgain,
+  onMoved,
 }: {
   meals: MealWithItems[]
   onLoggedAgain: (mealId: string, name: string) => void
+  /** The meal counts for `day` now; `undo` puts it back where it was. */
+  onMoved: (day: LocalDate, undo: () => void) => void
 }) {
   const t = useTranslations('food')
   const tEstimate = useTranslations('estimate')
@@ -122,6 +128,15 @@ export function MealList({
         onLoggedAgain(meal.id, mealTitle(entry))
       },
     )
+  }
+  const move = (meal: MealWithItems['meal'], day: LocalDate) => {
+    setSheetOpen(false)
+    const { id, eatenAt, localDate } = meal
+    void moveMeal(repositories, meal, day, deviceTimeZone(), new Date().toISOString()).then(() => {
+      onMoved(day, () => {
+        void repositories.meals.update(id, { eatenAt, localDate })
+      })
+    })
   }
   return (
     <Group heading={t('meals')}>
@@ -203,6 +218,13 @@ export function MealList({
                 void repositories.meals.update(opened.meal.id, { mealType })
               }}
               optionLabel={(option) => t(`mealType.${option}`)}
+            />
+            <MealDayRow
+              key={opened.meal.id}
+              meal={opened.meal}
+              onMove={(day) => {
+                move(opened.meal, day)
+              }}
             />
             <ul className="flex flex-col gap-16">
               {opened.items.map((item) => {

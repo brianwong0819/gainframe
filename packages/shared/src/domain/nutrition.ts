@@ -1,8 +1,8 @@
 import { domainConfig } from '../config.ts'
-import type { MealItem, MealType } from '../schemas/food.ts'
+import type { Meal, MealItem, MealType } from '../schemas/food.ts'
 import type { FoodEstimateItem } from '../schemas/food-estimate.ts'
 import { type LocalDate, localDateSchema } from '../schemas/row.ts'
-import { instantAt, toLocalDate } from './local-date.ts'
+import { instantAt, localHour, toLocalDate } from './local-date.ts'
 
 export interface NutritionTotals {
   proteinG: number
@@ -36,6 +36,24 @@ export function mealTimeOn(
 ): string {
   if (toLocalDate(now, timeZone) === day) return now
   return instantAt(day, domainConfig.pastMealHours[mealType], timeZone)
+}
+
+// When a meal reads as eaten once it is moved to `day` (M3-19). On the day of
+// its own clock time it keeps that time, and so does a meal eaten in the small
+// hours that moves to the day before: a late supper keeps its real time there
+// and stands at the end of that day. On any other day it is timed like a meal
+// logged late (`mealTimeOn`).
+export function movedMealTime(
+  meal: Pick<Meal, 'eatenAt' | 'mealType'>,
+  day: LocalDate,
+  timeZone: string,
+  now: string,
+): string {
+  const eatenOn = toLocalDate(meal.eatenAt, timeZone)
+  if (day === eatenOn) return meal.eatenAt
+  const smallHours = localHour(meal.eatenAt, timeZone) < domainConfig.mealHours.breakfast
+  if (smallHours && day === addDays(eatenOn, -1)) return meal.eatenAt
+  return mealTimeOn(day, meal.mealType, timeZone, now)
 }
 
 // The meal type for a meal logged at `hour` (0 to 23) on the device's clock.
