@@ -11,7 +11,7 @@ async function openLatest(page: Page) {
   await expect(page.getByTestId('demo-notice')).toBeVisible()
   await page.goto('/workout/history')
   await page.getByRole('main').getByRole('listitem').getByRole('link').first().click()
-  await expect(page.getByText('点一组可修改或删除，点 + 补上漏记的。')).toBeVisible()
+  await expect(page.getByText('点一组可修改或删除，点 + 补上漏记的')).toBeVisible()
 }
 
 const card = (page: Page, name: string) =>

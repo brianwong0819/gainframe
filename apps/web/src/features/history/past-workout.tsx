@@ -1,6 +1,6 @@
 'use client'
 
-import { type Exercise, exerciseLogType, numberSets } from '@gainframe/shared'
+import { type Exercise, exerciseLogType, numberSets, type WorkoutExercise } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
@@ -17,6 +17,7 @@ import { findExercise } from '../workout/exercise-info'
 import { SetDetails } from '../workout/set-details'
 import { SetFields } from '../workout/set-fields'
 import { WorkoutSummaryView } from '../workout/workout-summary'
+import { ChangeExercise, ChangeExerciseButton } from './change-exercise'
 import { AddSetButton, PastAdditionsSection, usePastAdditions } from './past-additions'
 
 // Custom exercises including deleted ones, so names never go missing.
@@ -30,7 +31,8 @@ interface Editing {
 
 // A finished workout from history: its summary with every set as a button, side
 // by side. A tap opens the set in a sheet (weight, reps, kind, RPE, delete). A
-// set or exercise that was forgotten is added (`PastAdditionsSection`). Figures
+// set or exercise that was forgotten is added (`PastAdditionsSection`), and sets
+// logged under the wrong exercise change it (`ChangeExercise`). Figures
 // and records follow every change, because the summary is a live query. Deleting
 // the workout asks for a second tap.
 export function PastWorkout({ state }: { state: WorkoutSummaryDetail }) {
@@ -43,6 +45,8 @@ export function PastWorkout({ state }: { state: WorkoutSummaryDetail }) {
   const units = useLiveQuery(loadWeightUnits)
   const [editing, setEditing] = useState<Editing | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
+  const [changing, setChanging] = useState<{ slot: WorkoutExercise; sets: number } | null>(null)
+  const [changeOpen, setChangeOpen] = useState(false)
   const additions = usePastAdditions(state.workout.id)
 
   const sets = state.summary.exercises.flatMap((exercise) => exercise.sets)
@@ -57,6 +61,15 @@ export function PastWorkout({ state }: { state: WorkoutSummaryDetail }) {
     <>
       <WorkoutSummaryView
         state={state}
+        action={({ slot, sets: done }) => (
+          <ChangeExerciseButton
+            name={exerciseName(findExercise(slot.exerciseId, custom), locale)}
+            onChange={() => {
+              setChanging({ slot, sets: done.length })
+              setChangeOpen(true)
+            }}
+          />
+        )}
         setList={({ slot, sets: done, topSet }, setText) => {
           // The unit is on the top set above, so a set reads "80×5"; the other
           // log types need theirs, as does an exercise without a top set.
@@ -105,6 +118,13 @@ export function PastWorkout({ state }: { state: WorkoutSummaryDetail }) {
           }}
         />
       </WorkoutSummaryView>
+      <ChangeExercise
+        changing={changing}
+        open={changeOpen}
+        onClose={() => {
+          setChangeOpen(false)
+        }}
+      />
       <Sheet
         open={shown}
         onClose={close}

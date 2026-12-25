@@ -371,6 +371,7 @@ export {
   trainedThroughBreak,
 } from './domain/training-break.ts'
 export { setsOfTurn, slotTurns } from './domain/slot-turns.ts'
+export { takesSetsOf } from './domain/exercise-change.ts'
 export { swapCandidates } from './domain/exercise-swap.ts'
 export { displayWeight, displayWeightUp, fromKg, stepToGrid, toKg } from './domain/weight-unit.ts'
 export {

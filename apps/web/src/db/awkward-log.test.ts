@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   addDays,
   bestWeightKg,
+  builtInId,
   type LocalDate,
   previousPerformance,
   setsOfTurn,
@@ -97,5 +98,37 @@ describe('the next workout on an awkward log', () => {
     const { state } = await startOn(addDays(AWKWARD_TODAY, -21))
     const pushdown = state.slots.find(({ slot }) => slot.exerciseId === AWKWARD.pushdown)
     expect(pushdown?.sets.map(({ weightKg }) => weightKg)).toEqual([27.5, 27.5, 27.5])
+  })
+})
+
+describe('sets logged under the wrong exercise (M1-35)', () => {
+  // A barbell exercise the log never uses.
+  const WRONG = builtInId(2)
+  const SLIP = addDays(AWKWARD_TODAY, -40)
+
+  it('leaves the log as if it was right from the start once they are changed', async () => {
+    const log = awkwardLog()
+    const workout = log.workouts.findLast(({ localDate }) => localDate <= SLIP)
+    const slots = log.slots.filter(
+      ({ workoutId, exerciseId }) => workoutId === workout?.id && exerciseId === AWKWARD.bench,
+    )
+    expect(slots.length).toBeGreaterThan(1)
+    const slotIds = new Set(slots.map(({ id }) => id))
+    const wrong = <T extends { exerciseId: string }>(row: T): T => ({ ...row, exerciseId: WRONG })
+    await db.workouts.bulkPut(log.workouts)
+    await db.workoutExercises.bulkPut(
+      log.slots.map((slot) => (slotIds.has(slot.id) ? wrong(slot) : slot)),
+    )
+    await db.workoutSets.bulkPut(
+      log.sets.map((set) => (slotIds.has(set.workoutExerciseId) ? wrong(set) : set)),
+    )
+    const session = createWorkoutSession(db, createRepositories(db))
+    for (const id of slotIds) await session.changeExercise(id, AWKWARD.bench)
+
+    // Every rule reads these rows, and none of them their `updatedAt`.
+    const contents = (rows: readonly { id: string; updatedAt: string }[]) =>
+      rows.map((row) => ({ ...row, updatedAt: null })).toSorted((a, b) => a.id.localeCompare(b.id))
+    expect(contents(await db.workoutExercises.toArray())).toEqual(contents(log.slots))
+    expect(contents(await db.workoutSets.toArray())).toEqual(contents(log.sets))
   })
 })

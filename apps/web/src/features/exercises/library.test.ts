@@ -14,6 +14,7 @@ import {
   type MuscleSelection,
   newDraft,
   pickMuscle,
+  replacementsFor,
   yoursFirst,
 } from './library'
 
@@ -97,6 +98,32 @@ describe('yoursFirst', () => {
     const { yours, rest } = yoursFirst(entries, new Map(), new Set(['bench']))
     expect(yours).toEqual([])
     expect(rest).toEqual(entries)
+  })
+})
+
+describe('replacementsFor', () => {
+  const press = { ...older, custom: true } as const
+  const entries = libraryEntries([older, newer], null, '')
+
+  it('puts the same muscle first, trained exercises leading, without the exercise itself', () => {
+    const trained = entries.filter(({ muscle }) => muscle === 'shoulders').at(-1)
+    if (trained === undefined) expect.fail('No shoulder exercise')
+    const last = new Map([
+      [trained.id, '2026-11-05T10:00:00.000Z'],
+      [newer.id, '2026-11-04T10:00:00.000Z'],
+    ])
+    const { near, rest } = replacementsFor(entries, last, press)
+    expect(near[0]?.id).toBe(trained.id)
+    expect(new Set(near.map(({ muscle }) => muscle))).toEqual(new Set(['shoulders']))
+    expect(near.some(({ id }) => id === older.id)).toBe(false)
+    expect(rest[0]?.id).toBe(newer.id)
+  })
+
+  it('leaves out exercises whose sets would mean something else', () => {
+    const { near, rest } = replacementsFor(entries, new Map(), press)
+    const offered = [...near, ...rest]
+    expect(offered.some(({ equipment }) => equipment === 'bodyweight')).toBe(false)
+    expect(offered.every(({ logType }) => (logType ?? 'weight_reps') === 'weight_reps')).toBe(true)
   })
 })
 

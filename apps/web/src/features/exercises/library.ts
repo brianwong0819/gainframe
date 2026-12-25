@@ -4,7 +4,7 @@ import type {
   ExerciseLookupAnswer,
   MuscleGroup,
 } from '@gainframe/shared'
-import { BUILT_IN_EXERCISES, muscleGroupSchema, searchByName } from '@gainframe/shared'
+import { BUILT_IN_EXERCISES, muscleGroupSchema, searchByName, takesSetsOf } from '@gainframe/shared'
 
 import type { NewRow } from '@/db/repositories'
 import type { Locale } from '@/i18n/locale'
@@ -65,6 +65,26 @@ export function yoursFirst<T extends { id: string }>(
   return {
     yours: entries.filter(isYours).toSorted((a, b) => trainedAt(b).localeCompare(trainedAt(a))),
     rest: entries.filter((entry) => !isYours(entry)),
+  }
+}
+
+/**
+ * The exercises that can take the sets logged under `from` (M1-35): those of its
+ * muscle, where the right one nearly always is, and the rest. In both the ones
+ * the user has trained lead, most recent first.
+ */
+export function replacementsFor(
+  entries: readonly LibraryEntry[],
+  lastTrained: ReadonlyMap<string, string>,
+  from: LibraryEntry,
+): { near: LibraryEntry[]; rest: LibraryEntry[] } {
+  const trainedAt = ({ id }: LibraryEntry) => lastTrained.get(id) ?? ''
+  const fitting = entries
+    .filter((entry) => takesSetsOf(entry, from))
+    .toSorted((a, b) => trainedAt(b).localeCompare(trainedAt(a)))
+  return {
+    near: fitting.filter(({ muscle }) => muscle === from.muscle),
+    rest: fitting.filter(({ muscle }) => muscle !== from.muscle),
   }
 }
 

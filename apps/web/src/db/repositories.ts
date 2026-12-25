@@ -89,6 +89,26 @@ function repository<T extends SyncedRow>(
   schema: z.ZodType<T>,
   cascades: Cascade[] = [],
 ) {
+  // `reachable` says whether the row found may be changed.
+  async function change(
+    id: string,
+    changes: Partial<NewRow<T>>,
+    reachable: (row: T) => boolean,
+  ): Promise<T> {
+    return db.transaction('rw', table, db.outbox, async () => {
+      const current = await table.get(id)
+      if (current === undefined || !reachable(current)) throw new Error(`No ${name} row ${id}`)
+      const row = schema.parse({
+        ...current,
+        ...changes,
+        updatedAt: nextUpdatedAt(current.updatedAt, now()),
+      })
+      await table.put(row)
+      await db.outbox.add({ table: name, rowId: id })
+      return row
+    })
+  }
+
   return {
     // A soft-deleted row reads as missing.
     async get(id: string): Promise<T | undefined> {
@@ -115,18 +135,12 @@ function repository<T extends SyncedRow>(
     },
 
     async update(id: string, changes: Partial<NewRow<T>>): Promise<T> {
-      return db.transaction('rw', table, db.outbox, async () => {
-        const current = await table.get(id)
-        if (current?.deletedAt !== null) throw new Error(`No ${name} row ${id}`)
-        const row = schema.parse({
-          ...current,
-          ...changes,
-          updatedAt: nextUpdatedAt(current.updatedAt, now()),
-        })
-        await table.put(row)
-        await db.outbox.add({ table: name, rowId: id })
-        return row
-      })
+      return change(id, changes, (row) => row.deletedAt === null)
+    },
+
+    // `update` for a row that may be deleted, which it stays.
+    async updateAny(id: string, changes: Partial<NewRow<T>>): Promise<T> {
+      return change(id, changes, () => true)
     },
 
     // Deleting is an ordinary update of `deletedAt`; children go in the same
