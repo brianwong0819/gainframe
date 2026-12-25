@@ -13,17 +13,17 @@ Estimates assume 10–15 hours a week. Daily gym use from week 5, MVP in week 16
 
 ---
 
-## Next batch (2026-12-25, after M7-32)
+## Next batch (2026-12-25, after M7-36)
 
-The batch planned after M7-28 (M1-32 to M7-30; PRs #451 to #456) is done, with M2-14, M7-31 and M7-32 after it. This one comes from the review after it, which read what the last one had left out (the coach's single tools and the Terraform code) and tried the two searches and the history the way a person uses them. Five tasks, each with a fault that was reproduced. They run in this order, one task a thread; bw may reorder or drop any. None calls a model, adds a cost or waits on bw.
+The batch planned after M7-32 (M3-18 to M7-33; PRs #463 to #469) is done, with M7-34 to M7-36 after it. The review after it asked one question of every kind of record: can a slip be put right when it is noticed later? For sets, workouts and tape measurements it can; for a weigh-in, a meal's day and the exercise a set was logged under it cannot. Five tasks, fewer than the usual eight: nothing was added to fill the list. They run in this order, one task a thread; bw may reorder or drop any. None calls a model, adds a cost or waits on bw.
 
-1. **M3-18 Foods by the names people use** (Opus 5.6, built): "豆浆", "greek yogurt" and "nasi putih" found nothing, though the foods are in the table; it was met at almost every meal logged by hand.
-2. **M1-33 Exercises by the names people use** (Sonnet 5.6): the same for "哑铃肩推", "dips" and "bicep curl".
-3. **M1-34 Log a forgotten workout** (Opus 5.6): a forgotten meal can be added afterwards, a forgotten workout, exercise or set cannot.
-4. **M6-06 The coach reads holds and cardio** (Sonnet 5.6): it is told that a 20-minute run was 0 kg for 0 reps.
-5. **M7-33 Small faults from the review after M7-32** (Sonnet 5.6): a tap lost on the estimate's confirm screen, and a sign-up crash that raises no alarm.
+1. **M4-23 Correct an earlier weigh-in** (Opus 5.6): one mistyped weight cannot be changed after its day, and it makes the app advise eating more for three weeks.
+2. **M1-35 Put sets under the right exercise** (Opus 5.6, two PRs): an exercise created twice, or picked wrongly, splits its history for good.
+3. **M4-24 The exercise page for holds and cardio** (Sonnet 5.6): it says "not trained yet" about a plank trained six times.
+4. **M3-19 Move a meal to its day** (Sonnet 5.6): a late supper or a meal logged on the wrong day can only be deleted and logged again.
+5. **M7-37 Small faults from the walk** (Sonnet 5.6): four that M7-35 saw and left.
 
-After these, the most useful step is bw's: the walk on the iPhone and the eval runs of [checks.md](checks.md). The eval runs call a paid model (well under US$1 for `pnpm eval:both`), and most follow-ups on the reports, the coach and the prompts wait for their results.
+After these the app needs bw's use more than another review: the walk on the iPhone and the eval runs of [checks.md](checks.md). The eval runs call a paid model (well under US$1 for `pnpm eval:both`), and most follow-ups on the reports, the coach and the prompts wait for their results.
 
 ## M0 Foundation (weeks 1–2)
 
@@ -31,18 +31,16 @@ Built: 14 tasks, M0-01 to M0-14. Entries: [archive/roadmap.md](archive/roadmap.m
 
 ## M1 Workout logging + rest timer (weeks 3–5, local data only)
 
-Finished tasks (31): [archive/roadmap.md](archive/roadmap.md).
+Finished tasks (33): [archive/roadmap.md](archive/roadmap.md).
 
 Done when: a full week of training is logged only in Gainframe, at ≤ 5 seconds per set.
 
 - [ ] **M1-13 👤 Field week**: the owner logs every session in Gainframe for a week; problems become issues (with the copied Diagnostics entry), severe ones fixed that week.
   Verify: the week's sessions are in history; the issue list is the bug list.
-- [x] **M1-33 Exercises by the names people use** (review, 2026-12-25): of 179 common names tried in the library search, 31 find nothing, though nearly all of the exercises are there: "dips", "squats", "pull-ups" and "lunges" (plurals), "bicep curl", "哑铃肩推", "杠铃肩推", "军推", "胸推", "弓步", "小腿提踵", "后束", "坐姿腿举". Someone outside the group `ai` has no lookup to fall back on and creates a second copy of an exercise, which then has no cues, muscles or strength standing. Plurals and traditional characters are matched by the search itself since M3-18; the rest are aliases in `built-in-exercises.ts`. A name that fits several exercises (后束) lists them all. The aliases are part of the exercise lookup's prompt (M1-16), which has no eval: state its new length in the PR.
-  Verify: a unit test holds the list of names, each with an exercise it must find among the first three; the names that the library truly lacks are listed in the PR; the search of the plan editor, the picker and the library give the same result.
-  Built 2026-12-25: all 179 names are in `search-names.test.ts`. Three find nothing because the library lacks them: a hip adduction machine (内收) and the assisted pull-up (assisted pull up, 辅助引体). No two exercises share an alias: each gets its own qualified name (哈克深蹲机, 史密斯深蹲机), so the shorter word (深蹲机) lists them all. The plan editor and the workout use one picker, which with the library reads `libraryEntries`; the picker still lists the user's own exercises first (M1-26). The lookup prompt grows from 12,660 to 13,114 characters.
-- [x] **M1-34 Log a forgotten workout** (review, 2026-12-25; M3-14 did this for meals after bw asked for it): a workout starts only now (`workout-session-start.ts`), and a past one can only have its sets corrected or deleted (`past-workout.tsx`). Whoever trains without the phone, or forgets one exercise, has a hole in the log for good: the plan offers the same day again, the week counts one workout too few, and the plateau rule sees fewer sets. Two parts, a PR each. (a) A past workout can gain a set and an exercise. (b) "补记一次训练" on History, also when it is empty: pick the day (yesterday first, no day to come) and the plan day or none, and correct what the log prefills. Decide first, and write in the PR: whether (b) uses the page of (a) or the workout page without its rest timer; that prefilled sets count only once the user confirms them; and what start time and length a workout without a clock shows, since neither may enter the learned facts on start time and rest. Built as "Adding what was forgotten" and "Logging a whole workout afterwards" in `docs/design/workout.md`: (b) lists its sets to confirm in a sheet, then opens the page of (a).
-  Take care: "last time", the prefill and records compare with the workouts before that day, not with later ones; `loadActive` reads the earlier log around today's workout (M1-32); a backfilled day must not start a rest alarm, the plateau job's push or "today's workout is done" for the wrong day; the lighter week goes by the workout's own day; a workout in progress stays untouched.
-  Verify: unit tests for each point above, on the awkward log; e2e: a plan day is logged for yesterday, History and Progress show it on that day, and the Workout tab offers the next plan day; a set and an exercise are added to a past workout; screenshots at 390×844, light and dark, and in English at 360 px.
+- [ ] **M1-35 Put sets under the right exercise** (review, 2026-12-25): a custom exercise can be created and edited but never deleted (no call removes a row of `exercises` outside the dev page), so a mistake stays in the library and the picker. Before M1-33 one common name in six found nothing, which led people to create a second copy of a built-in exercise; its sets then have a history, records and a plateau verdict of their own. In the same way a set of a past workout logged under the wrong exercise can only be deleted and typed again. Two parts, a PR each.
+  (a) On a past workout an exercise can be changed for another one: its sets keep their values and their times. (b) The page of a custom exercise offers "合并到另一个动作 / Merge into another exercise", which moves all its sets and plan items, and "删除 / Delete": without sets it goes after a second tap; with sets, the button says that the past workouts keep their name, and it leaves the library and the picker.
+  Take care: a set's `exerciseId` never changes by contract (`workoutSetSchema`), so either write new rows and delete the old ones, as a swap does, or amend the contract with its reason; only exercises of the same log type are offered; bodyweight exercises store the added load, so a change between a bodyweight and a loaded exercise is refused or says what the weights will mean; the plan items, unit, bar weight and dismissals of the old exercise; a workout that holds both exercises; a workout in progress; the server refuses a set whose exercise it does not know (`unknown_exercise`), so check the order of the push; all of it is one transaction, and a merge says how many workouts it moves before the second tap, since it cannot be undone.
+  Verify: unit tests for each point, on the awkward log; the best set, "last time", records and the plateau verdict after a merge equal those of a log written under one exercise from the start; an integration test pushes a merge and pulls it on a second device; e2e for each part; screenshots at 390×844, light and dark, and in English at 360 px.
 
 ## M2 Accounts and sync (weeks 6–7)
 
@@ -50,7 +48,7 @@ Finished tasks (14): [archive/roadmap.md](archive/roadmap.md).
 
 ## M3 Food logging + AI vision (weeks 8–10)
 
-Finished tasks (10): [archive/roadmap.md](archive/roadmap.md).
+Finished tasks (11): [archive/roadmap.md](archive/roadmap.md).
 
 Done when: a meal is logged in under 30 seconds and the eval script reports mean protein error.
 
@@ -66,14 +64,21 @@ Done when: a meal is logged in under 30 seconds and the eval script reports mean
   Verify: ≥ 30 labelled entries.
 - [ ] **M3-10 Text estimate** (bw, 2026-11-23: the AI may ask a few questions the user can answer or skip; every AI-estimated item carries an AI mark): "describe it in a sentence" on the manual screen (moved forward from the post-MVP list, 2026-11-16: it reuses the M3-05 endpoint, schema and confirm screen, costs less per call than a photo, and, like the photo estimate, takes nutrients from the bundled food table). `POST /api/food/estimate-text` and `prompts/text-meal/v1.ts`; one call returns the best estimate, an assumptions line and at most two questions with tap-to-answer options (portion, cooking method); skipping uses that estimate, answering sends the sentence again once with the answers; the same daily cap as photos; `pnpm eval:vision` gains a text set of the same meals described in words.
   Verify: three sentences in Chinese and three in English return items that pass schema validation; the eval reports protein and kcal error for the text set.
-- [x] **M3-18 Foods by the names people use** (review, 2026-12-25): of 419 names of common foods and drinks tried in the search in Chinese, English and Malay, 65 find nothing, and many of those foods are in the table under another word: 豆浆 (豆奶), 地瓜 (番薯), 西红柿 (番茄), 高丽菜, 蛋清, 三文治, 吞拿鱼; "greek yogurt" (yoghurt), "soybean milk", "economy rice"; "nasi putih", "telur rebus", "bihun", "tosai". Even an ordinary plural fails ("egg whites"). The order is off too: rows come as the sources list them, so "egg" gives egg banjo, dry noodles and egg white powder before a whole egg, "rice" gives broken rice before cooked, "鸡肉" gives corn snacks and "coffee" gives instant powder. Only someone in the group `ai` can describe the food instead; everyone else types the figures by hand.
-  Three parts: the search treats plurals, yogurt / yoghurt and traditional characters alike without a new dependency (a short list, not a library); the curation files gain aliases (zh, en, ms); and among equal matches a plain food as eaten comes before dishes, snacks, powders and raw grain, by a mark in the curation, not by guessing from the name. Foods that are truly missing (protein bar, 番茄炒蛋, nasi kandar, cendol) are added only where a source already in use has them, else listed in the PR. Aliases must not reach the photo and text prompts, which would change them without an eval; the estimate's name check (`apps/api/src/food/estimate.ts`) reads aliases, so its tests cover the new ones.
-  Verify: a unit test holds the names tried, each with the entry it must find among the first three; a test that both prompts are unchanged; the search of the add page, the add-food sheet and the name correction give the same order; the size of the food table chunk before and after.
-  Built 2026-12-25 in PR #463: 14 of the 419 names still find nothing, because no source in use has the food (natto, creatine, protein bar, 蛋白奶, mass gainer, 番茄炒蛋, 牛腩, nasi kandar, nasi kerabu, keropok lekor) or because it names no food (健身餐, Subway). The names and the mark are in one file, `food-table/everyday-names.ts`, not in the three curation files, so that they stay out of the prompts and can be read in one place. The estimate's name check turned out to read only English names, not aliases, so it is unaffected. The three searches share `searchFoods`.
+- [ ] **M3-19 Move a meal to its day** (review, 2026-12-25): a meal's sheet changes its type, grams and figures but not its day. Supper at 00:30 counts for the new day, and a meal logged while Food still showed another day counts for that one; the only way out is to delete it and log it again, which for a photo or a sentence means a second paid estimate. The sheet gains one row with the meal's day that moves it to the day before or to any earlier day, never to a day to come.
+  Take care: `eatenAt` and `localDate` change together, in the user's time zone; the hour of a moved meal follows the rule for meals logged later (`domainConfig.pastMealHours`), except for supper after midnight, which belongs at the end of the day before: decide first what hour that meal shows and where it stands in the day's list, which goes by `eatenAt`; the meal leaves the day being viewed, so say where it went, with Undo; both days' totals, full days and the yesterday's-meal offer follow.
+  Verify: unit tests around midnight and in a time zone with daylight saving; e2e: a meal of today is moved to yesterday and back, and both days' figures change; its items and AI estimate are untouched; screenshots at 390×844, light and dark.
 
 ## M4 Goals, body weight and trends (weeks 11–12)
 
 Finished tasks (22): [archive/roadmap.md](archive/roadmap.md).
+
+- [ ] **M4-23 Correct an earlier weigh-in** (review, 2026-12-25): a weigh-in can be corrected on its own day only (`saveWeighIn`), never deleted, and one written down elsewhere cannot be added for an earlier day; tape measurements can be deleted (M4-18). Reproduced on the sample by typing 54 instead of 64 kg three days ago: the average falls from 64.1 to 62.5 kg, "on target" becomes "too slow, −1.38 kg a week", the energy card advises raising the target from 2,500 to 2,650 kcal for three weeks, and "is the gain muscle" loses its verdict. Protein per kg follows the latest weigh-in too. Nothing on any page lets the user put it right.
+  Two parts in one PR. The weight page lists the weigh-ins, newest first, folded behind one row so that the page stays short; a tap opens the weigh-in sheet for that day, to change or delete it, and the sheet can pick an earlier day without one. And the sheet asks once when a new weight is far from the recent average ("比近 7 天平均少 10 kg，是 54.0 吗？"), before it is saved; the limit is in `domainConfig` and grows with the days since the last weigh-in.
+  Take care: a day keeps one weight, and two devices may each have written a row for it (delete them all, as `deleteMeasurement` does); a row with body fat keeps its scan figures when only the weight changes; `measuredAt` of an added day must sort within that day; the first weigh-in comes from the target calculator; a deleted last weigh-in leaves Today, protein per kg and the calculator with the one before, or none.
+  Verify: unit tests for each point; e2e on the sample: a wrong weight of three days ago is corrected, and the average, the verdict and the energy advice return to what they were; the question appears for 54 and not for 63.2; `e2e/page-layout.spec.ts` covers the sheet; screenshots at 390×844, light and dark, and in English at 360 px.
+- [ ] **M4-24 The exercise page for holds and cardio** (found in M6-06, 2026-12-25): with six workouts of a plank and of the treadmill in the log, `/progress/exercise` says "还没练过这个动作" for both, although the exercise's detail links there because it was done; neither is in the list of all exercises done on Progress. The page reads `strengthHistory`, which counts sets with reps. Draw it from `timedHistory`, the rule that the coach already uses (M6-06): a hold by its longest time, with the added load named; cardio by its time in each workout, with a choice of distance when at least two workouts have one, in the unit the app shows. The bests and the recent workouts follow the same measure. No estimated 1RM, plateau or standing for either, and no verdict that more is better for cardio: the line gives the change only.
+  Take care: "看力量变化 / strength" is the wrong word for a run; the strength card's order and Today's stalled lift must not change; `timedHistory` gives no set and no record mark, which the chart's reading uses.
+  Verify: unit tests for the list of exercises done with each log type and a custom exercise of each; e2e: a plank and a treadmill walk logged twice show their chart, bests and recent workouts, and once only the "one more time" line; the strength card on the sample is unchanged; screenshots at 390×844, light and dark.
 
 ## M5 Insights: nudges, plateau detection and weekly report (weeks 13–14)
 
@@ -91,7 +96,7 @@ Checked against the code at the M4 retro (2026-12-03). Three gaps apply to every
 
 ## M6 AI coach (weeks 15–16, MVP complete)
 
-Finished tasks (1): [archive/roadmap.md](archive/roadmap.md).
+Finished tasks (2): [archive/roadmap.md](archive/roadmap.md).
 
 Done when: "Why has my bench stalled?" is answered with the user's own data, and off-topic questions are declined.
 
@@ -110,13 +115,9 @@ Checked against the code at the M5 retro (2026-12-06); every open point was sett
 - [ ] **M6-05 Coach eval**: fixed user data and questions; checks tool choice and refusals.
   Verify: `pnpm eval:coach` passes.
   Built (2026-12-09, PRs `m6/05-coach-eval-user` and `m6/05-coach-eval`, tested with the fake provider and real Postgres; ticked with M6-01 after the first real run on bw's computer): a fixed user seeded into the local Postgres (`apps/api/evals/coach/user.ts`, figures pinned by `user.int.test.ts`), 14 data questions with their tools and figures (`cases.ts`, `checks.ts`), and every question asked through `createCoach`'s tool loop.
-- [x] **M6-06 The coach reads holds and cardio** (review, 2026-12-25): the tools were built (M6-02) before timed sets (M1-14) and read weight and reps only. Reproduced with a plank and a stair climber: `get_workouts` returns `topSet: { weight: 0, reps: 0 }` for both, and `get_exercise_progress` answers "found" with no workout at all. The coach is told to quote the figures it gets, so it can say that a 20-minute run was 0 kg for 0 reps, or that a plank done weekly was never trained. Each exercise states its log type; a hold gives its time and added load, a cardio set its time, distance (in the unit the app shows), level and energy; the progress of a hold is its longest time, as on its page, and that of a cardio exercise its time and distance per workout. Also say when a weight is load added to body weight. The tools' results change, not the prompt; a tool description changes only where it would now be untrue, and then `pnpm eval:coach` in bw's checks measures it for the first time, like the rest.
-  Verify: unit tests of both tools for each log type and a custom exercise of each; `user.int.test.ts` still pins the figures of the eval's user; no result holds a weight or reps of 0 for a timed set.
-  Built 2026-12-25: as in "Log types in the tools" in `docs/ai.md`; `get_plans` also states the log type and leaves reps out of a hold and reps and rest out of cardio. The exercise page itself shows no chart for a hold or cardio (a follow-up in STATUS), so "as on its page" is the record's measure, the longest time.
-
 ## M7 Polish and showcase (weeks 17–18)
 
-Finished tasks (28): [archive/roadmap.md](archive/roadmap.md).
+Finished tasks (32): [archive/roadmap.md](archive/roadmap.md).
 
 Done when: a stranger understands the project and tries it within 5 minutes.
 
@@ -136,21 +137,13 @@ Checked against the code at the M6 retro (2026-12-10). Open points for bw to set
   Done so far (2026-12-20): PR `m7/07-about-shots` retook the `/about` screenshots with the AA `--ink-3` and the "Since day one" card, at a fixed 12:30 in Kuala Lumpur so the logged foods show a lunchtime whenever the script runs. PR `m7/07-demo-clips` (bw chose MP4 on the page and GIF in the README, encoded with `ffmpeg-static`, 2026-12-20; bw asked that the page impress and show what the app does best, and a design review set its structure): `scripts/demo-clips.ts` records four clips of the sample with Chromium's screencast (the hero's set and rest timer; the protein card, the body map and the fun fact card, each cut to its card) into `public/about/` (MP4 and poster per language and scheme) and `docs/media/` (light GIF per language); `scripts/about-shots.ts` now cuts stills to their cards (the exercise card, the bench press chart and the rule's advice, the coach's question and answer, an exercise card with its weight-increase line); the sample gains one answered coach question about last week (device-only, like any coach turn). `/about` is a hero with the workout clip, the sample's three figures rolling in (checked against "Since day one" in `e2e/about.spec.ts`), six numbered stories (training and food, workout logging, muscle volume, plateau, AI coach, since day one) and the sample button again at the end. Left: screenshots of the Terraform plan comment, a deploy and an alarm.
 - [ ] **M7-08 Blog post**: e.g. "How accurate is AI at estimating protein?"
 Verify (all of M7): someone new to the project understands it and tries it successfully within 5 minutes.
-- [x] **M7-33 Small faults from the review after M7-32** (review, 2026-12-25):
-  - On the confirm screen of an estimate the line about today's protein appears after the rest and pushes everything under it down: in Chromium "加一样食物" moved from 656 to 682 px, 140 ms after the page was drawn. The flaky test of issue #457 lost exactly this tap in WebKit, so a user can lose it too. Measure that it is the cause, draw the screen once its reads are done (or keep the line's place), and close the issue.
-  - The pre sign-up function counts only the lines it logs itself. A crash or a timeout (Cognito waits 5 seconds) stops every new sign-up and raises no alarm. Add its log group to `runtime_failure_log_groups` in both environments, as M7-13 did for the coach: the same metric and alarm, so no cost. Update the alarm table in `docs/debugging.md`.
+- [ ] **M7-37 Small faults from the walk** (seen in M7-35, 2026-12-25; that task left them):
+  - Starting an empty workout shows the "continue" card for a moment before the workout opens.
+  - The page of a past workout shows the title "History" until it has read its name.
+  - The muscle volume chart compares a week from before the first workout with the average, as if training had been missed.
+  - Switching a set between kg and lb makes the set panel 22 px taller, so everything under it moves.
 
-  Verify: `e2e/layout-shift.spec.ts` or `first-tap.spec.ts` covers the confirm screen and fails without the fix; the Terraform plan in the PR adds two metric filters (one an environment) and changes no alarm.
-  Built 2026-12-25 in PR `m7/33-small-faults`: the confirm screen shows once its reads are done. The issue had collected four more tests by then: the data page is fixed by M7-35, and three tests that acted on the page they were leaving now wait for the next one (L-135). The trigger's crashes and timeouts count through a filter of their own (`refusing_log_groups`), since it refuses a sign-up by throwing and the shared pattern would ring on each refusal.
-- [x] **M7-34 Calm finish of a set and a workout** (bw, 2026-12-25): the motion after "finish" looks cheap and starts in odd places. Recorded frame by frame: chalk dust in a wide circle around the finish button, and rings and fragments from the record count of the summary.
-  Verify: the same two recordings show motion only on what changed; e2e: a record is named in its row and nothing is drawn over the page; screenshots, light and dark.
-  Built 2026-12-25 in PR `m7/34-calm-finish`: the particles, rings and floating tag are removed ("What a finished set or workout shows" in [design/workout.md](design/workout.md)). The check fills as before, a record is named in its row and in the folded exercise, and the summary's volume rolls up once.
-- [x] **M7-35 Every step in its place** (bw, 2026-12-25): walk every flow and look for what is illogical or stands in the wrong place, like the effects removed in M7-34. About 180 steps were filmed frame by frame in Chromium, light and dark, 390×844 and 375×667.
-  Verify: `e2e/steps-in-place.spec.ts` passes and each of its tests fails on the build before; the changed steps are filmed again.
-  Built 2026-12-25 in PR `m7/35-walk`. Fixed: the digits of a rolling number, the strip under an opening sheet, "bar not set" between two sets, the record of a finished exercise, the exercise's name when the rest ends, the settings button on Today, the "continue" card, both sheets for a past workout, the muscle chips, the day change on Food, the data page, the weight on "Since day one", the coach's header and the back link's label.
-- [x] **M7-36 The AI screens while an answer arrives** (bw, 2026-12-25): the part of "every flow" that M7-35 left out. The coach's streamed answer, its decline and failure, the photo estimate and the text estimate with its question, filmed frame by frame with made-up replies; no model is called.
-  Verify: `e2e/ai-steps.spec.ts` passes and fails on the build before.
-  Built 2026-12-25 in PR `m7/36-ai-steps`. Fixed: the coach's text keeps its place when the answer ends, the photo and the meal types keep theirs when the estimate arrives, the food table loads during the wait, and a saved meal is not counted twice in the line about today.
+  Verify: `e2e/steps-in-place.spec.ts` covers the first, second and fourth and fails on the build before; a unit test covers the third.
 
 ## M9 What the app knows about you (after the MVP)
 
