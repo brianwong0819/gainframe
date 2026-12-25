@@ -118,7 +118,7 @@ Every page is built from the same few distances, so none looks set by hand (M7-2
 - **Heading of a group:** `<Group>` (`src/ui/group.tsx`), for a heading on the page ground over a list or a card: label size, semibold, `ink-2`, at the page's edge, with a total or a small button at its right. `text-section` is for the few large parts of a long page (Progress, the templates).
 - **Heading inside a card:** `text-label text-ink-2`, not semibold, since the card already sets it apart. A card named after a thing (an exercise, a plan day) has that name in semibold body text.
 - **Gaps:** 8 px from a heading to its cards and between the cards of one list; 20 px between everything else on the page. No other distance between cards.
-- **Tap targets:** at least `--tap` (44 px) each way. A control drawn smaller (a chip, "⋯", a text button in a card) keeps its look and takes `tap-area` (`globals.css`), an unseen layer around it; a row or a button takes `min-h-tap`. Not measured: a link inside a sentence, and a chart's columns, which are narrower but take taps over their whole height.
+- **Tap targets:** at least `--tap` (44 px) each way. A control drawn smaller (a chip, "⋯", a text button in a card) keeps its look and takes `tap-area` (`globals.css`), an unseen layer around it, and needs that room free: a 20 px icon stands at least 12 px from the next control on every side (L-137); a row or a button takes `min-h-tap`. Not measured: a link inside a sentence, and a chart's columns, which are narrower but take taps over their whole height.
 - **In a sheet** a group is `--sunk`, or has no ground and no side padding. `--surface` is the sheet's own colour, so text in such a card only looks set in too far.
 
 ## Buttons

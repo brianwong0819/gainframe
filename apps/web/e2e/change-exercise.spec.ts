@@ -67,3 +67,25 @@ test('a second tap while the sheet closes changes nothing more', async ({ page }
   await expect(card(page, picked)).toHaveCount(1)
   await expect(card(page, from)).toHaveCount(0)
 })
+
+// Which set stands under the button depends on the screen and the weights, so
+// the room for a full tap target is measured rather than one overlap (L-137).
+test('the button to change an exercise leaves the sets their whole tap target', async ({
+  page,
+}) => {
+  await openLatest(page)
+  const overlaps = await page
+    .getByRole('main')
+    .getByRole('listitem')
+    .filter({ has: page.getByRole('heading') })
+    .evaluateAll((cards) =>
+      cards.map((element) => {
+        const button = element.querySelector('button.tap-area')?.getBoundingClientRect()
+        const sets = element.querySelector('ol')?.getBoundingClientRect()
+        if (button === undefined || sets === undefined) throw new Error('no button or no sets')
+        return Math.round(button.top + button.height / 2 + 22 - sets.top)
+      }),
+    )
+  expect(overlaps.length).toBeGreaterThan(0)
+  expect(Math.max(...overlaps)).toBeLessThanOrEqual(0)
+})
