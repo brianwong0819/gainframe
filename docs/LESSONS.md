@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-136 · 2026-12-25 · ai, ui · The walk of every flow had left out the AI answers on their way
+- **What happened:** M7-35 filmed the AI screens only with stored answers. With made-up replies that arrive in parts, four more faults showed: the coach's text jumped 30 px up as the answer ended, the photo and the meal types moved 11 px down as the estimate arrived, the screen was blank while the food table loaded, and on saving a meal the line about today counted it twice.
+- **Root cause:** the ordinary build has no sign-in, so its AI calls never start, and no test streamed a reply.
+- **Fix:** M7-36, PR `m7/36-ai-steps`.
+- **Prevention:** `e2e/ai-steps.spec.ts` runs the build with sign-in against replies made up in the test, and samples every frame. No model is called.
+- **Status:** guarded
+
 ### L-135 · 2026-12-25 · ci, infra · Five device tests failed once on main, and a planned alarm would have rung on every refusal
 - **What happened:** issue #457 collected five tests that failed once and passed on the retry. Separately, M7-33 planned to add the pre sign-up trigger's log group to `runtime_failure_log_groups`, whose pattern matches "Invoke Error", the line the runtime writes for a refused sign-up.
 - **Root cause:** two tests lost a tap to something that moved after it could be tapped (the confirm screen of an estimate; the data page). Three acted on the page they were leaving (L-128 again): the next tap or check matched a link or a list item that both pages have. The alarm task was written without reading the variable's description, which ruled the plan out.

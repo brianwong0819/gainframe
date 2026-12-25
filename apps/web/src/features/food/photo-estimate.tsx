@@ -28,6 +28,7 @@ import { EstimateConfirm } from './estimate-confirm'
 import { estimatedRows, type EstimateRow, toRows } from './estimate-rows'
 import { type EstimateProblem, problemOf } from './estimate-error'
 import { ProblemNotice } from './estimate-problem'
+import { loadFoodTable } from './food-table'
 import { type EncodedPhoto, encodePhoto, pendingPhoto, setPendingPhoto } from './photo'
 import { PhotoPicker } from './photo-picker'
 import { requestPhotoEstimate } from './photo-request'
@@ -337,7 +338,18 @@ function PhotoEstimateView({
   const tFood = useTranslations('food')
   return (
     <div className="flex flex-col gap-20">
-      <PageHeader title={t('title')} action={phase.kind !== 'estimating' && headerAction}>
+      <PageHeader
+        title={t('title')}
+        action={
+          // Keeps its place while hidden, or the photo and the meal types move
+          // down as the estimate arrives.
+          headerAction !== undefined && (
+            <div className={`shrink-0 ${phase.kind === 'estimating' ? 'invisible' : ''}`}>
+              {headerAction}
+            </div>
+          )
+        }
+      >
         <LogDayNote day={day} />
       </PageHeader>
       <div className="relative aspect-video overflow-hidden rounded-group bg-sunk">
@@ -403,8 +415,13 @@ function PhotoEstimateView({
   )
 }
 
-// Rows standing in for the items while the estimate runs.
+// Rows standing in for the items while the estimate runs. The food table the
+// items need loads meanwhile, so nothing is blank between the two.
 export function EstimateSkeleton() {
+  useEffect(() => {
+    // A failed load is tried again by the items.
+    loadFoodTable().catch(() => undefined)
+  }, [])
   return (
     <ul className="flex flex-col gap-12 rounded-group bg-surface p-16" aria-hidden>
       {[0, 1, 2].map((row) => (

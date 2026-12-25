@@ -1,67 +1,12 @@
 import { expect, type Page, test } from '@playwright/test'
 
+import { eachFrame, places, SETTLED_MS } from './frames.ts'
+
 // Faults that lasted 50 to 300 ms after a tap, which no picture of a page at
 // rest shows: found by filming every flow (ROADMAP M7-35, L-134). Each test
 // samples the page in every frame while it takes the step. The tests run in
 // Chinese, the language the export renders.
 test.use({ locale: 'zh-CN' })
-
-const SETTLED_MS = 700
-
-interface Box {
-  text: string
-  top: number
-  bottom: number
-  left: number
-}
-
-/**
- * Runs `step` and returns the visible elements that match `selector` and hold
- * `text`, for each frame from before the step until the page has settled.
- */
-async function eachFrame(
-  page: Page,
-  { selector, text = '' }: { selector: string; text?: string },
-  step: () => Promise<void>,
-): Promise<Box[][]> {
-  await page.evaluate(
-    (wanted) => {
-      const frames: Box[][] = []
-      const sampling = { frames, running: true }
-      Object.assign(window, { sampling })
-      const sample = () => {
-        if (!sampling.running) return
-        const found = [...document.querySelectorAll(wanted.selector)].filter(
-          (element) =>
-            element.textContent.includes(wanted.text) &&
-            element.getClientRects().length > 0 &&
-            getComputedStyle(element).visibility === 'visible',
-        )
-        frames.push(
-          found.map((element) => {
-            const { top, bottom, left } = element.getBoundingClientRect()
-            return { text: element.textContent, top: top + scrollY, bottom, left }
-          }),
-        )
-        requestAnimationFrame(sample)
-      }
-      sample()
-    },
-    { selector, text },
-  )
-  await step()
-  await page.waitForTimeout(SETTLED_MS)
-  return page.evaluate(() => {
-    const { sampling } = window as unknown as { sampling: { frames: Box[][]; running: boolean } }
-    sampling.running = false
-    return sampling.frames
-  })
-}
-
-/** Every place the element had, in order; whole pixels. */
-function places(frames: Box[][], edge: 'top' | 'left'): number[] {
-  return [...new Set(frames.flatMap((boxes) => boxes.map((box) => Math.round(box[edge]))))]
-}
 
 async function loadSample(page: Page) {
   await page.goto('/')
