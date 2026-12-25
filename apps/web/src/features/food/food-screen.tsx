@@ -1,6 +1,6 @@
 'use client'
 
-import { addDays, type LocalDate } from '@gainframe/shared'
+import type { LocalDate } from '@gainframe/shared'
 import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { useCallback, useState } from 'react'
@@ -11,9 +11,8 @@ import { pendingPhotosOn } from '@/db/pending-photos'
 import { currentTargets } from '@/db/profile'
 import { useLiveQuery } from '@/db/use-live-query'
 import { useToday } from '@/i18n/use-today'
-import { Chevron } from '@/ui/chevron'
 import { buttonClass, ButtonLink } from '@/ui/button'
-import { Pressable } from '@/ui/pressable'
+import { DayButtons } from '@/ui/day-buttons'
 import { SettleGate } from '@/ui/settle-gate'
 import { Toast } from '@/ui/toast'
 import { useIdFromHash } from '@/ui/use-id-from-hash'
@@ -80,34 +79,19 @@ export function FoodScreen() {
   const dismissToast = useCallback(() => {
     setLogged(null)
   }, [])
-  const step = (days: number) => {
-    const next = addDays(date, days)
-    setChosen(next < today ? next : null)
-  }
-  const dayButton = (days: -1 | 1, label: string, disabled: boolean) => (
-    <Pressable
-      aria-label={label}
-      disabled={disabled}
-      onClick={() => {
-        step(days)
-      }}
-      className="p-4 text-ink disabled:text-ink-3"
-    >
-      <span className="flex size-40 items-center justify-center rounded-full bg-surface">
-        <Chevron direction={days === -1 ? 'left' : 'right'} />
-      </span>
-    </Pressable>
-  )
   return (
     <main className="flex flex-col gap-20">
       <PageHeader
         title={t('title')}
         line={date === today ? t('today') : formatDay(date, locale)}
         action={
-          <div className="flex">
-            {dayButton(-1, t('previousDay'), false)}
-            {dayButton(1, t('nextDay'), date >= today)}
-          </div>
+          <DayButtons
+            date={date}
+            today={today}
+            onChange={(next) => {
+              setChosen(next < today ? next : null)
+            }}
+          />
         }
       />
       {day !== undefined && targets !== undefined && aiAccess !== undefined && (

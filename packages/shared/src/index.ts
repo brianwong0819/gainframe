@@ -453,6 +453,7 @@ export {
   bestSets,
   compareSummaries,
   type ExerciseSummary,
+  hasClock,
   lastTrained,
   loggedLaterAt,
   type StrengthMeasure,

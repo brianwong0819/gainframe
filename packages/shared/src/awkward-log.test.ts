@@ -1084,6 +1084,22 @@ describe('a set added to a finished workout later', () => {
   })
 })
 
+describe('a workout logged afterwards', () => {
+  check(['hasClock', 'startTime'], 'has no part in the usual start time', () => {
+    const read = (workouts: Log['workouts']) =>
+      shared.startTime({
+        entries: shared.summarizeHistory({ ...all, workouts, load }),
+        timeZone: AWKWARD_ZONE,
+      })
+    const timed = all.workouts.slice(0, -3)
+    const last = all.workouts.slice(-3)
+    const later = last.map((workout) => ({ ...workout, endedAt: workout.startedAt }))
+    expect(later.some(shared.hasClock)).toBe(false)
+    expect(read(all.workouts)).not.toEqual(read(timed))
+    expect(read([...timed, ...later])).toEqual(read(timed))
+  })
+})
+
 describe('the list of rules', () => {
   // Exports that take no part of the log: they work on one value, text or
   // choice, on a plan or template, or on the network protocol. A new export

@@ -8,7 +8,7 @@ import { addDays } from './nutrition.ts'
 import { type PlanRest, type PlanRestChange, shiftedRests } from './plan-rest.ts'
 import { restSeconds } from './rest.ts'
 import { weekDates } from './week.ts'
-import type { WorkoutSummaryEntry } from './workout-summary.ts'
+import { hasClock, type WorkoutSummaryEntry } from './workout-summary.ts'
 
 const config = domainConfig.learnedFacts
 const DAYS_PER_MONTH = 30.44
@@ -108,7 +108,7 @@ export function trainingDays(input: {
 }
 
 /**
- * The usual start time of the last `startWorkouts` workouts, as the local
+ * The usual start time of the last `startWorkouts` workouts with a clock, as the local
  * hour and minute of their median start; `steady` when `startSteadyShare` of
  * them start within `startSteadyHours` of it.
  */
@@ -118,6 +118,7 @@ export function startTime(input: {
 }): LearnedFact<{ hour: number; minute: number; steady: boolean }> {
   const uses: FactUse[] = ['nudgeHour']
   const recent = input.entries
+    .filter(({ workout }) => hasClock(workout))
     .toSorted((a, b) => Date.parse(b.workout.startedAt) - Date.parse(a.workout.startedAt))
     .slice(0, config.startWorkouts)
   const last = recent[0]

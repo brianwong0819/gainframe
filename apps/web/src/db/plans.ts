@@ -6,6 +6,7 @@ import {
   domainConfig,
   latestPlanWorkout,
   linkWithNext,
+  type LocalDate,
   type Locale,
   moveItem,
   movePlanDay,
@@ -407,15 +408,20 @@ export function createPlanStore(
 
     // What the Workout tab offers: the active plan's next day (`nextPlanDay`),
     // its place in the rotation and its exercises. Null without an active plan
-    // or when the plan has no days.
-    async upNext(): Promise<UpNext | null> {
+    // or when the plan has no days. With `before`, as it stood before that day.
+    async upNext(before?: LocalDate): Promise<UpNext | null> {
       const plan = activePlanOf(await db.plans.toArray())
       if (plan === undefined) return null
       const days = await db.planDays.where('planId').equals(plan.id).toArray()
       const workouts = await db.workouts
         .where('planDayId')
         .anyOf(days.filter(live).map((day) => day.id))
-        .filter((workout) => live(workout) && workout.endedAt !== null)
+        .filter(
+          (workout) =>
+            live(workout) &&
+            workout.endedAt !== null &&
+            (before === undefined || workout.localDate < before),
+        )
         .toArray()
       // Only the latest workout decides, so a long log is not read whole (L-092).
       const latest = latestPlanWorkout(days, workouts)?.id ?? ''

@@ -223,6 +223,12 @@ describe('restGaps', () => {
     ])
   })
 
+  it('reads no rest from a workout logged afterwards', () => {
+    const later = workout('2026-12-01T04:00:00.000Z', [0, 0])
+    later.workout.endedAt = later.workout.startedAt
+    expect(gapsOf([later])).toEqual([])
+  })
+
   it('reads no rest before a set that was added later', () => {
     expect(gapsOf([workout('2026-12-01T10:00:00.000Z', [150, 0])])).toMatchObject([
       { actualS: 120 },

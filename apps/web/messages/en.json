@@ -267,6 +267,18 @@
     "milestoneLabel": "Milestones reached: {goals}. Open Since day one",
     "lighterWeek": "Lighter week · half the sets"
   },
+  "logPast": {
+    "open": "Log a past workout",
+    "already": "{count, plural, one {# workout} other {# workouts}} already logged that day",
+    "daysAgo": "{days, plural, =0 {Today} =1 {Yesterday} other {# days ago}}",
+    "planDay": "Plan day",
+    "noPlan": "No plan",
+    "emptyHint": "Save the day first, then add exercises on the next page.",
+    "asLastTime": "Filled in from last time. You can edit or delete each set after logging.",
+    "neverDone": "First time: fill it in on the next page",
+    "next": "Next: fill in exercises",
+    "log": "Log {sets, plural, one {this set} other {these # sets}}"
+  },
   "history": {
     "title": "History",
     "none": "No finished workouts yet. A workout appears here once you finish it.",
@@ -284,6 +296,7 @@
     "warmUpTitle": "Warm-up {n} · {name}",
     "deleteWorkout": "Delete this workout",
     "deleteWorkoutConfirm": "Confirm: delete it with its {sets, plural, one {# set} other {# sets}}",
+    "noClock": "Added later",
     "notLogged": "Not logged",
     "addSetTo": "Add set: {name}",
     "logSet": "Log",

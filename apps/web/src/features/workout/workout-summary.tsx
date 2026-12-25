@@ -79,7 +79,9 @@ export function WorkoutSummaryView({
 
   const duration = useDurationText()
   const figures = [
-    { label: t('duration'), value: duration(summary.durationS ?? 0) },
+    ...(summary.durationS === null
+      ? []
+      : [{ label: t('duration'), value: duration(summary.durationS) }]),
     {
       label: t('sets'),
       value:

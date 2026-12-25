@@ -1,8 +1,8 @@
-import { lighterSets, toLocalDate, type Workout, type WorkoutExercise } from '@gainframe/shared'
+import { toLocalDate, type Workout } from '@gainframe/shared'
 
 import type { Repositories } from './repositories'
 import type { GainframeDb } from './schema'
-import { live, noRest, type SessionRows } from './workout-session-rows'
+import { noRest, type SessionRows } from './workout-session-rows'
 import type { SessionPrefill } from './workout-session-prefill'
 
 // The writes that start a workout, empty or from a plan day.
@@ -14,7 +14,7 @@ export function createStartWrites(
   now: () => Date,
 ) {
   const { findActive } = rows
-  const { prefillTables, isLighter, createSet } = prefill
+  const { prefillTables, layOut, createSet } = prefill
 
   return {
     // Resumes the workout in progress, or starts an empty one.
@@ -44,7 +44,6 @@ export function createStartWrites(
         if (active !== undefined) return active
         const day = await repos.planDays.get(dayId)
         if (day === undefined) throw new Error(`No plan day ${dayId}`)
-        const items = await db.planItems.where('planDayId').equals(dayId).filter(live).toArray()
         const startedAt = now().toISOString()
         const workout = await repos.workouts.create({
           startedAt,
@@ -54,32 +53,10 @@ export function createStartWrites(
           note: null,
           ...noRest,
         })
-        const lighter = await isLighter(workout.localDate)
-        // Every slot before any set: a set's prefill depends on how many slots
-        // its exercise has.
-        const planned: { slot: WorkoutExercise; sets: number }[] = []
-        for (const [position, item] of items
-          .toSorted((a, b) => a.position - b.position)
-          .entries()) {
-          const slot = await repos.workoutExercises.create({
-            workoutId: workout.id,
-            exerciseId: item.exerciseId,
-            position,
-            supersetGroup: item.supersetGroup,
-            note: null,
-            repsMin: item.repsMin,
-            repsMax: item.repsMax,
-            restS: item.restS,
-            planNote: item.note,
-          })
-          planned.push({
-            slot,
-            sets: lighter ? lighterSets(item.targetSets) : item.targetSets,
-          })
-        }
-        for (const { slot, sets } of planned) {
-          for (let n = 0; n < sets; n += 1) await createSet(slot, workout)
-        }
+        await layOut(workout, {
+          addSlot: (values) => repos.workoutExercises.create(values),
+          addSet: (slot) => createSet(slot, workout),
+        })
         return workout
       })
     },
