@@ -109,3 +109,16 @@ M2 and M3 had no retro of their own (both still wait on bw's device checks), so 
 - **Plan check:** five tasks, not the usual eight. The other follow-ups in STATUS wait for a real eval run, for bw's use to show that they matter, or for a next change to the same screen; none was made a task to fill the batch.
 - **Rules changed:** one active rule until M1-32 guards it (L-127). None removed.
 - **Cost:** the batch added no model call, schedule or AWS resource. The month's figures are in bw's consoles.
+
+### Review after M7-32 (the batch M1-32 to M7-30, with M2-14, M7-31 and M7-32) · 2026-12-25
+- **Scope:** what the last review named as not covered: each of the coach's seven tools and the Terraform code of every module. Then three everyday actions tried with a person's own words and mistakes: 419 names of foods and 179 of exercises in the two searches, and adding a workout that was forgotten. A small review on purpose: the pages were read the day before.
+- **Not covered:** a real iPhone or VoiceOver, real AI answers and the prompts, and a new reading of every page; M7-32 is covered by its own tests and screenshots only.
+- **Search:** about one name in six finds nothing while the food or exercise is usually there under another word (M3-18, M1-33). Earlier reviews looked at how the search looks and how fast it is, never at what it finds.
+- **Missing action:** a workout can be logged only while it happens (M1-34). Meals had the same gap until bw met it (M3-14).
+- **Coach's tools:** access control is sound: strict parameters, and every read is scoped by the token's user. One fault: they never learned about timed and cardio sets (M6-06).
+- **Terraform:** private origins, least-privilege roles, short-lived deploy credentials and no resource billed hourly. One gap: a crash of the sign-up function raises no alarm (M7-33).
+- **Reliability:** one failed run on `main` in the batch (#453, a test, fixed in #455); it skipped one deploy, and the next one carried the change. One flaky test (issue #457), measured here: a line that arrives late moves the button (M7-33). No open pull request.
+- **Code and dependencies:** `pnpm audit --prod` finds nothing. `pnpm outdated -r` lists patch and minor releases only, besides TypeScript 7 and `@types/node`, both held as before.
+- **Plan check:** five tasks. The follow-ups in STATUS stay: each waits for an eval run, for bw's use to show that it matters, or for the next change to its screen.
+- **Rules changed:** none.
+- **Cost:** the batch added no model call, schedule or AWS resource. The month's figures are in bw's consoles.
