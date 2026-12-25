@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
 const leftOf = (element: Locator) => element.evaluate((node) => node.getBoundingClientRect().left)
 
 // Its spring ran only when the row changed between open and closed, so a row
-// moved a little and let go stayed there, half off its place (L-129).
+// moved a little and let go stayed there, half off its place (L-130).
 test('a meal row moved a little and let go returns to its place', async ({ page }) => {
   await page.getByRole('link', { name: '饮食', exact: true }).click()
   await page.getByRole('button', { name: '前一天' }).click()

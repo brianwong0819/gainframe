@@ -110,7 +110,7 @@ export default defineConfig([
             'Use <Button kind="main"> from src/ui/button.tsx; see "Buttons" in docs/design-system.md.',
         },
         {
-          // One set of motion presets, so everything moves alike (L-129).
+          // One set of motion presets, so everything moves alike (L-130).
           selector:
             'Property[key.name=/^(duration|stiffness|damping|mass|bounce|ease|bounceStiffness|bounceDamping)$/][value.type=/^(Literal|ArrayExpression)$/]',
           message: 'Use a preset from src/ui/motion.ts; see "Motion" in docs/design-system.md.',

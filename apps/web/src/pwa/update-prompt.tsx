@@ -5,6 +5,7 @@ import { useSyncExternalStore } from 'react'
 
 import { workoutSession } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
+import { useBackup } from '@/features/account/use-backup'
 import { Button } from '@/ui/button'
 
 import { appUpdate } from './update'
@@ -14,11 +15,14 @@ const loadInWorkout = async () => (await workoutSession.findActive()) !== undefi
 
 // "A new version is ready", on Today. Updating reloads the page, so the prompt
 // stays hidden while a workout is in progress; it reappears once it is finished.
+// It also gives way to the backup card when that card asks for the same update.
 export function UpdatePrompt() {
   const t = useTranslations('update')
   const waiting = useSyncExternalStore(appUpdate.subscribe, appUpdate.isWaiting, notWaiting)
   const inWorkout = useLiveQuery(loadInWorkout)
-  if (!waiting || inWorkout !== false) return null
+  const backup = useBackup()
+  if (!waiting || inWorkout !== false || backup === undefined || backup.state === 'update')
+    return null
   return (
     <div
       role="status"
