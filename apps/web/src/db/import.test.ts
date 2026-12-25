@@ -1,4 +1,4 @@
-import { localDateSchema } from '@gainframe/shared'
+import { BUILT_IN_EXERCISES, localDateSchema } from '@gainframe/shared'
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
@@ -27,6 +27,16 @@ afterEach(() => {
 })
 
 const now = () => clock
+
+const AT = '2026-11-27T03:00:00.000Z'
+
+const row = (n: number) => ({
+  id: `01960000-0000-7000-8000-0000000000e${String(n)}`,
+  userId: null,
+  createdAt: AT,
+  updatedAt: AT,
+  deletedAt: null,
+})
 
 async function seed(db: GainframeDb) {
   const repos = createRepositories(db, now)
@@ -118,7 +128,7 @@ describe('checkImport', () => {
       ),
     )
     const text = JSON.stringify({ ...data, tables: { ...data.tables, profiles } })
-    expect((await readyFile(text)).tables.profiles).toEqual([
+    expect((await readyFile(text)).tables.profiles.rows).toEqual([
       expect.objectContaining({ timeZone: null, kcalTargetSetAt: null }),
     ])
   })
@@ -130,7 +140,7 @@ describe('checkImport', () => {
       Object.fromEntries(Object.entries(exercise).filter(([key]) => key !== 'cues')),
     )
     const text = JSON.stringify({ ...data, tables: { ...data.tables, exercises } })
-    expect((await readyFile(text)).tables.exercises).toEqual([
+    expect((await readyFile(text)).tables.exercises.rows).toEqual([
       expect.objectContaining({ nameZh: '上斜哑铃卧推', cues: null }),
     ])
   })
@@ -163,8 +173,8 @@ describe('checkImport', () => {
       tables: { ...data.tables, exercises: [oldExercise], workoutSets: [oldSet] },
     })
     const tables = (await readyFile(text)).tables
-    expect(tables.exercises).toEqual([{ ...exercise, logType: 'weight_reps' }])
-    expect(tables.workoutSets).toEqual([
+    expect(tables.exercises.rows).toEqual([{ ...exercise, logType: 'weight_reps' }])
+    expect(tables.workoutSets.rows).toEqual([
       {
         ...oldSet,
         durationS: null,
@@ -191,10 +201,128 @@ describe('checkImport', () => {
     expect(await checkImport(target, text)).toEqual({ status: 'newerApp' })
   })
 
-  it('refuses the whole file when one row fails its schema', async () => {
+  it('leaves out a row that fails its schema, with its table and field, and reads the rest', async () => {
+    const { plan } = await seed(source)
+    const text = (await exportText(source)).replace('"name":"PPL"', '"name":7')
+    const check = await checkImport(target, text)
+    expect(check).toMatchObject({
+      status: 'ready',
+      preview: {
+        plans: 0,
+        exercises: 1,
+        changes: 3,
+        leftOut: [{ table: 'plans', count: 1 }],
+        issues: ['plans.name'],
+      },
+    })
+    expect(await importData(target, await readyFile(text))).toBe(3)
+    expect(await target.plans.get(plan.id)).toBeUndefined()
+  })
+
+  it('leaves out what belongs to an unreadable row, unless the device holds that row', async () => {
     const { exercise } = await seed(source)
-    const text = (await exportText(source)).replace(`"id":"${exercise.id}"`, '"id":"broken"')
-    expect(await checkImport(target, text)).toEqual({ status: 'invalid' })
+    const workout = {
+      ...row(1),
+      planDayId: null,
+      startedAt: AT,
+      endedAt: AT,
+      localDate: 'bad',
+      note: null,
+      restStartedAt: null,
+      restEndsAt: null,
+    }
+    const slot = (n: number, workoutId: string, exerciseId: string) => ({
+      ...row(n),
+      workoutId,
+      exerciseId,
+      position: 0,
+      supersetGroup: null,
+      restS: null,
+      planNote: null,
+      repsMin: null,
+      repsMax: null,
+      note: null,
+    })
+    const set = (n: number, parent: ReturnType<typeof slot>) => ({
+      ...row(n),
+      workoutExerciseId: parent.id,
+      workoutId: parent.workoutId,
+      exerciseId: parent.exerciseId,
+      position: 0,
+      kind: 'working',
+      weightKg: 20,
+      reps: 10,
+      rpe: null,
+      completedAt: AT,
+      durationS: null,
+      distanceM: null,
+      level: null,
+      energyKcal: null,
+      avgHeartRateBpm: null,
+      inclinePct: null,
+      floors: null,
+    })
+    const builtIn = BUILT_IN_EXERCISES[0]?.id ?? ''
+    const good = { ...workout, ...row(2), localDate: '2026-11-27' }
+    const lost = slot(3, workout.id, builtIn)
+    const kept = slot(4, good.id, builtIn)
+    const custom = slot(5, good.id, exercise.id)
+    const data = await exportData(source, 'abc1234', AT)
+    const file = (exercises: unknown[]) =>
+      JSON.stringify({
+        ...data,
+        tables: {
+          ...data.tables,
+          exercises,
+          workouts: [workout, good],
+          workoutExercises: [lost, kept, custom],
+          workoutSets: [set(6, lost), set(7, kept), set(8, custom)],
+        },
+      })
+
+    expect(await checkImport(target, file([exercise]))).toMatchObject({
+      preview: {
+        workouts: 1,
+        leftOut: [
+          { table: 'workouts', count: 1 },
+          { table: 'workoutExercises', count: 1 },
+          { table: 'workoutSets', count: 1 },
+        ],
+      },
+    })
+
+    // An unreadable exercise takes its sets and settings, not those of a built-in one.
+    const broken = file([{ ...exercise, muscle: 'none' }])
+    const leftOut = [
+      { table: 'exercises', count: 1 },
+      { table: 'workouts', count: 1 },
+      { table: 'workoutExercises', count: 2 },
+      { table: 'workoutSets', count: 2 },
+      { table: 'exerciseUnits', count: 1 },
+    ]
+    expect(await checkImport(target, broken)).toMatchObject({ preview: { leftOut } })
+    await target.exercises.put(exercise)
+    expect(await checkImport(target, broken)).toMatchObject({
+      preview: {
+        leftOut: [
+          { table: 'exercises', count: 1 },
+          { table: 'workouts', count: 1 },
+          { table: 'workoutExercises', count: 1 },
+          { table: 'workoutSets', count: 1 },
+        ],
+      },
+    })
+  })
+
+  it('refuses a damaged export, and one without a readable row', async () => {
+    await createRepositories(source, now).plans.create({ name: 'PPL', activatedAt: null })
+    const text = await exportText(source)
+    expect(await checkImport(target, text.replace('"name":"PPL"', '"name":7'))).toEqual({
+      status: 'invalid',
+    })
+    expect(await checkImport(target, text.replace('"workouts":[]', '"workouts":null'))).toEqual({
+      status: 'invalid',
+    })
   })
 })
 
