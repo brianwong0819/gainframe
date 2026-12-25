@@ -11,7 +11,6 @@ import { useLiveQuery } from '@/db/use-live-query'
 import { Button } from '@/ui/button'
 import { Pressable } from '@/ui/pressable'
 import { Sheet } from '@/ui/sheet'
-import { useOpenPage } from '@/ui/use-open-page'
 
 import { exerciseName } from '../exercises/library'
 import { formatDay } from '../history/dates'
@@ -36,6 +35,7 @@ export function UpNextCard({
   last,
   lighter,
   quiet,
+  onStart,
 }: {
   upNext: UpNext
   last: WorkoutSummaryEntry | null
@@ -43,25 +43,21 @@ export function UpNextCard({
   lighter: boolean
   // Today's workout is done, so this day is for next time.
   quiet: boolean
+  // Stores a new workout with `write` and opens it.
+  onStart: (write: () => Promise<unknown>) => void
 }) {
   const t = useTranslations('plans')
   const tWorkout = useTranslations('workout')
   const duration = useDurationText()
   const locale = useLocale()
-  const openPage = useOpenPage()
   const custom = useLiveQuery(allCustomExercises) ?? []
   const [picking, setPicking] = useState(false)
   const { plan, day, n, days, items, again } = upNext
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 })
   const estimateS = estimateDayS(items, custom, lighter)
 
-  const start = (write: Promise<unknown>) => {
-    void write.then(() => {
-      openPage('/workout/session')
-    })
-  }
   const startDay = (dayId: string) => {
-    start(workoutSession.startFromPlanDay(dayId, deviceTimeZone()))
+    onStart(() => workoutSession.startFromPlanDay(dayId, deviceTimeZone()))
   }
 
   return (
@@ -130,7 +126,7 @@ export function UpNextCard({
           size="small"
           opensPage
           onClick={() => {
-            start(workoutSession.start(deviceTimeZone()))
+            onStart(() => workoutSession.start(deviceTimeZone()))
           }}
         >
           {t('emptyWorkout')}

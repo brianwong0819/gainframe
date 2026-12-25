@@ -146,6 +146,12 @@ function WeightRow({ set, n, exerciseId, exercise, unit }: SetFieldsProps) {
       />
       <Stepper
         value={bodyweightOnly ? t('bodyweight') : formatWeight(set.weightKg, unit)}
+        // Inside the track, so the switch to lb does not push what is below.
+        note={
+          unit === 'lb' && set.weightKg > 0
+            ? t('inKg', { weight: formatWeight(set.weightKg, 'kg') })
+            : undefined
+        }
         editValue={bodyweightOnly ? '' : formatWeight(set.weightKg, unit)}
         inputMode="decimal"
         label={t('weightLabel', { n })}
@@ -160,11 +166,6 @@ function WeightRow({ set, n, exerciseId, exercise, unit }: SetFieldsProps) {
           void workoutSession.stepWeight(set.id, step, direction, unit)
         }}
       />
-      {unit === 'lb' && set.weightKg > 0 && (
-        <p className="num col-start-2 -mt-4 text-center text-label text-ink-3">
-          {t('inKg', { weight: formatWeight(set.weightKg, 'kg') })}
-        </p>
-      )}
     </>
   )
 }

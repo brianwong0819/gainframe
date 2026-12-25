@@ -141,13 +141,14 @@ Checked against the code at the M6 retro (2026-12-10). Open points for bw to set
   Done so far (2026-12-20): PR `m7/07-about-shots` retook the `/about` screenshots with the AA `--ink-3` and the "Since day one" card, at a fixed 12:30 in Kuala Lumpur so the logged foods show a lunchtime whenever the script runs. PR `m7/07-demo-clips` (bw chose MP4 on the page and GIF in the README, encoded with `ffmpeg-static`, 2026-12-20; bw asked that the page impress and show what the app does best, and a design review set its structure): `scripts/demo-clips.ts` records four clips of the sample with Chromium's screencast (the hero's set and rest timer; the protein card, the body map and the fun fact card, each cut to its card) into `public/about/` (MP4 and poster per language and scheme) and `docs/media/` (light GIF per language); `scripts/about-shots.ts` now cuts stills to their cards (the exercise card, the bench press chart and the rule's advice, the coach's question and answer, an exercise card with its weight-increase line); the sample gains one answered coach question about last week (device-only, like any coach turn). `/about` is a hero with the workout clip, the sample's three figures rolling in (checked against "Since day one" in `e2e/about.spec.ts`), six numbered stories (training and food, workout logging, muscle volume, plateau, AI coach, since day one) and the sample button again at the end. Left: screenshots of the Terraform plan comment, a deploy and an alarm.
 - [ ] **M7-08 Blog post**: e.g. "How accurate is AI at estimating protein?"
 Verify (all of M7): someone new to the project understands it and tries it successfully within 5 minutes.
-- [ ] **M7-37 Small faults from the walk** (seen in M7-35, 2026-12-25; that task left them):
+- [x] **M7-37 Small faults from the walk** (seen in M7-35, 2026-12-25; that task left them):
   - Starting an empty workout shows the "continue" card for a moment before the workout opens.
   - The page of a past workout shows the title "History" until it has read its name.
   - The muscle volume chart compares a week from before the first workout with the average, as if training had been missed.
   - Switching a set between kg and lb makes the set panel 22 px taller, so everything under it moves.
 
   Verify: `e2e/steps-in-place.spec.ts` covers the first, second and fourth and fails on the build before; a unit test covers the third.
+  Built 2026-12-25 in PR `m7/37-walk-faults`. The Today and Workout tabs keep their start card until the workout page has opened (a plan day too, not only an empty workout); the title of a past workout stays blank until it is read; a week before the first workout says that there is no record yet; and the weight in kg under a weight in pounds moved inside the stepper.
 
 ## M9 What the app knows about you (after the MVP)
 
