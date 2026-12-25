@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-134 · 2026-12-25 · motion, ui · Fifteen faults that no picture of a page at rest shows
+- **What happened:** bw asked for a walk through every flow after the effects of L-131. Filming about 180 steps frame by frame found 15 places where something stood wrong for 50 to 300 ms: a digit that rolled away beside its successor, the page showing under an opening sheet, a sheet that collapsed and sprang back between two days, buttons that moved after the page had appeared.
+- **Root cause:** screenshots and the layout tests look at a page at rest, and `layout-shift.spec.ts` only at six page loads. Two causes repeat: a part read later than the part above or beside it, and a view that shows nothing while its next content is read. `popLayout` had a third: Motion holds a leaving element where it was on the screen, not in its place.
+- **Fix:** M7-35, PR `m7/35-walk`.
+- **Prevention:** `e2e/steps-in-place.spec.ts` samples every frame of a step (seven tests, each red on the build before); rules in "Motion" in `docs/design-system.md` and "React" in `docs/conventions.md`.
+- **Status:** guarded
+
 ### L-133 · 2026-12-25 · ai, workout · The coach's tools never learned about timed sets
 - **What happened:** the review after M7-32 found that the coach was told a 20-minute run was 0 kg for 0 reps, and that a weekly plank had never been trained.
 - **Root cause:** the tools (M6-02) were built before timed and cardio sets (M1-14 came later in build order). M1-14 changed what a set can hold and updated the app's readers, not the server's; the tools' tests seed only weight and reps.

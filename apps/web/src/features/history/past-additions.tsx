@@ -19,7 +19,10 @@ import { SetFields } from '../workout/set-fields'
 import { setTextFor } from '../workout/set-text'
 import { useWorkoutExercises } from '../workout/workout-exercises'
 
-type Adding = { kind: 'exercise' } | { kind: 'set'; offered: OfferedSet }
+// `set` is the offered row as it was made. The list of sets follows the database
+// a moment later, and the sheet would close and open again between two sets.
+type Adding =
+  { kind: 'exercise' } | { kind: 'set'; offered: OfferedSet; set: WorkoutSet | undefined }
 
 export interface PastAdditions {
   adding: Adding | null
@@ -44,8 +47,8 @@ export function usePastAdditions(workoutId: string): PastAdditions {
     if (busy) return
     setBusy(true)
     void offer()
-      .then((offered) => {
-        setAdding({ kind: 'set', offered })
+      .then(async (offered) => {
+        setAdding({ kind: 'set', offered, set: await db.workoutSets.get(offered.setId) })
         setOpen(true)
       })
       .finally(() => {
@@ -108,7 +111,9 @@ export function PastAdditionsSection({
   )
   const sets = (useLiveQuery(loadSets) ?? []).filter(({ deletedAt }) => deletedAt === null)
   const offered = adding?.kind === 'set' ? adding.offered : null
-  const set = sets.find(({ id }) => id === offered?.setId)
+  const set =
+    sets.find(({ id }) => id === offered?.setId) ??
+    (adding?.kind === 'set' ? adding.set : undefined)
   const skipped = state.summary.exercises.filter(
     ({ slot, setsDone }) =>
       setsDone === 0 &&

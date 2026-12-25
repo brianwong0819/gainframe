@@ -94,7 +94,11 @@ export function JourneyWeight({
   const shown = changeKg ?? latest.averageKg
   const format = changeKg === null ? tenth : signed
   let heading = changeKg === null ? t('headingLatest') : t('heading')
-  let figure = <RollingNumber value={format.format(arrived ? shown : 0)} />
+  let figure = (
+    <RollingNumber
+      value={arrived ? format.format(shown) : format.format(shown).replace(/\d/g, '0')}
+    />
+  )
   if (read !== undefined) {
     heading = tWeight('readingLabel', { date: formatDay(read.localDate, locale) })
     figure = <>{tenth.format(read.averageKg)}</>

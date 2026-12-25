@@ -14,7 +14,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { workoutSession } from '@/db/client'
 import { Button } from '@/ui/button'
-import { fade, pop, reducedFade, soft } from '@/ui/motion'
+import { fade, instant, pop, reducedFade, soft } from '@/ui/motion'
 import { Pressable } from '@/ui/pressable'
 
 import { playRestCue } from './rest-cue'
@@ -250,7 +250,8 @@ function RestPill({
       className="shrink-0"
       initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
-      exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.8 }}
+      // Gone at once: the button beside it takes its room in the same moment.
+      exit={{ opacity: 0, transition: instant }}
       transition={reduced ? reducedFade : { scale: pop, opacity: fade }}
     >
       <Pressable

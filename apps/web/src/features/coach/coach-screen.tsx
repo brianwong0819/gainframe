@@ -97,6 +97,7 @@ export function CoachScreen({ back }: { back: { href: string; label: string } })
   }, [count])
 
   const answering = turns?.some(({ status }) => status === 'answering') ?? true
+  const canClear = count > 0 && !answering
   const allowed = access === 'allowed'
   const canAsk = allowed && online && !answering
 
@@ -121,18 +122,18 @@ export function CoachScreen({ back }: { back: { href: string; label: string } })
           title={t('title')}
           line={t('notice')}
           action={
-            count > 0 &&
-            !answering && (
-              <div className="shrink-0">
-                <ConfirmButton
-                  label={t('clear')}
-                  confirmLabel={t('clearConfirm')}
-                  onConfirm={() => {
-                    void clearCoachTurns(db)
-                  }}
-                />
-              </div>
-            )
+            // Keeps its place while hidden, so the line beside it does not wrap
+            // again when the turns have loaded or an answer ends.
+            <div className={`shrink-0 ${canClear ? '' : 'invisible'}`}>
+              <ConfirmButton
+                key={String(canClear)}
+                label={t('clear')}
+                confirmLabel={t('clearConfirm')}
+                onConfirm={() => {
+                  void clearCoachTurns(db)
+                }}
+              />
+            </div>
           }
         />
       </div>

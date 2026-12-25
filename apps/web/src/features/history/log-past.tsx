@@ -62,30 +62,28 @@ function PastForm({ entries }: { entries: readonly WorkoutSummaryEntry[] }) {
   // Null while the user has not picked: the day that was due is shown.
   const [picked, setPicked] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
-  // The rotation as it stood before that day.
-  const loadDue = useMemo(() => async () => ({ date, due: await planStore.upNext(date) }), [date])
-  const read = useLiveQuery(loadDue)
-  const due = read?.due ?? null
-  const choice = picked ?? due?.day.id ?? NO_PLAN
-  const ready = read?.date === date
-  const loadDraft = useMemo(
-    () => async () => ({
-      key: `${date} ${choice}`,
-      draft: ready
-        ? await workoutSession.draftPast(date, choice === NO_PLAN ? null : choice, deviceTimeZone())
-        : null,
-    }),
-    [date, choice, ready],
+  // Read together: the rotation as it stood before that day, and the sets of the
+  // plan day chosen from it. The last read stays on the sheet until the next one
+  // arrives, but cannot be logged.
+  const loadPast = useMemo(
+    () => async () => {
+      const due = await planStore.upNext(date)
+      const choice = picked ?? due?.day.id ?? NO_PLAN
+      const planDayId = choice === NO_PLAN ? null : choice
+      const draft = await workoutSession.draftPast(date, planDayId, deviceTimeZone())
+      return { date, picked, due, choice, draft }
+    },
+    [date, picked],
   )
-  const result = useLiveQuery(loadDraft)
-  // The last draft stays until the next is read, but cannot be logged.
-  const draft = result?.draft ?? null
-  const current = ready && result?.key === `${date} ${choice}` && draft !== null
+  const read = useLiveQuery(loadPast)
+  if (read === undefined) return null
+
+  const { due, draft } = read
+  const current = read.date === date && read.picked === picked
   const names = new Map(due?.days.map(({ id, name }) => [id, name]))
   const sameDay = entries.filter(({ workout }) => workout.localDate === date)
-  const done = draft?.sets.filter(({ completedAt }) => completedAt !== null).length ?? 0
+  const done = draft.sets.filter(({ completedAt }) => completedAt !== null).length
 
-  if (read === undefined || draft === null) return null
   return (
     <div className="flex flex-col gap-20">
       <div className="flex items-center justify-between gap-12">
@@ -105,7 +103,7 @@ function PastForm({ entries }: { entries: readonly WorkoutSummaryEntry[] }) {
         <ChoiceGroup
           label={t('planDay')}
           options={[...names.keys(), NO_PLAN]}
-          value={choice}
+          value={picked ?? read.choice}
           onChange={setPicked}
           optionLabel={(id) => names.get(id) ?? t('noPlan')}
           chips
@@ -119,8 +117,7 @@ function PastForm({ entries }: { entries: readonly WorkoutSummaryEntry[] }) {
       <Button
         kind="main"
         opensPage
-        disabled={!current}
-        busy={saving}
+        busy={saving || !current}
         onClick={() => {
           setSaving(true)
           void workoutSession.logPast(draft).then(({ id }) => {

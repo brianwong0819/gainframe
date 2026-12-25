@@ -3,12 +3,10 @@
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useSyncExternalStore } from 'react'
+import { useCallback, useState } from 'react'
 
 import { Chevron } from './chevron'
 import { hasPreviousPage } from './history-depth'
-
-const subscribe = () => () => undefined
 
 // The way back from a page below a tab, at the top of the page. Every such
 // page has one (docs/design-system.md, "Navigation"; e2e/layout.spec.ts checks).
@@ -20,9 +18,16 @@ const subscribe = () => () => undefined
 export function BackLink({ href, label }: { href: string; label: string }) {
   const t = useTranslations('nav')
   const router = useRouter()
-  const hasPrevious = useSyncExternalStore(subscribe, hasPreviousPage, () => false)
+  // The router adds the history entry while it puts the page on the screen: read
+  // as the link is attached, after that and before the first paint, or the label
+  // changes in view.
+  const [hasPrevious, setHasPrevious] = useState(false)
+  const readHistory = useCallback((link: HTMLAnchorElement | null) => {
+    if (link !== null) setHasPrevious(hasPreviousPage())
+  }, [])
   return (
     <Link
+      ref={readHistory}
       href={href}
       data-back-link
       onClick={(event) => {

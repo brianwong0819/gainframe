@@ -144,6 +144,9 @@ Verify (all of M7): someone new to the project understands it and tries it succe
 - [x] **M7-34 Calm finish of a set and a workout** (bw, 2026-12-25): the motion after "finish" looks cheap and starts in odd places. Recorded frame by frame: chalk dust in a wide circle around the finish button, and rings and fragments from the record count of the summary.
   Verify: the same two recordings show motion only on what changed; e2e: a record is named in its row and nothing is drawn over the page; screenshots, light and dark.
   Built 2026-12-25 in PR `m7/34-calm-finish`: the particles, rings and floating tag are removed ("What a finished set or workout shows" in [design/workout.md](design/workout.md)). The check fills as before, a record is named in its row and in the folded exercise, and the summary's volume rolls up once.
+- [x] **M7-35 Every step in its place** (bw, 2026-12-25): walk every flow and look for what is illogical or stands in the wrong place, like the effects removed in M7-34. About 180 steps were filmed frame by frame in Chromium, light and dark, 390×844 and 375×667.
+  Verify: `e2e/steps-in-place.spec.ts` passes and each of its tests fails on the build before; the changed steps are filmed again.
+  Built 2026-12-25 in PR `m7/35-walk`. Fixed: the digits of a rolling number, the strip under an opening sheet, "bar not set" between two sets, the record of a finished exercise, the exercise's name when the rest ends, the settings button on Today, the "continue" card, both sheets for a past workout, the muscle chips, the day change on Food, the data page, the weight on "Since day one", the coach's header and the back link's label.
 
 ## M9 What the app knows about you (after the MVP)
 
