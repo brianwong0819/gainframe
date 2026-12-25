@@ -67,12 +67,14 @@ export function FoodScreen() {
     setOpenedTargets(wantsTargets)
     if (wantsTargets) setEditingTargets(true)
   }
-  const pastDay = date < today ? date : null
-  const readDay = useCallback(() => foodDay(db, date), [date])
+  // One read with its own date: the cards below follow it, so they all change
+  // to another day together.
+  const readDay = useCallback(async () => {
+    const [food, kept] = await Promise.all([foodDay(db, date), pendingPhotosOn(db, date)])
+    return { ...food, date, kept }
+  }, [date])
   const day = useLiveQuery(readDay)
-  const readKept = useCallback(() => pendingPhotosOn(db, date), [date])
-  const keptRows = useLiveQuery(readKept)
-  const kept = keptRows ?? []
+  const pastDay = day !== undefined && day.date < today ? day.date : null
   const targets = useLiveQuery(readTargets)
   const aiAccess = useAiAccess()
   const [logged, setLogged] = useState<{ id: string; message: string } | null>(null)
@@ -96,7 +98,7 @@ export function FoodScreen() {
       />
       {day !== undefined && targets !== undefined && aiAccess !== undefined && (
         <>
-          <SettleGate ready={keptRows !== undefined}>
+          <SettleGate>
             <WideColumns
               start={
                 <>
@@ -104,25 +106,25 @@ export function FoodScreen() {
                     meals={day.meals}
                     totals={day.totals}
                     targets={targets}
-                    past={date < today}
+                    past={pastDay !== null}
                     onEditTargets={() => {
                       setEditingTargets(true)
                     }}
                   />
-                  {date === today && (
+                  {/* Hidden on an earlier day, not removed: read again on the way
+                      back, they would push the entry buttons down. */}
+                  <div className={pastDay === null ? 'contents' : 'hidden'}>
                     <MealOffer
                       onLogged={(mealId, name) => {
                         setLogged({ id: mealId, message: t('loggedAgain', { name }) })
                       }}
                     />
-                  )}
-                  {date === today && (
                     <FrequentFoods
                       onLogged={(mealId, name) => {
                         setLogged({ id: mealId, message: t('loggedFood', { name }) })
                       }}
                     />
-                  )}
+                  </div>
                   <div className="flex flex-col gap-8">
                     <LogDayNote day={pastDay} />
                     <div className="flex gap-8">
@@ -150,11 +152,11 @@ export function FoodScreen() {
               }
               end={
                 <>
-                  <KeptPhotos rows={kept} />
+                  <KeptPhotos rows={day.kept} />
                   {day.meals.length === 0 ? (
-                    kept.length === 0 && (
+                    day.kept.length === 0 && (
                       <p className="text-body text-ink-2">
-                        {date === today ? t('empty') : t('emptyDay')}
+                        {pastDay === null ? t('empty') : t('emptyDay')}
                       </p>
                     )
                   ) : (

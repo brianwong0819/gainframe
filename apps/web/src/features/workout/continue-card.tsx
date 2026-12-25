@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl'
 
 import type { ActiveWorkoutState } from '@/db/workout-session-active'
 import { buttonClass } from '@/ui/button'
+import { NO_BREAK_SPACE } from '@/ui/no-break-space'
 import { PressableLink } from '@/ui/pressable'
 
 import { exerciseName } from '../exercises/library'
@@ -27,6 +28,10 @@ export function ContinueCard({
   const locale = useLocale()
   const elapsedS = useElapsedS(state.workout.startedAt)
   const day = useWorkoutDay(state.workout.planDayId)
+  // The name is read last; a blank line holds its place, or it pushes the button
+  // and the cards below down (L-134).
+  const loading = state.workout.planDayId !== null && day === undefined
+  const dayName = loading ? NO_BREAK_SPACE : day?.dayName
   const sets = state.slots.flatMap((slot) => slot.sets)
   const done = sets.filter((set) => set.completedAt !== null).length
   const next = selectedSet(state, null)
@@ -42,7 +47,7 @@ export function ContinueCard({
         </span>
       </span>
       <span className="flex flex-col gap-4">
-        {day?.dayName != null && <span className="truncate text-section">{day.dayName}</span>}
+        {dayName != null && <span className="truncate text-section">{dayName}</span>}
         <span className="truncate text-label text-ink-2">
           {next
             ? t('nextSet', {

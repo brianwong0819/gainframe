@@ -23,6 +23,7 @@ import { useWorkoutOverview } from '@/features/workout/next-workout'
 import { TodayWorkout } from '@/features/workout/today-workout'
 import { useToday } from '@/i18n/use-today'
 import { UpdatePrompt } from '@/pwa/update-prompt'
+import { NO_BREAK_SPACE } from '@/ui/no-break-space'
 import { SettleGate } from '@/ui/settle-gate'
 import { WideColumns } from '@/ui/wide-columns'
 
@@ -79,7 +80,8 @@ function Today({ onSampleLoaded }: { onSampleLoaded: () => void }) {
   return (
     <TabScreen
       title={t('title')}
-      subtitle={overview && formatDay(overview.today, locale)}
+      // The line keeps its place while the date loads, or the buttons beside it move.
+      subtitle={overview ? formatDay(overview.today, locale) : NO_BREAK_SPACE}
       action={
         <div className="flex items-center gap-4">
           <BackupStatus />

@@ -18,6 +18,7 @@ import { PageHeader } from '@/ui/page-header'
 import { Button } from '@/ui/button'
 import { Pressable } from '@/ui/pressable'
 import { SearchField } from '@/ui/search-field'
+import { SettleGate } from '@/ui/settle-gate'
 import { Sheet } from '@/ui/sheet'
 import { useEarlyText } from '@/ui/use-early-text'
 import { useIdFromHash } from '@/ui/use-id-from-hash'
@@ -177,20 +178,23 @@ export function ExerciseLibrary() {
         ground="bg-surface"
       />
 
-      <MuscleChips
-        muscle={muscle}
-        onMuscle={setMuscle}
-        done={
-          hasDone
-            ? {
-                on: doneOnly,
-                onToggle: () => {
-                  setDoneOnly(!doneOnly)
-                },
-              }
-            : undefined
-        }
-      />
+      {/* The "done" chip leads the row, so the row waits until it is known. */}
+      <SettleGate ready={best !== undefined}>
+        <MuscleChips
+          muscle={muscle}
+          onMuscle={setMuscle}
+          done={
+            hasDone
+              ? {
+                  on: doneOnly,
+                  onToggle: () => {
+                    setDoneOnly(!doneOnly)
+                  },
+                }
+              : undefined
+          }
+        />
+      </SettleGate>
 
       {custom !== undefined &&
         (entries.length > 0 ? (

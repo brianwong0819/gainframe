@@ -26,10 +26,17 @@ import { exerciseName } from '../exercises/library'
 import { parseDecimal } from './entry'
 import type { ExerciseInfo } from './exercise-info'
 
+// The bars set by hand and the weight steps. The workout reads them once: a row
+// that read them itself showed "bar not set" for a moment in every new panel.
 const loadBarSettings = async () => {
   const [bars, steps] = await Promise.all([barWeights.all(), weightSteps.all()])
   return { bars, steps }
 }
+
+export type BarSettings = Awaited<ReturnType<typeof loadBarSettings>>
+
+/** Undefined while loading. */
+export const useBarSettings = () => useLiveQuery(loadBarSettings)
 
 const barSchema = exerciseBarSchema.shape.barWeight
 const BAR_MAX = barSchema.maxValue ?? 0
@@ -53,17 +60,18 @@ export function PlateRow({
   exercise,
   weightKg,
   unit,
+  settings,
 }: {
   exerciseId: string
   exercise: ExerciseInfo
   weightKg: number
   unit: WeightUnit
+  settings: BarSettings | undefined
 }) {
   const t = useTranslations('plates')
   const tWorkout = useTranslations('workout')
   const locale = useLocale()
   const [open, setOpen] = useState(false)
-  const settings = useLiveQuery(loadBarSettings)
   const usual = exerciseBar(exerciseId, exercise, unit, { kg: {}, lb: {} })
   if (usual === null) return null
 
@@ -96,7 +104,7 @@ export function PlateRow({
       >
         <span className="flex flex-col text-label text-ink-3">
           {t('perSide')}
-          <span className="num flex items-center">
+          <span className={`num flex items-center ${bar === undefined ? 'invisible' : ''}`}>
             {typeof bar === 'number' ? t('bar', { weight: bar }) : t('barUnset')}
             <Chevron direction="right" />
           </span>

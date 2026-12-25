@@ -104,8 +104,8 @@ test('logging a meal on Today rolls the protein, energy and energy left to their
   await expect.poll(() => fillScale(page, 0)).toBeCloseTo(1715 / 2500, 2)
 })
 
-// A digit that rolls away is laid out absolutely. Positioned against anything
-// outside its number, the number does not clip it (seen in M4-19).
+// A digit that rolls away shares the cell of the one that follows it. The number
+// clips both, unless one is positioned against something outside (seen in M4-19).
 test('a digit rolling away stays inside its number', async ({ page }) => {
   await page.clock.setFixedTime(NOW)
   await seed(page)
@@ -115,10 +115,17 @@ test('a digit rolling away stays inside its number', async ({ page }) => {
     const inside: boolean[] = []
     Object.assign(window, { leavingInside: inside })
     new MutationObserver(() => {
-      for (const digit of document.querySelectorAll<HTMLElement>('[data-motion-pop-id]')) {
-        if (getComputedStyle(digit).position !== 'absolute') continue
+      for (const digit of document.querySelectorAll('.inline-grid > :not(:only-child)')) {
         const number = digit.parentElement?.parentElement
-        inside.push(number !== undefined && digit.offsetParent === number)
+        if (!number) continue
+        const { left, right } = digit.getBoundingClientRect()
+        const clip = number.getBoundingClientRect()
+        inside.push(
+          getComputedStyle(number).overflow === 'hidden' &&
+            getComputedStyle(digit).position === 'static' &&
+            left > clip.left - 1 &&
+            right < clip.right + 1,
+        )
       }
     }).observe(document.body, { subtree: true, childList: true, attributes: true })
   })

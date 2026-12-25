@@ -365,6 +365,9 @@
       calc(var(--sheet-safe-bottom) + var(--space-20)) max(var(--space-20), var(--safe-left));
     border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
     background: var(--surface);
+    /* The panel's ground goes on below the screen's edge: `std` carries a tall
+     * panel up to 18 px past its place, which showed the page under it (L-134). */
+    box-shadow: 0 var(--space-40) 0 var(--surface);
   }
 
   /* A sheet whose content changes length as the user types (a search) keeps
