@@ -40,7 +40,12 @@ export function createCustomExerciseStore(db: GainframeDb, repos: Repositories) 
   // The unit and bar weights go along to an exercise the user had never done;
   // one with a history of its own keeps its own.
   async function moveSettings(from: string, to: string): Promise<void> {
-    if ((await db.workoutSets.where('exerciseId').equals(to).filter(live).count()) > 0) return
+    const done = await db.workoutSets
+      .where('exerciseId')
+      .equals(to)
+      .filter((set) => live(set) && set.completedAt !== null)
+      .count()
+    if (done > 0) return
     const units = await db.exerciseUnits.filter(live).toArray()
     if (!units.some(({ exerciseId }) => exerciseId === to)) {
       for (const { id } of units.filter(({ exerciseId }) => exerciseId === from)) {

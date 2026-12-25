@@ -133,6 +133,10 @@ describe('merge', () => {
       await bars.set(own.id, 'lb', () => 35)
       return own.id
     }
+    // Planned once and skipped is not done.
+    const skipped = await session.start(ZONE)
+    await session.addExercise(skipped.id, BENCH)
+    await session.finish(skipped.id)
     await store.merge(await fill(), BENCH)
     expect((await units.all()).get(BENCH)).toBe('lb')
     expect((await bars.all()).lb[BENCH]).toBe(35)
