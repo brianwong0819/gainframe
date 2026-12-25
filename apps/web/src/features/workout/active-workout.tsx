@@ -105,6 +105,7 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
           unit={unitOf(slotState.slot.exerciseId)}
           supersetLabel={labels.get(slotId) ?? null}
           current={selected?.slotId === slotId}
+          record={slotState.sets.some(({ id }) => recordIds.has(id))}
           onOpen={() => {
             selection.openExercise(slotId)
           }}
@@ -252,8 +253,8 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
                 onDetails={() => {
                   open({ kind: 'set', setId: selected.set.id, n: selected.n })
                 }}
-                onComplete={(anchor) => {
-                  toggleDone(selected.set, anchor)
+                onComplete={() => {
+                  toggleDone(selected.set)
                 }}
               />
             ) : done > 0 ? (

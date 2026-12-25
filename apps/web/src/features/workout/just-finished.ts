@@ -1,13 +1,15 @@
-// The workout finished in this visit to the app, so its summary celebrates it
-// once (a ripple), and not again when it is opened from history or reloaded.
+// The workout finished in this visit to the app: its summary rolls the volume in
+// once, and not again when it is opened later or reloaded.
 let justFinished: string | null = null
 
 export function markJustFinished(workoutId: string) {
   justFinished = workoutId
 }
 
-export function takeJustFinished(workoutId: string): boolean {
-  if (justFinished !== workoutId) return false
+export function isJustFinished(workoutId: string): boolean {
+  return justFinished === workoutId
+}
+
+export function clearJustFinished() {
   justFinished = null
-  return true
 }

@@ -1,5 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 
+import { seedTwoDayPlan, train } from './two-day-plan'
+
 // Finishing a workout opens its summary: duration, volume, sets and records
 // (ROADMAP M1-08). The test runs in Chinese, the language the export renders.
 test.use({ locale: 'zh-CN' })
@@ -118,13 +120,35 @@ test('a plan day done again is compared with its last time, and more reps alone 
   await expect(bench).not.toContainText('新纪录')
 })
 
+test('a finished exercise with a record says so in its folded row', async ({ page }) => {
+  await seedTwoDayPlan(page)
+  // Ended after one of six sets, so the same day comes again (M1-25).
+  await train(page, 1)
+  await page.goto('/workout')
+  await page.getByRole('button', { name: '开始「推」' }).click()
+  const weight = page.getByRole('textbox', { name: '第 1 组重量' })
+  await weight.fill('70')
+  await weight.press('Enter')
+  await expect(weight).toHaveValue('70')
+  const folded = page.getByRole('button', { expanded: false }).filter({ hasText: '杠铃卧推' })
+  for (const n of ['1', '2', '3']) {
+    await expect(folded).toHaveCount(0)
+    await page
+      .getByRole('main')
+      .getByRole('button', { name: `完成第 ${n} 组` })
+      .last()
+      .click()
+    await page.getByRole('dialog').getByRole('button', { name: '开始下一组' }).click()
+    await expect(page.getByRole('dialog')).toBeHidden()
+  }
+  await expect(folded).toContainText('新纪录')
+})
+
 test.describe('with motion', () => {
-  // The suite runs with Reduce Motion, which turns celebrations off.
+  // The suite runs with Reduce Motion, which opens the rest sheet at once.
   test.use({ reducedMotion: 'no-preference' })
 
-  test('a record set gets the plates and the "New PR" tag; a normal set only chalk', async ({
-    page,
-  }) => {
+  test('a record is named in its row, and nothing is drawn over the page', async ({ page }) => {
     await benchWorkout(page, '80')
     await page.getByRole('link', { name: '完成', exact: true }).click()
     await page.getByRole('button', { name: '开始训练' }).click()
@@ -138,26 +162,24 @@ test.describe('with motion', () => {
     await page.getByRole('button', { name: '加一组' }).click()
     await expect(page.getByRole('button', { name: '组 2', exact: true })).toBeVisible()
 
-    // Last time's 80 × 5 again: chalk, no tag, and the rest sheet.
+    // Last time's 80 × 5 again: no record, and the rest sheet.
     await page.getByRole('main').getByRole('button', { name: '完成第 1 组' }).last().click()
     await page
       .getByRole('dialog', { name: '组间休息' })
       .getByRole('button', { name: '开始下一组' })
       .click()
     await expect(page.getByRole('dialog')).toBeHidden()
-    await expect(page.locator('.celebration-layer')).toHaveCount(1)
-    await expect(page.locator('.record-badge')).toHaveCount(0)
     await expect(page.getByRole('button', { name: '组 1', exact: true })).not.toContainText(
       '新纪录',
     )
 
-    // 85 × 5 beats it: the tag rises, and the row keeps "新纪录".
+    // 85 × 5 beats it, and its row says so.
     const weight = page.getByRole('textbox', { name: '第 2 组重量' })
     await weight.fill('85')
     await weight.press('Enter')
     await expect(weight).toHaveValue('85')
     await page.getByRole('main').getByRole('button', { name: '完成第 2 组' }).last().click()
-    await expect(page.locator('.record-badge')).toHaveText('新纪录')
+    await expect(page.locator('canvas')).toHaveCount(0)
     await expect(page.getByRole('button', { name: '组 2', exact: true })).toContainText('新纪录')
   })
 })
