@@ -29,7 +29,14 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
-None now: the lessons up to L-136 are archived.
+### L-137 · 2026-12-25 · ui · An unseen tap layer took 4 px from the button below it
+- **What happened:** `main` went red after PR #474, so neither part of M1-35 was deployed: on two of the six devices "+" on a past workout took taps on 40 px instead of 44. The pull requests had passed.
+- **Root cause:** the change button (PR #473) is drawn 20 px high and takes `tap-area`, whose layer reaches 12 px below it, while the sets stood 8 px below. The page test sees it only where a set wraps to stand under that button, which depends on the screen width and the weights; pull requests run two of the six devices.
+- **Fix:** 12 px between the lines of an exercise's card in the summary.
+- **Prevention:** `e2e/change-exercise.spec.ts` measures the room below the button on every device, whatever stands there; "Tap targets" in `docs/design-system.md` states the distance `tap-area` needs.
+- **Status:** guarded
+
+The lessons up to L-136 are archived.
 
 ## Retros
 

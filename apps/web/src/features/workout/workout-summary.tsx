@@ -183,7 +183,7 @@ export function WorkoutSummaryView({
                     text: setText.full(topSet),
                   }
           return (
-            <li key={slot.id} className="flex flex-col gap-8 rounded-group bg-surface p-16">
+            <li key={slot.id} className="flex flex-col gap-12 rounded-group bg-surface p-16">
               <div className="flex flex-col gap-4">
                 <div className="flex items-baseline justify-between gap-8">
                   <h2 className="text-body font-semibold text-ink">
