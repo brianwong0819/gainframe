@@ -400,6 +400,7 @@ export {
   stepCardioExtra,
   stepClock,
   stepDistance,
+  timedHistory,
   stepLevel,
   type TimedSetValues,
   toMeters,

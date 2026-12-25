@@ -1,9 +1,13 @@
 import {
   addDays,
+  distanceUnitFor,
+  formatClock,
+  fromMeters,
   type LocalDate,
   plateauVerdict,
   searchByName,
   strengthHistory,
+  timedHistory,
   type TrainingLog,
 } from '@gainframe/shared'
 import { z } from 'zod'
@@ -53,6 +57,64 @@ export function findTrained(
 }
 
 /**
+ * A timed hold's or cardio exercise's progress: per workout its longest hold,
+ * or its cardio time and distance; the first and the longest; and, for a hold,
+ * the change in seconds across the span. Neither has a plateau rule.
+ */
+export function timedProgressView(input: {
+  exercise: NamedExercise
+  logType: 'duration' | 'cardio'
+  log: TrainingLog
+  from: LocalDate
+}) {
+  const { exercise, logType, log } = input
+  const unit = log.units.get(exercise.id) ?? 'kg'
+  const distanceUnit = distanceUnitFor(unit)
+  const points = timedHistory({
+    exerciseId: exercise.id,
+    logType,
+    workouts: log.workouts,
+    sets: log.sets,
+  })
+  const point = (at: (typeof points)[number]) => ({
+    date: at.localDate,
+    time: formatClock(at.durationS),
+    ...(at.weightKg > 0 && { weight: weightIn(at.weightKg, unit) }),
+    ...(at.distanceM !== null && { distance: fromMeters(at.distanceM, distanceUnit) }),
+  })
+  const first = points[0]
+  const longest = points.reduce<(typeof points)[number] | undefined>(
+    (top, at) => (top === undefined || at.durationS > top.durationS ? at : top),
+    undefined,
+  )
+  const inSpan = points.filter(({ localDate }) => localDate >= input.from)
+  const spanFirst = inSpan[0]
+  const spanLast = inSpan.at(-1)
+  return {
+    found: true,
+    exercise: {
+      id: exercise.id,
+      name: exercise.name,
+      logType,
+      ...(logType === 'cardio' ? { distanceUnit } : { unit, weightIsAddedToBodyWeight: true }),
+    },
+    // longestHold: each workout's longest set; timeAndDistance: each workout's totals.
+    measure: logType === 'cardio' ? 'timeAndDistance' : 'longestHold',
+    workoutsAllTime: points.length,
+    first: first === undefined ? null : point(first),
+    longest: longest === undefined ? null : point(longest),
+    from: input.from,
+    ...(logType === 'duration' && {
+      changeInSpanS:
+        spanFirst === undefined || spanLast === undefined || inSpan.length < 2
+          ? null
+          : spanLast.durationS - spanFirst.durationS,
+    }),
+    points: inSpan.slice(-exerciseProgressToolConfig.maxPoints).map(point),
+  }
+}
+
+/**
  * One exercise's strength over time, as its progress chart shows it: per
  * workout its best set by estimated 1RM (by most reps for a bodyweight
  * exercise), in the exercise's unit; the first workout and the best ever; the
@@ -90,7 +152,13 @@ export function exerciseProgressView(input: {
   const verdict = plateauVerdict({ log, exercise, points, today })
   return {
     found: true,
-    exercise: { id: exercise.id, name: exercise.name, unit },
+    exercise: {
+      id: exercise.id,
+      name: exercise.name,
+      logType: exercise.logType,
+      unit,
+      ...(bodyweight && { weightIsAddedToBodyWeight: true }),
+    },
     // e1rm: estimated one-rep max in `unit`; reps: most reps in one set.
     measure: bodyweight ? 'reps' : 'e1rm',
     workoutsAllTime: points.length,
@@ -118,7 +186,7 @@ export function exerciseProgressView(input: {
 export const getExerciseProgress = defineTool({
   name: 'get_exercise_progress',
   description:
-    "One exercise's strength over time: per workout the best set and its estimated one-rep max (most reps for a bodyweight exercise) in the user's unit for it, the first workout, the best ever, the change over the last `weeks` weeks, and whether it has plateaued. Accepts the exercise's ID or name. Use it for questions about progress on a lift.",
+    "One exercise's progress over time. A weight_reps exercise: per workout the best set and its estimated one-rep max (most reps for a bodyweight exercise) in the user's unit for it, the first workout, the best ever, the change over the last `weeks` weeks, and whether it has plateaued. A duration (timed hold) exercise: per workout the longest time and any weight added to body weight, the first, the longest ever and the change in seconds. A cardio exercise: per workout the total time and distance, the first and the longest. Accepts the exercise's ID or name. Use it for questions about progress on an exercise.",
   input,
   run: async (context, { exercise: query, weeks }) => {
     const { log, custom } = await context.user()
@@ -127,13 +195,12 @@ export const getExerciseProgress = defineTool({
     if (exercise === undefined) {
       return { found: false, query, note: 'No trained exercise has this ID or name.' }
     }
+    const from = addDays(context.today, 1 - weeks * 7)
+    const { logType } = exercise
     return {
-      ...exerciseProgressView({
-        exercise,
-        log,
-        today: context.today,
-        from: addDays(context.today, 1 - weeks * 7),
-      }),
+      ...(logType === 'weight_reps'
+        ? exerciseProgressView({ exercise, log, today: context.today, from })
+        : timedProgressView({ exercise, logType, log, from })),
       otherMatches: others
         .slice(0, exerciseProgressToolConfig.maxOtherMatches)
         .map(({ id, name }) => ({ id, name })),

@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-133 · 2026-12-25 · ai, workout · The coach's tools never learned about timed sets
+- **What happened:** the review after M7-32 found that the coach was told a 20-minute run was 0 kg for 0 reps, and that a weekly plank had never been trained.
+- **Root cause:** the tools (M6-02) were built before timed and cardio sets (M1-14 came later in build order). M1-14 changed what a set can hold and updated the app's readers, not the server's; the tools' tests seed only weight and reps.
+- **Fix:** M6-06, PR `m6/06-coach-holds-cardio`.
+- **Prevention:** `coach/log-types.int.test.ts` runs the tools over one exercise of each log type; rule in `docs/conventions.md`: a change to what a logged row can hold is checked in the server's readers too.
+- **Status:** guarded
+
 ### L-132 · 2026-12-25 · ci, food · A test took hold of a row of the day it was leaving
 - **What happened:** `motion.spec.ts` ("a meal row moved a little") passed when it was written (M7-32) and failed on both devices in the pull request of M3-18, which does not touch that screen: the row it had found left the page.
 - **Root cause:** on the Food tab the heading changes with the tap on "前一天", but the day before keeps its meals on the page until the new day is read, 77 to 92 ms in two local runs. The test took the first row at once. The sample has a meal today only from some hour on, so whether there was an old row to find depended on the time of day.

@@ -88,13 +88,18 @@ export function plansView(input: {
           name: day.name,
           exercises: items.map((item) => {
             const exercise = input.exercises.get(item.exerciseId)
+            const logType = exercise?.logType ?? 'weight_reps'
             return {
               exerciseId: item.exerciseId,
               name: exercise?.name ?? null,
+              logType,
               sets: item.targetSets,
-              repsMin: item.repsMin,
-              repsMax: item.repsMax,
-              restS: item.restS ?? exercise?.defaultRestS ?? null,
+              // As in the plan editor: a hold or cardio has no reps (the
+              // stored range is never shown), and cardio starts no rest.
+              ...(logType === 'weight_reps' && { repsMin: item.repsMin, repsMax: item.repsMax }),
+              ...(logType !== 'cardio' && {
+                restS: item.restS ?? exercise?.defaultRestS ?? null,
+              }),
               superset: labels.get(item.id) ?? null,
               note: item.note,
             }
@@ -109,7 +114,7 @@ export function plansView(input: {
 export const getPlans = defineTool({
   name: 'get_plans',
   description:
-    "The user's current training plan: its days in rotation order and the day due next, and for each day its exercises in order with ID, name, sets, rep range, rest in seconds, superset label (A1, A2 alternate; rest comes after each round) and the user's note; plus the names of other saved plans. Use it to explain or adjust the plan, its volume or its rest times.",
+    "The user's current training plan: its days in rotation order and the day due next, and for each day its exercises in order with ID, name, log type (weight_reps, duration for a timed hold, or cardio), sets, rep range (weight_reps only), rest in seconds (not for cardio), superset label (A1, A2 alternate; rest comes after each round) and the user's note; plus the names of other saved plans. Use it to explain or adjust the plan, its volume or its rest times.",
   input: z.strictObject({}),
   run: async (context) => {
     const [{ log, custom }, rows, notDone] = await Promise.all([
