@@ -12,6 +12,7 @@ import {
 } from '@gainframe/shared'
 import { AWKWARD, AWKWARD_TODAY, AWKWARD_ZONE, awkwardLog } from '@gainframe/shared/awkward-log'
 
+import { createCustomExerciseStore } from './custom-exercises'
 import { createRepositories } from './repositories'
 import { GainframeDb } from './schema'
 import { createWeightUnitStore } from './weight-units'
@@ -102,33 +103,54 @@ describe('the next workout on an awkward log', () => {
 })
 
 describe('sets logged under the wrong exercise (M1-35)', () => {
-  // A barbell exercise the log never uses.
-  const WRONG = builtInId(2)
-  const SLIP = addDays(AWKWARD_TODAY, -40)
+  // Every rule reads these rows, and none of them their `updatedAt`.
+  const contents = (rows: readonly { id: string; updatedAt: string }[]) =>
+    rows.map((row) => ({ ...row, updatedAt: null })).toSorted((a, b) => a.id.localeCompare(b.id))
 
-  it('leaves the log as if it was right from the start once they are changed', async () => {
+  // Stores the log with the bench press of the picked workouts under `wrongId`.
+  async function storeWithSlip(wrongId: string, picked: (workoutId: string) => boolean) {
     const log = awkwardLog()
-    const workout = log.workouts.findLast(({ localDate }) => localDate <= SLIP)
-    const slots = log.slots.filter(
-      ({ workoutId, exerciseId }) => workoutId === workout?.id && exerciseId === AWKWARD.bench,
-    )
-    expect(slots.length).toBeGreaterThan(1)
-    const slotIds = new Set(slots.map(({ id }) => id))
-    const wrong = <T extends { exerciseId: string }>(row: T): T => ({ ...row, exerciseId: WRONG })
+    const slipped = <T extends { exerciseId: string }>(row: T, workoutId: string): T =>
+      row.exerciseId === AWKWARD.bench && picked(workoutId) ? { ...row, exerciseId: wrongId } : row
     await db.workouts.bulkPut(log.workouts)
-    await db.workoutExercises.bulkPut(
-      log.slots.map((slot) => (slotIds.has(slot.id) ? wrong(slot) : slot)),
-    )
-    await db.workoutSets.bulkPut(
-      log.sets.map((set) => (slotIds.has(set.workoutExerciseId) ? wrong(set) : set)),
-    )
-    const session = createWorkoutSession(db, createRepositories(db))
-    for (const id of slotIds) await session.changeExercise(id, AWKWARD.bench)
+    await db.workoutExercises.bulkPut(log.slots.map((slot) => slipped(slot, slot.workoutId)))
+    await db.workoutSets.bulkPut(log.sets.map((set) => slipped(set, set.workoutId)))
+    return log
+  }
 
-    // Every rule reads these rows, and none of them their `updatedAt`.
-    const contents = (rows: readonly { id: string; updatedAt: string }[]) =>
-      rows.map((row) => ({ ...row, updatedAt: null })).toSorted((a, b) => a.id.localeCompare(b.id))
+  async function expectAsLogged(log: ReturnType<typeof awkwardLog>) {
     expect(contents(await db.workoutExercises.toArray())).toEqual(contents(log.slots))
     expect(contents(await db.workoutSets.toArray())).toEqual(contents(log.sets))
+  }
+
+  it('leaves the log as if it was right from the start once they are changed', async () => {
+    const day = addDays(AWKWARD_TODAY, -40)
+    const slip = awkwardLog().workouts.findLast(({ localDate }) => localDate <= day)?.id
+    // A barbell exercise the log never uses.
+    const wrongId = builtInId(2)
+    const log = await storeWithSlip(wrongId, (workoutId) => workoutId === slip)
+    const slots = await db.workoutExercises.where('exerciseId').equals(wrongId).toArray()
+    expect(slots.length).toBeGreaterThan(1)
+    const session = createWorkoutSession(db, createRepositories(db))
+    for (const { id } of slots) await session.changeExercise(id, AWKWARD.bench)
+    await expectAsLogged(log)
+  })
+
+  it('leaves the log as if one exercise was used once its copy is merged', async () => {
+    const repos = createRepositories(db)
+    const twin = await repos.exercises.create({
+      nameZh: '卧推',
+      nameEn: null,
+      muscle: 'chest',
+      secondaryMuscles: [],
+      equipment: 'barbell',
+      defaultRestS: 90,
+      cues: null,
+      logType: 'weight_reps',
+    })
+    const half = new Set(awkwardLog().workouts.flatMap(({ id }, n) => (n % 2 === 0 ? [id] : [])))
+    const log = await storeWithSlip(twin.id, (workoutId) => half.has(workoutId))
+    await createCustomExerciseStore(db, repos).merge(twin.id, AWKWARD.bench)
+    await expectAsLogged(log)
   })
 })

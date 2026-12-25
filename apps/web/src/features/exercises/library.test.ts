@@ -112,11 +112,27 @@ describe('replacementsFor', () => {
       [trained.id, '2026-11-05T10:00:00.000Z'],
       [newer.id, '2026-11-04T10:00:00.000Z'],
     ])
-    const { near, rest } = replacementsFor(entries, last, press)
+    const { near, rest } = replacementsFor(entries, last, { ...press, nameEn: 'Own lift' })
     expect(near[0]?.id).toBe(trained.id)
     expect(new Set(near.map(({ muscle }) => muscle))).toEqual(new Set(['shoulders']))
     expect(near.some(({ id }) => id === older.id)).toBe(false)
     expect(rest[0]?.id).toBe(newer.id)
+  })
+
+  it('leads with a similar name, which a second copy usually has', () => {
+    const own = custom({
+      id: '019a6000-0000-7000-8000-000000000003',
+      createdAt: '2026-11-03T10:00:00.000Z',
+      nameEn: 'Bench press',
+      muscle: 'chest',
+    })
+    const other = entries.find(
+      ({ muscle, nameEn }) => muscle === 'chest' && !/bench press/i.test(nameEn ?? ''),
+    )
+    if (other === undefined) expect.fail('No other chest exercise')
+    const last = new Map([[other.id, '2026-11-05T10:00:00.000Z']])
+    const { near } = replacementsFor(entries, last, { ...own, custom: true })
+    expect(near[0]?.nameEn).toMatch(/bench press/i)
   })
 
   it('leaves out exercises whose sets would mean something else', () => {

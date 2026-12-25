@@ -526,8 +526,19 @@
     "back": "Back",
     "mapLabel": "Muscle map. Primary: {primary}. Secondary: {secondary}.",
     "cues": "Form cues",
-    "edit": "Edit",
     "progress": "See strength progress"
+  },
+  "customExercise": {
+    "edit": "Edit",
+    "merge": "Merge into another exercise",
+    "mergeTitle": "Merge exercise",
+    "mergeHint": "Which exercise is the same as {name}? You confirm it in the next step. Only exercises logged the same way are listed.",
+    "mergeOther": "Pick another",
+    "mergeBody": "{workouts, plural, =0 {} one {# workout} other {# workouts}}{planDays, plural, =0 {} other {{workouts, plural, =0 {} other { and }}{planDays, plural, one {# plan day} other {# plan days}}}} with {from} will say {into} instead, with the same weight, reps and time. {from} leaves the library. This cannot be undone.",
+    "mergeConfirm": "{workouts, plural, =0 {Merge} one {Merge # workout} other {Merge # workouts}}",
+    "delete": "Delete this exercise",
+    "deleteConfirm": "Confirm: delete it",
+    "deleteConfirmUsed": "Confirm: delete it ({planDays, plural, =0 {} one {removed from # plan day} other {removed from # plan days}}{planDays, plural, =0 {} other {{workouts, plural, =0 {} other {; }}}}{workouts, plural, =0 {} one {# workout keeps its sets and name} other {# workouts keep its sets and name}})"
   },
   "setKind": {
     "warmup": "Warm-up",

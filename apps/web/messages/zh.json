@@ -526,8 +526,19 @@
     "back": "背面",
     "mapLabel": "肌肉示意图。主要：{primary}；辅助：{secondary}。",
     "cues": "动作要点",
-    "edit": "编辑",
     "progress": "看力量变化"
+  },
+  "customExercise": {
+    "edit": "编辑",
+    "merge": "合并到另一个动作",
+    "mergeTitle": "合并动作",
+    "mergeHint": "「{name}」和哪个动作是同一个？选好后还会再确认。只列出记法相同的动作。",
+    "mergeOther": "选别的动作",
+    "mergeBody": "「{from}」的{workouts, plural, =0 {} other { # 次训练}}{planDays, plural, =0 {} other {{workouts, plural, =0 { } other {和 }}# 个计划日}}会改成「{into}」，重量、次数和时间不变。「{from}」会从动作库移除。合并后不能撤销。",
+    "mergeConfirm": "{workouts, plural, =0 {确认合并} other {确认合并 # 次训练}}",
+    "delete": "删除这个动作",
+    "deleteConfirm": "确认删除",
+    "deleteConfirmUsed": "确认删除（{planDays, plural, =0 {} other {从 # 个计划日移除{workouts, plural, =0 {} other {，}}}}{workouts, plural, =0 {} other {# 次训练的记录和名字保留}}）"
   },
   "setKind": {
     "warmup": "热身",

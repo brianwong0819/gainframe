@@ -1,4 +1,5 @@
 import { createBarWeightStore } from './bar-weights'
+import { createCustomExerciseStore } from './custom-exercises'
 import { createFactCorrectionStore } from './fact-corrections'
 import { createLighterWeekStore } from './lighter-weeks'
 import { createPlanStore } from './plans'
@@ -13,6 +14,7 @@ import { createWorkoutSession } from './workout-session'
 // this module during the static export build does not touch IndexedDB.
 export const db = new GainframeDb()
 export const repositories = createRepositories(db)
+export const customExercises = createCustomExerciseStore(db, repositories)
 export const workoutSession = createWorkoutSession(db, repositories)
 export const planStore = createPlanStore(db, repositories)
 export const weightUnits = createWeightUnitStore(db, repositories)
