@@ -526,7 +526,8 @@
     "back": "背面",
     "mapLabel": "肌肉示意图。主要：{primary}；辅助：{secondary}。",
     "cues": "动作要点",
-    "progress": "看力量变化"
+    "progress": "看力量变化",
+    "progressTimed": "看进步变化"
   },
   "customExercise": {
     "edit": "编辑",
@@ -1404,7 +1405,10 @@
         "e1rm": "估算 1RM",
         "heaviest": "最重一组",
         "reps": "最多次数",
-        "standing": "和选手比"
+        "standing": "和选手比",
+        "hold": "最长时间",
+        "time": "时间",
+        "distance": "距离"
       },
       "repsUnit": "次",
       "onceShort": "练过 1 次",
@@ -1454,7 +1458,15 @@
       },
       "recent": "最近几次 · 最好的一组",
       "record": "新纪录",
-      "timesUnit": "次"
+      "timesUnit": "次",
+      "timedHeading": "计时和有氧 · 每次训练",
+      "timedSubheading": "计时和有氧",
+      "timedRowLabel": "{name} 的变化：{latest}，{change}",
+      "timedChartLabel": "每次训练的最长时间，新纪录用蓝色实心点标出",
+      "cardioChartLabel": "每次训练的总量",
+      "longestDistance": "最远",
+      "mostTime": "最长",
+      "recentTotals": "最近几次 · 每次合计"
     },
     "weekly": {
       "measureLabel": "看哪个数字",

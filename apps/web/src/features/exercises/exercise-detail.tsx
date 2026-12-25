@@ -109,7 +109,7 @@ export function ExerciseDetail({
             href={`/progress/exercise#${exercise.id}`}
             className="-mt-8 flex items-center justify-between gap-12 border-t border-line py-12 text-body font-medium text-ink"
           >
-            {t('progress')}
+            {t(logType === 'weight_reps' ? 'progress' : 'progressTimed')}
             <span className="text-ink-3">
               <Chevron direction="right" />
             </span>

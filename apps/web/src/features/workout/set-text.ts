@@ -12,15 +12,18 @@ import { useTranslations } from 'next-intl'
 
 import { type ExerciseInfo, formatSetWeight, isBodyweight } from './exercise-info'
 
+// What a set's one-line text is made of.
+export type SetFigures = Pick<WorkoutSet, 'weightKg' | 'reps' | 'durationS' | 'distanceM' | 'level'>
+
 export interface SetText {
   // The column headings after "set" and "last", with their units.
   headings: string[]
   // A set's figures under those headings.
-  cells: (set: WorkoutSet) => string[]
+  cells: (set: SetFigures) => string[]
   // Last time's set in the narrow "last" column: "62.5×8", "+10×0:45", "20:00·2.1".
   compact: (set: WorkoutSet) => string
   // What the complete button logs: "62.5 kg × 8", "0:45", "20:00 · 2.1 km · L8".
-  full: (set: WorkoutSet) => string
+  full: (set: SetFigures) => string
 }
 
 // "Set 2" or "Warm-up 2": warm-ups are numbered apart (`numberSets`).
@@ -51,8 +54,8 @@ export function setTextFor(
   const distanceUnit = distanceUnitFor(unit)
   const weight = (kg: number) => formatSetWeight(kg, unit, added, t('bodyweight'))
   const weightWithUnit = (kg: number) => (kg > 0 ? `${weight(kg)} ${unitLabel}` : weight(kg))
-  const clock = (set: WorkoutSet) => formatClock(set.durationS ?? 0)
-  const distance = (set: WorkoutSet) =>
+  const clock = (set: SetFigures) => formatClock(set.durationS ?? 0)
+  const distance = (set: SetFigures) =>
     set.distanceM === null ? null : String(fromMeters(set.distanceM, distanceUnit))
   const dash = t('lastNone')
 

@@ -173,6 +173,7 @@ export function nextTimedValues(
 }
 
 export interface TimedPoint {
+  workoutId: string
   localDate: LocalDate
   // A hold's longest set of the workout (the heavier load between equal
   // times); a cardio exercise's time and distance summed over the workout.
@@ -182,6 +183,9 @@ export interface TimedPoint {
   // Null for a hold, and when a cardio set of the workout has no distance,
   // since a total missing a set would read as complete.
   distanceM: number | null
+  // Whether the workout holds a new hold record, as `findPersonalRecords`
+  // finds it: a longer time than every earlier workout. Cardio has none.
+  record: boolean
 }
 
 /**
@@ -208,17 +212,20 @@ export function timedHistory(input: {
     ),
     ({ workoutId }) => workoutId,
   )
+  let highest: number | null = null
   return input.workouts
     .filter((workout) => workout.deletedAt === null)
     .toSorted((a, b) => Date.parse(a.startedAt) - Date.parse(b.startedAt))
-    .flatMap(({ id, localDate }) => {
+    .flatMap(({ id, localDate }): TimedPoint[] => {
       const sets = byWorkout.get(id)
       if (sets === undefined) return []
       if (cardio) {
         const distances = sets.flatMap(({ distanceM }) => distanceM ?? [])
         return [
           {
+            workoutId: id,
             localDate,
+            record: false,
             durationS: sets.reduce((total, set) => total + (set.durationS ?? 0), 0),
             weightKg: 0,
             distanceM:
@@ -234,10 +241,16 @@ export function timedHistory(input: {
           ? set
           : top,
       )
+      const durationS = longest.durationS ?? 0
+      // The first workout is no record.
+      const record = highest !== null && durationS > highest
+      highest = Math.max(highest ?? 0, durationS)
       return [
         {
+          workoutId: id,
           localDate,
-          durationS: longest.durationS ?? 0,
+          record,
+          durationS,
           weightKg: longest.weightKg,
           distanceM: null,
         },

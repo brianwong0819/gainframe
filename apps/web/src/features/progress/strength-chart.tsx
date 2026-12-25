@@ -1,6 +1,6 @@
 'use client'
 
-import type { LocalDate, StrengthPoint } from '@gainframe/shared'
+import type { LocalDate } from '@gainframe/shared'
 import { LinePath } from '@visx/shape'
 import { useTranslations } from 'next-intl'
 import { useCallback } from 'react'
@@ -14,6 +14,14 @@ const DAY_MS = 24 * 60 * 60 * 1000
 // whole day apart whatever the device's time zone.
 export const at = (date: LocalDate) => Date.parse(`${date}T12:00:00.000Z`)
 
+// What a point needs to be drawn: a workout's set or, for a hold or a cardio
+// exercise, its time or distance.
+interface ChartPoint {
+  workoutId: string
+  localDate: LocalDate
+  record: boolean
+}
+
 /**
  * The strength chart ("Progress charts" in docs/design/progress.md): each
  * workout's best set as one point by date, joined by the line; a record is a
@@ -21,7 +29,7 @@ export const at = (date: LocalDate) => Date.parse(`${date}T12:00:00.000Z`)
  * the shown unit; `reading` is the index into `points` the hairline is on.
  * `flatFrom` shades the span from that day on, while the plateau rule holds.
  */
-export function StrengthChart({
+export function StrengthChart<T extends ChartPoint>({
   points,
   value,
   from,
@@ -32,9 +40,11 @@ export function StrengthChart({
   onRead,
   draw,
   flatFrom = null,
+  label,
+  domain = niceDomain,
 }: {
-  points: readonly StrengthPoint[]
-  value: (point: StrengthPoint) => number
+  points: readonly T[]
+  value: (point: T) => number
   from: LocalDate
   to: LocalDate
   xLabels: readonly [string, string, string]
@@ -43,10 +53,13 @@ export function StrengthChart({
   onRead: (index: number | null) => void
   draw: boolean
   flatFrom?: LocalDate | null
+  // The chart's accessible name, where the points are not best sets.
+  label?: string
+  domain?: (min: number, max: number) => [number, number]
 }) {
   const t = useTranslations('progress.strength')
   const values = points.map(value)
-  const yDomain = niceDomain(Math.min(...values), Math.max(...values))
+  const yDomain = domain(Math.min(...values), Math.max(...values))
   const [yLow, yHigh] = yDomain
   const start = at(from)
   const end = Math.max(at(to), start + DAY_MS)
@@ -99,7 +112,7 @@ export function StrengthChart({
       yDomain={yDomain}
       yFormat={yFormat}
       xLabels={xLabels}
-      label={t('chartLabel')}
+      label={label ?? t('chartLabel')}
       snaps={snaps}
       reading={reading}
       onRead={onRead}

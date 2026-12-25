@@ -81,7 +81,7 @@ export function strengthSpan(
 }
 
 /** The part of `all`, oldest first, that a strength chart shows on `today`. */
-export function recentSpan<T extends StrengthPoint>(
+export function recentSpan<T extends { localDate: LocalDate }>(
   all: T[],
   today: LocalDate,
 ): { all: T[]; points: T[]; from: LocalDate } {
