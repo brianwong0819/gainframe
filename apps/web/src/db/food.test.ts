@@ -11,6 +11,7 @@ import {
   knownFoods,
   logMeal,
   mealToOffer,
+  moveMeal,
   type NewMealItem,
   removeFood,
   saveFood,
@@ -61,6 +62,26 @@ describe('food log', () => {
     expect(totals).toEqual({ proteinG: 10, kcal: 190 })
     expect(await db.outbox.count()).toBe(3)
     expect(meal.name).toBeNull()
+  })
+
+  it('moves a meal to another day, its totals with it and its items untouched', async () => {
+    const meal = await logMeal(db, repos, {
+      eatenAt: '2026-11-22T04:30:00.000Z',
+      timeZone: KL,
+      mealType: 'lunch',
+      items: [food('Egg', 6, 70)],
+    })
+    const before = await db.mealItems.toArray()
+    const dayBefore = localDateSchema.parse('2026-11-21')
+
+    await moveMeal(repos, meal, dayBefore, KL, clock.toISOString())
+
+    expect((await foodDay(db, day)).totals).toEqual({ proteinG: 0, kcal: 0 })
+    const moved = await foodDay(db, dayBefore)
+    expect(moved.totals).toEqual({ proteinG: 6, kcal: 70 })
+    // 13:00 in Kuala Lumpur, the usual time of a lunch.
+    expect(moved.meals[0]?.meal.eatenAt).toBe('2026-11-21T05:00:00.000Z')
+    expect(await db.mealItems.toArray()).toEqual(before)
   })
 
   it("keeps an estimate's dish name as the meal's name", async () => {

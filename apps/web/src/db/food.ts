@@ -12,6 +12,7 @@ import {
   type MealItem,
   mealItemSchema,
   type MealType,
+  movedMealTime,
   nutritionTotals,
   type NutritionTotals,
   pastFoods,
@@ -241,6 +242,23 @@ export async function logMeal(
     }
     if (values.pendingPhotoId !== undefined) await db.pendingPhotos.delete(values.pendingPhotoId)
     return meal
+  })
+}
+
+/**
+ * Makes a logged meal count for `day` (M3-19), with the time it reads as eaten
+ * there (`movedMealTime`), both written together. Its items stay as they are.
+ */
+export async function moveMeal(
+  repos: Repositories,
+  meal: Meal,
+  day: LocalDate,
+  timeZone: string,
+  now: string,
+): Promise<void> {
+  await repos.meals.update(meal.id, {
+    eatenAt: movedMealTime(meal, day, timeZone, now),
+    localDate: day,
   })
 }
 

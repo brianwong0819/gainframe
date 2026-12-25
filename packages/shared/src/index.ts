@@ -40,6 +40,7 @@ export {
   habitualFoods,
   mealTimeOn,
   mealTypeAt,
+  movedMealTime,
   nutritionTotals,
   type NutritionTotals,
   type PastFood,

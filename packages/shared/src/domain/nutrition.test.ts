@@ -8,6 +8,7 @@ import {
   habitualFoods,
   mealTimeOn,
   mealTypeAt,
+  movedMealTime,
   nutritionTotals,
   pastFoods,
   reestimatedFigures,
@@ -35,6 +36,48 @@ describe('nutritionTotals', () => {
       { proteinG: 0.4, kcal: 1.4, deletedAt: null },
     ]
     expect(nutritionTotals(items)).toEqual({ proteinG: 0.8, kcal: 2.8 })
+  })
+})
+
+describe('movedMealTime', () => {
+  const zone = 'Asia/Kuala_Lumpur'
+  const now = '2026-12-21T12:34:00.000Z' // 20:34 on 21 December in Kuala Lumpur
+  const day = (date: string) => localDateSchema.parse(date)
+  // 00:30 on 21 December in Kuala Lumpur.
+  const supper = { eatenAt: '2026-12-20T16:30:00.000Z', mealType: 'snack' as const }
+  // 13:10 on 20 December in Kuala Lumpur.
+  const lunch = { eatenAt: '2026-12-20T05:10:00.000Z', mealType: 'lunch' as const }
+
+  it('keeps a supper after midnight at its real time on the day before', () => {
+    expect(movedMealTime(supper, day('2026-12-20'), zone, now)).toBe(supper.eatenAt)
+  })
+
+  it('keeps the time of a meal moved back to the day of its clock', () => {
+    expect(movedMealTime(supper, day('2026-12-21'), zone, now)).toBe(supper.eatenAt)
+    expect(movedMealTime(lunch, day('2026-12-20'), zone, now)).toBe(lunch.eatenAt)
+  })
+
+  it('times a supper after midnight as usual further back', () => {
+    expect(movedMealTime(supper, day('2026-12-19'), zone, now)).toBe('2026-12-19T08:00:00.000Z')
+  })
+
+  it('gives a daytime meal the usual time of its type on an earlier day', () => {
+    expect(movedMealTime(lunch, day('2026-12-19'), zone, now)).toBe('2026-12-19T05:00:00.000Z')
+  })
+
+  it('takes a meal of an earlier day to now when moved to today', () => {
+    expect(movedMealTime(lunch, day('2026-12-21'), zone, now)).toBe(now)
+  })
+
+  it('reads the small hours from the clock across a daylight saving change', () => {
+    // 03:30 on 8 March 2026 in Los Angeles, just after the clocks went forward.
+    const early = { eatenAt: '2026-03-08T10:30:00.000Z', mealType: 'snack' as const }
+    const la = 'America/Los_Angeles'
+    expect(movedMealTime(early, day('2026-03-07'), la, now)).toBe(early.eatenAt)
+    // 13:00 is 21:00 UTC before the change and 20:00 UTC after it.
+    const noon = { eatenAt: '2026-03-10T20:00:00.000Z', mealType: 'lunch' as const }
+    expect(movedMealTime(noon, day('2026-03-07'), la, now)).toBe('2026-03-07T21:00:00.000Z')
+    expect(movedMealTime(noon, day('2026-03-09'), la, now)).toBe('2026-03-09T20:00:00.000Z')
   })
 })
 
