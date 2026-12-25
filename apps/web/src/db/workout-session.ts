@@ -3,6 +3,7 @@ import type { Workout } from '@gainframe/shared'
 import type { Repositories } from './repositories'
 import type { GainframeDb } from './schema'
 import { createActiveWorkout } from './workout-session-active'
+import { createPastWrites } from './workout-session-past'
 import { createSessionRows, noRest } from './workout-session-rows'
 import { createSessionPrefill } from './workout-session-prefill'
 import { createStartWrites } from './workout-session-start'
@@ -21,12 +22,15 @@ export function createWorkoutSession(
   const rows = createSessionRows(db, repos)
   const prefill = createSessionPrefill(db, repos, rows)
 
+  const slotWrites = createSlotWrites(db, repos, rows, prefill)
+
   return {
     findActive: rows.findActive,
     active: createActiveWorkout(db, rows, prefill),
     ...createStartWrites(db, repos, rows, prefill, now),
     ...createSetWrites(db, repos, rows, prefill, now),
-    ...createSlotWrites(db, repos, rows, prefill),
+    ...slotWrites,
+    ...createPastWrites(db, repos, rows, prefill, slotWrites),
     ...createSwapWrites(db, repos, rows, prefill),
 
     async finish(workoutId: string): Promise<Workout> {

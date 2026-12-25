@@ -223,6 +223,12 @@ describe('restGaps', () => {
     ])
   })
 
+  it('reads no rest before a set that was added later', () => {
+    expect(gapsOf([workout('2026-12-01T10:00:00.000Z', [150, 0])])).toMatchObject([
+      { actualS: 120 },
+    ])
+  })
+
   it('compares with what the current plan says now, on the workout’s own day first', () => {
     const planned = workout('2026-12-01T10:00:00.000Z', [150])
     planned.workout.planDayId = 'day-2'

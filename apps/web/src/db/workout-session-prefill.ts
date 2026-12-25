@@ -202,6 +202,9 @@ export function createSessionPrefill(db: GainframeDb, repos: Repositories, rows:
   // otherwise last time's weight and reps, so the user repeats or beats them.
   // An exercise never done before starts at the low end of its plan's range.
   // A timed or cardio set starts from `nextTimedValues` instead.
+  // A set added to a finished workout (M1-34) says what was done, not what to
+  // aim for: it repeats the last one logged there, else starts from last time
+  // without a progression.
   async function createSet(slot: WorkoutExercise, workout: Workout): Promise<WorkoutSet> {
     const all = await slotSets(slot.id)
     const histories = await readHistories(db, workout, [slot.exerciseId])
@@ -218,6 +221,18 @@ export function createSessionPrefill(db: GainframeDb, repos: Repositories, rows:
       rpe: null,
       completedAt: null,
     }
+    const logged =
+      workout.endedAt === null
+        ? undefined
+        : withoutWarmUps(all).findLast((set) => live(set) && set.completedAt !== null)
+    if (logged !== undefined) {
+      const { kind, weightKg, reps, durationS, distanceM, level } = logged
+      return repos.workoutSets.create({
+        ...slotFields,
+        ...noTimedValues,
+        ...{ kind, weightKg, reps, durationS, distanceM, level },
+      })
+    }
     if (logType !== 'weight_reps') {
       return repos.workoutSets.create({
         ...slotFields,
@@ -228,7 +243,10 @@ export function createSessionPrefill(db: GainframeDb, repos: Repositories, rows:
         ),
       })
     }
-    const progression = slotProgression(slot, history, workout.localDate, await readSettings())
+    const progression =
+      workout.endedAt === null
+        ? slotProgression(slot, history, workout.localDate, await readSettings())
+        : null
     const start = progressedSets(
       history.previous,
       progression,

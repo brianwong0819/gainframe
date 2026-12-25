@@ -277,13 +277,17 @@
     "statsNoVolume": "{duration} · {sets, plural, one {# set} other {# sets}}",
     "records": "{count, plural, one {# PR} other {# PRs}}",
     "when": "{date} · {time}",
-    "editHint": "Tap a set to edit or delete it.",
+    "editHint": "Tap a set to edit or delete it, + to add one you forgot.",
     "editSet": "Edit set {n}: {set}",
     "editWarmUp": "Edit warm-up {n}: {set}",
     "setTitle": "Set {n} · {name}",
     "warmUpTitle": "Warm-up {n} · {name}",
     "deleteWorkout": "Delete this workout",
     "deleteWorkoutConfirm": "Confirm: delete it with its {sets, plural, one {# set} other {# sets}}",
+    "notLogged": "Not logged",
+    "addSetTo": "Add set: {name}",
+    "logSet": "Log",
+    "logSetAndNext": "Log and add another",
     "toWorkout": "Start a workout"
   },
   "food": {

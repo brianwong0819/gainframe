@@ -1058,6 +1058,32 @@ describe('a newer, partial record', () => {
   )
 })
 
+describe('a set added to a finished workout later', () => {
+  check(['loggedLaterAt'], 'keeps its length and adds no rest', () => {
+    const later: WorkoutSet[] = all.workouts.flatMap((workout) => {
+      const own = all.sets.filter(({ workoutId }) => workoutId === workout.id)
+      const last = own.findLast(({ completedAt }) => completedAt !== null)
+      if (last === undefined) return []
+      const completedAt = shared.loggedLaterAt(workout, own, last)
+      return [{ ...last, id: `${last.id} later`, position: last.position + 1, completedAt }]
+    })
+    expect(later.length).toBeGreaterThan(10)
+    const read = (sets: WorkoutSet[]) => {
+      const entries = shared.summarizeHistory({ ...all, sets, load })
+      return {
+        lengths: entries.map(({ summary }) => summary.durationS),
+        rests: shared.restGaps({
+          entries,
+          exerciseRestS: () => 90,
+          planRests: [],
+          timeZone: AWKWARD_ZONE,
+        }),
+      }
+    }
+    expect(read([...all.sets, ...later])).toEqual(read(all.sets))
+  })
+})
+
 describe('the list of rules', () => {
   // Exports that take no part of the log: they work on one value, text or
   // choice, on a plan or template, or on the network protocol. A new export

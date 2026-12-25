@@ -17,6 +17,7 @@ import { findExercise } from '../workout/exercise-info'
 import { SetDetails } from '../workout/set-details'
 import { SetFields } from '../workout/set-fields'
 import { WorkoutSummaryView } from '../workout/workout-summary'
+import { AddSetButton, PastAdditionsSection, usePastAdditions } from './past-additions'
 
 // Custom exercises including deleted ones, so names never go missing.
 const allCustomExercises = (): Promise<Exercise[]> => db.exercises.toArray()
@@ -28,8 +29,10 @@ interface Editing {
 }
 
 // A finished workout from history: its summary with every set as a button, side
-// by side. A tap opens the set in a sheet (weight, reps, kind, RPE, delete). Figures and records follow every change, because the
-// summary is a live query. Deleting the workout asks for a second tap.
+// by side. A tap opens the set in a sheet (weight, reps, kind, RPE, delete). A
+// set or exercise that was forgotten is added (`PastAdditionsSection`). Figures
+// and records follow every change, because the summary is a live query. Deleting
+// the workout asks for a second tap.
 export function PastWorkout({ state }: { state: WorkoutSummaryDetail }) {
   const t = useTranslations('history')
   const tWorkout = useTranslations('workout')
@@ -40,6 +43,7 @@ export function PastWorkout({ state }: { state: WorkoutSummaryDetail }) {
   const units = useLiveQuery(loadWeightUnits)
   const [editing, setEditing] = useState<Editing | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
+  const additions = usePastAdditions(state.workout.id)
 
   const sets = state.summary.exercises.flatMap((exercise) => exercise.sets)
   // The sheet keeps its last set while it slides away; a deleted set closes it.
@@ -77,10 +81,20 @@ export function PastWorkout({ state }: { state: WorkoutSummaryDetail }) {
                   />
                 </li>
               ))}
+              <li>
+                <AddSetButton
+                  name={exerciseName(findExercise(slot.exerciseId, custom), locale)}
+                  busy={additions.busy}
+                  onAdd={() => {
+                    additions.addSet(slot.id)
+                  }}
+                />
+              </li>
             </ol>
           )
         }}
       >
+        <PastAdditionsSection state={state} additions={additions} />
         <ConfirmButton
           label={t('deleteWorkout')}
           confirmLabel={t('deleteWorkoutConfirm', { sets: state.summary.setsDone })}
