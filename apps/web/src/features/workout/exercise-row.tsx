@@ -12,7 +12,7 @@ import { useSetText } from './set-text'
 import { SupersetTag } from './set-table'
 
 // An exercise of the workout that is not open: its name, the set to do next
-// (the last one once it is finished) and the sets done. The name stands where
+// (once it is finished, the record or else the last one) and the sets done. The name stands where
 // the open card (`SetTable`) has it, so it does not move when a tap opens it.
 export function ExerciseRow({
   sets,
@@ -30,15 +30,15 @@ export function ExerciseRow({
   supersetLabel: string | null
   // Whether the set panel is on this exercise, while a finished one is open.
   current: boolean
-  // Whether one of its sets is a new record.
-  record: boolean
+  // Its set that is a new record.
+  record: WorkoutSet | undefined
   onOpen: () => void
 }) {
   const t = useTranslations('workout')
   const locale = useLocale()
   const text = useSetText(exercise, unit)
   const working = sets.filter(({ kind }) => kind !== 'warmup')
-  const shown = working.find(({ completedAt }) => completedAt === null) ?? working.at(-1)
+  const shown = working.find(({ completedAt }) => completedAt === null) ?? record ?? working.at(-1)
   const done = sets.filter(({ completedAt }) => completedAt !== null).length
   const finished = sets.length > 0 && done === sets.length
   return (
@@ -63,7 +63,7 @@ export function ExerciseRow({
               finished || current ? 'text-accent' : 'text-ink-2'
             }`}
           >
-            {record && <RecordTag>{t('newRecord')}</RecordTag>}
+            {record !== undefined && <RecordTag>{t('newRecord')}</RecordTag>}
             {finished && (
               <svg
                 viewBox="0 0 24 24"

@@ -12,6 +12,7 @@ import { Pressable } from '@/ui/pressable'
 import { exerciseName } from '../exercises/library'
 import type { ExerciseInfo } from './exercise-info'
 import { useElapsedS } from './session-header'
+import type { BarSettings } from './plate-row'
 import { SetFields } from './set-fields'
 import { useSetText } from './set-text'
 
@@ -27,6 +28,7 @@ interface SetPanelProps {
   unit: WeightUnit
   // The plan's rep range for this exercise; null when it has none.
   repRange: string | null
+  barSettings: BarSettings | undefined
   countdown: ReactNode
   // Whether the countdown shows a rest now.
   resting: boolean
@@ -46,6 +48,7 @@ export function SetPanel({
   supersetLabel,
   unit,
   repRange,
+  barSettings,
   countdown,
   resting,
   onDetails,
@@ -104,7 +107,7 @@ export function SetPanel({
             unit={unit}
             // The range is for the working sets.
             repRange={set.kind === 'warmup' ? null : repRange}
-            plates
+            plates={{ settings: barSettings }}
           />
           <div className="flex gap-8">
             {hold && (

@@ -8,10 +8,10 @@ import { db } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 import { BackLink } from '@/ui/back-link'
 import { Button } from '@/ui/button'
+import { NO_BREAK_SPACE } from '@/ui/no-break-space'
 import { Verdict } from '@/ui/verdict'
 
 const TICK_MS = 1000
-const NO_BREAK_SPACE = '\u00a0'
 
 // Seconds since the workout started, redrawn every second and on each return
 // to the page (iOS pauses timers while the app is hidden).

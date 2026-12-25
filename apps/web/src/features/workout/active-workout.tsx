@@ -24,6 +24,7 @@ import { type NextSet, RestCountdown, useRest } from './rest-timer'
 import { SessionHeader } from './session-header'
 import { useSetCompletion } from './set-completion'
 import { useSetInView } from './set-in-view'
+import { useBarSettings } from './plate-row'
 import { SetPanel } from './set-panel'
 import { useSetSelection } from './set-selection'
 import { SetTable } from './set-table'
@@ -78,6 +79,7 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
     open,
   )
   const done = doneSets.length
+  const barSettings = useBarSettings()
   const remainingS = estimateRemainingS(state.slots, custom)
   // The rest sheet closes by itself when the rest ends; closed while the rest
   // runs, it leaves the countdown in the docked panel.
@@ -105,7 +107,7 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
           unit={unitOf(slotState.slot.exerciseId)}
           supersetLabel={labels.get(slotId) ?? null}
           current={selected?.slotId === slotId}
-          record={slotState.sets.some(({ id }) => recordIds.has(id))}
+          record={slotState.sets.findLast(({ id }) => recordIds.has(id))}
           onOpen={() => {
             selection.openExercise(slotId)
           }}
@@ -248,6 +250,7 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
                 supersetLabel={labels.get(selected.slotId) ?? null}
                 unit={unitOf(selected.exerciseId)}
                 repRange={repRangeOf(state, selected.slotId)}
+                barSettings={barSettings}
                 countdown={countdown}
                 resting={rest !== null}
                 onDetails={() => {
