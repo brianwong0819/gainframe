@@ -18,7 +18,7 @@ import { WeightChart } from '@/features/progress/weight-chart'
 import { ButtonLink } from '@/ui/button'
 import { RollingNumber } from '@/ui/rolling-number'
 
-import { useArrived } from './use-arrived'
+import { useArrived } from '@/ui/use-arrived'
 
 /**
  * Weight since day one, the page's hero ("Since day one" in

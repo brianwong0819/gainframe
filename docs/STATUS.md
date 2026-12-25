@@ -22,6 +22,7 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 
 ## Follow-ups (noticed, not in scope yet)
 
+- The workout clip on `/about` and in the README, and the intro film, may still show the particles that M7-34 removed. Record the clip again with `scripts/demo-clips.ts` (M7-07) and redraw the film with its next change.
 - Import (M2-14): a workout, meal or custom exercise the app cannot read is left out together with what belongs to it. No such record is known; if Diagnostics shows "import left out rows", fix the field it names, then the same file can be imported again.
 - The coach's `get_nutrition_summary` counts days from 95% of the protein target (M4-21), but its description does not say so, so the coach may be asked why a 112 g day counts against 115 g. Name the share there with the next prompt change that runs `pnpm eval:coach`.
 - The stalled-lift card on Today (M4-20) stays after its extra sets were written into the plan, until the lift rises or the card is put away; the exercise's page then says that the plan has enough. If bw finds it repeats itself, hide it once the plan holds the advice.

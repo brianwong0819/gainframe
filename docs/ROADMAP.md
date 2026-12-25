@@ -138,6 +138,9 @@ Verify (all of M7): someone new to the project understands it and tries it succe
   - The pre sign-up function counts only the lines it logs itself. A crash or a timeout (Cognito waits 5 seconds) stops every new sign-up and raises no alarm. Add its log group to `runtime_failure_log_groups` in both environments, as M7-13 did for the coach: the same metric and alarm, so no cost. Update the alarm table in `docs/debugging.md`.
 
   Verify: `e2e/layout-shift.spec.ts` or `first-tap.spec.ts` covers the confirm screen and fails without the fix; the Terraform plan in the PR adds two metric filters (one an environment) and changes no alarm.
+- [x] **M7-34 Calm finish of a set and a workout** (bw, 2026-12-25): the motion after "finish" looks cheap and starts in odd places. Recorded frame by frame: chalk dust in a wide circle around the finish button, and rings and fragments from the record count of the summary.
+  Verify: the same two recordings show motion only on what changed; e2e: a record is named in its row and nothing is drawn over the page; screenshots, light and dark.
+  Built 2026-12-25 in PR `m7/34-calm-finish`: the particles, rings and floating tag are removed ("What a finished set or workout shows" in [design/workout.md](design/workout.md)). The check fills as before, a record is named in its row and in the folded exercise, and the summary's volume rolls up once.
 
 ## M9 What the app knows about you (after the MVP)
 

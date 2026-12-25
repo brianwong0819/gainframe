@@ -32,8 +32,7 @@ interface SetPanelProps {
   resting: boolean
   onDetails: () => void
   // Completes the set; the caller also starts the rest after it.
-  // The tapped button, where the celebration starts.
-  onComplete: (anchor: Element) => void
+  onComplete: () => void
 }
 
 // The selected set's values (`SetFields`), with the complete button in the
@@ -125,9 +124,7 @@ export function SetPanel({
             )}
             <Button
               kind="main"
-              onClick={(event) => {
-                onComplete(event.currentTarget)
-              }}
+              onClick={onComplete}
               aria-label={t(set.kind === 'warmup' ? 'completeWarmUp' : 'complete', { n })}
               className="flex-1"
             >
@@ -147,10 +144,10 @@ export function SetPanel({
           onCancel={() => {
             setTimerStart(null)
           }}
-          onStop={(durationS, anchor) => {
+          onStop={(durationS) => {
             void repositories.workoutSets.update(set.id, { durationS }).then(() => {
               setTimerStart(null)
-              onComplete(anchor)
+              onComplete()
             })
           }}
         />
@@ -174,7 +171,7 @@ function HoldTimer({
   targetS: number | null
   n: number
   onCancel: () => void
-  onStop: (durationS: number, anchor: Element) => void
+  onStop: (durationS: number) => void
 }) {
   const t = useTranslations('workout')
   const elapsedS = Math.max(0, Math.floor(useElapsedS(startedAt)))
@@ -195,8 +192,8 @@ function HoldTimer({
         </Button>
         <Button
           kind="main"
-          onClick={(event) => {
-            onStop(Math.max(1, elapsedS), event.currentTarget)
+          onClick={() => {
+            onStop(Math.max(1, elapsedS))
           }}
           aria-label={t('holdStop', { n })}
           className="flex-1"

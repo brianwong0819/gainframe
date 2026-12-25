@@ -25,7 +25,6 @@
   --short: #a35712;
   --short-wash: rgb(163 87 18 / 0.1);
   --scrim: rgb(13 15 17 / 0.28);
-  --chalk: #b9bdb6;
   /* The white disc a third-party mark must sit on (Google's sign-in button), in both themes. */
   --logo-disc: #ffffff;
   /* The tab bar's translucent ground, with a backdrop blur. */
@@ -146,7 +145,6 @@
     --short: #e39a54;
     --short-wash: rgb(227 154 84 / 0.13);
     --scrim: rgb(0 0 0 / 0.5);
-    --chalk: #e9eae5;
     --glass: rgb(10 11 13 / 0.8);
     /* Translucent, so the glow behind the page shows through the groups. */
     --surface: rgb(255 255 255 / 0.045);
@@ -190,7 +188,6 @@
   --short: #e39a54;
   --short-wash: rgb(227 154 84 / 0.13);
   --scrim: rgb(0 0 0 / 0.5);
-  --chalk: #e9eae5;
   --glass: rgb(10 11 13 / 0.8);
   /* Translucent, so the glow behind the page shows through the groups. */
   --surface: rgb(255 255 255 / 0.045);

@@ -8,16 +8,19 @@ import {
   type Exercise,
   type WorkoutSet,
 } from '@gainframe/shared'
-import { useTranslations } from 'next-intl'
+import { useReducedMotion } from 'motion/react'
 import { useMemo } from 'react'
 
 import { workoutSession } from '@/db/client'
 import type { ActiveWorkoutState } from '@/db/workout-session-active'
-import { celebrationsOff, celebrationTiming, chalk, plates, recordBadge } from '@/ui/celebration'
 
 import { prepareRestCue } from './rest-cue'
 import type { SetSelection } from './set-selection'
 import type { SheetContent } from './workout-sheet'
+
+// The rest sheet opens this long after the tap, so the check is seen turning
+// first (docs/design/workout.md, "What a finished set or workout shows").
+const REST_SHEET_DELAY_MS = 500
 
 // The workout's completed sets with their records, and the taps that complete a
 // set or undo it.
@@ -27,9 +30,8 @@ export function useSetCompletion(
   { selected, choose, closeReopened }: SetSelection,
   open: (content: SheetContent) => void,
 ) {
-  const t = useTranslations('workout')
-  // The records of this workout so far, and whether completing `set` now
-  // would set one.
+  const reduced = useReducedMotion() === true
+  // The records of this workout so far.
   const rules = useMemo(() => loadRules(custom), [custom])
   const book = useMemo(() => {
     const records = recordBook(rules)
@@ -38,16 +40,10 @@ export function useSetCompletion(
   }, [rules, state.earlier])
   const doneSets = state.slots.flatMap(({ sets }) => sets.filter((set) => set.completedAt !== null))
   const recordIds = new Set(book.check(doneSets).keys())
-  const wouldBeRecord = (set: WorkoutSet) =>
-    book.check([...doneSets, { ...set, completedAt: new Date().toISOString() }]).has(set.id)
 
-  // Completing a set starts the rest after it (M1-06) and celebrates it at
-  // the tapped button: chalk always, plates and the "New PR" tag for a record,
-  // smaller plates for an exercise's last set. The rest sheet opens once the
-  // celebration has played, so it does not cover it; the rest itself counts
-  // from the tap. Undoing a set cancels its rest. The tap also unlocks the
-  // cue's audio.
-  function toggleDone(set: WorkoutSet, anchor: Element) {
+  // Completing a set starts the rest after it (M1-06); the rest counts from the
+  // tap. Undoing a set cancels its rest. The tap also unlocks the cue's audio.
+  function toggleDone(set: WorkoutSet) {
     if (set.completedAt !== null) {
       choose({ slotId: set.workoutExerciseId, setId: set.id })
       void workoutSession.uncompleteSet(set.id)
@@ -55,33 +51,20 @@ export function useSetCompletion(
     }
     closeReopened()
     prepareRestCue()
-    const record = wouldBeRecord(set)
-    const slotSets = state.slots.find(({ sets }) => sets.some(({ id }) => id === set.id))?.sets
-    const lastOfExercise =
-      slotSets?.every((other) => other.id === set.id || other.completedAt !== null) ?? false
-    chalk(anchor)
-    if (record) {
-      plates(anchor)
-      recordBadge(anchor, t('newRecord'))
-    } else if (lastOfExercise) {
-      plates(anchor, 14, 0.85)
-    }
-    const waitS = celebrationsOff()
-      ? 0
-      : record
-        ? celebrationTiming.recordS
-        : celebrationTiming.chalkS
     void workoutSession.completeSet(set.id).then(({ restEndsAt }) => {
       if (restEndsAt === null) return
-      setTimeout(() => {
-        open({ kind: 'rest' })
-      }, waitS * 1000)
+      setTimeout(
+        () => {
+          open({ kind: 'rest' })
+        },
+        reduced ? 0 : REST_SHEET_DELAY_MS,
+      )
     })
   }
   // A check on a set of a later round than the one in progress is most likely
   // a mis-tap that would also end the running rest, so it asks first; the set
   // the panel shows was chosen on purpose and never asks.
-  function tapCheck(set: WorkoutSet, anchor: Element) {
+  function tapCheck(set: WorkoutSet) {
     const round =
       set.completedAt !== null || set.id === selected?.set.id
         ? null
@@ -92,14 +75,13 @@ export function useSetCompletion(
             set.position,
           )
     if (round === null) {
-      toggleDone(set, anchor)
+      toggleDone(set)
       return
     }
     const sets = state.slots.find(({ slot }) => slot.id === set.workoutExerciseId)?.sets ?? []
     open({
       kind: 'ahead',
       setId: set.id,
-      anchor,
       round,
       next: sets.findIndex(({ id }) => id === set.id) + 1 - leadingWarmUps(sets),
       superset: supersetLabels(state.slots.map(({ slot }) => slot)).has(set.workoutExerciseId),

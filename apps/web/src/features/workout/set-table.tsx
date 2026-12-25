@@ -29,8 +29,7 @@ interface SetTableProps {
   unit: WeightUnit
   selectedId: string | null
   onSelect: (set: WorkoutSet, n: number) => void
-  // `anchor` is the tapped check, where the celebration starts.
-  onToggle: (set: WorkoutSet, anchor: Element) => void
+  onToggle: (set: WorkoutSet) => void
   // The sets of this slot that set a record, tagged "New PR".
   recordIds: ReadonlySet<string>
   onAddSet: () => void
@@ -118,8 +117,9 @@ export function SetTable({
   const tShort = useTranslations('setKindShort')
   const locale = useLocale()
   const bodyweight = isBodyweight(exercise.equipment)
-  // The sets the card opened with; one added since is revealed.
+  // The sets and records the card opened with; one added since is revealed.
   const [firstSets] = useState(() => new Set(state.sets.map(({ id }) => id)))
+  const [firstRecords] = useState(recordIds)
   const unitLabel = t(`unit.${unit}`)
   const weight = (kg: number) => formatSetWeight(kg, unit, bodyweight, t('bodyweight'))
   const text = useSetText(exercise, unit)
@@ -255,7 +255,11 @@ export function SetTable({
                   {set.kind === 'working' ? n : tShort(set.kind)}
                 </span>
                 {recordIds.has(set.id) ? (
-                  <span className="text-label font-semibold text-accent">{t('newRecord')}</span>
+                  <span
+                    className={`text-label font-semibold text-accent ${firstRecords.has(set.id) ? '' : 'animate-reveal'}`}
+                  >
+                    {t('newRecord')}
+                  </span>
                 ) : (
                   <span className="num text-label text-ink-3">
                     {last ? text.compact(last) : t('lastNone')}
@@ -278,8 +282,8 @@ export function SetTable({
                     : t(done ? 'undo' : 'complete', { n })
                 }
                 aria-pressed={done}
-                onClick={(event) => {
-                  onToggle(set, event.currentTarget)
+                onClick={() => {
+                  onToggle(set)
                 }}
               >
                 <Check done={done} />

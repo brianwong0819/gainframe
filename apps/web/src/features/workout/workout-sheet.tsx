@@ -40,7 +40,6 @@ export type SheetContent =
   | {
       kind: 'ahead'
       setId: string
-      anchor: Element
       round: number
       next: number
       superset: boolean
@@ -81,7 +80,7 @@ export function WorkoutSheet({
   // Shows other content in the open sheet.
   onSwitch: (content: SheetContent) => void
   onSwap: (slotId: string, exerciseId: string) => void
-  onComplete: (set: WorkoutSet, anchor: Element) => void
+  onComplete: (set: WorkoutSet) => void
 }) {
   const t = useTranslations('workout')
   const locale = useLocale()
@@ -224,7 +223,7 @@ export function WorkoutSheet({
             const live = state.slots
               .flatMap(({ sets }) => sets)
               .find(({ id }) => id === sheet.setId)
-            if (live?.completedAt === null) onComplete(live, sheet.anchor)
+            if (live?.completedAt === null) onComplete(live)
           }}
           onCancel={onClose}
         />

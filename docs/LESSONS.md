@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-131 · 2026-12-25 · motion, workout · Finishing a set or a workout threw particles from the wrong place
+- **What happened:** bw found the motion after "finish" odd, cheap and out of place on the iPhone.
+- **Root cause:** the effects took their size and place from an element's box. They were drawn for the prototype's round check and progress ring; on the full-width button the dust circled a 160 px radius, and on the summary, which has no ring, they were pinned to the record count. No test or review looked at frames of them. M7-32 looked for motion that was missing or uneven, not for motion that should not be there.
+- **Fix:** M7-34, PR `m7/34-calm-finish`: the canvas effects are gone.
+- **Prevention:** rule in "Motion" in `docs/design-system.md` and `docs/design/workout.md`; `e2e/summary.spec.ts` fails when a canvas is drawn over the workout.
+- **Status:** guarded
+
 ### L-130 · 2026-12-25 · motion · A meal row let go halfway stayed there
 - **What happened:** bw asked whether the app's effects share one code. On the Food tab a row dragged 20 px and let go stayed 20 px off its place. A sheet dragged a little took 780 ms to return, not the 395 ms of `std`, and switches, segments, chips and four of the lists that open in place changed with no motion.
 - **Root cause:** the presets were a rule in prose. The row's spring ran only when its `open` changed, and Motion's own drag spring, slower than ours, ran where none was named.

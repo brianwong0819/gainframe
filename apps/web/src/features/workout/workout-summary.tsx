@@ -14,24 +14,36 @@ import {
   type WorkoutSet,
 } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
-import type { ReactNode } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 
 import { db, weightUnits } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 import type { WorkoutSummaryDetail } from '@/db/workout-summary'
 import { RecordTag } from '@/ui/record-tag'
+import { RollingNumber } from '@/ui/rolling-number'
 import { SettleGate } from '@/ui/settle-gate'
+import { useArrived } from '@/ui/use-arrived'
 
 import { exerciseName } from '../exercises/library'
 import { StandingLine } from '../standing/standing'
 import { WorkoutMilestones } from '../journey/workout-milestones'
 import { useDurationText } from './duration'
 import { findExercise, formatWeight } from './exercise-info'
+import { clearJustFinished, isJustFinished } from './just-finished'
 import { type SetText, setTextFor } from './set-text'
 
 // Custom exercises including deleted ones, so names never go missing.
 const allCustomExercises = (): Promise<Exercise[]> => db.exercises.toArray()
 const loadWeightUnits = () => weightUnits.all()
+
+// The volume, which rolls up from zero when the workout has just ended. The
+// zeros fill every place, since a place that is new does not roll.
+function Volume({ workoutId, value }: { workoutId: string; value: string }) {
+  const [rolls] = useState(() => isJustFinished(workoutId))
+  const arrived = useArrived()
+  useEffect(clearJustFinished, [])
+  return rolls ? <RollingNumber value={arrived ? value : value.replace(/\d/g, '0')} /> : value
+}
 
 // What a workout added up to: volume first, compared with the last time the
 // same plan day was done, then each exercise with its top set and record.
@@ -75,7 +87,7 @@ export function WorkoutSummaryView({
           ? String(summary.setsDone)
           : t('setsOfPlanned', { done: planned.done, total: planned.total }),
     },
-    { label: t('records'), value: String(summary.recordCount), anchor: true },
+    { label: t('records'), value: String(summary.recordCount) },
   ]
 
   const exercises = summary.exercises.filter(({ setsDone }) => setsDone > 0)
@@ -90,7 +102,9 @@ export function WorkoutSummaryView({
             <dt className="text-label text-ink-3">{t('volume')}</dt>
             <dd className="flex flex-wrap items-baseline gap-8">
               <span>
-                <span className="num text-title text-ink">{number.format(summary.volumeKg)}</span>
+                <span className="num text-title text-ink">
+                  <Volume workoutId={state.workout.id} value={number.format(summary.volumeKg)} />
+                </span>
                 <span className="text-label text-ink-3"> {tWorkout('unit.kg')}</span>
               </span>
               {lighter && <span className="text-label text-ink-2">{t('lighterWeek')}</span>}
@@ -109,12 +123,10 @@ export function WorkoutSummaryView({
             </dd>
           </div>
         )}
-        {figures.map(({ label, value, anchor }) => (
+        {figures.map(({ label, value }) => (
           <div key={label} className="flex flex-col gap-4">
             <dt className="text-label text-ink-3">{label}</dt>
-            <dd className="num text-body font-semibold text-ink" data-celebration-anchor={anchor}>
-              {value}
-            </dd>
+            <dd className="num text-body font-semibold text-ink">{value}</dd>
           </div>
         ))}
       </dl>

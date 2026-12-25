@@ -27,7 +27,6 @@ const colours = [
   'short',
   'short-wash',
   'scrim',
-  'chalk',
 ] as const
 
 const spaces = ['w-4', 'w-8', 'w-12', 'w-16', 'w-20', 'w-28', 'w-40'] as const

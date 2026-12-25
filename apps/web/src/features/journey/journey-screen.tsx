@@ -13,7 +13,7 @@ import { FunFactCard } from './fun-fact-card'
 import { CompareTable, LiftList } from './journey-sections'
 import { JourneyWeight } from './journey-weight'
 import { MilestoneList } from './milestone-list'
-import { useArrived } from './use-arrived'
+import { useArrived } from '@/ui/use-arrived'
 import { useJourney } from './use-journey'
 
 /**

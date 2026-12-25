@@ -44,14 +44,14 @@ Part of the [design system](../design-system.md).
 
 **Rest timer.** Completing a set with sets still to do opens the rest sheet (`features/workout/rest-timer.tsx`): a ring that empties with `soft` as the rest runs out, the time left in the display size, the set that comes next on a `--sunk` row (exercise, "set 2/3", weight × reps), so the plates can be changed during the rest, −15 / +15 and "开始下一组 / Start next set", which ends the rest. Once the sheet is closed or dragged down, the countdown stands in the first line of the set panel (M1-30), between the set's name and the button for its kind and RPE, so it covers no set: a small pill with the ring and the time left, which reopens the sheet. When the rest is over the pill turns `--accent`, reads "+0:42", and a tap stops the cue and ends the rest. While a rest runs, the kind and RPE button shows ⋯ instead of its words, on every width and in both languages, so the line looks the same in every rest; a long exercise name is cut, the set's place ("组 2/3") never. The panel and the finish prompt stand on a `.screen-dock-band`, the page's ground down to the bottom edge, so no row shows beside the panel or between it and the tab bar. A rest that ended while the app was hidden shows a one-line note that a locked phone gives no alert (ADR-0005).
 
-## Celebrations (three tiers, only at meaningful moments)
+## What a finished set or workout shows
 
-| Tier | When | Effect |
-|---|---|---|
-| Chalk | every completed set | a small puff of chalk around the check, gone in 0.5 s |
-| Plates | PR, or an exercise finished | cobalt/ink plate fragments with gravity + "新纪录 / New PR" tag |
-| Ripple | protein target hit, workout finished | two rings pulse out from the progress ring, then plates |
+Feedback stays on the thing that changed; nothing is drawn over the page. Until 2026-12-25 particles and rings were thrown from the tapped control ("celebrations" of the prototype). bw found them cheap and out of place on the iPhone, and frames of both showed why: the dust circled the full-width finish button, over the steppers and the tab bar, and the rings started at the record count, even when it was 0 (L-131).
 
-Colours come from tokens. Never add a fourth tier or use them on ordinary buttons.
+| When | What shows |
+|---|---|
+| A set is completed | its check fills with `pop`; the rest sheet opens 0.5 s after the tap (at once under Reduce Motion), while the rest counts from the tap |
+| The set is a record | "新纪录 / New PR" drops into the row's "last time" column (`animate-reveal`); once the exercise is done, its folded row carries the tag |
+| The workout ends | the summary's volume rolls up from zero, once, never when opened again |
 
-Timing rules (`src/ui/celebration.ts`, one canvas over the page, `celebrationTiming` holds the numbers): a celebration starts at the tapped button at once, since the set panel moves on to the next set. A record adds plates and the "新纪录 / New PR" tag rising from the button (enters with `pop`, holds 1.1 s, fades with `fade`); the record row then shows "新纪录" in its "last time" column. An exercise's last set adds smaller plates without a tag. The rest sheet opens only after the celebration (0.5 s after chalk, 1.2 s after a record), while the rest already counts from the tap. The summary's ripple plays 0.3 s after it appears, only when reached by finishing the workout, never when opened again. Under Reduce Motion nothing is drawn and the rest sheet opens at once.
+Do not add particles, rings, confetti or a tag that floats over the page.
