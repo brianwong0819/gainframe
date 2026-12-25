@@ -25,6 +25,7 @@ import { Button } from '@/ui/button'
 import { ChoiceGroup } from '@/ui/choice-group'
 import { Chevron } from '@/ui/chevron'
 import { Pressable } from '@/ui/pressable'
+import { RollingNumber } from '@/ui/rolling-number'
 import { SearchField } from '@/ui/search-field'
 import { useHydrated } from '@/ui/use-hydrated'
 import { useOpenPage } from '@/ui/use-open-page'
@@ -207,14 +208,17 @@ export function ManualEntry() {
                 onClick={() => {
                   change(food, source, -1)
                 }}
-                className="p-4 text-ink"
+                className="animate-appear p-4 text-ink"
               >
                 <span className="flex size-40 items-center justify-center rounded-full bg-sunk">
                   <Sign plus={false} />
                 </span>
               </Pressable>
-              <span className="num min-w-0 px-4 text-body text-ink" aria-live="polite">
+              <span className="sr-only" aria-live="polite">
                 {count}
+              </span>
+              <span aria-hidden className="num animate-appear px-4 text-body text-ink">
+                <RollingNumber value={String(count)} />
               </span>
             </>
           )}

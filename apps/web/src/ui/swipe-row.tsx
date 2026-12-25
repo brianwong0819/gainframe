@@ -1,9 +1,9 @@
 'use client'
 
-import { motion, useReducedMotion } from 'motion/react'
+import { animate, motion, useMotionValue, useReducedMotion } from 'motion/react'
 import { type ReactNode, useLayoutEffect, useRef, useState } from 'react'
 
-import { reducedFade, std } from './motion'
+import { instant, reducedFade, std } from './motion'
 
 // A flick faster than this (px/s) opens the row whatever its position.
 const flickSpeed = 500
@@ -28,6 +28,7 @@ export function SwipeRow({ open, onOpenChange, actionLabel, onAction, children }
   const actionRef = useRef<HTMLButtonElement>(null)
   const dragged = useRef(false)
   const [width, setWidth] = useState(0)
+  const x = useMotionValue(0)
   useLayoutEffect(() => {
     setWidth(actionRef.current?.offsetWidth ?? 0)
   }, [actionLabel])
@@ -35,6 +36,7 @@ export function SwipeRow({ open, onOpenChange, actionLabel, onAction, children }
   return (
     <div className="overflow-hidden rounded-ctl">
       <motion.div
+        style={{ x }}
         drag="x"
         dragDirectionLock
         dragConstraints={{ left: -width, right: 0 }}
@@ -48,8 +50,12 @@ export function SwipeRow({ open, onOpenChange, actionLabel, onAction, children }
           dragged.current = true
         }}
         onDragEnd={(_, { offset, velocity }) => {
-          const x = (open ? -width : 0) + offset.x
-          onOpenChange(x < -width / 2 || velocity.x < -flickSpeed)
+          const reached = (open ? -width : 0) + offset.x
+          const next = reached < -width / 2 || velocity.x < -flickSpeed
+          onOpenChange(next)
+          // `animate` below runs only when `open` changes. A row let go on the
+          // side it started from would stay where the finger left it.
+          if (next === open) void animate(x, open ? -width : 0, reduced ? instant : std)
         }}
         onClickCapture={(event) => {
           const target = event.target

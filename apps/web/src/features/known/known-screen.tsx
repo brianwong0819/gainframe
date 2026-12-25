@@ -10,7 +10,6 @@ import {
   type LearnedFact,
   type PlanRestChange,
 } from '@gainframe/shared'
-import { motion, useReducedMotion } from 'motion/react'
 import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode, useCallback, useState } from 'react'
 
@@ -21,7 +20,6 @@ import { formatShortDay, formatTimeOfDay, formatWeekday } from '@/features/histo
 import { useToday } from '@/i18n/use-today'
 import { Button } from '@/ui/button'
 import { Chevron } from '@/ui/chevron'
-import { fade, reducedFade, std } from '@/ui/motion'
 import { Pressable } from '@/ui/pressable'
 import { Toast } from '@/ui/toast'
 
@@ -268,7 +266,6 @@ function learningOf(view: KnownView): { id: FactId; needs: FactNeeds }[] {
 
 function FactRow({ item }: { item: Item }) {
   const t = useTranslations('known')
-  const reduce = useReducedMotion() === true
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(false)
   const { correction } = item
@@ -286,22 +283,12 @@ function FactRow({ item }: { item: Item }) {
           <span className="text-body">{item.statement}</span>
           <UsesLine uses={item.uses} own={correction?.corrected === true} />
         </span>
-        <motion.span
-          aria-hidden
-          className="mt-4 shrink-0 text-ink-3"
-          animate={{ rotate: open ? 90 : 0 }}
-          transition={reduce ? reducedFade : std}
-        >
-          <Chevron direction="right" />
-        </motion.span>
+        <span aria-hidden className="mt-4 shrink-0 text-ink-3">
+          <Chevron direction="right" open={open} />
+        </span>
       </Pressable>
       {open && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={reduce ? reducedFade : fade}
-          className="mb-12 flex flex-col gap-8 rounded-ctl bg-sunk p-12"
-        >
+        <div className="animate-reveal mb-12 flex flex-col gap-8 rounded-ctl bg-sunk p-12">
           {editing && correction !== null ? (
             <CorrectionEditor
               initial={correction.value}
@@ -347,7 +334,7 @@ function FactRow({ item }: { item: Item }) {
               )}
             </>
           )}
-        </motion.div>
+        </div>
       )}
     </li>
   )
@@ -388,7 +375,6 @@ function UsesLine({ uses, own }: { uses: readonly FactUse[]; own: boolean }) {
 // already know (M9-05), the editor to set it now.
 function LearningRow({ id, needs }: { id: FactId; needs: FactNeeds }) {
   const t = useTranslations('known')
-  const reduce = useReducedMotion() === true
   const [editing, setEditing] = useState(false)
   const blank = BLANK[id]
   const line = (
@@ -416,12 +402,7 @@ function LearningRow({ id, needs }: { id: FactId; needs: FactNeeds }) {
         </Pressable>
       )}
       {editing && blank !== undefined && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={reduce ? reducedFade : fade}
-          className="mb-12 rounded-ctl bg-sunk p-12"
-        >
+        <div className="animate-reveal mb-12 rounded-ctl bg-sunk p-12">
           <CorrectionEditor
             initial={blank}
             learning
@@ -429,7 +410,7 @@ function LearningRow({ id, needs }: { id: FactId; needs: FactNeeds }) {
               setEditing(false)
             }}
           />
-        </motion.div>
+        </div>
       )}
     </li>
   )

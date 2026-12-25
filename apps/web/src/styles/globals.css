@@ -104,6 +104,24 @@
   /* The coach's reading dot: fades in and out while an answer is on its way. */
   --animate-breathe: breathe calc(var(--dur-soft) * 2) var(--ease-fade) infinite alternate;
 
+  /* What a tap opens in place (an answer, more rows): it drops in from under
+     the control. `appear` is a fade alone, for a control beside another. */
+  --animate-reveal: reveal var(--dur-std) var(--ease-std);
+  --animate-appear: appear var(--dur-fade) var(--ease-fade);
+
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(calc(var(--space-8) * -1));
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+
   @keyframes breathe {
     from {
       opacity: 1;
@@ -392,6 +410,22 @@
     border-radius: var(--radius-ctl);
     background: var(--line);
   }
+
+  /* A part of a control that moves to its new place: a switch's knob, the
+     ground of the picked segment, a chevron. */
+  .slide {
+    transition-property: transform, translate, rotate;
+    transition-duration: var(--dur-std);
+    transition-timing-function: var(--ease-std);
+  }
+
+  /* A control whose colours tell its state: chips, buttons, a switch's track. */
+  .fade-colors {
+    transition-property: color, background-color, border-color;
+    transition-duration: var(--dur-fade);
+    transition-timing-function: var(--ease-fade);
+  }
+
   /* A chart line drawing itself once when its card first appears, with
      `soft` ("Progress charts" in docs/design/progress.md). The path sets
      pathLength="1", so one dash covers the whole line. Reduce Motion ends the
@@ -849,5 +883,10 @@
     animation-iteration-count: 1 !important;
     transition-property: opacity !important;
     transition-duration: var(--dur-reduced) !important;
+  }
+
+  .animate-reveal {
+    animation-name: appear;
+    animation-duration: var(--dur-reduced) !important;
   }
 }

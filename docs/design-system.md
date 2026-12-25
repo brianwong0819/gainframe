@@ -81,8 +81,19 @@ Only these. Implemented once in `apps/web/src/ui/motion.ts` (Motion spring confi
 | `fade` | 220 ms | colour / opacity changes |
 | `dissolve` | 600 ms, `cubic-bezier(.45,0,.55,1)` | the launch screen's hand-over to the page only |
 
+In CSS the presets are used through four names in `globals.css`, so a component never writes a duration or an easing of its own:
+
+| Name | Use |
+|---|---|
+| `slide` | a part of a control that moves to its new place, with `std`: a switch's knob, the ground of the picked segment, the chevron of a row that opens in place (`<Chevron open>`) |
+| `fade-colors` | a control whose colours tell its state, with `fade`: chips, buttons, the switch's track |
+| `animate-reveal` | what a tap opens or adds in place, with `std`: an answer, more rows, a new set. Only after a tap, never when a page opens |
+| `animate-appear` | the same as a fade alone, for a control that appears beside another |
+
 Rules:
-- Animate only `transform` and `opacity` (60 fps on iPhone). Ring/line drawing via `stroke-dashoffset` is the one allowed exception.
+- Animate only `transform` and `opacity` (60 fps on iPhone). The exceptions are ring/line drawing via `stroke-dashoffset` and a small control's colours (`fade-colors`).
+- Every tap that changes something on the page shows the change with one of the names above. Lint rejects durations, easings and spring numbers outside `motion.ts` and Tailwind's `transition`, `duration-*` and `ease-*` classes; `motion.test.ts` checks the stylesheet.
+- What is dragged and let go returns with `std`, also when it ends where it began (`dragSettle` in `motion.ts`, `e2e/motion.spec.ts`, L-129).
 - Every pressable thing uses `<Pressable>` (`src/ui/pressable.tsx`): scale 0.96 on press, `pop` on release. Nothing else on plain buttons.
 - A tap that opens a page has no spring back: the control is at rest at once and the page opens when the screen shows it, two or three frames later (`useOpenPage` in `src/ui/use-open-page.ts`; `<PressableLink>` does this itself, a button that opens a page also takes `opensPage`). iOS keeps a picture of the page being left and shows it during the swipe back, so a control still pressed would look pressed on the way back (L-118; lint-guarded, `e2e/open-page.spec.ts`).
 - The CSS `--ease-*` / `--dur-*` curves are sampled from the spring numbers in `motion.ts`; `src/ui/motion.test.ts` fails if the two drift apart.

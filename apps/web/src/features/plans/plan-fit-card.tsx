@@ -118,7 +118,11 @@ export function PlanFitCard({ planId, onApply }: { planId: string; onApply: Appl
       >
         {t(open ? 'hideAll' : 'showAll')}
       </Pressable>
-      {open && <WeeklySetsGrid weekly={fit.weeklySets} />}
+      {open && (
+        <div className="animate-reveal">
+          <WeeklySetsGrid weekly={fit.weeklySets} />
+        </div>
+      )}
     </section>
   )
 }

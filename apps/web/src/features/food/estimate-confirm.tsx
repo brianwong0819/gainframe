@@ -387,7 +387,7 @@ export function EstimateConfirm({
                         onClick={() => {
                           setGrams(index, grams)
                         }}
-                        className="flex flex-col items-center rounded-ctl border border-line px-8 py-4 text-label text-ink-2 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-bg"
+                        className="fade-colors flex flex-col items-center rounded-ctl border border-line px-8 py-4 text-label text-ink-2 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-bg"
                       >
                         <span>{t(`portion.${size}`)}</span>
                         <span className="num">

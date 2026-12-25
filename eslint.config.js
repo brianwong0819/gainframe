@@ -76,8 +76,8 @@ export default defineConfig([
   {
     files: webFiles,
     // The service worker's `WindowClient.focus()` brings a window forward and
-    // takes no options; it is not an element's focus.
-    ignores: ['apps/web/src/sw/**'],
+    // takes no options; it is not an element's focus. motion.ts holds the presets.
+    ignores: ['apps/web/src/sw/**', 'apps/web/src/ui/motion.ts'],
     settings: { next: { rootDir: 'apps/web/' } },
     rules: {
       // WebKit scrolls a focused element into view, which jumps a sheet that is
@@ -108,6 +108,18 @@ export default defineConfig([
             'JSXOpeningElement[name.name=/^Pressable/] JSXAttribute[name.name="className"] :matches(Literal[value=/(^|\\s)bg-accent(\\s|$)/][value=/(^|\\s)text-accent-ink(\\s|$)/], TemplateElement[value.raw=/(^|\\s)bg-accent(\\s|$)/][value.raw=/(^|\\s)text-accent-ink(\\s|$)/])',
           message:
             'Use <Button kind="main"> from src/ui/button.tsx; see "Buttons" in docs/design-system.md.',
+        },
+        {
+          // One set of motion presets, so everything moves alike (L-129).
+          selector:
+            'Property[key.name=/^(duration|stiffness|damping|mass|bounce|ease|bounceStiffness|bounceDamping)$/][value.type=/^(Literal|ArrayExpression)$/]',
+          message: 'Use a preset from src/ui/motion.ts; see "Motion" in docs/design-system.md.',
+        },
+        {
+          selector:
+            ':matches(:not(TSLiteralType) > Literal[value=/(^|[\\s:])(transition(-[a-z]+)?|duration-\\S+|ease-\\S+)(\\s|$)/], JSXAttribute[name.name="className"] TemplateElement[value.raw=/(^|[\\s:])(transition(-[a-z]+)?|duration-\\S+|ease-\\S+)(\\s|$)/])',
+          message:
+            'Use `slide`, `fade-colors` or an `animate-*` token from globals.css; see "Motion" in docs/design-system.md.',
         },
         {
           // An installed app is resumed, not loaded anew, so a date kept in

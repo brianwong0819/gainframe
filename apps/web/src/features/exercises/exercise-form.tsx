@@ -35,7 +35,7 @@ const groupLabelClass = 'text-label text-ink-3'
 // Picked muscles take the map's colours: the accent for the primary one, the
 // soft accent for secondary ones.
 const muscleChipClass =
-  'tap-area rounded-full border border-line px-16 py-8 text-label text-ink-2 data-[role=primary]:border-accent data-[role=primary]:bg-accent data-[role=primary]:text-accent-ink data-[role=secondary]:border-accent-soft data-[role=secondary]:bg-accent-soft data-[role=secondary]:text-ink'
+  'fade-colors tap-area rounded-full border border-line px-16 py-8 text-label text-ink-2 data-[role=primary]:border-accent data-[role=primary]:bg-accent data-[role=primary]:text-accent-ink data-[role=secondary]:border-accent-soft data-[role=secondary]:bg-accent-soft data-[role=secondary]:text-ink'
 
 // Muscles picked on the map or with the buttons below it (see pickMuscle).
 function MusclePicker({

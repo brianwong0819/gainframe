@@ -9,6 +9,7 @@ import {
 } from '@gainframe/shared'
 import { motion } from 'motion/react'
 import { useLocale, useTranslations } from 'next-intl'
+import { useState } from 'react'
 
 import type { SlotState } from '@/db/workout-session-active'
 import { Button } from '@/ui/button'
@@ -117,6 +118,8 @@ export function SetTable({
   const tShort = useTranslations('setKindShort')
   const locale = useLocale()
   const bodyweight = isBodyweight(exercise.equipment)
+  // The sets the card opened with; one added since is revealed.
+  const [firstSets] = useState(() => new Set(state.sets.map(({ id }) => id)))
   const unitLabel = t(`unit.${unit}`)
   const weight = (kg: number) => formatSetWeight(kg, unit, bodyweight, t('bodyweight'))
   const text = useSetText(exercise, unit)
@@ -238,7 +241,7 @@ export function SetTable({
             <li
               key={set.id}
               data-selected-set={set.id === selectedId ? '' : undefined}
-              className={`${columns} rounded-ctl ${set.id === selectedId ? 'bg-accent-wash' : ''}`}
+              className={`${columns} fade-colors rounded-ctl ${firstSets.has(set.id) ? '' : 'animate-reveal'} ${set.id === selectedId ? 'bg-accent-wash' : ''}`}
             >
               <Pressable
                 className={`${span} grid grid-cols-subgrid items-center self-stretch py-4 text-left`}

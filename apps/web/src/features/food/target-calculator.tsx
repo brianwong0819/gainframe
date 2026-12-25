@@ -194,7 +194,7 @@ export function TargetCalculator({
               </span>
               <span
                 aria-hidden
-                className={`size-20 shrink-0 rounded-full border ${level === answers.activityLevel ? 'border-ink bg-ink' : 'border-line'}`}
+                className={`fade-colors size-20 shrink-0 rounded-full border ${level === answers.activityLevel ? 'border-ink bg-ink' : 'border-line'}`}
               />
             </Pressable>
           ))}

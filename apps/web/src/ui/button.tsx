@@ -38,7 +38,7 @@ interface ButtonLook {
  * a link as a whole, or the label of a file input.
  */
 export function buttonClass({ kind, size = 'large', className = '' }: ButtonLook): string {
-  return `rounded-full px-16 font-semibold ${sizeClass[size]} ${kindClass[kind]} ${className}`
+  return `fade-colors rounded-full px-16 font-semibold ${sizeClass[size]} ${kindClass[kind]} ${className}`
 }
 
 type ButtonProps = Omit<ComponentProps<typeof Pressable>, 'className'> &
