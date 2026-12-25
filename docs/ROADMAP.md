@@ -23,6 +23,8 @@ The batch planned after M1-28 (nine tasks, M1-30 to M7-28; PRs #439 to #449) is 
 4. **M2-13 No change left behind by the backup** (Opus 5.6): a row the server refuses is never sent again and counts as backed up.
 5. **M7-30 Small faults from the review after M7-28** (Sonnet 5.6).
 
+Added on 2026-12-25 from a follow-up of M2-13: **M2-14** (built), the import takes the readable records of a file with a bad one.
+
 After these, the most useful step is bw's: the walk on the iPhone and the eval runs of [checks.md](checks.md). The eval runs call a paid model (well under US$1 for `pnpm eval:both`), and most follow-ups on the reports, the coach and the prompts wait for their results.
 
 ## M0 Foundation (weeks 1–2)
@@ -47,6 +49,10 @@ Finished tasks (12): [archive/roadmap.md](archive/roadmap.md).
 - [x] **M2-13 No change left behind by the backup** (review, 2026-12-24): a row the server refuses for good (`invalid`, `unknown_exercise`, `not_owned`) leaves the outbox (`settlePush`). It is then only on the phone, is sent again only if the user edits it, and the data page says "backed up"; clearing the phone loses it. No refusal is known to have happened: a row is checked by the same schemas on both sides. But a fault in one release would leave holes that the next release does not fill. Refused rows stay on record on the device, count as waiting on the data page and in "clear this phone", and are sent again after the app was updated and at most once a day. They must not hold up the rows behind them: a batch is the first 200 rows of the outbox, and the engine stops when a push removes none.
   Verify: unit tests: a refused row counts as waiting, does not block 200 later rows, is sent again by a new release and then counts as backed up; e2e: the data page and the clear sheet name it.
   Built 2026-12-24 in PR `m2/13-resend-refused`: the device table `refusedRows` (Dexie version 34) records each refused row with the release that sent it and the time; `requeueRefused` puts the due ones behind the changes already waiting at the start of a run. The backup status gains a state for them, because "正在备份" would be untrue, and the clear card and the sign-out sheet name the export instead of "先备份". Rows refused before this release have no record and are not looked for. Verified by `db/sync.test.ts`, `sync/engine.test.ts`, `e2e/data-backup.spec.ts` and `e2e/sync.spec.ts`.
+
+- [x] **M2-14 Import a file with an unreadable record** (follow-up of M2-13, 2026-12-25): one row that fails its schema made the import refuse the whole export file. M2-11 chose that so that nobody ends up with half a history without knowing. But the advice it gave, to export again, writes the same row again, so the file stayed useless when it was the only copy. The import now takes the rows it can read and names the rest before and after it writes. A file that is not an export, comes from a newer app or is damaged is still refused.
+  Verify: unit tests: a bad row is left out with its table and field, what belongs to it goes with it unless the device holds it, a damaged file is refused; e2e: the sheet names what is left out, imports the rest, and says so again on a second import; screenshots at 390×844, light and dark.
+  Built 2026-12-25 in PR `m2/14-import-bad-row`: `checkImport` parses each table row by row. A row whose parent was left out (the sets of an unreadable workout or custom exercise) is left out and counted too, because no page could explain it and the account refuses a row with an unknown exercise. The error log gets the table and field names, never values. Verified by `db/import.test.ts` and `e2e/data-backup.spec.ts`.
 
 ## M3 Food logging + AI vision (weeks 8–10)
 

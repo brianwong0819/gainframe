@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 
 import { expect, test } from '@playwright/test'
 
-import { put, signInAs } from './seed.ts'
+import { put, signInAs, uuidv7 } from './seed.ts'
 
 test.use({ locale: 'zh-CN' })
 
@@ -156,6 +156,68 @@ test('imports an exported file after showing what it holds', async ({ page }) =>
 
   await page.getByTestId('import-file').setInputFiles(exported)
   await expect(sheet.getByText('文件里的记录这台手机上都已经有了。')).toBeVisible()
+})
+
+// ROADMAP M2-14: one record the app cannot read does not cost the others.
+test('imports the readable records of a file and names the ones left out', async ({ page }) => {
+  await page.goto('/workout')
+  await page.getByRole('button', { name: '开始训练' }).click()
+  await expect(page).toHaveURL(/\/workout\/session\/?$/)
+  await page.goto('/settings/data')
+  await expect(page.getByTestId('export-counts')).toHaveText('1 次训练 · 0 个计划 · 0 个自定义动作')
+
+  const at = Date.parse('2026-11-01T00:00:00Z')
+  const instant = new Date(at).toISOString()
+  const plan = (n: number, name: unknown) => ({
+    id: uuidv7(at + n),
+    userId: null,
+    createdAt: instant,
+    updatedAt: instant,
+    deletedAt: null,
+    name,
+    activatedAt: null,
+  })
+  const planDay = (n: number, planId: string) => ({ ...plan(n, '推'), planId, position: 0 })
+  const bad = plan(1, 7)
+  const good = plan(2, '我的计划')
+  const tables = Object.fromEntries(
+    [
+      ...['exercises', 'planItems', 'workouts', 'workoutExercises', 'workoutSets'],
+      ...['meals', 'mealItems', 'profiles', 'bodyMetrics', 'foods', 'exerciseUnits'],
+    ].map((name): [string, unknown[]] => [name, []]),
+  )
+  const file = {
+    name: 'gainframe-2026-11-01.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      JSON.stringify({
+        format: 'gainframe-export',
+        formatVersion: 1,
+        databaseVersion: 34,
+        exportedAt: instant,
+        tables: {
+          ...tables,
+          plans: [bad, good],
+          planDays: [planDay(3, bad.id), planDay(4, good.id)],
+        },
+      }),
+    ),
+  }
+  await page.getByTestId('import-file').setInputFiles(file)
+  const sheet = page.getByRole('dialog', { name: '从文件导入' })
+  const leftOut = sheet.getByTestId('import-left-out')
+  await expect(leftOut).toContainText('2 条记录无法导入')
+  await expect(leftOut).toContainText('1 个计划 · 计划里的 1 项内容')
+  await sheet.getByRole('button', { name: '导入 2 条记录' }).click()
+  await expect(sheet.getByTestId('import-result')).toHaveText('已导入 2 条记录')
+  await expect(leftOut).toContainText('2 条记录无法导入')
+  await sheet.getByRole('button', { name: '关闭' }).last().click()
+  await expect(sheet).toBeHidden()
+  await expect(page.getByTestId('export-counts')).toHaveText('1 次训练 · 1 个计划 · 0 个自定义动作')
+
+  await page.getByTestId('import-file').setInputFiles(file)
+  await expect(sheet.getByText('其余的记录这台手机上都已经有了。')).toBeVisible()
+  await expect(leftOut).toBeVisible()
 })
 
 test('refuses a file that is not an export and writes nothing', async ({ page }) => {
