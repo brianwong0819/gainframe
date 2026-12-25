@@ -13,6 +13,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import { weightUnits } from '@/db/client'
+import type { ExerciseUsage } from '@/db/custom-exercises'
 import { useLiveQuery } from '@/db/use-live-query'
 import { PageHeader } from '@/ui/page-header'
 import { Button } from '@/ui/button'
@@ -37,6 +38,7 @@ import {
   libraryEntries,
   newDraft,
 } from './library'
+import { CustomExerciseActions, MergeExercise } from './merge-exercise'
 import { MuscleChips } from './muscle-chips'
 import { useBestSets } from './use-best-sets'
 import { useCustomExercises } from './use-custom-exercises'
@@ -50,9 +52,12 @@ interface Editing {
   lookup: LookupConfidence | null
 }
 
-// What the sheet shows: the detail of an exercise, or the form for a new or
-// custom one.
-type SheetContent = ({ kind: 'form' } & Editing) | { kind: 'detail'; exercise: LibraryEntry }
+// What the sheet shows: the detail of an exercise, the form for a new or custom
+// one, or the merge of a custom one into another.
+type SheetContent =
+  | ({ kind: 'form' } & Editing)
+  | { kind: 'detail'; exercise: LibraryEntry }
+  | { kind: 'merge'; exercise: Exercise; usage: ExerciseUsage }
 
 // An exercise with its muscle, equipment and default rest and, once the user
 // has done it, their best set at the right.
@@ -108,7 +113,7 @@ function EntryRow({
 export function ExerciseLibrary() {
   const t = useTranslations('exercises')
   const tForm = useTranslations('exerciseForm')
-  const tDetail = useTranslations('exerciseDetail')
+  const tCustom = useTranslations('customExercise')
   const tVolume = useTranslations('progress.volume')
   const custom = useCustomExercises()
   const [query, setQuery] = useState('')
@@ -124,6 +129,9 @@ export function ExerciseLibrary() {
   const locale = useLocale()
   const [content, setContent] = useState<SheetContent | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
+
+  const shownCustom =
+    content?.kind === 'detail' && content.exercise.custom ? content.exercise : null
 
   // The "done" filter is offered once an exercise has been done.
   const hasDone = best !== undefined && best.size > 0
@@ -241,26 +249,48 @@ export function ExerciseLibrary() {
         title={
           content?.kind === 'detail'
             ? exerciseName(content.exercise, locale)
-            : content?.exercise
-              ? tForm('editTitle')
-              : tForm('newTitle')
+            : content?.kind === 'merge'
+              ? tCustom('mergeTitle')
+              : content?.exercise
+                ? tForm('editTitle')
+                : tForm('newTitle')
         }
+        // Its rows then give way to a text and a button above where they were, so
+        // a double tap on a row does not reach the button.
+        fullHeight={content?.kind === 'merge'}
       >
         {content?.kind === 'detail' && (
           <ExerciseDetail exercise={content.exercise}>
             <AddToPlan key={content.exercise.id} exerciseId={content.exercise.id} />
-            {content.exercise.custom && (
-              <Button
-                kind="second"
-                onClick={() => {
-                  const { exercise } = content
-                  if (exercise.custom) edit(exercise)
+            {shownCustom && (
+              <CustomExerciseActions
+                key={shownCustom.id}
+                exercise={shownCustom}
+                onEdit={() => {
+                  edit(shownCustom)
                 }}
-              >
-                {tDetail('edit')}
-              </Button>
+                onMerge={(usage) => {
+                  open({ kind: 'merge', exercise: shownCustom, usage })
+                }}
+                onDeleted={() => {
+                  setSheetOpen(false)
+                }}
+              />
             )}
           </ExerciseDetail>
+        )}
+        {content?.kind === 'merge' && (
+          <MergeExercise
+            key={content.exercise.id}
+            exercise={content.exercise}
+            usage={content.usage}
+            onBack={() => {
+              open({ kind: 'detail', exercise: { ...content.exercise, custom: true } })
+            }}
+            onMerged={(into) => {
+              open({ kind: 'detail', exercise: into })
+            }}
+          />
         )}
         {content?.kind === 'form' && (
           <ExerciseForm

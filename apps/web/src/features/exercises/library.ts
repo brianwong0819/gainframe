@@ -71,7 +71,7 @@ export function yoursFirst<T extends { id: string }>(
 /**
  * The exercises that can take the sets logged under `from` (M1-35): those of its
  * muscle, where the right one nearly always is, and the rest. In both the ones
- * the user has trained lead, most recent first.
+ * with a similar name lead, then those the user has trained, most recent first.
  */
 export function replacementsFor(
   entries: readonly LibraryEntry[],
@@ -79,9 +79,18 @@ export function replacementsFor(
   from: LibraryEntry,
 ): { near: LibraryEntry[]; rest: LibraryEntry[] } {
   const trainedAt = ({ id }: LibraryEntry) => lastTrained.get(id) ?? ''
+  const alike = new Set(
+    [from.nameZh, from.nameEn].flatMap((name) =>
+      name === null ? [] : searchByName(entries, name).map(({ id }) => id),
+    ),
+  )
   const fitting = entries
     .filter((entry) => takesSetsOf(entry, from))
-    .toSorted((a, b) => trainedAt(b).localeCompare(trainedAt(a)))
+    .toSorted(
+      (a, b) =>
+        Number(alike.has(b.id)) - Number(alike.has(a.id)) ||
+        trainedAt(b).localeCompare(trainedAt(a)),
+    )
   return {
     near: fitting.filter(({ muscle }) => muscle === from.muscle),
     rest: fitting.filter(({ muscle }) => muscle !== from.muscle),

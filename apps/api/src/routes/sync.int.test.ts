@@ -413,6 +413,36 @@ describe('sync (real Postgres)', () => {
     ])
   })
 
+  it('brings a merged exercise to a second device', async () => {
+    const user = newUser()
+    const exercise = customExercise(uuidv7())
+    const sets = [workoutSet(at(-10)), workoutSet(at(-10))]
+    for (const { row } of sets) row.exerciseId = exercise.row.id
+    await push(user, [exercise, ...sets])
+    const { cursor } = await pull(user)
+
+    // As the device queues a merge: the rows, then the exercise it empties.
+    const updatedAt = at(-5)
+    const into = BUILT_IN_EXERCISES[0]?.id
+    const merged = [
+      ...sets.map((set) => ({ ...set, row: { ...set.row, exerciseId: into, updatedAt } })),
+      { ...exercise, row: { ...exercise.row, deletedAt: updatedAt, updatedAt } },
+    ]
+    expect(await push(user, merged)).toEqual(['applied', 'applied', 'applied'])
+
+    // A device that had the rows gets the changes, and a new one the same state.
+    for (const from of [cursor, 0]) {
+      const { rows } = await pull(user, from)
+      const pulled = rows.filter(({ table }) => table === 'workoutSets')
+      expect(pulled.map(({ row }) => row.exerciseId)).toEqual([into, into])
+      expect(rows.find(({ table }) => table === 'exercises')?.row.deletedAt).toBe(updatedAt)
+    }
+    // A device that was offline can still log a set under it.
+    const late = workoutSet(at(-1))
+    late.row.exerciseId = exercise.row.id
+    expect(await push(user, [late])).toEqual(['applied'])
+  })
+
   it("accepts a set of the user's own exercise, sent in the same batch or earlier", async () => {
     const user = newUser()
     const exerciseId = uuidv7()

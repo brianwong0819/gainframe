@@ -11,8 +11,8 @@ const dismissibleCardSchema = z.enum(['lowMuscle', 'plateau', 'weeklyReport'])
 // The user put a card away on `localDate` (M5-03): `dismissedThisWeek` and
 // `suggestsPlateau` say for how long it stays hidden. A synced row, not a
 // device setting, so the choice survives a reinstall and holds on every device
-// (L-051). One row per dismissal; rows are never updated, so two devices cannot
-// conflict.
+// (L-051). One row per dismissal; only `exerciseId` ever changes, when that
+// exercise is merged into another (M1-35), so two devices do not conflict.
 export const dismissalSchema = syncedRowSchema.extend({
   card: dismissibleCardSchema,
   // The stalled exercise of a `plateau` card (M4-20), null for the others.
