@@ -289,7 +289,7 @@
     "statsNoVolume": "{duration} · {sets} 组",
     "records": "{count} 个新纪录",
     "when": "{date} · {time}",
-    "editHint": "点一组可修改或删除，点 + 补上漏记的。",
+    "editHint": "点一组可修改或删除，点 + 补上漏记的，点 ⇄ 换动作。",
     "editSet": "编辑第 {n} 组：{set}",
     "editWarmUp": "编辑热身第 {n} 组：{set}",
     "setTitle": "第 {n} 组 · {name}",
@@ -301,7 +301,10 @@
     "addSetTo": "加一组：{name}",
     "logSet": "记入",
     "logSetAndNext": "记入，再加一组",
-    "toWorkout": "去开始训练"
+    "toWorkout": "去开始训练",
+    "changeExercise": "换动作：{name}",
+    "changeExerciseTitle": "这些组是哪个动作？",
+    "changeExerciseHint": "「{name}」的 {sets} 组会移过去，重量、次数和时间不变。只列出记法相同的动作。"
   },
   "food": {
     "title": "饮食",
@@ -451,7 +454,9 @@
     "done": "练过",
     "best": "最好",
     "emptyDone": "这个筛选下还没有练过的动作。",
-    "close": "关闭"
+    "close": "关闭",
+    "sameMuscle": "同一肌群",
+    "emptyReplacement": "没有找到。这里只列出记法相同的动作。"
   },
   "exerciseForm": {
     "newTitle": "新建动作",

@@ -289,7 +289,7 @@
     "statsNoVolume": "{duration} · {sets, plural, one {# set} other {# sets}}",
     "records": "{count, plural, one {# PR} other {# PRs}}",
     "when": "{date} · {time}",
-    "editHint": "Tap a set to edit or delete it, + to add one you forgot.",
+    "editHint": "Tap a set to edit or delete it, + to add one you forgot, ⇄ to change the exercise.",
     "editSet": "Edit set {n}: {set}",
     "editWarmUp": "Edit warm-up {n}: {set}",
     "setTitle": "Set {n} · {name}",
@@ -301,7 +301,10 @@
     "addSetTo": "Add set: {name}",
     "logSet": "Log",
     "logSetAndNext": "Log and add another",
-    "toWorkout": "Start a workout"
+    "toWorkout": "Start a workout",
+    "changeExercise": "Change exercise: {name}",
+    "changeExerciseTitle": "Which exercise was it?",
+    "changeExerciseHint": "{sets, plural, one {# set} other {# sets}} of {name} will move with the same weight, reps and time. Only exercises logged the same way are listed."
   },
   "food": {
     "title": "Food",
@@ -451,7 +454,9 @@
     "done": "Done",
     "best": "Best",
     "emptyDone": "No exercises done under this filter yet.",
-    "close": "Close"
+    "close": "Close",
+    "sameMuscle": "Same muscle",
+    "emptyReplacement": "Nothing found. Only exercises logged the same way are listed here."
   },
   "exerciseForm": {
     "newTitle": "New exercise",

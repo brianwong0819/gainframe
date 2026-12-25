@@ -21,7 +21,8 @@ import { MuscleChips } from '../exercises/muscle-chips'
 import { useCustomExercises } from '../exercises/use-custom-exercises'
 import { useLastTrained } from '../exercises/use-last-trained'
 
-function EntryList({
+// Exercises to pick from, a tap each.
+export function EntryList({
   entries,
   label,
   heading,

@@ -69,9 +69,12 @@ export const workoutExerciseSchema = syncedRowSchema
   )
 
 // One set. `completedAt` is null while the set is planned but not yet done.
-// `workoutId` and `exerciseId` copy the slot's values when the set is created and
-// never change, so history and "last time" can query sets by exercise directly;
-// a set may move to another slot of the same exercise (a split superset, M9-08).
+// `workoutId` and `exerciseId` copy the slot's values, so history and "last time"
+// can query sets by exercise directly. `workoutId` never changes; `exerciseId`
+// changes only together with the slot's, when what was logged belongs to another
+// exercise (M1-35). The rows keep their IDs then: with new rows for old, an edit
+// still waiting on another device would bring the deleted set back beside its copy.
+// A set may move to another slot of the same exercise (a split superset, M9-08).
 // `position` orders the sets within their slot. For a bodyweight exercise
 // `weightKg` is the added load (0 = bodyweight only). A timed or cardio set
 // (M1-14) has 0 reps and its time in `durationS`; a cardio set also has 0 kg

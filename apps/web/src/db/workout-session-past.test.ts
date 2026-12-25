@@ -1,4 +1,5 @@
-import { localDateSchema } from '@gainframe/shared'
+import { builtInId, localDateSchema } from '@gainframe/shared'
+import { AWKWARD } from '@gainframe/shared/awkward-log'
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
@@ -135,6 +136,72 @@ describe('offerExercise', () => {
     const [first, second, third] = await db.workoutSets.bulkGet(setIds)
     expect(first?.completedAt).toBe(workout?.startedAt)
     expect([second?.weightKg, third?.weightKg]).toEqual([60, 60])
+  })
+})
+
+describe('changeExercise', () => {
+  // Built-in exercises, since what they are logged with decides.
+  const BARBELL_BENCH = builtInId(1)
+  const LATERAL_RAISE = AWKWARD.raise
+  const PUSH_UP = AWKWARD.pushUp
+
+  async function logged(exerciseId: string) {
+    const workout = await session.start(ZONE)
+    const slot = await session.addExercise(workout.id, exerciseId)
+    await session.addSet(slot.id)
+    const sets = await db.workoutSets.where('workoutExerciseId').equals(slot.id).sortBy('position')
+    for (const { id } of sets) {
+      advance(60_000)
+      await repos.workoutSets.update(id, { weightKg: 40, reps: 9 })
+      await session.completeSet(id)
+    }
+    advance(60_000)
+    await session.finish(workout.id)
+    return { workoutId: workout.id, slotId: slot.id, sets: await db.workoutSets.toArray() }
+  }
+
+  it('moves the sets, deleted ones too, with their IDs, values and times', async () => {
+    const { slotId, sets } = await logged(BARBELL_BENCH)
+    await repos.workoutSets.remove(sets[0]?.id ?? '')
+    const before = await db.workoutSets.toArray()
+    await db.outbox.clear()
+
+    await session.changeExercise(slotId, LATERAL_RAISE)
+    const after = await db.workoutSets.toArray()
+    expect(after).toEqual(
+      before.map((set, index) => ({
+        ...set,
+        exerciseId: LATERAL_RAISE,
+        updatedAt: after[index]?.updatedAt,
+      })),
+    )
+    for (const [index, set] of after.entries()) {
+      expect(Date.parse(set.updatedAt)).toBeGreaterThan(Date.parse(before[index]?.updatedAt ?? ''))
+    }
+    expect((await repos.workoutExercises.get(slotId))?.exerciseId).toBe(LATERAL_RAISE)
+    expect((await db.outbox.toArray()).map(({ rowId }) => rowId).toSorted()).toEqual(
+      [slotId, ...before.map(({ id }) => id)].toSorted(),
+    )
+  })
+
+  it('writes nothing when the sets would mean another weight', async () => {
+    const { slotId, sets } = await logged(BARBELL_BENCH)
+    await db.outbox.clear()
+    await expect(session.changeExercise(slotId, PUSH_UP)).rejects.toThrow('cannot take the sets')
+    expect(await db.workoutSets.toArray()).toEqual(sets)
+    expect(await db.outbox.count()).toBe(0)
+  })
+
+  it('keeps two slots when the workout already has the exercise', async () => {
+    const { workoutId, slotId } = await logged(BARBELL_BENCH)
+    const other = await session.offerExercise(workoutId, LATERAL_RAISE)
+    await session.logSet(other.setId)
+    await session.changeExercise(slotId, LATERAL_RAISE)
+    const summary = await summaryOf(workoutId)
+    expect(summary?.exercises.map(({ slot, setsDone }) => [slot.exerciseId, setsDone])).toEqual([
+      [LATERAL_RAISE, 2],
+      [LATERAL_RAISE, 1],
+    ])
   })
 })
 

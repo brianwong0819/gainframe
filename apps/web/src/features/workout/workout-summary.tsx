@@ -49,14 +49,16 @@ function Volume({ workoutId, value }: { workoutId: string; value: string }) {
 // same plan day was done, then each exercise with its top set and record.
 // Shown when a workout ends and in history, where
 // `setList` adds each exercise's sets below its record; `setText` formats
-// them. `children` are the page's buttons below
+// them, and `action` stands at the end of the line above them. `children` are the page's buttons below
 // the exercises: they appear with them, so none moves under a finger.
 export function WorkoutSummaryView({
   state,
   setList,
+  action,
   children,
 }: {
   state: WorkoutSummaryDetail
+  action?: (exercise: ExerciseSummary) => ReactNode
   setList?: (exercise: ExerciseSummary, setText: SetText) => ReactNode
   children: ReactNode
 }) {
@@ -197,7 +199,10 @@ export function WorkoutSummaryView({
                     </p>
                   )}
                 </div>
-                <p className="text-label text-ink-3">{details.join(' · ')}</p>
+                <div className="flex items-center justify-between gap-8">
+                  <p className="text-label text-ink-3">{details.join(' · ')}</p>
+                  {action?.(exerciseSummary)}
+                </div>
               </div>
               {record !== null && !onTop && (
                 <div className="flex flex-wrap items-center gap-8">

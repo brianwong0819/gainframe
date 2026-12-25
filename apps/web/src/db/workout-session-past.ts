@@ -3,6 +3,7 @@ import {
   type LocalDate,
   loggedLaterAt,
   setsTakingWeight,
+  takesSetsOf,
   type Workout,
   type WorkoutExercise,
   type WorkoutSet,
@@ -39,12 +40,13 @@ export interface PastDraft {
 // The hour a workout without a clock is stored at: any hour of its day would do.
 const NOON = 12
 
-// The writes that add what was forgotten to a finished workout (M1-34).
+// The writes that correct a finished workout: what was forgotten is added
+// (M1-34), and sets logged under the wrong exercise change it (M1-35).
 export function createPastWrites(
   db: GainframeDb,
   repos: Repositories,
   rows: SessionRows,
-  { prefillTables, layOut, nextSet, createSet }: SessionPrefill,
+  { prefillTables, exerciseFacts, layOut, nextSet, createSet }: SessionPrefill,
   { addExercise }: Pick<ReturnType<typeof createSlotWrites>, 'addExercise'>,
   now: () => Date,
 ) {
@@ -179,6 +181,23 @@ export function createPastWrites(
         const sameSlot = (await slotSets(set.workoutExerciseId)).filter(live)
         for (const { id } of setsTakingWeight(set, sameSlot)) {
           await repos.workoutSets.update(id, { weightKg: set.weightKg })
+        }
+      })
+    },
+
+    // Puts a slot and its sets under another exercise, with their values, times
+    // and IDs as they are. Deleted sets go along, because the first round of a
+    // slot is read from them too (`slotTurns`). When the workout already has the
+    // other exercise, it holds two slots of it, as a heavy and a light one.
+    async changeExercise(slotId: string, exerciseId: string): Promise<void> {
+      await db.transaction('rw', [...writeTables, db.exercises], async () => {
+        const slot = await getSlot(slotId)
+        const from = { id: slot.exerciseId, ...(await exerciseFacts(slot.exerciseId)) }
+        const to = { id: exerciseId, ...(await exerciseFacts(exerciseId)) }
+        if (!takesSetsOf(to, from)) throw new Error(`${to.id} cannot take the sets of ${from.id}`)
+        await repos.workoutExercises.update(slotId, { exerciseId })
+        for (const { id } of await slotSets(slotId)) {
+          await repos.workoutSets.updateAny(id, { exerciseId })
         }
       })
     },

@@ -1182,6 +1182,7 @@ describe('the list of rules', () => {
     ...(['onTargetDay', 'muscleZone', 'muscleHeat'] as const),
     ...(['setFitsLogType', 'cardioMet', 'standingLift', 'liftPercentile'] as const),
     'nextPlace',
+    'takesSetsOf',
     ...(['workoutRunning', 'restSeconds', 'restState', 'adjustRestEnd', 'warmUpRestS'] as const),
     // Exercises, plans, templates and the order of slots.
     ...(['builtInId', 'exerciseLogType', 'exerciseMuscles', 'loadRules', 'searchByName'] as const),

@@ -400,6 +400,19 @@ describe('sync (real Postgres)', () => {
     expect(line).not.toContain(user)
   })
 
+  it('moves a set to another exercise when a later push names it', async () => {
+    const user = newUser()
+    const set = workoutSet(at(-10))
+    await push(user, [set])
+    const { cursor } = await pull(user)
+    const exerciseId = BUILT_IN_EXERCISES[1]?.id
+    const moved = { ...set, row: { ...set.row, exerciseId, updatedAt: at(-5) } }
+    expect(await push(user, [moved])).toEqual(['applied'])
+    expect((await pull(user, cursor)).rows.map(({ row }) => [row.id, row.exerciseId])).toEqual([
+      [set.row.id, exerciseId],
+    ])
+  })
+
   it("accepts a set of the user's own exercise, sent in the same batch or earlier", async () => {
     const user = newUser()
     const exerciseId = uuidv7()
