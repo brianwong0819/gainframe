@@ -56,8 +56,8 @@ export function StrengthCard({ footer }: { footer: ReactNode }) {
         <span>{t('changeHeading')}</span>
       </div>
       <ul>
-        {shown.map((lift) => (
-          <LiftRow key={lift.entry.id} lift={lift} data={data} />
+        {shown.map((lift, index) => (
+          <LiftRow key={lift.entry.id} lift={lift} data={data} added={index >= LISTED} />
         ))}
       </ul>
       {all.length > LISTED && !expanded ? (
@@ -78,7 +78,8 @@ export function StrengthCard({ footer }: { footer: ReactNode }) {
   )
 }
 
-function LiftRow({ lift, data }: { lift: Lift; data: StrengthData }) {
+// `added` marks a row that "show all" brought in.
+function LiftRow({ lift, data, added }: { lift: Lift; data: StrengthData; added: boolean }) {
   const t = useTranslations('progress.strength')
   const tWorkout = useTranslations('workout')
   const locale = useLocale()
@@ -106,7 +107,7 @@ function LiftRow({ lift, data }: { lift: Lift; data: StrengthData }) {
         : `${change > 0 ? '+' : change < 0 ? '−' : '±'}${number.format(Math.abs(change))} ${unitText}`
 
   return (
-    <li className="border-t border-line">
+    <li className={`border-t border-line ${added ? 'animate-reveal' : ''}`}>
       <PressableLink
         href={`/progress/exercise#${entry.id}`}
         aria-label={t('rowLabel', { name, latest: latestText, change: changeText })}

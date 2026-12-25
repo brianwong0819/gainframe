@@ -48,7 +48,7 @@ export function MilestoneList({ view }: { view: JourneyView }) {
         {shown.map((milestone, index) => (
           <li
             key={`${milestone.kind}-${milestone.localDate}-${String(index)}`}
-            className="flex gap-12"
+            className={`flex gap-12 ${index >= LISTED ? 'animate-reveal' : ''}`}
           >
             <span className="flex w-12 shrink-0 flex-col items-center pt-16" aria-hidden>
               <span

@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useDragControls, useReducedMotion } from 'moti
 import { type ReactNode, useEffect, useId, useRef } from 'react'
 
 import { CloseIcon } from './close-icon'
-import { fade, reducedFade, std } from './motion'
+import { dragSettle, fade, reducedFade, std } from './motion'
 import { Pressable } from './pressable'
 import { useVisualViewport } from './use-visual-viewport'
 
@@ -100,6 +100,7 @@ export function Sheet({
             dragListener={false}
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={{ top: 0, bottom: 1 }}
+            dragTransition={dragSettle}
             onDragEnd={(_, info) => {
               if (info.offset.y > DISMISS_DISTANCE || info.velocity.y > DISMISS_VELOCITY) onClose()
             }}

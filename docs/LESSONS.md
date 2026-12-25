@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-130 · 2026-12-25 · motion · A meal row let go halfway stayed there
+- **What happened:** bw asked whether the app's effects share one code. On the Food tab a row dragged 20 px and let go stayed 20 px off its place. A sheet dragged a little took 780 ms to return, not the 395 ms of `std`, and switches, segments, chips and four of the lists that open in place changed with no motion.
+- **Root cause:** the presets were a rule in prose. The row's spring ran only when its `open` changed, and Motion's own drag spring, slower than ours, ran where none was named.
+- **Fix:** M7-32, PR `m7/31-one-motion`.
+- **Prevention:** lint rejects motion numbers outside `motion.ts` and Tailwind's transition classes; `motion.test.ts` checks `globals.css`; `e2e/motion.spec.ts` drags a row and lets go.
+- **Status:** guarded
+
 ### L-129 · 2026-12-25 · ui, pwa · Two cards offered the same update
 - **What happened:** after a release that raised the sync version, bw saw "Update the app" and "A new version is ready" one above the other on Today.
 - **Root cause:** the two cards were built apart (M2 backup, M1 update prompt) and each decides alone whether to show. The state in which both do, too old to back up with the release already downloaded, had no test.

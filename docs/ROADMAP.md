@@ -158,6 +158,9 @@ Verify (all of M7): someone new to the project understands it and tries it succe
 - [x] **M7-31 One update card** (bw, 2026-12-25): when the server no longer accepts the installed version and the new release is already downloaded, Today showed both the backup card and "A new version is ready", each with its own update button. The backup card is the one that stays.
   Verify: e2e: with a waiting release, Today shows one update button, also when the server answers `update_required`.
   Built 2026-12-25 in PR `m7/31-one-update-card`: `UpdatePrompt` gives way while the backup state is `update`. Verified by `e2e/update-card.spec.ts`.
+- [x] **M7-32 One motion for every control** (bw, 2026-12-25: the effects should share one code and feel smooth; no page transitions, but feedback after a tap where it fits): the presets exist, but switches, segments, chips and several lists that open in place change with no motion, and what is dragged and let go does not follow them.
+  Verify: e2e: a meal row moved a little and let go returns to its place; the ground of the picked segment slides under the next one at the same width; lint and a unit test reject motion numbers outside the presets; screenshots, light and dark.
+  Built 2026-12-25 in PR `m7/31-one-motion`: `slide`, `fade-colors`, `animate-reveal` and `animate-appear` in `globals.css` ("Motion" in [design-system.md](design-system.md)), used by the shared controls and by every list that opens in place; the portion count on the add-food page rolls like other numbers. The switch's knob, which was nearly invisible on the dark theme, takes `--accent-ink` when on and `--ink-3` when off. Page changes stay instant.
 
 ## M9 What the app knows about you (after the MVP)
 

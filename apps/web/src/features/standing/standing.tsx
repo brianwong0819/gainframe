@@ -10,7 +10,6 @@ import {
   type WeightUnit,
   type Workout,
 } from '@gainframe/shared'
-import { motion, useReducedMotion } from 'motion/react'
 import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode, useState } from 'react'
 
@@ -19,7 +18,6 @@ import { formatShortDay } from '@/features/history/dates'
 import { formatWeight } from '@/features/workout/exercise-info'
 import { ButtonLink } from '@/ui/button'
 import { Chevron } from '@/ui/chevron'
-import { fade, reducedFade, std } from '@/ui/motion'
 import { Pressable } from '@/ui/pressable'
 
 import { type StandingState, useRaisedStanding, useStanding } from './use-standing'
@@ -170,7 +168,6 @@ function HowCompared({ standing, unit }: { standing: PlacedStanding; unit: Weigh
   const t = useTranslations('standing')
   const tWorkout = useTranslations('workout')
   const locale = useLocale()
-  const reduce = useReducedMotion() === true
   const [open, setOpen] = useState(false)
   const { best } = standing
   const weight = (kg: number) => `${formatWeight(kg, unit)} ${tWorkout(`unit.${unit}`)}`
@@ -184,22 +181,12 @@ function HowCompared({ standing, unit }: { standing: PlacedStanding; unit: Weigh
         className="flex min-h-tap w-full items-center justify-between gap-12 py-12 text-left text-label font-semibold text-ink-2"
       >
         {t('how')}
-        <motion.span
-          aria-hidden
-          className="text-ink-3"
-          animate={{ rotate: open ? 90 : 0 }}
-          transition={reduce ? reducedFade : std}
-        >
-          <Chevron direction="right" />
-        </motion.span>
+        <span aria-hidden className="text-ink-3">
+          <Chevron direction="right" open={open} />
+        </span>
       </Pressable>
       {open && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={reduce ? reducedFade : fade}
-          className="flex flex-col gap-8 pb-12 text-label text-ink-2"
-        >
+        <div className="animate-reveal flex flex-col gap-8 pb-12 text-label text-ink-2">
           <p>
             {t('basis', {
               date: formatShortDay(best.localDate, locale),
@@ -210,7 +197,7 @@ function HowCompared({ standing, unit }: { standing: PlacedStanding; unit: Weigh
           </p>
           {!standing.fewReps && <p>{t('manyReps')}</p>}
           <p className="font-normal">{t('note')}</p>
-        </motion.div>
+        </div>
       )}
     </div>
   )

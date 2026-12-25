@@ -77,11 +77,11 @@ export default function SettingsPage() {
         <details className="group border-b border-line">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-12 py-16 text-body text-ink [&::-webkit-details-marker]:hidden">
             {t('dataSources')}
-            <span className="text-ink-3 group-open:rotate-90">
+            <span className="slide text-ink-3 group-open:rotate-90">
               <Chevron direction="right" />
             </span>
           </summary>
-          <ul className="flex flex-col gap-8 pb-16 text-label text-ink-2">
+          <ul className="flex flex-col gap-8 pb-16 group-open:animate-reveal text-label text-ink-2">
             {SOURCES.map(({ key, href }) => (
               <li key={key}>
                 <a href={href} target="_blank" rel="noopener noreferrer" className="underline">

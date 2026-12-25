@@ -58,7 +58,7 @@ export function MeasurementCard({ today, summary }: { today: LocalDate; summary?
       )}
       {history.length === 0 && <p className="pb-16 text-body text-ink-2">{t('empty')}</p>}
       {history.length > 0 && !folded && (
-        <ul className="pb-12">
+        <ul className={`pb-12 ${summarised ? 'animate-reveal' : ''}`}>
           {history.map((entry) => (
             <SiteRow
               key={entry.site}

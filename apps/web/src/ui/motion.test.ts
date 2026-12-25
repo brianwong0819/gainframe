@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { springs } from './motion'
 
 const tokens = readFileSync(new URL('../styles/tokens.css', import.meta.url), 'utf8')
+const globals = readFileSync(new URL('../styles/globals.css', import.meta.url), 'utf8')
 
 /** Position of a mass-1 damped spring released from 0 towards 1, at time t (s). */
 function position(stiffness: number, damping: number, t: number): number {
@@ -72,6 +73,22 @@ describe('spring tokens', () => {
       Math.max(...cssSpring(stiffness, damping).easing.slice(7, -1).split(', ').map(Number))
     expect(peak(springs.pop.stiffness, springs.pop.damping)).toBeGreaterThan(1.1)
     expect(peak(springs.soft.stiffness, springs.soft.damping)).toBeLessThanOrEqual(1)
+  })
+})
+
+describe('CSS motion', () => {
+  it('takes every duration and easing from the tokens', () => {
+    const declarations = [
+      ...globals.matchAll(/^\s*((?:--animate|animation|transition)[\w-]*):\s*([^;]+);/gm),
+    ].map(([, property, value]) => `${property ?? ''}: ${value ?? ''}`)
+    expect(declarations.length).toBeGreaterThan(5)
+    const own = declarations.filter((declaration) => {
+      // Reduce Motion ends every CSS animation at once.
+      if (declaration === 'animation-duration: 0.01ms !important') return false
+      const rest = declaration.replace(/var\(--(dur|ease)-[a-z]+\)/g, '')
+      return /\d(ms|s)\b|cubic-bezier|linear|\bease\b|ease-(in|out)|steps\(/.test(rest)
+    })
+    expect(own).toEqual([])
   })
 })
 

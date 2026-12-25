@@ -132,7 +132,7 @@ function SiteTrend({
               </span>
             </Pressable>
             {picked === point.localDate && (
-              <div className="pb-12">
+              <div className="animate-reveal pb-12">
                 <ConfirmButton
                   label={t('delete')}
                   confirmLabel={t('confirmDelete')}

@@ -22,6 +22,12 @@ export const press: Transition = { type: 'tween', duration: 0.11, ease: [0.3, 0,
 /** The release of a control that opens a page: at rest at once (use-open-page.ts). */
 export const instant: Transition = { duration: 0 }
 
+/** The bounce back of a dragged element let go past its limits; Motion's own is slower. */
+export const dragSettle = {
+  bounceStiffness: springs.std.stiffness,
+  bounceDamping: springs.std.damping,
+}
+
 /** Colour and opacity changes. */
 export const fade: Transition = { type: 'tween', duration: 0.22, ease: [0.25, 0.1, 0.25, 1] }
 

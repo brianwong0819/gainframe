@@ -1,0 +1,59 @@
+import { expect, type Locator, test } from '@playwright/test'
+
+// Controls move the same way everywhere ("Motion" in docs/design-system.md).
+test.use({ reducedMotion: 'no-preference', locale: 'zh-CN' })
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: '看示例数据' }).click()
+  await expect(page.getByRole('button', { name: /^上周总结/ })).toBeVisible()
+})
+
+const leftOf = (element: Locator) => element.evaluate((node) => node.getBoundingClientRect().left)
+
+// Its spring ran only when the row changed between open and closed, so a row
+// moved a little and let go stayed there, half off its place (L-130).
+test('a meal row moved a little and let go returns to its place', async ({ page }) => {
+  await page.getByRole('link', { name: '饮食', exact: true }).click()
+  await page.getByRole('button', { name: '前一天' }).click()
+  const meal = page.getByRole('main').getByRole('listitem').filter({ hasText: 'kcal' }).first()
+  const row = meal.getByRole('button').first()
+  await row.scrollIntoViewIfNeeded()
+  const before = await leftOf(row)
+  const box = await row.boundingBox()
+  if (box === null) throw new Error('no row')
+
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  for (let moved = 4; moved <= 20; moved += 4) await page.mouse.move(x - moved, y)
+  await expect.poll(() => leftOf(row)).toBeLessThan(before - 10)
+  // Held still, so letting go is no flick.
+  await page.waitForTimeout(200)
+  await page.mouse.up()
+  await expect.poll(() => leftOf(row)).toBeCloseTo(before, 0)
+})
+
+test('the ground of the picked segment slides under the next one', async ({ page }) => {
+  await page.goto('/progress/weight')
+  const thumb = page.locator('[data-segment-thumb]').first()
+  const segments = page.getByRole('group').filter({ has: thumb }).getByRole('button')
+  await expect(segments).toHaveCount(3)
+
+  const slides = page.evaluate(
+    () =>
+      new Promise<string>((resolve) => {
+        document.addEventListener('transitionrun', (event) => {
+          if (event.target instanceof Element && event.target.matches('[data-segment-thumb]'))
+            resolve(event.propertyName)
+        })
+      }),
+  )
+  for (const segment of await segments.all()) {
+    await segment.click()
+    await expect.poll(async () => (await leftOf(thumb)) - (await leftOf(segment))).toBeCloseTo(0, 0)
+    const [ground, target] = [await thumb.boundingBox(), await segment.boundingBox()]
+    expect(ground?.width).toBeCloseTo(target?.width ?? 0, 0)
+  }
+  expect(await slides).toBe('transform')
+})
