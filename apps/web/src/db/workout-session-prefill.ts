@@ -10,6 +10,7 @@ import {
   exerciseBar,
   exerciseLogType,
   inLighterWeek,
+  lighterSets,
   type LighterWeek,
   type LocalDate,
   type LogType,
@@ -33,7 +34,7 @@ import {
 
 import { type ExerciseHistory, readHistories, turnToday } from './exercise-history'
 import { createProgressionSettingStore } from './progression-settings'
-import type { Repositories } from './repositories'
+import type { NewRow, Repositories } from './repositories'
 import type { GainframeDb } from './schema'
 import { createWeightStepStore } from './weight-steps'
 import { createBarWeightStore } from './bar-weights'
@@ -93,7 +94,7 @@ function factsOf(exercise: BuiltInExercise | Exercise | undefined): {
 // What a new set starts with, worked out from earlier workouts, the plan and the
 // user's settings.
 export function createSessionPrefill(db: GainframeDb, repos: Repositories, rows: SessionRows) {
-  const { writeTables, allSlots, slotSets, workoutSets } = rows
+  const { writeTables, allSlots, workoutSets } = rows
   const weightUnits = createWeightUnitStore(db, repos)
   const weightSteps = createWeightStepStore(db, repos)
   const barWeights = createBarWeightStore(db, repos)
@@ -205,13 +206,17 @@ export function createSessionPrefill(db: GainframeDb, repos: Repositories, rows:
   // A set added to a finished workout (M1-34) says what was done, not what to
   // aim for: it repeats the last one logged there, else starts from last time
   // without a progression.
-  async function createSet(slot: WorkoutExercise, workout: Workout): Promise<WorkoutSet> {
-    const all = await slotSets(slot.id)
+  // `rows` are the workout's, deleted ones included.
+  async function nextSet(
+    slot: WorkoutExercise,
+    workout: Workout,
+    rows: { slots: readonly WorkoutExercise[]; sets: readonly WorkoutSet[] },
+  ) {
+    const all = rows.sets
+      .filter((set) => set.workoutExerciseId === slot.id)
+      .toSorted((a, b) => a.position - b.position)
     const histories = await readHistories(db, workout, [slot.exerciseId])
-    const history = histories.of(
-      slot.exerciseId,
-      turnToday(slot, await allSlots(workout.id), await workoutSets(workout.id)),
-    )
+    const history = histories.of(slot.exerciseId, turnToday(slot, rows.slots, rows.sets))
     const { logType } = await exerciseFacts(slot.exerciseId)
     const slotFields = {
       workoutExerciseId: slot.id,
@@ -227,21 +232,21 @@ export function createSessionPrefill(db: GainframeDb, repos: Repositories, rows:
         : withoutWarmUps(all).findLast((set) => live(set) && set.completedAt !== null)
     if (logged !== undefined) {
       const { kind, weightKg, reps, durationS, distanceM, level } = logged
-      return repos.workoutSets.create({
+      return {
         ...slotFields,
         ...noTimedValues,
         ...{ kind, weightKg, reps, durationS, distanceM, level },
-      })
+      }
     }
     if (logType !== 'weight_reps') {
-      return repos.workoutSets.create({
+      return {
         ...slotFields,
         ...nextTimedValues(
           logType,
           setsFromRound(history.previous, firstRound(all)),
           all.filter(live),
         ),
-      })
+      }
     }
     const progression =
       workout.endedAt === null
@@ -253,21 +258,65 @@ export function createSessionPrefill(db: GainframeDb, repos: Repositories, rows:
       planRange(slot) ?? defaultRepRange(),
     )
     const values = nextSetValues(setsFromRound(start, firstRound(all)), all.filter(live))
-    return repos.workoutSets.create({
+    return {
       ...slotFields,
       ...values,
       reps: withoutWarmUps(start).length > 0 ? values.reps : (slot.repsMin ?? values.reps),
       ...noTimedValues,
-    })
+    }
+  }
+
+  async function createSet(slot: WorkoutExercise, workout: Workout): Promise<WorkoutSet> {
+    const own = { slots: await allSlots(workout.id), sets: await workoutSets(workout.id) }
+    return repos.workoutSets.create(await nextSet(slot, workout, own))
+  }
+
+  // Lays out a workout's plan day: its exercises in order, each with its target
+  // number of sets (half of them in a lighter week). `add` stores the rows, or
+  // keeps them for a preview.
+  async function layOut(
+    workout: Workout,
+    add: {
+      addSlot: (values: NewRow<WorkoutExercise>) => Promise<WorkoutExercise>
+      addSet: (slot: WorkoutExercise) => Promise<unknown>
+    },
+  ): Promise<void> {
+    const items = await db.planItems
+      .where('planDayId')
+      .equals(workout.planDayId ?? '')
+      .filter(live)
+      .toArray()
+    const lighter = await isLighter(workout.localDate)
+    // Every slot before any set: a set's prefill depends on how many slots
+    // its exercise has.
+    const planned: { slot: WorkoutExercise; sets: number }[] = []
+    for (const [position, item] of items.toSorted((a, b) => a.position - b.position).entries()) {
+      const slot = await add.addSlot({
+        workoutId: workout.id,
+        exerciseId: item.exerciseId,
+        position,
+        supersetGroup: item.supersetGroup,
+        note: null,
+        repsMin: item.repsMin,
+        repsMax: item.repsMax,
+        restS: item.restS,
+        planNote: item.note,
+      })
+      planned.push({ slot, sets: lighter ? lighterSets(item.targetSets) : item.targetSets })
+    }
+    for (const { slot, sets } of planned) {
+      for (let n = 0; n < sets; n += 1) await add.addSet(slot)
+    }
   }
 
   return {
     prefillTables,
     readSettings,
-    isLighter,
+    layOut,
     slotProgression,
     exerciseFacts,
     warmUpOffers,
+    nextSet,
     createSet,
   }
 }

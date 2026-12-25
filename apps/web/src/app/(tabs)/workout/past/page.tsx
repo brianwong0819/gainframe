@@ -1,5 +1,6 @@
 'use client'
 
+import { hasClock } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 import { useMemo } from 'react'
 
@@ -36,7 +37,9 @@ export default function PastWorkoutPage() {
           state
             ? t('when', {
                 date: formatDay(state.workout.localDate, locale),
-                time: formatTime(state.workout.startedAt, locale),
+                time: hasClock(state.workout)
+                  ? formatTime(state.workout.startedAt, locale)
+                  : t('noClock'),
               })
             : undefined
         }

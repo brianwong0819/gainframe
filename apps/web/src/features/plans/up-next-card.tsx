@@ -97,8 +97,7 @@ export function UpNextCard({
             })}
           </span>
           <span className="shrink-0 text-ink-2">
-            {duration(last.summary.durationS ?? 0)}
-            {' · '}
+            {last.summary.durationS !== null && `${duration(last.summary.durationS)} · `}
             <span className="num">{number.format(last.summary.volumeKg)}</span>{' '}
             {tWorkout('unit.kg')}
           </span>

@@ -1,6 +1,8 @@
+import { localDateSchema } from '@gainframe/shared'
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
+import { createPlanStore } from './plans'
 import { createRepositories, type Repositories } from './repositories'
 import { GainframeDb } from './schema'
 import { createWorkoutSession, type WorkoutSession } from './workout-session'
@@ -133,5 +135,75 @@ describe('offerExercise', () => {
     const [first, second, third] = await db.workoutSets.bulkGet(setIds)
     expect(first?.completedAt).toBe(workout?.startedAt)
     expect([second?.weightKg, third?.weightKg]).toEqual([60, 60])
+  })
+})
+
+describe('a whole workout', () => {
+  const day = (text: string) => localDateSchema.parse(text)
+
+  // A plan of the day "Push": two sets of bench press, then two of squat.
+  async function planPush() {
+    const plan = await repos.plans.create({ name: 'Plan', activatedAt: clock.toISOString() })
+    const push = await repos.planDays.create({ planId: plan.id, name: 'Push', position: 0 })
+    const pull = await repos.planDays.create({ planId: plan.id, name: 'Pull', position: 1 })
+    for (const [position, exerciseId] of [BENCH, SQUAT].entries()) {
+      await repos.planItems.create({
+        ...{ planId: plan.id, planDayId: push.id, exerciseId, position },
+        ...{ supersetGroup: null, targetSets: 2, repsMin: 8, repsMax: 12, restS: null, note: null },
+      })
+    }
+    return { pushId: push.id, pullId: pull.id }
+  }
+
+  it('is drafted from the day before it, without storing anything', async () => {
+    const { pushId } = await planPush()
+    await finished([80])
+    advance(3 * DAY_MS)
+    await finished([90])
+    const before = await db.outbox.count()
+    const draft = await session.draftPast(day('2026-11-09'), pushId, ZONE)
+    expect(await db.outbox.count()).toBe(before)
+    expect(draft.workout).toMatchObject({
+      localDate: '2026-11-09',
+      startedAt: '2026-11-09T04:00:00.000Z',
+      endedAt: '2026-11-09T04:00:00.000Z',
+    })
+    expect(draft.sets.map(({ exerciseId, weightKg }) => [exerciseId, weightKg])).toEqual([
+      [BENCH, 80],
+      [BENCH, 80],
+      [SQUAT, 0],
+      [SQUAT, 0],
+    ])
+  })
+
+  it('counts the sets known from before and leaves a new exercise to do', async () => {
+    const { pushId } = await planPush()
+    await finished([80])
+    advance(2 * DAY_MS)
+    const draft = await session.draftPast(day('2026-11-09'), pushId, ZONE)
+    const { id } = await session.logPast(draft)
+    expect(await summaryOf(id)).toMatchObject({ setsDone: 2, volumeKg: 1280, durationS: null })
+    expect((await summaryOf(id))?.exercises.map(({ setsDone }) => setsDone)).toEqual([2, 0])
+    expect(await session.findActive()).toBeUndefined()
+  })
+
+  it('takes the present moment for a workout of today before noon', async () => {
+    clock = new Date('2026-11-08T01:00:00.000Z')
+    const { workout, sets } = await session.draftPast(day('2026-11-08'), null, ZONE)
+    expect(workout.startedAt).toBe('2026-11-08T01:00:00.000Z')
+    expect(sets).toEqual([])
+  })
+
+  it('moves the plan on, and the day due before it stays what it was', async () => {
+    const { pushId, pullId } = await planPush()
+    const plans = createPlanStore(db, repos)
+    await finished([80])
+    advance(2 * DAY_MS)
+    expect((await plans.upNext(day('2026-11-09')))?.day.id).toBe(pushId)
+    const { id } = await session.logPast(await session.draftPast(day('2026-11-09'), pushId, ZONE))
+    const { setId } = await session.offerExercise(id, SQUAT)
+    await session.logSet(setId)
+    expect((await plans.upNext())?.day.id).toBe(pullId)
+    expect((await plans.upNext(day('2026-11-09')))?.day.id).toBe(pushId)
   })
 })

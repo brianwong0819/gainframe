@@ -6,6 +6,7 @@ import { estimateOneRepMax, type LoadRules, type RecordKind } from './workout.ts
 import {
   bestSets,
   compareSummaries,
+  hasClock,
   lastTrained,
   loggedLaterAt,
   summarizeHistory,
@@ -591,5 +592,22 @@ describe('loggedLaterAt', () => {
   it('takes the start of a workout without a set', () => {
     const added = done(BENCH_SLOT, null)
     expect(loggedLaterAt(workout, [added], added)).toBe(workout.startedAt)
+  })
+})
+
+describe('hasClock', () => {
+  const later = { ...workout, endedAt: workout.startedAt }
+
+  it('is false for a workout logged afterwards, which then has no length', () => {
+    expect([hasClock(workout), hasClock({ ...workout, endedAt: null })]).toEqual([true, true])
+    expect(hasClock(later)).toBe(false)
+    const summary = summarizeWorkout({
+      workout: later,
+      slots: [slot(BENCH_SLOT, BENCH, 0)],
+      sets: [set({ weightKg: 80, reps: 5, completedAt: later.startedAt })],
+      history: [],
+      load: { isBodyweight: () => false, isCardio: () => false, bodyWeightKg: null },
+    })
+    expect(summary).toMatchObject({ durationS: null, setsDone: 1 })
   })
 })

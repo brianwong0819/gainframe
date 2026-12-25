@@ -5,7 +5,7 @@ import type { WorkoutSet } from '../schemas/workout.ts'
 import { daysBetween } from './body-weight.ts'
 import type { Journey, JourneyFoodDay } from './journey.ts'
 import { localHour } from './local-date.ts'
-import type { WorkoutSummaryEntry } from './workout-summary.ts'
+import { hasClock, type WorkoutSummaryEntry } from './workout-summary.ts'
 
 const config = domainConfig.funFacts
 
@@ -170,8 +170,10 @@ export function statsOf(input: FunFactInput) {
     reps: sum(working.map(({ reps }) => reps)),
     hours: sum(entries.map(({ summary }) => summary.durationS ?? 0)) / 3600,
     restHours: sum(entries.map(restS)) / 3600,
-    // Local start times, from 0 to 24.
-    starts: entries.map(({ workout }) => localHour(workout.startedAt, input.timeZone)),
+    // Local start times, from 0 to 24, of the workouts that have one.
+    starts: entries
+      .filter(({ workout }) => hasClock(workout))
+      .map(({ workout }) => localHour(workout.startedAt, input.timeZone)),
     weightNow: weight?.latest.averageKg ?? null,
     firstKg: weight?.firstKg ?? null,
     // Null unless the seven-day average rose since day one.

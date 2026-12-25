@@ -29,8 +29,8 @@ export interface ExerciseSummary {
 }
 
 export interface WorkoutSummary {
-  // Null while the workout has not ended; see `durationS` for a workout left
-  // open long after its last set.
+  // Null while the workout has not ended and for one without a clock
+  // (`hasClock`); see `durationS` for a workout left open long after its last set.
   durationS: number | null
   volumeKg: number
   setsDone: number
@@ -217,11 +217,20 @@ export function summarizeHistory(input: {
   return entries.reverse()
 }
 
+/**
+ * Whether the app saw the workout happen. One logged afterwards (M1-34) starts
+ * and ends at the same instant, which only places it on its day: its start time
+ * and length are unknown.
+ */
+export function hasClock(workout: Pick<Workout, 'startedAt' | 'endedAt'>): boolean {
+  return workout.endedAt === null || Date.parse(workout.endedAt) !== Date.parse(workout.startedAt)
+}
+
 // From the start to the finish; but a finish more than
 // `domainConfig.forgottenFinishS` after the last completed set means the
 // workout was left open, so it ends at that set instead.
 function durationS(workout: Workout, done: readonly WorkoutSet[]): number | null {
-  if (workout.endedAt === null) return null
+  if (workout.endedAt === null || !hasClock(workout)) return null
   const started = Date.parse(workout.startedAt)
   const ended = Date.parse(workout.endedAt)
   const lastSet = Math.max(...done.map((set) => Date.parse(set.completedAt ?? '')))

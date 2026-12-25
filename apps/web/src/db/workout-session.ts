@@ -30,7 +30,7 @@ export function createWorkoutSession(
     ...createStartWrites(db, repos, rows, prefill, now),
     ...createSetWrites(db, repos, rows, prefill, now),
     ...slotWrites,
-    ...createPastWrites(db, repos, rows, prefill, slotWrites),
+    ...createPastWrites(db, repos, rows, prefill, slotWrites, now),
     ...createSwapWrites(db, repos, rows, prefill),
 
     async finish(workoutId: string): Promise<Workout> {

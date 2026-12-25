@@ -17,6 +17,7 @@ import { EmptyLog } from '../workout/empty-log'
 import { findExercise } from '../workout/exercise-info'
 import { mainMuscles } from './card-lines'
 import { formatDay, formatMonth } from './dates'
+import { LogPast } from './log-past'
 import { keepPlace, keptPlace } from './place'
 import { Group } from '@/ui/group'
 
@@ -39,8 +40,13 @@ export function HistoryList() {
   const entries = useLiveQuery(loadHistory)
   const custom = useLiveQuery(allCustomExercises)
   if (entries === undefined || custom === undefined) return null
-  if (entries.length === 0) return <EmptyLog message={t('none')} />
-  return <Months entries={entries} custom={custom} />
+  return (
+    <>
+      {entries.length === 0 && <EmptyLog message={t('none')} />}
+      <LogPast entries={entries} />
+      <Months entries={entries} custom={custom} />
+    </>
+  )
 }
 
 // The newest workouts are drawn first and the rest right after, in a render
@@ -132,6 +138,7 @@ function HistoryCard({
   const locale = useLocale()
   const duration = useDurationText()
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 })
+  const length = summary.durationS === null ? t('noClock') : duration(summary.durationS)
   const muscles = mainMuscles(
     summary.exercises,
     (id) => findExercise(id, custom).muscle,
@@ -172,12 +179,12 @@ function HistoryCard({
           <span className="text-label text-ink">
             {summary.volumeKg > 0
               ? t('stats', {
-                  duration: duration(summary.durationS ?? 0),
+                  duration: length,
                   sets: summary.setsDone,
                   volume: number.format(summary.volumeKg),
                 })
               : t('statsNoVolume', {
-                  duration: duration(summary.durationS ?? 0),
+                  duration: length,
                   sets: summary.setsDone,
                 })}
           </span>
