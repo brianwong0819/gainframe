@@ -454,6 +454,7 @@ export {
   compareSummaries,
   type ExerciseSummary,
   lastTrained,
+  loggedLaterAt,
   type StrengthMeasure,
   type StrengthPoint,
   strengthHistory,

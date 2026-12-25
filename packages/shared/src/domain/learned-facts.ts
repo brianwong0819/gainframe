@@ -167,7 +167,8 @@ export interface RestGap {
  * the workout's own day first), not what it gave then, so a changed plan is
  * compared with the habit at once (M9-04); for an exercise outside the plan it
  * is the rest the slot had. Gaps longer than the fun facts' `restMaxS` are
- * breaks, not rests.
+ * breaks, not rests, and two sets with the same time were not timed
+ * (`loggedLaterAt`).
  */
 export function restGaps(input: {
   entries: readonly WorkoutSummaryEntry[]
@@ -189,7 +190,7 @@ export function restGaps(input: {
         const before = working[index]?.completedAt ?? null
         if (before === null || set.completedAt === null) return []
         const gapS = (Date.parse(set.completedAt) - Date.parse(before)) / 1000
-        if (gapS > domainConfig.funFacts.restMaxS) return []
+        if (gapS <= 0 || gapS > domainConfig.funFacts.restMaxS) return []
         return [
           {
             localDate: toLocalDate(workout.startedAt, input.timeZone),

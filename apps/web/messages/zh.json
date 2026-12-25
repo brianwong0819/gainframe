@@ -277,13 +277,17 @@
     "statsNoVolume": "{duration} · {sets} 组",
     "records": "{count} 个新纪录",
     "when": "{date} · {time}",
-    "editHint": "点一组可修改或删除。",
+    "editHint": "点一组可修改或删除，点 + 补上漏记的。",
     "editSet": "编辑第 {n} 组：{set}",
     "editWarmUp": "编辑热身第 {n} 组：{set}",
     "setTitle": "第 {n} 组 · {name}",
     "warmUpTitle": "热身第 {n} 组 · {name}",
     "deleteWorkout": "删除这次训练",
     "deleteWorkoutConfirm": "确认删除（连同 {sets} 组记录）",
+    "notLogged": "没记到的动作",
+    "addSetTo": "加一组：{name}",
+    "logSet": "记入",
+    "logSetAndNext": "记入，再加一组",
     "toWorkout": "去开始训练"
   },
   "food": {

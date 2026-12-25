@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M9 is built, M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** none. M1-33 is built; the next one is M1-34 (log a forgotten workout), the third of the five in "Next batch" of [ROADMAP.md](ROADMAP.md). None of them waits on bw; what does is under "Blocked on bw".
-- **Last updated:** 2026-12-25 (M1-33)
+- **Current task:** M1-34 (log a forgotten workout). Part (a), adding a set or an exercise to a past workout, is built; part (b), "补记一次训练" on History, is next. It is the third of the five in "Next batch" of [ROADMAP.md](ROADMAP.md). None of them waits on bw; what does is under "Blocked on bw".
+- **Last updated:** 2026-12-25 (M1-34, part a)
 
 ## Now
 

@@ -7,6 +7,7 @@ import {
   bestSets,
   compareSummaries,
   lastTrained,
+  loggedLaterAt,
   summarizeHistory,
   strengthHistory,
   summarizeWorkout,
@@ -565,5 +566,30 @@ describe('workoutRunning', () => {
   it('never runs once finished', () => {
     const finished = { ...open, endedAt: '2026-12-04T10:45:00.000Z' }
     expect(workoutRunning(finished, [], '2026-12-04T10:46:00.000Z')).toBe(false)
+  })
+})
+
+describe('loggedLaterAt', () => {
+  const done = (slotId: string, completedAt: string | null) =>
+    set({ workoutExerciseId: slotId, weightKg: 80, reps: 5, completedAt })
+  const sets = [
+    done(BENCH_SLOT, '2026-11-05T10:05:00.000Z'),
+    done(BENCH_SLOT, '2026-11-05T10:08:00.000Z'),
+    done(DIP_SLOT, '2026-11-05T10:20:00.000Z'),
+  ]
+
+  it('takes the time of the last set of the exercise', () => {
+    const added = done(BENCH_SLOT, null)
+    expect(loggedLaterAt(workout, [...sets, added], added)).toBe('2026-11-05T10:08:00.000Z')
+  })
+
+  it('takes the time of the last set of the workout for an exercise without one', () => {
+    const added = done('01960000-0000-7000-8000-0000000000c9', null)
+    expect(loggedLaterAt(workout, [...sets, added], added)).toBe('2026-11-05T10:20:00.000Z')
+  })
+
+  it('takes the start of a workout without a set', () => {
+    const added = done(BENCH_SLOT, null)
+    expect(loggedLaterAt(workout, [added], added)).toBe(workout.startedAt)
   })
 })

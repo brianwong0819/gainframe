@@ -16,7 +16,8 @@ import {
 
 export interface ExerciseSummary {
   slot: WorkoutExercise
-  // The completed sets, warm-ups included, in the order they were done.
+  // The completed sets, warm-ups included, in the order they were done; sets
+  // logged later (`loggedLaterAt`) follow in position order.
   sets: WorkoutSet[]
   setsDone: number
   volumeKg: number
@@ -75,7 +76,11 @@ function summarize(input: {
   const exercises = liveSlots.map((slot): ExerciseSummary => {
     const sets = done
       .filter((set) => set.workoutExerciseId === slot.id)
-      .toSorted((a, b) => Date.parse(a.completedAt ?? '') - Date.parse(b.completedAt ?? ''))
+      .toSorted(
+        (a, b) =>
+          Date.parse(a.completedAt ?? '') - Date.parse(b.completedAt ?? '') ||
+          a.position - b.position,
+      )
     const recordSet = sets.find(({ id }) => records.has(id))
     const kind = recordSet && records.get(recordSet.id)
     return {
@@ -222,6 +227,30 @@ function durationS(workout: Workout, done: readonly WorkoutSet[]): number | null
   const lastSet = Math.max(...done.map((set) => Date.parse(set.completedAt ?? '')))
   const end = ended - lastSet > domainConfig.forgottenFinishS * 1000 ? lastSet : ended
   return Math.round((end - started) / 1000)
+}
+
+/**
+ * When a set added to a finished workout counts as done. Nobody timed it, so it
+ * takes the time of a set that was: the last one done of its exercise, else of
+ * the workout, else the workout's start. The workout keeps its length, and two
+ * sets with the same time have no rest between them (`restGaps`). `sets` are
+ * the workout's.
+ */
+export function loggedLaterAt(
+  workout: Pick<Workout, 'startedAt'>,
+  sets: readonly WorkoutSet[],
+  { workoutExerciseId }: Pick<WorkoutSet, 'workoutExerciseId'>,
+): string {
+  const latest = (among: readonly WorkoutSet[]) =>
+    among
+      .filter(isCompleted)
+      .flatMap(({ completedAt }) => completedAt ?? [])
+      .toSorted((a, b) => Date.parse(b) - Date.parse(a))[0]
+  return (
+    latest(sets.filter((set) => set.workoutExerciseId === workoutExerciseId)) ??
+    latest(sets) ??
+    workout.startedAt
+  )
 }
 
 // Whether a workout is still going at `now`: not finished, and its last
