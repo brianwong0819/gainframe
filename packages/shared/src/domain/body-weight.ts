@@ -5,7 +5,8 @@ import type { LocalDate } from '../schemas/row.ts'
 import { addDays } from './nutrition.ts'
 
 const DAY_MS = 24 * 60 * 60 * 1000
-const { trendMinWeighIns, targetRatePct, targetRangeWeeks } = domainConfig.bodyWeight
+const { trendMinWeighIns, targetRatePct, targetRangeWeeks, farFromAveragePct } =
+  domainConfig.bodyWeight
 
 type WeighInRow = Pick<BodyMetric, 'localDate' | 'measuredAt' | 'weightKg'>
 
@@ -94,6 +95,26 @@ export function weightTrend(days: readonly DailyWeight[]): TrendPoint[] {
 // How many more weigh-ins the trend needs before it is shown.
 export function weighInsNeeded(days: readonly DailyWeight[]): number {
   return Math.max(0, trendMinWeighIns - days.length)
+}
+
+// The average a weight for `localDate` is far from, as one mistyped digit is,
+// or null when the weight is plausible or there is nothing to compare it with.
+// The average is that of the nearest other day with a weigh-in, the one before
+// on a tie, and the limit grows with the days between. The day's own weight is
+// left out, so a correction is judged by the days around it.
+export function farFromAverage(
+  days: readonly DailyWeight[],
+  { localDate, weightKg }: DailyWeight,
+): TrendPoint | null {
+  const others = weightTrend(days.filter((day) => day.localDate !== localDate))
+  const before = others.findLast((day) => day.localDate < localDate)
+  const after = others.find((day) => day.localDate > localDate)
+  const gap = (point: TrendPoint | undefined) =>
+    point === undefined ? Infinity : Math.abs(daysBetween(point.localDate, localDate))
+  const near = gap(after) < gap(before) ? after : before
+  if (near === undefined) return null
+  const limitPct = farFromAveragePct.base + (farFromAveragePct.perWeek * gap(near)) / 7
+  return Math.abs(weightKg / near.averageKg - 1) * 100 > limitPct ? near : null
 }
 
 // The change from the average of the seven days before the last weigh-in's

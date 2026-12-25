@@ -27,6 +27,7 @@ import { EnergyCalibrationCard } from './energy-calibration-card'
 import { FoodCheckCard } from './food-check-card'
 import { GainVerdictCard } from './gain-verdict-card'
 import { MeasurementCard } from './measurement-card'
+import { WeighInList } from './weigh-in-list'
 import { WeightReadingCard } from './weight-reading-card'
 
 const readWeight = () => weightData(db)
@@ -43,8 +44,8 @@ const WEEKS_LISTED = 5
  * The weight page ("Progress charts" in docs/design/progress.md): the range
  * control, the card with the 7-day average and the chart, the energy target
  * check, the comparison with the food log, whether the gain is likely muscle, the body measurements, the weekly
- * averages, the change between two scans, and "Log today's weight" docked at
- * the bottom.
+ * averages, every weigh-in behind one row, the change between two scans, and
+ * "Log today's weight" docked at the bottom.
  */
 export function WeightProgress() {
   const t = useTranslations('progress.weight')
@@ -159,6 +160,8 @@ export function WeightProgress() {
             </table>
           </section>
         )}
+
+        {days.length > 0 && <WeighInList days={days} rows={data.rows} today={today} />}
 
         {scans !== null && (
           <section className="flex flex-col gap-12 rounded-group bg-surface p-16">

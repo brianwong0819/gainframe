@@ -147,6 +147,7 @@ export {
   dailyWeights,
   daysBetween,
   type DailyWeight,
+  farFromAverage,
   type RangePoint,
   rateStatus,
   type RateStatus,
