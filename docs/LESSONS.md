@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-135 · 2026-12-25 · ci, infra · Five device tests failed once on main, and a planned alarm would have rung on every refusal
+- **What happened:** issue #457 collected five tests that failed once and passed on the retry. Separately, M7-33 planned to add the pre sign-up trigger's log group to `runtime_failure_log_groups`, whose pattern matches "Invoke Error", the line the runtime writes for a refused sign-up.
+- **Root cause:** two tests lost a tap to something that moved after it could be tapped (the confirm screen of an estimate; the data page). Three acted on the page they were leaving (L-128 again): the next tap or check matched a link or a list item that both pages have. The alarm task was written without reading the variable's description, which ruled the plan out.
+- **Fix:** M7-33, PR `m7/33-small-faults`; the data page by M7-35 (PR #468).
+- **Prevention:** `e2e/layout-shift.spec.ts` covers the confirm screen; the three tests wait for the next page's address. The trigger has its own pattern (`refusing_log_groups`).
+- **Status:** guarded
+
 ### L-134 · 2026-12-25 · motion, ui · Fifteen faults that no picture of a page at rest shows
 - **What happened:** bw asked for a walk through every flow after the effects of L-131. Filming about 180 steps frame by frame found 15 places where something stood wrong for 50 to 300 ms: a digit that rolled away beside its successor, the page showing under an opening sheet, a sheet that collapsed and sprang back between two days, buttons that moved after the page had appeared.
 - **Root cause:** screenshots and the layout tests look at a page at rest, and `layout-shift.spec.ts` only at six page loads. Two causes repeat: a part read later than the part above or beside it, and a view that shows nothing while its next content is read. `popLayout` had a third: Motion holds a leaving element where it was on the screen, not in its place.

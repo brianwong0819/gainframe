@@ -307,6 +307,8 @@ test('an exercise is added to a plan day from its detail, and a workout saved as
   await expect(page).toHaveURL(/\/workout\/?$/)
 
   await page.getByRole('link', { name: /训练计划/ }).click()
+  // The row just tapped names the plan too, until the list has opened.
+  await expect(page).toHaveURL(/\/workout\/plans\/?$/)
   await page.getByRole('link', { name: /新计划/ }).click()
   await expect(page.getByRole('textbox', { name: '第 2 天的名称' })).toHaveValue('第 2 天')
   await expect(page.getByRole('button', { name: /^杠铃卧推 3 组/ })).toBeVisible()

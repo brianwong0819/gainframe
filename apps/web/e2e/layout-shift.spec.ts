@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
-import { putPlan } from './seed'
+import { keepEstimatedPhoto, putPlan } from './seed'
 
 // Today's and Progress's cards read Dexie one by one; shown as each read
 // returned, they pushed each other down by a cumulative layout shift of 0.48
@@ -19,16 +19,16 @@ interface Move {
   to: number
 }
 
-// Runs in the page: samples the cards for `sampleMs` from now.
-function sampleCards(sampleMs: number) {
+const CARDS = 'main > *, main section, main > .contents > *, main .wide-column > *'
+
+// Runs in the page: samples the elements of `selector` for `sampleMs` from now.
+function sampleCards({ sampleMs, selector }: { sampleMs: number; selector: string }) {
   const moves: { card: string; from: number; to: number }[] = []
   const tops = new Map<Element, number>()
   const until = performance.now() + sampleMs
   Object.assign(window, { cardMoves: moves, cardMovesUntil: until })
   const sample = () => {
-    const cards = document.querySelectorAll(
-      'main > *, main section, main > .contents > *, main .wide-column > *',
-    )
+    const cards = document.querySelectorAll(selector)
     for (const card of cards) {
       const { top: onScreen, height } = card.getBoundingClientRect()
       // Scrolling moves no card in the page (the workout scrolls to its set
@@ -47,8 +47,8 @@ function sampleCards(sampleMs: number) {
 }
 
 /** Samples the cards from the start of every page load that follows. */
-async function recordMoves(page: Page) {
-  await page.addInitScript(sampleCards, SAMPLE_MS)
+async function recordMoves(page: Page, selector = CARDS) {
+  await page.addInitScript(sampleCards, { sampleMs: SAMPLE_MS, selector })
 }
 
 async function movesAfterLoad(page: Page): Promise<Move[]> {
@@ -95,7 +95,7 @@ test('Today shows its cards in place once the sample is loaded', async ({ page }
   await page.goto('/')
   const load = page.getByRole('button', { name: '看示例数据' })
   await expect(load).toBeVisible()
-  await page.evaluate(sampleCards, SAMPLE_MS)
+  await page.evaluate(sampleCards, { sampleMs: SAMPLE_MS, selector: CARDS })
   await load.click()
   await expect(page.getByTestId('demo-notice')).toBeVisible()
   await expect(page.getByRole('button', { name: /^上周总结/ })).toBeVisible()
@@ -204,4 +204,20 @@ test('an exercise opens where its row was tapped', async ({ page }) => {
   await card.getByRole('button').click()
   await expect(card.getByRole('list')).toBeVisible()
   expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(1)
+})
+
+// The line on today's protein is read after the estimate and pushed the items
+// and "加一样食物" down 26 px, so a tap on it could miss (M7-33).
+test('the confirm screen of an estimate shows its figures and items in place', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: '看示例数据' }).click()
+  await expect(page.getByTestId('demo-notice')).toBeVisible()
+  await page.goto('/food')
+  await keepEstimatedPhoto(page, new Date())
+
+  // The screen is one card, so its rows are sampled: the items and "加一样食物".
+  await recordMoves(page, 'main li')
+  await page.goto('/food/photo#01960000-0000-7000-8000-0000000000aa')
+  await expect(page.getByRole('button', { name: '加一样食物' })).toBeVisible()
+  expect(await movesAfterLoad(page)).toEqual([])
 })

@@ -31,9 +31,9 @@ resource "aws_cloudwatch_log_metric_filter" "error_lines" {
 # logger, so the lines the Lambda runtime writes for them count as error lines.
 # REPORT and INIT_REPORT carry the status
 # (https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html);
-# the last three are the Node.js runtime's own
-# (https://github.com/aws/aws-lambda-nodejs-runtime-interface-client). One
-# failure may match two lines, which the alarm does not mind.
+# Invoke Error and the two Uncaught and Unhandled phrases are the Node.js
+# runtime's own (https://github.com/aws/aws-lambda-nodejs-runtime-interface-client).
+# One failure may match two lines, which the alarm does not mind.
 locals {
   runtime_failures = [
     "Status: timeout",
@@ -42,15 +42,30 @@ locals {
     "Uncaught Exception",
     "Unhandled Promise Rejection",
   ]
+  # The same without what a thrown answer may write: Invoke Error, and a status
+  # of error that is not named a crash of the runtime.
+  crashes = [
+    "Status: timeout",
+    "Uncaught Exception",
+    "Unhandled Promise Rejection",
+    "Runtime.ExitError",
+    "Runtime.OutOfMemory",
+  ]
+  runtime_failure_filters = merge(
+    { for key, group in var.runtime_failure_log_groups :
+    key => { log_group = group, phrases = local.runtime_failures } },
+    { for key, group in var.refusing_log_groups :
+    key => { log_group = group, phrases = local.crashes } },
+  )
 }
 
 resource "aws_cloudwatch_log_metric_filter" "runtime_failures" {
-  for_each = var.runtime_failure_log_groups
+  for_each = local.runtime_failure_filters
 
   name           = "${var.name}-${each.key}-runtime-failures"
-  log_group_name = each.value
+  log_group_name = each.value.log_group
   # `?` before each phrase: any of them.
-  pattern = join(" ", [for phrase in local.runtime_failures : "?\"${phrase}\""])
+  pattern = join(" ", [for phrase in each.value.phrases : "?\"${phrase}\""])
 
   metric_transformation {
     name      = "ErrorLines"
@@ -137,7 +152,7 @@ locals {
     EOT
     runtime-failures = <<-EOT
       fields @timestamp, @log, @message
-      | filter @message like /${join("|", local.runtime_failures)}/
+      | filter @message like /${join("|", distinct(concat(local.runtime_failures, local.crashes)))}/
       | sort @timestamp desc
       | limit 100
     EOT

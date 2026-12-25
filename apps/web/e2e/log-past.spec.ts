@@ -64,5 +64,7 @@ test('without a plan or a log, a day is saved and its exercises added', async ({
     .click()
   await expect(page.getByRole('button', { name: /^编辑第 1 组/ })).toBeVisible()
   await page.locator('[data-back-link]').click()
+  // The page being left lists the sets, so wait for History before reading its card.
+  await expect(page).toHaveURL(/\/workout\/history\/?$/)
   await expect(page.getByRole('main').getByRole('listitem')).toContainText('补记 · 1 组')
 })

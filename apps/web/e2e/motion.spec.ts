@@ -15,6 +15,8 @@ const leftOf = (element: Locator) => element.evaluate((node) => node.getBounding
 // moved a little and let go stayed there, half off its place (L-130).
 test('a meal row moved a little and let go returns to its place', async ({ page }) => {
   await page.getByRole('link', { name: '饮食', exact: true }).click()
+  // Today's card has a "手动添加" link too, so wait for the tab itself first.
+  await expect(page).toHaveURL(/\/food\/?$/)
   await expect(page.getByRole('link', { name: '手动添加' })).toBeVisible()
   // Today's meals stay under the earlier day's heading until that day is read,
   // so a row found before they leave may be one of them.
