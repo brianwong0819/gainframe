@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-132 · 2026-12-25 · ci, food · A test took hold of a row of the day it was leaving
+- **What happened:** `motion.spec.ts` ("a meal row moved a little") passed when it was written (M7-32) and failed on both devices in the pull request of M3-18, which does not touch that screen: the row it had found left the page.
+- **Root cause:** on the Food tab the heading changes with the tap on "前一天", but the day before keeps its meals on the page until the new day is read, 77 to 92 ms in two local runs. The test took the first row at once. The sample has a meal today only from some hour on, so whether there was an old row to find depended on the time of day.
+- **Fix:** the pull request of M3-18.
+- **Prevention:** the test waits until today's first row has left; the rule on taps in `docs/conventions.md` now covers a change of day.
+- **Status:** documented
+
 ### L-131 · 2026-12-25 · motion, workout · Finishing a set or a workout threw particles from the wrong place
 - **What happened:** bw found the motion after "finish" odd, cheap and out of place on the iPhone.
 - **Root cause:** the effects took their size and place from an element's box. They were drawn for the prototype's round check and progress ring; on the full-width button the dust circled a 160 px radius, and on the summary, which has no ring, they were pinned to the record count. No test or review looked at frames of them. M7-32 looked for motion that was missing or uneven, not for motion that should not be there.

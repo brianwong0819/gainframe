@@ -17,6 +17,8 @@ const entry = (overrides: Partial<FoodTableEntry>): FoodTableEntry => ({
   nameEn: 'Chicken rice, roasted',
   nameZh: '烧鸡饭',
   aliases: [],
+  searchNames: [],
+  plain: false,
   proteinPer100G: 8,
   kcalPer100G: 180,
   servingG: 350,

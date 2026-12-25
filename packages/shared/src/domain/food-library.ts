@@ -1,6 +1,7 @@
 import type { Food, FoodServing } from '../schemas/food.ts'
 import { currentEntryId } from '../food-table/replaced-entries.ts'
 import type { FoodTableEntry, FoodTableSource } from '../schemas/food-table.ts'
+import { searchByName } from './name-search.ts'
 
 // table: a bundled entry as shipped. edited: an entry with the user's edit.
 // own: a food the user created.
@@ -10,7 +11,8 @@ export type FoodOrigin = 'table' | 'edited' | 'own'
 // user's edits in place of the entries they replace, and the user's own foods.
 // `key` is the table entry id, or the food's id for an own food. `name` is in
 // the app's language; `nameZh`, `nameEn` and `aliases` are what search reads,
-// so an edited entry is still found by its original names.
+// so an edited entry is still found by its original names; `first` is set for
+// the user's own foods and edits and for the table's plain foods.
 export interface LibraryFood {
   key: string
   origin: FoodOrigin
@@ -21,6 +23,7 @@ export interface LibraryFood {
   nameZh: string | null
   nameEn: string | null
   aliases: readonly string[]
+  first: boolean
   proteinPer100G: number
   kcalPer100G: number
   servings: readonly FoodServing[]
@@ -73,6 +76,7 @@ export function foodLibrary(
       nameZh: food.name,
       nameEn: null,
       aliases: [],
+      first: true,
       proteinPer100G: food.proteinPer100G,
       kcalPer100G: food.kcalPer100G,
       servings: food.servings,
@@ -92,7 +96,8 @@ export function foodLibrary(
         origin: 'table',
         foodId: null,
         name: locale === 'zh' ? entry.nameZh : entry.nameEn,
-        aliases: entry.aliases,
+        aliases: [...entry.aliases, ...entry.searchNames],
+        first: entry.plain,
         proteinPer100G: entry.proteinPer100G,
         kcalPer100G: entry.kcalPer100G,
         servings: [tableServing(entry, locale)],
@@ -103,13 +108,39 @@ export function foodLibrary(
       origin: 'edited',
       foodId: edit.id,
       name: edit.name,
-      aliases: [...entry.aliases, edit.name],
+      aliases: [...entry.aliases, ...entry.searchNames, edit.name],
+      first: true,
       proteinPer100G: edit.proteinPer100G,
       kcalPer100G: edit.kcalPer100G,
       servings: edit.servings,
     }
   })
   return [...own, ...fromTable]
+}
+
+// The library's foods that match `query`, the user's own foods and edits before
+// the table's. Every screen that searches the library lists them in this order.
+// Of a list cut to `max`, the table keeps up to half, so that many own foods
+// with a similar name do not push out the table's best match.
+export function searchFoods(
+  library: readonly LibraryFood[],
+  query: string,
+  max = Infinity,
+): LibraryFood[] {
+  const matches = searchByName(library, query)
+  const own = matches.filter((food) => food.origin !== 'table')
+  const table = matches.filter((food) => food.origin === 'table')
+  const ownShown = own.slice(0, max - Math.min(table.length, Math.floor(max / 2)))
+  return [...ownShown, ...table].slice(0, max)
+}
+
+// Past foods, known only by the name they were logged under, that match `query`.
+export function searchPastFoods<T extends { name: string }>(
+  past: readonly T[],
+  query: string,
+): T[] {
+  const named = past.map((food) => ({ food, nameZh: food.name, nameEn: null }))
+  return searchByName(named, query).map(({ food }) => food)
 }
 
 // A portion of `grams` of a food whose figures are per 100 g.

@@ -1,6 +1,6 @@
 'use client'
 
-import { type LibraryFood, mealItemSchema, searchByName } from '@gainframe/shared'
+import { type LibraryFood, mealItemSchema, searchFoods } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
@@ -62,7 +62,7 @@ export function CorrectionSheet({
 
   const grams = shown?.grams ?? 0
   const typed = query.trim()
-  const matches = typed === '' ? [] : searchByName(library, typed).slice(0, MATCHES_MAX)
+  const matches = typed === '' ? [] : searchFoods(library, typed, MATCHES_MAX)
   const pill = (food: LibraryFood) => (
     <Pressable
       key={food.key}

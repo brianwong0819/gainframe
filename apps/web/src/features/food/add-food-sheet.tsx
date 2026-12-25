@@ -1,6 +1,12 @@
 'use client'
 
-import { domainConfig, type LibraryFood, per100G, searchByName } from '@gainframe/shared'
+import {
+  domainConfig,
+  type LibraryFood,
+  per100G,
+  searchFoods,
+  searchPastFoods,
+} from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
@@ -46,14 +52,13 @@ export function AddFoodSheet({
   const [query, setQuery] = useState('')
   const [creating, setCreating] = useState(false)
   const typed = nameKey(query)
-  const matches =
-    typed === '' ? [] : searchByName(library, query).slice(0, domainConfig.foodTableResults)
+  const matches = typed === '' ? [] : searchFoods(library, query, domainConfig.foodTableResults)
   // A food saved under a past food's name is listed once, as the saved food.
   const hidden = new Set(
     typed === '' ? listed.map(nameKey) : matches.map(({ name }) => nameKey(name)),
   )
-  const pastFoods = (past ?? []).filter(
-    ({ name }) => nameKey(name).includes(typed) && !hidden.has(nameKey(name)),
+  const pastFoods = searchPastFoods(past ?? [], query).filter(
+    ({ name }) => !hidden.has(nameKey(name)),
   )
   const choices: { key: string; food: NewFood; source: AddedSource }[] = [
     ...pastFoods

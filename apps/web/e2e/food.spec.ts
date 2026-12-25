@@ -110,6 +110,17 @@ test('a search finds a food table entry, and one tap adds its serving', async ({
   await expect(page.getByRole('listitem').filter({ hasText: '198 kcal' })).toContainText('烤鸡胸肉')
 })
 
+// ROADMAP M3-18: a food is found by the names people use, the plain one first.
+test('a search takes an everyday name and lists the plain food first', async ({ page }) => {
+  await page.goto('/food/add')
+  const search = page.getByRole('searchbox', { name: '搜索食物' })
+  const first = page.getByRole('main').getByRole('listitem').first()
+  await search.fill('豆漿')
+  await expect(first).toContainText('豆奶')
+  await search.fill('eggs')
+  await expect(first).toContainText('鸡蛋')
+})
+
 // ROADMAP M3-12: a food table entry is edited from its name, used from then on,
 // and restored to the shipped figures.
 test('an edited food table entry is used from then on and can be restored', async ({ page }) => {

@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M9 is built, M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** M3-18 (foods by the names people use), the first of the five in "Next batch" of [ROADMAP.md](ROADMAP.md). None of them waits on bw; what does is under "Blocked on bw".
-- **Last updated:** 2026-12-25 (review after M7-32)
+- **Current task:** none. M3-18 is built; the next one is M1-33 (exercises by the names people use), the second of the five in "Next batch" of [ROADMAP.md](ROADMAP.md). None of them waits on bw; what does is under "Blocked on bw".
+- **Last updated:** 2026-12-25 (M3-18)
 
 ## Now
 
@@ -32,6 +32,7 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 - A plan exercise swapped for one logged differently (a crunch for a plank) loses its rep range, so its sets no longer count as planned (M1-25): a day of two such exercises can read as cut short after four of six sets. Mark such a slot as planned if bw meets it; that is a schema change.
 - The amount sheet (M3-16) offers a frequent food's servings only when the food is one of the user's own or edited foods, or the food table has loaded for a search: the table is a large chunk, and only two of its entries name their serving. Load it for the sheet once more entries do.
 - The intro film (M7-24) pictures Today, the set panel, the coach's answer and the plan advice card as of 2026-12-24, before M4-19 replaced the surplus on Today's energy line with what is left to eat. Its source is outside the repository (bw's project files), so redraw it there when one of those screens changes in a way a viewer would notice.
+- Foods no source in use has (M3-18): natto, creatine, protein bar and shake drinks, mass gainer, 番茄炒蛋, 牛腩, nasi kandar, nasi kerabu, keropok lekor. Adding one means a new source row, which also changes both estimate prompts; do it together with the next prompt change that runs its eval.
 - The food table still holds some foods under two spellings, which the name check (M3-15) cannot see: Capati and Chapati, Dosai and Thosai, Sapodilla and Chiku, and the MyFCD and Singapore versions of mee goreng, mee bandung, nasi minyak and paru goreng. Decide each by hand; the Singapore hawker versions may be worth keeping as their own dishes.
 - The plate sizes (M1-18) are fixed in `domainConfig.plates`. If bw's gym lacks the 15 kg plate or loads with 25 kg ones, make the set a setting.
 - Heavy and light slots (M1-19) pair by their order in the workout. Moving the light slot above the heavy one during a workout makes the next one pair them the wrong way round; match them by rep range if bw does that. The same exercise twice inside one superset that a swap then splits is paired wrongly too.

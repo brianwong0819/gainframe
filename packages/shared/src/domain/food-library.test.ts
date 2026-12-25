@@ -7,6 +7,8 @@ import {
   foodLibrary,
   per100G,
   portionOf,
+  searchFoods,
+  searchPastFoods,
   withLibraryPortions,
 } from './food-library.ts'
 import type { PastFood } from './nutrition.ts'
@@ -16,6 +18,8 @@ const whey: FoodTableEntry = {
   nameEn: 'Whey protein powder',
   nameZh: '乳清蛋白粉',
   aliases: ['Protein powder'],
+  searchNames: ['Protein shake'],
+  plain: true,
   proteinPer100G: 78.1,
   kcalPer100G: 352,
   servingG: 31,
@@ -28,6 +32,8 @@ const rice: FoodTableEntry = {
   nameEn: 'Rice, cooked',
   nameZh: '白饭',
   aliases: ['Nasi'],
+  searchNames: [],
+  plain: true,
   proteinPer100G: 2.3,
   kcalPer100G: 130,
   servingG: 160,
@@ -52,6 +58,40 @@ function food(values: Partial<Food>): Food {
     ...values,
   }
 }
+
+describe('searchFoods', () => {
+  it('lists own foods and edits before table entries that match better', () => {
+    const own = food({ name: '鸡汤配白饭' })
+    const names = (foods: Food[]) =>
+      searchFoods(foodLibrary([whey, rice], foods, 'zh'), '白饭').map(({ name }) => name)
+    expect(names([])).toEqual(['白饭'])
+    expect(names([own])).toEqual(['鸡汤配白饭', '白饭'])
+  })
+
+  it('keeps the best table match in a short list, however many own foods match', () => {
+    const own = ['炒白饭', '白饭鱼', '白饭团', '鸡汤白饭'].map((name) => food({ name }))
+    const names = (max: number) =>
+      searchFoods(foodLibrary([whey, rice], own, 'zh'), '白饭', max).map(({ name }) => name)
+    expect(names(3)).toHaveLength(3)
+    expect(names(3).at(-1)).toBe('白饭')
+    expect(names(5)).toHaveLength(5)
+  })
+
+  it('finds an edited entry by its search names', () => {
+    const edit = food({ tableId: whey.id, name: 'Gold' })
+    const library = foodLibrary([whey, rice], [edit], 'en')
+    expect(searchFoods(library, 'protein shakes').map(({ name }) => name)).toEqual(['Gold'])
+  })
+})
+
+describe('searchPastFoods', () => {
+  it('finds a food by its plural or its traditional name', () => {
+    const past = [{ name: 'Curry egg' }, { name: '鸡饭' }]
+    expect(searchPastFoods(past, 'eggs')).toEqual([past[0]])
+    expect(searchPastFoods(past, '雞飯')).toEqual([past[1]])
+    expect(searchPastFoods(past, ' ')).toEqual(past)
+  })
+})
 
 describe('currentFoods', () => {
   it('skips deleted foods and keeps the latest edit of each table entry', () => {
@@ -84,7 +124,7 @@ describe('foodLibrary', () => {
       foodId: edit.id,
       name: 'Gold whey',
       nameEn: 'Whey protein powder',
-      aliases: ['Protein powder', 'Gold whey'],
+      aliases: ['Protein powder', 'Protein shake', 'Gold whey'],
       proteinPer100G: 68.6,
       servings: [{ label: '1 scoop', grams: 35 }],
     })

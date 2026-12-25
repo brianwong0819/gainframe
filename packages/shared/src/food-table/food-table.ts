@@ -10,6 +10,7 @@ import {
   usdaRowSchema,
 } from '../schemas/food-table.ts'
 import type { FoodCuration } from './curation.ts'
+import { OTHER_NAMES, PLAIN_FOODS } from './everyday-names.ts'
 import { MYFCD_CURATION } from './myfcd-curation.ts'
 import { SGFOODID_CURATION } from './sgfoodid-curation.ts'
 import myfcdJson from './sources/myfcd.json' with { type: 'json' }
@@ -67,6 +68,12 @@ function curated(
   return 'skip' in entry ? null : entry
 }
 
+// How search finds and orders an entry, beside its names.
+const searchFields = (id: string): Pick<FoodTableEntry, 'searchNames' | 'plain'> => ({
+  searchNames: [...(PLAIN_FOODS[id] ?? OTHER_NAMES[id] ?? [])],
+  plain: id in PLAIN_FOODS,
+})
+
 const round1 = (value: number) => Math.round(value * 10) / 10
 
 // Builds the table from the source extracts and their curation. Every source
@@ -86,6 +93,7 @@ export function buildFoodTable(
         nameEn: entry.en ?? names.en,
         nameZh: entry.zh,
         aliases: [...names.aliases, ...(entry.aliases ?? [])],
+        ...searchFields(`myfcd-${row.code}`),
         proteinPer100G: round1(row.proteinG),
         kcalPer100G: Math.round(row.kcal),
         servingG: entry.servingG,
@@ -103,6 +111,7 @@ export function buildFoodTable(
         nameEn: entry.en ?? row.description,
         nameZh: entry.zh,
         aliases: [...(entry.aliases ?? [])],
+        ...searchFields(`usda-${String(row.fdcId)}`),
         proteinPer100G: round1(row.proteinG),
         kcalPer100G: Math.round(row.kcal),
         servingG: entry.servingG,
@@ -121,6 +130,7 @@ export function buildFoodTable(
         nameEn: entry.en ?? row.name,
         nameZh: entry.zh,
         aliases: [...(entry.aliases ?? [])],
+        ...searchFields(`sgfoodid-${row.code}`),
         proteinPer100G: round1(row.proteinG),
         kcalPer100G: Math.round(row.kcal),
         servingG: entry.servingG,

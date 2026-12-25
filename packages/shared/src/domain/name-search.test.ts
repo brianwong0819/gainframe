@@ -50,6 +50,55 @@ describe('searchByName', () => {
     expect(searchByName(BUILT_IN_EXERCISES, 'zzz')).toEqual([])
   })
 
+  it.each([
+    ['eggs', 'Egg'],
+    ['egg', 'Eggs'],
+    ['tomatoes', 'Tomato'],
+    ['sandwiches', 'Egg sandwich'],
+    ['cherries', 'Cherry'],
+    ['cookie', 'Cookies'],
+    ['cheeses', 'Cheese'],
+    ['boxes', 'Box'],
+    ['quiche', 'Quiches'],
+    ['yogurt', 'Greek yoghurt'],
+    ['yoghu', 'Yogurt'],
+    ['雞蛋', '鸡蛋'],
+  ])('finds by %s the food named %s', (query, name) => {
+    const items = [{ nameZh: null, nameEn: name }]
+    expect(searchByName(items, query)).toEqual(items)
+  })
+
+  it.each([
+    ['pull-ups', 'Pull-up'],
+    ['push ups', 'Push-up'],
+    ['lateral raises', 'Dumbbell lateral raise'],
+  ])('finds by %s the exercise %s', (query, name) => {
+    expect(searchByName(BUILT_IN_EXERCISES, query).map((e) => e.nameEn)).toContain(name)
+  })
+
+  it('does not take a word cut short for another one', () => {
+    expect(searchByName([{ nameZh: null, nameEn: 'Chee cheong fun' }], 'cheeses')).toEqual([])
+  })
+
+  it('matches a plural only with whole words', () => {
+    const items = [
+      { nameZh: null, nameEn: 'Coconut' },
+      { nameZh: null, nameEn: 'Fried rice' },
+      { nameZh: null, nameEn: 'Mixed nut' },
+    ]
+    expect(searchByName(items, 'nuts')).toEqual([items[2]])
+    expect(searchByName(items, 'fries')).toEqual([])
+  })
+
+  it('lists marked items before others that match equally well, never before a better match', () => {
+    const items = [
+      { nameZh: null, nameEn: 'Rice flour' },
+      { nameZh: null, nameEn: 'Rice, cooked', first: true },
+      { nameZh: null, nameEn: 'Rice' },
+    ]
+    expect(searchByName(items, 'rice')).toEqual([items[2], items[1], items[0]])
+  })
+
   it('ranks an exact name above names that start with it', () => {
     const items = [
       { nameZh: '叉烧包', nameEn: 'Char siew pau' },
