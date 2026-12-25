@@ -278,6 +278,17 @@ describe('weeklyVolume', () => {
     expect(weeks.at(-2)).toMatchObject({ from: '2026-11-16', sets: 2, volumeKg: 1100 })
   })
 
+  it('marks the weeks before the first counted set, not later empty ones', () => {
+    // The workout of 09-01 is older than the twelve weeks shown.
+    expect(weeks.some(({ beforeFirst }) => beforeFirst)).toBe(false)
+    const recent = weeklyVolume({ workouts, sets: sets.slice(0, -1), load, today })
+    expect(recent.map(({ beforeFirst }) => beforeFirst)).toEqual(
+      recent.map((_, index) => index < 10),
+    )
+    const none = weeklyVolume({ workouts, sets: [], load, today })
+    expect(none.every(({ beforeFirst }) => beforeFirst)).toBe(true)
+  })
+
   it('keeps a week with no workout as zero', () => {
     expect(weeks.at(-3)).toMatchObject({ sets: 0, volumeKg: 0 })
   })

@@ -1487,6 +1487,7 @@
       "notOver": "这周还没结束",
       "average": "近 8 周平均每周 {value}",
       "noAverage": "练满一周后显示平均",
+      "beforeFirst": "那时还没有训练记录",
       "atAverage": "和平均差不多",
       "aboveAverage": "比平均多 {value}",
       "belowAverage": "比平均少 {value}",

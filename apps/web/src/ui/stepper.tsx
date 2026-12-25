@@ -22,6 +22,8 @@ interface StepperProps {
   canDecrease: boolean
   /** A unit shown small after the number, e.g. "g", where nothing else names it. */
   unit?: string
+  /** A small second line inside the track, e.g. the same weight in kg. */
+  note?: string | undefined
 }
 
 function Sign({ plus }: { plus: boolean }) {
@@ -65,7 +67,7 @@ export function Stepper(props: StepperProps) {
   return (
     <div className="flex items-center rounded-full bg-sunk">
       {button(-1, props.decreaseLabel, !props.canDecrease)}
-      <span className="relative flex min-w-0 flex-1 items-center justify-center self-stretch">
+      <span className="relative flex min-w-0 flex-1 flex-col items-center justify-center self-stretch">
         <input
           aria-label={label}
           inputMode={inputMode}
@@ -89,6 +91,11 @@ export function Stepper(props: StepperProps) {
             </>
           )}
         </span>
+        {props.note !== undefined && (
+          <span className="num pointer-events-none text-caption text-ink-3 peer-focus:opacity-0">
+            {props.note}
+          </span>
+        )}
       </span>
       {button(1, props.increaseLabel, false)}
     </div>

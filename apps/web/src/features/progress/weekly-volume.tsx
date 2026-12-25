@@ -83,7 +83,8 @@ export function WeeklyVolume({
   const label = inProgress
     ? t('thisWeek')
     : t('weekOf', { date: formatShortDay(week.from, locale) })
-  const gap = average === null ? null : shown - average
+  // A week before the first workout is not one in which training was missed.
+  const gap = average === null || week.beforeFirst ? null : shown - average
 
   let verdict
   if (inProgress) {
@@ -92,6 +93,8 @@ export function WeeklyVolume({
         {average === null ? t('noAverage') : t('average', { value: format(average) })}
       </Verdict>
     )
+  } else if (week.beforeFirst) {
+    verdict = <Verdict tone="plain" word={t('beforeFirst')} />
   } else if (gap !== null && average !== null) {
     verdict = (
       <Verdict

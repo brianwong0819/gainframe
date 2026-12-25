@@ -128,6 +128,8 @@ export interface WeekVolume {
   sets: number
   // As `totalVolumeKg` counts it.
   volumeKg: number
+  // The week ended before the first set that counts, however long ago it was.
+  beforeFirst: boolean
 }
 
 // The volume page's weekly bars ("Progress charts" in docs/design/progress.md):
@@ -162,7 +164,11 @@ export function weeklyVolume(input: {
       const day = dayOf.get(set.workoutId)
       return day !== undefined && day >= from && day <= to
     })
-    return { from, to, sets: own.length, volumeKg: totalVolumeKg(own, input.load) }
+    const beforeFirst = !counted.some((set) => {
+      const day = dayOf.get(set.workoutId)
+      return day !== undefined && day <= to
+    })
+    return { from, to, sets: own.length, volumeKg: totalVolumeKg(own, input.load), beforeFirst }
   })
 }
 

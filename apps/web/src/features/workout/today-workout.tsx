@@ -10,7 +10,6 @@ import { deviceTimeZone } from '@/i18n/time-zone'
 import { Chevron } from '@/ui/chevron'
 import { Button, buttonClass } from '@/ui/button'
 import { PressableLink } from '@/ui/pressable'
-import { useOpenPage } from '@/ui/use-open-page'
 
 import { estimateDayS } from '../plans/estimate'
 import { useDurationText } from './duration'
@@ -26,12 +25,12 @@ const rowClass = 'flex items-center justify-between gap-12 rounded-group bg-surf
 // exercise list, the other days and the empty workout stay on the Workout tab,
 // which leads with the full card.
 export function TodayWorkout({ overview }: { overview: WorkoutOverview }) {
-  const { active, upNext, doneToday, lighter } = overview
+  const { active, upNext, doneToday, lighter, start } = overview
   if (active)
     return <ActiveRow startedAt={active.workout.startedAt} dayId={active.workout.planDayId} />
   if (doneToday) return <DoneRow done={doneToday} nextDay={upNext?.day.name ?? null} />
-  if (upNext) return <UpNextRow upNext={upNext} lighter={lighter} />
-  return <EmptyRow />
+  if (upNext) return <UpNextRow upNext={upNext} lighter={lighter} onStart={start} />
+  return <EmptyRow onStart={start} />
 }
 
 function ActiveRow({ startedAt, dayId }: { startedAt: string; dayId: string | null }) {
@@ -82,13 +81,14 @@ function DoneRow({ done, nextDay }: { done: WorkoutSummaryState; nextDay: string
 function UpNextRow({
   upNext,
   lighter,
+  onStart,
 }: {
   upNext: NonNullable<WorkoutOverview['upNext']>
   lighter: boolean
+  onStart: WorkoutOverview['start']
 }) {
   const t = useTranslations('plans')
   const duration = useDurationText()
-  const openPage = useOpenPage()
   const custom = useLiveQuery(allCustomExercises) ?? []
   const { day, days, items, again } = upNext
   const estimateS = estimateDayS(items, custom, lighter)
@@ -112,9 +112,7 @@ function UpNextRow({
         opensPage
         aria-label={t('startDay', { day: day.name })}
         onClick={() => {
-          void workoutSession.startFromPlanDay(day.id, deviceTimeZone()).then(() => {
-            openPage('/workout/session')
-          })
+          onStart(() => workoutSession.startFromPlanDay(day.id, deviceTimeZone()))
         }}
       >
         {t('startShort')}
@@ -123,10 +121,9 @@ function UpNextRow({
   )
 }
 
-function EmptyRow() {
+function EmptyRow({ onStart }: { onStart: WorkoutOverview['start'] }) {
   const t = useTranslations('workout')
   const tPlans = useTranslations('plans')
-  const openPage = useOpenPage()
   return (
     <section className={rowClass}>
       <p className="min-w-0 text-body font-semibold text-ink">{tPlans('emptyWorkout')}</p>
@@ -136,9 +133,7 @@ function EmptyRow() {
         className="shrink-0"
         opensPage
         onClick={() => {
-          void workoutSession.start(deviceTimeZone()).then(() => {
-            openPage('/workout/session')
-          })
+          onStart(() => workoutSession.start(deviceTimeZone()))
         }}
       >
         {t('start')}

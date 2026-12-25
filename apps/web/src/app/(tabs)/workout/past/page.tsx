@@ -9,6 +9,7 @@ import { useLiveQuery } from '@/db/use-live-query'
 import { loadWorkoutSummary } from '@/db/workout-summary'
 import { formatDay, formatTime } from '@/features/history/dates'
 import { PastWorkout } from '@/features/history/past-workout'
+import { NO_BREAK_SPACE } from '@/ui/no-break-space'
 import { PageHeader } from '@/ui/page-header'
 import { useIdFromHash } from '@/ui/use-id-from-hash'
 
@@ -22,17 +23,24 @@ export default function PastWorkoutPage() {
   const workoutId = useIdFromHash()
   const query = useMemo(
     () => () =>
-      workoutId === null || workoutId === undefined
-        ? Promise.resolve(null)
-        : loadWorkoutSummary(db, workoutId),
+      workoutId === undefined
+        ? Promise.resolve(undefined)
+        : Promise.resolve(workoutId === null ? null : loadWorkoutSummary(db, workoutId)).then(
+            (state) => ({ id: workoutId, state }),
+          ),
     [workoutId],
   )
-  const state = useLiveQuery(query)
+  const read = useLiveQuery(query)
+  // Undefined until this workout is read: the last answer may be for another id.
+  const state = read?.id === workoutId ? read?.state : undefined
   return (
     <main className="flex flex-col gap-20">
       <PageHeader
         back={{ href: '/workout/history', label: t('title') }}
-        title={state ? (state.dayName ?? t('untitled')) : t('title')}
+        // A blank title until the name is read, not another page's (L-134).
+        title={
+          state ? (state.dayName ?? t('untitled')) : state === null ? t('title') : NO_BREAK_SPACE
+        }
         line={
           state
             ? t('when', {
@@ -48,10 +56,8 @@ export default function PastWorkoutPage() {
           <p className="text-label text-ink-3">{t('editHint')}</p>
         )}
       </PageHeader>
-      {workoutId !== undefined && state && <PastWorkout state={state} />}
-      {workoutId !== undefined && state === null && (
-        <p className="text-body text-ink-2">{tSummary('missing')}</p>
-      )}
+      {state && <PastWorkout state={state} />}
+      {state === null && <p className="text-body text-ink-2">{tSummary('missing')}</p>}
     </main>
   )
 }

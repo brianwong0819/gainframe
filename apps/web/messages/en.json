@@ -1487,6 +1487,7 @@
       "notOver": "In progress",
       "average": "8-week average {value}",
       "noAverage": "The average appears after a full week",
+      "beforeFirst": "Before your first workout",
       "atAverage": "About average",
       "aboveAverage": "{value} above average",
       "belowAverage": "{value} below average",

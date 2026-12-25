@@ -157,3 +157,46 @@ test('pages opened by a tap show what they hold in place', async ({ page }) => {
   )
   expect(places(restore, 'top')).toHaveLength(1)
 })
+
+test('the start card stays until the empty workout has opened', async ({ page }) => {
+  await loadSample(page)
+  await page.goto('/workout')
+  const empty = page.getByRole('button', { name: '空白训练' })
+  await expect(empty).toBeVisible()
+  const frames = await eachFrame(page, { selector: 'main a[href^="/workout/session"]' }, () =>
+    empty.click(),
+  )
+  await expect(page).toHaveURL(/\/workout\/session\/?$/)
+  expect(frames.flat()).toHaveLength(0)
+})
+
+test('the page of a past workout never shows another title', async ({ page }) => {
+  await loadSample(page)
+  await page.goto('/workout/history')
+  const row = page.getByRole('main').getByRole('listitem').getByRole('link').first()
+  await expect(row).toBeVisible()
+  // Only the workout's page leads back to the history.
+  const frames = await eachFrame(
+    page,
+    { selector: 'main:has(a[href^="/workout/history"]) h1' },
+    () => row.click(),
+  )
+  const name = await page.getByRole('heading', { level: 1 }).textContent()
+  const titles = new Set(frames.flat().map(({ text }) => text.trim()))
+  titles.delete('')
+  expect([...titles]).toEqual([name])
+})
+
+test('the set panel keeps its height between kg and lb', async ({ page }) => {
+  await startWorkout(page)
+  const switchUnit = page.getByRole('button', { name: /^这个动作改用/ })
+  const heights = new Set<number>()
+  // To lb, which adds the weight in kg, and back.
+  for (let step = 0; step < 2; step += 1) {
+    const label = (await switchUnit.getAttribute('aria-label')) ?? ''
+    const frames = await eachFrame(page, { selector: '.set-panel' }, () => switchUnit.click())
+    await expect(switchUnit).not.toHaveAttribute('aria-label', label)
+    for (const { top, bottom } of frames.flat()) heights.add(Math.round(bottom - top))
+  }
+  expect(heights.size).toBe(1)
+})
