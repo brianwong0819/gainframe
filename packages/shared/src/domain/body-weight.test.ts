@@ -6,6 +6,7 @@ import {
   compositionChange,
   dailyWeights,
   daysBetween,
+  farFromAverage,
   rateStatus,
   targetRange,
   weeklyAverages,
@@ -192,6 +193,47 @@ describe('targetRange', () => {
   it('is empty with fewer than two weigh-ins in those weeks', () => {
     expect(targetRange([], 'bulk')).toEqual([])
     expect(targetRange(steady(26).slice(-1), 'bulk')).toEqual([])
+  })
+})
+
+describe('farFromAverage', () => {
+  const week = Array.from({ length: 7 }, (_, index) => ({
+    localDate: addDays(date('2026-12-14'), index),
+    weightKg: 64,
+  }))
+  const on = (localDate: string, weightKg: number) => ({ localDate: date(localDate), weightKg })
+
+  it('finds a mistyped digit either way, and lets a normal day pass', () => {
+    const far = { localDate: '2026-12-20', averageKg: 64 }
+    expect(farFromAverage(week, on('2026-12-21', 54))).toMatchObject(far)
+    expect(farFromAverage(week, on('2026-12-21', 74))).toMatchObject(far)
+    for (const weightKg of [61.6, 63.2, 66.6]) {
+      expect(farFromAverage(week, on('2026-12-21', weightKg)), String(weightKg)).toBeNull()
+    }
+  })
+
+  it('allows more the longer ago the nearest weigh-in is', () => {
+    expect(farFromAverage(week, on('2026-12-21', 59))).not.toBeNull()
+    expect(farFromAverage(week, on('2027-01-24', 59))).toBeNull()
+    expect(farFromAverage(week, on('2027-01-24', 54))).not.toBeNull()
+  })
+
+  it('leaves the weight of the day itself out, so a slip can be corrected', () => {
+    const slip = [...week, on('2026-12-21', 54)]
+    expect(farFromAverage(slip, on('2026-12-21', 64))).toBeNull()
+    expect(farFromAverage(slip, on('2026-12-21', 54))).not.toBeNull()
+  })
+
+  it('compares a day before the first weigh-in with the days after it', () => {
+    expect(farFromAverage(week, on('2026-12-10', 54))?.localDate).toBe('2026-12-14')
+    expect(farFromAverage(week, on('2026-12-10', 64))).toBeNull()
+  })
+
+  it('compares with the nearest day, and with nothing on a first weigh-in', () => {
+    const later = [...week, on('2027-03-01', 70)]
+    expect(farFromAverage(later, on('2027-02-27', 70))).toBeNull()
+    expect(farFromAverage([], on('2026-12-21', 54))).toBeNull()
+    expect(farFromAverage([on('2026-12-21', 54)], on('2026-12-21', 64))).toBeNull()
   })
 })
 

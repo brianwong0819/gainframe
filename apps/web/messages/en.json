@@ -1225,7 +1225,14 @@
     "muscleUp": "Skeletal muscle 0.1 kg more",
     "scanNote": "Copy them from the result sheet. Readings depend on hydration and the time of day, so only the change between two scans is compared.",
     "tip": "Weigh in after waking up, before eating, for the steadiest number. Ignore day-to-day swings and watch the 7-day average.",
-    "save": "Log {weight} kg"
+    "save": "Log {weight} kg",
+    "daysAgo": "{days, plural, one {Yesterday} other {# days ago}} · {date}",
+    "dayHint": "You logged {weight} kg for this day. Change it and save.",
+    "scanValues": "Body fat {fat}% · Muscle {muscle} kg",
+    "delete": "Delete this weigh-in",
+    "confirmDelete": "Tap again to delete",
+    "far": "That is {difference} kg {way, select, less {below} other {above}} your 7-day average of {average} kg on {date}. Is {weight} right?",
+    "saveFar": "Yes, log {weight} kg"
   },
   "measurements": {
     "heading": "Measurements",
@@ -1304,7 +1311,10 @@
       "compositionFat": "Fat",
       "compositionNote": "Scale readings depend on hydration and the time of measuring, so only two scans are compared, never a daily line.",
       "logToday": "Log today's weight",
-      "editToday": "Change today's weight"
+      "editToday": "Change today's weight",
+      "weighIns": "All weigh-ins",
+      "weighInCount": "{count, plural, one {# day} other {# days}}",
+      "moreWeighIns": "Show earlier ones"
     },
     "gain": {
       "heading": "Is the gain muscle?",

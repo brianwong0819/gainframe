@@ -964,6 +964,21 @@ describe('eating and body weight', () => {
   )
 
   check(
+    ['farFromAverage'],
+    'asks about a mistyped digit on any day, never about a real one',
+    () => {
+      for (const day of weights) {
+        const { localDate, weightKg } = day
+        expect(shared.farFromAverage(weights, day), localDate).toBeNull()
+        for (const slip of [-10, 10]) {
+          const typed = { localDate, weightKg: weightKg + slip }
+          expect(shared.farFromAverage(weights, typed), localDate).not.toBeNull()
+        }
+      }
+    },
+  )
+
+  check(
     ['targetRange', 'journey'],
     'draws one target range on the weight page and since day one, over the last weeks',
     () => {

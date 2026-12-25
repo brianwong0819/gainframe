@@ -307,6 +307,10 @@ export const domainConfig = {
     // man's body fat, and skeletal muscle as a share of body weight (about 45%
     // in InBody results for trained men). The user corrects both from their result sheet.
     scanStart: { bodyFatPct: 15, skeletalMuscleShare: 0.45 },
+    // A new weigh-in this far from the average around it is asked about before
+    // it is saved: 4% (2.6 kg at 64 kg) is beyond a day's swing from food, water
+    // and clothes, and 1% a week is the fastest change a phase aims for.
+    farFromAveragePct: { base: 4, perWeek: 1 },
     // How many weeks before the latest weigh-in the weight chart's target range covers.
     targetRangeWeeks: 4,
     targetRatePct: {

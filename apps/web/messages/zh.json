@@ -1225,7 +1225,14 @@
     "muscleUp": "骨骼肌量加 0.1 公斤",
     "scanNote": "照结果单填。读数受喝水和测量时间影响，只比较两次测量之间的变化。",
     "tip": "每天起床后、吃东西前称，数字最稳。一天的高低不用在意，看 7 日平均。",
-    "save": "记下 {weight} kg"
+    "save": "记下 {weight} kg",
+    "daysAgo": "{days, plural, =1 {昨天} other {# 天前}} · {date}",
+    "dayHint": "这天记的是 {weight} kg，改好再点记下。",
+    "scanValues": "体脂率 {fat}% · 骨骼肌量 {muscle} kg",
+    "delete": "删除这次体重",
+    "confirmDelete": "再点一次删除",
+    "far": "比 {date}的 7 日平均 {average} kg {way, select, less {少} other {多}} {difference} kg，是 {weight} 吗？",
+    "saveFar": "没错，记下 {weight} kg"
   },
   "measurements": {
     "heading": "围度",
@@ -1304,7 +1311,10 @@
       "compositionFat": "脂肪",
       "compositionNote": "体脂秤的读数受喝水和测量时间影响，只比较两次测量，不画每天的曲线。",
       "logToday": "记今天体重",
-      "editToday": "修改今天体重"
+      "editToday": "修改今天体重",
+      "weighIns": "每次称重",
+      "weighInCount": "{count} 天",
+      "moreWeighIns": "看更早的"
     },
     "gain": {
       "heading": "涨的是不是肌肉",

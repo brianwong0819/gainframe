@@ -7,16 +7,6 @@ import { Button } from '@/ui/button'
 
 import { WeighInSheet } from './weigh-in-sheet'
 
-// The latest scan's figures, which the sheet's optional fields start from.
-function lastScanOf(rows: readonly BodyMetric[]) {
-  const row = rows.findLast(
-    (metric) => metric.bodyFatPct !== null && metric.skeletalMuscleKg !== null,
-  )
-  return row?.bodyFatPct == null || row.skeletalMuscleKg === null
-    ? null
-    : { bodyFatPct: row.bodyFatPct, skeletalMuscleKg: row.skeletalMuscleKg }
-}
-
 // The button that opens the weigh-in sheet, on Today's weight card and docked
 // on the weight page. `rows` are the live weigh-ins, oldest first; the sheet
 // is mounted afresh on each opening so it starts from the latest one.
@@ -52,8 +42,7 @@ export function WeighInButton({
           setSheet(({ key }) => ({ open: false, key }))
         }}
         today={today}
-        last={rows.at(-1)}
-        lastScan={lastScanOf(rows)}
+        rows={rows}
       />
     </>
   )
