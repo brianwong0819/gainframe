@@ -9,7 +9,7 @@ Read this file for any UI work, and the file of the area you touch.
 | File | Sections |
 |---|---|
 | This file | Principles, Usability, Tokens, Motion, Navigation (sheets, Today), Page layout, Buttons, Selection controls, Verdict line, Screens defined by the prototype, Learning from great UI, Checklist |
-| [design/workout.md](design/workout.md) | Active workout, sets and plates, rest timer, plans, history, exercise library, Celebrations |
+| [design/workout.md](design/workout.md) | Active workout, sets and plates, rest timer, plans, history, exercise library, what a finished set or workout shows |
 | [design/food.md](design/food.md) | Food logging, photo flow, Today card |
 | [design/progress.md](design/progress.md) | Progress charts, weight and measurements, plateau verdict, strength standing, lighter week, plan advice, muscle map, protein |
 | [design/journey.md](design/journey.md) | Since day one, fun facts, what the app knows about you |
@@ -93,12 +93,13 @@ In CSS the presets are used through four names in `globals.css`, so a component 
 Rules:
 - Animate only `transform` and `opacity` (60 fps on iPhone). The exceptions are ring/line drawing via `stroke-dashoffset` and a small control's colours (`fade-colors`).
 - Every tap that changes something on the page shows the change with one of the names above. Lint rejects durations, easings and spring numbers outside `motion.ts` and Tailwind's `transition`, `duration-*` and `ease-*` classes; `motion.test.ts` checks the stylesheet.
+- Feedback stays on the element that changed, at its own place and size (L-131).
 - What is dragged and let go returns with `std`, also when it ends where it began (`dragSettle` in `motion.ts`, `e2e/motion.spec.ts`, L-130).
 - Every pressable thing uses `<Pressable>` (`src/ui/pressable.tsx`): scale 0.96 on press, `pop` on release. Nothing else on plain buttons.
 - A tap that opens a page has no spring back: the control is at rest at once and the page opens when the screen shows it, two or three frames later (`useOpenPage` in `src/ui/use-open-page.ts`; `<PressableLink>` does this itself, a button that opens a page also takes `opensPage`). iOS keeps a picture of the page being left and shows it during the swipe back, so a control still pressed would look pressed on the way back (L-118; lint-guarded, `e2e/open-page.spec.ts`).
 - The CSS `--ease-*` / `--dur-*` curves are sampled from the spring numbers in `motion.ts`; `src/ui/motion.test.ts` fails if the two drift apart.
 - Number changes roll digit by digit, 28 ms stagger.
-- `prefers-reduced-motion: reduce` → every motion becomes a 200 ms fade; a change of screen never fades (two screens fading overlap their text, L-018); celebrations are off. `<MotionProvider>` (in the root layout) makes Motion skip transform animations, `globals.css` limits CSS transitions to opacity, and `<Pressable>` dims to 0.6 instead of scaling.
+- `prefers-reduced-motion: reduce` → every motion becomes a 200 ms fade; a change of screen never fades (two screens fading overlap their text, L-018). `<MotionProvider>` (in the root layout) makes Motion skip transform animations, `globals.css` limits CSS transitions to opacity, and `<Pressable>` dims to 0.6 instead of scaling.
 
 ## Navigation
 
@@ -159,7 +160,7 @@ Today (energy gauge, today's workout, weight 7-day average with target corridor,
 Claude may — and should — study strong interfaces and effects before building a screen, and bring in what fits. Good places to look: Motion's examples, Radix primitives, Vaul/Sonner (Emil Kowalski), Rauno Freiberg's interaction notes, React Bits, Magic UI, Aceternity UI, Apple's Human Interface Guidelines, Mobbin and the best fitness/finance apps for patterns.
 
 Rules for bringing something in:
-1. **It must fit this file.** Rebuild it with our tokens and the three springs. If it needs a new colour, a fourth celebration tier, a gradient or glow beyond dark mode's one, or would make the app look like the source site, don't use it.
+1. **It must fit this file.** Rebuild it with our tokens and the three springs. If it needs a new colour, particles or anything else drawn over the page, a gradient or glow beyond dark mode's one, or would make the app look like the source site, don't use it.
 2. **Check the licence.** MIT/Apache/ISC code may be adapted; record the source in `docs/design/credits.md` (what, URL, licence). Paid templates, "all rights reserved" code, or anything without a licence: inspiration only — reimplement from scratch, never copy.
 3. **Prefer re-implementing over installing.** A small effect is usually 30–80 lines on top of Motion. A new package still needs bw's OK (CLAUDE.md).
 4. **Stay in the task.** If it belongs to the current task's screen, add it and say so in the PR with a before/after recording. If it belongs elsewhere, put it in STATUS "Follow-ups" with the link.

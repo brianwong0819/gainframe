@@ -4,6 +4,7 @@ import type { WeightUnit, WorkoutSet } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 
 import { Pressable } from '@/ui/pressable'
+import { RecordTag } from '@/ui/record-tag'
 
 import { exerciseName } from '../exercises/library'
 import type { ExerciseInfo } from './exercise-info'
@@ -19,6 +20,7 @@ export function ExerciseRow({
   unit,
   supersetLabel,
   current,
+  record,
   onOpen,
 }: {
   sets: readonly WorkoutSet[]
@@ -28,6 +30,8 @@ export function ExerciseRow({
   supersetLabel: string | null
   // Whether the set panel is on this exercise, while a finished one is open.
   current: boolean
+  // Whether one of its sets is a new record.
+  record: boolean
   onOpen: () => void
 }) {
   const t = useTranslations('workout')
@@ -59,6 +63,7 @@ export function ExerciseRow({
               finished || current ? 'text-accent' : 'text-ink-2'
             }`}
           >
+            {record && <RecordTag>{t('newRecord')}</RecordTag>}
             {finished && (
               <svg
                 viewBox="0 0 24 24"
