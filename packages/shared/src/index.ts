@@ -404,6 +404,7 @@ export {
   stepDistance,
   timedHistory,
   stepLevel,
+  type TimedPoint,
   type TimedSetValues,
   toMeters,
 } from './domain/timed-set.ts'

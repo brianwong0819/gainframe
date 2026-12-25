@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import type { WorkoutSet } from '../schemas/workout.ts'
+import { localDateSchema } from '../schemas/row.ts'
+import type { Workout, WorkoutSet } from '../schemas/workout.ts'
 import {
   clockDigits,
   distanceUnitFor,
@@ -13,6 +14,7 @@ import {
   stepClock,
   stepDistance,
   stepLevel,
+  timedHistory,
   toMeters,
 } from './timed-set.ts'
 
@@ -196,5 +198,42 @@ describe('cardio extras', () => {
     ] as const) {
       expect(parseCardioExtra(field, text)).toBeUndefined()
     }
+  })
+})
+
+describe('timedHistory', () => {
+  const exerciseId = '01960000-0000-7000-8000-000000000001'
+  const workout = (day: number): Workout => ({
+    userId: null,
+    createdAt: '2026-12-01T10:00:00.000Z',
+    updatedAt: '2026-12-01T10:00:00.000Z',
+    deletedAt: null,
+    id: `w${day.toString()}`,
+    startedAt: `2026-12-${day.toString()}T10:00:00.000Z`,
+    endedAt: null,
+    planDayId: null,
+    localDate: localDateSchema.parse(`2026-12-${day.toString()}`),
+    note: null,
+    restStartedAt: null,
+    restEndsAt: null,
+  })
+  const workouts = [10, 11, 12, 13].map(workout)
+  const held = (day: number, durationS: number) =>
+    set({ workoutId: `w${day.toString()}`, exerciseId, durationS })
+  const sets = [held(10, 30), held(11, 45), held(12, 45), held(13, 50)]
+
+  it('marks a hold longer than every earlier workout, never the first', () => {
+    const points = timedHistory({ exerciseId, logType: 'duration', workouts, sets })
+    expect(points.map(({ workoutId, record }) => [workoutId, record])).toEqual([
+      ['w10', false],
+      ['w11', true],
+      ['w12', false],
+      ['w13', true],
+    ])
+  })
+
+  it('marks no record for cardio', () => {
+    const points = timedHistory({ exerciseId, logType: 'cardio', workouts, sets })
+    expect(points.some(({ record }) => record)).toBe(false)
   })
 })

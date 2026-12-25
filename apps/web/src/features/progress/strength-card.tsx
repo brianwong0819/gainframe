@@ -1,8 +1,8 @@
 'use client'
 
-import { displayWeight, type StrengthPoint } from '@gainframe/shared'
+import { displayWeight, formatClock, type StrengthPoint } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
-import { type ReactNode, useState } from 'react'
+import { Fragment, type ReactNode, useState } from 'react'
 
 import { exerciseName } from '@/features/exercises/library'
 import { useToday } from '@/i18n/use-today'
@@ -11,7 +11,7 @@ import { Chevron } from '@/ui/chevron'
 import { Pressable, PressableLink } from '@/ui/pressable'
 import { Sparkline } from '@/ui/sparkline'
 
-import { type Lift, lifts } from './lifts'
+import { type Lift, lifts, type TimedLift, timedLifts } from './lifts'
 import { at } from './strength-chart'
 import { type StrengthData, useStrengthData } from './use-strength'
 
@@ -34,7 +34,10 @@ export function StrengthCard({ footer }: { footer: ReactNode }) {
   const [expanded, setExpanded] = useState(false)
   const data = useStrengthData()
   if (data === undefined) return null
-  const all = lifts(data, today)
+  const strength = lifts(data, today)
+  const timed = timedLifts(data, today)
+  // Holds and cardio come after the lifts, so they never move one.
+  const all = [...strength, ...timed]
 
   if (all.length === 0) {
     return (
@@ -49,16 +52,28 @@ export function StrengthCard({ footer }: { footer: ReactNode }) {
   }
 
   const shown = expanded ? all : all.slice(0, LISTED)
+  const timedOnly = strength.length === 0
   return (
     <section className="flex flex-col rounded-group bg-surface px-16 pt-16">
       <div className="flex justify-between gap-12 pb-8 text-label text-ink-2">
-        <h2>{t('heading')}</h2>
+        <h2>{t(timedOnly ? 'timedHeading' : 'heading')}</h2>
         <span>{t('changeHeading')}</span>
       </div>
       <ul>
-        {shown.map((lift, index) => (
-          <LiftRow key={lift.entry.id} lift={lift} data={data} added={index >= LISTED} />
-        ))}
+        {shown.map((lift, index) =>
+          'logType' in lift ? (
+            <Fragment key={lift.entry.id}>
+              {!timedOnly && index === strength.length && (
+                <li className="border-t border-line pt-12 text-label text-ink-2">
+                  {t('timedSubheading')}
+                </li>
+              )}
+              <TimedRow lift={lift} data={data} added={index >= LISTED} />
+            </Fragment>
+          ) : (
+            <LiftRow key={lift.entry.id} lift={lift} data={data} added={index >= LISTED} />
+          ),
+        )}
       </ul>
       {all.length > LISTED && !expanded ? (
         <Pressable
@@ -137,6 +152,56 @@ function LiftRow({ lift, data, added }: { lift: Lift; data: StrengthData; added:
           >
             {changeText}
           </span>
+        </span>
+      </PressableLink>
+    </li>
+  )
+}
+
+// A hold by its longest time, a cardio exercise by its time, both in clock text.
+function TimedRow({ lift, data, added }: { lift: TimedLift; data: StrengthData; added: boolean }) {
+  const t = useTranslations('progress.strength')
+  const locale = useLocale()
+  const { entry, logType, points } = lift
+  const latest = points.at(-1)
+  const first = points[0]
+  if (latest === undefined || first === undefined) return null
+  const change = latest.durationS - first.durationS
+  const name = exerciseName(entry, locale)
+  const latestText = formatClock(latest.durationS)
+  const changeText =
+    points.length < 2
+      ? t('onceShort')
+      : `${change > 0 ? '+' : change < 0 ? '−' : '±'}${formatClock(Math.abs(change))}`
+  return (
+    <li className={`border-t border-line ${added ? 'animate-reveal' : ''}`}>
+      <PressableLink
+        href={`/progress/exercise#${entry.id}`}
+        aria-label={t('timedRowLabel', { name, latest: latestText, change: changeText })}
+        className="flex items-center justify-between gap-12 py-12"
+      >
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="line-clamp-2 text-body font-semibold">{name}</span>
+          <span className="text-label text-ink-2">
+            {t(`measure.${logType === 'duration' ? 'hold' : 'time'}`)}
+            {logType === 'duration' && latest.weightKg > 0 && (
+              <span className="num">
+                {' '}
+                · +{displayWeight(latest.weightKg, data.units.get(entry.id) ?? 'kg')}{' '}
+                {data.units.get(entry.id) ?? 'kg'}
+              </span>
+            )}
+          </span>
+        </span>
+        {points.length > 1 && (
+          <Sparkline
+            points={points.map((point) => ({ x: at(point.localDate), y: point.durationS }))}
+            dotClassName={latest.record ? 'fill-accent' : 'fill-ink'}
+          />
+        )}
+        <span className="flex shrink-0 flex-col items-end">
+          <span className="num text-body font-semibold">{latestText}</span>
+          <span className="num text-label text-ink-2">{changeText}</span>
         </span>
       </PressableLink>
     </li>

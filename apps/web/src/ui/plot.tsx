@@ -25,6 +25,15 @@ export function niceDomain(min: number, max: number): [number, number] {
   return [low, low + steps * step]
 }
 
+// As `niceDomain`, for times in seconds: grid lines on round clock values.
+export function clockDomain(min: number, max: number): [number, number] {
+  const step = [5, 15, 30, 60, 300, 600, 900, 1800].find((s) => (max - min) / s <= 3) ?? 3600
+  const low = Math.floor(min / step) * step
+  let steps = Math.max(2, Math.ceil((max - low) / step))
+  if (steps % 2 === 1) steps += 1
+  return [low, low + steps * step]
+}
+
 // The mark on the point being read: its y value and the look of its dot.
 interface ReadingDot {
   value: number

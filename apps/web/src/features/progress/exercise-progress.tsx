@@ -4,6 +4,7 @@ import {
   addDays,
   currentLighterWeek,
   displayWeight,
+  exerciseLogType,
   type LocalDate,
   planSetAdvice,
   type Plateau,
@@ -42,6 +43,7 @@ import { Verdict } from '@/ui/verdict'
 
 import { PlateauCard } from './plateau-card'
 import { StrengthChart, StrengthLegend } from './strength-chart'
+import { TimedProgress } from './timed-progress'
 import { recentSpan, type StrengthData, strengthSpan, useStrengthData } from './use-strength'
 import { PageHeader } from '@/ui/page-header'
 
@@ -100,6 +102,10 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string | null }) 
         <p className="text-body text-ink-2">{t('notFound')}</p>
       </>
     )
+  }
+  const logType = exerciseLogType(entry)
+  if (logType !== 'weight_reps') {
+    return <TimedProgress data={data} entry={entry} logType={logType} />
   }
   const bodyweight = isBodyweight(entry.equipment)
   // A line needs two days; a deleted workout can leave fewer.

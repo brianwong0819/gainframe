@@ -1,6 +1,9 @@
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
+  // The web app's import alias, as its tsconfig declares it.
+  resolve: { alias: { '@': fileURLToPath(new URL('apps/web/src', import.meta.url)) } },
   test: {
     // A negative UTC offset with daylight saving: code that derives a day from a
     // UTC timestamp fails here instead of passing on a UTC+8 machine.

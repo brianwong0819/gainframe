@@ -526,7 +526,8 @@
     "back": "Back",
     "mapLabel": "Muscle map. Primary: {primary}. Secondary: {secondary}.",
     "cues": "Form cues",
-    "progress": "See strength progress"
+    "progress": "See strength progress",
+    "progressTimed": "See progress"
   },
   "customExercise": {
     "edit": "Edit",
@@ -1404,7 +1405,10 @@
         "e1rm": "Estimated 1RM",
         "heaviest": "Heaviest set",
         "reps": "Most reps",
-        "standing": "Percentile"
+        "standing": "Percentile",
+        "hold": "Longest hold",
+        "time": "Time",
+        "distance": "Distance"
       },
       "repsUnit": "reps",
       "onceShort": "Done once",
@@ -1454,7 +1458,15 @@
       },
       "recent": "Recent workouts · best set",
       "record": "PR",
-      "timesUnit": "times"
+      "timesUnit": "times",
+      "timedHeading": "Holds and cardio · each workout",
+      "timedSubheading": "Holds and cardio",
+      "timedRowLabel": "Progress of {name}: {latest}, {change}",
+      "timedChartLabel": "Longest hold of each workout, with records as filled blue points",
+      "cardioChartLabel": "Total of each workout",
+      "longestDistance": "Farthest",
+      "mostTime": "Longest",
+      "recentTotals": "Recent workouts · totals"
     },
     "weekly": {
       "measureLabel": "Measure",
