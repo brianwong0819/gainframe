@@ -25,6 +25,8 @@ The batch planned after M1-28 (nine tasks, M1-30 to M7-28; PRs #439 to #449) is 
 
 Added on 2026-12-25 from a follow-up of M2-13: **M2-14** (built), the import takes the readable records of a file with a bad one.
 
+Added after it: **M7-31 One update card** (bw, 2026-12-25, Sonnet 5.6).
+
 After these, the most useful step is bw's: the walk on the iPhone and the eval runs of [checks.md](checks.md). The eval runs call a paid model (well under US$1 for `pnpm eval:both`), and most follow-ups on the reports, the coach and the prompts wait for their results.
 
 ## M0 Foundation (weeks 1–2)
@@ -153,6 +155,9 @@ Verify (all of M7): someone new to the project understands it and tries it succe
 
   Verify: a unit or e2e check for each; screenshots of the rest sheet at 844×390 and of the changed cards, light and dark; VoiceOver is not available in the cloud, so the accessible names are read from the browser's tree.
   Built 2026-12-24 in PR `m7/30-small-faults`. `--ink-3` and `--short` are a step darker (light) and lighter (dark). On a screen at most 31rem high the rest sheet's ring follows the height and the time takes the title size. Labels that replaced figures now carry them: the protein figure's button, the first card of Progress, the strength and since-day-one rows, a frequent food, a food in the add list and the rest pill. The finish button of the dock still asks for a workout without a plan day, because that sheet is the one place to save it as one. The sample's two short days hold half the protein of lunch and dinner at the same energy; only the coach's picture on `/about` changed.
+- [x] **M7-31 One update card** (bw, 2026-12-25): when the server no longer accepts the installed version and the new release is already downloaded, Today showed both the backup card and "A new version is ready", each with its own update button. The backup card is the one that stays.
+  Verify: e2e: with a waiting release, Today shows one update button, also when the server answers `update_required`.
+  Built 2026-12-25 in PR `m7/31-one-update-card`: `UpdatePrompt` gives way while the backup state is `update`. Verified by `e2e/update-card.spec.ts`.
 
 ## M9 What the app knows about you (after the MVP)
 
