@@ -148,6 +148,9 @@ Verify (all of M7): someone new to the project understands it and tries it succe
 - [x] **M7-35 Every step in its place** (bw, 2026-12-25): walk every flow and look for what is illogical or stands in the wrong place, like the effects removed in M7-34. About 180 steps were filmed frame by frame in Chromium, light and dark, 390×844 and 375×667.
   Verify: `e2e/steps-in-place.spec.ts` passes and each of its tests fails on the build before; the changed steps are filmed again.
   Built 2026-12-25 in PR `m7/35-walk`. Fixed: the digits of a rolling number, the strip under an opening sheet, "bar not set" between two sets, the record of a finished exercise, the exercise's name when the rest ends, the settings button on Today, the "continue" card, both sheets for a past workout, the muscle chips, the day change on Food, the data page, the weight on "Since day one", the coach's header and the back link's label.
+- [x] **M7-36 The AI screens while an answer arrives** (bw, 2026-12-25): the part of "every flow" that M7-35 left out. The coach's streamed answer, its decline and failure, the photo estimate and the text estimate with its question, filmed frame by frame with made-up replies; no model is called.
+  Verify: `e2e/ai-steps.spec.ts` passes and fails on the build before.
+  Built 2026-12-25 in PR `m7/36-ai-steps`. Fixed: the coach's text keeps its place when the answer ends, the photo and the meal types keep theirs when the estimate arrives, the food table loads during the wait, and a saved meal is not counted twice in the line about today.
 
 ## M9 What the app knows about you (after the MVP)
 

@@ -22,8 +22,9 @@ const isKnownTool = (name: string): name is keyof typeof TOOL_LABELS => name in 
 /**
  * One question and its answer ("Coach" in docs/design/coach.md): the question
  * as a quiet heading, the answer as a plain card with the AI tag and the data
- * it was based on, never a chat bubble. While it streams, a line names what
- * the coach is reading; a decline shows the app's own line; a failure says why
+ * it was based on, never a chat bubble. While it streams, a line under it names
+ * what the coach is reading, where the data is named afterwards, so the text
+ * being read does not move when the answer ends (L-136); a decline shows the app's own line; a failure says why
  * and, where asking again can help, offers it.
  */
 export function CoachTurnCard({ turn, onRetry }: { turn: CoachTurn; onRetry: () => void }) {
@@ -37,6 +38,9 @@ export function CoachTurnCard({ turn, onRetry }: { turn: CoachTurn; onRetry: () 
         className="flex flex-col gap-12 rounded-group bg-surface p-16"
         aria-busy={turn.status === 'answering'}
       >
+        {(turn.status === 'answering' || turn.status === 'answered') && turn.answer !== '' && (
+          <p className="text-body whitespace-pre-line text-ink">{turn.answer}</p>
+        )}
         {turn.status === 'answering' && (
           <p role="status" className="flex items-center gap-8 text-label text-ink-2">
             <span
@@ -45,9 +49,6 @@ export function CoachTurnCard({ turn, onRetry }: { turn: CoachTurn; onRetry: () 
             />
             {reading.length === 0 ? t('thinking') : t('reading', { what: reading.at(-1) ?? '' })}
           </p>
-        )}
-        {(turn.status === 'answering' || turn.status === 'answered') && turn.answer !== '' && (
-          <p className="text-body whitespace-pre-line text-ink">{turn.answer}</p>
         )}
         {turn.status === 'answered' && (
           <p className="flex items-baseline justify-between gap-12 text-label text-ink-3">

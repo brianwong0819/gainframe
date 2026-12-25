@@ -123,7 +123,9 @@ export function EstimateConfirm({
   const [oilSauce, setOilSauce] = useState<OilSauce>('usual')
   const [correcting, setCorrecting] = useState<{ index: number; item: ItemToCorrect } | null>(null)
   const [adding, setAdding] = useState(false)
-  const [saving, setSaving] = useState(false)
+  // The day's protein before the save, which the line about today keeps: once
+  // the meal is stored, the day read here counts it too.
+  const [proteinBeforeSave, setProteinBeforeSave] = useState<number | null>(null)
   const [table, setTable] = useState<readonly FoodTableEntry[] | null>(null)
   // The rows and their setter as last rendered, for an estimate that answers
   // after the user changed them.
@@ -151,6 +153,7 @@ export function EstimateConfirm({
     }
   }, [])
 
+  const proteinSoFar = proteinBeforeSave ?? day?.totals.proteinG ?? 0
   const library = foodLibrary(table ?? [], saved ?? [], locale === 'zh' ? 'zh' : 'en')
   const byEntry = new Map(
     library.flatMap((food) => (food.tableId === null ? [] : [[food.tableId, food] as const])),
@@ -248,7 +251,7 @@ export function EstimateConfirm({
   }
 
   const save = async () => {
-    setSaving(true)
+    setProteinBeforeSave(proteinSoFar)
     const now = new Date().toISOString()
     const nowDay = toLocalDate(now, deviceTimeZone())
     await logMeal(db, repositories, {
@@ -268,7 +271,7 @@ export function EstimateConfirm({
     openPage(`/food${dayHash(mealDay < nowDay ? mealDay : null)}`)
   }
 
-  const afterToday = (day?.totals.proteinG ?? 0) + totals.proteinG
+  const afterToday = proteinSoFar + totals.proteinG
   const pastDay = mealDay < today
   const reachesTarget = (targetG: number) =>
     pastDay ? proteinReached(afterToday, targetG) : afterToday >= targetG
@@ -481,7 +484,8 @@ export function EstimateConfirm({
         <Button
           kind="main"
           opensPage
-          disabled={items.length === 0 || saving || refiguring}
+          disabled={items.length === 0 || refiguring}
+          busy={proteinBeforeSave !== null}
           onClick={() => {
             void save()
           }}
