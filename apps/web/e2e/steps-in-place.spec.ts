@@ -174,32 +174,30 @@ async function holdReads(page: Page, table?: string): Promise<() => Promise<void
     })
 }
 
-// The day's cards mount once its meals are read, so their gate starts to wait
-// 300 ms after the screen has; the frequent foods in it never come.
-test('a tab whose reads take too long opens with the cards it has', async ({ page }) => {
-  await loadSample(page)
-  // Not from Today, whose own foods Dexie would give again without a read.
-  await page.goto('/workout')
-  await expect(page.locator('[data-tab-screen]')).toHaveAttribute('data-tab-screen', 'shown')
-  const releaseMeals = await holdReads(page, 'meals')
-  const releaseFoods = await holdReads(page, 'foods')
-  const frames = await eachFrame(
+// The day's cards mount once its meals are read: before the tab stops waiting,
+// or after. The frequent foods among them never come, so their gate would keep
+// them hidden for its own second (L-144).
+for (const mealsAfterMs of [300, 1200])
+  test(`a tab that stopped waiting hides no cards, meals read after ${String(mealsAfterMs)} ms`, async ({
     page,
-    { selector: 'main h1, main a[href^="/food/add"]' },
-    async () => {
+  }) => {
+    await loadSample(page)
+    // Not from Today, whose own foods Dexie would give again without a read.
+    await page.goto('/workout')
+    await expect(page.locator('[data-tab-screen]')).toHaveAttribute('data-tab-screen', 'shown')
+    const releaseMeals = await holdReads(page, 'meals')
+    const releaseFoods = await holdReads(page, 'foods')
+    const hidden = '[data-tab-screen="shown"]:has([data-settled="false"]) h1'
+    const frames = await eachFrame(page, { selector: hidden }, async () => {
       await tab(page, '饮食').click()
-      await page.waitForTimeout(300)
+      await page.waitForTimeout(mealsAfterMs)
       await releaseMeals()
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('饮食')
-    },
-  )
-  await releaseFoods()
-  const opened = frames
-    .map((boxes) => boxes.map(({ text }) => text))
-    .filter(([title]) => title === '饮食')
-  expect(opened.length).toBeGreaterThan(0)
-  expect(opened.filter((texts) => !texts.includes('手动添加'))).toHaveLength(0)
-})
+      await expect(page.getByRole('link', { name: '手动添加' })).toBeVisible()
+    })
+    await releaseFoods()
+    expect(frames.flat()).toHaveLength(0)
+  })
 
 test('a sheet opens at its full height, so its close button stays under a tap', async ({
   page,

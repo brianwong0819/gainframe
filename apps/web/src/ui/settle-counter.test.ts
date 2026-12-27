@@ -72,21 +72,31 @@ describe('createSettleCounter', () => {
     expect(onSettle).not.toHaveBeenCalled()
   })
 
-  it('gives up on a read that never returns, once', async () => {
+  it('gives up once, and says when the late reads are in', async () => {
     const onSettle = vi.fn()
     const counter = createSettleCounter(onSettle)
     const read = counter.pending()
     counter.attach()
-    expect(counter.giveUp()).toBe(true)
+    const onCaughtUp = vi.fn()
+    expect(counter.giveUp(onCaughtUp)).toBe(true)
+    expect(onSettle).toHaveBeenCalledOnce()
+    // One that starts as the first returns is late too.
     read()
+    const second = counter.pending()
     await flush()
-    expect(counter.giveUp()).toBe(false)
+    expect(onCaughtUp).not.toHaveBeenCalled()
+    second()
+    await flush()
+    counter.pending()()
+    await flush()
+    expect(onCaughtUp).toHaveBeenCalledOnce()
+    expect(counter.giveUp(vi.fn())).toBe(false)
     expect(onSettle).toHaveBeenCalledOnce()
   })
 
   it('does not give up on a screen that has settled', () => {
     const counter = createSettleCounter(vi.fn())
     counter.attach()
-    expect(counter.giveUp()).toBe(false)
+    expect(counter.giveUp(vi.fn())).toBe(false)
   })
 })
