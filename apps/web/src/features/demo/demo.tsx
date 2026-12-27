@@ -9,6 +9,7 @@ import { useLiveQuery } from '@/db/use-live-query'
 import { reportError } from '@/diagnostics/report'
 import { localeSchema } from '@/i18n/locale'
 import { deviceTimeZone } from '@/i18n/time-zone'
+import { InstallRow } from '@/features/install/install-entry'
 import { Mark } from '@/pwa/mark-svg'
 import { CloseIcon } from '@/ui/close-icon'
 import { ConfirmButton } from '@/ui/confirm-button'
@@ -106,6 +107,9 @@ export function DemoOffer({ onLoaded }: { onLoaded: () => void }) {
         </Button>
       </div>
       {failed && <p className="text-label text-ink-2">{t('loadFailed')}</p>}
+      <div className="browser-only -mb-12 border-t border-line">
+        <InstallRow />
+      </div>
     </section>
   )
 }

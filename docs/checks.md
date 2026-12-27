@@ -58,6 +58,7 @@ Start a blank workout with two exercises you do not normally train, so your reco
 **9. As a stranger (1 min)**
 - 9a. In a private Safari tab, open the prod URL with `/about`: the clips play as each comes on screen (Low Power Mode may stop them).
 - 9b. 用示例数据试试 opens 今天 filled with the sample.
+- 9c. In the same tab, `/about` → 加到手机桌面: the buttons it names are the ones your Safari shows. In the installed app, 设置 has no such row. (M7-40)
 
 ## Part 2: as you use the app (nothing to look for)
 

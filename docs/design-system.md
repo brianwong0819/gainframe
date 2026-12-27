@@ -15,7 +15,7 @@ Read this file for any UI work, and the file of the area you touch.
 | [design/journey.md](design/journey.md) | Since day one, fun facts, what the app knows about you |
 | [design/coach.md](design/coach.md) | Coach |
 | [design/accounts.md](design/accounts.md) | Accounts and backup |
-| [design/device.md](design/device.md) | Wide layout, Screen edges, Device QA, Launch |
+| [design/device.md](design/device.md) | Wide layout, Screen edges, Device QA, Launch, Adding the app to the home screen |
 
 ## Principles
 

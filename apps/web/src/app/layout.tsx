@@ -9,6 +9,7 @@ import { LaunchScreen } from '@/pwa/launch-screen'
 import { ServiceWorker } from '@/pwa/service-worker'
 import { loadThemeColors } from '@/pwa/theme-colors'
 import { release } from '@/release'
+import { SITE_ADDRESS } from '@/site-address'
 import { martianMono } from '@/styles/fonts'
 import { MotionProvider } from '@/ui/motion-provider'
 
@@ -26,8 +27,7 @@ const description = `${en.about.pitch} ${zh.about.pitch}`
 export const metadata: Metadata = {
   title: 'Gainframe',
   description,
-  // The address people are given; it redirects to the host.
-  metadataBase: new URL('https://gainframe.pages.dev'),
+  metadataBase: new URL(SITE_ADDRESS),
   openGraph: {
     type: 'website',
     siteName: 'Gainframe',

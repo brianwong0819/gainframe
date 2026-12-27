@@ -3,6 +3,7 @@
 import './zod-config'
 
 import { reportError } from './diagnostics/report'
+import { installPrompt } from './features/install/install-prompt'
 import { trackHistoryDepth } from './ui/history-depth'
 import { holdTypingLayout } from './ui/hold-typing-layout'
 
@@ -11,6 +12,9 @@ trackHistoryDepth()
 
 // A tap into a docked text field, or from one onto a docked button, lands on it.
 holdTypingLayout()
+
+// Keeps Android's offer to install the app for the button that asks.
+installPrompt.watch(window)
 
 // Errors no error boundary catches: event handlers, timers, failed promises.
 // Registered here so errors during the app's own start-up are recorded too.

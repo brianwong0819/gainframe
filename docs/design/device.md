@@ -27,3 +27,22 @@ Not used: pixel-diff baselines (screens still change every task; revisit after M
 ## Launch
 
 The iOS splash screen shows the mark centred at 42% of the screen width (`src/pwa/mark.ts`). The installed app's static HTML opens on the same mark at the same place (`<LaunchScreen>`), which holds for a moment, lifts with `soft` and dissolves into the page with `dissolve` (the backdrop fades while the mark grows slightly; a spring fades fastest at the start and read as a cut) once the page is interactive, about 1.6 s in all, so the splash continues into the app instead of cutting to it. Under Reduce Motion only the fade remains. Browser tabs never show it.
+
+## Adding the app to the home screen
+
+One sheet, "加到手机桌面 / Add to your phone" (`src/features/install`, M7-40), opened from the last row of the welcome card on an empty Today, from `/about` and from Settings. It shows only what applies to this device, so it stays short:
+
+| Device | What it shows |
+|---|---|
+| iPhone Safari 27 / 26 | Three steps, the first naming where Share is: behind the page menu left of the address (27), or behind "⋯" right of it (26). With the Bottom or Top tab layout Share is in the toolbar, which a page cannot tell, so a hint says so. |
+| Earlier Safari, iPad, Chrome on iOS | The same steps, starting at the Share button |
+| Android | One button when Chrome has offered to install (`beforeinstallprompt`); otherwise three steps |
+| A browser inside another app, or one with menus of its own (Firefox, Edge on iOS) | The address with a copy button, to open in Safari or Chrome. One built on Apple's Safari view looks like Safari to a page, so a hint at the second step covers it. |
+| Computer | That the app is made for phones, with a QR code of the short address |
+
+- The picture above the steps is drawn with our tokens, not filmed: it follows the language and colour scheme, runs through the steps twice and stops, and shows a step when that step is tapped. A recorded or linked video would be long, in one language, and out of date with the next iOS.
+- On iOS the sheet says to add the app before logging, because a home-screen app does not share its storage with Safari ([WebKit bug 181849](https://bugs.webkit.org/show_bug.cgi?id=181849)).
+- Why there is no store version is one folded line at the end. The decision is [ADR-0004](../adr/0004-pwa-over-native.md).
+- The installed app hides every way in with `.browser-only`, in CSS, so nothing moves on hydration.
+- `public/about/phone-qr.svg` holds `SITE_ADDRESS`; draw it again if the address changes.
+- Sources of the steps: Apple's iPhone User Guide, [Turn a website into an app](https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/ios) (iOS 27 and 26), and [Use web apps](https://support.google.com/chrome/answer/9658361) in Google Chrome Help, read 2026-12-27.
