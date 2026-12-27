@@ -88,6 +88,43 @@ test('a report without text shows the figures alone', async ({ page }) => {
   await expect(reportSheet(page).getByTestId('weekly-text')).toHaveCount(0)
 })
 
+// M5-09: the server writes no text for a lighter week, and the line needs no AI access.
+test('a lighter week says its fewer sets were the plan, on Today and among past reports', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(MONDAY)
+  await open(page)
+  const at = MONDAY.toISOString()
+  const row = { userId: 'user', createdAt: at, updatedAt: at, deletedAt: null }
+  await put(page, {
+    lighterWeeks: [
+      { ...row, id: uuidv7(MONDAY.getTime() + 2), startsOn: '2026-11-23', endsOn: '2026-11-29' },
+    ],
+    workouts: [
+      {
+        ...row,
+        id: uuidv7(MONDAY.getTime() + 3),
+        startedAt: '2026-11-25T02:00:00.000Z',
+        endedAt: '2026-11-25T03:00:00.000Z',
+        localDate: '2026-11-25',
+        planDayId: null,
+        note: null,
+        restStartedAt: null,
+        restEndsAt: null,
+      },
+    ],
+  })
+  await seed(page, [
+    stored('2026-11-23', '2026-11-29', false),
+    stored('2026-11-16', '2026-11-22', true),
+  ])
+  await reportRow(page).click()
+  await expect(reportSheet(page).getByText(/^这是轻松周，组数变少是计划好的/)).toBeVisible()
+  await reportSheet(page).getByRole('link', { name: '以前的总结' }).click()
+  await expect(page.getByTestId('lighter-week')).toHaveCount(1)
+  await expect(page.getByTestId('weekly-text')).toHaveCount(1)
+})
+
 test('the next report replaces the last one on Monday', async ({ page }) => {
   await page.clock.setFixedTime(MONDAY)
   await open(page)

@@ -767,6 +767,7 @@ describe('the history', () => {
       'weeklySnapshot',
       'hasActivity',
       'reportFoodStart',
+      'lighterReportWeek',
     ],
     'adds up a week to figures that exist',
     () => {
@@ -800,6 +801,16 @@ describe('the history', () => {
         const { protein_avg: protein, kcal_avg: kcal } = snapshot.facts
         expect([undefined, AWKWARD_FULL_DAY.proteinG]).toContain(protein?.value)
         expect([undefined, AWKWARD_FULL_DAY.kcal]).toContain(kcal?.value)
+      }
+      // The log's lighter week marks the reports of one or two weeks, none it does not touch.
+      const mondays = days.filter((day) => shared.weekDates(day)[0] === day)
+      const lighter = mondays.filter((monday) =>
+        shared.lighterReportWeek(all.lighterWeeks, all.workouts, monday),
+      )
+      expect([1, 2]).toContain(lighter.length)
+      for (const monday of lighter) {
+        const dates = shared.weekDates(monday)
+        expect(dates.some((date) => shared.inLighterWeek(all.lighterWeeks, date))).toBe(true)
       }
       const weeks = shared.weeklyVolume({ ...all, load, today: TODAY })
       expect(shared.averageFullWeeks(weeks, ({ sets }) => sets)).toBeGreaterThan(0)

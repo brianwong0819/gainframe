@@ -450,8 +450,9 @@ export const domainConfig = {
   // within `kcalTolerance` of it (either side when maintaining). The report
   // is written only for a week with a finished workout or a logged meal.
   // The job runs on Mondays at `runsAtUtc`, 08:00 in Malaysia
-  // (infra/modules/scheduler).
-  weeklyReport: { kcalTolerance: 0.05, runsAtUtc: '00:00:00.000Z' },
+  // (infra/modules/scheduler). From `lighterShare` of its workouts in a lighter
+  // week, the fewer sets were the plan, so the report says that in a fixed line.
+  weeklyReport: { kcalTolerance: 0.05, lighterShare: 0.5, runsAtUtc: '00:00:00.000Z' },
   // "Since day one" (M7-09, docs/design/journey.md). Day one is the first
   // finished workout; weigh-ins up to `weighInLeadDays` before it count as its
   // weight. The first week is compared with the last seven days only once

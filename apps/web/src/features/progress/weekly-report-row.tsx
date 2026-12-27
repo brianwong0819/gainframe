@@ -1,11 +1,12 @@
 'use client'
 
-import { type LocalDate, reportWeekStart, type WeeklySummaryRow } from '@gainframe/shared'
+import { type LocalDate, reportWeekStart } from '@gainframe/shared'
 import { useTranslations } from 'next-intl'
 import { useCallback, useState } from 'react'
 
 import { db } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
+import { type StoredReport, weeklyReports } from '@/db/weekly-reports'
 import { ButtonLink } from '@/ui/button'
 import { cardRowClass, CardRowContent } from '@/ui/card-row'
 import { Pressable } from '@/ui/pressable'
@@ -17,16 +18,8 @@ import { useOnTargetDays, useReportSpan, useSignedKg, WeeklyReportBody } from '.
 // job has run for this device's account.
 function useWeeklyReport(today: LocalDate) {
   const read = useCallback(
-    async (): Promise<WeeklySummaryRow | null> =>
-      (
-        await db.weeklySummaries
-          .where('weekStart')
-          .equals(reportWeekStart(today))
-          .filter((row) => row.deletedAt === null)
-          .toArray()
-      )
-        .toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-        .at(0) ?? null,
+    async (): Promise<StoredReport | null> =>
+      (await weeklyReports(db)).find(({ row }) => row.weekStart === reportWeekStart(today)) ?? null,
     [today],
   )
   return useLiveQuery(read)
@@ -47,8 +40,9 @@ export function WeeklyReportRow({ today }: { today: LocalDate }) {
   const stored = useWeeklyReport(today)
   if (stored === undefined || stored === null) return null
 
-  const { facts } = stored.snapshot
-  const days = onTargetDays(stored.snapshot)
+  const { snapshot } = stored.row
+  const { facts } = snapshot
+  const days = onTargetDays(snapshot)
   const weightChange = facts.weight_change
   const hint = [
     t('rowWorkouts', { count: facts.workouts?.value ?? 0 }),
@@ -78,8 +72,8 @@ export function WeeklyReportRow({ today }: { today: LocalDate }) {
         title={t('title')}
         closeLabel={t('close')}
       >
-        <p className="text-label text-ink-2">{span(stored.snapshot)}</p>
-        <WeeklyReportBody row={stored} />
+        <p className="text-label text-ink-2">{span(snapshot)}</p>
+        <WeeklyReportBody row={stored.row} lighter={stored.lighter} />
         <ButtonLink kind="second" href="/progress/reports">
           {t('past')}
         </ButtonLink>
