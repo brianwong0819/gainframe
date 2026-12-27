@@ -34,7 +34,7 @@ _Newest first._
 - **Root cause:** the limit of 600 characters counted references as written. A full English summary holds about 16, whose names alone take about 250 characters, while the prompt named no limit (the same gap as L-075). The prompt's own examples wrote `{logged_days} logged days`, and it listed facts as "workouts: 4 workouts", so the model could not see the words a reference becomes. It also promised spacing in zh that the app never added. That the length was the cause is worked out from the texts: neither the log nor the report held the reason.
 - **Fix:** PR "Let the weekly report read well and fit its limits": limits of 1,200 and 400 characters (plateau analysis 800 and 400; sync version 24), weekly prompt v2, and `fillFacts` leaves out a unit the sentence already says and adds the zh spacing.
 - **Prevention:** a test takes an English summary with 16 references; `fillFacts` has tests for the repeats seen; the eval checks the text as the user reads it, and shows what the schema refused with the reply itself. Rule in "Prompts" in `docs/ai.md`: a limit on text with references leaves room for their names.
-- **Status:** guarded; the prompt is proven by the next `pnpm eval:summary`
+- **Status:** guarded; the third run, with prompt v2, passed 26 of 27, all valid on the first try
 
 ### L-141 · 2026-12-27 · ui · Every tab switch flashed an empty screen
 - **What happened:** bw found that switching tabs flashes on the iPhone. The 60 fps recording showed, on each of the ten switches, 1 to 5 frames (17 to 83 ms) with the new title and nothing under it.
@@ -55,7 +55,7 @@ _Newest first._
 - **Root cause:** the limit of 2,048 tokens was chosen without a real call, and it covers the thinking as well as a text in two languages. L-075 had found the same for photo estimates, but only that feature was raised. Nobody could notice: the job logged the lost text as `warn`, and the eval report said only "invalid".
 - **Fix:** PR "Give the weekly report and plateau analysis room to finish": 8,192 tokens and 60 s an attempt for both.
 - **Prevention:** a report or analysis that ends without text is now an `error` line, which raises the alarm email (tests in `weekly.int.test.ts` and `plateau.int.test.ts`); the eval report names the stop reason and the most output tokens; "Models and cost" in `docs/ai.md` says how a limit is set. The proof is the next eval run by bw.
-- **Status:** guarded for a silent failure; open until `pnpm eval:summary` passes
+- **Status:** guarded; no reply was cut off in the two runs after the fix
 
 ### L-138 · 2026-12-27 · ci · A page test passed or failed by the hour it ran
 - **What happened:** CI failed on PR #479, which does not touch meals: `e2e/move-meal.spec.ts` read 03:29 on a moved meal where it expected 13:00.

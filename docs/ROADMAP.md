@@ -95,8 +95,8 @@ Checked against the code at the M4 retro (2026-12-03). Three gaps apply to every
 - **AI allow-list.** Scheduled jobs run without a JWT, so `cognito:groups` is not available (`apps/api/src/auth.ts`). A job that calls a model reads the members of the Cognito group `ai` (`ListUsersInGroup`) and calls it for them only; everyone else gets the rule-based result without AI text (M3-13, bw's rule of 2026-11-24).
 - **Scheduler.** `infra/modules/scheduler` does not exist yet; the first job at a time of day (M5-03's nudge push) adds it, with the scheduler role that invokes the jobs function, and M5-06 adds the weekly schedule to it. The rest alarm (M5-02) does not use it: one-time schedules fire within a minute of their time ([ADR-0011](adr/0011-rest-alarm-job.md)).
 
-- [ ] **M5-07 Report eval** (built 2026-12-05 in PR `m5/07-report-eval` and tested with the fake provider; ticked after the first real run on bw's computer, which needs the Anthropic key from SSM; the first run, 2026-12-27, passed 0 of 27 because replies were cut off, L-139, and the second 4 of 27, L-142, so it is ticked after the next one): fixed snapshots; every reference in generated text resolves to a snapshot field and no number appears outside one.
-  Verify: `pnpm eval:summary` passes.
+- [x] **M5-07 Report eval** (built 2026-12-05 in PR `m5/07-report-eval`; three real runs on 2026-12-27 passed 0 of 27, L-139, then 4 of 27, L-142, then 26 of 27 with weekly prompt v2): fixed snapshots; every reference in generated text resolves to a snapshot field and no number appears outside one.
+  Verify: `pnpm eval:summary` passes. Accepted at 26 of 27: every reply was valid on the first try, and the one failure is an English text that calls the back volume low without giving its number of sets.
 
 ## M6 AI coach (weeks 15–16, MVP complete)
 
@@ -129,7 +129,7 @@ Finished tasks (32): [archive/roadmap.md](archive/roadmap.md).
 Done when: a stranger understands the project and tries it within 5 minutes.
 
 Checked against the code at the M6 retro (2026-12-10). Open points for bw to settle before the task they name:
-- **Eval results (M7-03).** The README quotes AI eval results; `eval:vision` (M3-08) and `eval:summary` (M5-07) have not passed a real run yet (STATUS "Blocked on bw"). Those runs come before M7-03.
+- **Eval results (M7-03).** The README quotes AI eval results; `eval:vision` (M3-08) has not passed a real run yet (STATUS "Blocked on bw"), and that run comes before M7-03. `eval:summary` (M5-07) passed 26 of 27 on 2026-12-27.
 - **Sign-in in e2e (M7-05).** Sign-in goes through Cognito's hosted pages, which CI cannot reach; e2e sets tokens with `signInAs` (`e2e/seed.ts`). M7-05 covers sync with the API running against CI's Postgres (two browser contexts, one user), and the real sign-in stays an iPhone check.
 - **Security scan (M7-06).** The cloud container cannot reach dev (the egress proxy blocks it), and a GitHub Actions run would publish the findings in the public log, so Strix runs on bw's computer (WSL2, a model key at about USD 0.5 to 2 a quick scan; `docs/security.md`).
 
