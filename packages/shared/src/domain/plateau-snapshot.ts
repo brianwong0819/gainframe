@@ -149,15 +149,60 @@ const UNIT_WORDS: Record<Locale, Record<FactUnit, (value: number) => string>> = 
 
 const SIGNED: ReadonlySet<FactUnit> = new Set(['kcalDelta', 'kgDelta', 'pctDelta'])
 
-/** A fact as the analysis shows it: "70 kg", "3.5 组", "+0.2 kg". */
-function formatFact({ value, unit }: Fact, locale: Locale): string {
-  const sign = SIGNED.has(unit) && value > 0 ? '+' : ''
-  return `${sign}${String(value)}${UNIT_WORDS[locale][unit](value)}`
+// Units written as a word in en, not as a symbol.
+const EN_NOUNS: ReadonlySet<FactUnit> = new Set([
+  'reps',
+  'sets',
+  'weeks',
+  'workouts',
+  'days',
+  'records',
+])
+
+// The noun after a zh measure word: "次训练" is 次 and 训练.
+const ZH_NOUNS: Partial<Record<FactUnit, string>> = { workouts: '训练', records: '纪录' }
+
+// How a zh text may write out a unit the app shows as a symbol.
+const ZH_SYMBOLS: Partial<Record<FactUnit, string>> = {
+  kg: 'kg|公斤|千克',
+  kgDelta: 'kg|公斤|千克',
+  g: 'g|克',
+}
+
+// "1 workouts", left where the text holds the plural itself.
+const ONE_PLURAL =
+  /(?<![\d.])1 ((?:logged|training|trained|rest) )?(rep|set|week|workout|day|record)s\b/g
+
+/**
+ * The unit to write after a value, without what the words around the
+ * reference already say: a model writes "训练{workouts}", "{sets_done} sets"
+ * or "{trained_days} training days" however it is told not to.
+ */
+function unitInText({ value, unit }: Fact, before: string, after: string, locale: Locale): string {
+  const full = UNIT_WORDS[locale][unit](value)
+  const word = full.trim()
+  if (locale === 'en' && EN_NOUNS.has(unit)) {
+    const plural = value === 1 ? `${word}s?` : word
+    const said = new RegExp(`^\\s+(?:(?:logged|training|trained|rest)\\s+)?${plural}\\b`, 'i')
+    return said.test(after) ? '' : full
+  }
+  if (locale === 'zh' && /\p{Script=Han}/u.test(word)) {
+    const noun = ZH_NOUNS[unit] ?? ''
+    const measure = word.slice(0, word.length - noun.length)
+    const rest = after.trimStart()
+    if (rest.startsWith(measure)) return rest === after ? ' ' : ''
+    const named =
+      noun !== '' && (rest.startsWith(noun) || new RegExp(`${noun}了?\\s*$`).test(before))
+    return named ? ` ${measure}` : full
+  }
+  const names = locale === 'zh' ? (ZH_SYMBOLS[unit] ?? word) : word
+  return new RegExp(`^\\s*(?:${names})(?![a-z])`, 'i').test(after) ? '' : full
 }
 
 /**
- * A text of the analysis with each `{name}` replaced by its fact; null when
- * it refers to a fact the snapshot does not have.
+ * A text of the analysis with each `{name}` replaced by its fact, "70 kg",
+ * "3.5 组" or "+0.2 kg", with zh spacing around the figure; null when it
+ * refers to a fact the snapshot does not have.
  */
 export function fillFacts(
   text: string,
@@ -167,8 +212,16 @@ export function fillFacts(
   const reference = /\{([^{}]*)\}/g
   const names = [...text.matchAll(reference)].map(([, name = '']) => name)
   if (!names.every((name) => Object.hasOwn(facts, name))) return null
-  return text.replace(reference, (match, name: string) => {
+  const filledText = text.replace(reference, (match, name: string, at: number) => {
     const fact = facts[name]
-    return fact === undefined ? match : formatFact(fact, locale)
+    if (fact === undefined) return match
+    const before = text.slice(0, at)
+    const after = text.slice(at + match.length)
+    const sign = SIGNED.has(fact.unit) && fact.value > 0 ? '+' : ''
+    const filled = `${sign}${String(fact.value)}${unitInText(fact, before, after, locale)}`
+    const spaceBefore = /\p{Script=Han}$/u.test(before) ? ' ' : ''
+    const spaceAfter = /[a-z\d%]$/i.test(filled) && /^\p{Script=Han}/u.test(after) ? ' ' : ''
+    return `${spaceBefore}${filled}${spaceAfter}`
   })
+  return locale === 'en' ? filledText.replace(ONE_PLURAL, '1 $1$2') : filledText
 }

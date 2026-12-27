@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-142 · 2026-12-27 · ai · The weekly report's own limits and examples made it fail
+- **What happened:** with room to finish (L-139), the second run of `pnpm eval:summary` passed 4 of 27. 11 runs had no valid reply, on `en.summary` in every line seen, and the texts that passed read "72 sets sets", "7 days logged days" and 训练4 次训练.
+- **Root cause:** the limit of 600 characters counted references as written. A full English summary holds about 16, whose names alone take about 250 characters, while the prompt named no limit (the same gap as L-075). The prompt's own examples wrote `{logged_days} logged days`, and it listed facts as "workouts: 4 workouts", so the model could not see the words a reference becomes. It also promised spacing in zh that the app never added. That the length was the cause is worked out from the texts: neither the log nor the report held the reason.
+- **Fix:** PR "Let the weekly report read well and fit its limits": limits of 1,200 and 400 characters (plateau analysis 800 and 400; sync version 24), weekly prompt v2, and `fillFacts` leaves out a unit the sentence already says and adds the zh spacing.
+- **Prevention:** a test takes an English summary with 16 references; `fillFacts` has tests for the repeats seen; the eval checks the text as the user reads it, and shows what the schema refused with the reply itself. Rule in "Prompts" in `docs/ai.md`: a limit on text with references leaves room for their names.
+- **Status:** guarded; the prompt is proven by the next `pnpm eval:summary`
+
 ### L-141 · 2026-12-27 · ui · Every tab switch flashed an empty screen
 - **What happened:** bw found that switching tabs flashes on the iPhone. The 60 fps recording showed, on each of the ten switches, 1 to 5 frames (17 to 83 ms) with the new title and nothing under it.
 - **Root cause:** Next removes the old page as soon as the new one opens, and the new one shows its cards only after its reads (`SettleGate`). The gate had solved cards that push each other, and its empty frames counted as no layout shift. The walk of M7-35 filmed the tabs too, but its tests asked whether what appears moves, not whether anything is there.

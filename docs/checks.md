@@ -102,7 +102,7 @@ pnpm eval:both --out C:\eval
 
 If something is missing, the command says what and how to fix it before it spends anything. At the end it prints the folder with `summary-report.md` and `coach-report.md`: send both files, also when one did not pass ("exit code 1" then only means that). They hold made-up data only.
 
-The coach eval passed on 2026-12-27; the report eval did not and was fixed (L-139). To run only that one again (at most about $0.12, no Docker needed), use the block above without `pnpm db:up` and end it with:
+The coach eval passed on 2026-12-27; the report eval did not, twice, and was fixed (L-139, L-142). To run only that one again (at most about $0.12, no Docker needed), use the block above without `pnpm db:up` and end it with:
 
 ```powershell
 pnpm eval:summary --out C:\eval\summary-report.md

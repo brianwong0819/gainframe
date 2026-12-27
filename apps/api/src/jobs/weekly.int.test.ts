@@ -238,7 +238,7 @@ describe('weekly job (real Postgres)', () => {
     expect(saved).toMatchObject({
       weekStart: WEEK.from,
       model: 'claude-haiku-5-5',
-      promptVersion: 1,
+      promptVersion: 2,
     })
     const snapshot = weeklySnapshotSchema.parse(saved.snapshot)
     const { sessions, onTargetDays } = await fromDatabase(userId)

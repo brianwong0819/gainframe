@@ -1,8 +1,8 @@
 // What `pnpm eval:summary` checks in a weekly report beyond the reply schema
 // (M5-07). The schema (`weeklyReportReplySchema`) already fails an unknown
 // reference, a stray brace and a digit outside a reference, with one retry;
-// these catch what it lets through: a number written as a word, a unit repeated after a reference,
-// spacing the app adds itself, emoji or markdown, and a report that misses
+// these catch what it lets through: a number written as a word, a unit said
+// twice in the filled text, spacing the app adds itself, emoji or markdown, and a report that misses
 // its week's main point.
 import { type Fact, fillFacts, type Locale, type WeeklyReport } from '@gainframe/shared'
 
@@ -13,47 +13,21 @@ type Part = keyof WeeklyReport[Locale]
 
 // Number words that state a quantity no fact backs. "one" and zh numerals
 // count when a measure word follows them, so "one focus", 一起 and 下一周
-// pass while "one more set" and 三次 fail.
+// pass while "one more set" and 三次 fail. "a few sets" and 几组 name no figure.
 const NUMBER_WORDS: Readonly<Record<Locale, RegExp>> = {
   en: /\bone (?:more|extra|set|rep|day|workout|session|meal|week)|\b(?:zero|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|hundred|twice|half|double)\b/i,
-  zh: /[零二两三四五六七八九十百千万几][次天组个周项克公倍成]|一[次天组个项倍成半]|一半/,
+  zh: /[零二两三四五六七八九十百千万]几?[次天组个周项克公倍成]|一[次天组个项倍成半]|一半/,
 }
 
 // In the focus for the next week 一次 is the article of "a workout" (完成一次完整训练),
 // not a figure. After 多, 再, 加 or 增加 it is an amount, like "one more set".
 const ZH_ARTICLE = /(?<!(?:多|再|加)[^，。；]{0,3})一[次天组个项]/g
 
-// zh measure words that already end a filled fact ("3 次训练", "5 天").
-const ZH_MEASURE = /^\s*(?:次|天|组|个|周|项|公斤|千克|克|kg|g|%)/
-
-// The unit word the app writes after a fact's value: "workouts", "次训练".
-function unitWord(name: string, facts: Readonly<Record<string, Fact>>, locale: Locale): string {
-  const filled = fillFacts(`{${name}}`, facts, locale) ?? ''
-  return filled.replace(/^[+-]?[\d.]+\s*/, '')
-}
-
-const singular = (word: string) => word.toLowerCase().replace(/s$/, '')
-
-function repeatedUnits(
-  text: string,
-  facts: Readonly<Record<string, Fact>>,
-  locale: Locale,
-): string[] {
-  const issues: string[] = []
-  for (const match of text.matchAll(REFERENCE)) {
-    const name = match[1] ?? ''
-    if (!Object.hasOwn(facts, name)) continue
-    const after = text.slice(match.index + match[0].length)
-    const unit = unitWord(name, facts, locale)
-    const repeated =
-      locale === 'zh'
-        ? ZH_MEASURE.test(after) || (unit !== '' && after.trimStart().startsWith(unit))
-        : unit !== '' &&
-          singular(after.trimStart().split(/[\s,.;:]/)[0] ?? '') ===
-            singular(unit.split(' ')[0] ?? '')
-    if (repeated) issues.push(`a unit written after {${name}}`)
-  }
-  return issues
+// A unit or its noun said twice once the figures are filled in, in a way
+// `fillFacts` does not mend: "7 days of logged days", 训练完成 4 次训练.
+const REPEATED: Readonly<Record<Locale, RegExp>> = {
+  en: /\b([a-z]{3,})\s+\1\b|\d (set|day|workout|record)s? (?:[a-z]+ ){0,2}\2s\b/i,
+  zh: /(?<!\d 次)训练[^\d，。；]{0,2}\s?\d+ 次训练|(?<!\d 项)纪录[^\d，。；]{0,2}\s?\d+ 项纪录|\d ([次天组项周])\s?(?:\1|个)/,
 }
 
 function textIssues(
@@ -62,7 +36,8 @@ function textIssues(
   locale: Locale,
   part: Part,
 ): string[] {
-  const issues = repeatedUnits(text, facts, locale)
+  const issues: string[] = []
+  if (REPEATED[locale].test(fillFacts(text, facts, locale) ?? '')) issues.push('a unit said twice')
   const rest = text.replace(REFERENCE, '')
   const counted = locale === 'zh' && part === 'next' ? rest.replace(ZH_ARTICLE, '') : rest
   if (NUMBER_WORDS[locale].test(counted)) issues.push('a number written as a word')

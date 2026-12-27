@@ -90,7 +90,7 @@ export const aiConfig = z
         maxTokens: 8192,
         timeoutMs: 60_000,
         dailyCap: 2,
-        promptVersion: 1,
+        promptVersion: 2,
       },
       // One answer to a question (M6-03), counted once however many tool
       // calls it takes; `timeoutMs` is per model call. The model is chosen

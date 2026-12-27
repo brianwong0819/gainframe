@@ -284,6 +284,39 @@ describe('fillFacts', () => {
     )
   })
 
+  it('leaves out a unit the words around a reference already say', () => {
+    const week = {
+      workouts: { value: 4, unit: 'workouts' as const },
+      sets: { value: 72, unit: 'sets' as const },
+      records: { value: 2, unit: 'records' as const },
+      days: { value: 7, unit: 'days' as const },
+      weight: { value: 60.4, unit: 'kg' as const },
+    }
+    const zh = (text: string) => fillFacts(text, week, 'zh')
+    const en = (text: string) => fillFacts(text, week, 'en')
+    expect(zh('本周训练{workouts}，完成{workouts}。')).toBe('本周训练 4 次，完成 4 次训练。')
+    expect(zh('练了{workouts}次，破纪录{records}，创下{records}。')).toBe(
+      '练了 4 次，破纪录 2 项，创下 2 项纪录。',
+    )
+    expect(zh('体重{weight}，{weight}在{days}天里没变。')).toBe(
+      '体重 60.4 kg，60.4 kg 在 7 天里没变。',
+    )
+    expect(en('{sets} sets over {days} logged days, {days} training days')).toBe(
+      '72 sets over 7 logged days, 7 training days',
+    )
+    expect(zh('体重{weight}公斤，{weight} kg。')).toBe('体重 60.4 公斤，60.4 kg。')
+    const once = {
+      workouts: { value: 1, unit: 'workouts' as const },
+      days: { value: 1, unit: 'days' as const },
+    }
+    expect(
+      fillFacts('{workouts} workouts on {days} training days, {days} logged day', once, 'en'),
+    ).toBe('1 workout on 1 training day, 1 logged day')
+    expect(en('{weight} kg after {workouts}, {sets} set a record')).toBe(
+      '60.4 kg after 4 workouts, 72 sets set a record',
+    )
+  })
+
   it('gives null for a reference the snapshot does not have', () => {
     expect(fillFacts('{weeks_flat} and {best_e1rm}', facts, 'en')).toBeNull()
   })
