@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 
-// A page has loaded once no IndexedDB transaction has been open this long.
+// A page has loaded once no IndexedDB transaction has been open this long and
+// no `SettleGate` still hides its cards.
 const READS_IDLE_MS = 150
 
 /** Counts the page's open IndexedDB transactions; call before opening it. */
@@ -29,6 +30,8 @@ export async function trackReads(page: Page): Promise<void> {
 /**
  * Waits until the page has read its data: every page reads at least the
  * settings, and a list read later is part of what the checks look at (L-077).
+ * On a busy machine a pause between two reads can be longer than the idle time,
+ * while the cards are still hidden, so the gates are asked too (L-143).
  */
 export async function dataLoaded(page: Page): Promise<void> {
   await page.waitForFunction((idleMs) => {
@@ -38,6 +41,7 @@ export async function dataLoaded(page: Page): Promise<void> {
     return (
       layoutReads.seen > 0 &&
       layoutReads.open === 0 &&
+      document.querySelector('[data-settled="false"]') === null &&
       performance.now() - layoutReads.lastEnd > idleMs
     )
   }, READS_IDLE_MS)

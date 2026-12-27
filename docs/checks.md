@@ -16,7 +16,7 @@ Before starting: the prod app opened from the Home Screen icon (if it is not ins
 - 1c. In light mode, go to the Home Screen and come back a few times: is there a flash, and is it white or black?
 
 **2. 今天 (1 min)**
-- 2a. Tap through the three tabs quickly, in light and in dark: the capsule moves smoothly, and the old screen turns into the new one without an empty moment. (M7-38)
+- 2a. Tap through the three tabs quickly, in light and in dark: the capsule moves smoothly, and the old screen turns into the new one without an empty moment. The same when you go back from 设置 or 进度 with 返回, and with a swipe from the left edge. (M7-38, M7-41)
 - 2b. The cards read well with your data: nothing cut off, and the energy, protein and weight figures are right.
 
 **3. 今天 → 设置 (3 min)**

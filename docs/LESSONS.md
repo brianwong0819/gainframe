@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-143 · 2026-12-27 · ci · A test read Today while its cards were still hidden
+- **What happened:** `reachable.spec.ts` failed once on `main` and passed on the retry (issue #485): it found no way to the coach, Progress or the pages below it, all of which start from cards on Today.
+- **Root cause:** `dataLoaded` called a page loaded after 150 ms without an IndexedDB transaction. A busy machine can pause that long between two reads, while `SettleGate` still hides the cards. The run's own timing is not recorded; holding React's work back by 250 ms reproduces the fault in 6 of 6 loads.
+- **Fix:** M7-41, PR `m7/41-back-to-tab`: `dataLoaded` also waits until no gate is closed, which gives 0 of 6 with the same delay.
+- **Prevention:** every spec that waits for a page's data uses `dataLoaded`, so all of them have the check.
+- **Status:** guarded
+
 ### L-142 · 2026-12-27 · ai · The weekly report's own limits and examples made it fail
 - **What happened:** with room to finish (L-139), the second run of `pnpm eval:summary` passed 4 of 27. 11 runs had no valid reply, on `en.summary` in every line seen, and the texts that passed read "72 sets sets", "7 days logged days" and 训练4 次训练.
 - **Root cause:** the limit of 600 characters counted references as written. A full English summary holds about 16, whose names alone take about 250 characters, while the prompt named no limit (the same gap as L-075). The prompt's own examples wrote `{logged_days} logged days`, and it listed facts as "workouts: 4 workouts", so the model could not see the words a reference becomes. It also promised spacing in zh that the app never added. That the length was the cause is worked out from the texts: neither the log nor the report held the reason.

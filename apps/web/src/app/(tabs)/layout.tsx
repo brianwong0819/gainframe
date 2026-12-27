@@ -13,8 +13,7 @@ import { TabScreens } from './tab-screens'
 export default function TabsLayout({ children }: { children: ReactNode }) {
   return (
     <div className="tab-content">
-      <TabScreens />
-      {children}
+      <TabScreens>{children}</TabScreens>
       <ResumeOnLaunch />
       <ScreenOnDuringWorkout />
       <BackupOnLaunch />
