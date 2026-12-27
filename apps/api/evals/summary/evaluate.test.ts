@@ -44,23 +44,25 @@ describe('evaluateSummary', () => {
     expect(runs[0]?.costUsd).toBeGreaterThan(0)
 
     const report = summaryReport(runs, [first])
-    expect(report).toContain('| claude-haiku-5-5 · weekly v1 | 2 | 50 % | 50 % | 100 % |')
+    expect(report).toContain(
+      '| claude-haiku-5-5 · weekly v1 | 2 | 50 % | 50 % | 100 % | $0.0000 | 40 |',
+    )
     expect(report).toContain(`- ${first.id} (claude-haiku-5-5, v1): zh.summary: a number`)
     expect(report).toContain('- zh: 你练了4 次训练。 下周保持。')
     expect(report).toContain('- en: You trained 4 workouts. Keep it up next week.')
   })
 
-  it('reports a call without a valid reply as a failed run', async () => {
+  it('reports a call without a valid reply as a failed run, with its stop reason', async () => {
     const runs = await evaluateSummary({
       cases: [first],
-      provider: fakeProvider([reply('{}', 'refusal')]),
+      provider: fakeProvider([reply('{"zh":', 'max_tokens')]),
       models: ['claude-haiku-5-5'],
       promptVersions: [1],
       runs: 1,
       log,
     })
     expect(runs.map((run) => [run.outcome, run.issues, run.sameFacts])).toEqual([
-      ['refused', ['no valid reply (refused)'], null],
+      ['invalid', ['no valid reply (invalid, stop reason max_tokens)'], null],
     ])
   })
 })

@@ -29,12 +29,19 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
-### L-139 · 2026-12-27 · pwa · A lost connection was recorded as an error
+### L-140 · 2026-12-27 · pwa · A lost connection was recorded as an error
 - **What happened:** bw switched airplane mode during the check walk and Diagnostics listed `api /` "Load failed".
 - **Root cause:** a failed `fetch` counted as expected only when `navigator.onLine` was false, and Safari can still report true when a request is lost on the way.
 - **Fix:** M7-39.
 - **Prevention:** the request itself raises `ConnectionError` (`apps/web/src/api/connection-error.ts`), which `reportError` leaves out; unit tests cover a lost request while the device reports being online.
 - **Status:** guarded
+
+### L-139 · 2026-12-27 · ai · The weekly report was cut off before it was written
+- **What happened:** the first real run of `pnpm eval:summary` passed none of 27 runs. 26 got no valid reply, nearly all of them stopped at `max_tokens`, so the Monday report in prod has very likely had figures but no text since M5-06. The plateau analysis has the same limits and the same kind of reply, so it is likely affected too.
+- **Root cause:** the limit of 2,048 tokens was chosen without a real call, and it covers the thinking as well as a text in two languages. L-075 had found the same for photo estimates, but only that feature was raised. Nobody could notice: the job logged the lost text as `warn`, and the eval report said only "invalid".
+- **Fix:** PR "Give the weekly report and plateau analysis room to finish": 8,192 tokens and 60 s an attempt for both.
+- **Prevention:** a report or analysis that ends without text is now an `error` line, which raises the alarm email (tests in `weekly.int.test.ts` and `plateau.int.test.ts`); the eval report names the stop reason and the most output tokens; "Models and cost" in `docs/ai.md` says how a limit is set. The proof is the next eval run by bw.
+- **Status:** guarded for a silent failure; open until `pnpm eval:summary` passes
 
 ### L-138 · 2026-12-27 · ci · A page test passed or failed by the hour it ran
 - **What happened:** CI failed on PR #479, which does not touch meals: `e2e/move-meal.spec.ts` read 03:29 on a moved meal where it expected 13:00.
