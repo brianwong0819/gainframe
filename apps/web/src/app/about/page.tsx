@@ -17,8 +17,6 @@ import { RollingNumber } from '@/ui/rolling-number'
 // sample button again at the end. It lives outside the tabs, because `/` is
 // Today and the installed app opens there (L-017).
 
-const REPOSITORY = 'https://github.com/brianwong0819/gainframe'
-
 // The sample user's figures on "Since day one" (M7-09), the same on any day
 // the sample is loaded; e2e/about.spec.ts checks them against that page.
 const STATS = [
@@ -136,14 +134,6 @@ export default function AboutPage() {
         <h2 className="text-title whitespace-pre-line">{t('endTitle')}</h2>
         <DemoTry />
         <p className="text-label text-ink-2">{t('endTags')}</p>
-        <a
-          href={REPOSITORY}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="tap-area self-start py-12 text-label text-ink-2 underline"
-        >
-          {t('source')}
-        </a>
       </Reveal>
     </main>
   )
