@@ -7,12 +7,14 @@ import {
   dailyProteinG,
   dailyWeights,
   exerciseMuscles,
-  type FoodDay,
   fillFacts,
   type LocalDate,
   loadRules,
+  mainMealCount,
   type Meal,
+  type MealDay,
   type MealItem,
+  type NutritionTotals,
   PLAN_TEMPLATES,
   type Plan,
   type PlanDay,
@@ -21,6 +23,7 @@ import {
   plateauSnapshot,
   plateauVerdict,
   type Profile,
+  reportFoodStart,
   reportWeekStart,
   SAMPLE_MENU,
   SAMPLE_COACH_TURN,
@@ -413,15 +416,17 @@ export function demoData({
 
   // The AI examples, from the same snapshots the server jobs compute.
   const weights = dailyWeights(bodyMetrics)
-  const foodDays = (from: LocalDate, to: LocalDate): FoodDay[] => {
-    const days: FoodDay[] = []
+  const foodDays = (from: LocalDate, to: LocalDate): (NutritionTotals & MealDay)[] => {
+    const days: (NutritionTotals & MealDay)[] = []
     for (let date = from; date <= to; date = addDays(date, 1)) {
-      const ids = new Set(meals.filter((meal) => meal.localDate === date).map(({ id }) => id))
+      const eaten = meals.filter((meal) => meal.localDate === date)
+      const ids = new Set(eaten.map(({ id }) => id))
       const items = mealItems.filter((item) => ids.has(item.mealId))
       days.push({
         proteinG: items.reduce((sum, item) => sum + item.proteinG, 0),
         kcal: items.reduce((sum, item) => sum + item.kcal, 0),
         meals: ids.size,
+        mainMeals: mainMealCount(eaten.map(({ mealType }) => mealType)),
       })
     }
     return days
@@ -461,7 +466,7 @@ export function demoData({
       sets: workoutSets,
       muscles: log.muscles,
       weights,
-      foodDays: foodDays(weekStart, weekEnd),
+      foodDays: foodDays(reportFoodStart(weekStart), weekEnd),
       targets: targetsOn(weekEnd),
       phase: profile.phase,
     })

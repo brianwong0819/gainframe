@@ -60,12 +60,19 @@ export interface IntakeCheck<Day> {
   leftOut: Day[]
 }
 
-/** What the protein card and page say about a span of days (M9-13). */
+/**
+ * What the protein card and page say about a span of days (M9-13), and the
+ * weekly report and plateau analysis about theirs (M5-09). `habitDays` are the
+ * logged days that tell which of `days` are full, for a span too short to show
+ * how many meals are usual; they include `days` themselves.
+ */
 export function intakeCheck<Day extends NutritionTotals & MealDay>(
   days: readonly Day[],
   targets: { proteinG: number; kcal: number },
+  habitDays: readonly Day[] = days,
 ): IntakeCheck<Day> {
-  const { full } = fullDays(days)
+  const habitual = new Set(fullDays(habitDays).full)
+  const full = days.filter((day) => habitual.has(day))
   const partial = days.filter((day) => day.meals > 0 && !full.includes(day))
   const leftOut = partial.filter((day) => !proteinMet(day, targets.proteinG))
   const check = foodCheck(full, targets)
@@ -76,4 +83,16 @@ export function intakeCheck<Day extends NutritionTotals & MealDay>(
     proteinDays: full.length + metInPart,
     leftOut,
   }
+}
+
+/** Targets for a user who set none: no day is known to meet them. */
+export const NO_TARGETS = { proteinG: Infinity, kcal: 0 }
+
+/**
+ * The `logged_days` fact: the days a text may judge eating by. The prompts call
+ * a log with few of them too thin to judge. When no day can be judged it is
+ * every logged day, so that a text does not say nothing was logged.
+ */
+export function loggedDaysFact<Day>({ proteinDays, leftOut }: IntakeCheck<Day>): number {
+  return proteinDays > 0 ? proteinDays : leftOut.length
 }

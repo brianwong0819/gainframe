@@ -5,11 +5,11 @@ import { localDateSchema } from '../schemas/row.ts'
 import { weeklyReportReplySchema, weeklySnapshotSchema } from '../schemas/weekly-summary.ts'
 import type { Workout, WorkoutExercise, WorkoutSet } from '../schemas/workout.ts'
 import type { DailyWeight } from './body-weight.ts'
+import { intakeCheck } from './food-check.ts'
 import { exerciseMuscles } from './muscle-volume.ts'
 import { addDays } from './nutrition.ts'
 import { fillFacts } from './plateau-snapshot.ts'
 import {
-  type FoodDay,
   hasActivity,
   onTargetDay,
   reportDate,
@@ -119,8 +119,13 @@ const log = training([
   ['2026-11-27', [...benchSets(60, 2), [squat.id, 80, 6]]],
 ])
 
-const fed = (proteinG: number, kcal: number): FoodDay => ({ proteinG, kcal, meals: 3 })
-const unlogged: FoodDay = { proteinG: 0, kcal: 0, meals: 0 }
+const fed = (proteinG: number, kcal: number, mainMeals = 3) => ({
+  proteinG,
+  kcal,
+  meals: mainMeals,
+  mainMeals,
+})
+const unlogged = fed(0, 0, 0)
 const targets = { proteinG: 120, kcal: 2800 }
 // Monday to Sunday: trained Monday, Wednesday and Friday.
 const foodDays = [
@@ -228,6 +233,58 @@ describe('weeklySnapshot', () => {
     expect(facts.on_target_days).toBeUndefined()
     expect(facts.protein_target).toBeUndefined()
     expect(facts.trained_days_protein_met).toBeUndefined()
+  })
+
+  // Five days logged in full, two with lunch alone (Tuesday, and Friday, a training day).
+  const lunch = fed(40, 700, 1)
+  const full = fed(125, 2850)
+  const halfLogged = [full, lunch, full, full, lunch, full, full]
+
+  it('judges a week with half-logged days as the protein card does', () => {
+    const { facts } = snapshotOf({ foodDays: halfLogged })
+    const card = intakeCheck(halfLogged, targets)
+    expect(card.full).toMatchObject({ averageProteinG: 125, kcalVsTarget: 50 })
+    expect(facts.protein_avg?.value).toBe(card.full.averageProteinG)
+    expect(facts.kcal_vs_target?.value).toBe(card.full.kcalVsTarget)
+    expect(facts.kcal_avg?.value).toBe(2850)
+    expect(facts.protein_days_met?.value).toBe(card.proteinMetDays)
+    expect(facts.logged_days?.value).toBe(card.proteinDays)
+    expect(facts.on_target_days?.value).toBe(5)
+    // Friday's dinner is unknown, so nothing is said about the training days.
+    expect(facts.trained_days_protein_met).toBeUndefined()
+    expect(snapshotOf({ foodDays: halfLogged, targets: null }).facts).toMatchObject({
+      logged_days: { value: 5 },
+      kcal_avg: { value: 2850 },
+    })
+  })
+
+  it('counts a half-logged day that met the protein target, outside the averages', () => {
+    const shake = fed(130, 1200, 1)
+    const { facts } = snapshotOf({ foodDays: [shake, full, full, full, full, full, full] })
+    expect(facts.logged_days?.value).toBe(7)
+    expect(facts.protein_days_met?.value).toBe(7)
+    expect(facts.trained_days_protein_met?.value).toBe(3)
+    expect(facts.kcal_vs_target?.value).toBe(50)
+  })
+
+  it('says food was logged, and nothing about eating, when no day is full', () => {
+    const { facts } = snapshotOf({
+      foodDays: [lunch, lunch, ...Array<typeof lunch>(5).fill(unlogged)],
+    })
+    expect(facts.logged_days?.value).toBe(2)
+    for (const name of ['protein_avg', 'kcal_avg', 'kcal_vs_target', 'on_target_days']) {
+      expect(facts[name], name).toBeUndefined()
+    }
+  })
+
+  it('reads how many meals are usual from the weeks before', () => {
+    const twoMeals = fed(80, 1900, 2)
+    const week = Array.from({ length: 7 }, () => ({ ...twoMeals }))
+    expect(snapshotOf({ foodDays: week }).facts.kcal_avg?.value).toBe(1900)
+    const before = Array.from({ length: 21 }, () => ({ ...full }))
+    const { facts } = snapshotOf({ foodDays: [...before, ...week] })
+    expect(facts.kcal_avg).toBeUndefined()
+    expect(facts.logged_days?.value).toBe(7)
   })
 
   it('compares the week’s average weight with the week before', () => {

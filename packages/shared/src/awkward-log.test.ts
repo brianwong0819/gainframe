@@ -760,7 +760,14 @@ describe('the history', () => {
   )
 
   check(
-    ['summarizeWeek', 'totalWorkouts', 'averageFullWeeks', 'weeklySnapshot', 'hasActivity'],
+    [
+      'summarizeWeek',
+      'totalWorkouts',
+      'averageFullWeeks',
+      'weeklySnapshot',
+      'hasActivity',
+      'reportFoodStart',
+    ],
     'adds up a week to figures that exist',
     () => {
       for (const day of days.filter((_, n) => n % 7 === 0)) {
@@ -769,13 +776,18 @@ describe('the history', () => {
         const own = all.workouts.filter(({ localDate }) => week.dates.includes(localDate))
         expect(week.workouts).toBe(own.length)
         const byDay = new Map(foodDaysOf(all).map((food) => [food.localDate, food]))
+        const foodStart = shared.reportFoodStart(weekStart)
         const snapshot = shared.weeklySnapshot({
           ...all,
           weekStart,
           entries,
           muscles,
           weights: shared.dailyWeights(all.weighIns),
-          foodDays: week.dates.map((date) => byDay.get(date) ?? { meals: 0, proteinG: 0, kcal: 0 }),
+          foodDays: Array.from(
+            { length: daysBetween(foodStart, week.dates.at(-1) ?? day) + 1 },
+            (_, n) =>
+              byDay.get(addDays(foodStart, n)) ?? { meals: 0, mainMeals: 0, proteinG: 0, kcal: 0 },
+          ),
           targets: { proteinG: 130, kcal: 2900 },
           phase: 'bulk',
         })
@@ -784,6 +796,10 @@ describe('the history', () => {
         )
         for (const { value } of Object.values(snapshot.facts))
           expect(value).toSatisfy(Number.isFinite)
+        // No partly logged day in the averages.
+        const { protein_avg: protein, kcal_avg: kcal } = snapshot.facts
+        expect([undefined, AWKWARD_FULL_DAY.proteinG]).toContain(protein?.value)
+        expect([undefined, AWKWARD_FULL_DAY.kcal]).toContain(kcal?.value)
       }
       const weeks = shared.weeklyVolume({ ...all, load, today: TODAY })
       expect(shared.averageFullWeeks(weeks, ({ sets }) => sets)).toBeGreaterThan(0)

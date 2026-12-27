@@ -457,7 +457,8 @@ export const domainConfig = {
   // weight. The first week is compared with the last seven days only once
   // they no longer overlap (`compareMinDays`); the `foodHabitDays` days around
   // each tell which of its days were fully logged (`fullDays`), since one week
-  // is too short to show how many meals are usual. The strength section lists up
+  // is too short to show how many meals are usual; the weekly report reads as
+  // many days up to its Sunday (`reportFoodStart`). The strength section lists up
   // to `lifts` exercises with at least `liftMinWorkouts` workouts. A week
   // continues the streak with at least `streakWorkouts` workouts (three full
   // body sessions a week is the usual beginner frequency).

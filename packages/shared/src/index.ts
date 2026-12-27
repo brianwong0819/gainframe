@@ -177,7 +177,7 @@ export {
   proteinMet,
   proteinReached,
 } from './domain/food-check.ts'
-export { fullDays, mainMealCount } from './domain/full-days.ts'
+export { fullDays, mainMealCount, type MealDay } from './domain/full-days.ts'
 export {
   type EnergyBalance,
   energyBalance,
@@ -333,6 +333,7 @@ export {
   hasActivity,
   onTargetDay,
   reportDate,
+  reportFoodStart,
   reportWeekStart,
   weeklySnapshot,
 } from './domain/weekly-snapshot.ts'

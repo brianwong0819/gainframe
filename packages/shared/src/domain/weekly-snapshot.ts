@@ -5,7 +5,8 @@ import type { LocalDate } from '../schemas/row.ts'
 import type { WeeklySnapshot } from '../schemas/weekly-summary.ts'
 import type { Workout, WorkoutSet } from '../schemas/workout.ts'
 import { type DailyWeight, targetRate } from './body-weight.ts'
-import { foodCheck, proteinMet } from './food-check.ts'
+import { intakeCheck, loggedDaysFact, NO_TARGETS, proteinMet } from './food-check.ts'
+import type { MealDay } from './full-days.ts'
 import { type ExerciseMuscles, muscleVolume, muscleZone, TRAINED_MUSCLES } from './muscle-volume.ts'
 import { toLocalDate } from './local-date.ts'
 import { addDays, type NutritionTotals } from './nutrition.ts'
@@ -25,6 +26,14 @@ const mean = (values: readonly number[]) =>
 /** The Monday of the last full week before the week `today` falls in. */
 export function reportWeekStart(today: LocalDate): LocalDate {
   return addDays(weekDates(today)[0] ?? today, -7)
+}
+
+/**
+ * The first day whose food the report on the week of `weekStart` reads
+ * (`domainConfig.journey.foodHabitDays`, as "Since day one" judges a week).
+ */
+export function reportFoodStart(weekStart: LocalDate): LocalDate {
+  return addDays(weekStart, 7 - domainConfig.journey.foodHabitDays)
 }
 
 /**
@@ -69,8 +78,10 @@ export function onTargetDay(
  * records and sets per muscle group against the week before, the food log
  * against the targets, protein on the training days, and the body weight
  * against the week before and the phase's target rate. `entries` are the
- * finished workouts as `summarizeHistory` returns them; `foodDays` holds the
- * seven days from `weekStart`; `targets` are null when the user set none.
+ * finished workouts as `summarizeHistory` returns them; `foodDays` holds each
+ * day up to the week's Sunday, from `reportFoodStart`: the week is judged as
+ * the protein card judges it (`intakeCheck`), and the weeks before it show how
+ * many meals are usual. `targets` are null when the user set none.
  */
 export function weeklySnapshot(input: {
   weekStart: LocalDate
@@ -79,7 +90,7 @@ export function weeklySnapshot(input: {
   sets: readonly WorkoutSet[]
   muscles: ExerciseMuscles
   weights: readonly DailyWeight[]
-  foodDays: readonly FoodDay[]
+  foodDays: readonly (FoodDay & MealDay)[]
   targets: { proteinG: number; kcal: number } | null
   phase: Phase | null
 }): WeeklySnapshot {
@@ -121,24 +132,29 @@ export function weeklySnapshot(input: {
   add('zone_target_min', limits.target, 'sets')
   add('zone_high', limits.high, 'sets')
 
-  const zero = { proteinG: 0, kcal: 0 }
-  const check = foodCheck(input.foodDays, targets ?? zero)
-  add('logged_days', check.loggedDays, 'days')
-  if (check.averageProteinG !== null) {
-    add('protein_avg', round(check.averageProteinG, 0), 'g')
-    add('kcal_avg', round(foodCheck(input.foodDays, zero).kcalVsTarget, 0), 'kcal')
+  const weekDays = input.foodDays.slice(-7)
+  const check = intakeCheck(weekDays, targets ?? NO_TARGETS, input.foodDays)
+  const { averageProteinG, kcalVsTarget } = check.full
+  add('logged_days', loggedDaysFact(check), 'days')
+  if (averageProteinG !== null) {
+    add('protein_avg', round(averageProteinG, 0), 'g')
+    add('kcal_avg', round(kcalVsTarget + (targets ?? NO_TARGETS).kcal, 0), 'kcal')
   }
-  if (targets !== null && check.loggedDays > 0) {
-    const days = input.foodDays.map((day, index) => ({ day, date: addDays(weekStart, index) }))
+  if (targets !== null && check.proteinDays > 0) {
     add('protein_target', round(targets.proteinG, 0), 'g')
     add('kcal_target', round(targets.kcal, 0), 'kcal')
-    add('kcal_vs_target', round(check.kcalVsTarget, 0), 'kcalDelta')
+    if (averageProteinG !== null) add('kcal_vs_target', round(kcalVsTarget, 0), 'kcalDelta')
     add('protein_days_met', check.proteinMetDays, 'days')
-    add('on_target_days', days.filter(({ day }) => onTargetDay(day, targets, phase)).length, 'days')
-    const trainedFed = days.filter(
-      ({ day, date }) => week.trained.includes(date) && proteinMet(day, targets.proteinG),
+    const judged = weekDays.filter((day) => !check.leftOut.includes(day))
+    add('on_target_days', judged.filter((day) => onTargetDay(day, targets, phase)).length, 'days')
+    // Set against the days trained, so a partly logged one would read as a miss.
+    const trainedFood = weekDays.filter((_, index) =>
+      week.trained.includes(addDays(weekStart, index)),
     )
-    add('trained_days_protein_met', trainedFed.length, 'days')
+    if (!trainedFood.some((day) => check.leftOut.includes(day))) {
+      const met = trainedFood.filter((day) => proteinMet(day, targets.proteinG))
+      add('trained_days_protein_met', met.length, 'days')
+    }
   }
 
   const weighIns = (from: LocalDate) =>
