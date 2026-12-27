@@ -163,9 +163,9 @@ async function seed() {
     ['2026-11-27', 50, 1400],
   ]
   for (const [localDate, proteinG, kcal] of food) {
-    for (let meal = 0; meal < 2; meal++) {
+    for (const mealType of ['lunch', 'dinner']) {
       const eaten = { ...row(userId), eatenAt: `${localDate}T04:00:00.000Z`, localDate }
-      await db.insert(meals).values({ ...eaten, mealType: 'lunch' })
+      await db.insert(meals).values({ ...eaten, mealType })
       await db.insert(mealItems).values({
         ...row(userId),
         mealId: eaten.id,

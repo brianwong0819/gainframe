@@ -5,10 +5,14 @@ import {
   exerciseMuscles,
   exerciseSchema,
   exerciseUnitSchema,
-  type FoodDay,
   type LocalDate,
   latestWeightSteps,
   lighterWeekSchema,
+  mainMealCount,
+  type MealDay,
+  type MealType,
+  mealTypeSchema,
+  type NutritionTotals,
   profileSchema,
   type TrainingLog,
   type WeightUnit,
@@ -87,12 +91,18 @@ export async function readUser(db: Database, userId: string) {
   return { log, custom, profile }
 }
 
-// The day each food day of `from` to `to` holds: its protein, energy and meals.
-export async function readFoodDays(db: Database, userId: string, from: LocalDate, to: LocalDate) {
+// Each day of `from` to `to`, oldest first: its protein, energy, meals and main
+// meals, as the device's `intakeByDay` reads them.
+export async function readFoodDays(
+  db: Database,
+  userId: string,
+  from: LocalDate,
+  to: LocalDate,
+): Promise<(NutritionTotals & MealDay)[]> {
   const rows = await db
     .select({
       localDate: meals.localDate,
-      mealId: meals.id,
+      mealType: meals.mealType,
       proteinG: sql<string>`coalesce(sum(${mealItems.proteinG}), 0)`,
       kcal: sql<string>`coalesce(sum(${mealItems.kcal}), 0)`,
     })
@@ -114,18 +124,19 @@ export async function readFoodDays(db: Database, userId: string, from: LocalDate
       ),
     )
     .groupBy(meals.localDate, meals.id)
-  const days = new Map<string, { proteinG: number; kcal: number; meals: number }>()
+  const days = new Map<string, NutritionTotals & { types: MealType[] }>()
   for (const row of rows) {
-    const day = days.get(row.localDate) ?? { proteinG: 0, kcal: 0, meals: 0 }
+    const day = days.get(row.localDate) ?? { proteinG: 0, kcal: 0, types: [] }
     days.set(row.localDate, {
       proteinG: day.proteinG + Number(row.proteinG),
       kcal: day.kcal + Number(row.kcal),
-      meals: day.meals + 1,
+      types: [...day.types, mealTypeSchema.parse(row.mealType)],
     })
   }
-  const result: FoodDay[] = []
+  const result: (NutritionTotals & MealDay)[] = []
   for (let day = from; day <= to; day = addDays(day, 1)) {
-    result.push(days.get(day) ?? { proteinG: 0, kcal: 0, meals: 0 })
+    const { proteinG, kcal, types } = days.get(day) ?? { proteinG: 0, kcal: 0, types: [] }
+    result.push({ proteinG, kcal, meals: types.length, mainMeals: mainMealCount(types) })
   }
   return result
 }

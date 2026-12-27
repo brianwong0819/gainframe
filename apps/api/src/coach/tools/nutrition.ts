@@ -29,11 +29,12 @@ const average = (values: readonly number[]) =>
     : Math.round(values.reduce((sum, value) => sum + value, 0) / values.length)
 
 /**
- * The food log of `from` to today as the Today screen and the weekly report
- * count it: each day's protein, energy and meals; the daily targets; and,
- * over the days with a meal logged, the averages, the days protein was met
- * and the days on target (`onTargetDay`). Today is still being eaten, so it is
- * listed but left out of the averages and counts.
+ * The food log of `from` to today: each day's protein, energy and meals;
+ * the daily targets; and, over the days with a meal logged, the averages, the
+ * days protein was met and the days on target (`onTargetDay`). Today is still being eaten, so it is
+ * listed but left out of the averages and counts. Partly logged days still
+ * count, unlike in the weekly report (M5-09): the description, which the model
+ * reads, says so, and a change to it needs a run of `pnpm eval:coach`.
  */
 export function nutritionView(input: {
   from: LocalDate

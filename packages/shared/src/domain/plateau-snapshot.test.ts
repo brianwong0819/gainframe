@@ -9,6 +9,7 @@ import {
 } from '../schemas/plateau-analysis.ts'
 import { type LocalDate, localDateSchema } from '../schemas/row.ts'
 import type { Workout, WorkoutExercise, WorkoutSet } from '../schemas/workout.ts'
+import { intakeCheck } from './food-check.ts'
 import { exerciseMuscles, muscleVolume } from './muscle-volume.ts'
 import { addDays } from './nutrition.ts'
 import { plateauVerdict, type PlateauVerdict, type TrainingLog } from './plateau.ts'
@@ -208,6 +209,7 @@ describe('plateauSnapshot', () => {
     carbsG: 300,
     fatG: 80,
     meals: index < 20 ? 3 : 0,
+    mainMeals: index < 20 ? 3 : 0,
   }))
 
   it('holds the plateau, the volume, the weight trend and the food log', () => {
@@ -246,6 +248,28 @@ describe('plateauSnapshot', () => {
       kcal_vs_target: { value: -100, unit: 'kcalDelta' },
     })
     expect(snapshot.zones).toEqual({ chest: 'low', triceps: 'indirect', shoulders: 'indirect' })
+  })
+
+  it('judges a log with half-logged days as the protein card does', () => {
+    const targets = { proteinG: 130, kcal: 2700 }
+    const lunch = { proteinG: 40, kcal: 700, meals: 1, mainMeals: 1 }
+    const halfLogged = foodDays.map((day, index) => (index < 20 ? day : lunch))
+    const { facts } = plateauSnapshot({
+      exercise: bench,
+      verdict,
+      weights: [],
+      foodDays: halfLogged,
+      targets,
+      phase: 'bulk',
+    })
+    const card = intakeCheck(halfLogged, targets)
+    expect(card).toMatchObject({ proteinDays: 20, proteinMetDays: 10 })
+    expect(facts).toMatchObject({
+      logged_days: { value: card.proteinDays },
+      protein_days_met: { value: card.proteinMetDays },
+      protein_avg: { value: card.full.averageProteinG },
+      kcal_vs_target: { value: card.full.kcalVsTarget },
+    })
   })
 
   it('writes weights in the exercise unit and leaves out what was not measured', () => {

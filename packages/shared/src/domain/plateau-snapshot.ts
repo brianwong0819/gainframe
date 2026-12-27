@@ -5,7 +5,8 @@ import type { Fact, FactUnit, PlateauSnapshot } from '../schemas/plateau-analysi
 import type { Phase } from '../schemas/profile.ts'
 import { type DailyWeight, targetRate } from './body-weight.ts'
 import { weightRate } from './energy-calibration.ts'
-import { foodCheck } from './food-check.ts'
+import { intakeCheck, loggedDaysFact, NO_TARGETS } from './food-check.ts'
+import type { MealDay } from './full-days.ts'
 import { muscleZone, TRAINED_MUSCLES } from './muscle-volume.ts'
 import type { NutritionTotals } from './nutrition.ts'
 import type { PlateauVerdict } from './plateau.ts'
@@ -20,14 +21,15 @@ const round = (value: number, digits = 1) => {
  * What the plateau analysis (M5-05) is written from: the plateau, the rule's
  * suggestion, the weekly sets of every group trained in the plateau's span,
  * and the body weight trend and food log of the same span. Weights are in
- * the exercise's unit. `foodDays` holds one entry per day of the span;
- * `targets` are the daily food targets, null when the user set none.
+ * the exercise's unit. `foodDays` holds one entry per day of the span, judged as
+ * the protein card judges them (`intakeCheck`); `targets` are the daily food
+ * targets, null when the user set none.
  */
 export function plateauSnapshot(input: {
   exercise: Pick<BuiltInExercise, 'id' | 'muscle'>
   verdict: PlateauVerdict
   weights: readonly DailyWeight[]
-  foodDays: readonly (NutritionTotals & { meals: number })[]
+  foodDays: readonly (NutritionTotals & MealDay)[]
   targets: { proteinG: number; kcal: number } | null
   phase: Phase | null
 }): PlateauSnapshot {
@@ -90,13 +92,14 @@ export function plateauSnapshot(input: {
   add('target_rate_min_pct', target.min, 'pctDelta')
   add('target_rate_max_pct', target.max, 'pctDelta')
 
-  const check = foodCheck(input.foodDays, input.targets ?? { proteinG: 0, kcal: 0 })
-  add('logged_days', check.loggedDays, 'days')
-  if (check.averageProteinG !== null) add('protein_avg', round(check.averageProteinG, 0), 'g')
-  if (input.targets !== null && check.loggedDays > 0) {
+  const check = intakeCheck(input.foodDays, input.targets ?? NO_TARGETS)
+  const { averageProteinG, kcalVsTarget } = check.full
+  add('logged_days', loggedDaysFact(check), 'days')
+  if (averageProteinG !== null) add('protein_avg', round(averageProteinG, 0), 'g')
+  if (input.targets !== null && check.proteinDays > 0) {
     add('protein_target', round(input.targets.proteinG, 0), 'g')
     add('protein_days_met', check.proteinMetDays, 'days')
-    add('kcal_vs_target', round(check.kcalVsTarget, 0), 'kcalDelta')
+    if (averageProteinG !== null) add('kcal_vs_target', round(kcalVsTarget, 0), 'kcalDelta')
   }
 
   return {

@@ -3,6 +3,7 @@ import {
   dailyProteinG,
   hasActivity,
   loadRules,
+  reportFoodStart,
   reportWeekStart,
   summarizeHistory,
   toLocalDate,
@@ -155,7 +156,7 @@ async function reportUser(
     sets: training.sets,
     muscles: training.muscles,
     weights,
-    foodDays: await readFoodDays(db, userId, weekStart, weekEnd),
+    foodDays: await readFoodDays(db, userId, reportFoodStart(weekStart), weekEnd),
     targets: profile === null || proteinG === null ? null : { proteinG, kcal: profile.kcalTarget },
     phase: profile?.phase ?? null,
   })

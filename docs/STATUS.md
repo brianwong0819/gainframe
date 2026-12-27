@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M9 is built, M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** M5-09, the next of the four in "Next batch" of [ROADMAP.md](ROADMAP.md): M7-41 is done, then M5-09, M7-42, M7-43. None waits on bw; bw's own checks ([checks.md](checks.md)) can be done at any time.
-- **Last updated:** 2026-12-27 (M7-41)
+- **Current task:** M5-09, the second of the four in "Next batch" of [ROADMAP.md](ROADMAP.md): the report and the plateau analysis judge full days only (part a, done); the lighter week (part b) is next, then M7-42, M7-43. None waits on bw; bw's own checks ([checks.md](checks.md)) can be done at any time.
+- **Last updated:** 2026-12-27 (M5-09, part a)
 
 ## Now
 
@@ -46,7 +46,7 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 - History keeps its place on the way back (M1-20), but deleting a past workout opens History as a new page, at the top. If bw deletes workouts far down the list, return to the neighbouring card.
 - Swap suggestions (M9-08) judge a similar movement by the secondary muscles in the library, so a pulldown may be offered an inverted row, which lists only the biceps. If bw meets a poor suggestion, review those muscles in `built-in-exercises.ts` (they also feed the muscle volume) before adding a movement field.
 - Body measurements (M4-18): the weekly report and "Since day one" do not read them yet, and the coach reads only the verdict on them (M9-11). The report's first real eval runs are done (M5-07), so the verdict can be added to it.
-- Full days (M9-05, M9-13): on "Since day one" the consistency grid still marks a partly logged day under the target as missed, and the fun fact on training-day protein still averages every logged day. The weekly report and the plateau analysis change in M5-09. The coach's nutrition tool still averages every logged day, and its plateau tool does not know about a lighter week (M9-10); change both, with their descriptions, in the next PR that runs `pnpm eval:coach`.
+- Full days (M9-05, M9-13): on "Since day one" the consistency grid still marks a partly logged day under the target as missed, and the fun fact on training-day protein still averages every logged day. The coach's nutrition tool still averages every logged day, and its plateau tool does not know about a lighter week (M9-10); change both, with their descriptions, in the next PR that runs `pnpm eval:coach`.
 - Timed and cardio (M1-14): a custom cardio exercise has no MET, so it shows only the machine's energy figure; a MET choice in the form could close that if bw wants it.
 - The exercise lookup prompt (M1-16) has no eval. A small `pnpm eval:lookup` could hold about 20 names with the expected answer: other names for built-in exercises (a gym's machine label, a brand, a Malay or Chinese name), real exercises missing from the library, and words that are not exercises.
 - Script size (M7-06): `packages/shared` now declares `"sideEffects": false` and the sample loads on its tap, which took 12 to 35 KB of compressed script off every page (now 390 to 478 KB; Settings 398 KB, `/about` 390 KB, Today 478 KB). The plan templates now load only on `/workout/templates`. The built-in exercise list is still in a 50 KB chunk every page loads; measure with Lighthouse again before deciding whether to split it. `/about` (0.044) and Settings (0.012) still shift a little, under Lighthouse's 0.1; not gated, since a gate would delay their largest paint.
