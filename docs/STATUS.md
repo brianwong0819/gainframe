@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M9 is built, M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** none queued. "Next batch" of [ROADMAP.md](ROADMAP.md) is done, and M7-38 and M7-39 cleared what bw's check walk found; what comes next is bw's use and checks ([checks.md](checks.md)).
-- **Last updated:** 2026-12-27 (M5-07 ticked)
+- **Current task:** none queued. "Next batch" of [ROADMAP.md](ROADMAP.md) is done, M7-38 and M7-39 cleared what bw's check walk found, and M7-40 shows newcomers how to add the app to the home screen; what comes next is bw's use and checks ([checks.md](checks.md)).
+- **Last updated:** 2026-12-27 (M7-40)
 
 ## Now
 
@@ -22,6 +22,7 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 
 ## Follow-ups (noticed, not in scope yet)
 
+- The steps for adding the app to the home screen (M7-40) quote the buttons of iOS 27, iOS 26 and Chrome as documented in December 2026. Check them against Apple's and Google's guides (linked in `docs/design/device.md`) with each autumn's iOS release.
 - Going back from a page below a tab (`/food/add`, Progress, Settings) still shows the tab's title alone until its reads return, as every tab switch did before M7-38. `TabScreens` holds only a tab's screen; hold the page being left as well if bw notices it.
 - Weekly reports and plateau analyses that were cut off before L-139 was fixed stay without text: a stored week or plateau is not written again. Decide on writing them again only if bw misses them.
 - A sheet's content still takes taps while the sheet slides away. The exercise change (M1-35) guards against a second one; adding or swapping an exercise in a workout does not. Check whether a quick double tap there adds it twice, and if so stop the taps once in `src/ui/sheet.tsx`.

@@ -6,6 +6,7 @@ import { type ReactNode, useRef } from 'react'
 
 import { AboutClip, AboutFilm, AboutShot } from '@/features/about/about-media'
 import { DemoTry } from '@/features/demo/demo'
+import { InstallButton } from '@/features/install/install-entry'
 import { Mark } from '@/pwa/mark-svg'
 import { BackLink } from '@/ui/back-link'
 import { std } from '@/ui/motion'
@@ -92,6 +93,7 @@ export default function AboutPage() {
           <h1 className="text-title whitespace-pre-line">{t('headline')}</h1>
           <p className="text-body text-ink-2">{t('pitch')}</p>
           <DemoTry />
+          <InstallButton />
         </div>
         <div className="about-phone">
           <AboutClip name="workout" locale={locale} label={t('clipWorkout')} />
@@ -133,6 +135,7 @@ export default function AboutPage() {
       <Reveal className="about-end">
         <h2 className="text-title whitespace-pre-line">{t('endTitle')}</h2>
         <DemoTry />
+        <InstallButton />
         <p className="text-label text-ink-2">{t('endTags')}</p>
       </Reveal>
     </main>

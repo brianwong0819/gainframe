@@ -5,6 +5,7 @@ import { useState } from 'react'
 
 import { AccountRow } from '@/features/account/account-row'
 import { TargetsSheet } from '@/features/food/targets-sheet'
+import { InstallRow } from '@/features/install/install-entry'
 import { LanguageSwitch } from '@/features/settings/language-switch'
 import { NotificationsCard } from '@/features/settings/notifications-card'
 import { PageHeader } from '@/ui/page-header'
@@ -74,6 +75,9 @@ export default function SettingsPage() {
         <LinkRow row="weightSteps" href="/settings/weight-steps" />
         <LinkRow row="dataBackup" href="/settings/data" />
         <LinkRow row="about" href="/about" />
+        <div className="browser-only border-b border-line">
+          <InstallRow quiet />
+        </div>
         <details className="group border-b border-line">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-12 py-16 text-body text-ink [&::-webkit-details-marker]:hidden">
             {t('dataSources')}
