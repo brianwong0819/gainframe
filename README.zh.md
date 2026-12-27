@@ -2,9 +2,9 @@
 
 [English](README.md) · 简体中文
 
-**[打开在线演示](https://d2qxcxb73g7chq.cloudfront.net/about)**：点一下就载入 8 周示例数据，不用注册。
+**[打开在线演示](https://gainframe.pages.dev/about)**：点一下就载入 8 周示例数据，不用注册。
 
-<a href="https://d2qxcxb73g7chq.cloudfront.net/about/film.mp4"><img src="docs/media/film-poster.jpg" width="820" alt="播放 49 秒介绍片：Gainframe 的名字，旁边的手机上是今天页"></a>
+<a href="https://gainframe.pages.dev/about/film.mp4"><img src="docs/media/film-poster.jpg" width="820" alt="播放 49 秒介绍片：Gainframe 的名字，旁边的手机上是今天页"></a>
 
 介绍片（49 秒，英文，有声音）跟着一条线走：从一直不动的体重，到终于上升的体重。
 
