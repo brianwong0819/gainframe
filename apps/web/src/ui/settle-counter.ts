@@ -10,10 +10,12 @@ export function createSettleCounter(onSettle: () => void) {
   let count = 0
   let settled = false
   let attached = false
-  const settleIfIdle = () => {
-    if (!attached || settled || count > 0) return
+  const settle = () => {
     settled = true
     onSettle()
+  }
+  const settleIfIdle = () => {
+    if (attached && !settled && count === 0) settle()
   }
   return {
     pending: (): (() => void) => {
@@ -33,6 +35,12 @@ export function createSettleCounter(onSettle: () => void) {
       return () => {
         attached = false
       }
+    },
+    /** Settles with reads still pending. False when the screen had settled before. */
+    giveUp: (): boolean => {
+      if (settled) return false
+      settle()
+      return true
     },
   }
 }

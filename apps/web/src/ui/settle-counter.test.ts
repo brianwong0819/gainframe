@@ -71,4 +71,22 @@ describe('createSettleCounter', () => {
     await flush()
     expect(onSettle).not.toHaveBeenCalled()
   })
+
+  it('gives up on a read that never returns, once', async () => {
+    const onSettle = vi.fn()
+    const counter = createSettleCounter(onSettle)
+    const read = counter.pending()
+    counter.attach()
+    expect(counter.giveUp()).toBe(true)
+    read()
+    await flush()
+    expect(counter.giveUp()).toBe(false)
+    expect(onSettle).toHaveBeenCalledOnce()
+  })
+
+  it('does not give up on a screen that has settled', () => {
+    const counter = createSettleCounter(vi.fn())
+    counter.attach()
+    expect(counter.giveUp()).toBe(false)
+  })
 })

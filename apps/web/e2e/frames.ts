@@ -11,7 +11,9 @@ interface Box {
 
 /**
  * Runs `step` and returns the visible elements that match `selector` and hold
- * `text`, for each frame from before the step until the page has settled.
+ * `text`, for each frame from before the step until the page has settled: the
+ * screen it leads to is shown with its cards, which takes a busy machine longer
+ * than `SETTLED_MS` (L-144).
  */
 export async function eachFrame(
   page: Page,
@@ -45,6 +47,12 @@ export async function eachFrame(
   )
   await step()
   await page.waitForTimeout(SETTLED_MS)
+  await page.waitForFunction(
+    () =>
+      document.querySelector(
+        '[data-tab-screen="waiting"], [data-settled="false"], .held-page > *',
+      ) === null,
+  )
   return page.evaluate(() => {
     const { sampling } = window as unknown as { sampling: { frames: Box[][]; running: boolean } }
     sampling.running = false

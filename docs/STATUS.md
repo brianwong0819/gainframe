@@ -23,6 +23,7 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 ## Follow-ups (noticed, not in scope yet)
 
 - M7-07 is open only for pictures of the Terraform plan comment and a deploy run; the README links both (M7-43). Take them where `github.githubassets.com` is reachable, or close the task with the links.
+- `past-additions.spec.ts:39` failed once on the iPhone SE in a cancelled run (PR #493), without an error text. Nothing in its steps moves at a sixth of the speed in Chromium (M7-44). If it comes back, start from the error in that run.
 - On a 360 px wide phone, the first tap on a food's plus on the add-food page wraps the line with its figures, because the minus and the count take room: the row grows by 9 px and those below move (M7-42, measured on the Galaxy S24 test device; the row is older). Keep room for them, or shorten the line, with the next change to that row.
 - Going back to a tab opens it at its top, also when it was left further down (Today at 250 px, measured in Chromium, before and after M7-41). History keeps its place (M1-20); do the same for the tabs if bw notices it.
 - The steps for adding the app to the home screen (M7-40) quote the buttons of iOS 27, iOS 26 and Chrome as documented in December 2026. Check them against Apple's and Google's guides (linked in `docs/design/device.md`) with each autumn's iOS release.

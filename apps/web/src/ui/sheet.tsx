@@ -1,11 +1,12 @@
 'use client'
 
 import { AnimatePresence, motion, useDragControls, useReducedMotion } from 'motion/react'
-import { type ReactNode, useEffect, useId, useRef } from 'react'
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 
 import { CloseIcon } from './close-icon'
 import { dragSettle, fade, reducedFade, std } from './motion'
 import { Pressable } from './pressable'
+import { SettleScope } from './settle-gate'
 import { useVisualViewport } from './use-visual-viewport'
 
 interface SheetProps {
@@ -33,6 +34,11 @@ const DISMISS_VELOCITY = 600
  * keyboard until the user taps it. That focus must not scroll: the panel
  * still sits below the screen at that moment, and WebKit would scroll it into
  * view for one frame before the entry animation starts.
+ *
+ * It rises once the Dexie reads of its content have returned (`SettleScope`):
+ * a panel that grows after it has opened moves its header, and with it the close
+ * button, from under a tap (L-144). A read made above the sheet belongs in
+ * `open`.
  */
 export function Sheet({
   open,
@@ -47,14 +53,16 @@ export function Sheet({
   const panel = useRef<HTMLDivElement>(null)
   const titleId = useId()
   const reduced = useReducedMotion() ?? false
+  // Kept until the panel is gone: opened again on its way out, it is the same one.
+  const [ready, setReady] = useState(false)
 
   useEffect(() => {
     const element = dialog.current
-    if (open && element && !element.open) {
+    if (open && ready && element && !element.open) {
       element.showModal()
       panel.current?.focus({ preventScroll: true })
     }
-  }, [open])
+  }, [open, ready])
 
   // The dialog follows the visual viewport while open, so the panel sits on
   // the keyboard, not under it.
@@ -73,13 +81,18 @@ export function Sheet({
         onClose()
       }}
     >
-      <AnimatePresence onExitComplete={() => dialog.current?.close()}>
+      <AnimatePresence
+        onExitComplete={() => {
+          dialog.current?.close()
+          setReady(false)
+        }}
+      >
         {open && (
           <motion.div
             key="scrim"
             className="sheet-scrim"
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
+            animate={{ opacity: ready ? 1 : 0 }}
             exit={{ opacity: 0 }}
             transition={reduced ? reducedFade : fade}
             onClick={onClose}
@@ -90,7 +103,7 @@ export function Sheet({
             key="panel"
             className={fullHeight ? 'sheet-panel sheet-panel-full' : 'sheet-panel'}
             initial={hidden}
-            animate={shown}
+            animate={ready ? shown : hidden}
             exit={hidden}
             transition={reduced ? reducedFade : std}
             ref={panel}
@@ -125,7 +138,13 @@ export function Sheet({
                 </Pressable>
               </div>
             </div>
-            {children}
+            <SettleScope
+              onSettled={() => {
+                setReady(true)
+              }}
+            >
+              {children}
+            </SettleScope>
           </motion.div>
         )}
       </AnimatePresence>
