@@ -3,25 +3,26 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M9 is built, M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** M7-43, the last of the four in "Next batch" of [ROADMAP.md](ROADMAP.md): M7-41, M5-09 and M7-42 are done. It does not wait on bw; bw's own checks ([checks.md](checks.md)) can be done at any time.
-- **Last updated:** 2026-12-27 (M7-42)
+- **Current task:** none. M7-43, the last of the four in "Next batch" of [ROADMAP.md](ROADMAP.md), is done; the next batch is not planned yet. bw's own checks ([checks.md](checks.md)) can be done at any time.
+- **Last updated:** 2026-12-27 (M7-43)
 
 ## Now
 
 What each task built is in its PR and ROADMAP entry; how it works is in `docs/architecture.md`, `docs/ai.md`, `docs/design-system.md` and `docs/design/`.
 
 - **Live:** the address to share is `https://gainframe.pages.dev`, which redirects to production ("Routing" in `docs/architecture.md`). The app works offline, with optional sign-in (email or Google) and backup. A merge deploys dev, then prod (ADR-0009). AI calls go to Anthropic's API (ADR-0008) and only for the Cognito group `ai`.
-- **Built, waiting for bw to tick:** M1-13 field week (ended 2026-11-22 by bw's choice; its open checks are in `docs/checks.md`), M3-03, M3-05, M3-06, M3-08, M3-10, M6-03, M6-04, M7-06, M7-07 (its AWS console screenshots), M8-03.
-- **Not started:** M3-09 (photos, bw), M7-08 (needs M3-09). The README's second version (M7-03) gets its first part in M7-43; the rest waits on M3-09 and real use.
+- **Built, waiting for bw to tick:** M1-13 field week (ended 2026-11-22 by bw's choice; its open checks are in `docs/checks.md`), M3-03, M3-05, M3-06, M3-08, M3-10, M6-03, M6-04, M7-06, M8-03.
+- **Not started:** M3-09 (photos, bw), M7-08 (needs M3-09). The README's second version (M7-03) has its eval results and production figures (M7-43); usage figures and photo accuracy wait on M3-09 and real use.
 
 - **Review of 2026-12-27 after M7-40**: in [archive/retros.md](archive/retros.md), with what it did not cover. TypeScript 7 is still held (see below).
 
 ## Blocked on bw
 
-Every check and step that waits on bw is in [checks.md](checks.md), as one sitting: a 20-minute walk on the iPhone, things that show up in daily use, and the steps at the computer (both text evals are done). It closes M1-13, M3-03, M3-05, M3-06, M3-10, M6-03, M6-04, M7-06, M7-07 and M8-03. M3-08 waits on the photos of M3-09.
+Every check and step that waits on bw is in [checks.md](checks.md), as one sitting: a 20-minute walk on the iPhone, things that show up in daily use, and the steps at the computer (both text evals are done). It closes M1-13, M3-03, M3-05, M3-06, M3-10, M6-03, M6-04, M7-06 and M8-03. M3-08 waits on the photos of M3-09.
 
 ## Follow-ups (noticed, not in scope yet)
 
+- M7-07 is open only for pictures of the Terraform plan comment and a deploy run; the README links both (M7-43). Take them where `github.githubassets.com` is reachable, or close the task with the links.
 - On a 360 px wide phone, the first tap on a food's plus on the add-food page wraps the line with its figures, because the minus and the count take room: the row grows by 9 px and those below move (M7-42, measured on the Galaxy S24 test device; the row is older). Keep room for them, or shorten the line, with the next change to that row.
 - Going back to a tab opens it at its top, also when it was left further down (Today at 250 px, measured in Chromium, before and after M7-41). History keeps its place (M1-20); do the same for the tabs if bw notices it.
 - The steps for adding the app to the home screen (M7-40) quote the buttons of iOS 27, iOS 26 and Chrome as documented in December 2026. Check them against Apple's and Google's guides (linked in `docs/design/device.md`) with each autumn's iOS release.

@@ -113,7 +113,6 @@ pnpm eval:summary --out C:\eval\summary-report.md
 - Open the prod URL and sign in: the weight, the measurement from 7b and the workouts from the phone are there. If records are still only on dev: on dev, 设置 → 数据和备份 → 导出全部数据, then on prod 从文件导入.
 - GitHub → Settings → Advanced Security (under "Security and quality"): turn on Dependabot alerts and Dependabot security updates.
 - AWS → SNS: each alarm topic has a confirmed email subscription (`docs/debugging.md`).
-- M7-07: screenshots of the deploys and alarms in the AWS console. Cover the account ID and email first.
 
 **C. Photo eval data.** Copy `m01.jpg` and `labels.json` from the project's `eval-meals` folder into `C:\eval\meals`; merge the case into an existing `labels.json`. The full set is M3-09.
 
