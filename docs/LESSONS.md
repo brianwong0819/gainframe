@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-138 · 2026-12-27 · pwa · A lost connection was recorded as an error
+- **What happened:** bw switched airplane mode during the check walk and Diagnostics listed `api /` "Load failed".
+- **Root cause:** a failed `fetch` counted as expected only when `navigator.onLine` was false, and Safari can still report true when a request is lost on the way.
+- **Fix:** M7-38.
+- **Prevention:** the request itself raises `ConnectionError` (`apps/web/src/api/connection-error.ts`), which `reportError` leaves out; unit tests cover a lost request while the device reports being online.
+- **Status:** guarded
+
 ### L-137 · 2026-12-25 · ui · An unseen tap layer took 4 px from the button below it
 - **What happened:** `main` went red after PR #474, so neither part of M1-35 was deployed: on two of the six devices "+" on a past workout took taps on 40 px instead of 44. The pull requests had passed.
 - **Root cause:** the change button (PR #473) is drawn 20 px high and takes `tap-area`, whose layer reaches 12 px below it, while the sets stood 8 px below. The page test sees it only where a set wraps to stand under that button, which depends on the screen width and the weights; pull requests run two of the six devices.

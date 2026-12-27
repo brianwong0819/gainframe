@@ -153,6 +153,18 @@ describe('askCoach', () => {
     expect(reported).toEqual([])
   })
 
+  it('fails the turn as offline when the connection drops during the answer', async () => {
+    const dropped = new ReadableStream({
+      start: (controller) => {
+        controller.error(new TypeError('Load failed'))
+      },
+    })
+    answer = () => Promise.resolve(new Response(dropped))
+    await ask()
+    expect((await coachTurns(db))[0]).toMatchObject({ status: 'failed', failure: 'offline' })
+    expect(reported).toEqual([])
+  })
+
   it('fails and records a stream that ends without a reply', async () => {
     answer = () => Promise.resolve(sse([{ type: 'text', text: 'Bench' }]))
     await ask()

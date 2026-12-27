@@ -1,6 +1,7 @@
 import { type ApiError, type PhotoIssue } from '@gainframe/shared'
 
 import { ApiRequestError, NotSignedInError } from '../../api/client'
+import { ConnectionError } from '../../api/connection-error'
 
 // Why there is no estimate to confirm. The photo issues come from the model;
 // the rest from the request ("States" in docs/design/food.md). `no_text_food`
@@ -31,5 +32,5 @@ export function problemOf(error: unknown): EstimateProblem {
   if (error instanceof ApiRequestError) {
     return (error.code === null ? undefined : API_PROBLEMS[error.code]) ?? 'failed'
   }
-  return navigator.onLine ? 'failed' : 'offline'
+  return error instanceof ConnectionError || !navigator.onLine ? 'offline' : 'failed'
 }

@@ -7,6 +7,7 @@ import { loadSession, saveSession } from '../db/auth-session'
 import { GainframeDb } from '../db/schema'
 
 import { ApiRequestError, createApiClient, NotSignedInError } from './client'
+import { ConnectionError } from './connection-error'
 
 const config = { origin: 'https://gainframe-dev.auth.example.com', clientId: 'client-1' }
 const NOW = new Date('2026-11-22T06:00:00.000Z')
@@ -81,6 +82,22 @@ describe('API client', () => {
     expect(headerOf(call, 'x-amz-content-sha256')).toBe(
       '015abd7f5cc57a2dd94b7590f04ad8084273905ee33ec5cebeae62276a97f862',
     )
+  })
+
+  it('names a lost connection, before the answer or while it arrives', async () => {
+    await saveSession(db, session)
+    const get = () => client().request(okSchema, { method: 'GET', path: '/api/sync/pull' })
+    vi.stubGlobal('fetch', () => Promise.reject(new TypeError('Load failed')))
+    await expect(get()).rejects.toBeInstanceOf(ConnectionError)
+
+    const dropped = new ReadableStream({
+      start: (controller) => {
+        controller.error(new TypeError('Load failed'))
+      },
+    })
+    vi.stubGlobal('fetch', () => Promise.resolve(new Response(dropped)))
+    await expect(get()).rejects.toBeInstanceOf(ConnectionError)
+    expect(failures).toEqual([])
   })
 
   it('sends no body hash on a GET', async () => {

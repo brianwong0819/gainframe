@@ -78,5 +78,13 @@ describe('token refresh', () => {
 
     vi.stubGlobal('fetch', () => Promise.reject(new TypeError('Load failed')))
     await expect(refreshSession(config, session, NOW)).rejects.toThrow('Load failed')
+
+    const dropped = new ReadableStream({
+      start: (controller) => {
+        controller.error(new TypeError('Load failed'))
+      },
+    })
+    vi.stubGlobal('fetch', () => Promise.resolve(new Response(dropped)))
+    await expect(refreshSession(config, session, NOW)).rejects.toThrow('Load failed')
   })
 })
