@@ -3,13 +3,15 @@
  * first time none is left. `pending` returns the release for one read; a
  * second call of the same release does nothing. The check waits for a
  * microtask, so a read released in a React commit that also starts the reads
- * of newly mounted children does not settle the screen in between.
+ * of newly mounted children does not settle the screen in between. It settles
+ * only while attached: the reads of a screen that goes away are released too.
  */
 export function createSettleCounter(onSettle: () => void) {
   let count = 0
   let settled = false
+  let attached = false
   const settleIfIdle = () => {
-    if (settled || count > 0) return
+    if (!attached || settled || count > 0) return
     settled = true
     onSettle()
   }
@@ -24,7 +26,13 @@ export function createSettleCounter(onSettle: () => void) {
         if (count === 0) queueMicrotask(settleIfIdle)
       }
     },
-    /** Settles at once when nothing was pending at mount. */
-    settleIfIdle,
+    /** For the mount: settles at once when nothing is pending. Returns the detach. */
+    attach: (): (() => void) => {
+      attached = true
+      settleIfIdle()
+      return () => {
+        attached = false
+      }
+    },
   }
 }

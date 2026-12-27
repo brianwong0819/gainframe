@@ -1,9 +1,10 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { usePathname } from 'next/navigation'
 
 import { PressableLink } from '@/ui/pressable'
+
+import { useTabPath } from './use-tab-path'
 
 // Icons from the prototype: outlined, with a filled part that pops in when
 // the tab is selected (`.tab-fill` in globals.css).
@@ -46,9 +47,8 @@ const tabs = [
 
 export function TabBar() {
   const t = useTranslations('tabs')
-  // CloudFront also serves `/workout/`; the tab is the same. A page below a
-  // tab (`/workout/exercises`) keeps that tab selected.
-  const pathname = usePathname().replace(/(.)\/$/, '$1')
+  // A page below a tab (`/workout/exercises`) keeps that tab selected.
+  const pathname = useTabPath()
   const active = tabs.findIndex((tab) =>
     tab.href === '/'
       ? // Settings, Progress and the coach open from Today, so Today stays selected there.

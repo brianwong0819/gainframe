@@ -36,6 +36,13 @@ _Newest first._
 - **Prevention:** a test takes an English summary with 16 references; `fillFacts` has tests for the repeats seen; the eval checks the text as the user reads it, and shows what the schema refused with the reply itself. Rule in "Prompts" in `docs/ai.md`: a limit on text with references leaves room for their names.
 - **Status:** guarded; the prompt is proven by the next `pnpm eval:summary`
 
+### L-141 · 2026-12-27 · ui · Every tab switch flashed an empty screen
+- **What happened:** bw found that switching tabs flashes on the iPhone. The 60 fps recording showed, on each of the ten switches, 1 to 5 frames (17 to 83 ms) with the new title and nothing under it.
+- **Root cause:** Next removes the old page as soon as the new one opens, and the new one shows its cards only after its reads (`SettleGate`). The gate had solved cards that push each other, and its empty frames counted as no layout shift. The walk of M7-35 filmed the tabs too, but its tests asked whether what appears moves, not whether anything is there.
+- **Fix:** M7-38, PR `m7/38-tab-switch-no-blank`: the old screen stays in front until the new one has read its data.
+- **Prevention:** `e2e/steps-in-place.spec.ts` switches through the tabs and finds one title with its cards in every frame; it fails on the build before.
+- **Status:** guarded
+
 ### L-140 · 2026-12-27 · pwa · A lost connection was recorded as an error
 - **What happened:** bw switched airplane mode during the check walk and Diagnostics listed `api /` "Load failed".
 - **Root cause:** a failed `fetch` counted as expected only when `navigator.onLine` was false, and Safari can still report true when a request is lost on the way.

@@ -545,6 +545,7 @@
 
   /* Room for the floating tab bar below the last content of a tab screen. */
   .tab-content {
+    position: relative;
     padding-bottom: calc(var(--tab-bar-height) + var(--space-8));
   }
 
