@@ -20,9 +20,12 @@ export interface SummaryRun {
   model: string
   promptVersion: number
   outcome: AiOutcome
-  // Empty on a pass; a failed call carries its outcome and stop reason as the issue.
+  // Empty on a pass; a failed call carries its outcome, its stop reason and
+  // what the schema found wrong with its last reply.
   issues: string[]
   report: WeeklyReport | null
+  // The last reply as the model wrote it, references included.
+  reply: string
   sameFacts: boolean | null
   costUsd: number | null
   // Thinking included, over both attempts of a retried call.
@@ -51,16 +54,18 @@ export async function evaluateSummary(options: SummaryOptions): Promise<SummaryR
       const prompt = weeklyPrompt(promptVersion)
       for (const item of options.cases) {
         for (let run = 0; run < options.runs; run++) {
+          const schema = weeklyReportReplySchema(item.snapshot.facts)
           const result = await ai.generate({
             feature: 'weekly',
             userId: 'eval',
             log: options.log,
             system: prompt.system(),
             content: [{ type: 'text', text: prompt.request(item.snapshot) }],
-            schema: weeklyReportReplySchema(item.snapshot.facts),
+            schema,
           })
           const report = result.ok ? result.value : null
           const tokens = ai.lastTokens()
+          const reply = ai.lastReply()
           results.push({
             caseId: item.id,
             model,
@@ -69,10 +74,12 @@ export async function evaluateSummary(options: SummaryOptions): Promise<SummaryR
             issues:
               report === null
                 ? [
-                    `no valid reply (${result.outcome}, stop reason ${ai.lastStopReason() ?? 'none'})`,
+                    `no valid reply (${result.outcome}, stop reason ${reply?.stopReason ?? 'none'})`,
+                    ...(reply?.stopReason === 'end_turn' ? replyIssues(schema, reply.text) : []),
                   ]
                 : reportIssues(report, item.snapshot.facts, item.mentions),
             report,
+            reply: reply?.text ?? '',
             sameFacts: report === null ? null : sameFacts(report),
             costUsd: callCost(model, tokens),
             outputTokens: tokens.outputTokens,
@@ -82,6 +89,18 @@ export async function evaluateSummary(options: SummaryOptions): Promise<SummaryR
     }
   }
   return results
+}
+
+// What the schema finds wrong with a reply, each with its path.
+function replyIssues(schema: ReturnType<typeof weeklyReportReplySchema>, text: string): string[] {
+  let json: unknown
+  try {
+    json = JSON.parse(text)
+  } catch {
+    return ['not JSON']
+  }
+  const { error } = schema.safeParse(json)
+  return (error?.issues ?? []).map(({ path, message }) => `${path.join('.')}: ${message}`)
 }
 
 export const passed = (run: SummaryRun) => run.issues.length === 0
@@ -126,7 +145,8 @@ export function summaryReport(runs: readonly SummaryRun[], cases: readonly Summa
     .filter((run) => !passed(run))
     .map(
       (run) =>
-        `- ${run.caseId} (${run.model}, v${String(run.promptVersion)}): ${run.issues.join('; ')}`,
+        `- ${run.caseId} (${run.model}, v${String(run.promptVersion)}): ${run.issues.join('; ')}` +
+        (run.reply === '' ? '' : `\n  \`${run.reply.replaceAll('\n', ' ')}\``),
     )
   const samples = cases.flatMap((item) => {
     const run = runs.find((candidate) => candidate.caseId === item.id && candidate.report !== null)

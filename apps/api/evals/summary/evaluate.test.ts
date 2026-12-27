@@ -48,7 +48,7 @@ describe('evaluateSummary', () => {
       '| claude-haiku-5-5 · weekly v1 | 2 | 50 % | 50 % | 100 % | $0.0000 | 40 |',
     )
     expect(report).toContain(`- ${first.id} (claude-haiku-5-5, v1): zh.summary: a number`)
-    expect(report).toContain('- zh: 你练了4 次训练。 下周保持。')
+    expect(report).toContain('- zh: 你练了 4 次训练。 下周保持。')
     expect(report).toContain('- en: You trained 4 workouts. Keep it up next week.')
   })
 
@@ -64,5 +64,22 @@ describe('evaluateSummary', () => {
     expect(runs.map((run) => [run.outcome, run.issues, run.sameFacts])).toEqual([
       ['invalid', ['no valid reply (invalid, stop reason max_tokens)'], null],
     ])
+  })
+
+  it('says what the schema refused in a reply, and shows the reply', async () => {
+    const written = text('你练了4次。', 'You trained {workouts}.')
+    const runs = await evaluateSummary({
+      cases: [first],
+      provider: fakeProvider([written, written]),
+      models: ['claude-haiku-5-5'],
+      promptVersions: [1],
+      runs: 1,
+      log,
+    })
+    expect(runs[0]?.issues).toEqual([
+      'no valid reply (invalid, stop reason end_turn)',
+      'zh.summary: a number written outside a reference',
+    ])
+    expect(summaryReport(runs, [first])).toContain('你练了4次。')
   })
 })

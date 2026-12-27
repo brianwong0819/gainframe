@@ -59,10 +59,11 @@ export const plateauSnapshotSchema = z.strictObject({
 })
 export type PlateauSnapshot = z.infer<typeof plateauSnapshotSchema>
 
-// One language's text: why the lift stalled, and the one next step.
+// One language's text: why the lift stalled, and the one next step. The limits
+// count the references as written ({target_rate_min_pct}), not the figures.
 const analysisTextSchema = z.strictObject({
-  why: z.string().min(1).max(400),
-  next: z.string().min(1).max(200),
+  why: z.string().min(1).max(800),
+  next: z.string().min(1).max(400),
 })
 
 export const plateauAnalysisSchema = z.strictObject({

@@ -27,9 +27,11 @@ export const weeklySnapshotSchema = z.strictObject({
 export type WeeklySnapshot = z.infer<typeof weeklySnapshotSchema>
 
 // One language's text: the week in a few sentences, and one focus for the next.
+// The limits count the references as written: in four English sentences their
+// names alone take about 250 characters (L-142).
 const reportTextSchema = z.strictObject({
-  summary: z.string().min(1).max(600),
-  next: z.string().min(1).max(200),
+  summary: z.string().min(1).max(1200),
+  next: z.string().min(1).max(400),
 })
 
 export const weeklyReportSchema = z.strictObject({

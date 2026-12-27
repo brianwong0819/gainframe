@@ -53,7 +53,15 @@ describe('reportIssues', () => {
     const focus = (zh: string) =>
       reportIssues(report(good.zh.summary, good.en.summary, next(zh)), facts, ['workouts'])
     expect(focus('本周至少完成一次完整训练。')).toEqual([])
-    for (const zh of ['每个动作多做一组。', '再练一次腿。', '每周加练一天。', '完成三次训练。']) {
+    expect(focus('给背部加几组。')).toEqual([])
+    for (const zh of [
+      '每个动作多做一组。',
+      '再练一次腿。',
+      '每周加练一天。',
+      '各加一两组。',
+      '加十几组。',
+      '完成三次训练。',
+    ]) {
       expect(focus(zh)).toEqual(['zh.next: a number written as a word'])
     }
     expect(
@@ -61,16 +69,16 @@ describe('reportIssues', () => {
     ).toEqual(['zh.summary: a number written as a word'])
   })
 
-  it('fails a unit the app already writes after a reference', () => {
-    const issues = reportIssues(
-      report('你练了{workouts}次，蛋白达标{protein_days_met}天。', 'You did {workouts} workouts.'),
-      facts,
-      ['workouts'],
-    )
-    expect(issues).toEqual([
-      'zh.summary: a unit written after {workouts}',
-      'zh.summary: a unit written after {protein_days_met}',
-      'en.summary: a unit written after {workouts}',
+  it('fails a unit said twice where filling in the figures does not mend it', () => {
+    const issues = (zh: string, en: string) => reportIssues(report(zh, en), facts, ['workouts'])
+    expect(issues('你训练{workouts}次。', 'You did {workouts} workouts.')).toEqual([])
+    expect(issues('从{workouts_prev}增至{workouts}。', good.en.summary)).toEqual([])
+    expect(issues('蛋白达标{protein_days_met}个，练了{workouts}。', good.en.summary)).toEqual([
+      'zh.summary: a unit said twice',
+    ])
+    expect(issues('训练一共{workouts}。', 'You did {workouts} of good workouts.')).toEqual([
+      'zh.summary: a unit said twice',
+      'en.summary: a unit said twice',
     ])
   })
 

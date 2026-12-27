@@ -49,7 +49,9 @@ describe('writeWeeklyReport', () => {
     const result = await writeWeeklyReport(generate, { userId: 'user-a', log, snapshot })
     expect(result.ok).toBe(true)
     const text = provider.requests[0]?.messages[0]?.content[0]
-    expect(text?.type === 'text' && text.text).toContain('workouts_prev: 2 workouts')
+    expect(text?.type === 'text' && text.text).toContain(
+      '{workouts_prev} becomes "2 次训练" / "2 workouts"',
+    )
     expect(text?.type === 'text' && text.text).toContain('chest: target, quads: low')
     if (!result.ok) return
     expect(fillFacts(result.value.en.next, snapshot.facts, 'en')).toBe(

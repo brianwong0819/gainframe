@@ -264,6 +264,24 @@ describe('weeklyReportReplySchema', () => {
     en: { summary: 'You trained {workouts}.', next: 'Eat {protein_target} after each session.' },
   })
 
+  it('takes four English sentences that name every kind of fact', () => {
+    // The shape of a full report: 16 references, whose names count as written.
+    const summary =
+      'You trained {workouts} last week against {workouts_prev} the week before, and did {sets_done} in total compared with {sets_prev}, with {records} along the way. ' +
+      'Your quads only reached {sets_week_quads}, which is below the {zone_target_min} to {zone_high} a week that build muscle, while your chest and your back were both inside that zone. ' +
+      'Eating was on target on {on_target_days} of the {logged_days} you logged, and you met your protein target on {trained_days_protein_met} of {trained_days} training days, which holds back what that training can build. ' +
+      'Your body weight changed by {weight_change_pct}, inside the target of {target_rate_min_pct} to {target_rate_max_pct} a week.'
+    expect(summary.length).toBeGreaterThan(600)
+    const reply = { ...text('练了 {workouts}。'), en: { summary, next: 'Train your legs twice.' } }
+    const named = Object.fromEntries(
+      [...summary.matchAll(/\{(\w+)\}/g)].map(([, name = '']) => [
+        name,
+        { value: 1, unit: 'sets' as const },
+      ]),
+    )
+    expect(weeklyReportReplySchema({ ...facts, ...named }).safeParse(reply).success).toBe(true)
+  })
+
   it('accepts references and rejects a number written out', () => {
     expect(weeklyReportReplySchema(facts).safeParse(text('练了 {workouts}。')).success).toBe(true)
     expect(weeklyReportReplySchema(facts).safeParse(text('练了 3 次。')).success).toBe(false)

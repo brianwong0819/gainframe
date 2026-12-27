@@ -15,6 +15,7 @@ import { and, desc, eq, isNull } from 'drizzle-orm'
 import { z } from 'zod'
 
 import * as weeklyV1 from '../../prompts/weekly/v1.ts'
+import * as weeklyV2 from '../../prompts/weekly/v2.ts'
 import { aiConfig } from '../ai/config.ts'
 import type { AiResult, createAi } from '../ai/generate.ts'
 import type { ListAiMembers } from '../ai/members.ts'
@@ -66,11 +67,11 @@ export interface WeeklyRun {
   failed: number
 }
 
-const PROMPTS = { 1: weeklyV1 } as const
+const PROMPTS = { 1: weeklyV1, 2: weeklyV2 } as const
 
 // A released prompt version; the eval compares them (`pnpm eval:summary`).
 export function weeklyPrompt(version: number) {
-  if (version !== 1) throw new Error(`No weekly prompt version ${String(version)}`)
+  if (version !== 1 && version !== 2) throw new Error(`No weekly prompt version ${String(version)}`)
   return PROMPTS[version]
 }
 

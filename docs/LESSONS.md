@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-142 · 2026-12-27 · ai · The weekly report's own limits and examples made it fail
+- **What happened:** with room to finish (L-139), the second run of `pnpm eval:summary` passed 4 of 27. 11 runs had no valid reply, on `en.summary` in every line seen, and the texts that passed read "72 sets sets", "7 days logged days" and 训练4 次训练.
+- **Root cause:** the limit of 600 characters counted references as written. A full English summary holds about 16, whose names alone take about 250 characters, while the prompt named no limit (the same gap as L-075). The prompt's own examples wrote `{logged_days} logged days`, and it listed facts as "workouts: 4 workouts", so the model could not see the words a reference becomes. It also promised spacing in zh that the app never added. That the length was the cause is worked out from the texts: neither the log nor the report held the reason.
+- **Fix:** PR "Let the weekly report read well and fit its limits": limits of 1,200 and 400 characters (plateau analysis 800 and 400; sync version 24), weekly prompt v2, and `fillFacts` leaves out a unit the sentence already says and adds the zh spacing.
+- **Prevention:** a test takes an English summary with 16 references; `fillFacts` has tests for the repeats seen; the eval checks the text as the user reads it, and shows what the schema refused with the reply itself. Rule in "Prompts" in `docs/ai.md`: a limit on text with references leaves room for their names.
+- **Status:** guarded; the prompt is proven by the next `pnpm eval:summary`
+
 ### L-140 · 2026-12-27 · pwa · A lost connection was recorded as an error
 - **What happened:** bw switched airplane mode during the check walk and Diagnostics listed `api /` "Load failed".
 - **Root cause:** a failed `fetch` counted as expected only when `navigator.onLine` was false, and Safari can still report true when a request is lost on the way.
