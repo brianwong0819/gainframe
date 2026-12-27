@@ -211,6 +211,7 @@ test('the workout in progress and the sheets keep them too', async ({ page }) =>
   await check('a weight asked about')
   await inSheet('/food', '修改每日目标')
   await inSheet('/food', '修改每日目标', '帮我算')
+  await inSheet('/settings', /^加到手机桌面/)
   await inSheet('/workout/templates', /^上下肢四分化/)
   await inSheet('/workout/exercises', '新建')
   await inSheet('/workout/exercises', /^杠铃卧推/)
