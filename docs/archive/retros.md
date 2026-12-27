@@ -134,3 +134,13 @@ M2 and M3 had no retro of their own (both still wait on bw's device checks), so 
 - **Lessons:** L-127 to L-136 are archived. Half are motion and place on the screen, now guarded frame by frame; three are tests that acted on the page or day they were leaving.
 - **Rules changed:** `/retro` asks of each new kind of record whether it can be corrected on a later day.
 - **Cost:** the batch added no model call, schedule or AWS resource. The month's figures are in bw's consoles.
+
+### Review after M7-40 (the batch M4-23 to M7-37, with M7-38 to M7-40) · 2026-12-27
+- **Scope:** a small review on purpose, to pick the next work while bw's checks wait. It tried the open follow-ups against the code instead of taking them as written, and walked the empty app as a new user (eight pages, Chromium at 390×844, in Chinese).
+- **Not covered:** a real iPhone, WebKit or VoiceOver, new AI answers, a new reading of every page, and the dependencies, last checked two days before.
+- **Follow-ups that are real:** going back to a tab shows its title alone for 53 to 263 ms on a slowed device (M7-41); the weekly report and the plateau analysis judge half-logged days as full ones and a lighter week as a drop (M5-09).
+- **Follow-ups that are not:** a quick double tap in a closing sheet adds nothing twice. Motion marks the leaving panel `inert`, and taps 0 to 200 ms apart added one exercise. An eval of the plateau prompt would find little for free: the shared faults were fixed in #480 and #486.
+- **New user:** Today and the add-food page give someone without records no next step (M7-42). Earlier reviews looked at empty states for wording, not for what a beginner can do next.
+- **Reliability:** the latest run and deploy on `main` succeeded; one flaky test is open (issue #485) and goes with M7-41.
+- **Plan check:** four tasks. The other follow-ups stay, each waiting for bw's use, a paid eval run or the next change to its screen.
+- **Rules changed:** none. **Cost:** none added.

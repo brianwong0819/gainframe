@@ -13,17 +13,16 @@ Estimates assume 10–15 hours a week. Daily gym use from week 5, MVP in week 16
 
 ---
 
-## Next batch (2026-12-25, after M7-36)
+## Next batch (2026-12-27, after M7-40)
 
-The batch planned after M7-32 (M3-18 to M7-33; PRs #463 to #469) is done, with M7-34 to M7-36 after it. The review after it asked one question of every kind of record: can a slip be put right when it is noticed later? For sets, workouts and tape measurements it can; for a weigh-in, a meal's day and the exercise a set was logged under it cannot. Five tasks, fewer than the usual eight: nothing was added to fill the list. They run in this order, one task a thread; bw may reorder or drop any. None calls a model, adds a cost or waits on bw.
+The batch planned after M7-36 (M4-23 to M7-37; PRs #472 to #478) is done, with M7-38 to M7-40 after it. Four tasks, picked from what bw saw on the phone, from follow-ups that the first eval runs unblocked, and from a walk as a new user; nothing was added to fill the list. They run in this order, one task a thread; bw may reorder or drop any. None waits on bw, makes a paid model call or adds a cost.
 
-1. **M4-23 Correct an earlier weigh-in** (Opus 5.6): one mistyped weight cannot be changed after its day, and it makes the app advise eating more for three weeks.
-2. **M1-35 Put sets under the right exercise** (Opus 5.6, two PRs): an exercise created twice, or picked wrongly, splits its history for good.
-3. **M4-24 The exercise page for holds and cardio** (Sonnet 5.6): it says "not trained yet" about a plank trained six times.
-4. **M3-19 Move a meal to its day** (Sonnet 5.6): a late supper or a meal logged on the wrong day can only be deleted and logged again.
-5. **M7-37 Small faults from the walk** (Sonnet 5.6): four that M7-35 saw and left.
+1. **M7-41 No empty screen on the way back to a tab** (Opus 5.6): the flash bw reported on tab switches is still there when going back from a page below a tab, and lasts longer.
+2. **M5-09 The report judges the week as the app does** (Opus 5.6, two PRs): two half-logged days turn a week on target into "436 kcal short" in the Monday report, while the app's own card says +50.
+3. **M7-42 A new user's first day** (Opus 5.6): the address is now easy to share, but Today offers a newcomer only an empty workout, and the add-food page is blank until they search.
+4. **M7-43 Production and eval results in the README** (Sonnet 5.6): the figures and pictures exist since 2026-12-27; a reviewer cannot see them.
 
-After these the app needs bw's use more than another review: the walk on the iPhone and the eval runs of [checks.md](checks.md). The eval runs call a paid model (well under US$1 for `pnpm eval:both`), and most follow-ups on the reports, the coach and the prompts wait for their results.
+Left out: an eval of the plateau prompt. The faults the weekly report had (cut-off replies, tight limits, units said twice) were fixed for both in PRs #480 and #486, and a new prompt version needs a paid run to prove it.
 
 ## M0 Foundation (weeks 1–2)
 
@@ -97,6 +96,11 @@ Checked against the code at the M4 retro (2026-12-03). Three gaps apply to every
 
 - [x] **M5-07 Report eval** (built 2026-12-05 in PR `m5/07-report-eval`; three real runs on 2026-12-27 passed 0 of 27, L-139, then 4 of 27, L-142, then 26 of 27 with weekly prompt v2): fixed snapshots; every reference in generated text resolves to a snapshot field and no number appears outside one.
   Verify: `pnpm eval:summary` passes. Accepted at 26 of 27: every reply was valid on the first try, and the one failure is an English text that calls the back volume low without giving its number of sets.
+- [ ] **M5-09 The report judges the week as the app does** (review, 2026-12-27): the device judges eating over full days only (M9-05, M9-13) and keeps a lighter week out of its volume rules (M9-10). The server does neither, so the report and the app contradict each other about the same week.
+  (a) Half-logged days. `weeklySnapshot` and `plateauSnapshot` pass every logged day to `foodCheck`. Measured with the shared functions: five full days of 2,850 kcal and 125 g and two days with only one meal, against targets of 2,800 kcal and 120 g, read as 436 kcal under target and 105 g; `intakeCheck`, which the protein card uses, gives +50 kcal and 125 g. Make `readFoodDays` return the main meals of each day, and take the averages and protein days from the device's rule.
+  (b) Lighter week. A week with half the sets on the app's own advice is reported as fewer sets than before and low muscle groups, and the focus may be to add sets. Do not call the model for such a week: store the figures and show a fixed line from the catalogs that the lighter week went as planned.
+  Take care: the names of the facts and the prompts stay as they are, since a prompt change needs a paid eval run; the prompt calls the log thin from `logged_days`, so decide what it counts when few days are full; stored reports are not rewritten; a week only partly inside a lighter week needs a rule. The coach's nutrition tool keeps its averages until the next change that runs `pnpm eval:coach`, because its description, which the model reads, would change too.
+  Verify: unit tests give the report, the plateau analysis and the protein card the same figures for a log with half-logged days; an integration test finds no model call and the fixed line for a lighter week; the snapshots of `pnpm eval:summary` are unchanged.
 
 ## M6 AI coach (weeks 15–16, MVP complete)
 
@@ -129,7 +133,7 @@ Finished tasks (32): [archive/roadmap.md](archive/roadmap.md).
 Done when: a stranger understands the project and tries it within 5 minutes.
 
 Checked against the code at the M6 retro (2026-12-10). Open points for bw to settle before the task they name:
-- **Eval results (M7-03).** The README quotes AI eval results; `eval:vision` (M3-08) has not passed a real run yet (STATUS "Blocked on bw"), and that run comes before M7-03. `eval:summary` (M5-07) passed 26 of 27 on 2026-12-27.
+- **Eval results (M7-03).** The README quotes AI eval results; `eval:vision` (M3-08) has not passed a real run yet (STATUS "Blocked on bw"), and so its figures stay out of the README until then. The coach and report evals passed on 2026-12-27 and go in with M7-43.
 - **Sign-in in e2e (M7-05).** Sign-in goes through Cognito's hosted pages, which CI cannot reach; e2e sets tokens with `signInAs` (`e2e/seed.ts`). M7-05 covers sync with the API running against CI's Postgres (two browser contexts, one user), and the real sign-in stays an iPhone check.
 - **Security scan (M7-06).** The cloud container cannot reach dev (the egress proxy blocks it), and a GitHub Actions run would publish the findings in the public log, so Strix runs on bw's computer (WSL2, a model key at about USD 0.5 to 2 a quick scan; `docs/security.md`).
 
@@ -144,6 +148,18 @@ Checked against the code at the M6 retro (2026-12-10). Open points for bw to set
   Done so far (2026-12-20): PR `m7/07-about-shots` retook the `/about` screenshots with the AA `--ink-3` and the "Since day one" card, at a fixed 12:30 in Kuala Lumpur so the logged foods show a lunchtime whenever the script runs. PR `m7/07-demo-clips` (bw chose MP4 on the page and GIF in the README, encoded with `ffmpeg-static`, 2026-12-20; bw asked that the page impress and show what the app does best, and a design review set its structure): `scripts/demo-clips.ts` records four clips of the sample with Chromium's screencast (the hero's set and rest timer; the protein card, the body map and the fun fact card, each cut to its card) into `public/about/` (MP4 and poster per language and scheme) and `docs/media/` (light GIF per language); `scripts/about-shots.ts` now cuts stills to their cards (the exercise card, the bench press chart and the rule's advice, the coach's question and answer, an exercise card with its weight-increase line); the sample gains one answered coach question about last week (device-only, like any coach turn). `/about` is a hero with the workout clip, the sample's three figures rolling in (checked against "Since day one" in `e2e/about.spec.ts`), six numbered stories (training and food, workout logging, muscle volume, plateau, AI coach, since day one) and the sample button again at the end. Left: screenshots of the Terraform plan comment, a deploy and an alarm.
 - [ ] **M7-08 Blog post**: e.g. "How accurate is AI at estimating protein?"
 Verify (all of M7): someone new to the project understands it and tries it successfully within 5 minutes.
+- [ ] **M7-41 No empty screen on the way back to a tab** (review, 2026-12-27; left by M7-38, same fault as L-141): `TabScreens` holds only a tab's screen, so going back from a page below a tab shows the tab's title alone until its reads return. Measured on the sample in Chromium at 390×844, slowed four times: 193 ms from Progress and 263 ms from Settings to Today, 132 ms from adding food to Food, 53 ms from the library to Workout. Keep the page being left in front until the tab has read its data, without a page transition (bw, 2026-11-09).
+  Take care: the iPhone's own swipe back already shows the old page, so nothing may be held over it; the scroll position of the tab and of History (M1-20) stays; a second tap while waiting must not reach the held page.
+  The same PR measures and fixes the flaky test of issue #485 (`reachable.spec.ts` read Today before its links were shown).
+  Verify: `e2e/steps-in-place.spec.ts` goes back to each tab by the back link and finds a title with its content in every frame, and fails on the build before; the Device layout job is green on the WebKit devices.
+- [ ] **M7-42 A new user's first day** (review, 2026-12-27; the short address and the home screen guide, M7-40, now bring people who start from nothing): two screens give them no next step.
+  (a) Today offers "空白训练 / Empty workout" to someone without a plan, who then has to know which exercises to pick. The ready-made plans, with one meant for beginners, are named only on the Workout tab. Offer choosing a plan first there, with the empty workout still one tap away.
+  (b) The add-food page is blank until the user searches. Before anything was logged, list a few everyday foods from the food table that suit the chosen meal, each one tap to pick. Their own foods take the place of the list as soon as they exist.
+  Take care: Today was simplified on purpose (M7-18), so this replaces a row and adds no card; the list is fixed in config, uses entries the table already has, and does not call them the user's usual foods.
+  Verify: an e2e test on an empty device goes from Today to the first set of a beginner plan, and logs a first food without typing, with the number of taps before and after in the PR; screenshots at 390×844, light and dark, zh and en.
+- [ ] **M7-43 Production and eval results in the README** (review, 2026-12-27): the second version of the README (M7-03) waited for results, and part of them now exist. Add to `README.md` and `README.zh.md`: the coach and weekly report evals of 2026-12-27 (100 % of off-topic questions declined, no false refusal, 98 % of data answers correct, USD 0.00028 an answer; the report 26 of 27 after two failed runs, and what those runs found, L-139 and L-142), and what runs in production, with bw's AWS pictures (the API's week: 404 calls, no errors; the alarms), a deploy run and a Terraform plan comment. Photo accuracy and usage figures stay out until M3-09 and real use give them.
+  Take care: the pictures are in the project files (`aws-shots/`), not in the repository. The one of the Lambda functions shows the account at the top right: crop it, or leave it out. Look at every picture at full size for account IDs, ARNs and email addresses before the first commit, because the repository is public. State the made-up data and the number of runs beside the eval figures.
+  Verify: every link and picture resolves, both languages say the same, and the page reads well on GitHub in light and dark. Ticks M7-07 if all of its pictures are in; M7-03 stays open for the usage figures and photo accuracy.
 - [x] **M7-38 No flash on a tab switch** (bw's walk of checks.md, 2026-12-27; L-141): on each switch the new tab shows its title alone for 17 to 83 ms before its cards. Keep the direct switch, without a page transition (bw, 2026-11-09).
   Verify: `e2e/steps-in-place.spec.ts` finds a title with its cards in every frame of a switch, on the first visit and later ones, and fails on the build before; bw sees no flash on the iPhone.
   Built 2026-12-27 in PR `m7/38-tab-switch-no-blank`. The screen being left stays in front until the new one has read its data ("Navigation" in [design-system.md](design-system.md)).
