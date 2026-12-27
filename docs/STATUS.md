@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M9 is built, M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** none queued. "Next batch" of [ROADMAP.md](ROADMAP.md) is done, M7-38 and M7-39 cleared what bw's check walk found, and M7-40 shows newcomers how to add the app to the home screen; what comes next is bw's use and checks ([checks.md](checks.md)).
-- **Last updated:** 2026-12-27 (M7-40)
+- **Current task:** M7-41, the first of the four in "Next batch" of [ROADMAP.md](ROADMAP.md): M7-41, M5-09, M7-42, M7-43. None waits on bw; bw's own checks ([checks.md](checks.md)) can be done at any time.
+- **Last updated:** 2026-12-27 (review after M7-40)
 
 ## Now
 
@@ -12,9 +12,9 @@ What each task built is in its PR and ROADMAP entry; how it works is in `docs/ar
 
 - **Live:** the address to share is `https://gainframe.pages.dev`, which redirects to production ("Routing" in `docs/architecture.md`). The app works offline, with optional sign-in (email or Google) and backup. A merge deploys dev, then prod (ADR-0009). AI calls go to Anthropic's API (ADR-0008) and only for the Cognito group `ai`.
 - **Built, waiting for bw to tick:** M1-13 field week (ended 2026-11-22 by bw's choice; its open checks are in `docs/checks.md`), M3-03, M3-05, M3-06, M3-08, M3-10, M6-03, M6-04, M7-06, M7-07 (its AWS console screenshots), M8-03.
-- **Not started:** M3-09 (photos, bw), M7-08 (needs M3-09). The README's second version (M7-03) waits on the eval runs and real use.
+- **Not started:** M3-09 (photos, bw), M7-08 (needs M3-09). The README's second version (M7-03) gets its first part in M7-43; the rest waits on M3-09 and real use.
 
-- **Review of 2026-12-25 after M7-36**: in [archive/retros.md](archive/retros.md), with what it did not cover. It asked of every kind of record whether a slip noticed later can be put right. TypeScript 7 is still held (see below).
+- **Review of 2026-12-27 after M7-40**: in [archive/retros.md](archive/retros.md), with what it did not cover. TypeScript 7 is still held (see below).
 
 ## Blocked on bw
 
@@ -23,9 +23,7 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 ## Follow-ups (noticed, not in scope yet)
 
 - The steps for adding the app to the home screen (M7-40) quote the buttons of iOS 27, iOS 26 and Chrome as documented in December 2026. Check them against Apple's and Google's guides (linked in `docs/design/device.md`) with each autumn's iOS release.
-- Going back from a page below a tab (`/food/add`, Progress, Settings) still shows the tab's title alone until its reads return, as every tab switch did before M7-38. `TabScreens` holds only a tab's screen; hold the page being left as well if bw notices it.
 - Weekly reports and plateau analyses that were cut off before L-139 was fixed stay without text: a stored week or plateau is not written again. Decide on writing them again only if bw misses them.
-- A sheet's content still takes taps while the sheet slides away. The exercise change (M1-35) guards against a second one; adding or swapping an exercise in a workout does not. Check whether a quick double tap there adds it twice, and if so stop the taps once in `src/ui/sheet.tsx`.
 - Sets changed to another exercise (M1-35) while another device edits one of them offline: the later edit wins with its whole row (ADR-0003), so that set can name the old exercise inside a slot of the new one. No such case is known; changing the exercise again puts it right.
 - A device that was offline during a merge (M1-35) can still log sets under the merged exercise, which is deleted but keeps its name. Those sets are moved from the past workout with the two arrows. Offer the merge again there if bw meets it.
 - The question about a weight far from the average (M4-23) is asked in the weigh-in sheet only. The target calculator also stores a weigh-in when its weight is changed, without the question; its slip can be put right on the weight page. Ask there too if bw meets it.
@@ -47,7 +45,7 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 - History keeps its place on the way back (M1-20), but deleting a past workout opens History as a new page, at the top. If bw deletes workouts far down the list, return to the neighbouring card.
 - Swap suggestions (M9-08) judge a similar movement by the secondary muscles in the library, so a pulldown may be offered an inverted row, which lists only the biceps. If bw meets a poor suggestion, review those muscles in `built-in-exercises.ts` (they also feed the muscle volume) before adding a movement field.
 - Body measurements (M4-18): the weekly report and "Since day one" do not read them yet, and the coach reads only the verdict on them (M9-11). The report's first real eval runs are done (M5-07), so the verdict can be added to it.
-- Full days (M9-05, M9-13): on "Since day one" the consistency grid still marks a partly logged day under the target as missed, and the fun fact on training-day protein still averages every logged day. The weekly report, the plateau analysis and the coach's nutrition tool still average every logged day, so a partly logged day pulls their energy and protein down. They build their days on the server (`readFoodDays`), and the report's facts are covered by `pnpm eval:summary`; its first real runs are done (M5-07), so they can change now. Lighter week (M9-10): the coach's tools and the weekly report do not know about it, so they may read the week's fewer sets as a drop. Add it to `get_plateaus` and the weekly snapshot now that the first real eval runs are done (M6-05, M5-07).
+- Full days (M9-05, M9-13): on "Since day one" the consistency grid still marks a partly logged day under the target as missed, and the fun fact on training-day protein still averages every logged day. The weekly report and the plateau analysis change in M5-09. The coach's nutrition tool still averages every logged day, and its plateau tool does not know about a lighter week (M9-10); change both, with their descriptions, in the next PR that runs `pnpm eval:coach`.
 - Timed and cardio (M1-14): a custom cardio exercise has no MET, so it shows only the machine's energy figure; a MET choice in the form could close that if bw wants it.
 - The exercise lookup prompt (M1-16) has no eval. A small `pnpm eval:lookup` could hold about 20 names with the expected answer: other names for built-in exercises (a gym's machine label, a brand, a Malay or Chinese name), real exercises missing from the library, and words that are not exercises.
 - Script size (M7-06): `packages/shared` now declares `"sideEffects": false` and the sample loads on its tap, which took 12 to 35 KB of compressed script off every page (now 390 to 478 KB; Settings 398 KB, `/about` 390 KB, Today 478 KB). The plan templates now load only on `/workout/templates`. The built-in exercise list is still in a 50 KB chunk every page loads; measure with Lighthouse again before deciding whether to split it. `/about` (0.044) and Settings (0.012) still shift a little, under Lighthouse's 0.1; not gated, since a gate would delay their largest paint.
