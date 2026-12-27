@@ -103,6 +103,31 @@ The web app is TypeScript, React, Next.js, Tailwind CSS, Motion, Dexie and Serwi
 
 All decisions, with the options weighed, are in the [architecture decision records](docs/adr/README.md).
 
+## Measured results
+
+### AI evals
+
+Run on 27 December 2026 with Claude Haiku 5.5. Both use fixed, made-up cases, so they measure the model and prompt, not real use. Costs are at list prices.
+
+| Eval | Cases | Result | Cost |
+|---|---|---|---|
+| Coach | 58 questions on what it should answer or decline and 16 on a made-up user's log, 3 runs each | 100 % of off-topic questions declined, no in-scope question declined, 98 % of data runs passed their checks (right tool, expected figures, no day outside the log) | USD 0.00028 an answer |
+| Weekly report | 9 made-up weeks, 3 runs each | 26 of 27 runs passed, all valid on the first try. The failure calls volume low without giving the number of sets | about USD 0.002 a call |
+
+The weekly report passed only on its third run. The first passed 0 of 27: the 2,048-token limit also covered the model's thinking and cut off nearly every reply, so reports in production very likely had figures and no text ([#480](https://github.com/brianwong0819/gainframe/pull/480)). The second passed 4 of 27: the text limit was too short once names were filled in, and units were printed twice ([#486](https://github.com/brianwong0819/gainframe/pull/486)). Photo estimate accuracy is not measured yet.
+
+### Production
+
+Dev and prod are separate stacks built from the same Terraform. A pull request gets the [plan as a comment](https://github.com/brianwong0819/gainframe/pull/469#issuecomment-8065126363), and a merge runs the [deploy](https://github.com/brianwong0819/gainframe/actions/runs/52105850769): dev, a smoke test, then prod.
+
+The prod API over the week to 27 December 2026: 404 calls, no errors, no throttles. This is a personal app, so the load is small, and the calls include the checks each deploy makes.
+
+<img src="docs/media/aws-api-week.png" width="820" alt="CloudWatch metrics of the prod API function for one week: 404 invocations, no errors, no throttles">
+
+The 10 CloudWatch alarms of both environments on the same day, all OK. They watch function errors, throttles and error log lines, and send email.
+
+<img src="docs/media/aws-alarms.png" width="820" alt="The list of 10 CloudWatch alarms for dev and prod, each in the OK state">
+
 ## Local development
 
 Requires Node 24, pnpm (via Corepack) and Docker Desktop.

@@ -103,6 +103,31 @@ flowchart TB
 
 所有决策和当时比较过的选项都在[架构决策记录](docs/adr/README.md)里。
 
+## 实测结果
+
+### AI 评测
+
+2026 年 12 月 27 日用 Claude Haiku 5.5 运行。两项评测用的都是固定的虚构案例，测的是模型和提示词，不代表真实使用情况。成本按官方定价计算。
+
+| 评测 | 题目 | 结果 | 成本 |
+|---|---|---|---|
+| 教练 | 58 个判断该回答还是婉拒的问题，加 16 个关于一位虚构用户记录的问题，每题 3 次 | 离题问题 100% 婉拒，该回答的问题没有一个被拒，数据题有 98% 的运行通过检查（调用了正确的工具、引用了预期数字、没有编造记录以外的日期） | 每个回答 USD 0.00028 |
+| 每周报告 | 9 个虚构的周，每个 3 次 | 27 次通过 26 次，全部第一次就返回有效结果。没通过的那次说训练量偏低，但没给出组数 | 每次调用约 USD 0.002 |
+
+每周报告到第三次评测才通过。第一次 27 次过 0 次：2,048 token 的上限把模型的思考也算在内，几乎每条回复都被截断，所以线上的周报很可能只有数字、没有文字（[#480](https://github.com/brianwong0819/gainframe/pull/480)）。第二次 27 次过 4 次：名称填进去之后超出了文字长度上限，单位也重复出现（[#486](https://github.com/brianwong0819/gainframe/pull/486)）。照片估算的准确度还没有测。
+
+### 生产环境
+
+dev 和 prod 是两套独立的环境，用同一份 Terraform 创建。Pull request 会收到[以评论形式贴出的部署计划](https://github.com/brianwong0819/gainframe/pull/469#issuecomment-8065126363)，合并后自动[部署](https://github.com/brianwong0819/gainframe/actions/runs/52105850769)：先 dev，做冒烟测试，再 prod。
+
+prod API 截至 2026 年 12 月 27 日的一周：404 次调用，0 错误，0 限流。这是个人应用，请求量很小，其中还包括每次部署时做的检查。
+
+<img src="docs/media/aws-api-week.png" width="820" alt="prod API 函数一周的 CloudWatch 指标：404 次调用，没有错误，没有限流">
+
+同一天两个环境的 10 个 CloudWatch 告警，全部正常。它们监控函数错误、限流和错误日志，出事时发邮件。
+
+<img src="docs/media/aws-alarms.png" width="820" alt="dev 和 prod 的 10 个 CloudWatch 告警列表，状态都是 OK">
+
 ## 本地开发
 
 需要 Node 24、pnpm（通过 Corepack）和 Docker Desktop。
