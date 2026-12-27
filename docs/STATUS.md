@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M9 is built, M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** M7-42, the next of the four in "Next batch" of [ROADMAP.md](ROADMAP.md): M7-41 and M5-09 are done, then M7-42, M7-43. None waits on bw; bw's own checks ([checks.md](checks.md)) can be done at any time.
-- **Last updated:** 2026-12-27 (M5-09)
+- **Current task:** M7-43, the last of the four in "Next batch" of [ROADMAP.md](ROADMAP.md): M7-41, M5-09 and M7-42 are done. It does not wait on bw; bw's own checks ([checks.md](checks.md)) can be done at any time.
+- **Last updated:** 2026-12-27 (M7-42)
 
 ## Now
 
@@ -22,6 +22,7 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 
 ## Follow-ups (noticed, not in scope yet)
 
+- On a 360 px wide phone, the first tap on a food's plus on the add-food page wraps the line with its figures, because the minus and the count take room: the row grows by 9 px and those below move (M7-42, measured on the Galaxy S24 test device; the row is older). Keep room for them, or shorten the line, with the next change to that row.
 - Going back to a tab opens it at its top, also when it was left further down (Today at 250 px, measured in Chromium, before and after M7-41). History keeps its place (M1-20); do the same for the tabs if bw notices it.
 - The steps for adding the app to the home screen (M7-40) quote the buttons of iOS 27, iOS 26 and Chrome as documented in December 2026. Check them against Apple's and Google's guides (linked in `docs/design/device.md`) with each autumn's iOS release.
 - The report on the week after a lighter one (M5-09) still compares its sets with the lighter week, so a return to normal reads as a rise. Leave the comparison out, or name the lighter week, with the next weekly prompt version that runs `pnpm eval:summary`.

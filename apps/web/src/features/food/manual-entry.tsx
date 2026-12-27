@@ -88,8 +88,9 @@ const pastToEdit = (food: NewFood): FoodToEdit => ({
 })
 
 // The manual screen (/food/add): the user's saved foods and edits, the
-// frequent and recent lists, and for a search the bundled food table's matches,
-// chosen with plus and minus in portions. A tap on a food opens the sheet that
+// frequent and recent lists (before any of these exist, everyday foods for the
+// meal), and for a search the bundled food table's matches, chosen with plus and
+// minus in portions. A tap on a food opens the sheet that
 // takes how much of it was eaten (M3-16) and leads to editing the food (M3-12);
 // a new food typed from a label is saved to the library. The meal is written
 // when it is saved.
@@ -102,7 +103,11 @@ export function ManualEntry() {
   const locale = useLocale()
   const openPage = useOpenPage()
   const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 })
-  const foods = useLiveQuery(readFoods)
+  // The lists as they were at the tap on save: the new meal would change them
+  // for a moment before the Food tab opens.
+  const [held, setHeld] = useState<PastFood[] | null>(null)
+  const readNow = useLiveQuery(readFoods)
+  const foods = held ?? readNow
   const saved = useLiveQuery(readSaved)
   const [measuring, setMeasuring] = useState<(FoodAmount & { source: MealItemSource }) | null>(null)
   const [mealType, setMealType] = useState<MealType>(() => mealTypeAt(new Date().getHours()))
@@ -112,11 +117,13 @@ export function ManualEntry() {
   const [query, setQuery] = useState('')
   const [picks, setPicks] = useState<Map<string, Pick>>(new Map())
   const [creating, setCreating] = useState(false)
-  const [saving, setSaving] = useState(false)
   const [table, setTable] = useState<readonly FoodTableEntry[] | null>(null)
-  // The table is a large chunk: it loads for a search, or to show the user's
-  // edits of its entries.
-  const needsTable = query.trim() !== '' || (saved ?? []).some((food) => food.tableId !== null)
+  // Before the user has a food of their own, the list starts from everyday ones.
+  const noFoods = foods?.length === 0 && saved?.length === 0
+  // The table is a large chunk: it loads for a search, to show the user's edits
+  // of its entries, or for the everyday foods.
+  const needsTable =
+    query.trim() !== '' || noFoods || (saved ?? []).some((food) => food.tableId !== null)
   useEffect(() => {
     if (!needsTable || table !== null) return
     let current = true
@@ -141,7 +148,7 @@ export function ManualEntry() {
   const chosen = [...picks.values()]
   const proteinG = chosen.reduce((sum, pick) => sum + pick.food.proteinG * pick.count, 0)
   const save = async () => {
-    setSaving(true)
+    setHeld(foods ?? [])
     await logMeal(db, repositories, {
       eatenAt:
         logDay === null || logDay === undefined
@@ -284,8 +291,18 @@ export function ManualEntry() {
   const listed = new Set([...frequent, ...latest].map((food) => nameKey(food.name)))
   const mineUnlisted = mine.filter((food) => !listed.has(nameKey(food.name)))
   const mineNames = new Set(mine.map((food) => nameKey(food.name)))
+  const starters = noFoods
+    ? domainConfig.starterFoods[mealType].flatMap(
+        (id) => library.find((food) => food.key === id) ?? [],
+      )
+    : []
+  const starterNames = new Set(starters.map((food) => nameKey(food.name)))
+  // A chosen food stays where it was tapped.
   const tablePicks = chosen.filter(
-    (pick) => pick.source === 'table' && !mineNames.has(nameKey(pick.food.name)),
+    ({ source, food }) =>
+      source === 'table' &&
+      !mineNames.has(nameKey(food.name)) &&
+      !starterNames.has(nameKey(food.name)),
   )
 
   return (
@@ -334,6 +351,7 @@ export function ManualEntry() {
               </span>
             </Pressable>
           )}
+          {noFoods && needle === '' && <p className="text-body text-ink-2">{t('noFoods')}</p>}
           {needle === '' ? (
             <>
               {section(t('mine'), libraryRows(mineUnlisted))}
@@ -341,6 +359,7 @@ export function ManualEntry() {
                 t('table'),
                 tablePicks.map((pick) => row(pick.food, 'table', editOf(pick.food))),
               )}
+              {section(t('starters'), libraryRows(starters))}
               {section(t('frequent'), pastRows(frequent))}
               {section(t('recent'), pastRows(latest))}
             </>
@@ -349,9 +368,6 @@ export function ManualEntry() {
               {section(t('results'), [...libraryRows(mineMatches), ...pastRows(pastMatches)])}
               {section(t('table'), libraryRows(tableMatches))}
             </>
-          )}
-          {foods.length === 0 && mine.length === 0 && needle === '' && (
-            <p className="text-body text-ink-2">{t('noFoods')}</p>
           )}
           {needle !== '' && table !== null && shown.size === 0 && tableMatches.length === 0 && (
             <p className="text-body text-ink-2">{t('noMatch')}</p>
@@ -372,7 +388,7 @@ export function ManualEntry() {
           <Button
             kind="main"
             opensPage
-            disabled={chosen.length === 0 || saving}
+            disabled={chosen.length === 0 || held !== null}
             onClick={() => {
               void save()
             }}

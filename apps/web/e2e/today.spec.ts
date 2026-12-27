@@ -10,9 +10,9 @@ test('Today starts a workout, and the Workout tab shows the week it counts for',
 }) => {
   await page.goto('/')
   await expect(page.getByText('还没有完成的训练。')).toBeVisible()
-  // The protein card leads; the workout is one row below it, not a tall card.
+  // The protein card leads; the way to a workout is below it, not a tall card.
   const protein = page.locator('section').filter({ hasText: '蛋白质' }).first()
-  const start = page.getByRole('button', { name: '开始训练' })
+  const start = page.getByRole('button', { name: '空白训练' })
   const [proteinBox, startBox] = [await protein.boundingBox(), await start.boundingBox()]
   expect(proteinBox).not.toBeNull()
   expect(startBox).not.toBeNull()

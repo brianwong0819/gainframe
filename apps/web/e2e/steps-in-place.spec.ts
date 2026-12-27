@@ -405,6 +405,23 @@ test('the start card stays until the empty workout has opened', async ({ page })
   expect(frames.flat()).toHaveLength(0)
 })
 
+// The meal is stored before the Food tab opens, and the page's lists read it.
+test("saving a first meal does not swap the everyday foods for the user's own", async ({
+  page,
+}) => {
+  await page.goto('/food/add')
+  await page
+    .getByRole('main')
+    .getByRole('button', { name: /^加一份/ })
+    .first()
+    .click()
+  const frames = await eachFrame(page, { selector: 'main h2', text: '常吃' }, () =>
+    page.getByRole('button', { name: /^记入.* · 1 项/ }).click(),
+  )
+  await expect(page).toHaveURL(/\/food\/?$/)
+  expect(frames.flat()).toHaveLength(0)
+})
+
 test('the page of a past workout never shows another title', async ({ page }) => {
   await loadSample(page)
   await page.goto('/workout/history')

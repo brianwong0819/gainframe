@@ -41,7 +41,7 @@ export function templateText(template: PlanTemplate, locale: Locale) {
 
 // A template's detail: its facts, who it suits and why, the weekly sets per
 // muscle it plans, and each day's exercises. "Use this plan" copies it into a
-// new active plan and opens that plan in the editor.
+// new active plan and opens the Workout tab, where its first day can be started.
 export function TemplateDetail({ template }: { template: PlanTemplate }) {
   const t = useTranslations('templates')
   const locale = useLocale()
@@ -104,8 +104,8 @@ export function TemplateDetail({ template }: { template: PlanTemplate }) {
           busy={saving}
           onClick={() => {
             setSaving(true)
-            void planStore.createFromTemplate(template, locale).then((plan) => {
-              openPage(`/workout/plan#${plan.id}`)
+            void planStore.createFromTemplate(template, locale).then(() => {
+              openPage('/workout')
             })
           }}
         >
