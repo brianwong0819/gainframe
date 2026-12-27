@@ -1,7 +1,1 @@
-'use client'
-
-import { FoodScreen } from '@/features/food/food-screen'
-
-export default function FoodPage() {
-  return <FoodScreen />
-}
+export { TabPage as default } from '../tab-page'

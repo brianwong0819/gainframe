@@ -1,21 +1,22 @@
 import { expect, type Page, test } from '@playwright/test'
 
-import { earlierToday, put, uuidv7 } from './seed.ts'
+import { put, uuidv7 } from './seed.ts'
 
 // ROADMAP M3-19: a meal's sheet moves it to another day.
-test.use({ locale: 'zh-CN' })
+test.use({ locale: 'zh-CN', timezoneId: 'Asia/Kuala_Lumpur' })
+
+// A fixed afternoon: a meal of the small hours keeps its time on the day before.
+const NOW = new Date('2026-12-03T14:00:00+08:00')
+const TODAY = '2026-12-03'
+const HOUR_MS = 60 * 60 * 1000
 
 // An estimated meal of today, as the photo flow stores it.
 async function seedMeal(page: Page) {
+  await page.clock.setFixedTime(NOW)
   await page.goto('/food')
   await expect(page.getByText('今天还没有记录饮食。')).toBeVisible()
-  const at = earlierToday()
+  const at = NOW.getTime() - HOUR_MS
   const instant = new Date(at).toISOString()
-  const today = await page.evaluate((ms) => {
-    const date = new Date(ms)
-    const two = (value: number) => String(value).padStart(2, '0')
-    return `${String(date.getFullYear())}-${two(date.getMonth() + 1)}-${two(date.getDate())}`
-  }, at)
   const row = { userId: null, deletedAt: null, createdAt: instant, updatedAt: instant }
   const mealId = uuidv7(at)
   await put(page, {
@@ -24,7 +25,7 @@ async function seedMeal(page: Page) {
         ...row,
         id: mealId,
         eatenAt: instant,
-        localDate: today,
+        localDate: TODAY,
         mealType: 'lunch',
         name: null,
         photoKey: null,

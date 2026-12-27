@@ -113,6 +113,37 @@ test('a past workout’s sheets keep their content while the next one is read', 
   expect(sets.filter((boxes) => boxes.length === 0)).toHaveLength(0)
 })
 
+test('a tab switch goes from one full screen to the next', async ({ page }) => {
+  await loadSample(page)
+  // The first visit to each tab, then the way back round, from further down Today.
+  for (const name of ['训练', '饮食', '今天', '饮食', '训练', '今天', '训练']) {
+    const left = await page.getByRole('heading', { level: 1 }).textContent()
+    if (left === '今天')
+      await page.evaluate(() => {
+        scrollTo(0, 200)
+      })
+    const frames = await eachFrame(page, { selector: 'main h1, main .bg-surface' }, () =>
+      tab(page, name).click(),
+    )
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(name)
+    expect(await page.evaluate(() => scrollY)).toBe(0)
+    const titles = frames.map((boxes) =>
+      boxes.filter(({ text }) => ['今天', '训练', '饮食'].includes(text)),
+    )
+    // One title at a time, each with its cards, and the old one stays where it was.
+    expect(
+      titles.filter((found) => found.length !== 1),
+      name,
+    ).toHaveLength(0)
+    expect(
+      frames.filter((boxes) => boxes.length < 2),
+      `blank frames on ${name}`,
+    ).toHaveLength(0)
+    const old = titles.flat().filter(({ text }) => text === left)
+    expect(new Set(old.map(({ bottom }) => Math.round(bottom))).size).toBe(1)
+  }
+})
+
 test('the Food tab changes to another day in one step', async ({ page }) => {
   await loadSample(page)
   await page.goto('/food')

@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M9 is built, M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** none queued. "Next batch" of [ROADMAP.md](ROADMAP.md) is done (M7-37 was the last); what comes next is bw's use and checks ([checks.md](checks.md)).
-- **Last updated:** 2026-12-25 (M7-37)
+- **Current task:** none queued. "Next batch" of [ROADMAP.md](ROADMAP.md) is done; M7-38 came from bw's walk. What comes next is bw's use and checks ([checks.md](checks.md)).
+- **Last updated:** 2026-12-27 (M7-38)
 
 ## Now
 
@@ -22,6 +22,7 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 
 ## Follow-ups (noticed, not in scope yet)
 
+- Going back from a page below a tab (`/food/add`, Progress, Settings) still shows the tab's title alone until its reads return, as every tab switch did before M7-38. `TabScreens` holds only a tab's screen; hold the page being left as well if bw notices it.
 - A sheet's content still takes taps while the sheet slides away. The exercise change (M1-35) guards against a second one; adding or swapping an exercise in a workout does not. Check whether a quick double tap there adds it twice, and if so stop the taps once in `src/ui/sheet.tsx`.
 - Sets changed to another exercise (M1-35) while another device edits one of them offline: the later edit wins with its whole row (ADR-0003), so that set can name the old exercise inside a slot of the new one. No such case is known; changing the exercise again puts it right.
 - A device that was offline during a merge (M1-35) can still log sets under the merged exercise, which is deleted but keeps its name. Those sets are moved from the past workout with the two arrows. Offer the merge again there if bw meets it.

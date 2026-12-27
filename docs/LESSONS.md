@@ -29,6 +29,20 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-139 · 2026-12-27 · ci, food · A test of moving a meal failed between 1 and 5 in the morning
+- **What happened:** `e2e/move-meal.spec.ts` failed on every run at 04:35 UTC, on `main` too, while CI had been green at 18:30.
+- **Root cause:** the test seeds a lunch an hour before now. A meal of the small hours keeps its clock time on the day before (`movedMealTime`), so the test's 13:00 is right only later in the day. `docs/conventions.md` already asks for a fixed clock.
+- **Fix:** the test runs at a fixed 14:00 in Kuala Lumpur; PR `m7/38-tab-switch-no-blank`, whose CI it would have failed.
+- **Prevention:** "Testing" in `docs/conventions.md`: a test whose result depends on the hour sets the clock; `earlierToday()` is only for tests that depend on the day.
+- **Status:** documented
+
+### L-138 · 2026-12-27 · ui · Every tab switch flashed an empty screen
+- **What happened:** bw found that switching tabs flashes on the iPhone. The 60 fps recording showed, on each of the ten switches, 1 to 5 frames (17 to 83 ms) with the new title and nothing under it.
+- **Root cause:** Next removes the old page as soon as the new one opens, and the new one shows its cards only after its reads (`SettleGate`). The gate had solved cards that push each other, and its empty frames counted as no layout shift. The walk of M7-35 filmed the tabs too, but its tests asked whether what appears moves, not whether anything is there.
+- **Fix:** M7-38, PR `m7/38-tab-switch-no-blank`: the old screen stays in front until the new one has read its data.
+- **Prevention:** `e2e/steps-in-place.spec.ts` switches through the tabs and finds one title with its cards in every frame; it fails on the build before.
+- **Status:** guarded
+
 ### L-137 · 2026-12-25 · ui · An unseen tap layer took 4 px from the button below it
 - **What happened:** `main` went red after PR #474, so neither part of M1-35 was deployed: on two of the six devices "+" on a past workout took taps on 40 px instead of 44. The pull requests had passed.
 - **Root cause:** the change button (PR #473) is drawn 20 px high and takes `tap-area`, whose layer reaches 12 px below it, while the sets stood 8 px below. The page test sees it only where a set wraps to stand under that button, which depends on the screen width and the weights; pull requests run two of the six devices.
