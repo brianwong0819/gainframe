@@ -144,9 +144,10 @@ test('a tab switch goes from one full screen to the next', async ({ page }) => {
   }
 })
 
-// Holds every read of the app back until the returned function is called.
-async function holdReads(page: Page): Promise<() => Promise<void>> {
-  await page.evaluate(async () => {
+// Holds the app's reads back, all or those of one table, until the returned
+// function is called.
+async function holdReads(page: Page, table?: string): Promise<() => Promise<void>> {
+  const held = await page.evaluateHandle(async (only) => {
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open('gainframe')
       request.onsuccess = () => {
@@ -156,22 +157,82 @@ async function holdReads(page: Page): Promise<() => Promise<void>> {
         reject(new Error('cannot open the database'))
       }
     })
-    const store = db.transaction([...db.objectStoreNames], 'readwrite').objectStore('workouts')
-    const held = { on: true }
-    Object.assign(window, { heldReads: held })
+    const tables = only === undefined ? [...db.objectStoreNames] : [only]
+    const store = db.transaction(tables, 'readwrite').objectStore(tables[0] ?? '')
+    const state = { on: true }
     // A write transaction stays open while it has a request to answer.
     const keepOpen = () => {
-      if (held.on) store.count().onsuccess = keepOpen
+      if (state.on) store.count().onsuccess = keepOpen
       else db.close()
     }
     keepOpen()
-  })
+    return state
+  }, table)
   return () =>
-    page.evaluate(() => {
-      const { heldReads } = window as unknown as { heldReads: { on: boolean } }
-      heldReads.on = false
+    held.evaluate((state) => {
+      state.on = false
     })
 }
+
+// The day's cards mount once its meals are read, so their gate starts to wait
+// 300 ms after the screen has; the frequent foods in it never come.
+test('a tab whose reads take too long opens with the cards it has', async ({ page }) => {
+  await loadSample(page)
+  // Not from Today, whose own foods Dexie would give again without a read.
+  await page.goto('/workout')
+  await expect(page.locator('[data-tab-screen]')).toHaveAttribute('data-tab-screen', 'shown')
+  const releaseMeals = await holdReads(page, 'meals')
+  const releaseFoods = await holdReads(page, 'foods')
+  const frames = await eachFrame(
+    page,
+    { selector: 'main h1, main a[href^="/food/add"]' },
+    async () => {
+      await tab(page, '饮食').click()
+      await page.waitForTimeout(300)
+      await releaseMeals()
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('饮食')
+    },
+  )
+  await releaseFoods()
+  const opened = frames
+    .map((boxes) => boxes.map(({ text }) => text))
+    .filter(([title]) => title === '饮食')
+  expect(opened.length).toBeGreaterThan(0)
+  expect(opened.filter((texts) => !texts.includes('手动添加'))).toHaveLength(0)
+})
+
+test('a sheet opens at its full height, so its close button stays under a tap', async ({
+  page,
+}) => {
+  await loadSample(page)
+  const close = { selector: 'dialog[open] button[aria-label="关闭"]' }
+
+  await test.step('read by the sheet: the targets', async () => {
+    await page.goto('/food#targets', { waitUntil: 'commit' })
+    const frames = await eachFrame(page, close, () =>
+      expect(page.getByRole('dialog').getByRole('button', { name: '关闭' })).toBeVisible(),
+    )
+    expect(places(frames, 'top')).toHaveLength(1)
+  })
+
+  for (const { from, open } of [
+    { from: '/workout/history', open: '补记一次训练' },
+    { from: '/workout', open: '练轻一周' },
+  ])
+    await test.step(`read by its content: ${open}`, async () => {
+      await page.goto(from)
+      const button = page.getByRole('button', { name: open })
+      await expect(button).toBeVisible()
+      const release = await holdReads(page)
+      const frames = await eachFrame(page, close, async () => {
+        await button.click()
+        await page.waitForTimeout(200)
+        await release()
+        await expect(page.getByRole('dialog').getByRole('button', { name: '关闭' })).toBeVisible()
+      })
+      expect(places(frames, 'top')).toHaveLength(1)
+    })
+})
 
 test('going back to a tab goes from one full screen to the next', async ({ page }) => {
   await loadSample(page)

@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-144 · 2026-12-27 · ui · A sheet grew under the tap on its close button
+- **What happened:** three tests of `steps-in-place.spec.ts` each failed once in CI's WebKit jobs and passed on the retry (issue #494, PR #493): the tap on 关闭 left the targets sheet open, a tab switch had a frame with the title alone, and a page read just after a switch still showed the tab before.
+- **Root cause:** three, of which two were faults of the app. The targets sheet opened before its read returned and then grew by 184 px, so its close button left the place where the tap landed; the sheets for a forgotten workout and a lighter week did the same. A tab waits 1 s for its reads and then opens, but the gate around its cards counted its own second from later, so on a slow device the screen showed its title alone in between (280 ms with the reads held back). And `eachFrame` stopped 700 ms after the tap, while a slow machine rightly still showed the old screen (1.1 to 1.2 s at a sixth of the speed). The CI runs keep no timing; the match with these three is by the frames in their error messages.
+- **Fix:** PR "Open sheets at their full height": `Sheet` rises once the reads of its content have returned, a gate opens with the scope around it, and `eachFrame` waits until the screen has settled.
+- **Prevention:** two tests in `e2e/steps-in-place.spec.ts` that fail on the build before. "Sheets" in `docs/design-system.md` says where a sheet's reads belong. The first version of the gate change let Today's cards move while the sample loaded; `e2e/layout-shift.spec.ts` caught it before the commit, so a change to `SettleScope` runs that spec 12 times (`--repeat-each 12`).
+- **Status:** guarded
+
 ### L-143 · 2026-12-27 · ci · A test read Today while its cards were still hidden
 - **What happened:** `reachable.spec.ts` failed once on `main` and passed on the retry (issue #485): it found no way to the coach, Progress or the pages below it, all of which start from cards on Today.
 - **Root cause:** `dataLoaded` called a page loaded after 150 ms without an IndexedDB transaction. A busy machine can pause that long between two reads, while `SettleGate` still hides the cards. The run's own timing is not recorded; holding React's work back by 250 ms reproduces the fault in 6 of 6 loads.

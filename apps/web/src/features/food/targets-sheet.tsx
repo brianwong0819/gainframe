@@ -123,7 +123,12 @@ export function TargetsSheet({ open, onClose }: { open: boolean; onClose: () => 
     onClose()
   }
   return (
-    <Sheet open={open} onClose={close} title={t('title')} closeLabel={t('close')}>
+    <Sheet
+      open={open && sheet !== undefined}
+      onClose={close}
+      title={t('title')}
+      closeLabel={t('close')}
+    >
       {calculating && sheet !== undefined ? (
         <TargetCalculator
           initial={{
