@@ -19,7 +19,7 @@ const screens = new Map<string, ComponentType>([
  * The screens of the three tabs. A tab switch swaps them in one frame: the
  * screen being left stays in front until every read of the new one has
  * returned, or the new one shows only its title for up to 80 ms on an iPhone
- * (L-138). They stand in the layout because Next removes the old page as soon
+ * (L-140). They stand in the layout because Next removes the old page as soon
  * as the new one opens. This component comes before the page in the layout, so
  * the old screen is pinned before Next scrolls to the top.
  */

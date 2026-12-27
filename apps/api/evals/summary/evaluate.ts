@@ -20,11 +20,13 @@ export interface SummaryRun {
   model: string
   promptVersion: number
   outcome: AiOutcome
-  // Empty on a pass; a failed call carries its outcome as the issue.
+  // Empty on a pass; a failed call carries its outcome and stop reason as the issue.
   issues: string[]
   report: WeeklyReport | null
   sameFacts: boolean | null
   costUsd: number | null
+  // Thinking included, over both attempts of a retried call.
+  outputTokens: number
 }
 
 export interface SummaryOptions {
@@ -58,6 +60,7 @@ export async function evaluateSummary(options: SummaryOptions): Promise<SummaryR
             schema: weeklyReportReplySchema(item.snapshot.facts),
           })
           const report = result.ok ? result.value : null
+          const tokens = ai.lastTokens()
           results.push({
             caseId: item.id,
             model,
@@ -65,11 +68,14 @@ export async function evaluateSummary(options: SummaryOptions): Promise<SummaryR
             outcome: result.outcome,
             issues:
               report === null
-                ? [`no valid reply (${result.outcome})`]
+                ? [
+                    `no valid reply (${result.outcome}, stop reason ${ai.lastStopReason() ?? 'none'})`,
+                  ]
                 : reportIssues(report, item.snapshot.facts, item.mentions),
             report,
             sameFacts: report === null ? null : sameFacts(report),
-            costUsd: callCost(model, ai.lastTokens()),
+            costUsd: callCost(model, tokens),
+            outputTokens: tokens.outputTokens,
           })
         }
       }
@@ -108,11 +114,12 @@ export function summaryReport(runs: readonly SummaryRun[], cases: readonly Summa
       share(group.filter((run) => run.outcome === 'ok').length, group.length),
       share(written.filter((run) => run.sameFacts === true).length, written.length),
       cost,
+      String(Math.max(...group.map((run) => run.outputTokens))),
     ]
   })
   const table = [
-    '| Model · prompt | Runs | Pass | Valid first try | Same facts zh/en | Cost per call |',
-    '|---|---|---|---|---|---|',
+    '| Model · prompt | Runs | Pass | Valid first try | Same facts zh/en | Cost per call | Most output tokens |',
+    '|---|---|---|---|---|---|---|',
     ...rows.map((cells) => `| ${cells.join(' | ')} |`),
   ]
   const failures = runs

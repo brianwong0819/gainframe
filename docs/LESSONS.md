@@ -29,19 +29,26 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
-### L-139 · 2026-12-27 · ci, food · A test of moving a meal failed between 1 and 5 in the morning
-- **What happened:** `e2e/move-meal.spec.ts` failed on every run at 04:35 UTC, on `main` too, while CI had been green at 18:30.
-- **Root cause:** the test seeds a lunch an hour before now. A meal of the small hours keeps its clock time on the day before (`movedMealTime`), so the test's 13:00 is right only later in the day. `docs/conventions.md` already asks for a fixed clock.
-- **Fix:** the test runs at a fixed 14:00 in Kuala Lumpur; PR `m7/38-tab-switch-no-blank`, whose CI it would have failed.
-- **Prevention:** "Testing" in `docs/conventions.md`: a test whose result depends on the hour sets the clock; `earlierToday()` is only for tests that depend on the day.
-- **Status:** documented
-
-### L-138 · 2026-12-27 · ui · Every tab switch flashed an empty screen
+### L-140 · 2026-12-27 · ui · Every tab switch flashed an empty screen
 - **What happened:** bw found that switching tabs flashes on the iPhone. The 60 fps recording showed, on each of the ten switches, 1 to 5 frames (17 to 83 ms) with the new title and nothing under it.
 - **Root cause:** Next removes the old page as soon as the new one opens, and the new one shows its cards only after its reads (`SettleGate`). The gate had solved cards that push each other, and its empty frames counted as no layout shift. The walk of M7-35 filmed the tabs too, but its tests asked whether what appears moves, not whether anything is there.
 - **Fix:** M7-38, PR `m7/38-tab-switch-no-blank`: the old screen stays in front until the new one has read its data.
 - **Prevention:** `e2e/steps-in-place.spec.ts` switches through the tabs and finds one title with its cards in every frame; it fails on the build before.
 - **Status:** guarded
+
+### L-139 · 2026-12-27 · ai · The weekly report was cut off before it was written
+- **What happened:** the first real run of `pnpm eval:summary` passed none of 27 runs. 26 got no valid reply, nearly all of them stopped at `max_tokens`, so the Monday report in prod has very likely had figures but no text since M5-06. The plateau analysis has the same limits and the same kind of reply, so it is likely affected too.
+- **Root cause:** the limit of 2,048 tokens was chosen without a real call, and it covers the thinking as well as a text in two languages. L-075 had found the same for photo estimates, but only that feature was raised. Nobody could notice: the job logged the lost text as `warn`, and the eval report said only "invalid".
+- **Fix:** PR "Give the weekly report and plateau analysis room to finish": 8,192 tokens and 60 s an attempt for both.
+- **Prevention:** a report or analysis that ends without text is now an `error` line, which raises the alarm email (tests in `weekly.int.test.ts` and `plateau.int.test.ts`); the eval report names the stop reason and the most output tokens; "Models and cost" in `docs/ai.md` says how a limit is set. The proof is the next eval run by bw.
+- **Status:** guarded for a silent failure; open until `pnpm eval:summary` passes
+
+### L-138 · 2026-12-27 · ci · A page test passed or failed by the hour it ran
+- **What happened:** CI failed on PR #479, which does not touch meals: `e2e/move-meal.spec.ts` read 03:29 on a moved meal where it expected 13:00.
+- **Root cause:** the spec seeded its meal with `earlierToday()` on the runner's UTC clock. Run before 06:00 UTC, the meal fell in the small hours, and M3-19 keeps the time of such a meal when it moves to the day before. The rule from L-065 covered the day a seed lands on, not the hour.
+- **Fix:** the spec fixes its time zone, the meal's time and the browser clock.
+- **Prevention:** "Testing" in `docs/conventions.md` asks a spec whose result depends on the time of day to fix the browser clock.
+- **Status:** documented
 
 ### L-137 · 2026-12-25 · ui · An unseen tap layer took 4 px from the button below it
 - **What happened:** `main` went red after PR #474, so neither part of M1-35 was deployed: on two of the six devices "+" on a past workout took taps on 40 px instead of 44. The pull requests had passed.
