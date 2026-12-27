@@ -75,14 +75,15 @@ test('the everyday foods follow the meal, and a chosen one stays', async ({ page
   await dataLoaded(page)
   await page.getByRole('button', { name: '早餐', exact: true }).click()
   const bread = page.getByRole('button', { name: '加一份全麦面包' })
-  const before = await bread.boundingBox()
   await bread.click()
   await expect(page.getByRole('button', { name: '减一份全麦面包' })).toBeVisible()
-  // The row is not moved to another list by the tap.
-  expect((await bread.boundingBox())?.y).toBe(before?.y)
+  // The tap does not move the row to the list of foods picked from a search.
+  await expect(page.getByRole('heading', { name: '食物库' })).toHaveCount(0)
+  await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(6)
 
   await page.getByRole('button', { name: '晚餐', exact: true }).click()
   await expect(page.getByRole('button', { name: '加一份豆腐' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '食物库' })).toBeVisible()
   await expect(page.getByRole('button', { name: '减一份全麦面包' })).toBeVisible()
   await expect(page.getByRole('button', { name: '记入晚餐 · 1 项 · 5 g' })).toBeEnabled()
 })
