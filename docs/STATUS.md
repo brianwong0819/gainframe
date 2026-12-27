@@ -4,13 +4,13 @@ The handover note between sessions: where the project is now, what waits on bw, 
 
 - **Milestone:** every milestone up to M7 is built; M9 is built, M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
 - **Current task:** none queued. "Next batch" of [ROADMAP.md](ROADMAP.md) is done (M7-37 was the last); what comes next is bw's use and checks ([checks.md](checks.md)).
-- **Last updated:** 2026-12-25 (M7-37)
+- **Last updated:** 2026-12-27 (short link)
 
 ## Now
 
 What each task built is in its PR and ROADMAP entry; how it works is in `docs/architecture.md`, `docs/ai.md`, `docs/design-system.md` and `docs/design/`.
 
-- **Live:** the app works offline, with optional sign-in (email or Google) and backup. A merge deploys dev, then prod (ADR-0009). AI calls go to Anthropic's API (ADR-0008) and only for the Cognito group `ai`.
+- **Live:** the address to share is `https://gainframe.pages.dev`, which redirects to production ("Routing" in `docs/architecture.md`). The app works offline, with optional sign-in (email or Google) and backup. A merge deploys dev, then prod (ADR-0009). AI calls go to Anthropic's API (ADR-0008) and only for the Cognito group `ai`.
 - **Built, waiting for bw to tick:** M1-13 field week (ended 2026-11-22 by bw's choice; its open checks are in `docs/checks.md`), M3-03, M3-05, M3-06, M3-08, M3-10, M5-07, M6-01, M6-03 to M6-05, M7-06, M7-07 (its AWS console screenshots), M8-03.
 - **Not started:** M3-09 (photos, bw), M7-08 (needs M3-09). The README's second version (M7-03) waits on the eval runs and real use.
 
