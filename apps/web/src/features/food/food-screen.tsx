@@ -1,7 +1,7 @@
 'use client'
 
 import type { LocalDate } from '@gainframe/shared'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { useCallback, useState } from 'react'
 
@@ -52,9 +52,12 @@ export function FoodScreen() {
   const [chosen, setChosen] = useState<LocalDate | null>(null)
   const date = chosen ?? today
   const hashDay = useLogDay()
+  // On a tab switch this screen stays until the next one is ready, while the
+  // URL is already the next one's (`TabScreens`): it keeps its day.
+  const isOpen = usePathname().startsWith('/food')
   // The day in the URL is applied once per change, then the arrows step on.
   const [openedDay, setOpenedDay] = useState<LocalDate | null | undefined>(undefined)
-  if (hashDay !== openedDay) {
+  if (isOpen && hashDay !== openedDay) {
     setOpenedDay(hashDay)
     if (hashDay !== undefined) setChosen(hashDay)
   }

@@ -66,7 +66,7 @@ function TabFrame({
   // Pinned where it stands on the screen, whatever the page does under it.
   useLayoutEffect(() => {
     const element = frame.current
-    if (place !== 'held' || element === null) return
+    if (place !== 'held' || element === null) return undefined
     const { top, left, width } = element.getBoundingClientRect()
     Object.assign(element.style, {
       position: 'fixed',
@@ -74,6 +74,10 @@ function TabFrame({
       left: `${String(left)}px`,
       width: `${String(width)}px`,
     })
+    // Back in its place when the user returns before the other tab was ready.
+    return () => {
+      element.removeAttribute('style')
+    }
   }, [place])
   return (
     <div

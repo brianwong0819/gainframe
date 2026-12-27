@@ -43,9 +43,7 @@ export function SettleScope({
 
   // Effects run in order and after the children's, which have registered by now.
   useLayoutEffect(() => (ready ? undefined : counter.pending()), [counter, ready])
-  useLayoutEffect(() => {
-    counter.settleIfIdle()
-  }, [counter])
+  useLayoutEffect(() => counter.attach(), [counter])
   useEffect(() => {
     const timer = setTimeout(settle, SETTLE_MAX_MS)
     return () => {
