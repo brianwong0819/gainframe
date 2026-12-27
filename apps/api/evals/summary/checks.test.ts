@@ -48,6 +48,19 @@ describe('reportIssues', () => {
     expect(issues).toEqual([])
   })
 
+  it('reads 一次 as "a" in the focus, but not as an amount to add or a past count', () => {
+    const next = (zh: string) => ({ zh, en: 'Log at least one full workout.' })
+    const focus = (zh: string) =>
+      reportIssues(report(good.zh.summary, good.en.summary, next(zh)), facts, ['workouts'])
+    expect(focus('本周至少完成一次完整训练。')).toEqual([])
+    for (const zh of ['每个动作多做一组。', '再练一次腿。', '每周加练一天。', '完成三次训练。']) {
+      expect(focus(zh)).toEqual(['zh.next: a number written as a word'])
+    }
+    expect(
+      reportIssues(report('{workouts}里只有一次达标。', good.en.summary), facts, ['workouts']),
+    ).toEqual(['zh.summary: a number written as a word'])
+  })
+
   it('fails a unit the app already writes after a reference', () => {
     const issues = reportIssues(
       report('你练了{workouts}次，蛋白达标{protein_days_met}天。', 'You did {workouts} workouts.'),

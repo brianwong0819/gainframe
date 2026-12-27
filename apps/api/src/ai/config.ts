@@ -12,8 +12,9 @@ const featureSchema = z.object({
   model: z.string().min(1),
   effort: z.enum(['low', 'medium', 'high']),
   maxTokens: z.int().positive(),
-  // For one attempt; a retry gets the same again. Two attempts stay under
-  // CloudFront's 30 s origin timeout and the Lambda's (infra/modules/api).
+  // For one attempt; a retry gets the same again. Two attempts of a feature the
+  // API answers stay under CloudFront's 30 s origin timeout and the Lambda's;
+  // the jobs function has 15 minutes (infra/modules/api).
   timeoutMs: z.int().positive(),
   // Calls per user and UTC day, counted before each call (`ai_usage`).
   dailyCap: z.int().positive(),
@@ -69,22 +70,25 @@ export const aiConfig = z
         dailyCap: FOOD_ESTIMATES_PER_DAY,
         promptVersion: 4,
       },
-      // Once per exercise and plateau (M5-05), written as both languages.
+      // Once per exercise and plateau (M5-05), written as both languages. The
+      // same kind of reply as the weekly report, so the same limits.
       plateau: {
         model: 'claude-haiku-5-5',
         effort: 'medium',
-        maxTokens: 2048,
-        timeoutMs: 20_000,
+        maxTokens: 8192,
+        timeoutMs: 60_000,
         dailyCap: 5,
         promptVersion: 1,
       },
       // Once per user and week (M5-06), written as both languages; the cap
-      // leaves room for a manual run on the same day.
+      // leaves room for a manual run on the same day. At 2,048 tokens, thinking
+      // included, nearly every eval reply was cut off (L-139); only tokens
+      // written are paid for, and about 200 are written a second.
       weekly: {
         model: 'claude-haiku-5-5',
         effort: 'medium',
-        maxTokens: 2048,
-        timeoutMs: 20_000,
+        maxTokens: 8192,
+        timeoutMs: 60_000,
         dailyCap: 2,
         promptVersion: 1,
       },

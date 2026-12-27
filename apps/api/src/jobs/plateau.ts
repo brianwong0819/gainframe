@@ -246,6 +246,9 @@ export async function runPlateauJob(deps: PlateauJobDeps, job: PlateauJob): Prom
           await db
             .delete(plateauAnalyses)
             .where(and(eq(plateauAnalyses.userId, userId), eq(plateauAnalyses.id, id)))
+        } else {
+          // Kept without text for good, so it raises the alarm.
+          log.error('plateau analysis without text', { userId, outcome: result.outcome })
         }
         continue
       }
