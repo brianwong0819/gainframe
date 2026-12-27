@@ -113,6 +113,122 @@ test('a past workout’s sheets keep their content while the next one is read', 
   expect(sets.filter((boxes) => boxes.length === 0)).toHaveLength(0)
 })
 
+test('a tab switch goes from one full screen to the next', async ({ page }) => {
+  await loadSample(page)
+  // The first visit to each tab, then the way back round, from further down Today.
+  for (const name of ['训练', '饮食', '今天', '饮食', '训练', '今天', '训练']) {
+    const left = await page.getByRole('heading', { level: 1 }).textContent()
+    if (left === '今天')
+      await page.evaluate(() => {
+        scrollTo(0, 200)
+      })
+    const frames = await eachFrame(page, { selector: 'main h1, main .bg-surface' }, () =>
+      tab(page, name).click(),
+    )
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(name)
+    expect(await page.evaluate(() => scrollY)).toBe(0)
+    const titles = frames.map((boxes) =>
+      boxes.filter(({ text }) => ['今天', '训练', '饮食'].includes(text)),
+    )
+    // One title at a time, each with its cards, and the old one stays where it was.
+    expect(
+      titles.filter((found) => found.length !== 1),
+      name,
+    ).toHaveLength(0)
+    expect(
+      frames.filter((boxes) => boxes.length < 2),
+      `blank frames on ${name}`,
+    ).toHaveLength(0)
+    const old = titles.flat().filter(({ text }) => text === left)
+    expect(new Set(old.map(({ bottom }) => Math.round(bottom))).size).toBe(1)
+  }
+})
+
+// Holds every read of the app back until the returned function is called.
+async function holdReads(page: Page): Promise<() => Promise<void>> {
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('gainframe')
+      request.onsuccess = () => {
+        resolve(request.result)
+      }
+      request.onerror = () => {
+        reject(new Error('cannot open the database'))
+      }
+    })
+    const store = db.transaction([...db.objectStoreNames], 'readwrite').objectStore('workouts')
+    const held = { on: true }
+    Object.assign(window, { heldReads: held })
+    // A write transaction stays open while it has a request to answer.
+    const keepOpen = () => {
+      if (held.on) store.count().onsuccess = keepOpen
+      else db.close()
+    }
+    keepOpen()
+  })
+  return () =>
+    page.evaluate(() => {
+      const { heldReads } = window as unknown as { heldReads: { on: boolean } }
+      heldReads.on = false
+    })
+}
+
+test('a tab left before it was ready does not come back', async ({ page }) => {
+  await loadSample(page)
+  await page.goto('/food')
+  await expect(page.getByRole('heading', { name: '常吃' })).toBeVisible()
+  await tab(page, '今天').click()
+  await expect(page.locator('[data-tab-screen]')).toHaveAttribute('data-tab-screen', 'shown')
+  // Longer than a screen waits for its reads.
+  await page.waitForTimeout(1200)
+
+  const release = await holdReads(page)
+  await tab(page, '训练').click()
+  await expect(page).toHaveURL(/\/workout\/?$/)
+  await expect(page.locator('[data-tab-screen="held"]')).toHaveCount(1)
+  await tab(page, '今天').click()
+  await expect(page).toHaveURL(/:\d+\/$/)
+  await release()
+  await page.waitForTimeout(SETTLED_MS)
+
+  await expect(page.locator('[data-tab-screen]')).toHaveCount(1)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('今天')
+  // It scrolls with the page again.
+  await page.evaluate(() => {
+    scrollTo(0, 100)
+  })
+  await expect(page.getByRole('heading', { level: 1 })).not.toBeInViewport()
+})
+
+test('the Food tab keeps its day while it is left, and its place while a sheet closes', async ({
+  page,
+}) => {
+  await loadSample(page)
+  const yesterday = await page.evaluate(() => {
+    const date = new Date()
+    date.setDate(date.getDate() - 1)
+    const two = (value: number) => String(value).padStart(2, '0')
+    return `${String(date.getFullYear())}-${two(date.getMonth() + 1)}-${two(date.getDate())}`
+  })
+  await page.goto(`/food#${yesterday}`)
+  await expect(page.getByRole('listitem').first()).toBeVisible()
+  const release = await holdReads(page)
+  const line = page.locator('[data-tab-screen="held"] header')
+  const day = await page.locator('main header').innerText()
+  await tab(page, '训练').click()
+  await expect(line).toHaveText(day.replaceAll('\n', ''))
+  await release()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('训练')
+
+  // The fragment goes when the sheet closes; the page is longer than the screen.
+  await page.goto('/food#targets')
+  await page.addStyleTag({ content: 'main { min-height: 300vh }' })
+  await page.getByRole('dialog').getByRole('button', { name: '关闭' }).click()
+  await expect(page).toHaveURL(/\/food$/)
+  await page.waitForTimeout(SETTLED_MS)
+  expect(await page.evaluate(() => scrollY)).toBe(0)
+})
+
 test('the Food tab changes to another day in one step', async ({ page }) => {
   await loadSample(page)
   await page.goto('/food')

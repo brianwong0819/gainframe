@@ -10,7 +10,7 @@ const flush = () =>
 describe('createSettleCounter', () => {
   it('settles at mount when nothing is pending', () => {
     const onSettle = vi.fn()
-    createSettleCounter(onSettle).settleIfIdle()
+    createSettleCounter(onSettle).attach()
     expect(onSettle).toHaveBeenCalledOnce()
   })
 
@@ -19,7 +19,7 @@ describe('createSettleCounter', () => {
     const counter = createSettleCounter(onSettle)
     const first = counter.pending()
     const second = counter.pending()
-    counter.settleIfIdle()
+    counter.attach()
     first()
     await flush()
     expect(onSettle).not.toHaveBeenCalled()
@@ -32,6 +32,7 @@ describe('createSettleCounter', () => {
     const onSettle = vi.fn()
     const counter = createSettleCounter(onSettle)
     const parent = counter.pending()
+    counter.attach()
     // One commit: the parent's read is released and its new children start theirs.
     parent()
     const child = counter.pending()
@@ -47,6 +48,7 @@ describe('createSettleCounter', () => {
     const counter = createSettleCounter(onSettle)
     const first = counter.pending()
     const second = counter.pending()
+    counter.attach()
     first()
     first()
     await flush()
@@ -57,5 +59,16 @@ describe('createSettleCounter', () => {
     later()
     await flush()
     expect(onSettle).toHaveBeenCalledOnce()
+  })
+
+  it('does not settle when its reads are released by going away', async () => {
+    const onSettle = vi.fn()
+    const counter = createSettleCounter(onSettle)
+    const read = counter.pending()
+    const detach = counter.attach()
+    detach()
+    read()
+    await flush()
+    expect(onSettle).not.toHaveBeenCalled()
   })
 })
