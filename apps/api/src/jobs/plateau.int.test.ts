@@ -36,7 +36,9 @@ import { saveSubscription } from '../notifications/subscriptions.ts'
 import type { SendNotification } from '../notifications/web-push.ts'
 import { runPlateauJob } from './plateau.ts'
 
-const log = createLogger({ release: 'test', write: () => undefined })
+const lines: string[] = []
+const log = createLogger({ release: 'test', write: (line) => lines.push(line) })
+const errors = () => lines.filter((line) => line.includes('"level":"error"'))
 const pool = createPool(parseDatabaseUrl(process.env), log)
 const db = createDatabase(pool)
 
@@ -56,6 +58,7 @@ const send: SendNotification = (_, message) => {
 
 beforeEach(() => {
   sent.length = 0
+  lines.length = 0
 })
 
 afterAll(async () => {
@@ -263,6 +266,8 @@ describe('plateau job (real Postgres)', () => {
     expect(await invalid.run(userId)).toEqual({ plateaus: 1, analysed: 0, failed: 1 })
     expect((await stored(userId)).map(({ analysis: text }) => text)).toEqual([null])
     expect(sent).toEqual([])
+    // The alarm reads error lines; a call over the cap below adds none.
+    expect(errors().map((line) => line.includes(userId))).toEqual([true])
 
     const capped = await seed()
     await db
@@ -271,6 +276,7 @@ describe('plateau job (real Postgres)', () => {
     const none = job([])
     expect(await none.run(capped)).toEqual({ plateaus: 1, analysed: 0, failed: 1 })
     expect(await stored(capped)).toEqual([])
+    expect(errors()).toHaveLength(1)
   })
 
   it('drops an analysis the provider could not take, so a later workout tries again', async () => {

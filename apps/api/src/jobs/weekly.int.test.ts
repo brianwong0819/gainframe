@@ -33,7 +33,9 @@ import { saveSubscription } from '../notifications/subscriptions.ts'
 import type { SendNotification } from '../notifications/web-push.ts'
 import { runWeeklyJob } from './weekly.ts'
 
-const log = createLogger({ release: 'test', write: () => undefined })
+const lines: string[] = []
+const log = createLogger({ release: 'test', write: (line) => lines.push(line) })
+const errors = () => lines.filter((line) => line.includes('"level":"error"'))
 const pool = createPool(parseDatabaseUrl(process.env), log)
 const db = createDatabase(pool)
 
@@ -76,8 +78,8 @@ const report = {
   },
 }
 
-function job(replies: string[], members: readonly string[]) {
-  const provider = fakeProvider(replies.map((text) => reply(text)))
+function job(replies: string[], members: readonly string[], stopReason?: 'max_tokens') {
+  const provider = fakeProvider(replies.map((text) => reply(text, stopReason)))
   const generate = createAi({ provider, usage: usageStore(db), now: () => NOW })
   return {
     provider,
@@ -277,5 +279,14 @@ describe('weekly job (real Postgres)', () => {
     expect((await stored(userId)).map(({ report: text, model }) => [text, model])).toEqual([
       [null, null],
     ])
+  })
+
+  it('logs an error for a report that was cut off, and keeps its figures', async () => {
+    const { userId } = await seed()
+    await job(['{"zh":{"summary":"你'], [userId], 'max_tokens').run()
+    expect((await stored(userId)).map(({ report: text }) => text)).toEqual([null])
+    const mine = errors().filter((line) => line.includes(userId))
+    expect(mine).toHaveLength(1)
+    expect(mine[0]).toContain('weekly report without text')
   })
 })

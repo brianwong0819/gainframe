@@ -174,7 +174,9 @@ async function reportUser(
       })
       outcome = 'reported'
     } else {
-      log.warn('weekly report without text', { userId, outcome: result.outcome })
+      // Never written again, so it raises the alarm; the cap is an expected limit.
+      const level = result.outcome === 'capped' ? 'warn' : 'error'
+      log[level]('weekly report without text', { userId, outcome: result.outcome })
     }
   }
   if (deps.send !== null) {
