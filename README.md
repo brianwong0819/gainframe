@@ -2,9 +2,9 @@
 
 English · [简体中文](README.zh.md)
 
-**[Try the live demo](https://d2qxcxb73g7chq.cloudfront.net/about)**: one tap fills the app with eight weeks of sample data. No account needed.
+**[Try the live demo](https://gainframe.pages.dev/about)**: one tap fills the app with eight weeks of sample data. No account needed.
 
-<a href="https://d2qxcxb73g7chq.cloudfront.net/about/film.mp4"><img src="docs/media/film-poster.jpg" width="820" alt="Play the 49-second film: the name Gainframe beside the app's Today page on a phone"></a>
+<a href="https://gainframe.pages.dev/about/film.mp4"><img src="docs/media/film-poster.jpg" width="820" alt="Play the 49-second film: the name Gainframe beside the app's Today page on a phone"></a>
 
 The film (49 seconds, with sound) follows one line from a scale that will not move to one that does.
 
