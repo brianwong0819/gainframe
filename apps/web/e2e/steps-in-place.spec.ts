@@ -173,6 +173,125 @@ async function holdReads(page: Page): Promise<() => Promise<void>> {
     })
 }
 
+test('going back to a tab goes from one full screen to the next', async ({ page }) => {
+  await loadSample(page)
+  const ways = [
+    { from: '/', open: 'a[href="/settings"]', to: '今天' },
+    { from: '/', open: 'a[href="/progress"]', to: '今天' },
+    { from: '/food', open: 'a[href^="/food/add"]', to: '饮食' },
+    { from: '/workout', open: 'a[href="/workout/exercises"]', to: '训练' },
+    { from: '/workout', open: 'a[href="/workout/history"]', to: '训练' },
+  ]
+  for (const { from, open, to } of ways) {
+    await page.goto(from)
+    await page.locator('main').locator(open).first().click()
+    await expect(page.locator('[data-back-link]')).toBeVisible()
+    await page.waitForTimeout(SETTLED_MS)
+    const left = await page.getByRole('heading', { level: 1 }).textContent()
+    const frames = await eachFrame(page, { selector: 'main h1, main .bg-surface' }, () =>
+      page.locator('[data-back-link]').click(),
+    )
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(to)
+    const titles = frames.map((boxes) =>
+      boxes.map(({ text }) => text).filter((text) => text === left || text === to),
+    )
+    expect(new Set(titles.flat()), `${String(left)} to ${to}`).toEqual(new Set([left, to]))
+    expect(titles.filter((found) => found.length !== 1)).toHaveLength(0)
+    expect(
+      frames.filter((boxes) => boxes.length < 2),
+      `blank frames from ${String(left)}`,
+    ).toHaveLength(0)
+    await expect(page.locator('.held-page')).toBeEmpty()
+  }
+})
+
+// Where each element of the page stands on the screen, with what its fields hold.
+const picture = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll('main *')]
+      .filter((element) => getComputedStyle(element).visibility === 'visible')
+      .map((element) => {
+        const { x, y, width, height } = element.getBoundingClientRect()
+        const value = element instanceof HTMLInputElement ? element.value : ''
+        return [element.tagName, ...[x, y, width, height].map(Math.round), value].join(' ')
+      }),
+  )
+
+test('a page left for a tab stays as it was, takes no tap, and goes', async ({ page }) => {
+  await loadSample(page)
+  const held = page.locator('.held-page')
+
+  await test.step('scrolled, with typed text and a docked button', async () => {
+    await page.goto('/food')
+    await page.getByRole('link', { name: '手动添加' }).click()
+    await page.getByRole('searchbox').fill('饭')
+    await expect(page.getByRole('main').getByRole('listitem').nth(8)).toBeAttached()
+    await page.getByRole('searchbox').blur()
+    await page.evaluate(() => {
+      scrollTo(0, 150)
+    })
+    await page.waitForTimeout(SETTLED_MS)
+    const before = await picture(page)
+    const release = await holdReads(page)
+    await tab(page, '训练').click()
+    await expect(page).toHaveURL(/\/workout\/?$/)
+    expect(await picture(page)).toEqual(before)
+    const row = await held.locator('li').nth(3).boundingBox()
+    if (row === null) throw new Error('no row')
+    await page.mouse.click(row.x + row.width / 2, row.y + row.height / 2)
+    await release()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('训练')
+    await expect(held).toBeEmpty()
+    await expect(page).toHaveURL(/\/workout\/?$/)
+  })
+
+  await test.step('a conversation that scrolls on its own', async () => {
+    await page.goto('/')
+    await page.locator('main a[href="/coach"]').click()
+    await page.addStyleTag({ content: '.viewport-screen-scroll > * { min-height: 200vh }' })
+    const talk = page.locator('.viewport-screen-scroll')
+    await page.waitForTimeout(SETTLED_MS)
+    const scrolled = await talk.evaluate((element) => {
+      element.scrollTop = 60
+      return element.scrollTop
+    })
+    expect(scrolled).toBeGreaterThan(0)
+    const before = await picture(page)
+    const release = await holdReads(page)
+    await page.locator('[data-back-link]').click()
+    await expect(page).toHaveURL(/:\d+\/$/)
+    expect(await picture(page)).toEqual(before)
+    await release()
+    await expect(held).toBeEmpty()
+  })
+
+  // The iPhone's swipe back has shown the tab by then.
+  await test.step('not after a step back by the browser', async () => {
+    await page.locator('main a[href="/settings"]').click()
+    await expect(page.locator('[data-back-link]')).toBeVisible()
+    const release = await holdReads(page)
+    await page.goBack()
+    await expect(page.locator('[data-tab-screen]')).toHaveAttribute('data-tab-screen', 'shown')
+    await expect(held).toBeEmpty()
+    await release()
+  })
+
+  await test.step('but again for a link tapped after such a step', async () => {
+    await page.locator('main a[href="/settings"]').click()
+    await page.locator('main a[href^="/settings/data"]').click()
+    await expect(page).toHaveURL(/\/settings\/data\/?$/)
+    await page.goBack()
+    await expect(page).toHaveURL(/\/settings\/?$/)
+    await page.waitForTimeout(SETTLED_MS)
+    const release = await holdReads(page)
+    await tab(page, '饮食').click()
+    await expect(page).toHaveURL(/\/food\/?$/)
+    await expect(held.locator('h1')).toHaveText('设置')
+    await release()
+    await expect(held).toBeEmpty()
+  })
+})
+
 test('a tab left before it was ready does not come back', async ({ page }) => {
   await loadSample(page)
   await page.goto('/food')

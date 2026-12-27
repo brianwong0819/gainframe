@@ -554,6 +554,26 @@
     padding-bottom: calc(var(--tab-bar-height) + var(--space-8));
   }
 
+  /* The page being left, in front of a tab that still reads its data
+     (`PageBelow`): a screen-sized scroller that stands where the window stood,
+     so its sticky docks keep their place. Put back into the document, its
+     drawing animations would start again. */
+  .held-page {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+
+    &:empty {
+      display: none;
+    }
+
+    & *,
+    & *::before,
+    & *::after {
+      animation: none !important;
+    }
+  }
+
   /* A capsule floating one gutter in from each side and clear of the home
      indicator; the selected tab is a smaller capsule inside it. */
   .tab-bar {

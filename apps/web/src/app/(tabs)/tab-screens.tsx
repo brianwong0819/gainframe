@@ -1,10 +1,18 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { type ComponentType, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import {
+  type ComponentType,
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 
 import { SettleScope } from '@/ui/settle-gate'
 
+import { PageBelow } from './page-below'
 import { useTabPath } from './use-tab-path'
 
 // Each in its own chunk, so a page below a tab does not wait for all three.
@@ -16,19 +24,20 @@ const screens = new Map<string, ComponentType>([
 ])
 
 /**
- * The screens of the three tabs. A tab switch swaps them in one frame: the
- * screen being left stays in front until every read of the new one has
+ * The screens of the three tabs, and `children`, a page below one. A tab opens
+ * in one frame: what is being left, another tab's screen or a page below
+ * (`PageBelow`), stays in front until every read of the new screen has
  * returned, or the new one shows only its title for up to 80 ms on an iPhone
- * (L-141). They stand in the layout because Next removes the old page as soon
- * as the new one opens. This component comes before the page in the layout, so
- * the old screen is pinned before Next scrolls to the top.
+ * (L-141). The screens stand in the layout because Next removes the old page
+ * as soon as the new one opens. They come before the page, so the old screen is
+ * pinned before Next scrolls to the top.
  */
-export function TabScreens() {
+export function TabScreens({ children }: { children: ReactNode }) {
   const path = useTabPath()
   const tab = screens.has(path) ? path : null
   const [shown, setShown] = useState(tab)
-  // Nothing is held on the way to or from a page below a tab.
-  if (shown !== tab && (shown === null || tab === null)) setShown(tab)
+  // A page below a tab opens at once.
+  if (tab === null && shown !== null) setShown(null)
 
   useEffect(() => {
     // The other tabs' code, so that the first switch does not wait for it.
@@ -39,18 +48,31 @@ export function TabScreens() {
     ])
   }, [])
 
-  if (tab === null) return null
-  const held = shown !== null && shown !== tab ? shown : null
-  return (held === null ? [tab] : [held, tab]).map((name) => (
-    <TabFrame
-      key={name}
-      place={name === held ? 'held' : held === null ? 'shown' : 'waiting'}
-      onSettled={() => {
-        setShown(name)
-      }}
-      Screen={screens.get(name)}
-    />
-  ))
+  const held = shown === tab ? null : shown
+  const names = [held, tab].filter((name) => name !== null)
+  return (
+    <>
+      {names.map((name) => (
+        <TabFrame
+          key={name}
+          place={name === held ? 'held' : shown === tab ? 'shown' : 'waiting'}
+          onSettled={() => {
+            setShown(name)
+          }}
+          Screen={screens.get(name)}
+        />
+      ))}
+      <PageBelow
+        tab={tab}
+        tabShown={shown === tab}
+        onNotHeld={() => {
+          setShown(tab)
+        }}
+      >
+        {children}
+      </PageBelow>
+    </>
+  )
 }
 
 function TabFrame({
