@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-138 · 2026-12-27 · ci · A page test passed or failed by the hour it ran
+- **What happened:** CI failed on PR #479, which does not touch meals: `e2e/move-meal.spec.ts` read 03:29 on a moved meal where it expected 13:00.
+- **Root cause:** the spec seeded its meal with `earlierToday()` on the runner's UTC clock. Run before 06:00 UTC, the meal fell in the small hours, and M3-19 keeps the time of such a meal when it moves to the day before. The rule from L-065 covered the day a seed lands on, not the hour.
+- **Fix:** the spec fixes its time zone, the meal's time and the browser clock.
+- **Prevention:** "Testing" in `docs/conventions.md` asks a spec whose result depends on the time of day to fix the browser clock.
+- **Status:** documented
+
 ### L-137 · 2026-12-25 · ui · An unseen tap layer took 4 px from the button below it
 - **What happened:** `main` went red after PR #474, so neither part of M1-35 was deployed: on two of the six devices "+" on a past workout took taps on 40 px instead of 44. The pull requests had passed.
 - **Root cause:** the change button (PR #473) is drawn 20 px high and takes `tap-area`, whose layer reaches 12 px below it, while the sets stood 8 px below. The page test sees it only where a set wraps to stand under that button, which depends on the screen width and the weights; pull requests run two of the six devices.
