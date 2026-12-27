@@ -1,11 +1,13 @@
 /* eslint-disable */
 // Temporary measurement for PR #498, removed before the merge.
 import { test } from '@playwright/test'
+import { eachFrame } from './frames.ts'
 import { dataLoaded, trackReads } from './loaded.ts'
 test.use({ locale: 'zh-CN' })
-for (const wait of [false, true])
-  for (let n = 0; n < 12; n += 1)
-    test(`hold ${wait ? 'after' : 'before'} loaded ${String(n)}`, async ({ page }) => {
+for (const mode of ['before', 'after', 'chain'])
+  for (let n = 0; n < (mode === 'chain' ? 3 : 40); n += 1)
+    test(`hold ${mode} loaded ${String(n)}`, async ({ page }) => {
+      const wait = mode !== 'before'
       await page.addInitScript(() => {
         const w = window as any
         w.P = new Map()
@@ -41,14 +43,24 @@ for (const wait of [false, true])
       const m = await hold('meals')
       const f = await hold('foods')
       const at = await page.evaluate(() => Math.round(performance.now()))
-      await page.getByRole('navigation').getByRole('link', { name: '饮食', exact: true }).click()
-      await page.waitForTimeout(1200)
-      await m.evaluate((s) => { s.on = false })
-      const ok = await page.getByRole('link', { name: '手动添加' }).waitFor({ timeout: 4000 }).then(() => true, () => false)
+      if (mode === 'chain')
+        await page.evaluate(async () => {
+          const db = await new Promise<IDBDatabase>((r) => { const q = indexedDB.open('gainframe'); q.onsuccess = () => r(q.result) })
+          db.transaction([...db.objectStoreNames], 'readonly').objectStore('foods').count()
+          db.transaction(['profiles', 'outbox'], 'readwrite').objectStore('profiles').count()
+        })
+      let ok = false
+      const ms = n % 2 === 0 ? 300 : 1200
+      await eachFrame(page, { selector: '[data-tab-screen="shown"]:has([data-settled="false"]) h1' }, async () => {
+        await page.getByRole('navigation').getByRole('link', { name: '饮食', exact: true }).click()
+        await page.waitForTimeout(ms)
+        await m.evaluate((s) => { s.on = false })
+        ok = await page.getByRole('link', { name: '手动添加' }).waitFor({ timeout: 4000 }).then(() => true, () => false)
+      }).catch(() => undefined)
       const [stuck, late, state] = await page.evaluate((from) => {
         const w = window as any
         return [[...w.P.values()], w.D.filter((d: string) => Number(d.split('>')[1]) > from), [...document.querySelectorAll('[data-tab-screen]')].map((e: any) => e.dataset.tabScreen + '/' + [...e.querySelectorAll('[data-settled]')].map((g: any) => g.dataset.settled)).join()]
       }, at)
-      console.log(`HOLD ${wait ? 'after' : 'before'} ok=${String(ok)} at=${String(at)} ${state} stuck=${JSON.stringify(stuck)}${ok ? '' : ` done=${JSON.stringify(late)}`}`)
+      console.log(`HOLD ${mode} ok=${String(ok)} at=${String(at)} ${state} stuck=${JSON.stringify(stuck)}${ok ? '' : ` done=${JSON.stringify(late)}`}`)
       await f.evaluate((s) => { s.on = false })
     })
