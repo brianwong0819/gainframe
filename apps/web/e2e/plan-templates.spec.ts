@@ -17,6 +17,11 @@ test('a template from the Workout tab becomes the current plan', async ({ page }
   await expect(dialog.getByRole('heading', { name: '下肢 B' })).toBeVisible()
   await dialog.getByRole('button', { name: '用这个计划' }).click()
 
+  // The Workout tab offers the plan's first day; the plan itself is one tap away.
+  await expect(page).toHaveURL(/\/workout\/?$/)
+  await expect(page.getByRole('button', { name: '开始「上肢 A」' })).toBeVisible()
+  await page.getByRole('link', { name: /^训练计划.*上下肢四分化/ }).click()
+  await page.getByRole('link', { name: /^上下肢四分化/ }).click()
   await expect(page).toHaveURL(/\/workout\/plan\/?#.+$/)
   await expect(page.getByRole('textbox', { name: '计划名称' })).toHaveValue('上下肢四分化')
   await expect(page.getByText('这是当前计划')).toBeVisible()

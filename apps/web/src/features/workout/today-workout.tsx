@@ -9,7 +9,7 @@ import type { WorkoutSummaryState } from '@/db/workout-summary'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { Chevron } from '@/ui/chevron'
 import { Button, buttonClass } from '@/ui/button'
-import { PressableLink } from '@/ui/pressable'
+import { Pressable, PressableLink } from '@/ui/pressable'
 
 import { estimateDayS } from '../plans/estimate'
 import { useDurationText } from './duration'
@@ -23,13 +23,15 @@ const rowClass = 'flex items-center justify-between gap-12 rounded-group bg-surf
 // The Today tab's workout row: the day to do (or the one in progress) with its
 // length and one button, or, once today's workout is done, that workout. The
 // exercise list, the other days and the empty workout stay on the Workout tab,
-// which leads with the full card.
+// which leads with the full card. Someone who has never trained here and has no
+// plan is offered the ready-made plans first (M7-42).
 export function TodayWorkout({ overview }: { overview: WorkoutOverview }) {
-  const { active, upNext, doneToday, lighter, start } = overview
+  const { active, upNext, doneToday, history, lighter, start } = overview
   if (active)
     return <ActiveRow startedAt={active.workout.startedAt} dayId={active.workout.planDayId} />
   if (doneToday) return <DoneRow done={doneToday} nextDay={upNext?.day.name ?? null} />
   if (upNext) return <UpNextRow upNext={upNext} lighter={lighter} onStart={start} />
+  if (history.length === 0) return <FirstWorkoutRows onStart={start} />
   return <EmptyRow onStart={start} />
 }
 
@@ -117,6 +119,39 @@ function UpNextRow({
       >
         {t('startShort')}
       </Button>
+    </section>
+  )
+}
+
+function FirstWorkoutRows({ onStart }: { onStart: WorkoutOverview['start'] }) {
+  const t = useTranslations('workout')
+  const tPlans = useTranslations('plans')
+  return (
+    <section className="flex flex-col rounded-group bg-surface px-16">
+      <PressableLink
+        href="/workout/templates"
+        className="flex items-center justify-between gap-12 py-16"
+      >
+        <span className="flex min-w-0 flex-col">
+          <span className="text-body font-semibold text-ink">{t('firstPlan')}</span>
+          <span className="text-label text-ink-3">{t('firstPlanHint')}</span>
+        </span>
+        <span className={buttonClass({ kind: 'main', size: 'small', className: 'shrink-0' })}>
+          {t('firstPlanOpen')}
+        </span>
+      </PressableLink>
+      <Pressable
+        opensPage
+        onClick={() => {
+          onStart(() => workoutSession.start(deviceTimeZone()))
+        }}
+        className="flex min-h-tap items-center justify-between gap-12 border-t border-line py-12 text-left"
+      >
+        <span className="text-body text-ink">{tPlans('emptyWorkout')}</span>
+        <span className="text-ink-3">
+          <Chevron direction="right" />
+        </span>
+      </Pressable>
     </section>
   )
 }

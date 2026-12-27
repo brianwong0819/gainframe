@@ -752,6 +752,11 @@ test('the add-food buttons stand on the tab bar while the list is short', async 
   await page.goto('/food/add')
   const dock = page.locator('.screen-dock-band')
   await expect(dock).toBeVisible()
+  // One food of the user's own takes the place of the everyday foods.
+  await seedLunches(page, { name: '咖喱鸡饭', grams: 480, proteinG: 24, kcal: 720 })
+  await page.reload()
+  await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(1)
+  await expect(dock).toBeVisible()
   const [box, bar] = await Promise.all([
     dock.boundingBox(),
     page.getByRole('navigation', { name: '主导航' }).boundingBox(),

@@ -207,6 +207,43 @@ export const domainConfig = {
   // Foods listed as frequent: one-tap pills on the Food tab and the lists on
   // the manual screen.
   frequentFoods: 8,
+  // The everyday foods the manual screen lists for each meal type until the user
+  // has logged or saved a food (M7-42), by food table entry: what is commonly
+  // eaten at that meal in Malaysia, with a source of protein in each.
+  starterFoods: {
+    breakfast: [
+      'usda-173424', // hard-boiled egg
+      'myfcd-101052', // wholemeal bread
+      'sgfoodid-F05100088', // nasi lemak with egg, anchovies and peanuts
+      'myfcd-221023', // roti canai
+      'myfcd-101012', // rolled oats
+      'sgfoodid-F01030005', // full cream milk
+    ],
+    lunch: [
+      'myfcd-403003', // chicken rice
+      'myfcd-101014', // white rice
+      'usda-171477', // roasted chicken breast
+      'myfcd-222013', // chicken curry
+      'sgfoodid-F05060134', // wanton noodles, dry
+      'usda-169967', // broccoli
+    ],
+    dinner: [
+      'myfcd-101014', // white rice
+      'usda-171477', // roasted chicken breast
+      'usda-175168', // salmon
+      'myfcd-103019', // tofu
+      'usda-169967', // broccoli
+      'sgfoodid-F05060005', // ban mian soup
+    ],
+    snack: [
+      'usda-173944', // banana
+      'usda-173180', // whey protein powder
+      'sgfoodid-F01030005', // full cream milk
+      'usda-170894', // Greek yoghurt
+      'usda-170585', // mixed nuts
+      'usda-173424', // hard-boiled egg
+    ],
+  },
   // What makes a food a habit, for the Food tab's pills: eaten on at least
   // `minDays` different days within the last `windowDays` days (today
   // included). A food eaten once or twice is not a habit yet.

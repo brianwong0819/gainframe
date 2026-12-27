@@ -10,6 +10,7 @@ import {
   SGFOODID_ROWS,
   USDA_ROWS,
 } from './food-table.ts'
+import { domainConfig } from '../config.ts'
 import { searchByName } from '../domain/name-search.ts'
 import { MYFCD_CURATION } from './myfcd-curation.ts'
 import { currentEntryId, entryIdsOf } from './replaced-entries.ts'
@@ -41,6 +42,14 @@ describe('FOOD_TABLE', () => {
   it('has unique ids and unique Chinese names', () => {
     expect(new Set(FOOD_TABLE.map((entry) => entry.id)).size).toBe(FOOD_TABLE.length)
     expect(new Set(FOOD_TABLE.map((entry) => entry.nameZh)).size).toBe(FOOD_TABLE.length)
+  })
+
+  it('has every everyday food of a new user, each once in its meal', () => {
+    const ids = new Set(FOOD_TABLE.map((entry) => entry.id))
+    for (const starters of Object.values(domainConfig.starterFoods)) {
+      expect(starters.filter((id) => !ids.has(id))).toEqual([])
+      expect(new Set(starters).size).toBe(starters.length)
+    }
   })
 
   // One food from two sources gives a search two answers with different figures.
