@@ -32,7 +32,7 @@ _Newest first._
 ### L-139 · 2026-12-27 · pwa · A lost connection was recorded as an error
 - **What happened:** bw switched airplane mode during the check walk and Diagnostics listed `api /` "Load failed".
 - **Root cause:** a failed `fetch` counted as expected only when `navigator.onLine` was false, and Safari can still report true when a request is lost on the way.
-- **Fix:** M7-38.
+- **Fix:** M7-39.
 - **Prevention:** the request itself raises `ConnectionError` (`apps/web/src/api/connection-error.ts`), which `reportError` leaves out; unit tests cover a lost request while the device reports being online.
 - **Status:** guarded
 

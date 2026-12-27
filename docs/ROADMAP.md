@@ -152,7 +152,7 @@ Verify (all of M7): someone new to the project understands it and tries it succe
 
   Verify: `e2e/steps-in-place.spec.ts` covers the first, second and fourth and fails on the build before; a unit test covers the third.
   Built 2026-12-25 in PR `m7/37-walk-faults`. The Today and Workout tabs keep their start card until the workout page has opened (a plan day too, not only an empty workout); the title of a past workout stays blank until it is read; a week before the first workout says that there is no record yet; and the weight in kg under a weight in pounds moved inside the stepper.
-- [x] **M7-38 Faults from bw's check walk** (2026-12-27): switching airplane mode on and off left "Load failed" in Diagnostics, and two lines of `docs/checks.md` were out of date.
+- [x] **M7-39 Faults from bw's check walk** (2026-12-27): switching airplane mode on and off left "Load failed" in Diagnostics, and two lines of `docs/checks.md` were out of date.
   Verify: unit tests show that a request lost while the device reports being online counts as offline and records nothing.
   Built 2026-12-27: the API client, the token refresh and the coach's stream raise `ConnectionError` for a `fetch` or body read that the network lost; backup, the coach and the estimates show it as offline, and `reportError` leaves it out. The same PR removes the passed Neon check, renames GitHub's security settings page in `docs/checks.md` and ticks M6-01 and M6-05.
 
