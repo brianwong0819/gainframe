@@ -12,17 +12,30 @@ import { release } from '@/release'
 import { martianMono } from '@/styles/fonts'
 import { MotionProvider } from '@/ui/motion-provider'
 
+import en from '../../messages/en.json'
 import zh from '../../messages/zh.json'
 
 import '@/styles/globals.css'
 
 const colors = loadThemeColors()
 
+// Search results and link previews. The export writes one page for both
+// languages, so the text carries the pitch of the intro page in both.
+const description = `${en.about.pitch} ${zh.about.pitch}`
+
 export const metadata: Metadata = {
   title: 'Gainframe',
-  // The export renders the default locale, so search results and link
-  // previews show the Chinese pitch of the intro page.
-  description: zh.about.pitch,
+  description,
+  // The address people are given; it redirects to the host.
+  metadataBase: new URL('https://gainframe.pages.dev'),
+  openGraph: {
+    type: 'website',
+    siteName: 'Gainframe',
+    title: zh.about.title,
+    description,
+    images: [{ url: '/about/film.jpg', width: 1600, height: 900, alt: en.about.filmLabel }],
+  },
+  twitter: { card: 'summary_large_image' },
   // Home-screen launch on iOS: full screen, the status bar over --bg (via
   // theme-color below) and a splash screen per device size and colour scheme.
   appleWebApp: {

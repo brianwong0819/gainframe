@@ -1,5 +1,7 @@
 import { type CoachEvent, coachEventSchema } from '@gainframe/shared'
 
+import { overNetwork } from '../../api/connection-error'
+
 // One server-sent event's data: its `data:` lines joined by newlines, or null
 // for a block with none (a comment or a keep-alive).
 function dataOf(block: string): string | null {
@@ -28,7 +30,7 @@ export async function readCoachEvents(
     if (data !== null) await onEvent(coachEventSchema.parse(JSON.parse(data)))
   }
   for (;;) {
-    const { done, value } = await reader.read()
+    const { done, value } = await overNetwork(reader.read())
     buffered = (buffered + decoder.decode(value, { stream: !done })).replaceAll('\r\n', '\n')
     let end = buffered.indexOf('\n\n')
     while (end !== -1) {

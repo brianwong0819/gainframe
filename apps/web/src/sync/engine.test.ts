@@ -14,6 +14,7 @@ import {
 import { z } from 'zod'
 
 import { type ApiClient, type ApiRequest, ApiRequestError, NotSignedInError } from '../api/client'
+import { ConnectionError } from '../api/connection-error'
 import { saveSession } from '../db/auth-session'
 import { createRepositories, type NewRow } from '../db/repositories'
 import { GainframeDb } from '../db/schema'
@@ -217,6 +218,15 @@ describe('sync engine', () => {
     failWith = new TypeError('Load failed')
     await sync.run()
     expect(sync.getStatus().phase).toBe('offline')
+    expect(unexpected).toEqual([])
+  })
+
+  it('treats a lost request as offline while the device says it is online', async () => {
+    failWith = new ConnectionError(new TypeError('Load failed'))
+    const sync = engine()
+    await sync.run()
+    expect(sync.getStatus().phase).toBe('offline')
+    expect(timers).toEqual([5000])
     expect(unexpected).toEqual([])
   })
 

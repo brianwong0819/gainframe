@@ -11,6 +11,7 @@ import {
 } from '@gainframe/shared'
 
 import { type ApiClient, ApiRequestError, NotSignedInError } from '../api/client'
+import { ConnectionError } from '../api/connection-error'
 import { loadSession } from '../db/auth-session'
 import type { GainframeDb } from '../db/schema'
 import {
@@ -25,7 +26,7 @@ import {
 } from '../db/sync'
 
 // signedOut: nothing to do. idle: the last run succeeded. offline: the device
-// has no connection; it retries when one returns. failed: the last run failed
+// has no connection, or a request was lost on the way; it retries. failed: the last run failed
 // and a retry is scheduled. needsSignIn: the session expired. updateRequired:
 // the server no longer accepts this app's sync version.
 export type SyncPhase =
@@ -135,7 +136,7 @@ export function createSyncEngine({
       setStatus({ phase: 'updateRequired', failingSince: null })
       return
     }
-    const online = isOnline()
+    const online = isOnline() && !(error instanceof ConnectionError)
     if (online && !(error instanceof ApiRequestError)) onUnexpected(error)
     failures += 1
     setStatus({

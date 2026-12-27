@@ -12,6 +12,8 @@ import type { AuthSession } from '../auth/session'
 import { loadSession, saveSession } from '../db/auth-session'
 import type { GainframeDb } from '../db/schema'
 
+import { overNetwork } from './connection-error'
+
 // No session on this device, or one that has expired: nothing can be sent until
 // the user signs in (again).
 export class NotSignedInError extends Error {
@@ -107,11 +109,11 @@ export function createApiClient({
       headers.set('content-type', 'application/json')
       headers.set('x-amz-content-sha256', await sha256Hex(body))
     }
-    return fetch(request.path, { method: request.method, headers, body: body ?? null })
+    return overNetwork(fetch(request.path, { method: request.method, headers, body: body ?? null }))
   }
 
   // Sends the request and returns the response once its status is a success.
-  // Throws NotSignedInError, ApiRequestError, or the fetch error when offline.
+  // Throws NotSignedInError, ApiRequestError, or ConnectionError.
   async function respond(apiRequest: ApiRequest): Promise<Response> {
     const session = await currentSession()
     let response = await send(apiRequest, session)
@@ -138,7 +140,9 @@ export function createApiClient({
   async function request<T>(schema: z.ZodType<T>, apiRequest: ApiRequest): Promise<T> {
     const response = await respond(apiRequest)
     // 204 No Content (DELETE /api/account) has no body to parse.
-    return schema.parse(response.status === 204 ? undefined : await response.json())
+    return schema.parse(
+      response.status === 204 ? undefined : await overNetwork<unknown>(response.json()),
+    )
   }
 
   // `stream` returns the successful response unread, for a body read as it

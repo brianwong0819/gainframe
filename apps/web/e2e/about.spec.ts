@@ -59,3 +59,23 @@ test('the intro film downloads only when it is played', async ({ page }) => {
   await expect(play).toBeHidden()
   await expect(page.getByLabel(/^介绍片/)).toHaveAttribute('controls', '')
 })
+
+test('a shared link shows the pitch and a picture, and search gets the short address', async ({
+  page,
+  request,
+}) => {
+  for (const path of ['/', '/about']) {
+    await page.goto(path)
+    await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
+      'content',
+      /hard to gain.*蛋白质/,
+    )
+    const picture = await page.locator('meta[property="og:image"]').getAttribute('content')
+    const reply = await request.get(new URL(picture ?? '').pathname)
+    expect(reply.headers()['content-type']).toBe('image/jpeg')
+  }
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    'https://gainframe.pages.dev/about',
+  )
+})

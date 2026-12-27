@@ -98,7 +98,8 @@ export function startBackup(): () => void {
     reporting = true
     sendErrorReports(db, api)
       .catch((error: unknown) => {
-        // Offline and error statuses are expected or recorded already.
+        // Offline and error statuses are expected or recorded already, and
+        // reportError leaves out a lost connection.
         const expected = error instanceof ApiRequestError || error instanceof NotSignedInError
         if (navigator.onLine && !expected) reportError('api', error)
       })

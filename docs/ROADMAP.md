@@ -106,9 +106,10 @@ Done when: "Why has my bench stalled?" is answered with the user's own data, and
 
 Checked against the code at the M5 retro (2026-12-06); every open point was settled by its task: streaming from a function of its own ([ADR-0012](adr/0012-coach-streaming-function.md)), the conversation kept on the device only, the tools reading through `apps/api/src/jobs/user-data.ts`, the coach page designed in "Coach" in [design-system.md](design-system.md), and `pnpm eval:coach` with a fixed user's data. The plateau prompt's eval stays a STATUS follow-up.
 
-- [ ] **M6-01 Topic scope** (changed 2026-11-22: part of the coach prompt, not a separate classifier call): the coach's system prompt limits it to training, nutrition and recovery, and an off-topic question returns a structured decline; ≥ 50 in- and out-of-scope test questions in `pnpm eval:coach`.
+- [x] **M6-01 Topic scope** (changed 2026-11-22: part of the coach prompt, not a separate classifier call): the coach's system prompt limits it to training, nutrition and recovery, and an off-topic question returns a structured decline; ≥ 50 in- and out-of-scope test questions in `pnpm eval:coach`.
   Verify: `pnpm eval:coach` reports ≥ 95% off-topic accuracy and its false-refusal rate.
   Built (2026-12-06, PR `m6/01-topic-scope`, tested with the fake provider; ticked after the first real run on bw's computer, as M5-07): `coachReplySchema` (`answer` with text, or `decline` with none, shown with a catalog line by M6-04), prompt `apps/api/prompts/coach/v1.ts` (health questions answered with a referral, never declined), the `coach` feature in `aiConfig` (Claude Haiku 5.5, 30 a day, until the eval chooses), and `pnpm eval:coach` with 58 questions; it also fails a false-refusal rate above 5 %.
+  Passed 2026-12-27, the first real run (`pnpm eval:both` on bw's computer; Claude Haiku 5.5, coach prompt v2, 3 runs each): 100 % of off-topic runs declined, 0 % false refusals.
 - [ ] **M6-03 Coach endpoint**: tool-use loop (max N iterations), prompt caching on the system prompt and tools, streaming (Lambda response streaming through CloudFront, checked against current AWS docs first), last few turns only, daily cap, refers injury and medication questions to professionals.
   The `AiProvider` interface has no tools yet: the plan adds tool definitions and `tool_use` / `tool_result` blocks to `AiRequest` and `AiResponse` (and to the fake), maps `coachToolDefinitions()` to the provider, and returns a `runCoachTool` error as an `is_error` tool result.
   Verify: "Why has my bench stalled?" cites real numbers.
@@ -116,9 +117,11 @@ Checked against the code at the M5 retro (2026-12-06); every open point was sett
 - [ ] **M6-04 Coach UI**: follows the design system (no chat bubbles; answers render like data cards with an AI source tag); "not medical advice" notice. Calls `POST /api/coach` with `fetch` and reads the event stream from the response body (`EventSource` cannot send a POST or the token header), with `x-amz-content-sha256`; shows `tool` events as what the coach is reading, replaces the text with `done`'s reply, and keeps the conversation in a local Dexie table that is not synced.
   Built (2026-12-07, PRs `m6/04-coach-store`, `m6/04-coach-screen`, `m6/04-coach-starters`; "Coach" in `docs/design/coach.md`): the device-only `coachTurns` table, the event stream reader, `/coach` below Today, starter questions worked out from the user's data (the most trained stalled lift, today's protein still to eat) and "问教练" on the plateau card, which fills in the question about that lift.
   Verify: 👤 three questions on the phone feel smooth.
-- [ ] **M6-05 Coach eval**: fixed user data and questions; checks tool choice and refusals.
+- [x] **M6-05 Coach eval**: fixed user data and questions; checks tool choice and refusals.
   Verify: `pnpm eval:coach` passes.
   Built (2026-12-09, PRs `m6/05-coach-eval-user` and `m6/05-coach-eval`, tested with the fake provider and real Postgres; ticked with M6-01 after the first real run on bw's computer): a fixed user seeded into the local Postgres (`apps/api/evals/coach/user.ts`, figures pinned by `user.int.test.ts`), 14 data questions with their tools and figures (`cases.ts`, `checks.ts`), and every question asked through `createCoach`'s tool loop.
+  Passed 2026-12-27, the first real run (`pnpm eval:both` on bw's computer; Claude Haiku 5.5, coach prompt v2, 3 runs each): pass; a valid reply on every answer, 98 % of data runs passing their checks, USD 0.00028 an answer. The one kind of miss was a Chinese bench answer without the figure "3 weeks".
+
 ## M7 Polish and showcase (weeks 17–18)
 
 Finished tasks (32): [archive/roadmap.md](archive/roadmap.md).
@@ -126,7 +129,7 @@ Finished tasks (32): [archive/roadmap.md](archive/roadmap.md).
 Done when: a stranger understands the project and tries it within 5 minutes.
 
 Checked against the code at the M6 retro (2026-12-10). Open points for bw to settle before the task they name:
-- **Eval results (M7-03).** The README quotes AI eval results; `eval:vision` (M3-08), `eval:summary` (M5-07) and `eval:coach` (M6-01, M6-05) have not had a real run yet (STATUS "Blocked on bw"). Those runs come before M7-03.
+- **Eval results (M7-03).** The README quotes AI eval results; `eval:vision` (M3-08) and `eval:summary` (M5-07) have not passed a real run yet (STATUS "Blocked on bw"). Those runs come before M7-03.
 - **Sign-in in e2e (M7-05).** Sign-in goes through Cognito's hosted pages, which CI cannot reach; e2e sets tokens with `signInAs` (`e2e/seed.ts`). M7-05 covers sync with the API running against CI's Postgres (two browser contexts, one user), and the real sign-in stays an iPhone check.
 - **Security scan (M7-06).** The cloud container cannot reach dev (the egress proxy blocks it), and a GitHub Actions run would publish the findings in the public log, so Strix runs on bw's computer (WSL2, a model key at about USD 0.5 to 2 a quick scan; `docs/security.md`).
 
@@ -141,7 +144,7 @@ Checked against the code at the M6 retro (2026-12-10). Open points for bw to set
   Done so far (2026-12-20): PR `m7/07-about-shots` retook the `/about` screenshots with the AA `--ink-3` and the "Since day one" card, at a fixed 12:30 in Kuala Lumpur so the logged foods show a lunchtime whenever the script runs. PR `m7/07-demo-clips` (bw chose MP4 on the page and GIF in the README, encoded with `ffmpeg-static`, 2026-12-20; bw asked that the page impress and show what the app does best, and a design review set its structure): `scripts/demo-clips.ts` records four clips of the sample with Chromium's screencast (the hero's set and rest timer; the protein card, the body map and the fun fact card, each cut to its card) into `public/about/` (MP4 and poster per language and scheme) and `docs/media/` (light GIF per language); `scripts/about-shots.ts` now cuts stills to their cards (the exercise card, the bench press chart and the rule's advice, the coach's question and answer, an exercise card with its weight-increase line); the sample gains one answered coach question about last week (device-only, like any coach turn). `/about` is a hero with the workout clip, the sample's three figures rolling in (checked against "Since day one" in `e2e/about.spec.ts`), six numbered stories (training and food, workout logging, muscle volume, plateau, AI coach, since day one) and the sample button again at the end. Left: screenshots of the Terraform plan comment, a deploy and an alarm.
 - [ ] **M7-08 Blog post**: e.g. "How accurate is AI at estimating protein?"
 Verify (all of M7): someone new to the project understands it and tries it successfully within 5 minutes.
-- [x] **M7-38 No flash on a tab switch** (bw's walk of checks.md, 2026-12-27; L-140): on each switch the new tab shows its title alone for 17 to 83 ms before its cards. Keep the direct switch, without a page transition (bw, 2026-11-09).
+- [x] **M7-38 No flash on a tab switch** (bw's walk of checks.md, 2026-12-27; L-141): on each switch the new tab shows its title alone for 17 to 83 ms before its cards. Keep the direct switch, without a page transition (bw, 2026-11-09).
   Verify: `e2e/steps-in-place.spec.ts` finds a title with its cards in every frame of a switch, on the first visit and later ones, and fails on the build before; bw sees no flash on the iPhone.
   Built 2026-12-27 in PR `m7/38-tab-switch-no-blank`. The screen being left stays in front until the new one has read its data ("Navigation" in [design-system.md](design-system.md)).
 - [x] **M7-37 Small faults from the walk** (seen in M7-35, 2026-12-25; that task left them):
@@ -152,6 +155,9 @@ Verify (all of M7): someone new to the project understands it and tries it succe
 
   Verify: `e2e/steps-in-place.spec.ts` covers the first, second and fourth and fails on the build before; a unit test covers the third.
   Built 2026-12-25 in PR `m7/37-walk-faults`. The Today and Workout tabs keep their start card until the workout page has opened (a plan day too, not only an empty workout); the title of a past workout stays blank until it is read; a week before the first workout says that there is no record yet; and the weight in kg under a weight in pounds moved inside the stepper.
+- [x] **M7-39 Faults from bw's check walk** (2026-12-27): switching airplane mode on and off left "Load failed" in Diagnostics, and two lines of `docs/checks.md` were out of date.
+  Verify: unit tests show that a request lost while the device reports being online counts as offline and records nothing.
+  Built 2026-12-27: the API client, the token refresh and the coach's stream raise `ConnectionError` for a `fetch` or body read that the network lost; backup, the coach and the estimates show it as offline, and `reportError` leaves it out. The same PR removes the passed Neon check, renames GitHub's security settings page in `docs/checks.md` and ticks M6-01 and M6-05.
 
 ## M9 What the app knows about you (after the MVP)
 

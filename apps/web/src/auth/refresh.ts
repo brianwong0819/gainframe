@@ -4,6 +4,8 @@
 // (token endpoint: https://docs.aws.amazon.com/cognito/latest/developerguide/token-endpoint.html).
 import { z } from 'zod'
 
+import { ConnectionError, overNetwork } from '../api/connection-error'
+
 import type { AuthConfig } from './config'
 import type { AuthSession } from './session'
 
@@ -40,16 +42,22 @@ export async function refreshSession(
   session: AuthSession,
   now: Date = new Date(),
 ): Promise<AuthSession> {
-  const response = await fetch(new URL('/oauth2/token', config.origin), {
-    method: 'POST',
-    headers: { 'content-type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      grant_type: 'refresh_token',
-      client_id: config.clientId,
-      refresh_token: session.refreshToken,
+  const response = await overNetwork(
+    fetch(new URL('/oauth2/token', config.origin), {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        grant_type: 'refresh_token',
+        client_id: config.clientId,
+        refresh_token: session.refreshToken,
+      }),
     }),
+  )
+  // A body that is not JSON reads as null; a lost connection stays one.
+  const body = await overNetwork<unknown>(response.json()).catch((error: unknown) => {
+    if (error instanceof ConnectionError) throw error
+    return null
   })
-  const body: unknown = await response.json().catch(() => null)
   if (!response.ok) {
     const error = errorResponseSchema.safeParse(body)
     if (error.success && error.data.error === 'invalid_grant') throw new SessionExpiredError()
