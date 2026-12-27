@@ -18,6 +18,7 @@ import { usageStore } from '../ai/usage.ts'
 import { createDatabase, createPool } from '../db/client.ts'
 import {
   bodyMetrics,
+  lighterWeeks,
   mealItems,
   meals,
   profiles,
@@ -279,6 +280,22 @@ describe('weekly job (real Postgres)', () => {
     expect((await stored(userId)).map(({ report: text, model }) => [text, model])).toEqual([
       [null, null],
     ])
+  })
+
+  it('stores a lighter week’s figures without a model call or an error', async () => {
+    const { userId, endpoint } = await seed()
+    // From Tuesday: two of the week's three workouts.
+    await db
+      .insert(lighterWeeks)
+      .values({ ...row(userId), startsOn: '2026-11-24', endsOn: '2026-11-30' })
+    const { provider, run } = job([], [userId])
+    await run()
+    expect(provider.requests).toHaveLength(0)
+    const [saved] = await stored(userId)
+    expect(saved?.report).toBeNull()
+    expect(weeklySnapshotSchema.parse(saved?.snapshot).facts.workouts?.value).toBe(3)
+    expect(sentTo(endpoint)).toHaveLength(1)
+    expect(errors().filter((line) => line.includes(userId))).toEqual([])
   })
 
   it('logs an error for a report that was cut off, and keeps its figures', async () => {

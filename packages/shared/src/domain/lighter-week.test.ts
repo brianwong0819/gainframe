@@ -5,6 +5,7 @@ import {
   currentLighterWeek,
   inLighterWeek,
   type LighterDays,
+  lighterReportWeek,
   lighterSets,
   newLighterWeek,
 } from './lighter-week.ts'
@@ -51,6 +52,34 @@ describe('currentLighterWeek', () => {
   it('takes the one that ends last when two devices each started one', () => {
     const later = week('2026-12-23', '2026-12-29')
     expect(currentLighterWeek([later, week('2026-12-22', '2026-12-28')], today)).toBe(later)
+  })
+})
+
+describe('lighterReportWeek', () => {
+  const monday = date('2026-12-21')
+  const done = (day: string) => ({
+    localDate: date(day),
+    endedAt: `${day}T11:00:00.000Z`,
+    deletedAt: null,
+  })
+  const days = ['2026-12-21', '2026-12-23', '2026-12-25', '2026-12-26'].map(done)
+
+  it('needs at least half of the week’s workouts in the lighter week', () => {
+    const lighterFrom = (startsOn: string) =>
+      lighterReportWeek([week(startsOn, '2026-12-31')], days, monday)
+    expect(lighterFrom('2026-12-24')).toBe(true)
+    expect(lighterFrom('2026-12-26')).toBe(false)
+  })
+
+  it('counts finished workouts of that week only', () => {
+    const weeks = [week('2026-12-24', '2026-12-30')]
+    const open = { ...done('2026-12-24'), endedAt: null }
+    const deleted = { ...done('2026-12-27'), deletedAt: 'deleted' }
+    expect(lighterReportWeek(weeks, [open, deleted, done('2026-12-28')], monday)).toBe(false)
+    expect(lighterReportWeek(weeks, [], monday)).toBe(false)
+    expect(lighterReportWeek([week('2026-12-24', '2026-12-30', 'deleted')], days, monday)).toBe(
+      false,
+    )
   })
 })
 

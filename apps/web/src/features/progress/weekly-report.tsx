@@ -36,9 +36,10 @@ export function useSignedKg() {
  * What a weekly report says (M5-06), on Today's sheet and in the list of past
  * reports: workouts, on-target food days and weight change, and for a member
  * of the `ai` group the model's summary and focus, every number filled in
- * from the same snapshot.
+ * from the same snapshot. A lighter week (M9-10) has a fixed line instead, for
+ * every user (M5-09).
  */
-export function WeeklyReportBody({ row }: { row: WeeklySummaryRow }) {
+export function WeeklyReportBody({ row, lighter }: { row: WeeklySummaryRow; lighter: boolean }) {
   const t = useTranslations('today.weeklyReport')
   const locale = useLocale()
   const number = new Intl.NumberFormat(locale)
@@ -90,6 +91,11 @@ export function WeeklyReportBody({ row }: { row: WeeklySummaryRow }) {
           <p className="text-body">{summary}</p>
           <p className="text-body text-ink-2">{next}</p>
         </div>
+      )}
+      {row.report === null && lighter && (
+        <p className="border-t border-line pt-12 text-body" data-testid="lighter-week">
+          {t('lighterWeek')}
+        </p>
       )}
     </>
   )

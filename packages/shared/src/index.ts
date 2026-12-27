@@ -299,6 +299,7 @@ export {
   currentLighterWeek,
   inLighterWeek,
   type LighterDays,
+  lighterReportWeek,
   lighterSets,
   newLighterWeek,
 } from './domain/lighter-week.ts'

@@ -1,6 +1,6 @@
 'use client'
 
-import { reportDate, type WeeklySummaryRow } from '@gainframe/shared'
+import { reportDate } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 
 import { readAuthConfig } from '@/auth/config'
@@ -8,6 +8,7 @@ import { loadSession } from '@/db/auth-session'
 import { db } from '@/db/client'
 import { currentProfile } from '@/db/profile'
 import { useLiveQuery } from '@/db/use-live-query'
+import { weeklyReports } from '@/db/weekly-reports'
 import { formatDay, formatMonth } from '@/features/history/dates'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { useToday } from '@/i18n/use-today'
@@ -20,12 +21,7 @@ import { Group } from '@/ui/group'
 
 const config = readAuthConfig()
 
-const loadReports = (): Promise<WeeklySummaryRow[]> =>
-  db.weeklySummaries
-    .orderBy('weekStart')
-    .reverse()
-    .filter((row) => row.deletedAt === null)
-    .toArray()
+const loadReports = () => weeklyReports(db)
 const loadSignedIn = async () => (await loadSession(db)) !== null
 const loadProfile = async () => (await currentProfile(db)) ?? null
 
@@ -53,14 +49,14 @@ export function PastReports() {
   const reports = useLiveQuery(loadReports)
   if (reports === undefined) return null
   if (reports.length === 0) return <NoReports />
-  const months = Map.groupBy(reports, ({ weekStart }) => formatMonth(weekStart, locale))
+  const months = Map.groupBy(reports, ({ row }) => formatMonth(row.weekStart, locale))
   return [...months].map(([month, rows]) => (
     <Group key={month} heading={month}>
       <ul className="flex flex-col gap-8">
-        {rows.map((row) => (
+        {rows.map(({ row, lighter }) => (
           <li key={row.id} className="flex flex-col gap-12 rounded-group bg-surface p-16">
             <h3 className="text-body font-semibold">{span(row.snapshot)}</h3>
-            <WeeklyReportBody row={row} />
+            <WeeklyReportBody row={row} lighter={lighter} />
           </li>
         ))}
       </ul>

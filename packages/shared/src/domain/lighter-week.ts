@@ -1,6 +1,7 @@
 import { domainConfig } from '../config.ts'
 import type { LighterWeek } from '../schemas/lighter-week.ts'
 import type { LocalDate } from '../schemas/row.ts'
+import type { Workout } from '../schemas/workout.ts'
 import { addDays } from './nutrition.ts'
 
 // The days of a lighter week; `deletedAt` is set on one taken back.
@@ -20,6 +21,28 @@ export function overlapsLighterWeek(
   to: LocalDate,
 ): boolean {
   return live(weeks).some(({ startsOn, endsOn }) => startsOn <= to && from <= endsOn)
+}
+
+/**
+ * Whether the weekly report's week, seven days from `weekStart`, was a lighter
+ * one (M5-09): at least `domainConfig.weeklyReport.lighterShare` of its finished
+ * workouts were. A lighter week rarely starts on a Monday, so it covers parts
+ * of two reported weeks.
+ */
+export function lighterReportWeek(
+  weeks: readonly LighterDays[],
+  workouts: readonly Pick<Workout, 'localDate' | 'endedAt' | 'deletedAt'>[],
+  weekStart: LocalDate,
+): boolean {
+  const weekEnd = addDays(weekStart, 6)
+  const done = workouts.filter(
+    ({ localDate, endedAt, deletedAt }) =>
+      deletedAt === null && endedAt !== null && weekStart <= localDate && localDate <= weekEnd,
+  )
+  const lighter = done.filter(({ localDate }) => inLighterWeek(weeks, localDate))
+  return (
+    lighter.length > 0 && lighter.length >= done.length * domainConfig.weeklyReport.lighterShare
+  )
 }
 
 /**

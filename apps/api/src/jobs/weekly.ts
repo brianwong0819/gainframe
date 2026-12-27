@@ -2,6 +2,7 @@ import {
   addDays,
   dailyProteinG,
   hasActivity,
+  lighterReportWeek,
   loadRules,
   reportFoodStart,
   reportWeekStart,
@@ -34,8 +35,10 @@ import { readFoodDays, readUser, readWeights } from './user-data.ts'
 // a time zone, it computes the last full week of that zone
 // (`weeklySnapshot`), stores it in `weekly_summaries`, asks the model to
 // write it up for a member of the `ai` group, and pushes. Everyone else gets
-// the figures without text. A week already stored is skipped, so a manual
-// run (`{ "job": "weekly" }`) repeats nothing.
+// the figures without text, and so does a lighter week (M9-10): the device
+// shows a fixed line for it, since the model would call its fewer sets a loss.
+// A week already stored is skipped, so a manual run (`{ "job": "weekly" }`)
+// repeats nothing.
 export const weeklyJobConfig = {
   // Read during the week; stale once the next report is due.
   push: { ttlS: 3 * 24 * 3600, urgency: 'normal' } satisfies PushOptions,
@@ -165,7 +168,7 @@ async function reportUser(
   const id = serverRowId(now)
   if (!(await claim(db, { id, userId, weekStart, snapshot, now }))) return 'skipped'
   let outcome: 'written' | 'reported' = 'written'
-  if (user.ai) {
+  if (user.ai && !lighterReportWeek(training.lighterWeeks, training.workouts, weekStart)) {
     const result = await writeWeeklyReport(deps.generate, { userId, log, snapshot })
     if (result.ok) {
       await store(db, userId, id, {
