@@ -1,6 +1,7 @@
 import type { ApiError, CoachEvent, CoachRequest } from '@gainframe/shared'
 
 import { type ApiClient, ApiRequestError, NotSignedInError } from '../../api/client'
+import { ConnectionError } from '../../api/connection-error'
 import { failInterruptedTurns, startCoachTurn, updateCoachTurn } from '../../db/coach-turns'
 import type { CoachFailure, GainframeDb } from '../../db/schema'
 
@@ -31,7 +32,8 @@ function failureOf(error: unknown, online: boolean): { failure: CoachFailure; ex
       expected: true,
     }
   }
-  return online ? { failure: 'failed', expected: false } : { failure: 'offline', expected: true }
+  if (!online || error instanceof ConnectionError) return { failure: 'offline', expected: true }
+  return { failure: 'failed', expected: false }
 }
 
 interface AskDeps {

@@ -3,22 +3,22 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M9 is built, M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** none queued. "Next batch" of [ROADMAP.md](ROADMAP.md) is done (M7-37 was the last); what comes next is bw's use and checks ([checks.md](checks.md)).
-- **Last updated:** 2026-12-27 (short link)
+- **Current task:** none queued. "Next batch" of [ROADMAP.md](ROADMAP.md) is done, and M7-39 cleared what bw's check walk found; what comes next is bw's use and checks ([checks.md](checks.md)).
+- **Last updated:** 2026-12-27 (M7-39)
 
 ## Now
 
 What each task built is in its PR and ROADMAP entry; how it works is in `docs/architecture.md`, `docs/ai.md`, `docs/design-system.md` and `docs/design/`.
 
 - **Live:** the address to share is `https://gainframe.pages.dev`, which redirects to production ("Routing" in `docs/architecture.md`). The app works offline, with optional sign-in (email or Google) and backup. A merge deploys dev, then prod (ADR-0009). AI calls go to Anthropic's API (ADR-0008) and only for the Cognito group `ai`.
-- **Built, waiting for bw to tick:** M1-13 field week (ended 2026-11-22 by bw's choice; its open checks are in `docs/checks.md`), M3-03, M3-05, M3-06, M3-08, M3-10, M5-07, M6-01, M6-03 to M6-05, M7-06, M7-07 (its AWS console screenshots), M8-03.
+- **Built, waiting for bw to tick:** M1-13 field week (ended 2026-11-22 by bw's choice; its open checks are in `docs/checks.md`), M3-03, M3-05, M3-06, M3-08, M3-10, M5-07, M6-03, M6-04, M7-06, M7-07 (its AWS console screenshots), M8-03.
 - **Not started:** M3-09 (photos, bw), M7-08 (needs M3-09). The README's second version (M7-03) waits on the eval runs and real use.
 
 - **Review of 2026-12-25 after M7-36**: in [archive/retros.md](archive/retros.md), with what it did not cover. It asked of every kind of record whether a slip noticed later can be put right. TypeScript 7 is still held (see below).
 
 ## Blocked on bw
 
-Every check and step that waits on bw is in [checks.md](checks.md), as one sitting: a 20-minute walk on the iPhone, things that show up in daily use, and the steps at the computer (the report eval is to be run again, on its own: `pnpm eval:summary`, L-139). It closes M1-13, M3-03, M3-05, M3-06, M3-10, M5-07, M6-01, M6-03 to M6-05, M7-06, M7-07 and M8-03. M3-08 waits on the photos of M3-09.
+Every check and step that waits on bw is in [checks.md](checks.md), as one sitting: a 20-minute walk on the iPhone, things that show up in daily use, and the steps at the computer (the report eval is to be run again, on its own: `pnpm eval:summary`, L-139). It closes M1-13, M3-03, M3-05, M3-06, M3-10, M5-07, M6-03, M6-04, M7-06, M7-07 and M8-03. M3-08 waits on the photos of M3-09.
 
 ## Follow-ups (noticed, not in scope yet)
 

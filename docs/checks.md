@@ -86,7 +86,7 @@ When their day comes:
 
 Each block is for Windows PowerShell and can be done on its own.
 
-**A. Both text evals, about $0.23 (ticks M5-07, M6-01, M6-05).** Start Docker Desktop and wait until it is running, then:
+**A. Both text evals, about $0.23 (ticks M5-07).** Start Docker Desktop and wait until it is running, then:
 
 ```powershell
 cd C:\dev\gainframe
@@ -110,8 +110,7 @@ pnpm eval:summary --out C:\eval\summary-report.md
 
 **B. Browser, about 5 minutes**
 - Open the prod URL and sign in: the weight, the measurement from 7b and the workouts from the phone are there. If records are still only on dev: on dev, 设置 → 数据和备份 → 导出全部数据, then on prod 从文件导入.
-- Neon console → project `gainframe`: this month's compute hours, of 100 free ones (L-080).
-- GitHub → Settings → Code security: turn on Dependabot alerts and Dependabot security updates.
+- GitHub → Settings → Advanced Security (under "Security and quality"): turn on Dependabot alerts and Dependabot security updates.
 - AWS → SNS: each alarm topic has a confirmed email subscription (`docs/debugging.md`).
 - M7-07: screenshots of the deploys and alarms in the AWS console. Cover the account ID and email first.
 
