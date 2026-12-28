@@ -4,7 +4,7 @@ Sources of UI patterns, components or effects we adapted. Required for anything 
 
 | What we built | Source (URL) | Licence | Notes |
 |---|---|---|---|
-| Number font (self-hosted latin subset, `apps/web/src/styles/fonts/`) | Martian Mono, https://github.com/evilmartians/mono | SIL OFL 1.1 (`OFL.txt` alongside) | woff2 from Google Fonts |
+| Number font (self-hosted latin subset, `apps/web/src/styles/fonts/`) | Martian Mono, https://github.com/evilmartians/mono | SIL OFL 1.1 (`OFL.txt` alongside) | woff2 from Google Fonts, changed with fontTools (M7-60): the slash contour of `zero` is removed, and `period`, `comma` and `colon` are 500 units wide instead of 700, with their outlines moved 100 units left. The licence names no reserved font name |
 | Type in the intro film (`apps/web/public/about/film.mp4`), not used in the app | Hanken Grotesk, https://github.com/marcologous/hanken-grotesk | SIL OFL 1.1 | Drawn into the picture; no font file in the repository. The film's music is synthesised, with no sampled or licensed audio |
 | Settings gear icon (`apps/web/src/features/settings/settings-link.tsx`) | Feather "settings", https://github.com/feathericons/feather | MIT | Path copied; stroke width matches the tab icons |
 | Google mark on the sign-in button (`apps/web/public/brand/google-g.svg`) | Google Sign-In branding guidelines, https://developers.google.com/identity/branding-guidelines | Google brand terms (used as the guidelines require: unaltered colours, on white) | Standard four-colour "G" |
