@@ -454,6 +454,16 @@
     bottom: calc(var(--tab-bar-top) + var(--space-8));
   }
 
+  /* A toast stands in that place too, but on the screen, not in the page: a
+     sticky one stops at the end of a short page, in the middle of the screen. */
+  .toast-dock {
+    position: fixed;
+    inset: auto max(var(--space-20), var(--safe-right)) calc(var(--tab-bar-top) + var(--space-8))
+      max(var(--space-20), var(--safe-left));
+    max-width: var(--measure);
+    margin-inline: auto;
+  }
+
   /* A dock over a list (the manual food screen's buttons, the workout's set
      panel) sits on a full-width band in the page colour with a hairline, so
      rows scroll under it instead of showing through the gaps beside it. The
@@ -503,7 +513,8 @@
         display: none;
       }
 
-      & .screen-dock {
+      & .screen-dock,
+      & .toast-dock {
         bottom: var(--space-8);
       }
 

@@ -68,7 +68,19 @@ test("yesterday's routine breakfast is logged in one tap and undone", async ({ p
   // A breakfast is logged today, so the offer leaves.
   await expect(page.getByText('跟昨天早餐一样？')).toBeHidden()
 
-  await page.getByRole('button', { name: '撤销' }).click()
+  // The page is shorter than the screen, and the toast still stands just above
+  // the tab bar (M7-84).
+  const undo = page.getByRole('button', { name: '撤销' })
+  const tabBar = page.getByRole('navigation', { name: '主导航' })
+  await expect
+    .poll(async () => {
+      const toast = await undo.locator('..').boundingBox()
+      const bar = await tabBar.boundingBox()
+      return toast === null || bar === null ? null : Math.round(bar.y - toast.y - toast.height)
+    })
+    .toBe(8)
+
+  await undo.click()
   await expect(page.getByText('今天还没有记录饮食。')).toBeVisible()
   await expect(page.getByText('跟昨天早餐一样？')).toBeVisible()
 })

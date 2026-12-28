@@ -244,6 +244,9 @@ Verify (all of M7): someone new to the project understands it and tries it succe
 - [x] **M7-83 Order and gaps** (layout review 5): the sheet of a plan exercise opens with three rows of buttons before the sets and reps, empty pages stand sometimes in a card and sometimes on the ground, and stacked buttons have three different gaps.
   Verify: `e2e/page-layout.spec.ts` and `e2e/plans.spec.ts`; screenshots before and after.
   Built 2026-12-28 in PR `m7/83-order-gaps` ("Page layout" in [design-system.md](design-system.md)).
+- [x] **M7-84 A toast stands above the tab bar on a short page too** (found while filming M7-70): the toast is part of the page and sticks to its end, so with few meals logged it shows in the middle of the screen.
+  Verify: `e2e/log-again.spec.ts` measures the distance to the tab bar and fails on the build before.
+  Built 2026-12-29 in PR `m7/84-toast-place`.
 - [x] **M7-48 Small faults in English and in the library** (review, 2026-12-28), one PR:
   - The add-food page cuts names that would fit on two lines: five of 13 in English at 390 px ("Greek yoghurt with oats a…", "Whey protein shake with …"), seven at 360 px, so two shakes or rice dishes can look the same. Let a name take a second line; a row must still keep its height on the first tap (M7-46).
   - On the same page at 360 px the save button reads "Log Breakfast · 2 item…" and hides the protein (STATUS follow-up). Shorten the label where it does not fit.
