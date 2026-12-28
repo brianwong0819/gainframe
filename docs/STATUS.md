@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M9 is built, M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** none. The four tasks of "Next batch" in [ROADMAP.md](ROADMAP.md) are built (M7-45, M4-25, M4-26, M7-46); bw's own checks ([checks.md](checks.md)) can be done at any time.
-- **Last updated:** 2026-12-28 (M7-46)
+- **Current task:** M4-27, the first of the three in "Next batch" of [ROADMAP.md](ROADMAP.md): M4-27, M7-47, M7-48. None waits on bw; bw's own checks ([checks.md](checks.md)) can be done at any time.
+- **Last updated:** 2026-12-28 (review after M7-46)
 
 ## Now
 
@@ -14,7 +14,7 @@ What each task built is in its PR and ROADMAP entry; how it works is in `docs/ar
 - **Built, waiting for bw to tick:** M1-13 field week (ended 2026-11-22 by bw's choice; its open checks are in `docs/checks.md`), M3-03, M3-05, M3-06, M3-08, M3-10, M6-03, M6-04, M7-06, M8-03.
 - **Not started:** M3-09 (photos, bw), M7-08 (needs M3-09). The README's second version (M7-03) has its eval results and production figures (M7-43); usage figures and photo accuracy wait on M3-09 and real use.
 
-- **Review of 2026-12-28 after M7-44**: in [archive/retros.md](archive/retros.md), with what it did not cover. TypeScript 7 is still held (see below).
+- **Review of 2026-12-28 after M7-46**: in [archive/retros.md](archive/retros.md), with what it did not cover. TypeScript 7 is still held (see below).
 
 ## Blocked on bw
 
@@ -22,9 +22,8 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 
 ## Follow-ups (noticed, not in scope yet)
 
-- In English on a 360 px phone the add-food page cuts the save button to "Log Breakfast · 2 item…", which hides the protein. Shorten the label there if it matters.
+- Times of day are read in the device's present time zone. Records keep their day after a flight, but earlier workouts and meals show the new zone's hour, and the usual training time moves with it (19:00 in Kuala Lumpur reads 03:00 in Los Angeles) until enough new workouts are logged. It matters only if bw trains abroad; storing the zone with each workout would be a schema change.
 - The coach does not know the goal weight (M4-26): asked "when do I reach 70 kg?", it answers from the weigh-ins alone. Give its weight tool the goal and `weightGoalProgress` in the next change that runs `pnpm eval:coach`.
-- The exercise library forgets its search and filters when an exercise's progress page is opened from it: going back (M7-45) scrolls the full list as far as the filtered one was. Keep the filters in the history entry too if bw meets it.
 - M7-07 is open only for pictures of the Terraform plan comment and a deploy run; the README links both (M7-43). Take them where `github.githubassets.com` is reachable, or close the task with the links.
 - `past-additions.spec.ts:39` failed once on the iPhone SE in a cancelled run (PR #493), without an error text. Nothing in its steps moves at a sixth of the speed in Chromium (M7-44). If it comes back, start from the error in that run.
 - Days are written without a year ("从 11月26日，第一次训练", every weigh-in, the report's weeks inside a month heading). That is clear until a log is older than twelve months, from November 2027 for bw; add the year to days of an earlier year before then.

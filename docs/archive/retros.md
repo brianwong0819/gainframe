@@ -157,3 +157,14 @@ M2 and M3 had no retro of their own (both still wait on bw's device checks), so 
 - **Dependencies:** `pnpm audit --prod` finds nothing. `pnpm outdated -r` lists patch and minor releases only, besides TypeScript 7 and `@types/node`, both held as before.
 - **Plan check:** four tasks. The other follow-ups stay, each waiting for bw's use, a paid eval run or the next change to its screen.
 - **Rules changed:** `/retro` walks the app as these people, not only on the full sample and the empty app. **Cost:** none added.
+
+### Review after M7-46 (the batch M7-45 to M7-46) · 2026-12-28
+- **Scope:** a small review on purpose, on the day of the last one, limited to what that one named as not covered. All 22 pages in English, light at 390 and 360 px, and in Chinese in the dark at 360 px, each with an automated accessibility check (axe); the main sheets and a workout's first set in English; Today, Workout, Food and `/about` at 1280 px. Then the sample as other people: losing weight while gaining is the goal, cutting (with the weight falling and rising), maintaining, lifting in pounds, and after a flight to Los Angeles and to Auckland (Chromium).
+- **Not covered:** a real iPhone, WebKit or VoiceOver, new AI answers, and the server code, which the batch changed only in the goal weight's table.
+- **Losing weight:** the verdicts were written for a gain that is too slow or too fast, never for a loss, which is what the app is there to notice (M4-27). Earlier reviews changed how much data there was, not where it was heading.
+- **English:** the intro page plays its clips in Chinese (M7-47). No test looks at which clip a video has chosen. Names are cut on the add-food page (M7-48).
+- **Sound:** pounds are kept on every page that shows a lift; a flight changes no record's day, only the hours shown (follow-up in STATUS); no page logs an error. The accessibility check reports one rule, a button whose name does not repeat its visible text word for word; those names are fuller than the text on purpose.
+- **Reliability:** the latest run and deploy on `main` succeeded; no flaky-test issue is open.
+- **Dependencies:** `pnpm audit --prod` finds nothing.
+- **Plan check:** three tasks. Two follow-ups in STATUS moved into M7-48; the others stay, each waiting for bw's use, a paid eval run or the next change to its screen.
+- **Rules changed:** `/retro` also turns the figures around and asks whether each word still fits. **Cost:** none added.
