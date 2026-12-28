@@ -21,6 +21,21 @@ export function parseSession(setting: DeviceSetting | undefined): AuthSession | 
   }
 }
 
+/**
+ * Stores the session of a finished sign-in. False, with nothing stored, when
+ * the device still belongs to another account whose session expired: its
+ * records would show to, and its unsent changes be backed up into, the account
+ * that signed in. Signing out empties the device first.
+ */
+export async function joinAccount(db: GainframeDb, session: AuthSession): Promise<boolean> {
+  return db.transaction('rw', db.settings, async () => {
+    const stored = await loadSession(db)
+    if (stored !== null && stored.userId !== session.userId) return false
+    await saveSession(db, session)
+    return true
+  })
+}
+
 export async function saveSession(db: GainframeDb, session: AuthSession): Promise<void> {
   await db.settings.put({ key: KEY, value: JSON.stringify(authSessionSchema.parse(session)) })
 }

@@ -73,6 +73,15 @@ describe('sign-in by redirect', () => {
     expect(new URL(assigned ?? '').searchParams.get('identity_provider')).toBe('Google')
   })
 
+  it('lets the user choose the account when a device signs in again', async () => {
+    await startSignIn(config, 'email', { again: true })
+    expect(new URL(assigned ?? '').searchParams.get('prompt')).toBe('login')
+    await startSignIn(config, 'google', { again: true })
+    expect(new URL(assigned ?? '').searchParams.get('prompt')).toBe('select_account')
+    await startSignIn(config, 'email')
+    expect(new URL(assigned ?? '').searchParams.has('prompt')).toBe(false)
+  })
+
   it('exchanges the code with the saved verifier and returns the session', async () => {
     let body = new URLSearchParams()
     vi.stubGlobal('fetch', (_url: URL, init: RequestInit) => {
@@ -122,7 +131,7 @@ describe('sign-in by redirect', () => {
       new SignInError('linked'),
     )
 
-    await startSignIn(config, 'google', true)
+    await startSignIn(config, 'google', { retried: true })
     const second = new URL(assigned ?? '').searchParams.get('state') ?? ''
     await expect(finishSignIn(config, linkedError(second))).rejects.toEqual(
       new SignInError('denied'),
