@@ -2,12 +2,12 @@
 
 import { muscleZone, TRAINED_MUSCLES } from '@gainframe/shared'
 import { useTranslations } from 'next-intl'
-import Link from 'next/link'
 
 import { MuscleMap } from '@/features/exercises/muscle-map'
 import { ButtonLink } from '@/ui/button'
 import { Chevron } from '@/ui/chevron'
 import { Verdict } from '@/ui/verdict'
+import { PressableLink } from '@/ui/pressable'
 
 import { figureSummary, muscleLevels, useSetsFormat } from './muscle-section'
 import { useMuscleWeek } from './use-muscle-week'
@@ -61,7 +61,10 @@ export function VolumeCard() {
   const targetText = inTarget > 0 ? t('inTarget', { count: inTarget }) : t('noneInTarget')
 
   return (
-    <Link href="/progress/volume" className="flex flex-col gap-4 rounded-group bg-surface p-16">
+    <PressableLink
+      href="/progress/volume"
+      className="flex flex-col gap-4 rounded-group bg-surface p-16"
+    >
       <div className="flex items-center justify-between gap-12 text-label text-ink-2">
         <h2>{t('heading')}</h2>
         <Chevron direction="right" />
@@ -82,6 +85,6 @@ export function VolumeCard() {
         </div>
         {figure}
       </div>
-    </Link>
+    </PressableLink>
   )
 }

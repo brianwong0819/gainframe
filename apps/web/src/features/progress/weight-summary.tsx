@@ -14,7 +14,6 @@ import {
 import { scaleLinear } from '@visx/scale'
 import { Area, LinePath } from '@visx/shape'
 import { useLocale, useTranslations } from 'next-intl'
-import Link from 'next/link'
 
 import { weightData } from '@/db/body-metrics'
 import { db } from '@/db/client'
@@ -25,6 +24,7 @@ import { formatShortDay } from '@/features/history/dates'
 import { useToday } from '@/i18n/use-today'
 import { Chevron } from '@/ui/chevron'
 import { useWidth } from '@/ui/plot'
+import { PressableLink } from '@/ui/pressable'
 
 import { endDotClass } from './weight-chart'
 
@@ -78,7 +78,7 @@ export function WeightSummary() {
     const x = (index: number) => PAD * 2 + (index * (width - PAD * 4)) / (days.length + needed - 1)
     return (
       <section className="flex flex-col gap-8 rounded-group bg-surface p-16">
-        <Link
+        <PressableLink
           href="/progress/weight"
           className="-my-12 flex items-center justify-between gap-12 py-12 text-label text-ink-2"
         >
@@ -87,7 +87,7 @@ export function WeightSummary() {
             {days.length > 0 && t('daysLogged', { count: days.length })}
             <Chevron direction="right" />
           </span>
-        </Link>
+        </PressableLink>
         {latest !== undefined && (
           <p className="flex items-baseline gap-4">
             <span className="num text-title">{tenth.format(latest.weightKg)}</span>
@@ -150,7 +150,10 @@ export function WeightSummary() {
   })
 
   return (
-    <Link href="/progress/weight" className="flex flex-col gap-4 rounded-group bg-surface p-16">
+    <PressableLink
+      href="/progress/weight"
+      className="flex flex-col gap-4 rounded-group bg-surface p-16"
+    >
       <div className="flex items-center justify-between gap-12 text-label text-ink-2">
         <h2>{latest.isAverage ? tWeight('averageHeading') : t('weightLatest')}</h2>
         <Chevron direction="right" />
@@ -199,6 +202,6 @@ export function WeightSummary() {
         <span>{formatShortDay(from, locale)}</span>
         <span>{t('today')}</span>
       </div>
-    </Link>
+    </PressableLink>
   )
 }

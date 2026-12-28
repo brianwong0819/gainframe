@@ -85,6 +85,7 @@ export {
 export { TOKEN_HEADER, tokenFromHeader, tokenHeaderValue } from './token-header.ts'
 export { repeatOffer } from './domain/meal-repeat.ts'
 export { dateFormat } from './domain/date-format.ts'
+export { isLive, latestLive, latestLiveBy } from './domain/live-rows.ts'
 export { instantAt, localHour, toLocalDate } from './domain/local-date.ts'
 export {
   type EstimateInput,

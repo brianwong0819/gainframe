@@ -43,6 +43,17 @@ test('a digit that rolls away stays in its place when decimals come or go', asyn
   }
 })
 
+test('warm-ups added from a later set never turn the panel to the first set', async ({ page }) => {
+  await startWorkout(page)
+  await page.getByRole('button', { name: '加一组' }).click()
+  await expect(page.getByText('组 4/4')).toBeVisible()
+  const frames = await eachFrame(page, { selector: 'p', text: '杠铃深蹲 · ' }, () =>
+    page.getByRole('button', { name: /组热身$/ }).click(),
+  )
+  const titles = [...new Set(frames.flat().map(({ text }) => text))]
+  expect(titles).toEqual(['杠铃深蹲 · 组 4/4', '杠铃深蹲 · 热身 1/2'])
+})
+
 test('the page never shows under the bottom edge of an opening sheet', async ({ page }) => {
   await startWorkout(page)
   const frames = await eachFrame(page, { selector: 'dialog[open] .sheet-panel' }, () =>
