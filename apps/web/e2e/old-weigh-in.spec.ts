@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
-import { DAY_MS } from './seed'
+import { daysPass } from './days-pass'
 
 // ROADMAP M4-25: 24 days after the last weigh-in the app still said "on target".
 test.use({ locale: 'zh-CN' })
@@ -10,19 +10,6 @@ const OVERDUE = /上次称重是 \d+月\d+日，称一次就更新。/
 
 const todayCard = (page: Page) =>
   page.locator('section').filter({ has: page.getByRole('button', { name: /^(记体重|修改)$/ }) })
-
-// Moves the date of every page opened from now on, on top of earlier moves, and
-// leaves the clock animations run on alone, which `page.clock` does not (L-148).
-async function daysPass(page: Page, days: number) {
-  await page.addInitScript((ms) => {
-    window.Date = new Proxy(Date, {
-      construct: (target, args) =>
-        Reflect.construct(target, args.length === 0 ? [target.now() + ms] : args) as Date,
-      get: (target, key): unknown =>
-        key === 'now' ? () => target.now() + ms : Reflect.get(target, key),
-    })
-  }, days * DAY_MS)
-}
 
 // Today's card, the Progress card and the weight page's main card, in turn.
 async function onEachCard(page: Page, check: (text: () => Promise<string>) => Promise<void>) {

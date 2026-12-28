@@ -4,7 +4,7 @@ import type { LocalDate } from '../schemas/row.ts'
 import { localDateSchema } from '../schemas/row.ts'
 import type { WeightGoal } from '../schemas/weight-goal.ts'
 import { addDays } from './nutrition.ts'
-import { latestWeightGoal, weightGoalProgress } from './weight-goal.ts'
+import { latestWeightGoal, suggestedGoalKg, weightGoalProgress } from './weight-goal.ts'
 
 const day = (text: string) => localDateSchema.parse(text)
 const TODAY = day('2026-12-28')
@@ -123,6 +123,14 @@ describe('weightGoalProgress', () => {
 
   it('has nothing to say without a weigh-in', () => {
     expect(weightGoalProgress(gain, [], TODAY)).toBeNull()
+  })
+})
+
+describe('suggestedGoalKg', () => {
+  it('is a whole number about 5% away, in the direction of the phase', () => {
+    expect(suggestedGoalKg(64.1, 'bulk')).toBe(67)
+    expect(suggestedGoalKg(64.1, null)).toBe(67)
+    expect(suggestedGoalKg(80, 'cut')).toBe(76)
   })
 })
 

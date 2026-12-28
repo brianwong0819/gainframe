@@ -314,7 +314,9 @@ export const domainConfig = {
   // weeks and needs three of them: in a shorter span water and food in the gut
   // outweigh the tissue gained. `weightRate` also asks for eight weigh-ins.
   // Past a year the pace has changed long before.
-  weightGoal: { rateDays: 28, rateMinSpanDays: 20, maxDaysAhead: 365 },
+  // Without a goal the sheet starts 5% from the average: four to five months at
+  // the slowest rate of a bulk, far enough to see and near enough to believe.
+  weightGoal: { rateDays: 28, rateMinSpanDays: 20, maxDaysAhead: 365, suggestPct: 5, stepKg: 0.5 },
   // Energy target calibration (M4-11, "Energy calibration" in
   // docs/design/progress.md). The weight trend is the least-squares slope of the
   // daily weights of the last `days` days, today included; it needs

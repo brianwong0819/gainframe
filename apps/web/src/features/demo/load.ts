@@ -15,6 +15,7 @@ const SAMPLE_TABLES = [
   'profiles',
   'bodyMetrics',
   'bodyMeasurements',
+  'weightGoals',
   'weeklySummaries',
   'plateauAnalyses',
   'coachTurns',
