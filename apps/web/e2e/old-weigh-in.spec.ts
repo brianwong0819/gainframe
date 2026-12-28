@@ -26,6 +26,8 @@ async function weighIn(page: Page) {
   await page.goto('/')
   await todayCard(page).getByRole('button', { name: '记体重' }).click()
   const sheet = page.getByRole('dialog', { name: '记体重' })
+  // Under a set clock, a sheet closed while it still fades in stays for seconds (L-148).
+  await expect(sheet.locator('.sheet-panel')).toHaveCSS('opacity', '1')
   await sheet.getByRole('button', { name: /^记下/ }).click()
   try {
     await expect(sheet).toBeHidden()
