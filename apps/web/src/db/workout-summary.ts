@@ -6,12 +6,11 @@ import {
   summarizeWorkout,
   type Workout,
   type WorkoutSummary,
+  isLive,
 } from '@gainframe/shared'
 
 import { liveBodyMetrics } from './body-metrics'
 import type { GainframeDb } from './schema'
-
-const live = (row: { deletedAt: string | null }) => row.deletedAt === null
 
 export interface WorkoutSummaryState {
   workout: Workout
@@ -45,7 +44,7 @@ async function previousOfDay(
   const sameDay = await db.workouts.where('planDayId').equals(workout.planDayId).toArray()
   const lighterWeeks = await db.lighterWeeks.toArray()
   const previous = sameDay
-    .filter((other) => live(other) && other.endedAt !== null)
+    .filter((other) => isLive(other) && other.endedAt !== null)
     .filter((other) => other.startedAt < workout.startedAt)
     .filter((other) => !inLighterWeek(lighterWeeks, other.localDate))
     .toSorted((a, b) => b.startedAt.localeCompare(a.startedAt))
@@ -66,22 +65,22 @@ export async function loadWorkoutSummary(
   workoutId: string,
 ): Promise<WorkoutSummaryDetail | null> {
   const workout = await db.workouts.get(workoutId)
-  if (workout === undefined || !live(workout)) return null
+  if (workout === undefined || !isLive(workout)) return null
   const slots = await db.workoutExercises.where('workoutId').equals(workoutId).toArray()
   const sets = await db.workoutSets.where('workoutId').equals(workoutId).toArray()
-  const exerciseIds = [...new Set(slots.filter(live).map(({ exerciseId }) => exerciseId))]
+  const exerciseIds = [...new Set(slots.filter(isLive).map(({ exerciseId }) => exerciseId))]
   // The completed sets of the same exercises in other workouts, kept below
   // when those workouts are live and started earlier.
   const others = await db.workoutSets
     .where('exerciseId')
     .anyOf(exerciseIds)
-    .filter((set) => live(set) && set.completedAt !== null && set.workoutId !== workoutId)
+    .filter((set) => isLive(set) && set.completedAt !== null && set.workoutId !== workoutId)
     .toArray()
   const otherWorkouts = await db.workouts.bulkGet([...new Set(others.map((set) => set.workoutId))])
   const custom = await db.exercises.toArray()
   const earlier = new Set(
     otherWorkouts.flatMap((other) =>
-      other !== undefined && live(other) && other.startedAt < workout.startedAt ? [other.id] : [],
+      other !== undefined && isLive(other) && other.startedAt < workout.startedAt ? [other.id] : [],
     ),
   )
   const load = loadRules(custom)

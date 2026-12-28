@@ -3,17 +3,16 @@
 // written to the outbox (after a short delay, so a burst of sets goes in one
 // push). Null in a build without sign-in. After each successful run the
 // recorded errors go to the API too (diagnostics/error-reports.ts), and the
-// photos kept while offline are estimated (features/food/photo-queue.ts).
+// work that waited for a connection is done (features/account/backup-on-launch.tsx).
 import { syncConfig } from '@gainframe/shared'
 import { liveQuery } from 'dexie'
 
-import { ApiRequestError, createApiClient, NotSignedInError } from '../api/client'
+import { type ApiClient, ApiRequestError, createApiClient, NotSignedInError } from '../api/client'
 import { readAuthConfig } from '../auth/config'
 import { db } from '../db/client'
 import { readBackupState } from '../db/sync'
 import { sendErrorReports } from '../diagnostics/error-reports'
 import { reportError } from '../diagnostics/report'
-import { estimateKeptPhotos } from '../features/food/photo-queue'
 import { release } from '../release'
 
 import { createSyncEngine } from './engine'
@@ -63,8 +62,10 @@ export const backup =
         },
       })
 
-// Starts the triggers; returns a function that stops them.
-export function startBackup(): () => void {
+// Starts the triggers; returns a function that stops them. `afterBackup` runs
+// after each successful run, one at a time: work of a feature that needed the
+// connection and session the run has just proved.
+export function startBackup(afterBackup: (api: ApiClient) => Promise<unknown>): () => void {
   const engine = backup
   if (engine === null || api === null) return () => undefined
   const run = () => void engine.run()
@@ -111,18 +112,17 @@ export function startBackup(): () => void {
         reporting = false
       })
   })
-  // One run of the kept photos at a time; its own problems leave each photo
-  // waiting, so only an unexpected error is recorded.
-  let estimating = false
-  const stopEstimates = engine.subscribe(() => {
-    if (engine.getStatus().phase !== 'idle' || estimating) return
-    estimating = true
-    estimateKeptPhotos(db, api)
+  // The feature deals with the problems it expects, so any error is recorded.
+  let following = false
+  const stopFollowing = engine.subscribe(() => {
+    if (engine.getStatus().phase !== 'idle' || following) return
+    following = true
+    afterBackup(api)
       .catch((error: unknown) => {
         reportError('api', error)
       })
       .finally(() => {
-        estimating = false
+        following = false
       })
   })
   window.addEventListener('online', run)
@@ -131,7 +131,7 @@ export function startBackup(): () => void {
     clearTimeout(pushTimer)
     changes.unsubscribe()
     stopReports()
-    stopEstimates()
+    stopFollowing()
     window.removeEventListener('online', run)
     document.removeEventListener('visibilitychange', onVisible)
   }

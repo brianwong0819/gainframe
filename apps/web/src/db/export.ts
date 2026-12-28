@@ -1,4 +1,4 @@
-import { toLocalDate } from '@gainframe/shared'
+import { type SyncedTableName, syncedTableNameSchema, toLocalDate } from '@gainframe/shared'
 
 import type { GainframeDb } from './schema'
 
@@ -7,30 +7,7 @@ import type { GainframeDb } from './schema'
 // session, whose tokens must not leave the app in a file. The
 // outbox and the sync settings are sync bookkeeping and the error log has its
 // own copy button, so both are left out.
-const EXPORTED_TABLES = [
-  'exercises',
-  'plans',
-  'planDays',
-  'planItems',
-  'workouts',
-  'workoutExercises',
-  'workoutSets',
-  'meals',
-  'mealItems',
-  'profiles',
-  'bodyMetrics',
-  'foods',
-  'exerciseUnits',
-  'weightSteps',
-  'dismissals',
-  'progressionSettings',
-  'factCorrections',
-  'bodyMeasurements',
-  'lighterWeeks',
-  'exerciseBars',
-  'weightGoals',
-  'settings',
-] as const
+const EXPORTED_TABLES = [...syncedTableNameSchema.options, 'settings'] as const
 
 const NOT_EXPORTED = new Set(['authSession', 'syncCursor', 'lastSyncAt'])
 
@@ -39,7 +16,7 @@ export const EXPORT_FORMAT_VERSION = 1
 
 /** All of the user's data on this device, read in one transaction so the tables agree. */
 export async function exportData(db: GainframeDb, release: string, exportedAt: string) {
-  return db.transaction('r', [...EXPORTED_TABLES], async () => ({
+  return db.transaction('r', EXPORTED_TABLES, async () => ({
     format: EXPORT_FORMAT,
     formatVersion: EXPORT_FORMAT_VERSION,
     databaseVersion: db.verno,
@@ -68,7 +45,7 @@ export async function exportData(db: GainframeDb, release: string, exportedAt: s
       exerciseBars: await db.exerciseBars.toArray(),
       weightGoals: await db.weightGoals.toArray(),
       settings: await db.settings.filter((setting) => !NOT_EXPORTED.has(setting.key)).toArray(),
-    },
+    } satisfies Record<SyncedTableName | 'settings', unknown[]>,
   }))
 }
 

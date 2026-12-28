@@ -114,6 +114,7 @@ export function FoodScreen() {
               start={
                 <>
                   <DayCard
+                    date={day.date}
                     meals={day.meals}
                     totals={day.totals}
                     targets={targets}

@@ -92,15 +92,16 @@ In CSS the presets are used through four names in `globals.css`, so a component 
 | `animate-appear` | the same as a fade alone, for a control that appears beside another |
 
 Rules:
-- Animate only `transform` and `opacity` (60 fps on iPhone). The exceptions are ring/line drawing via `stroke-dashoffset`, a small control's colours (`fade-colors`), the height of what opens in place (`<Unfold>`) and the width of the protein bar's segments.
+- Animate only `transform` and `opacity` (60 fps on iPhone). The exceptions are ring/line drawing via `stroke-dashoffset`, a small control's colours (`fade-colors`), the height of what opens in place (`<Unfold>`), the width of a digit's place that comes or goes and the width of the protein bar's segments.
+- A picture that changes as a whole in the same place, such as a chart over another range, does it with `<CrossFade>` (`src/ui/cross-fade.tsx`, M7-72): the new one fades in over the old one, so the place is never empty. The card around it is not given a new `key`; its number rolls.
 - What opens, arrives or leaves in the middle of a page does it with `<Unfold>`, or `<UnfoldRows>` and `<UnfoldRow>` for the rows of a list (`src/ui/unfold.tsx`, M7-70): its height follows `std` and it fades, so what stands below glides. Before, it jumped by the row's height in one frame. A transform cannot do this: the rows below would slide over what they uncover, and dark groups are translucent. What is there when the page opens never unfolds (`e2e/unfold.spec.ts`).
 - Every tap that changes something on the page shows the change with one of the names above. Lint rejects durations, easings and spring numbers outside `motion.ts` and Tailwind's `transition`, `duration-*` and `ease-*` classes; `motion.test.ts` checks the stylesheet.
 - Feedback stays on the element that changed, at its own place and size (L-131).
 - What is dragged and let go returns with `std`, also when it ends where it began (`dragSettle` in `motion.ts`, `e2e/motion.spec.ts`, L-130).
-- Every pressable thing uses `<Pressable>` (`src/ui/pressable.tsx`): scale 0.96 on press, `pop` on release. Nothing else on plain buttons.
+- Every pressable thing uses `<Pressable>` or `<PressableLink>` (`src/ui/pressable.tsx`, lint-guarded for links): scale 0.96 on press, `pop` on release. Nothing else on plain buttons.
 - A tap that opens a page has no spring back: the control is at rest at once and the page opens when the screen shows it, two or three frames later (`useOpenPage` in `src/ui/use-open-page.ts`; `<PressableLink>` does this itself, a button that opens a page also takes `opensPage`). iOS keeps a picture of the page being left and shows it during the swipe back, so a control still pressed would look pressed on the way back (L-118; lint-guarded, `e2e/open-page.spec.ts`).
 - The CSS `--ease-*` / `--dur-*` curves are sampled from the spring numbers in `motion.ts`; `src/ui/motion.test.ts` fails if the two drift apart.
-- Number changes roll digit by digit, 28 ms stagger. A digit is paired with the one of the same place value (`src/ui/roll-places.ts`), and the two share one cell (L-134).
+- Number changes roll digit by digit, 28 ms stagger. A place that comes or goes opens or closes its width, so the others glide and no number is shown that was never set (M7-71). A digit is paired with the one of the same place value (`src/ui/roll-places.ts`), and the two share one cell (L-134).
 - A step is judged by its frames, not by its first and last picture: film it, and give a new kind of step a test in `e2e/steps-in-place.spec.ts` (L-134).
 - `prefers-reduced-motion: reduce` → every motion becomes a 200 ms fade; a change of screen never fades (two screens fading overlap their text, L-018). `<MotionProvider>` (in the root layout) makes Motion skip transform animations, `globals.css` limits CSS transitions to opacity, and `<Pressable>` dims to 0.6 instead of scaling.
 
