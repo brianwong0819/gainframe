@@ -28,7 +28,8 @@ function separatorsAtLineStart(page: Page): Promise<string[]> {
       const node = texts.currentNode
       const text = node.nodeValue ?? ''
       for (let at = text.indexOf('·', 2); at !== -1; at = text.indexOf('·', at + 1)) {
-        if (topOf(node, at) > topOf(node, at - 2) + 4) found.push(text.slice(Math.max(0, at - 12), at + 12))
+        if (topOf(node, at) > topOf(node, at - 2) + 4)
+          found.push(text.slice(Math.max(0, at - 12), at + 12))
       }
     }
     return found
