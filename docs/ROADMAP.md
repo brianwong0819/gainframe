@@ -17,10 +17,10 @@ Estimates assume 10–15 hours a week. Daily gym use from week 5, MVP in week 16
 
 The batch planned after M7-46 (M4-27, M7-47, M7-48) is done (PRs #508 to #510). Version 2 starts with what the app already knows and its AI does not (bw, 2026-12-28). One task a thread, in this order:
 
-1. **M6-07 The coach reads what the app knows** (Opus 5.6)
+1. ~~**M6-07 The coach reads what the app knows**~~ built 2026-12-28.
 2. **M5-10 The report reads the tape and the lighter week** (Opus 5.6)
 
-Both change what a model reads, so one paid run of `pnpm eval:both` on bw's computer (about USD 0.23) covers both. Everything that can be checked with the fake provider, unit tests and fixed snapshots is checked first. Build M5-10 on top of M6-07's branch, run the evals there, and merge both after they pass.
+Both change what a model reads, so one paid run of `pnpm eval:both` on bw's computer (about USD 0.23) covers both. Everything that can be checked with the fake provider, unit tests and fixed snapshots is checked first. M5-10 was built on top of M6-07's branch and the evals ran there. The coach eval passed, so M6-07 merges on its own; M5-10 follows after a small fix and a rerun of `pnpm eval:summary` alone.
 
 Decided against for version 2 (bw, 2026-12-28); see the end of this file.
 
@@ -147,12 +147,14 @@ Checked against the code at the M5 retro (2026-12-06); every open point was sett
   Verify: `pnpm eval:coach` passes.
   Built (2026-12-09, PRs `m6/05-coach-eval-user` and `m6/05-coach-eval`, tested with the fake provider and real Postgres; ticked with M6-01 after the first real run on bw's computer): a fixed user seeded into the local Postgres (`apps/api/evals/coach/user.ts`, figures pinned by `user.int.test.ts`), 14 data questions with their tools and figures (`cases.ts`, `checks.ts`), and every question asked through `createCoach`'s tool loop.
   Passed 2026-12-27, the first real run (`pnpm eval:both` on bw's computer; Claude Haiku 5.5, coach prompt v2, 3 runs each): pass; a valid reply on every answer, 98 % of data runs passing their checks, USD 0.00028 an answer. The one kind of miss was a Chinese bench answer without the figure "3 weeks".
-- [ ] **M6-07 The coach reads what the app knows** (version 2, 2026-12-28): the coach's tools lag behind the rules the screens use, so an answer can contradict the app.
+- [x] **M6-07 The coach reads what the app knows** (version 2, 2026-12-28): the coach's tools lag behind the rules the screens use, so an answer can contradict the app.
   (a) Goal weight (M4-26): the weight tool returns the goal and `weightGoalProgress`, so "when do I reach 70 kg?" is answered from them.
   (b) Weight in the wrong direction (M4-27): pass the app's own words (`losing`, `gaining`, `loss`) instead of `tooSlow` and `smallGain`, and describe them.
   (c) Food: `get_nutrition_summary` averages full days only, by the protein card's rule (`intakeCheck`, M9-05, M9-13), and its description names the 95% share from which a day counts (M4-21).
   (d) Lighter week (M9-10): the plateau tool says when a lighter week falls in the span it judges.
   Verify: unit and integration tests give the tools the same figures as the screens for one log; new data questions for (a) to (d) in `pnpm eval:coach`; the eval passes on bw's computer.
+  Built (2026-12-28, PR `m6/07-coach-reads-app`): as planned, and two things beside it. The rate is left out once the last weigh-in is older than seven days, as on the weight page (M4-25), and `get_exercise_progress` names the lighter week too, since it answers the same questions. `days` of the food tool now counts finished days, so 14 are the protein card's 14. The eval has a second fixed user, `setback`, for seven new questions; the 16 earlier ones and their user's logs stay as they were, except for a goal weight.
+  Passed 2026-12-28 (bw's run; Claude Haiku 5.5, coach prompt v2, 3 runs each): 99% of off-topic runs declined, no false refusals, 97% of data runs passing their checks, USD 0.00031 an answer. Two of 243 runs failed: one named the first day of the span it had read as a training day, one answered a request for a spreadsheet instead of declining.
 
 ## M7 Polish and showcase (weeks 17–18)
 
