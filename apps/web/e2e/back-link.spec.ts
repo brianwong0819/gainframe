@@ -44,6 +44,7 @@ test('back after going forth and back leaves the app only from its first page', 
   await expect(page).toHaveURL(/\/settings\/diagnostics\/?$/)
   await page.locator('[data-back-link]').click()
   await expect(page).toHaveURL(/\/settings\/?$/)
+  await expect(page.locator('.held-page')).toBeEmpty()
   // Back at the first page: the history still holds the page the app left, but
   // not one of the app's own, so the link goes to its parent.
   await expect(page.locator('[data-back-link]')).toHaveText('今天')

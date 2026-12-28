@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-146 · 2026-12-28 · ci · A test found the back link of the page it had left
+- **What happened:** CI's iPhone SE job failed twice on `back-link.spec.ts` in PR #500: `[data-back-link]` matched two links after going back to Settings.
+- **Root cause:** since M7-45 the page being left stays in front while a page that was scrolled returns to its place, as it did for tabs. For those frames both pages are in the document. Before the push only the specs about places and steps had been run, on Chromium, where the frames are fewer.
+- **Fix:** PR #500: the test waits until the held page is gone, then checks the same as before.
+- **Prevention:** "Waiting, taps and gestures" in `docs/conventions.md`.
+- **Status:** documented
+
 ### L-145 · 2026-12-28 · ci · A plan seeded with a fixed date stopped being the current one
 - **What happened:** `main` went red on all six devices after PR #499, which changed only documents: `workout-reads.spec.ts` waited in vain for "开始「推」". Nothing was deployed from that commit.
 - **Root cause:** the current plan is the one activated last. The spec seeds its plan with a fixed date, 2026-11-01, beside the sample's plan, which starts 57 days before today. On 2026-12-28 the sample's became the later one.
