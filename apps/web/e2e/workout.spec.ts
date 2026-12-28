@@ -19,6 +19,14 @@ test('a logged set and an open workout survive a reload', async ({ page }) => {
   // Typing a weight (a comma is a decimal point), then two steps of 2.5 kg.
   const weight = page.getByRole('textbox', { name: '第 1 组重量' })
   await weight.click()
+  // The number is selected just after the tap, sooner than anyone types.
+  await expect
+    .poll(() =>
+      weight.evaluate((input: HTMLInputElement) =>
+        input.value.slice(input.selectionStart ?? 0, input.selectionEnd ?? 0),
+      ),
+    )
+    .toBe('20')
   await page.keyboard.type('57,5')
   await weight.press('Enter')
   await expect(weight).toHaveValue('57.5')
