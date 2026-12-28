@@ -14,7 +14,7 @@ import { ExercisePicker } from '../workout/exercise-picker'
 function Mark({ added }: { added: boolean }) {
   return (
     <span
-      className={`fade-colors flex size-40 items-center justify-center rounded-full ${added ? 'bg-accent text-accent-ink' : 'bg-sunk'}`}
+      className={`fade-colors flex size-40 items-center justify-center rounded-full ${added ? 'bg-accent-wash text-accent' : 'bg-sunk'}`}
     >
       <svg
         viewBox="0 0 24 24"
