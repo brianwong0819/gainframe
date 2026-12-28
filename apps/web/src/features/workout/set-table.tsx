@@ -47,14 +47,16 @@ interface SetTableProps {
 
 // Weight and reps, or load and time, take two figure columns; cardio takes
 // three (time, distance, level), with narrower gaps so a 320 px screen still
-// holds the check. The row's button spans all but the check.
+// holds the check. The heads and the rows share the columns, so a wide head
+// moves its figures too. The row's button spans all but the check.
 const layouts = {
-  2: { columns: 'grid grid-cols-[2fr_3fr_3fr_3fr_auto] items-center gap-8', span: 'col-span-4' },
+  2: { columns: 'grid grid-cols-[2fr_3fr_3fr_3fr_auto] gap-8', span: 'col-span-4' },
   3: {
-    columns: 'grid grid-cols-[2fr_4fr_3fr_3fr_2fr_auto] items-center gap-4',
+    columns: 'grid grid-cols-[2fr_4fr_3fr_3fr_2fr_auto] gap-x-4 gap-y-8',
     span: 'col-span-5',
   },
 } as const
+const sharedColumns = 'col-span-full grid grid-cols-subgrid items-center'
 
 // The prototype's check: the accent disc pops in with `pop` and the tick draws
 // itself. The tick also fades, because a zero-length path with round caps
@@ -224,75 +226,81 @@ export function SetTable({
           </svg>
         </Pressable>
       </div>
-      <div className={`${columns} text-label whitespace-nowrap text-ink-3`} aria-hidden data-opens>
-        <span>{t('colSet')}</span>
-        <span>{t('colLast')}</span>
-        {text.headings.map((heading) => (
-          <span key={heading}>{heading}</span>
-        ))}
-        <span className="box-content w-40 px-4" />
+      <div className={columns}>
+        <div
+          className={`${sharedColumns} text-label whitespace-nowrap text-ink-3`}
+          aria-hidden
+          data-opens
+        >
+          <span className="pl-8">{t('colSet')}</span>
+          <span>{t('colLast')}</span>
+          {text.headings.map((heading) => (
+            <span key={heading}>{heading}</span>
+          ))}
+          <span className="box-content w-40 px-4" />
+        </div>
+        <ol className={sharedColumns} data-opens>
+          {numberSets(state.sets).map((row) => {
+            const { set, warmUp, n } = row
+            const last = previous.find((other) => other.warmUp === warmUp && other.n === n)?.set
+            const done = set.completedAt !== null
+            const cells = text.cells(set)
+            return (
+              <li
+                key={set.id}
+                data-selected-set={set.id === selectedId ? '' : undefined}
+                className={`${sharedColumns} fade-colors rounded-ctl ${firstSets.has(set.id) ? '' : 'animate-reveal'} ${set.id === selectedId ? 'bg-accent-wash' : ''}`}
+              >
+                <Pressable
+                  className={`${span} grid grid-cols-subgrid items-center self-stretch py-4 text-left`}
+                  aria-pressed={set.id === selectedId}
+                  aria-label={setName(row, t)}
+                  onClick={() => {
+                    onSelect(set, n)
+                  }}
+                >
+                  <span className="num pl-8 text-label text-ink-3">
+                    {set.kind === 'working' ? n : tShort(set.kind)}
+                  </span>
+                  {recordIds.has(set.id) ? (
+                    <span
+                      className={`text-label font-semibold text-accent ${firstRecords.has(set.id) ? '' : 'animate-reveal'}`}
+                    >
+                      {t('newRecord')}
+                    </span>
+                  ) : (
+                    <span className="num text-label text-ink-3">
+                      {last ? text.compact(last) : t('lastNone')}
+                    </span>
+                  )}
+                  {text.headings.map((heading, column) => (
+                    <span
+                      key={heading}
+                      className={`num text-body ${done ? 'text-ink' : 'text-ink-2'}`}
+                    >
+                      <RollingNumber value={cells[column] ?? ''} />
+                    </span>
+                  ))}
+                </Pressable>
+                <Pressable
+                  className="p-4"
+                  aria-label={
+                    warmUp
+                      ? t(done ? 'undoWarmUp' : 'completeWarmUp', { n })
+                      : t(done ? 'undo' : 'complete', { n })
+                  }
+                  aria-pressed={done}
+                  onClick={() => {
+                    onToggle(set)
+                  }}
+                >
+                  <Check done={done} />
+                </Pressable>
+              </li>
+            )
+          })}
+        </ol>
       </div>
-      <ol className="flex flex-col" data-opens>
-        {numberSets(state.sets).map((row) => {
-          const { set, warmUp, n } = row
-          const last = previous.find((other) => other.warmUp === warmUp && other.n === n)?.set
-          const done = set.completedAt !== null
-          const cells = text.cells(set)
-          return (
-            <li
-              key={set.id}
-              data-selected-set={set.id === selectedId ? '' : undefined}
-              className={`${columns} fade-colors rounded-ctl ${firstSets.has(set.id) ? '' : 'animate-reveal'} ${set.id === selectedId ? 'bg-accent-wash' : ''}`}
-            >
-              <Pressable
-                className={`${span} grid grid-cols-subgrid items-center self-stretch py-4 text-left`}
-                aria-pressed={set.id === selectedId}
-                aria-label={setName(row, t)}
-                onClick={() => {
-                  onSelect(set, n)
-                }}
-              >
-                <span className="num pl-8 text-label text-ink-3">
-                  {set.kind === 'working' ? n : tShort(set.kind)}
-                </span>
-                {recordIds.has(set.id) ? (
-                  <span
-                    className={`text-label font-semibold text-accent ${firstRecords.has(set.id) ? '' : 'animate-reveal'}`}
-                  >
-                    {t('newRecord')}
-                  </span>
-                ) : (
-                  <span className="num text-label text-ink-3">
-                    {last ? text.compact(last) : t('lastNone')}
-                  </span>
-                )}
-                {text.headings.map((heading, column) => (
-                  <span
-                    key={heading}
-                    className={`num text-body ${done ? 'text-ink' : 'text-ink-2'}`}
-                  >
-                    <RollingNumber value={cells[column] ?? ''} />
-                  </span>
-                ))}
-              </Pressable>
-              <Pressable
-                className="p-4"
-                aria-label={
-                  warmUp
-                    ? t(done ? 'undoWarmUp' : 'completeWarmUp', { n })
-                    : t(done ? 'undo' : 'complete', { n })
-                }
-                aria-pressed={done}
-                onClick={() => {
-                  onToggle(set)
-                }}
-              >
-                <Check done={done} />
-              </Pressable>
-            </li>
-          )
-        })}
-      </ol>
       <div className="flex flex-wrap gap-8" data-opens>
         <Button kind="second" size="small" onClick={onAddSet}>
           {t(supersetLabel === null ? 'addSet' : 'addRound')}

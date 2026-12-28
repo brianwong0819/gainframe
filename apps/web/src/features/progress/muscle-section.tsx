@@ -171,13 +171,17 @@ function MuscleSectionView({
       />
 
       <div className="flex flex-col rounded-group bg-surface px-16 py-4">
-        <ul aria-label={t('rowsLabel')}>
+        {/* One set of columns for all rows, so every bar starts and ends in line. */}
+        <ul aria-label={t('rowsLabel')} className="grid grid-cols-[auto_1fr_auto_auto] gap-x-12">
           {TRAINED_MUSCLES.map((muscle) => {
             const { sets } = volume[muscle]
             const zone = zoneOf(muscle)
             const on = muscle === selected
             return (
-              <li key={muscle} className="border-b border-line">
+              <li
+                key={muscle}
+                className="col-span-full grid grid-cols-subgrid border-b border-line"
+              >
                 <Pressable
                   aria-pressed={on}
                   aria-label={t('rowLabel', {
@@ -188,7 +192,7 @@ function MuscleSectionView({
                   onClick={() => {
                     setPicked(muscle)
                   }}
-                  className="grid w-full grid-cols-[3fr_6fr_2fr_3fr] items-center gap-8 py-16 text-left"
+                  className="col-span-full grid grid-cols-subgrid items-center py-16 text-left"
                 >
                   <span className={`text-body ${on ? 'font-semibold' : ''}`}>
                     {tMuscle(muscle)}

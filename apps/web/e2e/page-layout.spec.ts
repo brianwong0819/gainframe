@@ -102,6 +102,37 @@ function faults(page: Page): Promise<string[]> {
       }
     }
 
+    // A round button at the right ends where the text and the cards of its box
+    // end, although the target around it is wider (M7-82). A stepper's buttons
+    // and a set's check stand in a track of their own.
+    for (const circle of scope.querySelectorAll('button > .size-40.rounded-full')) {
+      const box = circle.closest('.rounded-group, header, form, .sheet-panel, main')
+      if (
+        !drawn(circle) ||
+        box === null ||
+        circle.parentElement?.closest('.rounded-full.bg-sunk, ol')
+      )
+        continue
+      const end = box.getBoundingClientRect().right - parseFloat(getComputedStyle(box).paddingRight)
+      const short = Math.round(end - circle.getBoundingClientRect().right)
+      if (short !== 0 && Math.abs(short) < 12) {
+        found.add(
+          `"${nameOf(circle.closest('button') ?? circle)}" ends ${String(short)} px before the edge`,
+        )
+      }
+    }
+
+    // The first line of a sheet's title is level with its close button.
+    const title = sheet?.querySelector('.sheet-header h2')
+    const close = sheet?.querySelector('.sheet-header button')?.getBoundingClientRect()
+    if (title && close) {
+      const { paddingTop, lineHeight } = getComputedStyle(title)
+      const middle =
+        title.getBoundingClientRect().top + parseFloat(paddingTop) + parseFloat(lineHeight) / 2
+      const off = Math.round(middle - (close.top + close.height / 2))
+      if (Math.abs(off) > 1) found.add(`the title stands ${String(off)} px off its close button`)
+    }
+
     const ground = (element: Element) => getComputedStyle(element).backgroundColor
     const cards = [...scope.querySelectorAll('.rounded-group')].filter(drawn)
 
@@ -236,4 +267,43 @@ test('the workout in progress and the sheets keep them too', async ({ page }) =>
   await opened()
   await check("a set's details")
   expect(broken).toEqual({})
+})
+
+test.describe('in English on a narrow phone', () => {
+  test.use({ locale: 'en-US', viewport: { width: 360, height: 780 } })
+
+  test('the rows of a list share their columns', async ({ page }) => {
+    await trackReads(page)
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Load sample data' }).click()
+    await expect(page.getByTestId('demo-notice')).toBeVisible()
+
+    await page.goto('/progress/volume')
+    await dataLoaded(page)
+    const bars = page.getByRole('list', { name: /muscle/i }).locator('li .h-8.bg-sunk')
+    await expect(bars.first()).toBeVisible()
+    const edges = await bars.evaluateAll((elements) =>
+      elements.map((element) => {
+        const { left, right } = element.getBoundingClientRect()
+        return `${left.toFixed(1)} to ${right.toFixed(1)}`
+      }),
+    )
+    expect(new Set(edges).size).toBe(1)
+
+    await page.goto('/workout')
+    await page.getByRole('button', { name: /^Start/ }).click()
+    await expect(page.getByRole('button', { name: 'Complete set 1' }).first()).toBeVisible()
+    // Under "Last", "Weight kg" and "Reps".
+    const off = await page.evaluate(() => {
+      const list = document.querySelector('[data-selected-set]')?.parentElement
+      const heads = [...(list?.previousElementSibling?.children ?? [])].slice(1, 4)
+      const cells = [...(list?.querySelector('li button')?.children ?? [])].slice(1, 4)
+      if (heads.length !== 3 || cells.length !== 3) throw new Error('no set table')
+      return heads.map((head, column) => {
+        const under = cells[column]?.getBoundingClientRect().left ?? NaN
+        return Math.round(under - head.getBoundingClientRect().left)
+      })
+    })
+    expect(off).toEqual([0, 0, 0])
+  })
 })
