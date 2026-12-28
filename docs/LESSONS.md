@@ -31,7 +31,7 @@ _Newest first._
 
 ### L-148 · 2026-12-28 · tests · A sheet closed at once stayed open under a set clock
 - **What happened:** the new test of M4-25 failed on iPhone SE in PR #502: the weigh-in was saved, but its sheet was still there five seconds later.
-- **Root cause:** measured in PR #503 on CI's WebKit. `page.clock` replaces `performance.now()`, and after the walk through the pages it was five to six seconds ahead of `document.timeline`, the clock WebKit's animations run on. Every fade of the sheet began that much late, the one that closes it included. A first fix, waiting until the sheet had faded in, failed 40 times out of 40 for the same reason: the panel stood at opacity 0.001 for the whole five seconds. In the app both clocks are the same one, so no user can meet it.
+- **Root cause:** measured in PR #503 on CI's WebKit. `page.clock` replaces `performance.now()`, and after the walk through the pages it was five to six seconds ahead of `document.timeline`, the clock the browser's animations run on. Every fade of the sheet began that much late, the one that closes it included. A first fix, waiting until the sheet had faded in, failed 40 times out of 40, and on the Galaxy S24's Chromium too, for the same reason: the panel stood at opacity 0.001 for the whole five seconds. In the app both clocks are the same one, so no user can meet it.
 - **Fix:** the test moves the date alone (`daysPass`) and leaves the clock of the animations as it is.
 - **Prevention:** the rule beside `page.clock.setFixedTime` in "Tests", `docs/conventions.md`.
 - **Status:** documented
