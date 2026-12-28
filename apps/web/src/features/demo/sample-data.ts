@@ -34,6 +34,7 @@ import {
   toLocalDate,
   type TrainingLog,
   type WeeklySummaryRow,
+  type WeightGoal,
   weeklySnapshot,
   type Workout,
   type WorkoutExercise,
@@ -43,6 +44,8 @@ import {
 import { newId } from '../../db/id'
 import type { CoachTurn } from '../../db/schema'
 import type { Locale } from '../../i18n/locale'
+import { sampleBody } from './sample-body'
+import { row, weekday } from './sample-row'
 
 // The sample data a stranger can load on an empty device (M7-01): eight weeks
 // of a beginner on the full-body template, three workouts a week with double
@@ -61,28 +64,12 @@ export const demoConfig = {
   template: 'full-body-beginner',
   // Local minutes after midnight.
   workoutStart: 19 * 60,
-  weighIn: 7 * 60 + 30,
   setEveryS: 150,
   // Days of each week counted from day one: every other day, three times a
   // week. Counted from day one rather than set on weekdays, so the first
   // workout is always day one and "Since day one" reads the same day count
   // whichever weekday the sample is loaded (the intro page quotes it).
   trainingDays: [0, 2, 4],
-  startWeightKg: 62,
-  gainPerWeekKg: 0.28,
-  // Day-to-day noise by weekday, Sunday first; the same every week, so each
-  // week's average rises by the gain alone. No weigh-in on Sundays.
-  weightNoiseKg: [0, 0.2, -0.1, 0.3, -0.2, 0.1, -0.3],
-  skippedWeekday: 0,
-  // Tape measurements every other week: where each site starts and its gain
-  // each time, the waist rising least.
-  measureEveryDays: 14,
-  measurementsCm: [
-    { site: 'chest', start: 91, gain: 0.6 },
-    { site: 'leftArm', start: 30.2, gain: 0.3 },
-    { site: 'rightArm', start: 30.5, gain: 0.3 },
-    { site: 'waist', start: 74.5, gain: 0.2 },
-  ],
   // From Monday to Friday breakfast is this option of the menu (oats), so the
   // sample has a usual breakfast to show (M9-01); weekends vary.
   weekdayBreakfast: 1,
@@ -130,6 +117,7 @@ export interface DemoData {
   profiles: Profile[]
   bodyMetrics: BodyMetric[]
   bodyMeasurements: BodyMeasurement[]
+  weightGoals: WeightGoal[]
   weeklySummaries: WeeklySummaryRow[]
   plateauAnalyses: PlateauAnalysisRow[]
   coachTurns: CoachTurn[]
@@ -159,13 +147,6 @@ function localMidnight(now: Date, timeZone: string): number {
   const part = (type: string) => Number(parts.find((entry) => entry.type === type)?.value ?? 0)
   const sinceMidnight = (part('hour') * 3600 + part('minute') * 60 + part('second')) * 1000
   return now.getTime() - sinceMidnight - now.getUTCMilliseconds()
-}
-
-const weekday = (date: LocalDate) => new Date(`${date}T12:00:00.000Z`).getUTCDay()
-
-const row = (at: number) => {
-  const stamp = new Date(at).toISOString()
-  return { id: newId(at), userId: null, createdAt: stamp, updatedAt: stamp, deletedAt: null }
 }
 
 // The weight and reps of an exercise's `session`th workout under double
@@ -365,40 +346,7 @@ export function demoData({
     }
   }
 
-  // Weigh-ins: six mornings a week, rising at the bulking rate.
-  const bodyMetrics: BodyMetric[] = []
-  for (let daysAgo = firstDay; daysAgo >= 0; daysAgo -= 1) {
-    const measured = at(daysAgo, demoConfig.weighIn)
-    const day = weekday(dateOf(measured))
-    if (measured > now.getTime() || day === demoConfig.skippedWeekday) continue
-    const noise = demoConfig.weightNoiseKg[day] ?? 0
-    const trend = demoConfig.startWeightKg + ((firstDay - daysAgo) / 7) * demoConfig.gainPerWeekKg
-    bodyMetrics.push({
-      ...row(measured),
-      measuredAt: new Date(measured).toISOString(),
-      localDate: dateOf(measured),
-      weightKg: Math.round((trend + noise) * 10) / 10,
-      bodyFatPct: null,
-      skeletalMuscleKg: null,
-      fatMassKg: null,
-      source: 'manual',
-    })
-  }
-
-  const bodyMeasurements: BodyMeasurement[] = []
-  for (let time = 0; time * demoConfig.measureEveryDays <= firstDay; time += 1) {
-    const measured = at(firstDay - time * demoConfig.measureEveryDays, demoConfig.weighIn)
-    if (measured > now.getTime()) continue
-    for (const { site, start, gain } of demoConfig.measurementsCm) {
-      bodyMeasurements.push({
-        ...row(measured),
-        measuredAt: new Date(measured).toISOString(),
-        localDate: dateOf(measured),
-        site,
-        valueCm: Math.round((start + time * gain) * 10) / 10,
-      })
-    }
-  }
+  const { bodyMetrics, bodyMeasurements, weightGoals } = sampleBody({ now, firstDay, at, dateOf })
 
   const profile: Profile = {
     ...row(planStart),
@@ -555,6 +503,7 @@ export function demoData({
     profiles: [profile],
     bodyMetrics,
     bodyMeasurements,
+    weightGoals,
     weeklySummaries,
     plateauAnalyses,
     coachTurns,

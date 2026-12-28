@@ -1260,6 +1260,33 @@
     "far": "That is {difference} kg {way, select, less {below} other {above}} {kind, select, reading {the} other {your 7-day average of}} {average} kg on {date}. Is {weight} right?",
     "saveFar": "Yes, log {weight} kg"
   },
+  "weightGoal": {
+    "title": "Goal weight",
+    "close": "Close",
+    "set": "Set a goal weight",
+    "setHint": "See how far it is and about when you get there.",
+    "left": "{left} kg to go to {goal} kg",
+    "reached": "You reached {goal} kg",
+    "reachedHint": "Time to set the next goal.",
+    "arrival": {
+      "month": "Around {month} at the pace of the last 4 weeks.",
+      "overdue": "No recent weigh-in. Weigh in to see about when.",
+      "fewWeighIns": "To see about when, weigh in 8 times over at least 3 of the last 4 weeks.",
+      "notCloser": "No closer over the last 4 weeks, so no date yet.",
+      "tooFar": "More than a year at the pace of the last 4 weeks."
+    },
+    "field": "Goal weight in kilograms",
+    "down": "Minus 0.5 kilograms",
+    "up": "Plus 0.5 kilograms",
+    "above": "{left} kg more than your {weight} kg now",
+    "below": "{left} kg less than your {weight} kg now",
+    "same": "The same as your {weight} kg now",
+    "sameHint": "Move it up or down.",
+    "tip": "A goal does not change your weekly target rate.",
+    "save": "Set {goal} kg",
+    "remove": "Remove goal",
+    "confirmRemove": "Tap again to remove"
+  },
   "measurements": {
     "heading": "Measurements",
     "showSites": "{count, plural, one {# place} other {# places}}",

@@ -1242,6 +1242,7 @@ describe('the list of rules', () => {
     ...(['latestBarWeights', 'exerciseBar', 'availablePlates', 'platesPerSide'] as const),
     ...(['latestCorrections', 'withCorrection', 'dismissedThisWeek', 'suggestsPlateau'] as const),
     ...(['estimateTargets', 'targetFromMaintenance', 'dailyProteinG', 'targetRate'] as const),
+    ...(['suggestedGoalKg'] as const),
     ...(['rateStatus', 'currentLighterWeek', 'newLighterWeek'] as const),
     ...(['lighterSets', 'groupsAllowAi'] as const),
     // One day's or one set's figures against a limit.

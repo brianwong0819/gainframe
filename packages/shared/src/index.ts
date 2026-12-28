@@ -172,6 +172,7 @@ export {
 export {
   type GoalArrival,
   latestWeightGoal,
+  suggestedGoalKg,
   weightGoalProgress,
   type WeightGoalProgress,
 } from './domain/weight-goal.ts'

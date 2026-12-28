@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M9 is built, M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** M4-26 (its data and rule are built; its row on the weight page is the second PR), the third of the four in "Next batch" of [ROADMAP.md](ROADMAP.md): M7-45 and M4-25 (done), M4-26, M7-46. None waits on bw; bw's own checks ([checks.md](checks.md)) can be done at any time.
-- **Last updated:** 2026-12-28 (M4-25)
+- **Current task:** M7-46, the last of the four in "Next batch" of [ROADMAP.md](ROADMAP.md): M7-45, M4-25 and M4-26 (done), M7-46. None waits on bw; bw's own checks ([checks.md](checks.md)) can be done at any time.
+- **Last updated:** 2026-12-28 (M4-26)
 
 ## Now
 
@@ -22,6 +22,7 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 
 ## Follow-ups (noticed, not in scope yet)
 
+- The coach does not know the goal weight (M4-26): asked "when do I reach 70 kg?", it answers from the weigh-ins alone. Give its weight tool the goal and `weightGoalProgress` in the next change that runs `pnpm eval:coach`.
 - The exercise library forgets its search and filters when an exercise's progress page is opened from it: going back (M7-45) scrolls the full list as far as the filtered one was. Keep the filters in the history entry too if bw meets it.
 - M7-07 is open only for pictures of the Terraform plan comment and a deploy run; the README links both (M7-43). Take them where `github.githubassets.com` is reachable, or close the task with the links.
 - `past-additions.spec.ts:39` failed once on the iPhone SE in a cancelled run (PR #493), without an error text. Nothing in its steps moves at a sixth of the speed in Chromium (M7-44). If it comes back, start from the error in that run.

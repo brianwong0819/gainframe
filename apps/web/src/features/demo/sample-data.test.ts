@@ -20,6 +20,7 @@ import {
   toLocalDate,
   usualBreakfastFoods,
   weeklySummaryRowSchema,
+  weightGoalSchema,
   workoutExerciseSchema,
   workoutSchema,
   workoutSetSchema,
@@ -49,6 +50,7 @@ describe('demoData', () => {
       profiles: profileSchema,
       bodyMetrics: bodyMetricSchema,
       bodyMeasurements: bodyMeasurementSchema,
+      weightGoals: weightGoalSchema,
       weeklySummaries: weeklySummaryRowSchema,
       plateauAnalyses: plateauAnalysisRowSchema,
     }

@@ -16,7 +16,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import { weightData } from '@/db/body-metrics'
-import { db } from '@/db/client'
+import { db, weightGoals } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 import { WeighInButton } from '@/features/body/weigh-in-button'
 import { formatShortDay } from '@/features/history/dates'
@@ -29,9 +29,13 @@ import { FoodCheckCard } from './food-check-card'
 import { GainVerdictCard } from './gain-verdict-card'
 import { MeasurementCard } from './measurement-card'
 import { WeighInList } from './weigh-in-list'
+import { WeightGoalRow } from './weight-goal-row'
 import { WeightReadingCard } from './weight-reading-card'
 
-const readWeight = () => weightData(db)
+const readWeight = async () => {
+  const [weight, goal] = await Promise.all([weightData(db), weightGoals.get()])
+  return { ...weight, goal }
+}
 
 const ranges = ['4w', '12w', 'all'] as const
 type Range = (typeof ranges)[number]
@@ -43,7 +47,7 @@ const WEEKS_LISTED = 5
 
 /**
  * The weight page ("Progress charts" in docs/design/progress.md): the range
- * control, the card with the 7-day average and the chart, the energy target
+ * control, the card with the 7-day average and the chart, the goal weight, the energy target
  * check, the comparison with the food log, whether the gain is likely muscle, the body measurements, the weekly
  * averages, every weigh-in behind one row, the change between two scans, and
  * "Log today's weight" docked at the bottom.
@@ -118,6 +122,15 @@ export function WeightProgress() {
         today={today}
         draw={!ranged}
       />
+      {latest !== undefined && (
+        <WeightGoalRow
+          goal={data.goal}
+          days={days}
+          averageKg={latest.averageKg}
+          phase={data.phase}
+          today={today}
+        />
+      )}
       <SettleGate>
         <EnergyCalibrationCard today={today} />
         {trend.length > 0 && (

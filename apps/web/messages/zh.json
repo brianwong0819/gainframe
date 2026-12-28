@@ -1260,6 +1260,33 @@
     "far": "比 {date}的{kind, select, reading { } other { 7 日平均 }}{average} kg {way, select, less {少} other {多}} {difference} kg，是 {weight} 吗？",
     "saveFar": "没错，记下 {weight} kg"
   },
+  "weightGoal": {
+    "title": "目标体重",
+    "close": "关闭",
+    "set": "设目标体重",
+    "setHint": "看还差多少、大约几月到。",
+    "left": "离 {goal} kg 还差 {left} kg",
+    "reached": "{goal} kg 的目标到了",
+    "reachedHint": "可以定下一个目标了。",
+    "arrival": {
+      "month": "照最近 4 周的速度，大约 {month}到。",
+      "overdue": "最近没有称重，称一次就能估几月到。",
+      "fewWeighIns": "最近 4 周称满 8 次、前后隔 3 周，就能估几月到。",
+      "notCloser": "最近 4 周没有往目标走，估不出几月到。",
+      "tooFar": "照最近 4 周的速度，要一年以上。"
+    },
+    "field": "目标体重（公斤）",
+    "down": "减 0.5 公斤",
+    "up": "加 0.5 公斤",
+    "above": "比现在的 {weight} kg 多 {left} kg",
+    "below": "比现在的 {weight} kg 少 {left} kg",
+    "same": "和现在的 {weight} kg 一样",
+    "sameHint": "加减一点再定。",
+    "tip": "定目标不会改变每周该涨或该减多少。",
+    "save": "定为 {goal} kg",
+    "remove": "移除目标",
+    "confirmRemove": "再点一次移除"
+  },
   "measurements": {
     "heading": "围度",
     "showSites": "围度 · {count} 个部位",

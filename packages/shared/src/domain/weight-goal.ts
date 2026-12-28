@@ -1,11 +1,12 @@
 import { domainConfig } from '../config.ts'
+import type { Phase } from '../schemas/profile.ts'
 import type { LocalDate } from '../schemas/row.ts'
 import type { WeightGoal } from '../schemas/weight-goal.ts'
 import { type DailyWeight, daysBetween, weighInOverdue, weightTrend } from './body-weight.ts'
 import { weightRate } from './energy-calibration.ts'
 import { addDays } from './nutrition.ts'
 
-const { rateDays, rateMinSpanDays, maxDaysAhead } = domainConfig.weightGoal
+const { rateDays, rateMinSpanDays, maxDaysAhead, suggestPct } = domainConfig.weightGoal
 
 // When the goal is reached at the pace of the last four weeks, or why no month
 // can be named. overdue: the last weigh-in is too old to speak of now.
@@ -27,6 +28,12 @@ export function latestWeightGoal(rows: readonly WeightGoal[]): WeightGoal | null
       (latest, row) => (latest === null || row.updatedAt > latest.updatedAt ? row : latest),
       null,
     )
+}
+
+/** Where the goal starts before one is entered: a whole number of kg, below the weight on a cut. */
+export function suggestedGoalKg(averageKg: number, phase: Phase | null): number {
+  const pct = phase === 'cut' ? -suggestPct : suggestPct
+  return Math.round(averageKg * (1 + pct / 100))
 }
 
 function goalArrival(
