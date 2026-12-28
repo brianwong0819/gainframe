@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
-import { earlierToday, put, uuidv7 } from './seed'
+import { DAY_MS, earlierToday, put, uuidv7 } from './seed'
 
 // M7-09 "Since day one": the card on Progress opens the page; with the sample
 // data every section shows; with one workout and nothing else each section
@@ -113,6 +113,39 @@ test('one workout without weigh-ins or meals says what each section needs', asyn
   await expect(page.getByText(/^设好每天的蛋白质目标/)).toBeVisible()
   await expect(page.getByText(/^练得越久、记得越多/)).toBeVisible()
   await expect(page.getByRole('heading', { name: '下一个' })).toBeVisible()
+})
+
+// Before the seventh weigh-in there is no 7-day average: all three pages show
+// the latest weigh-in.
+test('the three pages show the same weight with four weigh-ins', async ({ page }) => {
+  await seedOneWorkout(page)
+  const now = earlierToday()
+  const weighIns = [63.6, 63.9, 64, 64.4].map((weightKg, index) => {
+    const at = new Date(now - (3 - index) * DAY_MS)
+    const instant = at.toISOString()
+    return {
+      id: uuidv7(at.getTime()),
+      userId: null,
+      createdAt: instant,
+      updatedAt: instant,
+      deletedAt: null,
+      measuredAt: instant,
+      localDate: at.toLocaleDateString('en-CA'),
+      weightKg,
+      bodyFatPct: null,
+      skeletalMuscleKg: null,
+      fatMassKg: null,
+      source: 'manual',
+    }
+  })
+  await put(page, { bodyMetrics: weighIns })
+
+  for (const path of ['/progress', '/progress/weight', '/progress/journey']) {
+    await page.goto(path)
+    await expect(page.getByRole('main')).toContainText('64.4')
+    await expect(page.getByRole('main')).toContainText(/再(称|记) 3 [天次]/)
+  }
+  await expect(page.getByRole('heading', { name: '体重 · 最近一次' })).toBeVisible()
 })
 
 // A first month with one week only had its name printed over the next one's.

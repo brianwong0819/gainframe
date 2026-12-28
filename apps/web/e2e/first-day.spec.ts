@@ -149,3 +149,30 @@ async function seedPastWorkout(page: Page) {
     ],
   })
 }
+
+for (const [locale, heading] of [
+  ['zh-CN', '常见食物'],
+  ['en-GB', 'Everyday foods'],
+] as const) {
+  test.describe(`on a 360 px phone in ${locale}`, () => {
+    test.use({ locale })
+
+    test('a food row keeps its height when it is chosen', async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 780 })
+      await page.goto('/food/add')
+      await expect(page.getByRole('heading', { name: heading })).toBeVisible()
+      const rows = page.locator('main li')
+      const heights = () =>
+        rows.evaluateAll((all) => all.map((row) => row.getBoundingClientRect().height))
+      const before = await heights()
+      expect(before.length).toBeGreaterThan(0)
+      // The last button of a row is its plus; twice, so a minus and a count show.
+      for (const plus of await rows.locator('button:last-child').all()) {
+        await plus.click()
+        await plus.click()
+      }
+      await expect(rows.first().locator('[aria-live]')).toHaveText('2')
+      expect(await heights()).toEqual(before)
+    })
+  })
+}

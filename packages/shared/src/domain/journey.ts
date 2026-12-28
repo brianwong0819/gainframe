@@ -4,7 +4,13 @@ import type { Exercise } from '../schemas/exercise.ts'
 import type { Meal, MealItem } from '../schemas/food.ts'
 import type { LocalDate } from '../schemas/row.ts'
 import type { Workout, WorkoutSet } from '../schemas/workout.ts'
-import { daysBetween, type DailyWeight, type TrendPoint, weightTrend } from './body-weight.ts'
+import {
+  daysBetween,
+  type DailyWeight,
+  type TrendPoint,
+  weighInsNeeded,
+  weightTrend,
+} from './body-weight.ts'
 import { proteinMet } from './food-check.ts'
 import { fullDays, mainMealCount } from './full-days.ts'
 import { addDays, nutritionTotals } from './nutrition.ts'
@@ -91,7 +97,10 @@ export interface WeightJourney {
   // The average of the weigh-ins of the first seven days.
   firstKg: number
   latest: TrendPoint
-  // Null while the first seven days and the latest seven overlap.
+  // Weigh-ins still to come before the app shows a 7-day average; until then
+  // the latest weigh-in is shown, as on Today and the weight page.
+  needed: number
+  // Null while `needed`, and while the first seven days and the latest seven overlap.
   changeKg: number | null
   kgPerWeek: number | null
 }
@@ -175,12 +184,14 @@ function weightJourney(weights: readonly DailyWeight[], dayOne: LocalDate): Weig
   const firstWeek = counted.filter(({ localDate }) => daysBetween(first.localDate, localDate) < 7)
   const firstKg = mean(firstWeek.map(({ weightKg }) => weightKg)) ?? first.weightKg
   const days = daysBetween(first.localDate, latest.localDate)
-  const changeKg = days < 7 ? null : latest.averageKg - firstKg
+  const needed = weighInsNeeded(weights)
+  const changeKg = needed > 0 || days < 7 ? null : latest.averageKg - firstKg
   return {
     trend,
     firstDate: first.localDate,
     firstKg,
     latest,
+    needed,
     changeKg,
     kgPerWeek: changeKg === null ? null : changeKg / (days / 7),
   }

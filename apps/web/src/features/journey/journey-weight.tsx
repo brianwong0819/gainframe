@@ -45,6 +45,7 @@ export function JourneyWeight({
 }) {
   const t = useTranslations('journey.weight')
   const tWeight = useTranslations('progress.weight')
+  const tNeeded = useTranslations('weight')
   const locale = useLocale()
   const arrived = useArrived()
   const [reading, setReading] = useState<number | null>(null)
@@ -81,7 +82,7 @@ export function JourneyWeight({
     )
   }
 
-  const { trend, firstDate, firstKg, latest, changeKg, kgPerWeek } = weight
+  const { trend, firstDate, firstKg, latest, needed, changeKg, kgPerWeek } = weight
   const weekly = weighInOverdue(latest.localDate, today) ? null : weeklyRate(days)
   const status = weekly === null ? null : rateStatus(weekly.pctPerWeek, phase)
   const range = targetRange(trend, phase)
@@ -93,9 +94,11 @@ export function JourneyWeight({
     tWeight('today'),
   ] as const
   const read = reading === null ? undefined : trend[reading]
-  const shown = changeKg ?? latest.averageKg
+  // The same figure and name as on Today and the weight page.
+  const averaged = needed === 0 && latest.isAverage
+  const shown = changeKg ?? (needed > 0 ? latest.weightKg : latest.averageKg)
   const format = changeKg === null ? tenth : signed
-  let heading = changeKg === null ? t('headingLatest') : t('heading')
+  let heading = t(changeKg !== null ? 'heading' : averaged ? 'headingLatest' : 'headingReading')
   let figure = (
     <RollingNumber
       value={arrived ? format.format(shown) : format.format(shown).replace(/\d/g, '0')}
@@ -103,8 +106,8 @@ export function JourneyWeight({
   )
   if (read !== undefined) {
     const date = formatDay(read.localDate, locale)
-    heading = read.isAverage ? tWeight('readingLabel', { date }) : date
-    figure = <>{tenth.format(read.averageKg)}</>
+    heading = needed === 0 && read.isAverage ? tWeight('readingLabel', { date }) : date
+    figure = <>{tenth.format(needed > 0 ? read.weightKg : read.averageKg)}</>
   }
 
   return (
@@ -120,9 +123,11 @@ export function JourneyWeight({
         )}
       </p>
       <p className="text-label text-ink-2">
-        {kgPerWeek === null
-          ? t('needWeek')
-          : t('perWeek', { change: signedRate.format(kgPerWeek) })}
+        {needed > 0
+          ? tNeeded('needMore', { count: needed })
+          : kgPerWeek === null
+            ? t('needWeek')
+            : t('perWeek', { change: signedRate.format(kgPerWeek) })}
       </p>
       <div className="pt-8">
         <WeightChart

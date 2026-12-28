@@ -813,7 +813,7 @@ describe('the history', () => {
         expect(dates.some((date) => shared.inLighterWeek(all.lighterWeeks, date))).toBe(true)
       }
       const weeks = shared.weeklyVolume({ ...all, load, today: TODAY })
-      expect(shared.averageFullWeeks(weeks, ({ sets }) => sets)).toBeGreaterThan(0)
+      expect(shared.averageFullWeeks(weeks, ({ sets }) => sets)?.value).toBeGreaterThan(0)
     },
   )
 

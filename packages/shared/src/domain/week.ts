@@ -175,14 +175,18 @@ export function weeklyVolume(input: {
 // The average of `value` over the full weeks before the current one (the
 // last entry of `weeks`), up to `domainConfig.weeklyVolume.averageWeeks` of
 // them, counting weeks without a workout as zero but not the weeks before the
-// first workout; null when no full week has a workout.
+// first workout. `weeks` is how many were averaged; null when fewer than
+// `minAverageWeeks` are, since one week compared with itself says nothing.
 export function averageFullWeeks(
   weeks: readonly WeekVolume[],
   value: (week: WeekVolume) => number,
-): number | null {
-  const full = weeks.slice(0, -1).slice(-domainConfig.weeklyVolume.averageWeeks)
+): { value: number; weeks: number } | null {
+  const { averageWeeks, minAverageWeeks } = domainConfig.weeklyVolume
+  const full = weeks.slice(0, -1).slice(-averageWeeks)
   const first = full.findIndex((week) => week.sets > 0)
   if (first === -1) return null
   const counted = full.slice(first)
-  return counted.reduce((sum, week) => sum + value(week), 0) / counted.length
+  if (counted.length < minAverageWeeks) return null
+  const total = counted.reduce((sum, week) => sum + value(week), 0)
+  return { value: total / counted.length, weeks: counted.length }
 }

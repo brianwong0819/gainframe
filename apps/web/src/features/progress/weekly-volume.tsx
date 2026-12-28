@@ -42,8 +42,9 @@ const valueOf: Record<Measure, (week: WeekVolume) => number> = {
  * The volume page's weekly bars ("Progress charts" in docs/design/progress.md):
  * twelve weeks, Monday to Sunday, in working sets (the default) or kg; the
  * week in progress in `--accent`, a hairline at the average of the last full
- * weeks. A tap selects a week, which the header shows and the muscle section
- * below switches to; `selected` is the index into the weeks, null for none.
+ * weeks (none before two of them). A tap selects a week, which the header
+ * shows and the muscle section below switches to; `selected` is the index into
+ * the weeks, null for none.
  */
 export function WeeklyVolume({
   selected,
@@ -63,7 +64,10 @@ export function WeeklyVolume({
 
   const weeks = weeklyVolume({ ...data, load: loadRules(data.custom), today })
   const value = valueOf[measure]
-  const average = averageFullWeeks(weeks, value)
+  const full = averageFullWeeks(weeks, value)
+  const average = full?.value ?? null
+  // How many weeks the line averages; 0 without a line.
+  const averaged = full?.weeks ?? 0
   const current = weeks.length - 1
   const index = selected ?? current
   const week = weeks[index]
@@ -90,7 +94,9 @@ export function WeeklyVolume({
   if (inProgress) {
     verdict = (
       <Verdict tone="plain" word={t('notOver')}>
-        {average === null ? t('noAverage') : t('average', { value: format(average) })}
+        {average === null
+          ? t('noAverage')
+          : t('average', { weeks: averaged, value: format(average) })}
       </Verdict>
     )
   } else if (week.beforeFirst) {
@@ -107,9 +113,12 @@ export function WeeklyVolume({
               : t('belowAverage', { value: format(-gap) })
         }
       >
-        {t('average', { value: format(average) })}
+        {t('average', { weeks: averaged, value: format(average) })}
       </Verdict>
     )
+  } else {
+    // A past week keeps the verdict's line, so picking it moves nothing.
+    verdict = <Verdict tone="plain" word={t('noAverage')} />
   }
 
   return (
@@ -147,7 +156,7 @@ export function WeeklyVolume({
               width={width}
               height={HEIGHT}
               role="img"
-              aria-label={t('chartLabel')}
+              aria-label={t('chartLabel', { weeks: averaged })}
               className="block"
             >
               <line x1={0} x2={width} y1={HEIGHT} y2={HEIGHT} className="stroke-line" />
@@ -201,7 +210,9 @@ export function WeeklyVolume({
           <span>{t('weekOf', { date: formatShortDay(weeks[0]?.from ?? week.from, locale) })}</span>
           <span>{t('thisWeekShort')}</span>
         </div>
-        <p className="pt-8 text-label font-normal text-ink-2">{t(`footnote.${measure}`)}</p>
+        <p className="pt-8 text-label font-normal text-ink-2">
+          {t(`footnote.${measure}`, { weeks: averaged })}
+        </p>
       </section>
     </>
   )
