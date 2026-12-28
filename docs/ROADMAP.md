@@ -222,8 +222,9 @@ Verify (all of M7): someone new to the project understands it and tries it succe
 - [x] **M7-57 Deploys that frequent merges do not stop**: a merge cancels the CI run of the commit before it, and a commit that is no longer main's tip does not deploy, so nothing reaches prod while merges come closer together than a run (15 minutes).
   Verify: the order check answers "identical", "behind" and "ahead" for the newest passed commit, a newer one and an older one; the first two merges after this one both deploy, or the second waits for the first.
   Built 2026-12-28 in PR `m7/57-finish-main-runs`.
-- [ ] **M7-54 Shared cards of the exercise pages, and food lists apart from their screen**: `exercise-progress.tsx` and `timed-progress.tsx` repeat about 100 lines, and `manual-entry.tsx` works out its lists between its markup. After the layout changes to these files are merged.
-  Verify: the e2e specs of the three pages pass unchanged; unit tests for the food lists.
+- [x] **M7-54 Shared cards of the exercise pages**: `exercise-progress.tsx` and `timed-progress.tsx` repeat about 100 lines, and the weight card repeats the reading of a chart. The food lists of this task are M7-56.
+  Verify: the e2e specs of the pages pass unchanged; the markup and the look of the pages are the same before and after.
+  Built 2026-12-28 in PR `m7/54-exercise-cards`: `exercise-cards.tsx` and `chart-reading.tsx` in `features/progress`.
 - [x] **M7-49 Second security review** (review, 2026-12-28; inserted while M6-07 and M5-10 wait for their eval run): read the code added since the review of M7-06 for faults in access, input handling, jobs, sign-in, workflows and IAM, without scanning a live site. Fix what is confirmed, each with a test that fails before the fix. The Strix scan of M7-06 stays open.
   Verify: `docs/security.md` lists each finding with its fix; the integration tests of the rest alarm and the notifications, the unit tests of the session and `sync.spec.ts` pass.
   Built 2026-12-28 in PR `m7/49-security-review`.
