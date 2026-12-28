@@ -583,7 +583,7 @@ describe('sync (real Postgres)', () => {
       await push(user, [set])
       await db
         .update(syncState)
-        .set({ storedBytes: syncConfig.accountBytesMax })
+        .set({ storedBytes: syncConfig.accountMbMax * 1_000_000 })
         .where(eq(syncState.userId, user))
 
       const res = await app.request('/api/sync/push', {
@@ -601,6 +601,24 @@ describe('sync (real Postgres)', () => {
       ])
       expect((await pull(user)).rows).toHaveLength(1)
       expect(await push(newUser(), [workoutSet(at(-10))])).toEqual(['applied'])
+    })
+
+    // ROADMAP M2-16.
+    it('goes by the limit the owner set for one account', async () => {
+      const user = newUser()
+      const limit = (values: { limitMb: number | null; storedBytes?: number }) =>
+        db.update(syncState).set(values).where(eq(syncState.userId, user))
+      await push(user, [workoutSet(at(-20))])
+
+      await limit({ limitMb: 0 })
+      expect(await push(user, [workoutSet(at(-19))])).toEqual(['rejected'])
+
+      const aboveDefault = syncConfig.accountMbMax * 1_000_000
+      await limit({ limitMb: syncConfig.accountMbMax + 1, storedBytes: aboveDefault })
+      expect(await push(user, [workoutSet(at(-18))])).toEqual(['applied'])
+
+      await limit({ limitMb: null })
+      expect(await push(user, [workoutSet(at(-17))])).toEqual(['rejected'])
     })
   })
 

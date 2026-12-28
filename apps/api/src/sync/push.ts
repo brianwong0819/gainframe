@@ -1,7 +1,7 @@
 // Push (ADR-0003): each row is upserted by `id` when its `updatedAt` is later
 // than the stored one (last writer wins), and ignored otherwise, so a replayed
 // batch changes nothing. Applied rows take the user's next `server_version`. An
-// account that holds `syncConfig.accountBytesMax` takes no more changes.
+// account that has reached its size limit takes no more changes.
 import {
   BUILT_IN_EXERCISES,
   type PushRequest,
@@ -160,7 +160,11 @@ export async function pushRows(
         target: syncState.userId,
         set: { serverVersion: sql`${syncState.serverVersion}` },
       })
-      .returning({ serverVersion: syncState.serverVersion, storedBytes: syncState.storedBytes })
+      .returning({
+        serverVersion: syncState.serverVersion,
+        storedBytes: syncState.storedBytes,
+        limitMb: syncState.limitMb,
+      })
     if (state === undefined) throw new Error('sync state upsert returned no row')
     // Checked under the lock, which a deletion also takes: a token can outlive
     // its account by up to an hour (M2-10), and the push must not bring the
@@ -172,7 +176,7 @@ export async function pushRows(
     if (deleted !== undefined) throw new AccountDeletedError()
     let version = state.serverVersion
     // Checked before the batch, so an account can end one batch over the limit.
-    const full = state.storedBytes >= syncConfig.accountBytesMax
+    const full = state.storedBytes >= (state.limitMb ?? syncConfig.accountMbMax) * 1_000_000
 
     const stored = await storedRows(tx, candidates)
     const knownExercises = await ownExercises(tx, userId, candidates)

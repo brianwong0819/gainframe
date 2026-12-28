@@ -16,7 +16,7 @@ What each task built is in its PR and ROADMAP entry; how it works is in `docs/ar
 
 - **Visual review of every screen**, 2026-12-28 (bw's ask, beside the code, layout, motion and usability reviews): tasks M7-60 to M7-69.
 - **Architecture review (M7-50 to M7-54)**, 2026-12-28: findings and tasks at M7-50 in [ROADMAP.md](ROADMAP.md).
-- **A size for each account (M2-15)**, 2026-12-29: 50 MB of records; see "Sync rules" in [architecture.md](architecture.md).
+- **A size for each account (M2-15, M2-16)**, 2026-12-29: 50 MB of records, or the limit the owner sets for one account ("Account limits" in [infra.md](infra.md)); see "Sync rules" in [architecture.md](architecture.md).
 - **Second security review (M7-49)**, 2026-12-28: findings and fixes in [security.md](security.md). The Strix scan is still open.
 - **Review of 2026-12-28 after M7-46**: in [archive/retros.md](archive/retros.md), with what it did not cover. TypeScript 7 is still held (see below).
 

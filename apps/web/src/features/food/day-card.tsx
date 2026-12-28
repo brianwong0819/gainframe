@@ -1,7 +1,7 @@
 'use client'
 
 import type { MealWithItems } from '@/db/food'
-import { type NutritionTotals, type Phase, proteinPace } from '@gainframe/shared'
+import { type LocalDate, type NutritionTotals, type Phase, proteinPace } from '@gainframe/shared'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode } from 'react'
@@ -12,6 +12,7 @@ import { Chevron } from '@/ui/chevron'
 import { instant, std } from '@/ui/motion'
 import { Pressable } from '@/ui/pressable'
 import { RollingNumber } from '@/ui/rolling-number'
+import { Unfold } from '@/ui/unfold'
 import { Verdict } from '@/ui/verdict'
 
 import { EnergyGauge } from './energy-gauge'
@@ -31,6 +32,7 @@ export interface Targets {
 // verdict line says whether protein is on pace for the hour. A gap is never
 // shown as a failure during the day: only a past day that missed uses `--short`.
 export function DayCard({
+  date,
   meals,
   totals,
   targets,
@@ -41,6 +43,8 @@ export function DayCard({
   action,
   children,
 }: {
+  /** The day shown, on a page that turns to other days. */
+  date?: LocalDate
   meals: MealWithItems[]
   totals: NutritionTotals
   targets: Targets | null
@@ -69,6 +73,33 @@ export function DayCard({
     targets === null ? null : proteinPace(totals.proteinG, targets.proteinG, past ? null : hour)
   // A past day counts from a little below the target (`proteinReached`).
   const met = toGo === 0 || pace?.status === 'met'
+  const line = verdict ?? paceLine()
+
+  function paceLine() {
+    if (pace?.status === 'onPace') {
+      return (
+        <Verdict tone="ok" word={t('pace.onPace')}>
+          {t('pace.keepUp')}
+        </Verdict>
+      )
+    }
+    if (pace?.status === 'behind') {
+      return (
+        <Verdict tone="plain" word={t('pace.behind')}>
+          {t('pace.expected', { value: whole.format(pace.expectedG) })}
+        </Verdict>
+      )
+    }
+    if (pace?.status === 'missed') {
+      return (
+        <Verdict tone="attention" word={t('pace.missed')}>
+          {t('pace.reached', { share: pace.share })}
+        </Verdict>
+      )
+    }
+    return null
+  }
+
   return (
     <section className="flex flex-col gap-12 rounded-group bg-surface p-16">
       <div className="flex items-baseline justify-between gap-12">
@@ -122,22 +153,10 @@ export function DayCard({
           )}
         </p>
       )}
-      {verdict}
-      {verdict === undefined && pace?.status === 'onPace' && (
-        <Verdict tone="ok" word={t('pace.onPace')}>
-          {t('pace.keepUp')}
-        </Verdict>
-      )}
-      {verdict === undefined && pace?.status === 'behind' && (
-        <Verdict tone="plain" word={t('pace.behind')}>
-          {t('pace.expected', { value: whole.format(pace.expectedG) })}
-        </Verdict>
-      )}
-      {verdict === undefined && pace?.status === 'missed' && (
-        <Verdict tone="attention" word={t('pace.missed')}>
-          {t('pace.reached', { share: pace.share })}
-        </Verdict>
-      )}
+      {/* By day, so that turning to another day changes it at once. */}
+      <Unfold key={date} open={line !== null} className="-mt-12">
+        <div className="pt-12">{line}</div>
+      </Unfold>
       {targets !== null && (
         <div aria-hidden className="flex h-8 gap-4 overflow-hidden rounded-full bg-sunk">
           <AnimatePresence initial={false}>
