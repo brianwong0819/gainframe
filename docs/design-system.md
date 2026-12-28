@@ -140,6 +140,10 @@ A button with words on it is `<Button>` or `<ButtonLink>` (`src/ui/button.tsx`):
 - `disabled` turns the button grey. A button that is only waiting for its own tap to finish takes `busy` instead, which keeps its look, so a save of a few milliseconds does not flash.
 - `className` says where the button stands (`flex-1`, `self-start`), never how it looks.
 
+## Tags
+
+A short word or figure that marks a row (a record, "达标 / Target met", the current plan, a superset's "A1") is `<Tag>` (`src/ui/tag.tsx`, M7-61): semibold label text on a tint, in three tones: `accent` for what moves toward the goal and for a superset's place, `short` for a shortfall, `plain` for anything neutral. It is never solid, because a list can hold many of them, and a solid pill is a button. A card carries one kind of tag; its other facts are plain text with `·` between them. Lint fails on the classes written out elsewhere.
+
 ## Selection controls
 
 One kind of control per kind of choice (layout review 2, 2026-11-28):

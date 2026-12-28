@@ -4,12 +4,11 @@ import type { WeightUnit, WorkoutSet } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 
 import { Pressable } from '@/ui/pressable'
-import { RecordTag } from '@/ui/record-tag'
+import { Tag } from '@/ui/tag'
 
 import { exerciseName } from '../exercises/library'
 import type { ExerciseInfo } from './exercise-info'
 import { useSetText } from './set-text'
-import { SupersetTag } from './set-table'
 
 // An exercise of the workout that is not open: its name, the set to do next
 // (once it is finished, the record or else the last one) and the sets done. The name stands where
@@ -51,7 +50,7 @@ export function ExerciseRow({
         >
           <span className="flex min-w-0 flex-col gap-4">
             <span className="flex items-center gap-8">
-              {supersetLabel !== null && <SupersetTag label={supersetLabel} />}
+              {supersetLabel !== null && <Tag>{supersetLabel}</Tag>}
               <span className={`text-body font-semibold ${finished ? 'text-ink-2' : 'text-ink'}`}>
                 {exerciseName(exercise, locale)}
               </span>
@@ -63,7 +62,7 @@ export function ExerciseRow({
               finished || current ? 'text-accent' : 'text-ink-2'
             }`}
           >
-            {record !== undefined && <RecordTag>{t('newRecord')}</RecordTag>}
+            {record !== undefined && <Tag>{t('newRecord')}</Tag>}
             {finished && (
               <svg
                 viewBox="0 0 24 24"
