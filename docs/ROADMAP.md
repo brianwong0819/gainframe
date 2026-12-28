@@ -201,7 +201,7 @@ Verify (all of M7): someone new to the project understands it and tries it succe
   Verify: search a word nothing matches, tap, and only the figures are left to type.
 - [ ] **M7-94 Several exercises into a plan day** (usability walk, 2026-12-28): each exercise takes three taps and reopens the list at the top, so a day of five takes fifteen. Let a row of the list be added in one tap and keep the list open.
   Verify: a day of five exercises takes one tap to open the list and one for each exercise.
-- [ ] **M7-95 Small faults of the first day** (usability walk, 2026-12-28), one PR: the Workout tab of a device without a plan leads with the empty workout, while Today leads with choosing a plan; "Data sources" is the only row of Settings without a line that explains it.
+- [x] **M7-95 Small faults of the first day** (usability walk, 2026-12-28), one PR: the Workout tab of a device without a plan leads with the empty workout, while Today leads with choosing a plan; "Data sources" is the only row of Settings without a line that explains it.
   Verify: both tabs of an empty device lead to the plan templates first.
 - **Architecture review of 2026-12-28** (bw asked for a review of the whole code; design, motion, layout and usability are reviewed beside it, with ids from M7-60). The code is in good order: 0.5% of its lines are duplicated, 2,418 unit tests pass in 20 s, and no import cycle exists outside the device database. Six tasks are worth doing. None changes what the user sees, and none changes what a model reads (M6-07 and M5-10 wait for their eval run).
 - [x] **M7-50 Backup and download in time that grows with the log**: a first backup re-read the whole outbox for every batch of 200, row by row, and a download read and wrote one row at a time.

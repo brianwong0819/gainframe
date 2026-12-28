@@ -202,3 +202,12 @@ for (const [locale, heading] of [
     })
   })
 }
+
+// ROADMAP M7-95: the Workout tab led with an empty workout there.
+test('the Workout tab of a first day leads to a plan too', async ({ page }) => {
+  await page.goto('/workout')
+  const main = page.getByRole('main')
+  await expect(main.getByRole('button', { name: '开始训练' })).toBeVisible()
+  await main.getByRole('link').first().click()
+  await expect(page).toHaveURL(/\/workout\/templates\/?$/)
+})
