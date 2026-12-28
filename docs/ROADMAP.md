@@ -123,7 +123,7 @@ Checked against the code at the M4 retro (2026-12-03). Three gaps apply to every
   (b) The week after a lighter one still compares its sets with the lighter week, so a return to normal reads as a rise (M5-09). Leave that comparison out, or name the lighter week.
   Take care: a new weekly prompt version; numbers stay references that code fills in; a tape is not a body fat measurement, and the text must not say it is; stored reports are not rewritten.
   Verify: unit tests for a week with a verdict, a week without one and a week after a lighter one; new fixed snapshots in `pnpm eval:summary`; the eval passes on bw's computer.
-  Built 2026-12-28 (PR `m5/10-report-tape-lighter-week`, "Weekly report" under "Prompts" in [ai.md](ai.md)): weekly prompt v3, sync version 26, three new eval weeks. A verdict is reported once, in the first report with text after it, and only `muscle` or `waist`. The comparison is left out when any workout of the week before was a lighter one, not only from half of them. First eval run 2026-12-28: 34 of 36 (94 %); fixed after it ([L-153](LESSONS.md)), and the four weeks whose prompt changed ran again the same day: 11 of 12, the last one a repeated English unit that `fillFacts` now mends.
+  Built 2026-12-28 (PR `m5/10-report-tape-lighter-week`, "Weekly report" under "Prompts" in [ai.md](ai.md)): weekly prompt v3, sync version 26, three new eval weeks. A verdict is reported once, in the first report with text after it, and only `muscle` or `waist`. The comparison is left out when any workout of the week before was a lighter one, not only from half of them. First eval run 2026-12-28: 34 of 36 (94 %); fixed after it ([L-154](LESSONS.md)), and the four weeks whose prompt changed ran again the same day: 11 of 12, the last one a repeated English unit that `fillFacts` now mends.
 
 ## M6 AI coach (weeks 15–16, MVP complete)
 
@@ -191,8 +191,9 @@ Verify (all of M7): someone new to the project understands it and tries it succe
   Built 2026-12-28 in PR `m7/50-long-queue`. Device time without the network for 12,000 rows: backup 28.9 s to 5.4 s, download 6.9 s to 1.3 s.
 - [ ] **M7-51 One place for each rule of the device database**: "the most recently updated live row wins" is written in nine places in three ways; the list of synced tables is repeated in the export, the import and the dev page (which misses nine tables); `schema.ts` holds the table definitions and all upgrade steps, with two import cycles.
   Verify: the existing tests of `src/db` and the shared rules pass unchanged; a new table missing from the export or the import fails a test or the type check.
-- [ ] **M7-52 One gate and one failure answer for AI routes**: the photo, text and lookup routes each repeat the check of the `ai` group and the mapping of a failed call to a response.
+- [x] **M7-52 One gate and one failure answer for AI routes**: the photo, text and lookup routes each repeat the check of the `ai` group and the mapping of a failed call to a response.
   Verify: the integration tests of the three routes and the coach pass unchanged.
+  Built 2026-12-28 in PR `m7/52-ai-routes`: `requireAi` and `aiFailure` in `routes/ai-responses.ts`, `signedInUser` in `context.ts`. `routes/sync.ts` keeps its own copy of the last one until M5-10, which changes that file, is merged.
 - [ ] **M7-53 Layers of the web app, guarded by lint**: `sync` and `pwa` import from `features`, and helpers used by six or more features (dates, exercise names) live inside one of them.
   Verify: a lint rule fails when `db`, `sync`, `ui`, `api`, `auth` or `i18n` imports from `features`.
 - [ ] **M7-54 Shared cards of the exercise pages, and food lists apart from their screen**: `exercise-progress.tsx` and `timed-progress.tsx` repeat about 100 lines, and `manual-entry.tsx` works out its lists between its markup. After the layout changes to these files are merged.
@@ -200,6 +201,15 @@ Verify (all of M7): someone new to the project understands it and tries it succe
 - [x] **M7-49 Second security review** (review, 2026-12-28; inserted while M6-07 and M5-10 wait for their eval run): read the code added since the review of M7-06 for faults in access, input handling, jobs, sign-in, workflows and IAM, without scanning a live site. Fix what is confirmed, each with a test that fails before the fix. The Strix scan of M7-06 stays open.
   Verify: `docs/security.md` lists each finding with its fix; the integration tests of the rest alarm and the notifications, the unit tests of the session and `sync.spec.ts` pass.
   Built 2026-12-28 in PR `m7/49-security-review`.
+- [x] **M7-80 Two-column pages at their full width again** (layout review 5, 2026-12-28): on a laptop Today, Progress and Food are 640 px wide instead of 1040, so each column is narrower than a phone and its lines wrap.
+  Verify: `e2e/wide-layout.spec.ts` checks the width of every page at 1440 px and fails on the build before.
+  Built 2026-12-28 in PR `m7/80-wide-pages`. The page itself says that it is wide (L-153).
+- [ ] **M7-81 Lines break in sensible places** (layout review 5): a figure is parted from its unit ("+4.2 / kg"), a line starts with a separator, a paragraph ends in a single character, the "+" after three sets of a past workout stands alone in a second row, and in English the strength rows of "Since day one" break in different places.
+  Verify: e2e at 360 px in English and 390 px in Chinese; screenshots of the pages before and after.
+- [ ] **M7-82 Edges and headings line up** (layout review 5): the title of a sheet stands 8 px above the middle of its close button, round buttons end 4 px before the card's edge, the heads of the set table are not over their figures, and in English the bars of the volume list start in different places.
+  Verify: `e2e/page-layout.spec.ts` measures the right edge and the sheet's header.
+- [ ] **M7-83 Order and gaps** (layout review 5): the sheet of a plan exercise opens with three rows of buttons before the sets and reps, empty pages stand sometimes in a card and sometimes on the ground, and stacked buttons have three different gaps.
+  Verify: `e2e/page-layout.spec.ts` and `e2e/plans.spec.ts`; screenshots before and after.
 - [x] **M7-48 Small faults in English and in the library** (review, 2026-12-28), one PR:
   - The add-food page cuts names that would fit on two lines: five of 13 in English at 390 px ("Greek yoghurt with oats a…", "Whey protein shake with …"), seven at 360 px, so two shakes or rice dishes can look the same. Let a name take a second line; a row must still keep its height on the first tap (M7-46).
   - On the same page at 360 px the save button reads "Log Breakfast · 2 item…" and hides the protein (STATUS follow-up). Shorten the label where it does not fit.

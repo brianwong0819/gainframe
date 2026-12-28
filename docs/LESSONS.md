@@ -29,12 +29,19 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
-### L-153 · 2026-12-28 · ai · A reason in the prompt came back with its meaning reversed
+### L-154 · 2026-12-28 · ai · A reason in the prompt came back with its meaning reversed
 - **What happened:** the eval of weekly prompt v3 passed 34 of 36. One failure called back volume low in English without its sets, one wrote 训练增至 4 次训练, and a run that passed told a user whose waist grew fast that this is "close to what training alone would give"; the facts said "without training". It was found by reading the report.
 - **Root cause:** the prompt gave the model the rule's reasoning ("about as much as it does without training"), which the text does not need and a small model can turn round. The new rule "name the lowest group" pointed at biceps, while the eval week is about the back.
 - **Fix:** PR #513: the prompt says only what the verdict means, the low groups come as a list worked out by code, and `fillFacts` drops the noun after up to three words.
 - **Prevention:** the eval weeks with a verdict fail a text that speaks of not training or of training alone; tests hold the other two. Rule in "Prompts" in `docs/ai.md`: a prompt gives the conclusion, not the derivation. Read the sample texts of a run, also those that passed.
 - **Status:** guarded; the rerun of the four weeks whose prompt changed passed 11 of 12, with no reversed meaning in the texts read. Its one failure, "4 days of the days you trained", is now mended by `fillFacts`
+
+### L-153 · 2026-12-28 · ui · Two-column pages lost their width on laptops
+- **What happened:** a layout review at 1440 px found Today, Progress and Food at 640 px instead of 1040, with columns narrower than a phone's.
+- **Root cause:** the width hung on `main:has(> .wide-columns)`. When `SettleGate` was put around the columns (M7-35, M7-38) they were no longer direct children, and the rule matched nothing. The test only checked that a page is not wider than 1040 px.
+- **Fix:** PR `m7/80-wide-pages`: the page's `<main>` takes `wide-page`.
+- **Prevention:** `e2e/wide-layout.spec.ts` checks the exact width of the wide pages and an upper limit of 640 px on the others.
+- **Status:** guarded
 
 ### L-152 · 2026-12-28 · sync · Every batch of a first backup read the whole queue again
 - **What happened:** a review measured the backup of a long log: 12,000 queued rows took 28.9 s of device time in 60 batches, and the time grew with the square of the queue (M7-50).

@@ -23,7 +23,7 @@ export interface SummaryCase {
 
 // A tape does not measure body fat, so a verdict on it is a likelihood (M9-11).
 // Nor is it explained by people who do not train: a reply once turned that into
-// "what training alone would give" (L-153).
+// "what training alone would give" (L-154).
 const LIKELY = {
   says: {
     zh: /多半|可能|大概|应该|看起来|像是|偏向/,

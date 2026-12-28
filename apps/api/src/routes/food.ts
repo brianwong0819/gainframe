@@ -1,5 +1,4 @@
 import {
-  type ApiError,
   FOOD_ESTIMATE_BODY_BYTES_MAX,
   foodEstimateRequestSchema,
   type FoodEstimateResponse,
@@ -9,10 +8,9 @@ import {
 } from '@gainframe/shared'
 import { type Context, Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
-import type { ContentfulStatusCode } from 'hono/utils/http-status'
 
-import type { AiResult, createAi } from '../ai/generate.ts'
-import type { AppEnv } from '../context.ts'
+import type { createAi } from '../ai/generate.ts'
+import { type AppEnv, signedInUser } from '../context.ts'
 import type { Database } from '../db/client.ts'
 import { errorBody } from '../error-body.ts'
 import {
@@ -27,24 +25,16 @@ import {
   visionReplyToTable,
   visionRequest,
 } from '../food/estimate.ts'
+import { aiFailure, type AiFailureMessages, requireAi } from './ai-responses.ts'
 
-type Failure = Exclude<AiResult<unknown>, { ok: true }>['outcome']
-
-// How each failed call reaches the device. The confirm screen (M3-06) shows a
-// state for each code; every one keeps the photo and offers manual entry.
-const FAILURES: Record<
-  Failure,
-  { status: ContentfulStatusCode; code: ApiError['error']['code']; message: string }
-> = {
-  capped: { status: 429, code: 'ai_capped', message: 'Daily estimate limit reached' },
-  refused: { status: 422, code: 'ai_refused', message: 'The model declined this photo' },
-  timeout: { status: 504, code: 'ai_timeout', message: 'The estimate took too long' },
-  invalid: { status: 502, code: 'ai_failed', message: 'The estimate was not usable' },
-  provider_error: {
-    status: 503,
-    code: 'ai_unavailable',
-    message: 'The model could not be reached',
-  },
+// The confirm screen (M3-06) shows a state for each failure; every one keeps
+// the photo and offers manual entry.
+const FAILURE_MESSAGES: AiFailureMessages = {
+  capped: 'Daily estimate limit reached',
+  refused: 'The model declined this photo',
+  timeout: 'The estimate took too long',
+  invalid: 'The estimate was not usable',
+  provider_error: 'The model could not be reached',
 }
 
 // A description, its answers and the JSON around them stay far below this.
@@ -56,20 +46,7 @@ const TEXT_ESTIMATE_BODY_BYTES_MAX = 4096
 // from the token, never from the body; the photo is not stored or logged.
 export function foodRoutes(db: Database, generate: ReturnType<typeof createAi>) {
   return new Hono<AppEnv>()
-    .use(async (c, next) => {
-      // Only members of AI_GROUP may spend model calls ("Who can use AI" in docs/ai.md).
-      if (c.var.aiAllowed !== true) {
-        return c.json(
-          errorBody(
-            'ai_not_enabled',
-            'AI features are not enabled for this account',
-            c.var.requestId,
-          ),
-          403,
-        )
-      }
-      return next()
-    })
+    .use(requireAi)
     .post(
       '/estimate',
       bodyLimit({
@@ -78,8 +55,7 @@ export function foodRoutes(db: Database, generate: ReturnType<typeof createAi>) 
           c.json(errorBody('invalid_request', 'Photo too large', c.var.requestId), 413),
       }),
       async (c) => {
-        const { userId } = c.var
-        if (userId === undefined) throw new Error('food route reached without requireUser')
+        const userId = signedInUser(c)
         const body = foodEstimateRequestSchema.safeParse(await c.req.json().catch(() => undefined))
         if (!body.success) {
           return c.json(errorBody('invalid_request', 'Invalid photo', c.var.requestId), 400)
@@ -100,8 +76,7 @@ export function foodRoutes(db: Database, generate: ReturnType<typeof createAi>) 
           schema: estimateReplySchema,
         })
         if (!result.ok) {
-          const failure = FAILURES[result.outcome]
-          return c.json(errorBody(failure.code, failure.message, c.var.requestId), failure.status)
+          return aiFailure(c, result.outcome, FAILURE_MESSAGES)
         }
         const reply = visionReplyToTable(result.value)
         const response: FoodEstimateResponse = {
@@ -124,8 +99,7 @@ export function foodRoutes(db: Database, generate: ReturnType<typeof createAi>) 
           c.json(errorBody('invalid_request', 'Description too long', c.var.requestId), 413),
       }),
       async (c) => {
-        const { userId } = c.var
-        if (userId === undefined) throw new Error('food route reached without requireUser')
+        const userId = signedInUser(c)
         const body = textEstimateRequestSchema.safeParse(await c.req.json().catch(() => undefined))
         if (!body.success) {
           return c.json(errorBody('invalid_request', 'Invalid description', c.var.requestId), 400)
@@ -143,8 +117,7 @@ export function foodRoutes(db: Database, generate: ReturnType<typeof createAi>) 
           schema: textMealReplyCheckedSchema,
         })
         if (!result.ok) {
-          const failure = FAILURES[result.outcome]
-          return c.json(errorBody(failure.code, failure.message, c.var.requestId), failure.status)
+          return aiFailure(c, result.outcome, FAILURE_MESSAGES)
         }
         const reply = textMealReplyToTable(result.value)
         const response: TextEstimateResponse = {
