@@ -91,9 +91,13 @@ runs:
         # show it; masked again here for the first apply, which creates it.
         client_id=$(terraform output -raw auth_client_id)
         echo "::add-mask::${client_id}"
+        admin_client_id=$(terraform output -raw admin_client_id)
+        echo "::add-mask::${admin_client_id}"
         {
           echo "NEXT_PUBLIC_AUTH_ORIGIN=$(terraform output -raw auth_domain_origin)"
           echo "NEXT_PUBLIC_AUTH_CLIENT_ID=${client_id}"
+          echo "NEXT_PUBLIC_ADMIN_AUTH_ORIGIN=$(terraform output -raw admin_domain_origin)"
+          echo "NEXT_PUBLIC_ADMIN_AUTH_CLIENT_ID=${admin_client_id}"
         } >> "${GITHUB_ENV}"
     - name: Build the web app
       shell: bash

@@ -17,3 +17,8 @@ output "user_pool_id" {
 output "client_id" {
   value = aws_cognito_user_pool_client.admin.id
 }
+
+# The origin of managed login and the OAuth endpoints for the admin page.
+output "domain_origin" {
+  value = "https://${aws_cognito_user_pool_domain.admin.domain}.auth.${data.aws_region.current.region}.amazoncognito.com"
+}

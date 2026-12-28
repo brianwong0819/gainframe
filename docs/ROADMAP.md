@@ -61,7 +61,7 @@ Finished tasks (14): [archive/roadmap.md](archive/roadmap.md).
 - [x] **M2-19 The admin routes**: one read for the page (requests and errors of 14 days, database size, AI calls and cost of the month, the accounts), and the changes to one account: AI on or off, limit, pause. Food, weight and training are never read.
   Verify: integration tests show that a missing token and a token of the app's own pool are refused on every route; each change is logged without the email.
   Built 2026-12-29 in PR `m2/19-admin-routes`: `GET /api/admin/overview` and `PATCH /api/admin/accounts/:id` (`apps/api/src/admin`). Metrics are read with `@aws-sdk/client-cloudwatch`, the same family and version as the AWS clients in use.
-- [ ] **M2-20 The admin page**: `/admin`, linked from nowhere in the app, with its sign-in, loading and error states. A pause asks for a second tap.
+- [x] **M2-20 The admin page**: `/admin`, linked from nowhere in the app, with its sign-in, loading and error states. A pause asks for a second tap.
   Verify: e2e for each change and for a failed read; screenshots at 390×844 and wide, light and dark, and in English at 360 px.
 
 ## M3 Food logging + AI vision (weeks 8–10)

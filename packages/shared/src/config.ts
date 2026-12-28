@@ -674,6 +674,10 @@ export const adminConfig = {
   trafficDays: 14,
   // The owner's days. Malaysia has no daylight saving time.
   timeZone: 'Asia/Kuala_Lumpur',
+  // From this share of its limit an account's space is shown as nearly full.
+  nearLimitShare: 0.8,
+  // What Neon's free plan stores for one branch.
+  databaseMaxBytes: 1_000_000_000,
 } as const
 
 export const syncConfig = {
