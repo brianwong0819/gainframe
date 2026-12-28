@@ -154,11 +154,37 @@ data "aws_iam_policy_document" "admin" {
     resources = ["${aws_cloudwatch_log_group.admin.arn}:*"]
   }
 
-  # Named rather than referenced: the parameter depends on the function.
+  # The auth config is named rather than referenced: it depends on the function.
+  # The connection string is encrypted with the AWS managed key aws/ssm, whose
+  # key policy already lets account principals decrypt through SSM.
   statement {
-    sid       = "ReadOwnParameters"
-    actions   = ["ssm:GetParameter"]
-    resources = ["${local.parameter_arn_prefix}${local.auth_config_parameter}"]
+    sid     = "ReadOwnParameters"
+    actions = ["ssm:GetParameter"]
+    resources = [
+      "${local.parameter_arn_prefix}${local.auth_config_parameter}",
+      "${local.parameter_arn_prefix}${var.database_url_parameter}",
+    ]
+  }
+
+  # The app's user pool: its list of users and who is in its groups. Its only
+  # group is `ai`.
+  statement {
+    sid = "ReadUsersAndChangeAiGroup"
+    actions = [
+      "cognito-idp:ListUsers",
+      "cognito-idp:ListUsersInGroup",
+      "cognito-idp:AdminAddUserToGroup",
+      "cognito-idp:AdminRemoveUserFromGroup",
+    ]
+    resources = [var.app_user_pool_arn]
+  }
+
+  # CloudWatch has no resource-level permission for reading metrics. This call
+  # is in the free tier; GetMetricData never is, so it is not allowed.
+  statement {
+    sid       = "ReadMetrics"
+    actions   = ["cloudwatch:GetMetricStatistics"]
+    resources = ["*"]
   }
 }
 
@@ -181,9 +207,13 @@ resource "aws_lambda_function" "admin" {
 
   environment {
     variables = {
-      AUTH_CONFIG_PARAMETER = local.auth_config_parameter
-      NODE_OPTIONS          = "--enable-source-maps"
-      RELEASE               = var.release
+      AUTH_CONFIG_PARAMETER  = local.auth_config_parameter
+      DATABASE_URL_PARAMETER = var.database_url_parameter
+      APP_AUTH_ISSUER        = var.app_auth_issuer
+      REQUEST_FUNCTIONS      = join(",", var.request_function_names)
+      ERROR_NAMESPACE        = var.error_namespace
+      NODE_OPTIONS           = "--enable-source-maps"
+      RELEASE                = var.release
     }
   }
 

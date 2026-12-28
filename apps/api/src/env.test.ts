@@ -94,11 +94,24 @@ describe('readRelease', () => {
 })
 
 describe('loadAdminEnv', () => {
-  it('reads the admin pool from the parameter named in the environment', async () => {
+  it('reads the admin pool and the database URL from the parameters named in the environment', async () => {
     const pool = { issuer: auth.AUTH_ISSUER, clientId: 'admin-client' }
-    const source = { AUTH_CONFIG_PARAMETER: '/gainframe/dev/admin-auth-config' }
+    const url = 'postgresql://app:secret@example.neon.tech/gainframe'
+    const source = {
+      AUTH_CONFIG_PARAMETER: '/gainframe/dev/admin-auth-config',
+      DATABASE_URL_PARAMETER: '/gainframe/dev/database-url',
+      APP_AUTH_ISSUER: auth.AUTH_ISSUER,
+      REQUEST_FUNCTIONS: 'gainframe-dev-api,gainframe-dev-coach',
+      ERROR_NAMESPACE: 'Gainframe/gainframe-dev',
+    }
     const getParameter = (name: string) =>
-      Promise.resolve(name === source.AUTH_CONFIG_PARAMETER ? JSON.stringify(pool) : '')
-    expect(await loadAdminEnv(source, getParameter)).toEqual({ auth: pool })
+      Promise.resolve(name === source.AUTH_CONFIG_PARAMETER ? JSON.stringify(pool) : url)
+    expect(await loadAdminEnv(source, getParameter)).toEqual({
+      auth: pool,
+      databaseUrl: url,
+      appIssuer: auth.AUTH_ISSUER,
+      requestFunctions: ['gainframe-dev-api', 'gainframe-dev-coach'],
+      errorNamespace: 'Gainframe/gainframe-dev',
+    })
   })
 })
