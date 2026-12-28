@@ -25,10 +25,10 @@ async function openWithSample(page: Page, path: string) {
 const bottomOf = (link: Locator) =>
   link.evaluate((element) => Math.round(element.getBoundingClientRect().bottom))
 
-// Scrolls the link up the screen and opens it. Returns where it stood.
+// Scrolls the link near the top of the screen and opens it. Returns where it stood.
 async function leaveBy(page: Page, link: Locator): Promise<number> {
   await link.evaluate((element) => {
-    window.scrollBy(0, element.getBoundingClientRect().top - window.innerHeight / 3)
+    window.scrollBy(0, element.getBoundingClientRect().top - 120)
   })
   expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0)
   const bottom = await bottomOf(link)
@@ -107,6 +107,8 @@ test('Progress, when what stands above the link has grown', async ({ page }) => 
 
 test('Food, on the day chosen by the arrows', async ({ page }) => {
   await openWithSample(page, '/food')
+  // Long enough to scroll on the tallest phone, whatever that day holds.
+  await page.addStyleTag({ content: 'main { min-height: 200vh }' })
   await page.getByRole('button', { name: '前一天' }).click()
   const add = page.locator('main a[href^="/food/add#"]')
   await expect(add).toBeVisible()

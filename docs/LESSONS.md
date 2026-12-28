@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-147 · 2026-12-28 · ci · A test that scrolls found a page shorter than the tall phones
+- **What happened:** `main` failed after PR #500 on the iPhone 17 and 17 Pro Max: `back-to-place.spec.ts` could not scroll Food away from its top. Pull requests run the iPhone SE and one Android size, which passed.
+- **Root cause:** the spec counted on a sample day being longer than the screen, and was run before the push on two sizes only.
+- **Fix:** PR `m7/45-tall-phones`: the test gives Food a page of twice the screen's height.
+- **Prevention:** "Before pushing" in `docs/conventions.md`: a new spec that scrolls or measures runs on all six sizes locally.
+- **Status:** documented
+
 ### L-146 · 2026-12-28 · ci · A test found the back link of the page it had left
 - **What happened:** CI's iPhone SE job failed twice on `back-link.spec.ts` in PR #500: `[data-back-link]` matched two links after going back to Settings.
 - **Root cause:** since M7-45 the page being left stays in front while a page that was scrolled returns to its place, as it did for tabs. For those frames both pages are in the document. Before the push only the specs about places and steps had been run, on Chromium, where the frames are fewer.
