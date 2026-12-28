@@ -42,6 +42,7 @@ describe('days that met the protein target', () => {
       entries,
       muscles: new Map(),
       weights: [],
+      measurements: [],
       foodDays,
       targets,
       phase: 'bulk',

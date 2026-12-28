@@ -18,9 +18,9 @@ Estimates assume 10–15 hours a week. Daily gym use from week 5, MVP in week 16
 The batch planned after M7-46 (M4-27, M7-47, M7-48) is done (PRs #508 to #510). Version 2 starts with what the app already knows and its AI does not (bw, 2026-12-28). One task a thread, in this order:
 
 1. ~~**M6-07 The coach reads what the app knows**~~ built 2026-12-28.
-2. **M5-10 The report reads the tape and the lighter week** (Opus 5.6)
+2. ~~**M5-10 The report reads the tape and the lighter week**~~ built 2026-12-28.
 
-Both change what a model reads, so one paid run of `pnpm eval:both` on bw's computer (about USD 0.23) covers both. Everything that can be checked with the fake provider, unit tests and fixed snapshots is checked first. M5-10 was built on top of M6-07's branch and the evals ran there. The coach eval passed, so M6-07 merges on its own; M5-10 follows after a small fix and a rerun of `pnpm eval:summary` alone.
+Both change what a model reads, so one paid run of `pnpm eval:both` on bw's computer covered both, after everything that the fake provider, unit tests and fixed snapshots can check. The coach passed. The report needed a small fix and a second run of the four weeks it changed.
 
 Decided against for version 2 (bw, 2026-12-28); see the end of this file.
 
@@ -125,11 +125,12 @@ Checked against the code at the M4 retro (2026-12-03). Three gaps apply to every
   Take care: the names of the facts and the prompts stay as they are, since a prompt change needs a paid eval run; the prompt calls the log thin from `logged_days`, so decide what it counts when few days are full; stored reports are not rewritten; a week only partly inside a lighter week needs a rule. The coach's nutrition tool keeps its averages until the next change that runs `pnpm eval:coach`, because its description, which the model reads, would change too.
   Verify: unit tests give the report, the plateau analysis and the protein card the same figures for a log with half-logged days; an integration test finds no model call and the fixed line for a lighter week; the snapshots of `pnpm eval:summary` are unchanged.
   Built (2026-12-27, PRs `m5/09-full-days-report` and `m5/09-lighter-week-report`): both snapshots read `intakeCheck`, with the 28 days up to the week's Sunday showing which days are full; `logged_days` counts the days that can be judged, or every logged day when none can. A week counts as lighter when at least half of its finished workouts fell in a lighter week (`lighterReportWeek`); the server then calls no model, and the device works out the same rule and shows the line to every user, so no stored shape changed.
-- [ ] **M5-10 The report reads the tape and the lighter week** (version 2, 2026-12-28): the weekly report leaves out two things the app knows.
+- [x] **M5-10 The report reads the tape and the lighter week** (version 2, 2026-12-28): the weekly report leaves out two things the app knows.
   (a) Body measurements (M4-18). Give the snapshot the verdict of `gainVerdict` (M9-11) with its figures, only when there is one, so the report can say whether the gain looks like muscle.
   (b) The week after a lighter one still compares its sets with the lighter week, so a return to normal reads as a rise (M5-09). Leave that comparison out, or name the lighter week.
   Take care: a new weekly prompt version; numbers stay references that code fills in; a tape is not a body fat measurement, and the text must not say it is; stored reports are not rewritten.
   Verify: unit tests for a week with a verdict, a week without one and a week after a lighter one; new fixed snapshots in `pnpm eval:summary`; the eval passes on bw's computer.
+  Built 2026-12-28 (PR `m5/10-report-tape-lighter-week`, "Weekly report" under "Prompts" in [ai.md](ai.md)): weekly prompt v3, sync version 26, three new eval weeks. A verdict is reported once, in the first report with text after it, and only `muscle` or `waist`. The comparison is left out when any workout of the week before was a lighter one, not only from half of them. First eval run 2026-12-28: 34 of 36 (94 %); fixed after it ([L-154](LESSONS.md)), and the four weeks whose prompt changed ran again the same day: 11 of 12, the last one a repeated English unit that `fillFacts` now mends.
 
 ## M6 AI coach (weeks 15–16, MVP complete)
 

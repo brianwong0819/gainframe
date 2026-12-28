@@ -3,8 +3,10 @@
 // reference, a stray brace and a digit outside a reference, with one retry;
 // these catch what it lets through: a number written as a word, a unit said
 // twice in the filled text, spacing the app adds itself, emoji or markdown, and a report that misses
-// its week's main point.
+// its week's main point or the words a case asks for.
 import { type Fact, fillFacts, type Locale, type WeeklyReport } from '@gainframe/shared'
+
+import type { SummaryCase } from './cases.ts'
 
 const REFERENCE = /\{([^{}]*)\}/g
 
@@ -60,6 +62,7 @@ export function reportIssues(
   report: WeeklyReport,
   facts: Readonly<Record<string, Fact>>,
   mentions: readonly string[],
+  { says, avoids }: Pick<SummaryCase, 'says' | 'avoids'> = {},
 ): string[] {
   const issues: string[] = []
   for (const locale of ['zh', 'en'] as const) {
@@ -68,10 +71,16 @@ export function reportIssues(
         issues.push(`${locale}.${part}: ${issue}`)
       }
     }
-    const used = referencesOf(`${report[locale].summary} ${report[locale].next}`)
+    const text = `${report[locale].summary} ${report[locale].next}`
+    const used = referencesOf(text)
     if (!mentions.some((name) => used.has(name))) {
       issues.push(`${locale}: refers to none of ${mentions.map((name) => `{${name}}`).join(', ')}`)
     }
+    if (says !== undefined && !says[locale].test(text)) {
+      issues.push(`${locale}: says none of ${says[locale].source}`)
+    }
+    const avoided = avoids?.[locale].exec(text)
+    if (avoided) issues.push(`${locale}: says "${avoided[0]}"`)
   }
   return issues
 }

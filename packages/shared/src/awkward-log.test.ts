@@ -768,6 +768,8 @@ describe('the history', () => {
       'hasActivity',
       'reportFoodStart',
       'lighterReportWeek',
+      'hasLighterWorkout',
+      'newGainReading',
     ],
     'adds up a week to figures that exist',
     () => {

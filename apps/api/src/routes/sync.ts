@@ -36,8 +36,9 @@ import { AccountDeletedError, pushRows } from '../sync/push.ts'
 // version 22 the bar weights (M1-18), likewise; version 23 the dismissed card
 // `plateau` (M4-20) and version 24 the longer weekly reports and plateau
 // analyses (L-142), which an older app fails to parse in a pull; version 25 the
-// goal weight (M4-26), likewise.
-const MIN_SYNC_VERSION = 25
+// goal weight (M4-26) and version 26 the weekly report's measured gain (M5-10),
+// likewise.
+const MIN_SYNC_VERSION = 26
 
 // Distinct rejection paths kept in a push log line, enough to spot a pattern.
 const LOGGED_ISSUES_MAX = 20

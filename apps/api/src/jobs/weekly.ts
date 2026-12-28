@@ -18,6 +18,7 @@ import { z } from 'zod'
 
 import * as weeklyV1 from '../../prompts/weekly/v1.ts'
 import * as weeklyV2 from '../../prompts/weekly/v2.ts'
+import * as weeklyV3 from '../../prompts/weekly/v3.ts'
 import { aiConfig } from '../ai/config.ts'
 import type { AiResult, createAi } from '../ai/generate.ts'
 import type { ListAiMembers } from '../ai/members.ts'
@@ -28,7 +29,7 @@ import { messages } from '../notifications/messages.ts'
 import { notifyUser } from '../notifications/subscriptions.ts'
 import type { PushOptions, SendNotification } from '../notifications/web-push.ts'
 import { AccountGone, claimServerVersion, nextServerVersion, serverRowId } from './server-rows.ts'
-import { readFoodDays, readUser, readWeights } from './user-data.ts'
+import { readFoodDays, readMeasurements, readUser, readWeights } from './user-data.ts'
 
 // The weekly report (M5-06): EventBridge Scheduler starts the weekly job on
 // Monday at 08:00 Malaysia time (infra/modules/scheduler). For each user with
@@ -71,11 +72,18 @@ export interface WeeklyRun {
   failed: number
 }
 
-const PROMPTS = { 1: weeklyV1, 2: weeklyV2 } as const
+interface WeeklyPrompt {
+  system: (snapshot: WeeklySnapshot) => string
+  request: (snapshot: WeeklySnapshot) => string
+}
+
+const PROMPTS = { 1: weeklyV1, 2: weeklyV2, 3: weeklyV3 } as const
 
 // A released prompt version; the eval compares them (`pnpm eval:summary`).
-export function weeklyPrompt(version: number) {
-  if (version !== 1 && version !== 2) throw new Error(`No weekly prompt version ${String(version)}`)
+export function weeklyPrompt(version: number): WeeklyPrompt {
+  if (version !== 1 && version !== 2 && version !== 3) {
+    throw new Error(`No weekly prompt version ${String(version)}`)
+  }
   return PROMPTS[version]
 }
 
@@ -94,7 +102,7 @@ export function writeWeeklyReport(
     feature: 'weekly',
     userId: input.userId,
     log: input.log,
-    system: system(),
+    system: system(input.snapshot),
     content: [{ type: 'text', text: request(input.snapshot) }],
     schema: weeklyReportReplySchema(input.snapshot.facts),
   })
@@ -158,7 +166,9 @@ async function reportUser(
     workouts: training.workouts,
     sets: training.sets,
     muscles: training.muscles,
+    lighterWeeks: training.lighterWeeks,
     weights,
+    measurements: await readMeasurements(db, userId),
     foodDays: await readFoodDays(db, userId, reportFoodStart(weekStart), weekEnd),
     targets: profile === null || proteinG === null ? null : { proteinG, kcal: profile.kcalTarget },
     phase: profile?.phase ?? null,

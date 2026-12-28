@@ -143,3 +143,29 @@ export function gainVerdict(input: {
     action: null,
   }
 }
+
+/**
+ * The gain verdict that is new on `weekEnd` (M5-10): its last measuring day is
+ * a later one than could be judged by on `toldBy`, the last day of the latest
+ * report before. Null when it is not, so the weekly report does not repeat a
+ * verdict until the next measuring day. Weigh-ins after either day do not
+ * count for it.
+ */
+export function newGainReading(input: {
+  weekEnd: LocalDate
+  toldBy: LocalDate
+  measurements: readonly BodyMeasurement[]
+  weights: readonly DailyWeight[]
+}): { value: GainReading; from: LocalDate; to: LocalDate } | null {
+  const readOn = (today: LocalDate) =>
+    gainVerdict({
+      today,
+      measurements: input.measurements,
+      weights: input.weights.filter(({ localDate }) => localDate <= today),
+    })
+  const now = readOn(input.weekEnd)
+  if (now.status === 'learning') return null
+  const before = readOn(input.toldBy)
+  if (before.status === 'known' && before.basis.to >= now.basis.to) return null
+  return { value: now.value, from: now.basis.from, to: now.basis.to }
+}

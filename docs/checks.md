@@ -87,7 +87,7 @@ When their day comes:
 
 Each block is for Windows PowerShell and can be done on its own.
 
-**A. Both text evals: done on 2026-12-27.** The coach eval passed, and the report eval passed 26 of 27 (M5-07). Nothing to run now; the steps stay for the next prompt change (about $0.23). Start Docker Desktop and wait until it is running, then:
+**A. Both text evals: done on 2026-12-28.** The coach eval passed. The report eval passed 34 of 36, and after a fix 11 of 12 on the four weeks it changed (M5-10). Nothing to run now; the steps stay for the next prompt change (about $0.28). Start Docker Desktop and wait until it is running, then:
 
 ```powershell
 cd C:\dev\gainframe
@@ -108,6 +108,8 @@ To run only the report eval (at most about $0.12, no Docker needed), use the blo
 ```powershell
 pnpm eval:summary --out C:\eval\summary-report.md
 ```
+
+Add `--cases "low-back-volume,cut-on-pace"` to run only the weeks a change touches.
 
 **B. Browser, about 5 minutes**
 - Open the prod URL and sign in: the weight, the measurement from 7b and the workouts from the phone are there. If records are still only on dev: on dev, 设置 → 数据和备份 → 导出全部数据, then on prod 从文件导入.

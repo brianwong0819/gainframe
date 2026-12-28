@@ -130,6 +130,7 @@ const UNIT_WORDS: Record<Locale, Record<FactUnit, (value: number) => string>> = 
     pct: () => '%',
     kcalDelta: () => ' kcal',
     kgDelta: () => ' kg',
+    cmDelta: () => ' cm',
     pctDelta: () => '%',
   },
   en: {
@@ -146,11 +147,12 @@ const UNIT_WORDS: Record<Locale, Record<FactUnit, (value: number) => string>> = 
     pct: () => '%',
     kcalDelta: () => ' kcal',
     kgDelta: () => ' kg',
+    cmDelta: () => ' cm',
     pctDelta: () => '%',
   },
 }
 
-const SIGNED: ReadonlySet<FactUnit> = new Set(['kcalDelta', 'kgDelta', 'pctDelta'])
+const SIGNED: ReadonlySet<FactUnit> = new Set(['kcalDelta', 'kgDelta', 'cmDelta', 'pctDelta'])
 
 // Units written as a word in en, not as a symbol.
 const EN_NOUNS: ReadonlySet<FactUnit> = new Set([
@@ -169,6 +171,7 @@ const ZH_NOUNS: Partial<Record<FactUnit, string>> = { workouts: '训练', record
 const ZH_SYMBOLS: Partial<Record<FactUnit, string>> = {
   kg: 'kg|公斤|千克',
   kgDelta: 'kg|公斤|千克',
+  cmDelta: 'cm|厘米|公分',
   g: 'g|克',
 }
 
@@ -178,16 +181,19 @@ const ONE_PLURAL =
 
 /**
  * The unit to write after a value, without what the words around the
- * reference already say: a model writes "训练{workouts}", "{sets_done} sets"
- * or "{trained_days} training days" however it is told not to.
+ * reference already say: a model writes "训练{workouts}", "{sets_done} sets",
+ * "{trained_days} training days" or "{trained_days} of the days you trained"
+ * however it is told not to.
  */
 function unitInText({ value, unit }: Fact, before: string, after: string, locale: Locale): string {
   const full = UNIT_WORDS[locale][unit](value)
   const word = full.trim()
   if (locale === 'en' && EN_NOUNS.has(unit)) {
     const plural = value === 1 ? `${word}s?` : word
-    const said = new RegExp(`^\\s+(?:(?:logged|training|trained|rest)\\s+)?${plural}\\b`, 'i')
-    return said.test(after) ? '' : full
+    const kind = '(?:(?:logged|training|trained|rest)\\s+)?'
+    const said = new RegExp(`^\\s+${kind}${plural}\\b`, 'i')
+    const partOf = new RegExp(`^\\s+of\\s+(?:the|those|your)\\s+${kind}${unit}\\b`, 'i')
+    return said.test(after) || partOf.test(after) ? '' : full
   }
   if (locale === 'zh' && /\p{Script=Han}/u.test(word)) {
     const noun = ZH_NOUNS[unit] ?? ''
@@ -195,7 +201,8 @@ function unitInText({ value, unit }: Fact, before: string, after: string, locale
     const rest = after.trimStart()
     if (rest.startsWith(measure)) return rest === after ? ' ' : ''
     const named =
-      noun !== '' && (rest.startsWith(noun) || new RegExp(`${noun}了?\\s*$`).test(before))
+      noun !== '' &&
+      (rest.startsWith(noun) || new RegExp(`${noun}(?!日)[^\\d，。；、{}]{0,3}$`).test(before))
     return named ? ` ${measure}` : full
   }
   const names = locale === 'zh' ? (ZH_SYMBOLS[unit] ?? word) : word

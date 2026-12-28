@@ -1,5 +1,4 @@
 import {
-  bodyMeasurementSchema,
   type CorrectedFact,
   factCorrectionSchema,
   type FactNeeds,
@@ -13,8 +12,8 @@ import {
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 
-import { bodyMeasurements, factCorrections, mealItems, meals } from '../../db/schema.ts'
-import { live, readWeights } from '../../jobs/user-data.ts'
+import { factCorrections, mealItems, meals } from '../../db/schema.ts'
+import { live, readMeasurements, readWeights } from '../../jobs/user-data.ts'
 import { defineTool, exerciseIndex, type NamedExercise } from '../tools.ts'
 import { readPlans } from './plans.ts'
 
@@ -117,7 +116,7 @@ export const getLearnedFacts = defineTool({
       planRows,
       mealRows,
       itemRows,
-      measurementRows,
+      measurements,
       correctionRows,
     ] = await Promise.all([
       context.user(),
@@ -125,7 +124,7 @@ export const getLearnedFacts = defineTool({
       readPlans(db, userId),
       db.select().from(meals).where(eq(meals.userId, userId)),
       db.select().from(mealItems).where(eq(mealItems.userId, userId)),
-      db.select().from(bodyMeasurements).where(eq(bodyMeasurements.userId, userId)),
+      readMeasurements(db, userId),
       db.select().from(factCorrections).where(eq(factCorrections.userId, userId)),
     ])
     // The device's zone, synced with the profile (M5-01); UTC until it is.
@@ -140,7 +139,7 @@ export const getLearnedFacts = defineTool({
       plans: planRows.plans,
       planItems: planRows.items,
       weights,
-      measurements: z.array(bodyMeasurementSchema).parse(measurementRows),
+      measurements,
       meals: live(z.array(mealSchema).parse(mealRows)),
       items: live(z.array(mealItemSchema).parse(itemRows)),
       corrections: z.array(factCorrectionSchema).parse(correctionRows),

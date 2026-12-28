@@ -59,7 +59,7 @@ export async function evaluateSummary(options: SummaryOptions): Promise<SummaryR
             feature: 'weekly',
             userId: 'eval',
             log: options.log,
-            system: prompt.system(),
+            system: prompt.system(item.snapshot),
             content: [{ type: 'text', text: prompt.request(item.snapshot) }],
             schema,
           })
@@ -77,7 +77,7 @@ export async function evaluateSummary(options: SummaryOptions): Promise<SummaryR
                     `no valid reply (${result.outcome}, stop reason ${reply?.stopReason ?? 'none'})`,
                     ...(reply?.stopReason === 'end_turn' ? replyIssues(schema, reply.text) : []),
                   ]
-                : reportIssues(report, item.snapshot.facts, item.mentions),
+                : reportIssues(report, item.snapshot.facts, item.mentions, item),
             report,
             reply: reply?.text ?? '',
             sameFacts: report === null ? null : sameFacts(report),

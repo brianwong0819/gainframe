@@ -1,5 +1,6 @@
 import {
   addDays,
+  bodyMeasurementSchema,
   bodyMetricSchema,
   dailyWeights,
   exerciseMuscles,
@@ -26,6 +27,7 @@ import { z } from 'zod'
 
 import type { Database } from '../db/client.ts'
 import {
+  bodyMeasurements,
   bodyMetrics,
   exercises,
   exerciseUnits,
@@ -145,4 +147,11 @@ export async function readFoodDays(
 export async function readWeights(db: Database, userId: string) {
   const rows = await db.select().from(bodyMetrics).where(eq(bodyMetrics.userId, userId))
   return dailyWeights(live(z.array(bodyMetricSchema).parse(rows)))
+}
+
+// The user's tape measurements, deleted ones included: `measurementHistory`,
+// which every reader goes through, leaves those out.
+export async function readMeasurements(db: Database, userId: string) {
+  const rows = await db.select().from(bodyMeasurements).where(eq(bodyMeasurements.userId, userId))
+  return z.array(bodyMeasurementSchema).parse(rows)
 }

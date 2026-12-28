@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { fakeProvider, reply } from '../ai/fake.ts'
 import { createAi } from '../ai/generate.ts'
 import { createLogger } from '../log.ts'
-import { writeWeeklyReport } from './weekly.ts'
+import { weeklyPrompt, writeWeeklyReport } from './weekly.ts'
 
 const snapshot: WeeklySnapshot = {
   weekStart: localDateSchema.parse('2026-11-23'),
@@ -68,5 +68,69 @@ describe('writeWeeklyReport', () => {
     const result = await writeWeeklyReport(generate, { userId: 'user-a', log, snapshot })
     expect(result).toEqual({ ok: false, outcome: 'invalid' })
     expect(provider.requests).toHaveLength(2)
+  })
+})
+
+describe('weekly prompt v3', () => {
+  const { system, request } = weeklyPrompt(3)
+  const gain: WeeklySnapshot = {
+    ...snapshot,
+    gain: 'muscle',
+    facts: {
+      ...snapshot.facts,
+      gain_weeks: { value: 8, unit: 'weeks' },
+      gain_weight: { value: 2.4, unit: 'kgDelta' },
+      gain_waist: { value: 0.8, unit: 'cmDelta' },
+      gain_chest: { value: 1.5, unit: 'cmDelta' },
+    },
+  }
+
+  // A name the snapshot does not hold could come back as an unknown reference.
+  it('tells an ordinary week nothing of a measured gain or a lighter week', () => {
+    const ordinary: WeeklySnapshot = { ...snapshot, zones: { chest: 'target' } }
+    // The nine weeks that v2 passed read the same words.
+    expect(system(ordinary)).toBe(weeklyPrompt(2).system(ordinary))
+  })
+
+  it('names the two lowest of the low muscle groups', () => {
+    const sets = (value: number) => ({ value, unit: 'sets' as const })
+    const text = system({
+      ...snapshot,
+      zones: { chest: 'target', back: 'low', biceps: 'low', quads: 'low', calves: 'effective' },
+      facts: {
+        ...snapshot.facts,
+        sets_week_back: sets(3),
+        sets_week_biceps: sets(2),
+        sets_week_quads: sets(4),
+      },
+    })
+    expect(text).toContain('biceps {sets_week_biceps}, back {sets_week_back}.')
+    expect(text).not.toContain('sets_week_quads')
+  })
+
+  it('names only the figures the snapshot has for a measured gain', () => {
+    const text = system(gain)
+    const named = [...text.matchAll(/\{(gain_\w+)\}/g)].map(([, name = '']) => name)
+    expect(new Set(named)).toEqual(
+      new Set(['gain_weeks', 'gain_weight', 'gain_waist', 'gain_chest']),
+    )
+    expect(text).toContain('多半是肌肉')
+    expect(system({ ...gain, gain: 'waist' })).toContain('可能脂肪偏多')
+    expect(request(gain)).toContain('{gain_waist} becomes "+0.8 cm" / "+0.8 cm"')
+  })
+
+  it('says that the week before was a lighter one', () => {
+    const text = system({ ...snapshot, afterLighterWeek: 'ended' })
+    expect(text).toContain('前一周是轻松周')
+    expect(text).toContain('back to the usual training')
+    expect(text).not.toContain('gain_')
+    // Not back yet: still partly in the lighter week, or not trained at all.
+    const ranOn = system({ ...snapshot, afterLighterWeek: 'ranOn' })
+    expect(ranOn).toContain('ran on into this week')
+    const facts = { ...snapshot.facts, workouts: { value: 0, unit: 'workouts' as const } }
+    for (const other of [ranOn, system({ ...snapshot, afterLighterWeek: 'ended', facts })]) {
+      expect(other).toContain('前一周是轻松周')
+      expect(other).not.toContain('back to the usual training')
+    }
   })
 })

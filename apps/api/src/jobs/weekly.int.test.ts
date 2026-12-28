@@ -17,6 +17,7 @@ import { createAi } from '../ai/generate.ts'
 import { usageStore } from '../ai/usage.ts'
 import { createDatabase, createPool } from '../db/client.ts'
 import {
+  bodyMeasurements,
   bodyMetrics,
   lighterWeeks,
   mealItems,
@@ -239,7 +240,7 @@ describe('weekly job (real Postgres)', () => {
     expect(saved).toMatchObject({
       weekStart: WEEK.from,
       model: 'claude-haiku-5-5',
-      promptVersion: 2,
+      promptVersion: 3,
     })
     const snapshot = weeklySnapshotSchema.parse(saved.snapshot)
     const { sessions, onTargetDays } = await fromDatabase(userId)
@@ -296,6 +297,45 @@ describe('weekly job (real Postgres)', () => {
     expect(weeklySnapshotSchema.parse(saved?.snapshot).facts.workouts?.value).toBe(3)
     expect(sentTo(endpoint)).toHaveLength(1)
     expect(errors().filter((line) => line.includes(userId))).toEqual([])
+  })
+
+  it('reads the user’s own tape and lighter weeks', async () => {
+    const { userId } = await seed()
+    const other = await seed()
+    // The week before, 16 to 22 November, was a lighter one.
+    await db
+      .insert(lighterWeeks)
+      .values({ ...row(userId), startsOn: '2026-11-16', endsOn: '2026-11-22' })
+    for (const [localDate, weightKg] of [
+      ['2026-09-28', 57.9],
+      ['2026-09-30', 57.9],
+    ] as const) {
+      const measuredAt = `${localDate}T00:00:00.000Z`
+      await db
+        .insert(bodyMetrics)
+        .values({ ...row(userId), measuredAt, localDate, weightKg, source: 'manual' })
+    }
+    for (const [localDate, site, valueCm] of [
+      ['2026-09-29', 'waist', 75],
+      ['2026-09-29', 'leftArm', 30],
+      ['2026-11-26', 'waist', 75.5],
+      ['2026-11-26', 'leftArm', 31],
+    ] as const) {
+      const measuredAt = `${localDate}T00:00:00.000Z`
+      await db
+        .insert(bodyMeasurements)
+        .values({ ...row(userId), measuredAt, localDate, site, valueCm })
+    }
+    await job([], []).run()
+    const snapshotOf = async (user: string) =>
+      weeklySnapshotSchema.parse((await stored(user))[0]?.snapshot)
+    const mine = await snapshotOf(userId)
+    expect(mine).toMatchObject({ gain: 'muscle', afterLighterWeek: 'ended' })
+    expect(mine.facts.gain_arm).toEqual({ value: 1, unit: 'cmDelta' })
+    expect(mine.facts).not.toHaveProperty('workouts_prev')
+    const theirs = await snapshotOf(other.userId)
+    expect(theirs).not.toHaveProperty('gain')
+    expect(theirs.facts.workouts_prev?.value).toBe(1)
   })
 
   it('logs an error for a report that was cut off, and keeps its figures', async () => {

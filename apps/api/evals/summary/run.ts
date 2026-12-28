@@ -6,7 +6,7 @@
 // ANTHROPIC_API_KEY in the environment for Anthropic's API, or AWS credentials
 // allowed to call Bedrock for `bedrock`. Options: --models a,b (default: the
 // served model), --prompts 1,2 (weekly prompt versions; default: the served
-// one), --runs 3, --out <file> (default:
+// one), --cases a,b (default: all), --runs 3, --out <file> (default:
 // summary-report-<date>.md in the system's temporary folder). Usage: "Evals" in docs/ai.md.
 import { writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -25,6 +25,7 @@ const { values } = parseArgs({
   options: {
     models: { type: 'string', default: aiConfig.features.weekly.model },
     prompts: { type: 'string', default: String(aiConfig.features.weekly.promptVersion) },
+    cases: { type: 'string', default: '' },
     runs: { type: 'string', default: '3' },
     out: { type: 'string' },
   },
@@ -38,9 +39,14 @@ const list = (text: string) =>
     .map((item) => item.trim())
     .filter((item) => item !== '')
 
+const wanted = list(values.cases)
+const unknown = wanted.filter((id) => !SUMMARY_CASES.some((item) => item.id === id))
+if (unknown.length > 0) throw new Error(`No case named ${unknown.join(', ')}`)
+const cases = SUMMARY_CASES.filter(({ id }) => wanted.length === 0 || wanted.includes(id))
+
 const log = createLogger({ release: 'eval' })
 const results = await evaluateSummary({
-  cases: SUMMARY_CASES,
+  cases,
   provider: configuredProvider({
     provider: aiConfig.provider,
     region: aiConfig.region,
@@ -56,12 +62,12 @@ const date = new Date().toISOString().slice(0, 10)
 const report = [
   `# Weekly report eval, ${date}`,
   '',
-  `${String(SUMMARY_CASES.length)} fixed weeks, ${String(runs)} runs per case, model and prompt. ` +
+  `${String(cases.length)} fixed weeks, ${String(runs)} runs per case, model and prompt. ` +
     'A run passes when its reply is valid (after at most one retry, as in production) and ' +
     'evals/summary/checks.ts finds nothing. Cost uses first-party list prices (evals/prices.ts). ' +
     `Output tokens include thinking; one attempt may write ${String(aiConfig.features.weekly.maxTokens)}.`,
   '',
-  summaryReport(results, SUMMARY_CASES),
+  summaryReport(results, cases),
 ].join('\n')
 const out = values.out ?? path.join(tmpdir(), `summary-report-${date}.md`)
 await writeFile(out, report)

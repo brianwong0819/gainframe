@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { localDateSchema } from '../schemas/row.ts'
 import {
   currentLighterWeek,
+  hasLighterWorkout,
   inLighterWeek,
   type LighterDays,
   lighterReportWeek,
@@ -80,6 +81,18 @@ describe('lighterReportWeek', () => {
     expect(lighterReportWeek([week('2026-12-24', '2026-12-30', 'deleted')], days, monday)).toBe(
       false,
     )
+  })
+})
+
+describe('hasLighterWorkout', () => {
+  it('needs one finished workout of that week in a lighter week', () => {
+    const monday = date('2026-12-21')
+    const saturday = { localDate: date('2026-12-26'), endedAt: 'ended', deletedAt: null }
+    const from = (startsOn: string, endsOn: string) => [week(startsOn, endsOn)]
+    expect(hasLighterWorkout(from('2026-12-26', '2027-01-01'), [saturday], monday)).toBe(true)
+    expect(hasLighterWorkout(from('2026-12-27', '2027-01-02'), [saturday], monday)).toBe(false)
+    const open = { ...saturday, endedAt: null }
+    expect(hasLighterWorkout(from('2026-12-26', '2027-01-01'), [open], monday)).toBe(false)
   })
 })
 
