@@ -67,9 +67,9 @@ describe('push batch', () => {
     await repos.exercises.update(first.id, { defaultRestS: 90 })
 
     const batch = await readPushBatch(db, 200)
-    expect(batch.map((entry) => [entry.rowId, entry.maxSeq])).toEqual([
-      [first.id, 3],
-      [second.id, 2],
+    expect(batch.map((entry) => [entry.rowId, entry.seqs])).toEqual([
+      [first.id, [1, 3]],
+      [second.id, [2]],
     ])
     expect(batch[0]?.row).toMatchObject({ defaultRestS: 90 })
     await expect(pendingRowCount(db)).resolves.toBe(2)
@@ -133,10 +133,45 @@ describe('push batch', () => {
     expect(await db.outbox.count()).toBe(1)
   })
 
-  it('drops entries whose row is gone', async () => {
+  it('looks past a long run of changes to one row, and sends every row of a long queue', async () => {
+    const often = await repos.exercises.create(exercise)
+    const change = { table: 'exercises', rowId: often.id } as const
+    await db.outbox.bulkAdd(Array.from({ length: syncConfig.outboxReadMax }, () => change))
+    const behind = await repos.exercises.create(exercise)
+    const batch = await readPushBatch(db, 200)
+    expect(batch.map((entry) => entry.rowId)).toEqual([often.id, behind.id])
+
+    const results = batch.map((): PushResult => ({ status: 'applied' }))
+    await settlePush(db, attempt(), batch, results)
+    expect(await db.outbox.count()).toBe(0)
+  })
+
+  it('reads only the start of a long queue for one batch', async () => {
+    const row = await repos.exercises.create(exercise)
+    const change = { table: 'exercises', rowId: row.id } as const
+    const others = Array.from({ length: 5 * syncConfig.outboxReadMax }, (_, n) => ({
+      ...row,
+      id: `other-${String(n)}`,
+    }))
+    await db.exercises.bulkAdd(others)
+    await db.outbox.bulkAdd([change, ...others.map(({ id }) => ({ ...change, rowId: id }))])
+    let read = 0
+    db.outbox.hook('reading', (entry) => {
+      read += 1
+      return entry
+    })
+    await expect(readPushBatch(db, 200)).resolves.toHaveLength(200)
+    expect(read).toBe(syncConfig.outboxReadMax)
+  })
+
+  it('drops entries whose row is gone and fills the batch with the rows behind them', async () => {
     await db.outbox.add({ table: 'exercises', rowId: 'missing' })
     await expect(readPushBatch(db, 200)).resolves.toEqual([])
     await expect(db.outbox.count()).resolves.toBe(0)
+
+    await db.outbox.add({ table: 'exercises', rowId: 'missing' })
+    const row = await repos.exercises.create(exercise)
+    expect((await readPushBatch(db, 1)).map((entry) => entry.rowId)).toEqual([row.id])
   })
 })
 
