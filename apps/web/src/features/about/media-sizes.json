@@ -1,16 +1,16 @@
 {
-  "workout-card-zh": [350, 276],
+  "workout-card-zh": [350, 278],
   "plateau-zh": [350, 623],
   "coach-zh": [374, 242],
-  "workout-card-en": [350, 293],
+  "workout-card-en": [350, 296],
   "plateau-en": [350, 645],
   "coach-en": [374, 368],
   "clip-workout-zh": [390, 844],
-  "clip-protein-zh": [350, 396],
+  "clip-protein-zh": [350, 412],
   "clip-muscles-zh": [350, 385],
   "clip-journey-zh": [350, 267],
   "clip-workout-en": [390, 844],
-  "clip-protein-en": [350, 409],
+  "clip-protein-en": [350, 425],
   "clip-muscles-en": [350, 385],
   "clip-journey-en": [350, 293]
 }
