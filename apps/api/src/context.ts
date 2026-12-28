@@ -1,4 +1,5 @@
 import type { LambdaContext } from '@hono/aws-lambda'
+import type { Context } from 'hono'
 
 import type { Logger } from './log.ts'
 
@@ -17,4 +18,12 @@ export interface AppEnv {
     username?: string
     aiAllowed?: boolean
   }
+}
+
+// The user of a route behind `requireUser`. A route reached without it is a
+// mistake in app.ts, so it fails instead of answering for nobody.
+export function signedInUser(c: Context<AppEnv>): string {
+  const { userId } = c.var
+  if (userId === undefined) throw new Error('route reached without requireUser')
+  return userId
 }

@@ -1,9 +1,11 @@
 import {
   BUILT_IN_EXERCISES,
+  domainConfig,
   type Equipment,
   type Exercise,
   exerciseLogType,
   fromKg,
+  type LighterDays,
   type LocalDate,
   type Locale,
   type LogType,
@@ -73,6 +75,20 @@ export function defineTool<Schema extends z.ZodType<Record<string, unknown>>>(to
 // Weights for the model: in the unit the user chose for the exercise, to one
 // decimal, so the coach quotes what the user sees in the app.
 export const weightIn = (kg: number, unit: WeightUnit) => Math.round(fromKg(kg, unit) * 10) / 10
+
+// The weeks without a new best that make a plateau, for the descriptions the
+// model reads.
+export const FLAT_WEEKS = String(domainConfig.plateau.flatDays / 7)
+
+// The latest lighter week (M9-10) that ended on `from` or later, in progress or
+// about to start included; null without one. A stall is counted from the day
+// after it, so the coach has to know it to explain the count.
+export function lighterWeekSince(weeks: readonly LighterDays[], from: LocalDate) {
+  const latest = weeks
+    .filter(({ deletedAt, endsOn }) => deletedAt === null && endsOn >= from)
+    .toSorted((a, b) => b.endsOn.localeCompare(a.endsOn))[0]
+  return latest === undefined ? null : { from: latest.startsOn, to: latest.endsOn }
+}
 
 export interface NamedExercise {
   id: string

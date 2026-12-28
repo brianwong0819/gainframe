@@ -290,14 +290,14 @@ export function EstimateConfirm({
             <span className="text-label text-ink-3">{t('proteinLabel')}</span>
             <span className="flex items-baseline gap-4">
               <span className="num text-display text-accent">{whole.format(totals.proteinG)}</span>
-              <span className="text-section text-ink-2">{tFood('unitG')}</span>
+              <span className="text-body text-ink-2">{tFood('unitG')}</span>
             </span>
           </p>
           <p className="flex flex-col">
             <span className="text-label text-ink-3">{t('kcalLabel')}</span>
             <span className="flex items-baseline gap-4">
               <span className="num text-display">{whole.format(totals.kcal)}</span>
-              <span className="text-section text-ink-2">{t('unitKcal')}</span>
+              <span className="text-body text-ink-2">{t('unitKcal')}</span>
             </span>
           </p>
         </div>

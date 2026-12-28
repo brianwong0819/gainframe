@@ -92,9 +92,9 @@ export function DayCard({
         )}
       </div>
       {toGo === null ? (
-        <p className="flex items-baseline gap-4">
+        <p className="flex items-baseline gap-8">
           <span className="num text-display">{whole.format(eaten)}</span>
-          <span className="text-section text-ink-2">{t('unitG')}</span>
+          <span className="text-body text-ink-2">{t('unitG')}</span>
         </p>
       ) : (
         <p className="flex flex-wrap items-baseline gap-x-8 gap-y-4">
@@ -103,7 +103,7 @@ export function DayCard({
               <span className="num text-display text-accent">
                 <RollingNumber value={whole.format(eaten)} />
               </span>
-              <span className="text-section text-ink-2">{t('unitG')}</span>
+              <span className="text-body text-ink-2">{t('unitG')}</span>
               <span className="text-body text-accent">
                 {t('targetMet', { past: String(past) })}
               </span>
@@ -114,7 +114,7 @@ export function DayCard({
               <span className="num text-display">
                 <RollingNumber value={whole.format(toGo)} />
               </span>
-              <span className="text-section text-ink-2">{t('unitG')}</span>
+              <span className="text-body text-ink-2">{t('unitG')}</span>
             </>
           )}
         </p>
