@@ -182,12 +182,24 @@ Verify (all of M7): someone new to the project understands it and tries it succe
   Take care: a visitor should not download both languages' clips in full (`preload="metadata"`); a clip that changes must start by itself if it is on screen, and wait on its poster under Reduce Motion; the film is one version for both languages and stays.
   Verify: e2e in both languages and both colour schemes: `currentSrc` of each clip names the page's language, also after the language is switched, and fails on the build before; the clips and GIFs looked at once each.
   Built 2026-12-28 in PR `m7/47-english-clips`. A language change gives each clip a new `<video>` element. The clips and GIFs are recorded again; `demo-clips.ts` now fixes the fun fact it records, so light and dark show the same card.
+- **Architecture review of 2026-12-28** (bw asked for a review of the whole code; design, motion, layout and usability are reviewed beside it, with ids from M7-60). The code is in good order: 0.5% of its lines are duplicated, 2,418 unit tests pass in 20 s, and no import cycle exists outside the device database. Five tasks are worth doing. None changes what the user sees, and none changes what a model reads (M6-07 and M5-10 wait for their eval run).
+- [x] **M7-50 Backup and download in time that grows with the log**: a first backup re-read the whole outbox for every batch of 200, row by row, and a download read and wrote one row at a time.
+  Verify: a queue of 12,000 rows in Chromium before and after; a test that one batch reads only the start of a long queue.
+  Built 2026-12-28 in PR `m7/50-long-queue`. Device time without the network for 12,000 rows: backup 28.9 s to 5.4 s, download 6.9 s to 1.3 s.
+- [ ] **M7-51 One place for each rule of the device database**: "the most recently updated live row wins" is written in nine places in three ways; the list of synced tables is repeated in the export, the import and the dev page (which misses nine tables); `schema.ts` holds the table definitions and all upgrade steps, with two import cycles.
+  Verify: the existing tests of `src/db` and the shared rules pass unchanged; a new table missing from the export or the import fails a test or the type check.
+- [ ] **M7-52 One gate and one failure answer for AI routes**: the photo, text and lookup routes each repeat the check of the `ai` group and the mapping of a failed call to a response.
+  Verify: the integration tests of the three routes and the coach pass unchanged.
+- [ ] **M7-53 Layers of the web app, guarded by lint**: `sync` and `pwa` import from `features`, and helpers used by six or more features (dates, exercise names) live inside one of them.
+  Verify: a lint rule fails when `db`, `sync`, `ui`, `api`, `auth` or `i18n` imports from `features`.
+- [ ] **M7-54 Shared cards of the exercise pages, and food lists apart from their screen**: `exercise-progress.tsx` and `timed-progress.tsx` repeat about 100 lines, and `manual-entry.tsx` works out its lists between its markup. After the layout changes to these files are merged.
+  Verify: the e2e specs of the three pages pass unchanged; unit tests for the food lists.
 - [x] **M7-49 Second security review** (review, 2026-12-28; inserted while M6-07 and M5-10 wait for their eval run): read the code added since the review of M7-06 for faults in access, input handling, jobs, sign-in, workflows and IAM, without scanning a live site. Fix what is confirmed, each with a test that fails before the fix. The Strix scan of M7-06 stays open.
   Verify: `docs/security.md` lists each finding with its fix; the integration tests of the rest alarm and the notifications, the unit tests of the session and `sync.spec.ts` pass.
   Built 2026-12-28 in PR `m7/49-security-review`.
 - [x] **M7-80 Two-column pages at their full width again** (layout review 5, 2026-12-28): on a laptop Today, Progress and Food are 640 px wide instead of 1040, so each column is narrower than a phone and its lines wrap.
   Verify: `e2e/wide-layout.spec.ts` checks the width of every page at 1440 px and fails on the build before.
-  Built 2026-12-28 in PR `m7/80-wide-pages`. The page itself says that it is wide (L-152).
+  Built 2026-12-28 in PR `m7/80-wide-pages`. The page itself says that it is wide (L-153).
 - [ ] **M7-81 Lines break in sensible places** (layout review 5): a figure is parted from its unit ("+4.2 / kg"), a line starts with a separator, a paragraph ends in a single character, the "+" after three sets of a past workout stands alone in a second row, and in English the strength rows of "Since day one" break in different places.
   Verify: e2e at 360 px in English and 390 px in Chinese; screenshots of the pages before and after.
 - [ ] **M7-82 Edges and headings line up** (layout review 5): the title of a sheet stands 8 px above the middle of its close button, round buttons end 4 px before the card's edge, the heads of the set table are not over their figures, and in English the bars of the volume list start in different places.

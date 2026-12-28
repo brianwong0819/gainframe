@@ -29,11 +29,18 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
-### L-152 · 2026-12-28 · ui · Two-column pages lost their width on laptops
+### L-153 · 2026-12-28 · ui · Two-column pages lost their width on laptops
 - **What happened:** a layout review at 1440 px found Today, Progress and Food at 640 px instead of 1040, with columns narrower than a phone's.
 - **Root cause:** the width hung on `main:has(> .wide-columns)`. When `SettleGate` was put around the columns (M7-35, M7-38) they were no longer direct children, and the rule matched nothing. The test only checked that a page is not wider than 1040 px.
 - **Fix:** PR `m7/80-wide-pages`: the page's `<main>` takes `wide-page`.
 - **Prevention:** `e2e/wide-layout.spec.ts` checks the exact width of the wide pages and an upper limit of 640 px on the others.
+- **Status:** guarded
+
+### L-152 · 2026-12-28 · sync · Every batch of a first backup read the whole queue again
+- **What happened:** a review measured the backup of a long log: 12,000 queued rows took 28.9 s of device time in 60 batches, and the time grew with the square of the queue (M7-50).
+- **Root cause:** the rule against walking a whole table row by row (L-092) was applied to screens only. The sync code was tested with a few rows, where a cursor over the outbox costs nothing.
+- **Fix:** PR `m7/50-long-queue`: a batch reads the outbox a part at a time, and rows are read and written per table in one request.
+- **Prevention:** `sync.test.ts` counts the outbox entries read for one batch of a long queue.
 - **Status:** guarded
 
 ### L-151 · 2026-12-28 · infra · A rest sent twice kept two jobs waiting

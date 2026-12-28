@@ -859,7 +859,7 @@
     }
 
     /* On the page itself, not found through its columns: they appear only
-       once their data is read, and what wraps them changes (L-152). */
+       once their data is read, and what wraps them changes (L-153). */
     main.wide-page,
     main.about {
       max-width: var(--measure-wide);
