@@ -75,7 +75,7 @@ test('a wrong weight of an earlier day is asked about, saved, and corrected late
   await sheet.getByRole('button', { name: '没错，记下 54.0 kg' }).click()
   await expect(sheet).toBeHidden()
   await expect(row).toContainText('54.0 kg')
-  await expect(main).toContainText('偏慢')
+  await expect(main).toContainText('在往下掉')
   await expect(main).toContainText('改成 2,650 kcal')
 
   // The right weight is saved without a question, and every conclusion returns.

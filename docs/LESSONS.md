@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-149 · 2026-12-28 · tests · A new verdict word broke a test that quoted the old one
+- **What happened:** CI failed on PR #508: `e2e/weigh-in.spec.ts` stores a wrong, much lower weight and expected "偏慢", which M4-27 had just replaced for a falling weight.
+- **Root cause:** only the specs known to be about the verdict were run before the push; the specs were not searched for the words that changed.
+- **Fix:** the spec expects the new word.
+- **Prevention:** "Testing" in `docs/conventions.md`: the search of `apps/web/e2e` before a push covers changed words as well as classes.
+- **Status:** documented
+
 ### L-148 · 2026-12-28 · tests · A sheet closed at once stayed open under a set clock
 - **What happened:** the new test of M4-25 failed on iPhone SE in PR #502: the weigh-in was saved, but its sheet was still there five seconds later.
 - **Root cause:** measured in PR #503 on CI's WebKit. `page.clock` replaces `performance.now()`, and after the walk through the pages it was five to six seconds ahead of `document.timeline`, the clock the browser's animations run on. Every fade of the sheet began that much late, the one that closes it included. A first fix, waiting until the sheet had faded in, failed 40 times out of 40, and on the Galaxy S24's Chromium too, for the same reason: the panel stood at opacity 0.001 for the whole five seconds. In the app both clocks are the same one, so no user can meet it.
