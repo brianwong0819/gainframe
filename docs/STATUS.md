@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M9 is built, M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** M7-47, then M7-48, the two left in "Next batch" of [ROADMAP.md](ROADMAP.md); M4-27 is built. None waits on bw; bw's own checks ([checks.md](checks.md)) can be done at any time.
-- **Last updated:** 2026-12-28 (M4-27)
+- **Current task:** M7-48, the last one left in "Next batch" of [ROADMAP.md](ROADMAP.md); M4-27 and M7-47 are built. It does not wait on bw; bw's own checks ([checks.md](checks.md)) can be done at any time.
+- **Last updated:** 2026-12-28 (M7-47)
 
 ## Now
 
@@ -36,7 +36,7 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 - A device that was offline during a merge (M1-35) can still log sets under the merged exercise, which is deleted but keeps its name. Those sets are moved from the past workout with the two arrows. Offer the merge again there if bw meets it.
 - The question about a weight far from the average (M4-23) is asked in the weigh-in sheet only. The target calculator also stores a weigh-in when its weight is changed, without the question; its slip can be put right on the weight page. Ask there too if bw meets it.
 - A workout logged afterwards (M1-34) is placed at noon of its day, so on a day that also has a workout with a clock it may come before or after the real order; two of them on one day share their instant. It matters only for "last time" and the plan's next day. A plan day whose exercises were all never done before is stored with no set counted; left like that, it is not in History but the plan offers that day again.
-- The workout clip on `/about` and in the README, and the intro film, may still show the particles that M7-34 removed. Record the clip again with `scripts/demo-clips.ts` (M7-07) and redraw the film with its next change.
+- The intro film may still show the particles that M7-34 removed (the clips and GIFs were recorded again in M7-47). Redraw the film with its next change.
 - Import (M2-14): a workout, meal or custom exercise the app cannot read is left out together with what belongs to it. No such record is known; if Diagnostics shows "import left out rows", fix the field it names, then the same file can be imported again.
 - The coach's `get_nutrition_summary` counts days from 95% of the protein target (M4-21), but its description does not say so, so the coach may be asked why a 112 g day counts against 115 g. Name the share there with the next prompt change that runs `pnpm eval:coach`.
 - The stalled-lift card on Today (M4-20) stays after its extra sets were written into the plan, until the lift rises or the card is put away; the exercise's page then says that the plan has enough. If bw finds it repeats itself, hide it once the plan holds the advice.

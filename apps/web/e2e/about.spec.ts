@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 
 // The intro page (M7-02): on an empty device its main button loads the sample
 // and opens Today in one tap; once the sample is there it only opens it.
@@ -78,4 +78,68 @@ test('a shared link shows the pitch and a picture, and search gets the short add
     'href',
     'https://gainframe.pages.dev/about',
   )
+})
+
+// The clips are recorded per language and colour scheme (M7-47). The page is
+// prerendered in Chinese, and a video that has chosen its file ignores a
+// changed source, so what each one has chosen is what has to be checked.
+const chosenClips = (page: Page) =>
+  page
+    .locator('video:has(source)')
+    .evaluateAll((videos) =>
+      videos.map((video) => (video instanceof HTMLVideoElement ? video.currentSrc : '')),
+    )
+
+const clipsOf = (locale: string, scheme: string) =>
+  ['workout', 'protein', 'muscles', 'journey'].map((name) =>
+    expect.stringMatching(new RegExp(`/about/clip-${name}-${locale}-${scheme}\\.mp4$`)),
+  )
+
+for (const [locale, browserLocale] of [
+  ['zh', 'zh-CN'],
+  ['en', 'en-GB'],
+] as const) {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test.describe(`in ${locale}, ${colorScheme}`, () => {
+      test.use({ locale: browserLocale, colorScheme })
+
+      test('the clips on the intro page are in that language and scheme', async ({ page }) => {
+        await page.goto('/about')
+        await expect.poll(() => chosenClips(page)).toEqual(clipsOf(locale, colorScheme))
+      })
+    })
+  }
+}
+
+test('the clips follow a language chosen in Settings', async ({ page }) => {
+  await page.goto('/settings')
+  for (const [button, about, locale] of [
+    ['English', /^About/, 'en'],
+    ['中文', /^关于积肌/, 'zh'],
+  ] as const) {
+    await page.getByRole('button', { name: button }).click()
+    await page.getByRole('link', { name: about }).click()
+    await expect.poll(() => chosenClips(page)).toEqual(clipsOf(locale, 'light'))
+    await page.goBack()
+  }
+})
+
+test.describe('in English, with motion', () => {
+  test.use({ locale: 'en-GB', reducedMotion: 'no-preference' })
+
+  test('the English clip on screen starts by itself', async ({ page }) => {
+    await page.goto('/about')
+    // Hydration replaces the prerendered video with the English one, so wait
+    // for that before holding on to the element.
+    await expect.poll(() => chosenClips(page)).toEqual(clipsOf('en', 'light'))
+    const hero = page.locator('.about-phone video')
+    await hero.scrollIntoViewIfNeeded()
+    await expect
+      .poll(() =>
+        hero.evaluate((video) =>
+          video instanceof HTMLVideoElement && !video.paused ? video.currentSrc : 'paused',
+        ),
+      )
+      .toMatch(/clip-workout-en-light\.mp4$/)
+  })
 })
