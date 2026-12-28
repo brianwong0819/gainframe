@@ -36,6 +36,7 @@ export { type ProteinPace, proteinPace } from './domain/protein-pace.ts'
 export {
   addDays,
   type EatenFood,
+  foodKey,
   type GapFood,
   habitualFoods,
   mealTimeOn,

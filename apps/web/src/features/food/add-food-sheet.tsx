@@ -2,6 +2,7 @@
 
 import {
   domainConfig,
+  foodKey,
   type LibraryFood,
   per100G,
   searchFoods,
@@ -18,7 +19,7 @@ import { SearchField } from '@/ui/search-field'
 import { Sheet } from '@/ui/sheet'
 
 import type { AddedSource } from './estimate-rows'
-import { libraryPortion, librarySource, nameKey } from './library-portion'
+import { libraryPortion, librarySource } from './library-portion'
 import { type NewFood, NewFoodSheet, NoFoodFound } from './new-food-sheet'
 
 const readFoods = () => knownFoods(db, 'frequent')
@@ -51,14 +52,14 @@ export function AddFoodSheet({
   const [query, setQuery] = useState('')
   const [creating, setCreating] = useState(false)
   const [newName, setNewName] = useState('')
-  const typed = nameKey(query)
+  const typed = foodKey(query)
   const matches = typed === '' ? [] : searchFoods(library, query, domainConfig.foodTableResults)
   // A food saved under a past food's name is listed once, as the saved food.
   const hidden = new Set(
-    typed === '' ? listed.map(nameKey) : matches.map(({ name }) => nameKey(name)),
+    typed === '' ? listed.map(foodKey) : matches.map(({ name }) => foodKey(name)),
   )
   const pastFoods = searchPastFoods(past ?? [], query).filter(
-    ({ name }) => !hidden.has(nameKey(name)),
+    ({ name }) => !hidden.has(foodKey(name)),
   )
   const choices: { key: string; food: NewFood; source: AddedSource }[] = [
     ...pastFoods
