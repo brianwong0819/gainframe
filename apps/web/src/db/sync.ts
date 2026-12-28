@@ -80,7 +80,8 @@ function countPending(entries: OutboxEntry[], refusedRows: RefusedRow[]) {
 
 // Everything the backup status reads, for one live query: the reads start
 // together, so Dexie observes all of them (L-026). `queued` counts outbox
-// entries, which grows with every write; the rest is `countPending`.
+// entries, which grows with every write; `accountFull` is whether the account had
+// no room for some row; the rest is `countPending`.
 export async function readBackupState(db: GainframeDb) {
   const [session, entries, refused, lastSync] = await Promise.all([
     db.settings.get('authSession'),
@@ -90,6 +91,7 @@ export async function readBackupState(db: GainframeDb) {
   ])
   return {
     session: parseSession(session),
+    accountFull: refused.some((row) => row.reason === 'account_full'),
     queued: entries.length,
     ...countPending(entries, refused),
     lastSyncAt: lastSync?.value ?? null,
@@ -97,22 +99,30 @@ export async function readBackupState(db: GainframeDb) {
 }
 
 // Queues the refused rows that are due again, behind the changes already
-// waiting: those refused by another release of the app, or long enough ago.
+// waiting: those refused by another release of the app, or long enough ago. A
+// row the account had no room for keeps its record, dated now, until a push
+// settles it: the account is still full while the device is offline (M2-15).
 export async function requeueRefused(db: GainframeDb, release: string, now: Date): Promise<void> {
-  await db.transaction('rw', db.outbox, db.refusedRows, () =>
-    requeueWhere(
+  await db.transaction('rw', db.outbox, db.refusedRows, async () => {
+    const rows = await requeueWhere(
       db,
       (row) =>
         row.release !== release ||
         now.getTime() - Date.parse(row.refusedAt) >= syncConfig.resendRefusedAfterMs,
-    ),
-  )
+    )
+    await db.refusedRows.bulkPut(
+      rows
+        .filter((row) => row.reason === 'account_full')
+        .map((row) => ({ ...row, release, refusedAt: now.toISOString() })),
+    )
+  })
 }
 
 async function requeueWhere(db: GainframeDb, due: (row: RefusedRow) => boolean) {
   const rows = await db.refusedRows.filter(due).toArray()
   await db.outbox.bulkAdd(rows.map(({ table, rowId }) => ({ table, rowId })))
   await db.refusedRows.bulkDelete(rows.map(({ table, rowId }) => [table, rowId]))
+  return rows
 }
 
 // The next rows to push, in the order they were first changed, each once with

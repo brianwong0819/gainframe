@@ -68,4 +68,14 @@ describe('answerIssues', () => {
       'no valid reply',
     ])
   })
+
+  it('accepts a day ahead only where the question allows it', () => {
+    const answer = {
+      kind: 'answer' as const,
+      text: '70 kg, flat for 3 weeks. Look again on 21 Dec.',
+      tools: ['get_plateaus'],
+    }
+    expect(answerIssues(bench, answer, known)).toEqual(['names 12-21, outside the logs'])
+    expect(answerIssues({ ...bench, daysAhead: ['12-21'] }, answer, known)).toEqual([])
+  })
 })

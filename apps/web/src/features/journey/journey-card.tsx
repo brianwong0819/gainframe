@@ -65,9 +65,9 @@ function JourneyCardBody({ view }: { view: JourneyView }) {
         </span>
       </span>
       <span className="flex items-baseline gap-4">
-        <span className="text-body font-semibold">{t('dayBefore')}</span>
+        <span className="text-label text-ink-2">{t('dayBefore')}</span>
         <span className="num text-title">{journey.day}</span>
-        <span className="text-body font-semibold">{t('dayAfter')}</span>
+        <span className="text-label text-ink-2">{t('dayAfter')}</span>
       </span>
       <span className="grid grid-cols-3 gap-12 border-t border-line pt-12">
         {stats.map(({ label, value }) => (

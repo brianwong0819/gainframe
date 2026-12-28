@@ -12,7 +12,14 @@ import {
 } from '@gainframe/shared'
 import { z } from 'zod'
 
-import { defineTool, exerciseIndex, type NamedExercise, weightIn } from '../tools.ts'
+import {
+  defineTool,
+  exerciseIndex,
+  FLAT_WEEKS,
+  lighterWeekSince,
+  type NamedExercise,
+  weightIn,
+} from '../tools.ts'
 
 export const exerciseProgressToolConfig = {
   defaultWeeks: 12,
@@ -177,16 +184,17 @@ export function exerciseProgressView(input: {
       verdict === null
         ? null
         : {
+            flatSince: verdict.plateau.flatSince,
             weeksFlat: Math.floor(verdict.plateau.days / 7),
             workoutsSinceBest: verdict.plateau.workoutsSince,
           },
+    lighterWeek: best === undefined ? null : lighterWeekSince(log.lighterWeeks, best.localDate),
   }
 }
 
 export const getExerciseProgress = defineTool({
   name: 'get_exercise_progress',
-  description:
-    "One exercise's progress over time. A weight_reps exercise: per workout the best set and its estimated one-rep max (most reps for a bodyweight exercise) in the user's unit for it, the first workout, the best ever, the change over the last `weeks` weeks, and whether it has plateaued. A duration (timed hold) exercise: per workout the longest time and any weight added to body weight, the first, the longest ever and the change in seconds. A cardio exercise: per workout the total time and distance, the first and the longest. Accepts the exercise's ID or name. Use it for questions about progress on an exercise.",
+  description: `One exercise's progress over time. A weight_reps exercise: per workout the best set and its estimated one-rep max (most reps for a bodyweight exercise) in the user's unit for it, the first workout, the best ever, the change over the last \`weeks\` weeks, and whether it has plateaued (\`weeksFlat\` from \`flatSince\`). \`lighterWeek\` is a planned lighter week since the best: fewer sets then are no setback, a stall is counted only from the day after it, and until ${FLAT_WEEKS} weeks have passed since it a null \`plateau\` means too early to tell. A duration (timed hold) exercise: per workout the longest time and any weight added to body weight, the first, the longest ever and the change in seconds. A cardio exercise: per workout the total time and distance, the first and the longest. Accepts the exercise's ID or name. Use it for questions about progress on an exercise.`,
   input,
   run: async (context, { exercise: query, weeks }) => {
     const { log, custom } = await context.user()

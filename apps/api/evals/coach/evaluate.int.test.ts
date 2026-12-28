@@ -14,10 +14,14 @@ const log = createLogger({ release: 'test', write: () => undefined })
 const pool = createPool(parseDatabaseUrl(process.env), log)
 const db = createDatabase(pool)
 // Not the eval's own user: user.int.test.ts seeds that one in parallel.
-const userId = 'eval-coach-user-evaluate-test'
+const users = {
+  steady: 'eval-coach-user-evaluate-test',
+  setback: 'eval-coach-user-setback-evaluate-test',
+}
 
 beforeAll(async () => {
-  await seedEvalUser(db, userId)
+  await seedEvalUser(db, 'steady', users.steady)
+  await seedEvalUser(db, 'setback', users.setback)
 })
 afterAll(async () => {
   await pool.end()
@@ -50,7 +54,8 @@ const evaluate = (
     models: ['claude-haiku-5-5'],
     promptVersions: [2],
     runs: 1,
-    toolContext: (locale) => coachToolContext({ db, userId, today: EVAL_TODAY, locale }),
+    toolContext: (locale, user) =>
+      coachToolContext({ db, userId: users[user], today: EVAL_TODAY, locale }),
     knownDays: new Set(['11-09']),
     log,
   })
@@ -78,6 +83,18 @@ describe('evaluateCoach', () => {
     expect(report).toContain(
       '- bench (claude-haiku-5-5 · coach v2; get_exercise_progress): Best 70 kg × 8 on 9 Nov',
     )
+  })
+
+  it('reads the logs of the user a data question names', async () => {
+    const weight = () => [
+      toolUse([{ name: 'get_weight_trend', input: {} }]),
+      answer('Your weight is falling.'),
+    ]
+    const provider = fakeProvider([...weight(), ...weight()])
+    const question: CoachDataCase = { ...bench, tools: ['get_weight_trend'], facts: [] }
+    await evaluate(provider, { data: [question, { ...question, user: 'setback' }] })
+    expect(JSON.stringify(provider.requests[1]?.messages)).toContain('\\"status\\":\\"tooSlow')
+    expect(JSON.stringify(provider.requests[3]?.messages)).toContain('\\"status\\":\\"losing')
   })
 
   it('fails a data answer that skipped the data and a scope question with the wrong kind', async () => {

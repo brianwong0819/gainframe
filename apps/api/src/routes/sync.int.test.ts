@@ -6,15 +6,18 @@ import {
   pushResponseSchema,
   SYNC_VERSION,
   SYNC_VERSION_HEADER,
+  syncConfig,
   type SyncedTableName,
   TOKEN_HEADER,
 } from '@gainframe/shared'
+import { eq, sql } from 'drizzle-orm'
 import type { MiddlewareHandler } from 'hono'
 import { afterAll, describe, expect, it } from 'vitest'
 
 import { createApp } from '../app.ts'
 import type { AppEnv } from '../context.ts'
 import { createDatabase, createPool } from '../db/client.ts'
+import { mealItems, meals, syncState, workoutSets } from '../db/schema.ts'
 import { parseDatabaseUrl } from '../env.ts'
 import type { PlateauJob } from '../jobs/plateau.ts'
 import { createLogger } from '../log.ts'
@@ -523,6 +526,82 @@ describe('sync (real Postgres)', () => {
     const second = await pullRows(db, user, first.cursor, 2)
     expect(second.rows.map(({ table }) => table)).toEqual(['workoutSets'])
     expect(second.more).toBe(false)
+  })
+
+  // ROADMAP M2-15.
+  describe('the size of an account', () => {
+    const counted = async (user: string) => {
+      const [state] = await db.select().from(syncState).where(eq(syncState.userId, user))
+      return state?.storedBytes
+    }
+    const held = async (user: string) => {
+      let bytes = 0
+      for (const table of [workoutSets, meals, mealItems]) {
+        const [row] = await db
+          .select({ bytes: sql<string>`coalesce(sum(pg_column_size(${table}.*)), 0)` })
+          .from(table)
+          .where(eq(table.userId, user))
+        bytes += Number(row?.bytes)
+      }
+      return bytes
+    }
+
+    it('is what its rows take, through edits, deletes, replays and a row sent twice', async () => {
+      const user = newUser()
+      const lunch = meal(uuidv7())
+      const item = mealItem(lunch.row.id)
+      const set = workoutSet(at(-20))
+      await push(user, [lunch, item, set])
+      const first = await counted(user)
+      expect(first).toBeGreaterThan(0)
+      expect(first).toBe(await held(user))
+
+      await push(user, [lunch, item, set])
+      expect(await counted(user)).toBe(first)
+
+      // Long enough for Postgres to compress it or move it out of the row.
+      const aiRaw = { name: 'x'.repeat(3900) }
+      const edited = { ...item, row: { ...item.row, aiRaw, updatedAt: at(-19) } }
+      await push(user, [edited])
+      expect(await counted(user)).toBe(await held(user))
+      await push(user, [{ ...edited, row: { ...edited.row, grams: 90, updatedAt: at(-18) } }])
+      expect(await counted(user)).toBe(await held(user))
+
+      const deleted = { ...edited.row, aiRaw: null, updatedAt: at(-17), deletedAt: at(-17) }
+      const twice = workoutSet(at(-16))
+      await push(user, [
+        { ...item, row: deleted },
+        twice,
+        { ...twice, row: { ...twice.row, rpe: 8, updatedAt: at(-15) } },
+      ])
+      expect(await counted(user)).toBe(await held(user))
+    })
+
+    it('at the limit refuses changes, still answers replays and pulls, and leaves others alone', async () => {
+      const user = newUser()
+      const set = workoutSet(at(-20))
+      await push(user, [set])
+      await db
+        .update(syncState)
+        .set({ storedBytes: syncConfig.accountBytesMax })
+        .where(eq(syncState.userId, user))
+
+      const res = await app.request('/api/sync/push', {
+        method: 'POST',
+        headers: { ...headers(user), 'content-type': 'application/json' },
+        body: JSON.stringify({
+          rows: [set, workoutSet(at(-10)), workoutSet(at(-5), { id: set.row.id, reps: 9 })],
+        }),
+      })
+      const refused = { status: 'rejected', reason: 'account_full', issues: ['id'] }
+      expect(pushResponseSchema.parse(await res.json()).results).toEqual([
+        { status: 'ignored' },
+        refused,
+        refused,
+      ])
+      expect((await pull(user)).rows).toHaveLength(1)
+      expect(await push(newUser(), [workoutSet(at(-10))])).toEqual(['applied'])
+    })
   })
 
   it('answers 400 to a body that is not a push request', async () => {

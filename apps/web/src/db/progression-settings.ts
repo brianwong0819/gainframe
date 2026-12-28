@@ -1,8 +1,4 @@
-import {
-  latestProgressionSetting,
-  type ProgressionChoice,
-  type ProgressionSetting,
-} from '@gainframe/shared'
+import { latestLive, latestProgressionSetting, type ProgressionChoice } from '@gainframe/shared'
 
 import type { Repositories } from './repositories'
 import type { GainframeDb } from './schema'
@@ -11,23 +7,18 @@ import type { GainframeDb } from './schema'
 // the top of the range (M4-15), as a synced row so it follows the account to a
 // new device (L-051). Without a row the suggestion is on with the default.
 export function createProgressionSettingStore(db: GainframeDb, repositories: Repositories) {
-  const live = () => db.progressionSettings.filter((row) => row.deletedAt === null).toArray()
   return {
     async get(): Promise<ProgressionChoice> {
-      return latestProgressionSetting(await live())
+      return latestProgressionSetting(await db.progressionSettings.toArray())
     },
 
     // Updates the latest row, else creates one, so a change reaches other
     // devices as an update; the latest change wins.
     async set(change: Partial<ProgressionChoice>): Promise<void> {
       await db.transaction('rw', db.progressionSettings, db.outbox, async () => {
-        const rows = await live()
+        const rows = await db.progressionSettings.toArray()
         const next = { ...latestProgressionSetting(rows), ...change }
-        const current = rows.reduce<ProgressionSetting | undefined>(
-          (latest, row) =>
-            latest === undefined || row.updatedAt > latest.updatedAt ? row : latest,
-          undefined,
-        )
+        const current = latestLive(rows)
         if (current === undefined) {
           await repositories.progressionSettings.create(next)
         } else if (current.enabled !== next.enabled || current.topWorkouts !== next.topWorkouts) {
