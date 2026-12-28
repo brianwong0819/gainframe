@@ -17,6 +17,7 @@ import { useState } from 'react'
 
 import { exerciseName } from '@/features/exercises/library'
 import { formatShortDay, formatTimeOfDay, formatWeekday } from '@/features/history/dates'
+import { keepTogether } from '@/i18n/keep-together'
 import { Pressable } from '@/ui/pressable'
 
 import { factKeys } from './fact-keys'
@@ -85,7 +86,7 @@ export function FunFactCard({ view }: { view: JourneyView }) {
           <p data-testid="fun-fact-title" className="text-section">
             {t(`fact.${id}.title`, filled)}
           </p>
-          <p className="text-body">{t(`fact.${id}.body`, filled)}</p>
+          <p className="text-body">{keepTogether(t(`fact.${id}.body`, filled))}</p>
           <FunFactGraphic
             fact={shown}
             id={id}

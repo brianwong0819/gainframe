@@ -20,6 +20,7 @@ import { setPendingQuestion } from '@/features/coach/pending'
 import { useAiAccess } from '@/features/food/ai-access'
 import { type ApplyPlanSets, PlanSets } from '@/features/plans/plan-sets'
 import { formatSetWeight } from '@/features/workout/exercise-info'
+import { keepTogether } from '@/i18n/keep-together'
 import { Button, ButtonLink } from '@/ui/button'
 
 // The model's explanation of this plateau (M5-05), pulled from the server:
@@ -171,7 +172,7 @@ export function PlateauCard({
     <section className="flex flex-col gap-8 rounded-group bg-surface p-16">
       <h2 className="text-label text-ink-2">{t('heading')}</h2>
       <p className="text-body font-semibold">{title}</p>
-      <p className="text-body text-ink-2">{reason}</p>
+      <p className="text-body text-ink-2">{keepTogether(reason)}</p>
       {planSets !== null && <PlanSets advice={planSets} custom={custom} onApply={onApplySets} />}
       {advice.kind === 'lighterWeek' && (
         <Button kind="second" onClick={onStartLighterWeek}>
@@ -183,16 +184,18 @@ export function PlateauCard({
           <p className="text-label text-ink-2">
             <span className="text-accent">{t('aiTag')}</span> {t('why')}
           </p>
-          <p className="text-body">{why}</p>
-          <p className="text-body text-ink-2">{next}</p>
+          <p className="text-body">{keepTogether(why)}</p>
+          <p className="text-body text-ink-2">{keepTogether(next)}</p>
         </div>
       )}
       <p className="num text-label text-ink-3">
-        {t('basis', {
-          date: formatShortDay(plateau.best.localDate, locale),
-          set: `${bodyweight ? formatSetWeight(best.weightKg, unit, true, tWorkout('bodyweight')) : weight(best.weightKg)} × ${best.reps.toString()}`,
-          count: plateau.workoutsSince,
-        })}
+        {keepTogether(
+          t('basis', {
+            date: formatShortDay(plateau.best.localDate, locale),
+            set: `${bodyweight ? formatSetWeight(best.weightKg, unit, true, tWorkout('bodyweight')) : weight(best.weightKg)} × ${best.reps.toString()}`,
+            count: plateau.workoutsSince,
+          }),
+        )}
       </p>
       {aiAccess === 'allowed' && (
         <ButtonLink

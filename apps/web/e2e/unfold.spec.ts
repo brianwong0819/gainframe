@@ -27,6 +27,8 @@ test('a row that opens and closes moves the rows below it smoothly', async ({ pa
     const frames = await eachFrame(page, below, () => first.click())
     await expect(first).toHaveAttribute('aria-expanded', expanded)
     expect(places(frames, 'top').length).toBeGreaterThan(JUMP)
+    // Clipped only on the way, or it would cut off a focus ring.
+    await expect(page.locator('main [style*="overflow: hidden"]')).toHaveCount(0)
   }
 })
 

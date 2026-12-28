@@ -15,6 +15,7 @@ import { db } from '@/db/client'
 import { liveRows } from '@/db/live-rows'
 import { useLiveQuery } from '@/db/use-live-query'
 import { formatShortDay } from '@/features/history/dates'
+import { keepTogether } from '@/i18n/keep-together'
 import { Verdict, type VerdictTone } from '@/ui/verdict'
 
 import { useCentimetres } from './use-centimetres'
@@ -61,10 +62,12 @@ export function GainVerdictCard({ today }: { today: LocalDate }) {
       {fact.status !== 'learning' && (
         <>
           <p className="text-body">
-            {t(`reason.${fact.value.verdict}`, {
-              untrained: tenth.format(fact.value.untrainedWaistCm),
-              min: tenth.format(domainConfig.gainVerdict.minGainKg),
-            })}
+            {keepTogether(
+              t(`reason.${fact.value.verdict}`, {
+                untrained: tenth.format(fact.value.untrainedWaistCm),
+                min: tenth.format(domainConfig.gainVerdict.minGainKg),
+              }),
+            )}
           </p>
           <p className="text-label font-normal text-ink-2">{t('note')}</p>
         </>

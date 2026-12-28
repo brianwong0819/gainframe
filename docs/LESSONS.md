@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-157 · 2026-12-29 · motion · What opened in place stayed clipped for good
+- **What happened:** the review after the five reviews found that a list opened by `<Unfold>` keeps `overflow: hidden`, which cuts off the focus ring of its rows. The code says it is clipped only on the way (M7-70).
+- **Root cause:** Motion 15.0.3 gives a value named only in `transitionEnd` its place without writing it to the element; the next render of the parent writes it, if there is one. The comment described the intent, and no test read the style at rest.
+- **Fix:** PR `m7/96-review-faults`: `overflow` stands in the target as well, in `<Unfold>` and in the cells of `<RollingNumber>`.
+- **Prevention:** `e2e/unfold.spec.ts` checks that nothing is clipped once a row has opened. Rule under "Motion" in `docs/design-system.md`.
+- **Status:** guarded
+
 ### L-156 · 2026-12-29 · motion · A list that opened stood at no height for one frame
 - **What happened:** main failed on two iPhones after days of single flaky runs (issue #542): the rows of the weigh-in list were "covered", or their text was empty. The pull requests passed, because they run two other devices.
 - **Root cause:** with Reduce Motion, `<Unfold>` (M7-70) changed the height without a transition, but still started from zero, so the rows were in the page one frame before they could be reached. A test that read them at once met that frame on a slow machine.

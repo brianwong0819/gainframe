@@ -56,8 +56,18 @@ describe('progressionFor', () => {
       reps: 12,
       workouts: 1,
       step: 2.5,
+      addedWeight: 2.5,
       unit: 'kg',
     })
+  })
+
+  it('names what is really added from a weight between two steps', () => {
+    const dumbbell = { ...barbell, step: 2, performances: [[set({ weightKg: 9, reps: 12 })]] }
+    const progression = progressionFor(dumbbell)
+    expect(progression).toMatchObject({ kind: 'heavier', step: 2, addedWeight: 1 })
+    expect(progressedSets(dumbbell.performances[0] ?? [], progression, range)).toMatchObject([
+      { weightKg: 10 },
+    ])
   })
 
   it('keeps the weight when only some sets reached the top', () => {

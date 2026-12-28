@@ -16,6 +16,7 @@ import { db } from '@/db/client'
 import { intakeByDay } from '@/db/food'
 import { currentTargets } from '@/db/profile'
 import { useLiveQuery } from '@/db/use-live-query'
+import { keepTogether } from '@/i18n/keep-together'
 import { Chevron } from '@/ui/chevron'
 import { PressableLink } from '@/ui/pressable'
 import { Tag } from '@/ui/tag'
@@ -82,8 +83,8 @@ export function FoodCheckCard({
         <>
           {cause !== null && <p className="text-body font-semibold">{cause}</p>}
           <p className={cause === null ? 'text-body' : 'text-label text-ink-2'}>
-            {t(`energy.${energy}`, { kcal: whole.format(gap) })}
-            {t('protein', { met: check.proteinMetDays, full: check.loggedDays })}
+            {keepTogether(t(`energy.${energy}`, { kcal: whole.format(gap) }))}
+            {keepTogether(t('protein', { met: check.proteinMetDays, full: check.loggedDays }))}
           </p>
         </>
       ) : (

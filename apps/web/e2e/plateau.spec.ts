@@ -101,8 +101,8 @@ test('a flat lift is amber on the strength card and its page suggests one change
   // Chest: 15 sets in the 30 days since the best, 3.5 a week, under the
   // 10-set target zone.
   await expect(advice.getByText('每周多练 2 组胸')).toBeVisible()
-  await expect(advice.getByText(/停滞这 4 周，胸平均每周 3.5 组/)).toBeVisible()
-  await expect(advice.getByText(/之后练了 5 次都没超过/)).toBeVisible()
+  await expect(advice.getByText(/停滞这\s4\s周，胸平均每周\s3\.5\s组/)).toBeVisible()
+  await expect(advice.getByText(/之后练了\s5\s次都没超过/)).toBeVisible()
 })
 
 test("the model's explanation follows the suggestion with the AI tag and real numbers", async ({
@@ -169,7 +169,7 @@ test('a bodyweight exercise stuck at its most reps suggests load or a harder var
   // Back: 15 sets in 30 days, 3.5 a week, under the target zone, so sets come
   // first; the weight is never lowered.
   await expect(advice.getByText('每周多练 2 组背')).toBeVisible()
-  await expect(advice.getByText(/之后练了 5 次都没超过/)).toBeVisible()
+  await expect(advice.getByText(/之后练了\s5\s次都没超过/)).toBeVisible()
   await expect(advice.getByText(/自重 × 10/)).toBeVisible()
 })
 

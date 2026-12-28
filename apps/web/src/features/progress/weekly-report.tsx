@@ -9,6 +9,7 @@ import {
 import { useLocale, useTranslations } from 'next-intl'
 
 import { formatShortDay } from '@/features/history/dates'
+import { keepTogether } from '@/i18n/keep-together'
 
 /** Writes a report's week as its first and last day. */
 export function useReportSpan() {
@@ -88,8 +89,8 @@ export function WeeklyReportBody({ row, lighter }: { row: WeeklySummaryRow; ligh
       {summary !== null && next !== null && (
         <div className="flex flex-col gap-4 border-t border-line pt-12" data-testid="weekly-text">
           <p className="text-label text-accent">{t('aiTag')}</p>
-          <p className="text-body">{summary}</p>
-          <p className="text-body text-ink-2">{next}</p>
+          <p className="text-body">{keepTogether(summary)}</p>
+          <p className="text-body text-ink-2">{keepTogether(next)}</p>
         </div>
       )}
       {row.report === null && lighter && (

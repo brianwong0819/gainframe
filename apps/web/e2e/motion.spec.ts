@@ -109,6 +109,8 @@ test('a chart over another range fades in over the one before it', async ({ page
       }),
   )
   await year.click()
-  expect(Math.min(...(await inks))).toBeGreaterThan(0.8)
+  // It read 0 before the fix. The two fades start a frame apart, so a busy
+  // machine with frames of 70 ms sees two thirds of one chart (issue #542).
+  expect(Math.min(...(await inks))).toBeGreaterThan(0.5)
   await expect(chart).toHaveCount(1)
 })

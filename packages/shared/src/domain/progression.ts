@@ -12,7 +12,9 @@ export interface RepRange {
 // What earlier workouts of an exercise suggest for its sets today, by double
 // progression. heavier: every working set reached the top of the range in
 // each of the last `workouts` workouts at no lighter weight, so each one goes
-// up one weight step (`step`, in `unit`) and back to the bottom of the range.
+// up one weight step (`step`, in `unit`) and back to the bottom of the range;
+// `addedWeight` is what that adds to the heaviest set, less than a step from a
+// weight between two steps (9 kg goes to 10 with a step of 2).
 // moreReps: the same for a bodyweight exercise, which adds reps instead of
 // load. building: last time reached the top, but only `done` of the `workouts`
 // workouts in a row that confirm it, so nothing changes yet and the reason
@@ -27,6 +29,7 @@ export type Progression =
       reps: number
       workouts: number
       step: number
+      addedWeight: number
       unit: WeightUnit
     }
   | { kind: 'moreReps'; sets: number; reps: number; workouts: number; addReps: number }
@@ -153,9 +156,14 @@ export function progressionFor(input: {
       const then = input.bodyweight ? 'moreReps' : 'heavier'
       return { kind: 'building', sets, reps, done, workouts, then }
     }
-    return input.bodyweight
-      ? { kind: 'moreReps', sets, reps, workouts, addReps: domainConfig.progression.bodyweightReps }
-      : { kind: 'heavier', sets, reps, workouts, step: input.step, unit: input.unit }
+    if (input.bodyweight) {
+      const addReps = domainConfig.progression.bodyweightReps
+      return { kind: 'moreReps', sets, reps, workouts, addReps }
+    }
+    const { step, unit } = input
+    const heaviest = fromKg(heaviestKg(working), unit)
+    const addedWeight = Math.round((stepToGrid(heaviest, step, 1) - heaviest) * 100) / 100
+    return { kind: 'heavier', sets, reps, workouts, step, addedWeight, unit }
   }
   const { missedWorkouts } = domainConfig.progression
   const recent = performances.slice(0, missedWorkouts)

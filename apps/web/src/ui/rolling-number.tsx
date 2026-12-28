@@ -21,9 +21,15 @@ const roll: Variants = {
   exit: (sign: number) => ({ y: `${String(sign * -100)}%`, opacity: 0 }),
 }
 
-// The cell of one place, clipped only while its width changes.
+// The cell of one place, clipped only while its width changes. `overflow` stands
+// in the target too, for the reason in unfold.tsx.
 const closed = { width: 0, opacity: 0, overflow: 'hidden' }
-const open = { width: 'auto', opacity: 1, transitionEnd: { overflow: 'visible' } }
+const open = {
+  width: 'auto',
+  opacity: 1,
+  overflow: 'hidden',
+  transitionEnd: { overflow: 'visible' },
+}
 
 /**
  * Text whose characters roll into place when it changes: each changed
