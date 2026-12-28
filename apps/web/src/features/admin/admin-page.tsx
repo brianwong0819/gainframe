@@ -59,9 +59,14 @@ async function arrive(): Promise<View> {
   return readToken() === null ? { step: 'signedOut', why: 'fresh' } : load()
 }
 
-function SignedOut({ why }: { why: 'fresh' | 'failed' | 'expired' }) {
+function SignedOut({
+  why,
+  onFailed,
+}: {
+  why: 'fresh' | 'failed' | 'expired'
+  onFailed: () => void
+}) {
   const t = useTranslations('admin.signIn')
-  const [leaving, setLeaving] = useState(false)
   if (config === null) return <p className="text-body text-ink-2">{t('unavailable')}</p>
   return (
     <section aria-label={t('heading')} className="flex flex-col gap-16">
@@ -76,12 +81,10 @@ function SignedOut({ why }: { why: 'fresh' | 'failed' | 'expired' }) {
       )}
       <Button
         kind="main"
-        busy={leaving}
         onClick={() => {
-          setLeaving(true)
           startAdminSignIn(config).catch((error: unknown) => {
             reportError('api', error)
-            setLeaving(false)
+            onFailed()
           })
         }}
       >
@@ -112,36 +115,43 @@ function Unreadable({ onRetry }: { onRetry: () => void }) {
 function Overview({
   overview,
   onAccount,
-  onSignedOut,
+  onView,
 }: {
   overview: AdminOverview
   onAccount: (account: AdminAccount) => void
-  onSignedOut: (view: View) => void
+  onView: (view: View) => void
 }) {
   const { days, databaseBytes, ai, accounts, asOf } = overview
   const [open, setOpen] = useState(false)
   // Kept while the sheet leaves, so that it is seen leaving with its content.
   const [openId, setOpenId] = useState<string | null>(null)
-  const [failed, setFailed] = useState(false)
-  // One change at a time: a second one sent beside it could arrive first.
-  const saving = useRef(false)
+  const [failedId, setFailedId] = useState<string | null>(null)
+  // Changes go out one at a time, in the order of the taps. The first stays in
+  // the queue until its answer is dealt with.
+  const queue = useRef<{ id: string; change: AdminChange }[]>([])
   const account = accounts.find(({ id }) => id === openId)
 
-  const change = async (before: AdminAccount, change: AdminChange) => {
-    if (saving.current) return
-    saving.current = true
-    setFailed(false)
-    onAccount({ ...before, ...change })
-    try {
-      await changeAccount(before.id, change)
-    } catch (error) {
-      onAccount(before)
-      setFailed(true)
-      const view = viewAfter(error)
-      if (view.step === 'signedOut') onSignedOut(view)
-    } finally {
-      saving.current = false
+  // An error does not say whether the server made the change (its answer may be
+  // what was lost), so the page reads the settings again and drops what waits.
+  const sendQueue = async () => {
+    for (let next = queue.current[0]; next !== undefined; next = queue.current[0]) {
+      try {
+        await changeAccount(next.id, next.change)
+        queue.current.shift()
+      } catch (error) {
+        const view = viewAfter(error)
+        onView(view.step === 'signedOut' ? view : await load())
+        setFailedId(next.id)
+        queue.current = []
+      }
     }
+  }
+
+  const change = (before: AdminAccount, change: AdminChange) => {
+    setFailedId(null)
+    onAccount({ ...before, ...change })
+    queue.current.push({ id: before.id, change })
+    if (queue.current.length === 1) void sendQueue()
   }
 
   return (
@@ -159,7 +169,7 @@ function Overview({
             asOf={asOf}
             onOpen={(id) => {
               setOpenId(id)
-              setFailed(false)
+              setFailedId(null)
               setOpen(true)
             }}
           />
@@ -171,12 +181,12 @@ function Overview({
           open={open}
           asOf={asOf}
           account={account}
-          failed={failed}
+          failed={failedId === account.id}
           onClose={() => {
             setOpen(false)
           }}
           onChange={(next) => {
-            void change(account, next)
+            change(account, next)
           }}
         />
       )}
@@ -238,7 +248,14 @@ export function AdminPage() {
           {t('loading')}
         </p>
       )}
-      {view.step === 'signedOut' && <SignedOut why={view.why} />}
+      {view.step === 'signedOut' && (
+        <SignedOut
+          why={view.why}
+          onFailed={() => {
+            setView({ step: 'signedOut', why: 'failed' })
+          }}
+        />
+      )}
       {view.step === 'unreadable' && (
         <Unreadable
           onRetry={() => {
@@ -247,7 +264,7 @@ export function AdminPage() {
           }}
         />
       )}
-      {open && <Overview overview={view.overview} onAccount={setAccount} onSignedOut={setView} />}
+      {open && <Overview overview={view.overview} onAccount={setAccount} onView={setView} />}
     </main>
   )
 }

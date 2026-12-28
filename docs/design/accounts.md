@@ -45,7 +45,7 @@ The sheet lists the account, the last successful backup and the number of change
 
 **Admin page (`/admin`, M2-20).** For the owner only, opened by its address: no link in the app leads to it. Its main job is the daily look, "is everything all right?", which takes no tap: requests today with a verdict that names errors first, the database against its free limit, and this month's AI cost. The bars pick another day. Below, the accounts, the one used last first; `--short` marks an account that is nearly full (from `adminConfig.nearLimitShare`), full or paused.
 
-- A row opens a sheet with the three settings: AI, the space limit, and the pause, which asks for a second tap. A change shows at once and goes back, with a line that says so, when the server refuses it. The AI switch says that a change takes up to an hour, because the permission is in the account's token.
+- A row opens a sheet with the three settings: AI, the space limit, and the pause, which asks for a second tap. A change shows at once. Changes go out one at a time in the order of the taps; when the server does not confirm one, the page reads the settings again and says so, since a lost answer does not tell whether the change was made. The AI switch says that a change takes up to an hour, because the permission is in the account's token.
 - Signed out: one card says that the app's own accounts do not work here. The session is kept in `sessionStorage`, so it ends with the page or after an hour.
-- A failed read says that no setting has changed and offers to try again. Nothing is cached, so offline shows the same.
+- A failed read says so and offers to try again. Nothing is cached, so offline shows the same.
 - The page says what it does not show: nobody's meals, weight or workouts.

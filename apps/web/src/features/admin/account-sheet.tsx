@@ -1,6 +1,6 @@
 'use client'
 
-import { type AdminAccount, type AdminChange, adminConfig } from '@gainframe/shared'
+import { type AdminAccount, type AdminChange, adminConfig, toLocalDate } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
@@ -9,7 +9,6 @@ import { Button } from '@/ui/button'
 import { SegmentedControl } from '@/ui/segmented-control'
 import { Sheet } from '@/ui/sheet'
 import { Switch } from '@/ui/switch'
-import { toLocalDate } from '@gainframe/shared'
 
 import { useLastUsed } from './account-list'
 import { formatCost, formatMb, percentOf, spaceOf } from './figures'
@@ -19,12 +18,12 @@ const LIMITS = adminConfig.limitChoicesMb.map(String)
 
 interface Controls {
   account: AdminAccount
-  /** Why the last change is not in force, or null. */
+  /** The server did not confirm the last change; `account` is what it holds now. */
   failed: boolean
   onChange: (change: AdminChange) => void
 }
 
-function AiSwitch({ account, onChange }: Omit<Controls, 'failed'>) {
+function AiSwitch({ account, failed, onChange }: Controls) {
   const t = useTranslations('admin.account')
   const locale = useLocale()
   const [changed, setChanged] = useState(false)
@@ -32,7 +31,8 @@ function AiSwitch({ account, onChange }: Omit<Controls, 'failed'>) {
   const cost = formatCost(ai.costMicroUsd, locale)
   const use = ai.calls === 0 ? t('aiUnused') : t('aiUse', { calls: ai.calls, cost })
   // The permission travels in the account's token, which lasts an hour.
-  const hint = changed ? t(aiAllowed ? 'aiOnSoon' : 'aiOffSoon') : aiAllowed ? use : t('aiOff')
+  const hint =
+    changed && !failed ? t(aiAllowed ? 'aiOnSoon' : 'aiOffSoon') : aiAllowed ? use : t('aiOff')
   return (
     <Switch
       checked={aiAllowed}
@@ -97,7 +97,7 @@ function PauseBackup({ account: { backupPaused }, onChange }: Omit<Controls, 'fa
   )
 }
 
-/** One account's three settings. A change shows at once and goes back if the server refuses it. */
+/** One account's three settings. A change shows at once; without the server's word the settings are read again. */
 export function AccountSheet({
   open,
   asOf,
@@ -122,7 +122,7 @@ export function AccountSheet({
         <p className="text-label text-ink-2">
           {t('joined', { day: joined, used: lastUsed(account) })}
         </p>
-        <AiSwitch account={account} onChange={onChange} />
+        <AiSwitch account={account} failed={failed} onChange={onChange} />
         <SpaceLimit account={account} onChange={onChange} />
         <PauseBackup account={account} onChange={onChange} />
         {failed && (

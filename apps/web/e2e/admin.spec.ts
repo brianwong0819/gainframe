@@ -130,15 +130,18 @@ test('a long email leaves the close button on the screen', async ({ page }) => {
   })
 })
 
-test('a change the server refuses goes back and says so', async ({ page }) => {
+test('a refused change goes back and says so', async ({ page }) => {
   let status = 500
   await takeChanges(page, () => status)
   await openSignedIn(page)
   await page.getByRole('button', { name: /^wei@/ }).click()
   const sheet = page.getByRole('dialog', { name: 'wei@example.com' })
   await sheet.getByRole('switch').click()
-  await expect(sheet.getByRole('alert')).toHaveText('没有改成，设置还是原来的。请再试一次。')
+  await expect(sheet.getByRole('alert')).toHaveText(
+    '服务器没有确认这次改动。上面是现在的设置，不对就再改一次。',
+  )
   await expect(sheet.getByRole('switch')).toBeChecked()
+  await expect(sheet).toContainText('这个月 71 次')
 
   // The session ended meanwhile: the page asks to sign in again.
   status = 401
@@ -148,7 +151,48 @@ test('a change the server refuses goes back and says so', async ({ page }) => {
   await expect(page.getByText('wei@example.com')).toHaveCount(0)
 })
 
-test('a failed read says that nothing changed and tries again', async ({ page }) => {
+test('a change whose answer is lost shows what the server holds', async ({ page }) => {
+  const body = overview()
+  await openSignedIn(page, body)
+  await page.route('**/api/admin/accounts/*', async (route) => {
+    Object.assign(body.accounts[1] ?? {}, { limitMb: 100 })
+    await route.abort()
+  })
+  await page.getByRole('button', { name: /^lin@/ }).click()
+  const sheet = page.getByRole('dialog', { name: 'lin@example.com' })
+  await sheet.getByRole('button', { name: '100 MB' }).click()
+  await expect(sheet.getByRole('alert')).toBeVisible()
+  await expect(sheet).toContainText('3.2 / 100 MB')
+
+  // Another account's sheet has nothing to say about it.
+  await sheet.getByRole('button', { name: '关闭' }).click()
+  await page.getByRole('button', { name: /^wei@/ }).click()
+  const other = page.getByRole('dialog', { name: 'wei@example.com' })
+  await expect(other).toBeVisible()
+  await expect(other.getByRole('alert')).toHaveCount(0)
+})
+
+test('a change made while another is on its way is sent after it', async ({ page }) => {
+  await openSignedIn(page)
+  const sent: unknown[] = []
+  const { promise: held, resolve: answer } = Promise.withResolvers<void>()
+  await page.route('**/api/admin/accounts/*', async (route) => {
+    sent.push(route.request().postDataJSON())
+    await held
+    await route.fulfill({ status: 204 })
+  })
+  await page.getByRole('button', { name: /^lin@/ }).click()
+  const sheet = page.getByRole('dialog', { name: 'lin@example.com' })
+  await sheet.getByRole('switch').click()
+  await sheet.getByRole('button', { name: '200 MB' }).click()
+  await expect(sheet).toContainText('3.2 / 200 MB')
+  expect(sent).toEqual([{ aiAllowed: true }])
+  answer()
+  await expect.poll(() => sent).toEqual([{ aiAllowed: true }, { limitMb: 200 }])
+  await expect(sheet.getByRole('switch')).toBeChecked()
+})
+
+test('a failed read says so and tries again', async ({ page }) => {
   await openSignedIn(page, null)
   await expect(page.getByRole('alert', { name: '现在读不到' })).toBeVisible()
   await page.route('**/api/admin/overview', (route) => route.fulfill({ json: overview() }))

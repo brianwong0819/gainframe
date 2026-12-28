@@ -2429,7 +2429,7 @@
     },
     "unreadable": {
       "heading": "Can't load right now",
-      "text": "The server did not answer. All settings are as they were.",
+      "text": "The server did not answer. Try again in a while.",
       "retry": "Try again"
     },
     "traffic": {
@@ -2484,7 +2484,7 @@
       "pause": "Pause backup",
       "pauseConfirm": "Tap again to pause",
       "resume": "Resume backup",
-      "failed": "Not changed, the setting is as it was. Try again."
+      "failed": "The server did not confirm the change. These are the settings now; change again if needed."
     }
   }
 }
