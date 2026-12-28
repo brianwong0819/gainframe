@@ -86,4 +86,22 @@ test.describe('with Reduce Motion', () => {
     await expect(first).toHaveAttribute('aria-expanded', 'true')
     expect(places(frames, 'top')).toHaveLength(JUMP)
   })
+
+  // It once stood at no height until the next frame: a tap or a test that came
+  // in between met rows that were there but could not be reached (M7-85).
+  test('what opens has its full height as soon as it is there', async ({ page }) => {
+    await loadSample(page)
+    await page.goto('/progress/weight')
+    const button = page.getByRole('button', { name: /^每次称重/ })
+    await expect(button).toBeVisible()
+    const heights = await button.evaluate(async (element: HTMLElement) => {
+      const section = element.closest('section')
+      element.click()
+      while (section?.querySelector('li') === null) await Promise.resolve()
+      const list = section?.querySelector('ul')
+      const clip = list?.parentElement?.parentElement
+      return { list: list?.offsetHeight ?? NaN, clip: clip?.offsetHeight ?? NaN }
+    })
+    expect(heights.clip).toBeGreaterThanOrEqual(heights.list)
+  })
 })

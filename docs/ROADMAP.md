@@ -247,6 +247,9 @@ Verify (all of M7): someone new to the project understands it and tries it succe
 - [x] **M7-84 A toast stands above the tab bar on a short page too** (found while filming M7-70): the toast is part of the page and sticks to its end, so with few meals logged it shows in the middle of the screen.
   Verify: `e2e/log-again.spec.ts` measures the distance to the tab bar and fails on the build before.
   Built 2026-12-29 in PR `m7/84-toast-place`.
+- [x] **M7-85 What opens in place can be reached at once with Reduce Motion** (red main, issue #542): two device tests read the weigh-in list right after the tap, while it was in the page at no height for one frame.
+  Verify: `e2e/unfold.spec.ts` measures the height as the rows arrive and fails on the build before.
+  Built 2026-12-29 in PR `m7/85-wait-unfold`.
 - [x] **M7-48 Small faults in English and in the library** (review, 2026-12-28), one PR:
   - The add-food page cuts names that would fit on two lines: five of 13 in English at 390 px ("Greek yoghurt with oats a…", "Whey protein shake with …"), seven at 360 px, so two shakes or rice dishes can look the same. Let a name take a second line; a row must still keep its height on the first tap (M7-46).
   - On the same page at 360 px the save button reads "Log Breakfast · 2 item…" and hides the protein (STATUS follow-up). Shorten the label where it does not fit.

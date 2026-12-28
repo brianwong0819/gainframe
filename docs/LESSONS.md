@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-156 · 2026-12-29 · motion · A list that opened stood at no height for one frame
+- **What happened:** main failed on two iPhones after days of single flaky runs (issue #542): the rows of the weigh-in list were "covered", or their text was empty. The pull requests passed, because they run two other devices.
+- **Root cause:** with Reduce Motion, `<Unfold>` (M7-70) changed the height without a transition, but still started from zero, so the rows were in the page one frame before they could be reached. A test that read them at once met that frame on a slow machine.
+- **Fix:** PR `m7/85-wait-unfold`: with Reduce Motion the content has its height from the start.
+- **Prevention:** `e2e/unfold.spec.ts` measures the height in the same task as the tap, so it does not depend on the machine's speed.
+- **Status:** guarded
+
 ### L-155 · 2026-12-28 · ci · Frequent merges stopped every deploy
 - **What happened:** pull requests were merged every few minutes for more than an hour (16 commits from 16:30 to 17:41 UTC), and none of them reached prod. Each merge cancelled the CI run of the commit before it.
 - **Root cause:** a run on main takes about 15 minutes and was cancelled by the next push, as on a pull request. The deploy also skipped a commit that was no longer main's tip (L-022), so a run that finished would not have deployed either.
