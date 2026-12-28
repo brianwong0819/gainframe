@@ -66,11 +66,11 @@ test('a plan day done again is compared with its last time, and more reps alone 
   await day.press('Enter')
   await page.getByRole('button', { name: '添加动作' }).click()
   await page.getByRole('searchbox').fill('杠铃卧推')
+  await page.getByRole('dialog').getByRole('button', { name: '加入杠铃卧推', exact: true }).click()
   await page
     .getByRole('dialog')
-    .getByRole('button', { name: /^杠铃卧推/ })
+    .getByRole('button', { name: /^完成 · 加了 1/ })
     .click()
-  await page.getByRole('dialog').getByRole('button', { name: '加入「推」' }).click()
   await expect(page.getByRole('dialog')).toBeHidden()
   // Two sets, so that one of them is not a workout cut short.
   await page.getByRole('button', { name: /^杠铃卧推 3 组/ }).click()
