@@ -197,7 +197,7 @@ Verify (all of M7): someone new to the project understands it and tries it succe
   Verify: an empty workout with one exercise shows the rest after its first set; sets not ticked count nowhere.
 - [ ] **M7-92 Accept the suggested daily target** (usability walk, 2026-12-28): the target sheet opens on 140 g and 2,800 kcal, but stores them only after a change. Someone who agrees closes the sheet and has no target. Offer a button that takes the shown figures while none are stored.
   Verify: on an empty device, open the sheet, tap the button; Today counts down from the target.
-- [ ] **M7-93 A food the search does not find** (usability walk, 2026-12-28): the add-food page says that one can be created, but the button is elsewhere and the form is empty. Offer "New “…”" under the message, as the exercise picker does, with the name filled in.
+- [x] **M7-93 A food the search does not find** (usability walk, 2026-12-28): the add-food page says that one can be created, but the button is elsewhere and the form is empty. Offer "New “…”" under the message, as the exercise picker does, with the name filled in.
   Verify: search a word nothing matches, tap, and only the figures are left to type.
 - [ ] **M7-94 Several exercises into a plan day** (usability walk, 2026-12-28): each exercise takes three taps and reopens the list at the top, so a day of five takes fifteen. Let a row of the list be added in one tap and keep the list open.
   Verify: a day of five exercises takes one tap to open the list and one for each exercise.
