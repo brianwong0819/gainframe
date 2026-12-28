@@ -3,6 +3,8 @@
 import { useRouter } from 'next/navigation'
 import { useCallback } from 'react'
 
+import { keepPlace } from './place'
+
 // Longer than a press takes to spring back (`pop`): a page opens after this
 // many frames even if a control still moves.
 const MAX_FRAMES = 24
@@ -59,6 +61,7 @@ export function useOpenPage(): (href: string) => void {
   const appRouter = useRouter()
   return useCallback(
     (href) => {
+      keepPlace()
       whenAtRest(() => {
         appRouter.push(href)
       })
