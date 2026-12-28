@@ -7,7 +7,7 @@ import { sql } from 'drizzle-orm'
 import { type Context, Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 
-import type { AppEnv } from '../context.ts'
+import { type AppEnv, signedInUser } from '../context.ts'
 import type { Database } from '../db/client.ts'
 import { clientErrorCounts } from '../db/schema.ts'
 import { errorBody } from '../error-body.ts'
@@ -60,8 +60,7 @@ export function clientErrorRoutes(db: Database, now: () => Date = () => new Date
         return c.json(errorBody('invalid_request', 'Invalid error report', c.var.requestId), 400)
       }
       const { errors } = report.data
-      const { userId } = c.var
-      if (userId === undefined) throw new Error('client error route without requireUser')
+      const userId = signedInUser(c)
       const log = c.var.log.child({ source: 'web', userId })
       const before = await countEntries(db, userId, now().toISOString().slice(0, 10), errors.length)
       const left = Math.max(0, CLIENT_ERRORS_PER_DAY - before)

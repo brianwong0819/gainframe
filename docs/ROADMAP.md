@@ -191,8 +191,9 @@ Verify (all of M7): someone new to the project understands it and tries it succe
   Built 2026-12-28 in PR `m7/51-data-rules`: `latestLive`, `latestLiveBy` and `isLive` in `packages/shared/src/domain/live-rows.ts`.
 - [ ] **M7-55 Upgrade steps of the device database apart from its tables**: `schema.ts` holds the table definitions and all upgrade steps, with two import cycles.
   Verify: the upgrade tests pass unchanged.
-- [ ] **M7-52 One gate and one failure answer for AI routes**: the photo, text and lookup routes each repeat the check of the `ai` group and the mapping of a failed call to a response.
+- [x] **M7-52 One gate and one failure answer for AI routes**: the photo, text and lookup routes each repeat the check of the `ai` group and the mapping of a failed call to a response.
   Verify: the integration tests of the three routes and the coach pass unchanged.
+  Built 2026-12-28 in PR `m7/52-ai-routes`: `requireAi` and `aiFailure` in `routes/ai-responses.ts`, `signedInUser` in `context.ts`. `routes/sync.ts` keeps its own copy of the last one until M5-10, which changes that file, is merged.
 - [ ] **M7-53 Layers of the web app, guarded by lint**: `sync` and `pwa` import from `features`, and helpers used by six or more features (dates, exercise names) live inside one of them.
   Verify: a lint rule fails when `db`, `sync`, `ui`, `api`, `auth` or `i18n` imports from `features`.
 - [ ] **M7-54 Shared cards of the exercise pages, and food lists apart from their screen**: `exercise-progress.tsx` and `timed-progress.tsx` repeat about 100 lines, and `manual-entry.tsx` works out its lists between its markup. After the layout changes to these files are merged.
