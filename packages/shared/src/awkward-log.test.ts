@@ -1000,6 +1000,37 @@ describe('eating and body weight', () => {
   })
 
   check(
+    ['weightGoalProgress', 'latestWeightGoal'],
+    'counts down to a goal weight on every day, and never names a month that has passed',
+    () => {
+      const start = weights[0]?.weightKg ?? expect.fail('No weigh-in')
+      const goals = [-3, 1, 5].map((change) => ({ goalKg: start + change, startKg: start }))
+      const kinds = new Set<string>()
+      for (const today of [...days, addDays(TODAY, 30)]) {
+        const known = shared.dailyWeights(awkwardLog(today).weighIns)
+        const averageKg = shared.weightTrend(known).at(-1)?.averageKg
+        for (const goal of goals) {
+          const progress = shared.weightGoalProgress(goal, known, today)
+          if (averageKg === undefined) {
+            expect(progress, today).toBeNull()
+            continue
+          }
+          const leftKg = Math.abs(goal.goalKg - averageKg)
+          if (progress?.kind !== 'left') continue
+          expect(Math.abs(progress.leftKg - leftKg), today).toBeLessThanOrEqual(0.051)
+          kinds.add(progress.arrival.kind)
+          if (progress.arrival.kind !== 'month') continue
+          expect(progress.arrival.month >= `${today.slice(0, 7)}-01`, today).toBe(true)
+          expect(shared.daysBetween(today, progress.arrival.month)).toBeLessThanOrEqual(365)
+          // The weight rises throughout, so only a goal above it gets a month.
+          expect(goal.goalKg, today).toBeGreaterThan(goal.startKg)
+        }
+      }
+      expect(kinds).toEqual(new Set(['fewWeighIns', 'month', 'notCloser', 'overdue']))
+    },
+  )
+
+  check(
     ['farFromAverage'],
     'asks about a mistyped digit on any day, never about a real one',
     () => {

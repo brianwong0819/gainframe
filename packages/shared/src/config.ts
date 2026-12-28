@@ -310,6 +310,11 @@ export const domainConfig = {
     start: { ageYears: 22, heightCm: 170, weightKg: 65 },
     step: { heightCm: 1, weightKg: 0.5 },
   },
+  // When the goal weight is reached (M4-26). The pace is that of the last four
+  // weeks and needs three of them: in a shorter span water and food in the gut
+  // outweigh the tissue gained. `weightRate` also asks for eight weigh-ins.
+  // Past a year the pace has changed long before.
+  weightGoal: { rateDays: 28, rateMinSpanDays: 20, maxDaysAhead: 365 },
   // Energy target calibration (M4-11, "Energy calibration" in
   // docs/design/progress.md). The weight trend is the least-squares slope of the
   // daily weights of the last `days` days, today included; it needs

@@ -169,6 +169,13 @@ export {
   type SiteHistory,
   usualSites,
 } from './domain/body-measurements.ts'
+export {
+  type GoalArrival,
+  latestWeightGoal,
+  weightGoalProgress,
+  type WeightGoalProgress,
+} from './domain/weight-goal.ts'
+export { type WeightGoal, weightGoalSchema } from './schemas/weight-goal.ts'
 export { type GainReading, type GainVerdict, gainVerdict } from './domain/gain-verdict.ts'
 export {
   type FoodCheck,

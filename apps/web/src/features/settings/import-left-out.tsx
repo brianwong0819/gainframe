@@ -25,6 +25,7 @@ const KINDS = {
   factCorrections: 'settings',
   lighterWeeks: 'settings',
   exerciseBars: 'settings',
+  weightGoals: 'settings',
 } as const satisfies Record<SyncedTableName, string>
 
 // The records of a file that cannot be imported, by kind; nothing when all can.

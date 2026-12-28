@@ -28,6 +28,7 @@ import {
   type BodyMeasurement,
   type WeeklySummaryRow,
   type ProgressionSetting,
+  type WeightGoal,
   type WeightStep,
   weightUnitSchema,
   type Workout,
@@ -157,6 +158,7 @@ export class GainframeDb extends Dexie {
   bodyMeasurements!: Table<BodyMeasurement, string>
   lighterWeeks!: Table<LighterWeek, string>
   exerciseBars!: Table<ExerciseBar, string>
+  weightGoals!: Table<WeightGoal, string>
   // Written by the server and only pulled (M5-05).
   plateauAnalyses!: Table<PlateauAnalysisRow, string>
   // Written by the server and only pulled (M5-06).
@@ -398,6 +400,8 @@ export class GainframeDb extends Dexie {
     })
     // M2-13: the rows the server refused, one record per row.
     this.version(34).stores({ refusedRows: '[table+rowId]' })
+    // M4-26: the goal weight.
+    this.version(35).stores({ weightGoals: 'id' })
   }
 }
 

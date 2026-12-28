@@ -311,6 +311,17 @@ export const exerciseBars = pgTable(
   pullIndex('exercise_bars'),
 )
 
+// The goal weight (M4-26), one live row per user in meaning.
+export const weightGoals = pgTable(
+  'weight_goals',
+  {
+    ...syncedColumns,
+    goalKg: doublePrecision('goal_kg').notNull(),
+    startKg: doublePrecision('start_kg').notNull(),
+  },
+  pullIndex('weight_goals'),
+)
+
 // The lighter weeks (M9-10), both days included.
 export const lighterWeeks = pgTable(
   'lighter_weeks',
@@ -490,6 +501,7 @@ export const syncedTables = {
   bodyMeasurements,
   lighterWeeks,
   exerciseBars,
+  weightGoals,
 }
 
 // Every table a pull reads (`pulledRowSchemas` in @gainframe/shared): the
