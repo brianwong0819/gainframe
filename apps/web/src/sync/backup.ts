@@ -10,7 +10,7 @@ import { liveQuery } from 'dexie'
 import { type ApiClient, ApiRequestError, createApiClient, NotSignedInError } from '../api/client'
 import { readAuthConfig } from '../auth/config'
 import { db } from '../db/client'
-import { readBackupState } from '../db/sync'
+import { isAccountStop, readBackupState } from '../db/sync'
 import { sendErrorReports } from '../diagnostics/error-reports'
 import { reportError } from '../diagnostics/report'
 import { release } from '../release'
@@ -40,10 +40,13 @@ export const backup =
         release,
         isOnline: () => navigator.onLine,
         onRejected: (rows) => {
-          // One entry for a full account: every change from then on is refused.
-          const others = rows.filter(({ result }) => result.reason !== 'account_full')
-          const full = rows.length - others.length
-          if (full > 0) reportError('api', `sync push rejected ${String(full)} rows: account_full`)
+          // One entry for a full or paused account: every change from then on is refused.
+          const others = rows.filter(({ result }) => !isAccountStop(result.reason))
+          const stop = rows.map(({ result }) => result.reason).find(isAccountStop)
+          if (stop !== undefined) {
+            const count = String(rows.length - others.length)
+            reportError('api', `sync push rejected ${count} rows: ${stop}`)
+          }
           for (const { table, rowId, result } of others) {
             reportError(
               'api',

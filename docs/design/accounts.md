@@ -28,6 +28,7 @@ Designed ahead of M2 (2026-11-17); the reference is the design canvas at https:/
 | Failed, retrying | cloud with an exclamation mark, `--ink` | "备份没成功": n changes are still on this device; the app retries | Retry now |
 | Refused by the server (M2-13), nothing else waiting | cloud with an exclamation mark, `--ink` | "n 条改动没备份成功": the account did not accept them, they are still on this phone, the app tries again daily and after an update | none |
 | Account full (M2-15) | cloud with an exclamation mark, `--ink`, plus a card that leads Today | "备份空间满了": n changes are only on this phone, nothing is lost, new changes are no longer backed up; export a copy | Go to export |
+| Backup paused by the owner (M2-17) | the same mark and card as a full account | "备份暂停了": the administrator paused it, n changes are only on this phone, nothing is lost; export a copy | Go to export |
 | Needs the user (sign-in expired, app too old for the server) | the same, plus a card that leads Today | "需要重新登录" / "需要更新 App" | Sign in again / Update |
 
 The sheet lists the account, the last successful backup and the number of changes waiting. Offline is ordinary at a gym: it never uses `--short`, never interrupts and has no banner. Only a state that needs the user puts a card on Today, outlined in `--ink`. A failure that has been retried for a day is treated as needing the user. Option B, a status line under Today's date, is drawn on the canvas for comparison; it is always visible and nearly always says the same thing.

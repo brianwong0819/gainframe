@@ -69,14 +69,14 @@ An account holds 50 MB of records by default (`syncConfig.accountMbMax`). The ow
 
 ```sql
 -- What each account uses, largest first. No limit_mb means the default.
-select user_id, round(stored_bytes / 1000000.0, 2) as used_mb, limit_mb
+select user_id, round(stored_bytes / 1000000.0, 2) as used_mb, limit_mb, backup_paused_at
 from sync_state order by stored_bytes desc limit 50;
 
 -- Another limit for one account; 0 stops its backup, null returns to the default.
 update sync_state set limit_mb = 100 where user_id = 'PASTE-USER-ID';
 ```
 
-`user_id` is the user's `sub` in Cognito (User pools, Users), where the email is. Lowering a limit deletes nothing: the account keeps what it holds and takes no more. Do not edit `server_version` or `stored_bytes`, which sync counts on.
+`backup_paused_at` (M2-17) pauses an account whatever its limit: set it to `now()` to pause and to `null` to resume. `user_id` is the user's `sub` in Cognito (User pools, Users), where the email is. Lowering a limit deletes nothing: the account keeps what it holds and takes no more. Do not edit `server_version` or `stored_bytes`, which sync counts on.
 
 ## Cost watch
 

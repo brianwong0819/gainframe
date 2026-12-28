@@ -27,6 +27,7 @@ export function AccountRow() {
     retry: tBackup('retry.title'),
     refused: tBackup('refused.title', { count: backup.pending }),
     full: tBackup('full.title'),
+    paused: tBackup('paused.title'),
     expired: tBackup('expired.title'),
     update: tBackup('update.title'),
   }[backup.state]

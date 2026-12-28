@@ -64,7 +64,7 @@ const report = [
   '',
   `${String(cases.length)} fixed weeks, ${String(runs)} runs per case, model and prompt. ` +
     'A run passes when its reply is valid (after at most one retry, as in production) and ' +
-    'evals/summary/checks.ts finds nothing. Cost uses first-party list prices (evals/prices.ts). ' +
+    'evals/summary/checks.ts finds nothing. Cost uses first-party list prices (src/ai/prices.ts). ' +
     `Output tokens include thinking; one attempt may write ${String(aiConfig.features.weekly.maxTokens)}.`,
   '',
   summaryReport(results, cases),
