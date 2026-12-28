@@ -17,7 +17,7 @@ import { createDatabase, createPool } from '../db/client.ts'
 import { pushSubscriptions } from '../db/schema.ts'
 import { parseDatabaseUrl } from '../env.ts'
 import { createLogger } from '../log.ts'
-import { notifyUser } from '../notifications/subscriptions.ts'
+import { DEVICES_PER_USER, notifyUser, saveSubscription } from '../notifications/subscriptions.ts'
 import type { PushTarget, SendNotification } from '../notifications/web-push.ts'
 
 const log = createLogger({ release: 'test', write: () => undefined })
@@ -213,6 +213,20 @@ describe('/api/notifications', () => {
     expect(sentTo(working)).toHaveLength(1)
     expect((await rowsOf(user)).map((row) => row.endpoint).sort()).toEqual(
       [failing.endpoint, working.endpoint].sort(),
+    )
+  })
+
+  it('keeps the devices registered last, up to a limit', async () => {
+    const user = newUser()
+    const phones = Array.from({ length: DEVICES_PER_USER + 2 }, device)
+    for (const [index, phone] of phones.entries()) {
+      await saveSubscription(db, user, phone, new Date(NOW.getTime() + index * 1000))
+    }
+    expect((await rowsOf(user)).map((row) => row.endpoint).sort()).toEqual(
+      phones
+        .slice(2)
+        .map((phone) => phone.endpoint)
+        .sort(),
     )
   })
 

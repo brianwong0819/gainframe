@@ -2,6 +2,14 @@
 
 How the app protects its users' data, what was checked and when, and the risks accepted on purpose. The rules for writing code are in `CLAUDE.md` ("Security") and `docs/conventions.md`; this file records the review behind them. Update it when a review runs or an accepted risk changes.
 
+## Review of 2026-12-28 (M7-49)
+
+A second reading of the code, after the features built since the first review: every API route and server job, the sync and coach queries, the sign-in flow, the service worker, import and export, the workflows, and the IAM policies in Terraform. No way was found for one user to read or change another's rows. Fixed in the same pull request:
+
+- **The rest alarm kept more than one waiting job.** Setting a rest again with the same end started a second job beside the first, although ADR-0011 says that a user has one. Each request now supersedes the job before it (`apps/api/src/notifications/rest-alarm.ts`).
+- **Another account could sign in over an expired one.** The device kept the first account's records, showed them to the second and would have backed up its unsent changes there. The sign-in page now refuses and names the account the records belong to (`joinAccount` in `apps/web/src/db/auth-session.ts`); signing out empties the device first.
+- **Devices per user had no limit.** Notifications go to the ten devices registered last (`DEVICES_PER_USER`).
+
 ## Review of 2026-12-10 (M7-06)
 
 A code-level review of `apps/api`, `apps/web` and `infra/modules`, plus `pnpm audit`. No vulnerability was found in the application code. Each line names what was checked and where it lives.

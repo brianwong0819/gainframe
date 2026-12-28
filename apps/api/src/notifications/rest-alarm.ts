@@ -1,5 +1,5 @@
 import type { RestAlarmRequest } from '@gainframe/shared'
-import { and, eq } from 'drizzle-orm'
+import { and, eq, sql } from 'drizzle-orm'
 import { z } from 'zod'
 
 import type { Database } from '../db/client.ts'
@@ -30,10 +30,14 @@ export const restAlarmConfig = {
   path: '/workout/session',
 }
 
+// `setAt` is the row's `updatedAt` as this job's request wrote it: every
+// request gives the row a new one, so only the latest request's job waits on,
+// also when the end is the same as before.
 export const restAlarmJobSchema = z.strictObject({
   job: z.literal('rest-alarm'),
   userId: z.string().min(1),
   endsAt: z.iso.datetime(),
+  setAt: z.iso.datetime(),
 })
 export type RestAlarmJob = z.infer<typeof restAlarmJobSchema>
 
@@ -75,11 +79,21 @@ export async function setRestAlarm(
   }
   const endsAt = new Date(request.endsAt).toISOString()
   const values = { endsAt, title: request.title, body: request.body, updatedAt: now.toISOString() }
-  await db
+  const [row] = await db
     .insert(restAlarms)
     .values({ userId, ...values })
-    .onConflictDoUpdate({ target: restAlarms.userId, set: values })
-  await start({ job: 'rest-alarm', userId, endsAt })
+    .onConflictDoUpdate({
+      target: restAlarms.userId,
+      set: {
+        ...values,
+        // Later than the stored one even within a millisecond or across two
+        // servers' clocks, so it always supersedes the job before.
+        updatedAt: sql`greatest(excluded.updated_at, ${restAlarms.updatedAt} + interval '1 millisecond')`,
+      },
+    })
+    .returning({ setAt: restAlarms.updatedAt })
+  if (row === undefined) throw new Error('rest alarm upsert returned no row')
+  await start({ job: 'rest-alarm', userId, endsAt, setAt: row.setAt })
   return 'started'
 }
 
@@ -103,7 +117,8 @@ const wait = (ms: number) =>
 
 /**
  * Waits for the rest's end and pushes the alert, unless the user's row stops
- * holding this end first (the rest moved, ended or was cleared). The row is
+ * being the one this job was started for (the rest moved, ended, was cleared
+ * or was sent again, which starts a job of its own). The row is
  * deleted when the alert goes out, so a repeated invocation sends nothing.
  */
 export async function runRestAlarm(
@@ -111,7 +126,11 @@ export async function runRestAlarm(
   job: RestAlarmJob,
 ): Promise<RestAlarmOutcome> {
   const endsAtMs = Date.parse(job.endsAt)
-  const current = and(eq(restAlarms.userId, job.userId), eq(restAlarms.endsAt, job.endsAt))
+  const current = and(
+    eq(restAlarms.userId, job.userId),
+    eq(restAlarms.endsAt, job.endsAt),
+    eq(restAlarms.updatedAt, job.setAt),
+  )
   for (;;) {
     const [row] = await db.select().from(restAlarms).where(current)
     if (row === undefined) return 'superseded'

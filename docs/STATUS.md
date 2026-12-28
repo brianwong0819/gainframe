@@ -14,6 +14,7 @@ What each task built is in its PR and ROADMAP entry; how it works is in `docs/ar
 - **Built, waiting for bw to tick:** M1-13 field week (ended 2026-11-22 by bw's choice; its open checks are in `docs/checks.md`), M3-03, M3-05, M3-06, M3-08, M3-10, M6-03, M6-04, M7-06, M8-03.
 - **Not started:** M3-09 (photos, bw). The README's second version (M7-03) has its eval results and production figures (M7-43); usage figures and photo accuracy wait on M3-09 and real use.
 
+- **Second security review (M7-49)**, 2026-12-28: findings and fixes in [security.md](security.md). The Strix scan is still open.
 - **Review of 2026-12-28 after M7-46**: in [archive/retros.md](archive/retros.md), with what it did not cover. TypeScript 7 is still held (see below).
 
 ## Blocked on bw

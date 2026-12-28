@@ -6,16 +6,21 @@ import {
   type NotificationMessage,
   type NotificationSubscription,
 } from '@gainframe/shared'
-import { and, eq } from 'drizzle-orm'
+import { and, desc, eq, inArray } from 'drizzle-orm'
 
 import type { Database } from '../db/client.ts'
 import { pushSubscriptions } from '../db/schema.ts'
 import { errorFields, type Logger } from '../log.ts'
 import type { PushOptions, SendNotification } from './web-push.ts'
 
+// Far more devices than one person uses. Every notification is sent to each of
+// them, so without a limit one account could make each send as large as it likes.
+export const DEVICES_PER_USER = 10
+
 /**
  * Stores the device's subscription for the user. The endpoint identifies the
- * device, so a device signed in to another account moves to this user.
+ * device, so a device signed in to another account moves to this user. Past
+ * `DEVICES_PER_USER`, the ones registered longest ago are dropped.
  */
 export async function saveSubscription(
   db: Database,
@@ -35,6 +40,19 @@ export async function saveSubscription(
     .insert(pushSubscriptions)
     .values({ endpoint: subscription.endpoint, createdAt: values.updatedAt, ...values })
     .onConflictDoUpdate({ target: pushSubscriptions.endpoint, set: values })
+  await db
+    .delete(pushSubscriptions)
+    .where(
+      inArray(
+        pushSubscriptions.endpoint,
+        db
+          .select({ endpoint: pushSubscriptions.endpoint })
+          .from(pushSubscriptions)
+          .where(eq(pushSubscriptions.userId, userId))
+          .orderBy(desc(pushSubscriptions.updatedAt), desc(pushSubscriptions.createdAt))
+          .offset(DEVICES_PER_USER),
+      ),
+    )
 }
 
 /** Removes the user's subscription for one device; another user's is left alone. */

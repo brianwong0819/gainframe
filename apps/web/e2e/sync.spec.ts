@@ -191,6 +191,33 @@ test('a refused weigh-in stays named until a later backup takes it', async ({ br
   expect(await serverTables(user)).toContain('bodyMetrics')
 })
 
+// ROADMAP M7-49: a device whose session expired keeps its account's records, so
+// another account cannot take them over. Cognito's token endpoint is out of
+// reach here (the CSP allows its own domain only), so the other account's
+// sign-in arrives as the session the page keeps across its reload.
+test('another account cannot sign in over an expired one', async ({ browser }, info) => {
+  const page = await device(browser, info, `e2e-${randomUUID()}`)
+  const session = {
+    accessToken: 'access',
+    accessExpiresAt: '2026-01-01T00:00:00.000Z',
+    refreshToken: 'refresh',
+    method: 'email',
+  }
+  const owner = { ...session, userId: 'e2e-owner', email: 'owner@example.com', expired: true }
+  const other = { ...session, userId: 'e2e-other', email: 'other@example.com', expired: false }
+  await put(page, { settings: [{ key: 'authSession', value: JSON.stringify(owner) }] })
+  await page.evaluate((finished) => {
+    const stash = { session: finished, savedAt: Date.now(), reloadedAt: null }
+    localStorage.setItem('gainframe.sign-in.finished', JSON.stringify(stash))
+  }, other)
+  await page.goto(`${origin}/settings/sign-in`)
+
+  await expect(page.locator('main').getByRole('alert')).toContainText('owner@example.com')
+  await expect(page.getByRole('button', { name: '用邮箱继续' })).toBeEnabled()
+  await page.goto(`${origin}/settings/account`)
+  await expect(page.getByText('owner@example.com')).toBeVisible()
+})
+
 test('a failed text estimate offers one way to send it again', async ({ browser }, info) => {
   const page = await device(browser, info, `e2e-${randomUUID()}`)
   await page.route('**/api/food/estimate-text', (route) => route.fulfill({ status: 500 }))
