@@ -92,6 +92,7 @@ In CSS the presets are used through four names in `globals.css`, so a component 
 
 Rules:
 - Animate only `transform` and `opacity` (60 fps on iPhone). The exceptions are ring/line drawing via `stroke-dashoffset`, a small control's colours (`fade-colors`), the height of what opens in place (`<Unfold>`), the width of a digit's place that comes or goes and the width of the protein bar's segments.
+- A picture that changes as a whole in the same place, such as a chart over another range, does it with `<CrossFade>` (`src/ui/cross-fade.tsx`, M7-72): the new one fades in over the old one, so the place is never empty. The card around it is not given a new `key`; its number rolls.
 - What opens, arrives or leaves in the middle of a page does it with `<Unfold>`, or `<UnfoldRows>` and `<UnfoldRow>` for the rows of a list (`src/ui/unfold.tsx`, M7-70): its height follows `std` and it fades, so what stands below glides. Before, it jumped by the row's height in one frame. A transform cannot do this: the rows below would slide over what they uncover, and dark groups are translucent. What is there when the page opens never unfolds (`e2e/unfold.spec.ts`).
 - Every tap that changes something on the page shows the change with one of the names above. Lint rejects durations, easings and spring numbers outside `motion.ts` and Tailwind's `transition`, `duration-*` and `ease-*` classes; `motion.test.ts` checks the stylesheet.
 - Feedback stays on the element that changed, at its own place and size (L-131).

@@ -80,3 +80,35 @@ test('digits glide to their place when decimals go', async ({ page }) => {
   await expect(weight).toHaveValue('50')
   expect(places(frames, 'left').length).toBeGreaterThan(2)
 })
+
+// The old chart left at once and the new one faded in from nothing (M7-72).
+test('a chart over another range fades in over the one before it', async ({ page }) => {
+  await page.goto('/progress/weight')
+  const chart = page.getByRole('main').locator('section svg[role="img"]').first()
+  await expect(chart).toBeVisible()
+  const year = page.getByRole('main').getByRole('group').first().getByRole('button').last()
+
+  const inks = page.evaluate(
+    () =>
+      new Promise<number[]>((resolve) => {
+        const seen: number[] = []
+        const until = performance.now() + 700
+        const look = () => {
+          let ink = 0
+          for (const svg of document.querySelectorAll('main section svg[role="img"]')) {
+            let opacity = 1
+            for (let at: Element | null = svg; at !== null; at = at.parentElement)
+              opacity *= Number(getComputedStyle(at).opacity)
+            ink += opacity
+          }
+          seen.push(ink)
+          if (performance.now() < until) requestAnimationFrame(look)
+          else resolve(seen)
+        }
+        look()
+      }),
+  )
+  await year.click()
+  expect(Math.min(...(await inks))).toBeGreaterThan(0.8)
+  await expect(chart).toHaveCount(1)
+})
