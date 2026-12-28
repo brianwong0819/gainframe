@@ -21,19 +21,43 @@ interface SyncedRow {
   updatedAt: string
 }
 
-// One row to push, with the highest outbox `seq` read for it: entries up to that
-// seq are settled by the push, later ones are changes made while it was sent.
+// One row to push, with the outbox entries read for it: the push settles those,
+// and any later one is a change made while it was sent.
 export interface PushEntry {
   table: SyncedTableName
   rowId: string
-  maxSeq: number
-  row: Record<string, unknown>
+  seqs: number[]
+  row: SyncedRow & Record<string, unknown>
 }
 
 const keyOf = (table: string, rowId: string) => `${table} ${rowId}`
 
 function syncedTable(db: GainframeDb, table: PulledTableName) {
   return db.table<SyncedRow & Record<string, unknown>, string>(table)
+}
+
+// The stored rows of several tables by `keyOf`, each table read in one request:
+// a first backup or download moves thousands of rows, and one request a row
+// made it several times slower (M7-50).
+async function readRows(
+  db: GainframeDb,
+  wanted: readonly { table: PulledTableName; rowId: string }[],
+) {
+  const rows = new Map<string, SyncedRow & Record<string, unknown>>()
+  for (const [table, entries] of Map.groupBy(wanted, (entry) => entry.table)) {
+    const found = await syncedTable(db, table).bulkGet(entries.map(({ rowId }) => rowId))
+    for (const row of found) if (row !== undefined) rows.set(keyOf(table, row.id), row)
+  }
+  return rows
+}
+
+async function writeRows(
+  db: GainframeDb,
+  changed: readonly { table: PulledTableName; row: SyncedRow & Record<string, unknown> }[],
+) {
+  for (const [table, entries] of Map.groupBy(changed, (entry) => entry.table)) {
+    await syncedTable(db, table).bulkPut(entries.map(({ row }) => row))
+  }
 }
 
 const syncedTables = (db: GainframeDb) =>
@@ -92,35 +116,44 @@ async function requeueWhere(db: GainframeDb, due: (row: RefusedRow) => boolean) 
 }
 
 // The next rows to push, in the order they were first changed, each once with
-// its current values. Entries whose row no longer exists are dropped.
+// its current values. Entries whose row no longer exists are dropped. The outbox
+// is read a part at a time, since a first backup queues the whole log and every
+// batch would read all of it again (M7-50); a row changed again behind the part
+// read is sent once more with a later batch, which the server ignores.
 export async function readPushBatch(db: GainframeDb, max: number): Promise<PushEntry[]> {
   return db.transaction('rw', [db.outbox, ...syncedTables(db)], async () => {
-    const rows = new Map<string, Omit<PushEntry, 'row'>>()
-    await db.outbox.orderBy('seq').each((entry) => {
-      const key = keyOf(entry.table, entry.rowId)
-      const known = rows.get(key)
-      if (known !== undefined) known.maxSeq = entry.seq
-      else rows.set(key, { table: entry.table, rowId: entry.rowId, maxSeq: entry.seq })
-    })
     const batch: PushEntry[] = []
-    const missing: Omit<PushEntry, 'row'>[] = []
-    for (const entry of rows.values()) {
-      if (batch.length === max) break
-      const row = await syncedTable(db, entry.table).get(entry.rowId)
-      if (row === undefined) missing.push(entry)
-      else batch.push({ ...entry, row })
+    const missing: number[] = []
+    let readTo = 0
+    while (batch.length < max) {
+      const part = await db.outbox
+        .where('seq')
+        .above(readTo)
+        .limit(syncConfig.outboxReadMax)
+        .toArray()
+      const last = part.at(-1)
+      if (last === undefined) break
+      readTo = last.seq
+      const rows = await readRows(db, part)
+      const inBatch = new Map(batch.map((entry) => [keyOf(entry.table, entry.rowId), entry]))
+      for (const { seq, table, rowId } of part) {
+        const key = keyOf(table, rowId)
+        const row = rows.get(key)
+        const known = inBatch.get(key)
+        if (row === undefined) {
+          missing.push(seq)
+        } else if (known !== undefined) {
+          known.seqs.push(seq)
+        } else if (batch.length < max) {
+          const entry = { table, rowId, seqs: [seq], row }
+          batch.push(entry)
+          inBatch.set(key, entry)
+        }
+      }
     }
-    await removeEntries(db, missing)
+    await db.outbox.bulkDelete(missing)
     return batch
   })
-}
-
-async function removeEntries(db: GainframeDb, settled: Omit<PushEntry, 'row'>[]) {
-  if (settled.length === 0) return 0
-  const upTo = new Map(settled.map((entry) => [keyOf(entry.table, entry.rowId), entry.maxSeq]))
-  return db.outbox
-    .filter((entry) => entry.seq <= (upTo.get(keyOf(entry.table, entry.rowId)) ?? -1))
-    .delete()
 }
 
 // A row the server refused for good, with its reason for the error log.
@@ -168,11 +201,14 @@ export async function settlePush(
   })
   const tables = [db.outbox, db.refusedRows, ...syncedTables(db)]
   const removed = await db.transaction('rw', tables, async () => {
-    for (const entry of held) {
-      const table = syncedTable(db, entry.table)
-      const row = await table.get(entry.rowId)
-      if (row?.userId === null) await table.put({ ...row, userId })
-    }
+    const rows = await readRows(db, held)
+    await writeRows(
+      db,
+      held.flatMap(({ table, rowId }) => {
+        const row = rows.get(keyOf(table, rowId))
+        return row?.userId === null ? [{ table, row: { ...row, userId } }] : []
+      }),
+    )
     await db.refusedRows.bulkDelete(held.map(({ table, rowId }) => [table, rowId]))
     if (held.some((entry) => entry.table === 'exercises')) {
       await requeueWhere(db, (row) => row.reason === 'unknown_exercise')
@@ -183,7 +219,9 @@ export async function settlePush(
       const { reason } = result
       await db.refusedRows.put({ table, rowId, reason, release, refusedAt: at.toISOString() })
     }
-    return removeEntries(db, settled)
+    const seqs = settled.flatMap((entry) => entry.seqs)
+    await db.outbox.bulkDelete(seqs)
+    return seqs.length
   })
   return { removed, rejected }
 }
@@ -227,22 +265,30 @@ export async function applyPulledPage(
       throw new Error('pulled page for an account no longer signed in')
     }
     const invalid: PulledRow[] = []
-    for (const pulled of rows) {
+    const readable = rows.flatMap((pulled) => {
       const parsed = pulledRowSchemas[pulled.table].safeParse(pulled.row)
-      if (!parsed.success) {
-        invalid.push(pulled)
-        continue
-      }
-      const table = syncedTable(db, pulled.table)
-      const local = await table.get(parsed.data.id)
-      const { id, updatedAt } = parsed.data
-      const pulledAt = Date.parse(updatedAt)
-      const localAt = local === undefined ? -Infinity : Date.parse(local.updatedAt)
-      if (pulledAt > localAt) await table.put(parsed.data)
-      if (pulledAt >= localAt) {
-        await db.refusedRows.where({ table: pulled.table, rowId: id }).delete()
-      }
+      if (parsed.success) return [{ table: pulled.table, rowId: parsed.data.id, row: parsed.data }]
+      invalid.push(pulled)
+      return []
+    })
+    const stored = await readRows(db, readable)
+    // How far the pulled version is ahead of the stored one.
+    const aheadMs = ({ table, rowId, row }: (typeof readable)[number]) => {
+      const local = stored.get(keyOf(table, rowId))
+      return local === undefined
+        ? Infinity
+        : Date.parse(row.updatedAt) - Date.parse(local.updatedAt)
     }
+    await writeRows(
+      db,
+      readable.filter((pulled) => aheadMs(pulled) > 0),
+    )
+    const current = new Set(
+      readable
+        .filter((pulled) => aheadMs(pulled) >= 0)
+        .map(({ table, rowId }) => keyOf(table, rowId)),
+    )
+    await db.refusedRows.filter(({ table, rowId }) => current.has(keyOf(table, rowId))).delete()
     await db.settings.put({ key: 'syncCursor', value: JSON.stringify({ userId, cursor }) })
     return invalid
   })
