@@ -8,9 +8,12 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request cancels the run before it. On main the running
+# one finishes, so that its commit deploys, and only the newest commit waits:
+# merges closer together than a run would otherwise stop every deploy (L-155).
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:

@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-155 · 2026-12-28 · ci · Frequent merges stopped every deploy
+- **What happened:** pull requests were merged every few minutes for more than an hour (16 commits from 16:30 to 17:41 UTC), and none of them reached prod. Each merge cancelled the CI run of the commit before it.
+- **Root cause:** a run on main takes about 15 minutes and was cancelled by the next push, as on a pull request. The deploy also skipped a commit that was no longer main's tip (L-022), so a run that finished would not have deployed either.
+- **Fix:** PR `m7/57-finish-main-runs`: on main a running CI finishes and the newest commit waits. A commit deploys unless a newer one has passed CI.
+- **Prevention:** both rules are in the workflows.
+- **Status:** guarded
+
 ### L-153 · 2026-12-28 · ui · Two-column pages lost their width on laptops
 - **What happened:** a layout review at 1440 px found Today, Progress and Food at 640 px instead of 1040, with columns narrower than a phone's.
 - **Root cause:** the width hung on `main:has(> .wide-columns)`. When `SettleGate` was put around the columns (M7-35, M7-38) they were no longer direct children, and the rule matched nothing. The test only checked that a page is not wider than 1040 px.
