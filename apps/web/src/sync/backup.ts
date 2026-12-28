@@ -41,7 +41,11 @@ export const backup =
         release,
         isOnline: () => navigator.onLine,
         onRejected: (rows) => {
-          for (const { table, rowId, result } of rows) {
+          // One entry for a full account: every change from then on is refused.
+          const others = rows.filter(({ result }) => result.reason !== 'account_full')
+          const full = rows.length - others.length
+          if (full > 0) reportError('api', `sync push rejected ${String(full)} rows: account_full`)
+          for (const { table, rowId, result } of others) {
             reportError(
               'api',
               `sync push rejected ${table} ${rowId}: ${result.reason} ${result.issues.join(', ')}`,

@@ -191,6 +191,26 @@ test('a refused weigh-in stays named until a later backup takes it', async ({ br
   expect(await serverTables(user)).toContain('bodyMetrics')
 })
 
+// ROADMAP M2-15: an account with no room keeps the changes on the phone, and Today
+// says so and leads to the export.
+test('a full account says so on Today and keeps the records on the phone', async ({
+  browser,
+}, info) => {
+  const page = await device(browser, info, `e2e-${randomUUID()}`)
+  const refuse = { status: 'rejected', reason: 'account_full', issues: ['id'] }
+  await page.route('**/api/sync/push', async (route) => {
+    const { rows } = pushRequestSchema.parse(route.request().postDataJSON())
+    await route.fulfill({ json: { results: rows.map(() => refuse) } })
+  })
+  await weigh(page, '加 0.1 公斤')
+  await expect(page.locator('[data-backup-state="full"]')).toBeVisible()
+  await expect(page.getByText('备份空间满了')).toBeVisible()
+  await expect(weightCard(page)).toContainText('65.1kg')
+  await page.getByRole('link', { name: '去导出' }).click()
+  await expect(page).toHaveURL(/\/settings\/data/)
+  await expect(page.getByTestId('backup-hint')).toContainText(/还有 \d+ 条改动没备份/)
+})
+
 // ROADMAP M7-49: a device whose session expired keeps its account's records, so
 // another account cannot take them over. Cognito's token endpoint is out of
 // reach here (the CSP allows its own domain only), so the other account's

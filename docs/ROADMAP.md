@@ -46,6 +46,10 @@ Done when: a full week of training is logged only in Gainframe, at ≤ 5 seconds
 
 Finished tasks (14): [archive/roadmap.md](archive/roadmap.md).
 
+- [x] **M2-15 A size for each account** (review, 2026-12-29; inserted into the review bw asked for on 2026-12-28): the database is shared by every account, so each one gets a fixed share that a normal log does not reach in many years. A full account keeps its records on the phone and the user is told what to do.
+  Verify: integration tests compare the counted size with the size of the rows through edits, deletes and replays, and show that a full account takes no change while another account does; an e2e test reaches the export from the card on Today; screenshots at 390×844, light and dark.
+  Built 2026-12-29 in PR `m2/15-account-allowance`: 50 MB (`syncConfig.accountBytesMax`), counted in `sync_state.stored_bytes`; migration 0029 counts what each account already holds.
+
 ## M3 Food logging + AI vision (weeks 8–10)
 
 Finished tasks (11): [archive/roadmap.md](archive/roadmap.md).

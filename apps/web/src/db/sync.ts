@@ -80,7 +80,8 @@ function countPending(entries: OutboxEntry[], refusedRows: RefusedRow[]) {
 
 // Everything the backup status reads, for one live query: the reads start
 // together, so Dexie observes all of them (L-026). `queued` counts outbox
-// entries, which grows with every write; the rest is `countPending`.
+// entries, which grows with every write; `accountFull` is whether the account had
+// no room for some row; the rest is `countPending`.
 export async function readBackupState(db: GainframeDb) {
   const [session, entries, refused, lastSync] = await Promise.all([
     db.settings.get('authSession'),
@@ -90,6 +91,7 @@ export async function readBackupState(db: GainframeDb) {
   ])
   return {
     session: parseSession(session),
+    accountFull: refused.some((row) => row.reason === 'account_full'),
     queued: entries.length,
     ...countPending(entries, refused),
     lastSyncAt: lastSync?.value ?? null,
