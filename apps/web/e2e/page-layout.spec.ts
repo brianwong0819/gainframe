@@ -122,6 +122,18 @@ function faults(page: Page): Promise<string[]> {
       }
     }
 
+    // Buttons over each other, one of them for each way on, stand 8 px apart.
+    const LARGE = '.rounded-full.px-16.font-semibold.text-body'
+    for (const button of scope.querySelectorAll(LARGE)) {
+      let next = button.nextElementSibling
+      while (next !== null && !drawn(next)) next = next.nextElementSibling
+      if (!drawn(button) || next?.matches(LARGE) !== true) continue
+      const gap = Math.round(
+        next.getBoundingClientRect().top - button.getBoundingClientRect().bottom,
+      )
+      if (gap >= 0 && gap !== 8) found.add(`${String(gap)} px under button "${nameOf(button)}"`)
+    }
+
     // The first line of a sheet's title is level with its close button.
     const title = sheet?.querySelector('.sheet-header h2')
     const close = sheet?.querySelector('.sheet-header button')?.getBoundingClientRect()
@@ -200,6 +212,35 @@ test('every page keeps the rules for headings, gaps and tap targets', async ({ p
     if (here.length > 0) broken[name] = here
   }
   expect(broken).toEqual({})
+})
+
+test('a page with nothing to show yet says so in a card', async ({ page }) => {
+  await trackReads(page)
+  const bare: Record<string, string[]> = {}
+  for (const path of [
+    '/workout/history',
+    '/workout/plans',
+    '/progress/volume',
+    '/progress/journey',
+    '/progress/reports',
+    '/progress/protein',
+  ]) {
+    await page.goto(path)
+    await dataLoaded(page)
+    await expect(page.locator('main p').first()).toBeVisible()
+    const found = [
+      ...(await faults(page)),
+      ...(await page
+        .locator('main p')
+        .evaluateAll((lines) =>
+          lines
+            .filter((line) => line.closest('.rounded-group, header') === null)
+            .map((line) => `not in a card: ${line.textContent}`),
+        )),
+    ]
+    if (found.length > 0) bare[path] = found
+  }
+  expect(bare).toEqual({})
 })
 
 test('the workout in progress and the sheets keep them too', async ({ page }) => {

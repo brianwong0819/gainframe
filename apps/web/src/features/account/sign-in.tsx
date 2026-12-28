@@ -248,7 +248,7 @@ export function SignIn() {
         <p className="text-body text-ink">{stakeText(t, counts)}</p>
         <p className="text-label text-ink-2">{t('benefit')}</p>
       </section>
-      <section className="flex flex-col gap-12">
+      <section className="flex flex-col gap-8">
         <Button
           kind="main"
           onClick={() => {

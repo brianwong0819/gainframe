@@ -285,28 +285,30 @@ export function TargetCalculator({
           })}
         </p>
       </section>
-      <Button
-        kind="main"
-        onClick={() => {
-          onApply(answers, {
-            proteinG: estimate.proteinG,
-            proteinGPerKg: estimate.proteinGPerKg,
-            kcal,
-          })
-        }}
-      >
-        {t('apply')}
-      </Button>
-      {onSaveDetails !== null && (
+      <div className="flex flex-col gap-8">
         <Button
-          kind="second"
+          kind="main"
           onClick={() => {
-            onSaveDetails(answers)
+            onApply(answers, {
+              proteinG: estimate.proteinG,
+              proteinGPerKg: estimate.proteinGPerKg,
+              kcal,
+            })
           }}
         >
-          {t('saveDetails')}
+          {t('apply')}
         </Button>
-      )}
+        {onSaveDetails !== null && (
+          <Button
+            kind="second"
+            onClick={() => {
+              onSaveDetails(answers)
+            }}
+          >
+            {t('saveDetails')}
+          </Button>
+        )}
+      </div>
     </div>
   )
 }
