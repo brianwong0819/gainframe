@@ -144,3 +144,16 @@ M2 and M3 had no retro of their own (both still wait on bw's device checks), so 
 - **Reliability:** the latest run and deploy on `main` succeeded; one flaky test is open (issue #485) and goes with M7-41.
 - **Plan check:** four tasks. The other follow-ups stay, each waiting for bw's use, a paid eval run or the next change to its screen.
 - **Rules changed:** none. **Cost:** none added.
+
+### Review after M7-44 (the batch M7-41 to M7-44) · 2026-12-28
+- **Scope:** a small review on purpose, a day after the last one. It opened ten to eleven pages as people whom earlier reviews had not tried, made from the sample: 2, 5 and 12 days in, the last record 21 to 24 days ago, training only, and food only. It also turned the clock to January 2027 and measured the scroll place on the way back (Chromium at 390×844, in Chinese).
+- **Not covered:** a real iPhone, WebKit or VoiceOver, new AI answers, English, dark mode, sheets, and the server code, which the batch changed only in the report's figures.
+- **Back after a break:** the weight verdict counts from the last weigh-in, so it still speaks of now weeks later (M4-25). Training handles the same break well: the first workout back starts lighter and says why.
+- **First two weeks:** sound but for two lines that claim more data than there is (M7-46). Training only and food only: every card says what is missing and how to add it.
+- **Going back:** the follow-up of M7-41 is worth a task. It named Today, but Progress is the page where it costs something (M7-45).
+- **Missing:** a goal weight. Neither the app nor the plan had one, although it is what the app's user is after (M4-26).
+- **New year:** weeks, months and headings are right across it. Days carry no year, which matters only after twelve months (follow-up in STATUS).
+- **Reliability:** the last four runs and deploys on `main` succeeded, no flaky-test issue and no pull request is open.
+- **Dependencies:** `pnpm audit --prod` finds nothing. `pnpm outdated -r` lists patch and minor releases only, besides TypeScript 7 and `@types/node`, both held as before.
+- **Plan check:** four tasks. The other follow-ups stay, each waiting for bw's use, a paid eval run or the next change to its screen.
+- **Rules changed:** `/retro` walks the app as these people, not only on the full sample and the empty app. **Cost:** none added.

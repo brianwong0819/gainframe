@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M9 is built, M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** none. M7-43, the last of the four in "Next batch" of [ROADMAP.md](ROADMAP.md), is done; the next batch is not planned yet. bw's own checks ([checks.md](checks.md)) can be done at any time.
-- **Last updated:** 2026-12-27 (M7-43)
+- **Current task:** M7-45, the first of the four in "Next batch" of [ROADMAP.md](ROADMAP.md): M7-45, M4-25, M4-26, M7-46. None waits on bw; bw's own checks ([checks.md](checks.md)) can be done at any time.
+- **Last updated:** 2026-12-28 (review after M7-44)
 
 ## Now
 
@@ -14,7 +14,7 @@ What each task built is in its PR and ROADMAP entry; how it works is in `docs/ar
 - **Built, waiting for bw to tick:** M1-13 field week (ended 2026-11-22 by bw's choice; its open checks are in `docs/checks.md`), M3-03, M3-05, M3-06, M3-08, M3-10, M6-03, M6-04, M7-06, M8-03.
 - **Not started:** M3-09 (photos, bw), M7-08 (needs M3-09). The README's second version (M7-03) has its eval results and production figures (M7-43); usage figures and photo accuracy wait on M3-09 and real use.
 
-- **Review of 2026-12-27 after M7-40**: in [archive/retros.md](archive/retros.md), with what it did not cover. TypeScript 7 is still held (see below).
+- **Review of 2026-12-28 after M7-44**: in [archive/retros.md](archive/retros.md), with what it did not cover. TypeScript 7 is still held (see below).
 
 ## Blocked on bw
 
@@ -24,8 +24,8 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 
 - M7-07 is open only for pictures of the Terraform plan comment and a deploy run; the README links both (M7-43). Take them where `github.githubassets.com` is reachable, or close the task with the links.
 - `past-additions.spec.ts:39` failed once on the iPhone SE in a cancelled run (PR #493), without an error text. Nothing in its steps moves at a sixth of the speed in Chromium (M7-44). If it comes back, start from the error in that run.
-- On a 360 px wide phone, the first tap on a food's plus on the add-food page wraps the line with its figures, because the minus and the count take room: the row grows by 9 px and those below move (M7-42, measured on the Galaxy S24 test device; the row is older). Keep room for them, or shorten the line, with the next change to that row.
-- Going back to a tab opens it at its top, also when it was left further down (Today at 250 px, measured in Chromium, before and after M7-41). History keeps its place (M1-20); do the same for the tabs if bw notices it.
+- Days are written without a year ("从 11月26日，第一次训练", every weigh-in, the report's weeks inside a month heading). That is clear until a log is older than twelve months, from November 2027 for bw; add the year to days of an earlier year before then.
+- The repository's About panel on GitHub is empty: no description, website or topics, so a visitor who arrives there sees no link to the demo. It is a setting of bw's repository, not a file.
 - The steps for adding the app to the home screen (M7-40) quote the buttons of iOS 27, iOS 26 and Chrome as documented in December 2026. Check them against Apple's and Google's guides (linked in `docs/design/device.md`) with each autumn's iOS release.
 - The report on the week after a lighter one (M5-09) still compares its sets with the lighter week, so a return to normal reads as a rise. Leave the comparison out, or name the lighter week, with the next weekly prompt version that runs `pnpm eval:summary`.
 - Weekly reports and plateau analyses that were cut off before L-139 was fixed stay without text: a stored week or plateau is not written again. Decide on writing them again only if bw misses them.
