@@ -1,6 +1,7 @@
 // Push (ADR-0003): each row is upserted by `id` when its `updatedAt` is later
 // than the stored one (last writer wins), and ignored otherwise, so a replayed
-// batch changes nothing. Applied rows take the user's next `server_version`.
+// batch changes nothing. Applied rows take the user's next `server_version`. An
+// account that holds `syncConfig.accountBytesMax` takes no more changes.
 import {
   BUILT_IN_EXERCISES,
   type PushRequest,
@@ -56,13 +57,26 @@ function checkRow(
 
 const rowKey = (table: SyncedTableName, id: string) => `${table}/${id}`
 
+interface StoredRow {
+  userId: string
+  updatedAt: string
+  bytes: number
+}
+
+// `bytes` is read from the stored row, before and after a write alike: the size
+// `returning` reports is taken before Postgres compresses a long value.
 async function storedRows(tx: Transaction, candidates: Candidate[]) {
-  const stored = new Map<string, { userId: string; updatedAt: string }>()
+  const stored = new Map<string, StoredRow>()
   for (const table of new Set(candidates.map((candidate) => candidate.table))) {
     const columns = syncedTables[table]
     const ids = candidates.filter((c) => c.table === table).map((c) => c.row.id)
     const rows = await tx
-      .select({ id: columns.id, userId: columns.userId, updatedAt: columns.updatedAt })
+      .select({
+        id: columns.id,
+        userId: columns.userId,
+        updatedAt: columns.updatedAt,
+        bytes: sql<number>`pg_column_size(${columns}.*)`,
+      })
       .from(columns)
       .where(inArray(columns.id, ids))
     for (const row of rows) stored.set(rowKey(table, row.id), row)
@@ -146,7 +160,7 @@ export async function pushRows(
         target: syncState.userId,
         set: { serverVersion: sql`${syncState.serverVersion}` },
       })
-      .returning({ serverVersion: syncState.serverVersion })
+      .returning({ serverVersion: syncState.serverVersion, storedBytes: syncState.storedBytes })
     if (state === undefined) throw new Error('sync state upsert returned no row')
     // Checked under the lock, which a deletion also takes: a token can outlive
     // its account by up to an hour (M2-10), and the push must not bring the
@@ -157,16 +171,21 @@ export async function pushRows(
       .where(eq(deletedUsers.userId, userId))
     if (deleted !== undefined) throw new AccountDeletedError()
     let version = state.serverVersion
+    // Checked before the batch, so an account can end one batch over the limit.
+    const full = state.storedBytes >= syncConfig.accountBytesMax
 
     const stored = await storedRows(tx, candidates)
     const knownExercises = await ownExercises(tx, userId, candidates)
+    const applied: Candidate[] = []
+    let bytesBefore = 0
     const writes = new Map<SyncedTableName, Map<string, Record<string, unknown>>>()
 
     // Exercises first, so a set may refer to an exercise created in the same batch.
     const ordered = [...candidates].sort(
       (a, b) => Number(b.table === 'exercises') - Number(a.table === 'exercises'),
     )
-    for (const { index, table, row } of ordered) {
+    for (const candidate of ordered) {
+      const { index, table, row } = candidate
       const key = rowKey(table, row.id)
       const previous = stored.get(key)
       if (previous !== undefined && previous.userId !== userId) {
@@ -176,6 +195,8 @@ export async function pushRows(
         Date.parse(row.updatedAt) <= Date.parse(previous.updatedAt)
       ) {
         results[index] = { status: 'ignored' }
+      } else if (full) {
+        results[index] = { status: 'rejected', reason: 'account_full', issues: ['id'] }
       } else if (
         'exerciseId' in row &&
         row.exerciseId !== null &&
@@ -185,7 +206,12 @@ export async function pushRows(
         results[index] = { status: 'rejected', reason: 'unknown_exercise', issues: ['exerciseId'] }
       } else {
         version += 1
-        stored.set(key, { userId, updatedAt: row.updatedAt })
+        // A row sent twice in one batch is written and counted once.
+        if (!writes.get(table)?.has(row.id)) {
+          applied.push(candidate)
+          bytesBefore += previous?.bytes ?? 0
+        }
+        stored.set(key, { userId, updatedAt: row.updatedAt, bytes: 0 })
         if (table === 'exercises') knownExercises.add(row.id)
         const tableWrites = writes.get(table) ?? new Map<string, Record<string, unknown>>()
         tableWrites.set(row.id, { ...row, serverVersion: version })
@@ -195,8 +221,13 @@ export async function pushRows(
     }
 
     if (version === state.serverVersion) return
-    await tx.update(syncState).set({ serverVersion: version }).where(eq(syncState.userId, userId))
     for (const [table, tableWrites] of writes) await upsert(tx, table, [...tableWrites.values()])
+    const written = await storedRows(tx, applied)
+    const bytesAfter = [...written.values()].reduce((sum, { bytes }) => sum + bytes, 0)
+    await tx
+      .update(syncState)
+      .set({ serverVersion: version, storedBytes: state.storedBytes + bytesAfter - bytesBefore })
+      .where(eq(syncState.userId, userId))
   })
   return results
 }

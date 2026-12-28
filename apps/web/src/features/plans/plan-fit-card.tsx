@@ -9,6 +9,7 @@ import { MuscleMap } from '@/features/exercises/muscle-map'
 import { useToday } from '@/i18n/use-today'
 import { ButtonLink } from '@/ui/button'
 import { Pressable } from '@/ui/pressable'
+import { Unfold } from '@/ui/unfold'
 import { Verdict } from '@/ui/verdict'
 
 import { useSetsFormat } from '../progress/muscle-section'
@@ -118,11 +119,11 @@ export function PlanFitCard({ planId, onApply }: { planId: string; onApply: Appl
       >
         {t(open ? 'hideAll' : 'showAll')}
       </Pressable>
-      {open && (
-        <div className="animate-reveal">
+      <Unfold open={open} className="-mt-12">
+        <div className="pt-12">
           <WeeklySetsGrid weekly={fit.weeklySets} />
         </div>
-      )}
+      </Unfold>
     </section>
   )
 }
