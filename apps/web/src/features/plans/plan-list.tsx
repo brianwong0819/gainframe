@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { planStore } from '@/db/client'
 import { Chevron } from '@/ui/chevron'
 import { Button, ButtonLink } from '@/ui/button'
+import { EmptyCard } from '@/ui/empty-card'
 import { PressableLink } from '@/ui/pressable'
 import { useOpenPage } from '@/ui/use-open-page'
 
@@ -19,10 +20,28 @@ export function PlanList() {
   const t = useTranslations('plans')
   const openPage = useOpenPage()
   const plans = usePlans()
+  const first = plans?.length === 0
+  const create = (
+    <div className="flex flex-col gap-8">
+      <ButtonLink kind={first ? 'main' : 'second'} href="/workout/templates">
+        {t('fromTemplate')}
+      </ButtonLink>
+      <Button
+        kind={first ? 'second' : 'main'}
+        opensPage
+        onClick={() => {
+          void planStore.create(t('newName'), t('dayName', { n: 1 })).then((plan) => {
+            openPage(`/workout/plan#${plan.id}`)
+          })
+        }}
+      >
+        {t('create')}
+      </Button>
+    </div>
+  )
 
   return (
     <>
-      {plans?.length === 0 && <p className="text-body text-ink-2">{t('none')}</p>}
       {plans !== undefined && plans.length > 0 && (
         <div className="flex flex-col gap-8">
           {plans.map(({ plan, active, days }) => (
@@ -52,24 +71,7 @@ export function PlanList() {
           ))}
         </div>
       )}
-      {plans && (
-        <div className="flex flex-col gap-8">
-          <ButtonLink kind={plans.length === 0 ? 'main' : 'second'} href="/workout/templates">
-            {t('fromTemplate')}
-          </ButtonLink>
-          <Button
-            kind={plans.length === 0 ? 'second' : 'main'}
-            opensPage
-            onClick={() => {
-              void planStore.create(t('newName'), t('dayName', { n: 1 })).then((plan) => {
-                openPage(`/workout/plan#${plan.id}`)
-              })
-            }}
-          >
-            {t('create')}
-          </Button>
-        </div>
-      )}
+      {plans && (first ? <EmptyCard message={t('none')}>{create}</EmptyCard> : create)}
     </>
   )
 }

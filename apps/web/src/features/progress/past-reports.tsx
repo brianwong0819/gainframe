@@ -14,6 +14,7 @@ import { deviceTimeZone } from '@/i18n/time-zone'
 import { useToday } from '@/i18n/use-today'
 import { ButtonLink } from '@/ui/button'
 import { cardRowClass, CardRowContent } from '@/ui/card-row'
+import { EmptyCard } from '@/ui/empty-card'
 import { PressableLink } from '@/ui/pressable'
 
 import { useReportSpan, WeeklyReportBody } from './weekly-report'
@@ -85,13 +86,12 @@ function NoReports() {
     text = t('first', { date: formatDay(reportDate(today, timeZone), locale) })
   }
   return (
-    <section className="flex flex-col gap-12 rounded-group bg-surface p-16">
-      <p className="text-body text-ink-2">{text}</p>
+    <EmptyCard message={text}>
       {link !== null && (
         <ButtonLink kind="second" href={link.href}>
           {link.label}
         </ButtonLink>
       )}
-    </section>
+    </EmptyCard>
   )
 }

@@ -82,21 +82,23 @@ export function ExportData() {
           </p>
         )}
         {data !== undefined && (
-          <>
-            <p className="text-label text-ink-3" data-testid="export-counts">
-              {t('backupCounts', {
-                workouts: data.tables.workouts.filter(live).length,
-                plans: data.tables.plans.filter(live).length,
-                exercises: data.tables.exercises.filter(live).length,
-              })}
-            </p>
+          <p className="text-label text-ink-3" data-testid="export-counts">
+            {t('backupCounts', {
+              workouts: data.tables.workouts.filter(live).length,
+              plans: data.tables.plans.filter(live).length,
+              exercises: data.tables.exercises.filter(live).length,
+            })}
+          </p>
+        )}
+        <div className="flex flex-col gap-8">
+          {data !== undefined && (
             <Button kind="main" onClick={exportFile}>
               {t('export')}
             </Button>
-          </>
-        )}
-        {failed && <p className="text-label text-ink-2">{t('exportFailed')}</p>}
-        <ImportData />
+          )}
+          {failed && <p className="text-label text-ink-2">{t('exportFailed')}</p>}
+          <ImportData />
+        </div>
       </div>
     </Group>
   )

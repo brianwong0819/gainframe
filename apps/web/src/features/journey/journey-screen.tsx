@@ -6,6 +6,7 @@ import { formatShortDay } from '@/features/history/dates'
 import { KnownRow } from '@/features/known/known-row'
 import { useToday } from '@/i18n/use-today'
 import { ButtonLink } from '@/ui/button'
+import { EmptyCard } from '@/ui/empty-card'
 import { RollingNumber } from '@/ui/rolling-number'
 
 import { ConsistencyGrid } from './consistency-grid'
@@ -33,12 +34,11 @@ export function JourneyScreen() {
 
   if (view === null) {
     return (
-      <section className="flex flex-col gap-12 rounded-group bg-surface p-16">
-        <p className="text-body text-ink-2">{t('empty')}</p>
+      <EmptyCard message={t('empty')}>
         <ButtonLink kind="main" href="/workout">
           {t('start')}
         </ButtonLink>
-      </section>
+      </EmptyCard>
     )
   }
 

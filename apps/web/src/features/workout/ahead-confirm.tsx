@@ -23,12 +23,14 @@ export function AheadConfirm({
         <p>{body}</p>
         {resting && <p>{t('aheadRest')}</p>}
       </div>
-      <Button kind="main" onClick={onCancel}>
-        {t('aheadCancel')}
-      </Button>
-      <Button kind="second" onClick={onConfirm}>
-        {t('aheadConfirm')}
-      </Button>
+      <div className="flex flex-col gap-8">
+        <Button kind="main" onClick={onCancel}>
+          {t('aheadCancel')}
+        </Button>
+        <Button kind="second" onClick={onConfirm}>
+          {t('aheadConfirm')}
+        </Button>
+      </div>
     </div>
   )
 }

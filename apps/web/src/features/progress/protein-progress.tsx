@@ -8,6 +8,7 @@ import type { DayIntake } from '@/db/food'
 import { formatDay, formatShortDay } from '@/features/history/dates'
 import { useToday } from '@/i18n/use-today'
 import { ButtonLink } from '@/ui/button'
+import { EmptyCard } from '@/ui/empty-card'
 import { SegmentedControl } from '@/ui/segmented-control'
 import { Verdict } from '@/ui/verdict'
 
@@ -41,12 +42,11 @@ export function ProteinProgress() {
 
   if (targets === null) {
     return (
-      <section className="flex flex-col gap-12 rounded-group bg-surface p-16">
-        <p className="text-body text-ink-2">{t('noTargets')}</p>
+      <EmptyCard message={t('noTargets')}>
         <ButtonLink kind="second" href="/food">
           {t('setTargets')}
         </ButtonLink>
-      </section>
+      </EmptyCard>
     )
   }
 
