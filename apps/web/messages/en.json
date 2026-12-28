@@ -54,6 +54,7 @@
     "nextDay": "Next: {day}",
     "active": "Workout",
     "addExercise": "Add exercise",
+    "firstTime": "First time · {reps, plural, one {# rep} other {# reps}}",
     "setsDone": "{done}/{total} sets",
     "addSet": "Add set",
     "addRound": "Add round",

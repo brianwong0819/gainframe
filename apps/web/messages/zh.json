@@ -54,6 +54,7 @@
     "nextDay": "下一练：{day}",
     "active": "训练中",
     "addExercise": "添加动作",
+    "firstTime": "第一次做 · {reps} 次",
     "setsDone": "{done}/{total} 组",
     "addSet": "加一组",
     "addRound": "加一轮",

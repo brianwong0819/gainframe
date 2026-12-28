@@ -7,7 +7,7 @@ import { Pressable } from '@/ui/pressable'
 import { Tag } from '@/ui/tag'
 
 import { exerciseName } from '../exercises/library'
-import type { ExerciseInfo } from './exercise-info'
+import { asksWeight, type ExerciseInfo } from './exercise-info'
 import { useSetText } from './set-text'
 
 // An exercise of the workout that is not open: its name, the set to do next
@@ -15,6 +15,7 @@ import { useSetText } from './set-text'
 // the open card (`SetTable`) has it, so it does not move when a tap opens it.
 export function ExerciseRow({
   sets,
+  previous,
   exercise,
   unit,
   supersetLabel,
@@ -23,6 +24,8 @@ export function ExerciseRow({
   onOpen,
 }: {
   sets: readonly WorkoutSet[]
+  // Its sets of last time, empty the first time.
+  previous: readonly WorkoutSet[]
   exercise: ExerciseInfo
   unit: WeightUnit
   // The exercise's place in its superset ("A1"); null when it stands alone.
@@ -55,7 +58,13 @@ export function ExerciseRow({
                 {exerciseName(exercise, locale)}
               </span>
             </span>
-            {shown && <span className="num text-label text-ink-3">{text.full(shown)}</span>}
+            {shown && (
+              <span className="num text-label text-ink-3">
+                {asksWeight(exercise, shown, { sets, previous })
+                  ? t('firstTime', { reps: shown.reps })
+                  : text.full(shown)}
+              </span>
+            )}
           </span>
           <span
             className={`num flex shrink-0 items-center gap-4 text-label ${
