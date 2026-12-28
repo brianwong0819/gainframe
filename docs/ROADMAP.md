@@ -153,6 +153,7 @@ Checked against the code at the M5 retro (2026-12-06); every open point was sett
   (c) Food: `get_nutrition_summary` averages full days only, by the protein card's rule (`intakeCheck`, M9-05, M9-13), and its description names the 95% share from which a day counts (M4-21).
   (d) Lighter week (M9-10): the plateau tool says when a lighter week falls in the span it judges.
   Verify: unit and integration tests give the tools the same figures as the screens for one log; new data questions for (a) to (d) in `pnpm eval:coach`; the eval passes on bw's computer.
+  Built (2026-12-28, PR `m6/07-coach-reads-app`; ticked after the eval run): as planned, and two things beside it. The rate is left out once the last weigh-in is older than seven days, as on the weight page (M4-25), and `get_exercise_progress` names the lighter week too, since it answers the same questions. `days` of the food tool now counts finished days, so 14 are the protein card's 14. The eval has a second fixed user, `setback`, for seven new questions; the 16 earlier ones and their user's logs stay as they were, except for a goal weight.
 
 ## M7 Polish and showcase (weeks 17–18)
 
