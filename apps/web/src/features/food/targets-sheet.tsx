@@ -108,7 +108,7 @@ export function TargetsSheet({ open, onClose }: { open: boolean; onClose: () => 
   // Once shown, the button stays: leaving at the first step would move the
   // steppers under the finger.
   const [offered, setOffered] = useState(false)
-  if (sheet !== undefined && sheet.stored === null && !offered) setOffered(true)
+  if (sheet?.stored === null && !offered) setOffered(true)
   const shown: StoredTargets = sheet?.stored ?? UNSTORED
   // Nothing is written before the stored targets are read (L-026). A change is
   // worked out from the targets as stored when it is saved, not as shown.
