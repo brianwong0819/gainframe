@@ -55,6 +55,7 @@ Short on purpose. If a rule here is enforceable by ESLint, TypeScript or CI, it 
 - **E2E (Playwright, iPhone viewport):** the critical flows listed in ROADMAP. WebKit runs only in CI (the cloud container has Chromium only), so write each test for the slowest, strictest engine:
   - *Seeds and data*
     - Reload the page after seeding it with `put` (`e2e/seed.ts`): Dexie does not see that write and may answer from its cache (L-093).
+    - A fixed date in a seed is compared only with other fixed dates: next to the sample, which moves with today, a seeded row takes its time from the clock (L-145).
     - A seed that derives IDs from other rows changes a digit the app's own IDs never have there (the version), not only random ones: a rare match overwrites a row (L-116).
     - A spec that needs an exercise missing from the library, or a set number of search results, says so in a comment; a change to the built-in catalog runs the specs that search it (`grep -l searchbox apps/web/e2e`) before pushing (L-036).
     - The scripts that cut the intro page's media (`apps/web/scripts/about-shots.ts`, `demo-clips.ts`) walk through the app as a spec does, but no CI job runs them: a change to a screen they open runs them too (L-122).

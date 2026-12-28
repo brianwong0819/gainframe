@@ -77,7 +77,8 @@ test('a tap on a set reads no more with two years of log than with eight weeks',
   await page.goto('/')
   await page.getByRole('button', { name: '看示例数据' }).click()
   await expect(page.getByTestId('demo-notice')).toBeVisible()
-  await putPlan(page, '推', DAY, 3)
+  // Now, so that it is the current plan and not the sample's, which began eight weeks ago.
+  await putPlan(page, '推', DAY, 3, Date.now())
   await page.goto('/workout')
   await page.getByRole('button', { name: '开始「推」' }).click()
   const short = await tapReads(page, 1)
