@@ -219,6 +219,9 @@ Verify (all of M7): someone new to the project understands it and tries it succe
 - [x] **M7-53 Layers of the web app, guarded by lint**: `sync` and `pwa` each import from `features`.
   Verify: a lint rule fails when `db`, `sync`, `ui`, `api`, `auth` or `i18n` imports from `features`.
   Built 2026-12-28 in PR `m7/53-layers`. Helpers that many features share (`history/dates.ts`, `exercises/library.ts`) stay where they are: moving them edits about 80 files and changes only the path.
+- [x] **M7-57 Deploys that frequent merges do not stop**: a merge cancels the CI run of the commit before it, and a commit that is no longer main's tip does not deploy, so nothing reaches prod while merges come closer together than a run (15 minutes).
+  Verify: the order check answers "identical", "behind" and "ahead" for the newest passed commit, a newer one and an older one; the first two merges after this one both deploy, or the second waits for the first.
+  Built 2026-12-28 in PR `m7/57-finish-main-runs`.
 - [ ] **M7-54 Shared cards of the exercise pages, and food lists apart from their screen**: `exercise-progress.tsx` and `timed-progress.tsx` repeat about 100 lines, and `manual-entry.tsx` works out its lists between its markup. After the layout changes to these files are merged.
   Verify: the e2e specs of the three pages pass unchanged; unit tests for the food lists.
 - [x] **M7-49 Second security review** (review, 2026-12-28; inserted while M6-07 and M5-10 wait for their eval run): read the code added since the review of M7-06 for faults in access, input handling, jobs, sign-in, workflows and IAM, without scanning a live site. Fix what is confirmed, each with a test that fails before the fix. The Strix scan of M7-06 stays open.
