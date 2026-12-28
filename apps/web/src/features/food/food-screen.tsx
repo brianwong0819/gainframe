@@ -15,6 +15,7 @@ import { buttonClass, ButtonLink } from '@/ui/button'
 import { DayButtons } from '@/ui/day-buttons'
 import { SettleGate } from '@/ui/settle-gate'
 import { Toast } from '@/ui/toast'
+import { Unfold } from '@/ui/unfold'
 import { useIdFromHash } from '@/ui/use-id-from-hash'
 import { useOpenPage } from '@/ui/use-open-page'
 import { WideColumns } from '@/ui/wide-columns'
@@ -163,13 +164,13 @@ export function FoodScreen() {
               end={
                 <>
                   <KeptPhotos rows={day.kept} />
-                  {day.meals.length === 0 ? (
-                    day.kept.length === 0 && (
-                      <p className="text-body text-ink-2">
-                        {pastDay === null ? t('empty') : t('emptyDay')}
-                      </p>
-                    )
-                  ) : (
+                  {day.meals.length === 0 && day.kept.length === 0 && (
+                    <p className="text-body text-ink-2">
+                      {pastDay === null ? t('empty') : t('emptyDay')}
+                    </p>
+                  )}
+                  {/* The key: another day's meals replace these at once. */}
+                  <Unfold key={day.date} open={day.meals.length > 0}>
                     <MealList
                       meals={day.meals}
                       onLoggedAgain={(mealId, name) => {
@@ -183,7 +184,7 @@ export function FoodScreen() {
                         })
                       }}
                     />
-                  )}
+                  </Unfold>
                 </>
               }
             />
