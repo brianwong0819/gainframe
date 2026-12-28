@@ -9,6 +9,7 @@ import { formatDay } from '@/features/history/dates'
 import { Button } from '@/ui/button'
 import { Chevron } from '@/ui/chevron'
 import { Pressable } from '@/ui/pressable'
+import { Unfold } from '@/ui/unfold'
 
 // How many days a tap shows, about a month of weigh-ins.
 const PAGE = 30
@@ -56,8 +57,8 @@ export function WeighInList({
           </span>
         </Pressable>
       </h2>
-      {open && (
-        <div className="animate-reveal pb-4">
+      <Unfold open={open}>
+        <div className="pb-4">
           <ul>
             {days
               .slice(-shown)
@@ -95,7 +96,7 @@ export function WeighInList({
             </Button>
           )}
         </div>
-      )}
+      </Unfold>
       {sheet !== null && (
         <WeighInSheet
           key={sheet.key}

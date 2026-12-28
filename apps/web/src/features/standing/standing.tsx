@@ -19,6 +19,7 @@ import { formatWeight } from '@/features/workout/exercise-info'
 import { ButtonLink } from '@/ui/button'
 import { Chevron } from '@/ui/chevron'
 import { Pressable } from '@/ui/pressable'
+import { Unfold } from '@/ui/unfold'
 
 import { type StandingState, useRaisedStanding, useStanding } from './use-standing'
 
@@ -185,8 +186,8 @@ function HowCompared({ standing, unit }: { standing: PlacedStanding; unit: Weigh
           <Chevron direction="right" open={open} />
         </span>
       </Pressable>
-      {open && (
-        <div className="animate-reveal flex flex-col gap-8 pb-12 text-label text-ink-2">
+      <Unfold open={open}>
+        <div className="flex flex-col gap-8 pb-12 text-label text-ink-2">
           <p>
             {t('basis', {
               date: formatShortDay(best.localDate, locale),
@@ -198,7 +199,7 @@ function HowCompared({ standing, unit }: { standing: PlacedStanding; unit: Weigh
           {!standing.fewReps && <p>{t('manyReps')}</p>}
           <p className="font-normal">{t('note')}</p>
         </div>
-      )}
+      </Unfold>
     </div>
   )
 }

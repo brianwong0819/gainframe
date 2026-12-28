@@ -21,6 +21,7 @@ import { useToday } from '@/i18n/use-today'
 import { Button } from '@/ui/button'
 import { Chevron } from '@/ui/chevron'
 import { Pressable } from '@/ui/pressable'
+import { Unfold } from '@/ui/unfold'
 import { Toast } from '@/ui/toast'
 
 import { CorrectionEditor, weekdayDate } from './correction-editor'
@@ -290,8 +291,8 @@ function FactRow({ item }: { item: Item }) {
           <Chevron direction="right" open={open} />
         </span>
       </Pressable>
-      {open && (
-        <div className="animate-reveal mb-12 flex flex-col gap-8 rounded-ctl bg-sunk p-12">
+      <Unfold open={open}>
+        <div className="mb-12 flex flex-col gap-8 rounded-ctl bg-sunk p-12">
           {editing && correction !== null ? (
             <CorrectionEditor
               initial={correction.value}
@@ -338,7 +339,7 @@ function FactRow({ item }: { item: Item }) {
             </>
           )}
         </div>
-      )}
+      </Unfold>
     </li>
   )
 }
@@ -404,17 +405,19 @@ function LearningRow({ id, needs }: { id: FactId; needs: FactNeeds }) {
           <span className="text-label font-semibold text-accent">{t('correct.setNow')}</span>
         </Pressable>
       )}
-      {editing && blank !== undefined && (
-        <div className="animate-reveal mb-12 rounded-ctl bg-sunk p-12">
-          <CorrectionEditor
-            initial={blank}
-            learning
-            onDone={() => {
-              setEditing(false)
-            }}
-          />
-        </div>
-      )}
+      <Unfold open={editing}>
+        {blank !== undefined && (
+          <div className="mb-12 rounded-ctl bg-sunk p-12">
+            <CorrectionEditor
+              initial={blank}
+              learning
+              onDone={() => {
+                setEditing(false)
+              }}
+            />
+          </div>
+        )}
+      </Unfold>
     </li>
   )
 }

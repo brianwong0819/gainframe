@@ -87,6 +87,7 @@ test('a meal is moved to yesterday and back, and both days follow', async ({ pag
   await expect(sheet.getByRole('textbox', { name: '鸡饭的克数' })).toHaveValue('350')
   await sheet.getByRole('button', { name: '后一天' }).click()
   await sheet.getByRole('button', { name: /^移到 / }).click()
+  await expect(sheet).toBeHidden()
   await expect(page.getByText('这一天没有记录饮食。')).toBeVisible()
   await page.getByRole('button', { name: '后一天' }).click()
   await expect(meal(page)).toContainText('AI')

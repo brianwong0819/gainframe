@@ -30,6 +30,7 @@ export function useBackup() {
       session: state.session,
       pending: state.pending,
       refused: state.refused,
+      accountFull: state.accountFull,
       online,
       now: new Date(),
     }),
