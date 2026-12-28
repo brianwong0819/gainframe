@@ -7,6 +7,7 @@ import { progressionSettings } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 import { ChoiceGroup } from '@/ui/choice-group'
 import { Switch } from '@/ui/switch'
+import { Unfold } from '@/ui/unfold'
 
 const loadSetting = () => progressionSettings.get()
 
@@ -34,8 +35,8 @@ export function ProgressionSetting() {
         label={t('title')}
         hint={t(setting.enabled ? 'hintOn' : 'hintOff')}
       />
-      {setting.enabled && (
-        <div className="flex flex-col gap-8">
+      <Unfold open={setting.enabled} className="-mt-16">
+        <div className="flex flex-col gap-8 pt-16">
           <ChoiceGroup
             label={t('count')}
             options={COUNTS}
@@ -47,7 +48,7 @@ export function ProgressionSetting() {
           />
           <p className="text-label text-ink-3">{t('countHint', { count: setting.topWorkouts })}</p>
         </div>
-      )}
+      </Unfold>
     </section>
   )
 }

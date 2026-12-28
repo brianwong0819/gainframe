@@ -17,6 +17,7 @@ import { Button } from '@/ui/button'
 import { fade, pop } from '@/ui/motion'
 import { Pressable } from '@/ui/pressable'
 import { RollingNumber } from '@/ui/rolling-number'
+import { UnfoldRow, UnfoldRows } from '@/ui/unfold'
 
 import { ExerciseInfoButton } from '../exercises/exercise-info-button'
 import { exerciseName } from '../exercises/library'
@@ -118,8 +119,7 @@ export function SetTable({
   const tShort = useTranslations('setKindShort')
   const locale = useLocale()
   const bodyweight = isBodyweight(exercise.equipment)
-  // The sets and records the card opened with; one added since is revealed.
-  const [firstSets] = useState(() => new Set(state.sets.map(({ id }) => id)))
+  // The records the card opened with; one added since is revealed.
   const [firstRecords] = useState(recordIds)
   const unitLabel = t(`unit.${unit}`)
   const weight = (kg: number) => formatSetWeight(kg, unit, bodyweight, t('bodyweight'))
@@ -233,65 +233,68 @@ export function SetTable({
         <span className="box-content w-40 px-4" />
       </div>
       <ol className="flex flex-col" data-opens>
-        {numberSets(state.sets).map((row) => {
-          const { set, warmUp, n } = row
-          const last = previous.find((other) => other.warmUp === warmUp && other.n === n)?.set
-          const done = set.completedAt !== null
-          const cells = text.cells(set)
-          return (
-            <li
-              key={set.id}
-              data-selected-set={set.id === selectedId ? '' : undefined}
-              className={`${columns} fade-colors rounded-ctl ${firstSets.has(set.id) ? '' : 'animate-reveal'} ${set.id === selectedId ? 'bg-accent-wash' : ''}`}
-            >
-              <Pressable
-                className={`${span} grid grid-cols-subgrid items-center self-stretch py-4 text-left`}
-                aria-pressed={set.id === selectedId}
-                aria-label={setName(row, t)}
-                onClick={() => {
-                  onSelect(set, n)
-                }}
-              >
-                <span className="num pl-8 text-label text-ink-3">
-                  {set.kind === 'working' ? n : tShort(set.kind)}
-                </span>
-                {recordIds.has(set.id) ? (
-                  <span
-                    className={`text-label font-semibold text-accent ${firstRecords.has(set.id) ? '' : 'animate-reveal'}`}
+        <UnfoldRows>
+          {numberSets(state.sets).map((row) => {
+            const { set, warmUp, n } = row
+            const last = previous.find((other) => other.warmUp === warmUp && other.n === n)?.set
+            const done = set.completedAt !== null
+            const cells = text.cells(set)
+            return (
+              <UnfoldRow key={set.id}>
+                <div
+                  data-selected-set={set.id === selectedId ? '' : undefined}
+                  className={`${columns} fade-colors rounded-ctl ${set.id === selectedId ? 'bg-accent-wash' : ''}`}
+                >
+                  <Pressable
+                    className={`${span} grid grid-cols-subgrid items-center self-stretch py-4 text-left`}
+                    aria-pressed={set.id === selectedId}
+                    aria-label={setName(row, t)}
+                    onClick={() => {
+                      onSelect(set, n)
+                    }}
                   >
-                    {t('newRecord')}
-                  </span>
-                ) : (
-                  <span className="num text-label text-ink-3">
-                    {last ? text.compact(last) : t('lastNone')}
-                  </span>
-                )}
-                {text.headings.map((heading, column) => (
-                  <span
-                    key={heading}
-                    className={`num text-body ${done ? 'text-ink' : 'text-ink-2'}`}
+                    <span className="num pl-8 text-label text-ink-3">
+                      {set.kind === 'working' ? n : tShort(set.kind)}
+                    </span>
+                    {recordIds.has(set.id) ? (
+                      <span
+                        className={`text-label font-semibold text-accent ${firstRecords.has(set.id) ? '' : 'animate-reveal'}`}
+                      >
+                        {t('newRecord')}
+                      </span>
+                    ) : (
+                      <span className="num text-label text-ink-3">
+                        {last ? text.compact(last) : t('lastNone')}
+                      </span>
+                    )}
+                    {text.headings.map((heading, column) => (
+                      <span
+                        key={heading}
+                        className={`num text-body ${done ? 'text-ink' : 'text-ink-2'}`}
+                      >
+                        <RollingNumber value={cells[column] ?? ''} />
+                      </span>
+                    ))}
+                  </Pressable>
+                  <Pressable
+                    className="p-4"
+                    aria-label={
+                      warmUp
+                        ? t(done ? 'undoWarmUp' : 'completeWarmUp', { n })
+                        : t(done ? 'undo' : 'complete', { n })
+                    }
+                    aria-pressed={done}
+                    onClick={() => {
+                      onToggle(set)
+                    }}
                   >
-                    <RollingNumber value={cells[column] ?? ''} />
-                  </span>
-                ))}
-              </Pressable>
-              <Pressable
-                className="p-4"
-                aria-label={
-                  warmUp
-                    ? t(done ? 'undoWarmUp' : 'completeWarmUp', { n })
-                    : t(done ? 'undo' : 'complete', { n })
-                }
-                aria-pressed={done}
-                onClick={() => {
-                  onToggle(set)
-                }}
-              >
-                <Check done={done} />
-              </Pressable>
-            </li>
-          )
-        })}
+                    <Check done={done} />
+                  </Pressable>
+                </div>
+              </UnfoldRow>
+            )
+          })}
+        </UnfoldRows>
       </ol>
       <div className="flex flex-wrap gap-8" data-opens>
         <Button kind="second" size="small" onClick={onAddSet}>

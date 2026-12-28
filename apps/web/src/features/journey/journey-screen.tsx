@@ -55,14 +55,14 @@ export function JourneyScreen() {
         </p>
         <p className="flex items-baseline gap-8">
           <span className="sr-only">{t('day', { day: journey.day })}</span>
-          <span aria-hidden className="text-title">
+          <span aria-hidden className="text-body text-ink-2">
             {t('dayBefore')}
           </span>
           <span aria-hidden className="num text-display">
             <RollingNumber value={String(arrived ? journey.day : 0)} />
           </span>
           {t('dayAfter') !== '' && (
-            <span aria-hidden className="text-title">
+            <span aria-hidden className="text-body text-ink-2">
               {t('dayAfter')}
             </span>
           )}

@@ -2,12 +2,14 @@
 
 import type { MealWithItems } from '@/db/food'
 import { type NutritionTotals, type Phase, proteinPace } from '@gainframe/shared'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode } from 'react'
 
 import { useHour } from '@/i18n/use-today'
 import { Button } from '@/ui/button'
 import { Chevron } from '@/ui/chevron'
+import { instant, std } from '@/ui/motion'
 import { Pressable } from '@/ui/pressable'
 import { RollingNumber } from '@/ui/rolling-number'
 import { Verdict } from '@/ui/verdict'
@@ -58,6 +60,7 @@ export function DayCard({
   const locale = useLocale()
   const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 })
   const hour = useHour()
+  const reduced = useReducedMotion() ?? false
   const eaten = Math.round(totals.proteinG)
   const toGo = targets === null ? null : Math.max(0, Math.round(targets.proteinG - totals.proteinG))
   // Each meal's share of the bar, capped at the target so the bar stays full.
@@ -92,9 +95,9 @@ export function DayCard({
         )}
       </div>
       {toGo === null ? (
-        <p className="flex items-baseline gap-4">
+        <p className="flex items-baseline gap-8">
           <span className="num text-display">{whole.format(eaten)}</span>
-          <span className="text-section text-ink-2">{t('unitG')}</span>
+          <span className="text-body text-ink-2">{t('unitG')}</span>
         </p>
       ) : (
         <p className="flex flex-wrap items-baseline gap-x-8 gap-y-4">
@@ -103,7 +106,7 @@ export function DayCard({
               <span className="num text-display text-accent">
                 <RollingNumber value={whole.format(eaten)} />
               </span>
-              <span className="text-section text-ink-2">{t('unitG')}</span>
+              <span className="text-body text-ink-2">{t('unitG')}</span>
               <span className="text-body text-accent">
                 {t('targetMet', { past: String(past) })}
               </span>
@@ -114,7 +117,7 @@ export function DayCard({
               <span className="num text-display">
                 <RollingNumber value={whole.format(toGo)} />
               </span>
-              <span className="text-section text-ink-2">{t('unitG')}</span>
+              <span className="text-body text-ink-2">{t('unitG')}</span>
             </>
           )}
         </p>
@@ -137,16 +140,21 @@ export function DayCard({
       )}
       {targets !== null && (
         <div aria-hidden className="flex h-8 gap-4 overflow-hidden rounded-full bg-sunk">
-          {meals
-            .toReversed()
-            .filter(({ totals: meal }) => meal.proteinG > 0)
-            .map(({ meal, totals: mealTotals }) => (
-              <span
-                key={meal.id}
-                className="h-full bg-accent"
-                style={{ width: `${String((mealTotals.proteinG / scale) * 100)}%` }}
-              />
-            ))}
+          <AnimatePresence initial={false}>
+            {meals
+              .toReversed()
+              .filter(({ totals: meal }) => meal.proteinG > 0)
+              .map(({ meal, totals: mealTotals }) => (
+                <motion.span
+                  key={meal.id}
+                  className="h-full bg-accent"
+                  initial={{ width: 0 }}
+                  animate={{ width: `${String((mealTotals.proteinG / scale) * 100)}%` }}
+                  exit={{ width: 0 }}
+                  transition={reduced ? instant : std}
+                />
+              ))}
+          </AnimatePresence>
         </div>
       )}
       {targets === null ? (

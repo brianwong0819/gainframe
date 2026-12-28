@@ -383,11 +383,15 @@ export const weeklySummaries = pgTable(
   ],
 )
 
-// One row per user: the last `server_version` handed out. A push locks this
-// row (`UPDATE ... RETURNING`), which serializes one user's pushes (ADR-0003).
+// One row per user: the last `server_version` handed out, and the summed
+// `pg_column_size` of the user's rows in `syncedTables`, which a push keeps
+// current and checks against `syncConfig.accountBytesMax` (M2-15). A push locks
+// this row (`UPDATE ... RETURNING`), which serializes one user's pushes
+// (ADR-0003).
 export const syncState = pgTable('sync_state', {
   userId: text('user_id').primaryKey(),
   serverVersion: bigint('server_version', { mode: 'number' }).notNull().default(0),
+  storedBytes: bigint('stored_bytes', { mode: 'number' }).notNull().default(0),
 })
 
 // Server-only, never synced: one row per user, day and AI feature, counting

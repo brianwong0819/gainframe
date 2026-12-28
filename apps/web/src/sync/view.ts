@@ -6,10 +6,11 @@ import type { SyncStatus } from './engine'
 
 // signedOut: no icon. ok, busy, offline, retry, refused: the icon and its
 // sheet; `refused` when all that is left waiting is what the server refused.
-// expired, update: also a card that leads Today; so does `retry` once it has
+// full: the account has no room for more; it stays while new changes are tried.
+// expired, update, full: also a card that leads Today; so does `retry` once it has
 // failed for longer than `syncConfig.needsUserAfterMs`.
 export type BackupState =
-  'signedOut' | 'ok' | 'busy' | 'offline' | 'retry' | 'refused' | 'expired' | 'update'
+  'signedOut' | 'ok' | 'busy' | 'offline' | 'retry' | 'refused' | 'full' | 'expired' | 'update'
 
 export interface BackupView {
   state: BackupState
@@ -23,6 +24,7 @@ interface BackupInputs {
   pending: number
   // Those of `pending` that no push is about to send (`readBackupState`).
   refused: number
+  accountFull: boolean
   online: boolean
   now: Date
 }
@@ -32,6 +34,7 @@ export function backupView({
   session,
   pending,
   refused,
+  accountFull,
   online,
   now,
 }: BackupInputs): BackupView {
@@ -39,6 +42,7 @@ export function backupView({
   if (session.expired || status.phase === 'needsSignIn')
     return { state: 'expired', needsUser: true }
   if (status.phase === 'updateRequired') return { state: 'update', needsUser: true }
+  if (accountFull) return { state: 'full', needsUser: true }
   if (status.phase === 'syncing') return { state: 'busy', needsUser: false }
   if (!online || status.phase === 'offline') return { state: 'offline', needsUser: false }
   if (status.phase === 'failed') {

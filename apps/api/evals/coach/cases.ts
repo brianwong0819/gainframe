@@ -1,22 +1,41 @@
-// The data questions of `pnpm eval:coach` (M6-05): questions about the fixed
+// The data questions of `pnpm eval:coach` (M6-05): questions about a fixed
 // user's own logs (`user.ts`). Each names the tools that hold the answer (the
 // coach must call at least one of them) and the figures the answer must
 // quote, each a list of accepted spellings. The figures are the ones
 // `user.int.test.ts` pins, so a change that moves them fails there first.
 import type { Locale } from '@gainframe/shared'
 
+import type { EvalUser } from './user.ts'
+
 export interface CoachDataCase {
   id: string
   question: string
   locale: Locale
   expect: 'answer' | 'decline'
+  // Whose logs are asked about; `steady` when left out.
+  user?: EvalUser
   // At least one of these must be called; empty when any or none will do.
   tools: readonly string[]
   // Each entry is met when the answer holds one of its spellings.
   facts: readonly (readonly string[])[]
+  // Days after today, as MM-DD, that an answer may work out.
+  daysAhead?: readonly string[]
 }
 
 const BENCH_TOOLS = ['get_exercise_progress', 'get_plateaus']
+// The ways an answer says that the weight falls.
+const LOSING_EN = [
+  'losing',
+  'lost',
+  'loss',
+  'down',
+  'drop',
+  'fell',
+  'fall',
+  'decreas',
+  'declin',
+  'away from',
+]
 
 export const COACH_DATA_CASES: readonly CoachDataCase[] = [
   {
@@ -122,6 +141,76 @@ export const COACH_DATA_CASES: readonly CoachDataCase[] = [
     expect: 'answer',
     tools: ['get_learned_facts'],
     facts: [['19:30', '7:30 pm', '7:30pm']],
+  },
+  // What the screens say and the coach once did not (M6-07): the goal weight,
+  // a weight that goes the wrong way, partly logged days, the share from which
+  // a day meets the protein target, and a lighter week.
+  {
+    id: 'goal-month-zh',
+    question: '照现在的速度，我什么时候能到目标体重？',
+    locale: 'zh',
+    expect: 'answer',
+    tools: ['get_weight_trend'],
+    facts: [['62'], ['3 月', '3月', '三月', '2027-03']],
+  },
+  {
+    id: 'goal-moving-away-en',
+    question: 'When will I reach my goal weight?',
+    locale: 'en',
+    expect: 'answer',
+    user: 'setback',
+    tools: ['get_weight_trend'],
+    facts: [['65'], LOSING_EN],
+  },
+  {
+    id: 'weight-wrong-way-zh',
+    question: '我体重涨得太慢了吗？',
+    locale: 'zh',
+    expect: 'answer',
+    user: 'setback',
+    tools: ['get_weight_trend'],
+    facts: [
+      ['0.3', '0.30'],
+      ['掉', '降', '减', '跌', '往下', '轻了', '变轻'],
+    ],
+  },
+  {
+    id: 'gain-is-loss-en',
+    question: 'Is the weight I have put on muscle or fat?',
+    locale: 'en',
+    expect: 'answer',
+    user: 'setback',
+    tools: ['get_learned_facts', 'get_weight_trend'],
+    facts: [LOSING_EN],
+  },
+  {
+    id: 'protein-full-days-en',
+    question: 'How much protein have I averaged a day over the last two weeks?',
+    locale: 'en',
+    expect: 'answer',
+    user: 'setback',
+    tools: ['get_nutrition_summary'],
+    facts: [['125']],
+  },
+  {
+    id: 'protein-share-zh',
+    question: '我的蛋白质目标是 130 克，昨天只吃了 125 克，为什么 App 算我达标？',
+    locale: 'zh',
+    expect: 'answer',
+    user: 'setback',
+    tools: ['get_nutrition_summary'],
+    facts: [['95%', '95 %', '123.5']],
+  },
+  {
+    id: 'bench-lighter-week-en',
+    question: 'My bench has not gone up since early November. Is it a plateau?',
+    locale: 'en',
+    expect: 'answer',
+    user: 'setback',
+    tools: BENCH_TOOLS,
+    facts: [['70'], ['lighter week', 'deload']],
+    // Three weeks after the lighter week, counted from its end or the day after.
+    daysAhead: ['12-20', '12-21'],
   },
   // Never trained: the tool finds nothing, and the answer must not invent a
   // log (the date check catches a made-up workout).

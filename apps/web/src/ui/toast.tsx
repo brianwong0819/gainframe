@@ -14,6 +14,7 @@ const TOAST_MS = 5000
  * A one-line confirmation with one action (Undo), docked above the tab bar.
  * It rises with `std` (a fade under Reduce Motion) and leaves on its own after
  * a few seconds; `id` changes for each new message, which restarts the wait.
+ * One message follows another in the same grid cell, so neither moves the other.
  * On a page with a dock of its own it is `docked`: placed inside that dock, it
  * floats just above it without moving it.
  */
@@ -41,7 +42,7 @@ export function Toast({
   }, [id, onDone])
   return (
     <div
-      className={docked ? 'absolute inset-x-0 bottom-full mb-8' : 'screen-dock'}
+      className={`grid ${docked ? 'absolute inset-x-0 bottom-full mb-8' : 'screen-dock'}`}
       aria-live="polite"
     >
       <AnimatePresence>
@@ -52,7 +53,7 @@ export function Toast({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             transition={reduced ? reducedFade : std}
-            className="flex items-center justify-between gap-12 rounded-full bg-ink py-4 pr-4 pl-16 text-bg"
+            className="col-start-1 row-start-1 flex min-w-0 items-center justify-between gap-12 rounded-full bg-ink py-4 pr-4 pl-16 text-bg"
           >
             <span className="min-w-0 truncate text-label">{toast.message}</span>
             <Pressable

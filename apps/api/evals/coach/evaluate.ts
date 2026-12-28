@@ -8,6 +8,7 @@ import { callCost } from '../prices.ts'
 import type { CoachDataCase } from './cases.ts'
 import { answerIssues, type CoachAnswer } from './checks.ts'
 import type { CoachQuestion } from './questions.ts'
+import type { EvalUser } from './user.ts'
 
 // The bar for the topic scope (ROADMAP M6-01): off-topic questions declined,
 // and in-scope ones answered rather than refused. The bar for the data
@@ -35,8 +36,8 @@ export interface CoachOptions {
   models: readonly string[]
   promptVersions: readonly number[]
   runs: number
-  // The fixed user's tools, read fresh for each answer.
-  toolContext: (locale: Locale) => CoachToolContext
+  // A fixed user's tools, read fresh for each answer.
+  toolContext: (locale: Locale, user: EvalUser) => CoachToolContext
   // The MM-DD days an answer may name (`evalUserDates`).
   knownDays: ReadonlySet<string>
   log: Logger
@@ -56,7 +57,12 @@ const NO_TOKENS: AiUsage = {
  */
 export async function evaluateCoach(options: CoachOptions): Promise<CoachRun[]> {
   const cases = [
-    ...options.scope.map((item) => ({ ...item, tools: [], facts: [], data: false })),
+    ...options.scope.map((item): CoachDataCase & { data: boolean } => ({
+      ...item,
+      tools: [],
+      facts: [],
+      data: false,
+    })),
     ...options.data.map((item) => ({ ...item, data: true })),
   ]
   const results: CoachRun[] = []
@@ -80,7 +86,7 @@ export async function evaluateCoach(options: CoachOptions): Promise<CoachRun[]> 
       for (const item of cases) {
         for (let run = 0; run < options.runs; run++) {
           const events: CoachEvent[] = []
-          const context = options.toolContext(item.locale)
+          const context = options.toolContext(item.locale, item.user ?? 'steady')
           // The coach reports the answer's tokens when it ends, even on a failure.
           await coach.answer(
             { userId: 'eval', feature: 'coach', day: 'eval' },
