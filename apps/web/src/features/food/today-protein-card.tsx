@@ -103,7 +103,7 @@ export function TodayProteinCard({
         {gap > 0 && fill.length > 0 && (
           <div className="flex flex-col gap-8 border-t border-line pt-12">
             <h3 className="text-label text-ink-3">{t('fillHeading')}</h3>
-            <ul className="flex flex-col">
+            <ul className="flex flex-col gap-8">
               {fill.map((food) => (
                 <li key={food.name} className="flex items-center justify-between gap-12">
                   <span className="flex min-w-0 flex-col">

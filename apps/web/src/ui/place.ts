@@ -7,6 +7,7 @@ import { useHydrated } from './use-hydrated'
 // Keys of our own inside the history entry's state, beside Next's fields.
 const PLACE = 'gainframePlace'
 const OPENED = 'gainframeOpened'
+const VIEW = 'gainframeView'
 
 const placeSchema = z.object({
   path: z.string(),
@@ -108,4 +109,30 @@ export function useKeptOpen(name: string): [open: boolean, show: () => void] {
     setOpen(true)
   }
   return [open, show]
+}
+
+/**
+ * Keeps what the page shows, such as a search and its filters, in its history
+ * entry. Call it before another page can be opened; browsers limit how often an
+ * entry may be written, so not on every keystroke.
+ */
+export function keepView(view: unknown): void {
+  keepInEntry(VIEW, { path: barePath(window.location.pathname), view })
+}
+
+/**
+ * What `keepView` stored for the page at `path`, read when the page opens: going
+ * back to the entry finds it and a new visit does not. The path is compared for
+ * the reason given at `keptPlace`.
+ */
+export function useKeptView<View>(path: string, schema: z.ZodType<View>): View | null {
+  const hydrated = useHydrated()
+  const [view] = useState(() => {
+    if (!hydrated) return null
+    const state = z
+      .object({ [VIEW]: z.object({ path: z.literal(path), view: schema }) })
+      .safeParse(window.history.state)
+    return state.success ? (state.data[VIEW].view ?? null) : null
+  })
+  return view
 }

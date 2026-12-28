@@ -945,7 +945,7 @@
     "less": "Remove a portion of {name}",
     "newFood": "New food",
     "chooseFirst": "Choose foods first",
-    "save": "Log {meal} · {count, plural, one {# item} other {# items}} · {protein} g",
+    "save": "Log {meal}<items> · {count, plural, one {# item} other {# items}}</items> · {protein} g",
     "close": "Close",
     "labelHint": "Copy these from the nutrition label once. After you log it, it is one tap away.",
     "name": "Name",

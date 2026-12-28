@@ -11,12 +11,14 @@ import {
 } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
+import { z } from 'zod'
 
 import { weightUnits } from '@/db/client'
 import type { ExerciseUsage } from '@/db/custom-exercises'
 import { useLiveQuery } from '@/db/use-live-query'
 import { PageHeader } from '@/ui/page-header'
 import { Button } from '@/ui/button'
+import { keepView, useKeptView } from '@/ui/place'
 import { Pressable } from '@/ui/pressable'
 import { SearchField } from '@/ui/search-field'
 import { SettleGate } from '@/ui/settle-gate'
@@ -44,6 +46,13 @@ import { useBestSets } from './use-best-sets'
 import { useCustomExercises } from './use-custom-exercises'
 
 const loadWeightUnits = () => weightUnits.all()
+
+// What the list shows, found again on the way back from an exercise's page.
+const viewSchema = z.object({
+  query: z.string(),
+  muscle: muscleGroupSchema.nullable(),
+  doneOnly: z.boolean(),
+})
 
 interface Editing {
   exercise: Exercise | null
@@ -116,14 +125,15 @@ export function ExerciseLibrary() {
   const tCustom = useTranslations('customExercise')
   const tVolume = useTranslations('progress.volume')
   const custom = useCustomExercises()
-  const [query, setQuery] = useState('')
+  const kept = useKeptView('/workout/exercises', viewSchema)
+  const [query, setQuery] = useState(kept?.query ?? '')
   const earlyQuery = useEarlyText(setQuery)
   // `/workout/exercises#<muscle>` opens filtered to that group, from the volume
   // page's selected muscle; back then returns there.
   const fromHash = muscleGroupSchema.safeParse(useIdFromHash())
-  const [picked, setMuscle] = useState<MuscleGroup | null | undefined>(undefined)
+  const [picked, setMuscle] = useState<MuscleGroup | null | undefined>(kept?.muscle)
   const muscle = picked === undefined ? (fromHash.success ? fromHash.data : null) : picked
-  const [doneOnly, setDoneOnly] = useState(false)
+  const [doneOnly, setDoneOnly] = useState(kept?.doneOnly ?? false)
   const best = useBestSets()
   const units = useLiveQuery(loadWeightUnits)
   const locale = useLocale()
@@ -141,6 +151,8 @@ export function ExerciseLibrary() {
   const total = BUILT_IN_EXERCISES.length + (custom?.length ?? 0)
 
   function open(next: SheetContent) {
+    // The sheet is the way on to an exercise's page.
+    keepView({ query, muscle, doneOnly })
     setContent(next)
     setSheetOpen(true)
   }
