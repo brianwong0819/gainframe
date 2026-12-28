@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-159 · 2026-12-29 · ci · A layout test failed only in the evening
+- **What happened:** `e2e/english-rows.spec.ts` found no foods for the protein gap in any run after about 20:40 UTC, on code it has nothing to do with. Noticed in a local run for M2-20.
+- **Root cause:** the sample logs today's meals up to the current time, so late in the day the target is met and the card has no gap. The rule of L-138 (fix the clock) was not applied: the spec does not look as if it depended on the time.
+- **Fix:** PR `m2/19-admin-routes`, since the failure held up its checks: the spec runs at noon.
+- **Prevention:** `docs/conventions.md` now names today's meals of the sample among what depends on the time of day.
+- **Status:** documented
+
 ### L-158 · 2026-12-29 · auth · A user ID that looks like a UUID was refused as one
 - **What happened:** the review of the admin routes (M2-19) found that `z.uuid()` refuses many Cognito `sub` values. Changing such an account would have answered 400, and one of them in the list would have failed the whole page. Every test passed.
 - **Root cause:** `z.uuid()` checks the version and variant digits of RFC 9562, which Cognito's `sub` does not keep to. The tests made their IDs with `randomUUID()`, which does.

@@ -13,6 +13,9 @@ const SPARE_PX = 24
 test.beforeEach(async ({ page, viewport }) => {
   test.skip(viewport?.width !== 360, 'only the narrowest device decides')
   await page.setViewportSize({ width: 360 - SPARE_PX, height: 780 })
+  // Noon: the sample's day fills up with its meals, and by the evening the
+  // protein target is met and the card has no gap to fill (L-159).
+  await page.clock.setFixedTime(new Date(2026, 11, 28, 12))
   await trackReads(page)
   await page.goto('/')
   await page.getByRole('button', { name: 'Load sample data' }).click()
