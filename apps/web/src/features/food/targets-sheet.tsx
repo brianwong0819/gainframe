@@ -26,6 +26,7 @@ import {
 } from '@/db/profile'
 import { useLiveQuery } from '@/db/use-live-query'
 import { deviceTimeZone } from '@/i18n/time-zone'
+import { Button } from '@/ui/button'
 import { Chevron } from '@/ui/chevron'
 import { Pressable } from '@/ui/pressable'
 import { SegmentedControl } from '@/ui/segmented-control'
@@ -95,8 +96,8 @@ function convert(target: StoredTargets, mode: ProteinMode, weightKg: number): nu
 
 // The protein and energy targets the Food tab and Today measure against,
 // opened from the day card and from Settings. Each change is saved at once; until the first one
-// the steppers show where most lifters start, and nothing is stored. Protein
-// is grams a day, or, once there is a weigh-in, grams per kg of body weight.
+// the steppers show where most lifters start, and nothing is stored, so a
+// button takes those figures as they are (M7-92). Protein is grams a day, or, once there is a weigh-in, grams per kg of body weight.
 export function TargetsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const t = useTranslations('targets')
   const tCalculator = useTranslations('calculator')
@@ -104,6 +105,10 @@ export function TargetsSheet({ open, onClose }: { open: boolean; onClose: () => 
   const [calculating, setCalculating] = useState(false)
   const sheet = useLiveQuery(readSheet)
   const year = new Date().getFullYear()
+  // Once shown, the button stays: leaving at the first step would move the
+  // steppers under the finger.
+  const [offered, setOffered] = useState(false)
+  if (sheet !== undefined && sheet.stored === null && !offered) setOffered(true)
   const shown: StoredTargets = sheet?.stored ?? UNSTORED
   // Nothing is written before the stored targets are read (L-026). A change is
   // worked out from the targets as stored when it is saved, not as shown.
@@ -288,6 +293,17 @@ export function TargetsSheet({ open, onClose }: { open: boolean; onClose: () => 
               }}
             />
           </div>
+          {offered && (
+            <Button
+              kind="main"
+              onClick={() => {
+                save(() => ({}))
+                close()
+              }}
+            >
+              {t('accept')}
+            </Button>
+          )}
         </div>
       )}
     </Sheet>

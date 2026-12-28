@@ -195,7 +195,7 @@ Verify (all of M7): someone new to the project understands it and tries it succe
   Verify: from an empty device, the squat of the beginner plan offers 20 kg; the cable row opens the keypad; the first weight carries to the later sets.
 - [ ] **M7-91 An exercise added to a workout brings its sets** (usability walk, 2026-12-28): an exercise added in a workout has one set. After it the panel offers to finish the workout, no rest starts, and each further set takes a tap on "Add set" first, so a workout without a plan never shows the rest timer. Add as many sets as last time, or as many as a plan item starts with.
   Verify: an empty workout with one exercise shows the rest after its first set; sets not ticked count nowhere.
-- [ ] **M7-92 Accept the suggested daily target** (usability walk, 2026-12-28): the target sheet opens on 140 g and 2,800 kcal, but stores them only after a change. Someone who agrees closes the sheet and has no target. Offer a button that takes the shown figures while none are stored.
+- [x] **M7-92 Accept the suggested daily target** (usability walk, 2026-12-28): the target sheet opens on 140 g and 2,800 kcal, but stores them only after a change. Someone who agrees closes the sheet and has no target. Offer a button that takes the shown figures while none are stored.
   Verify: on an empty device, open the sheet, tap the button; Today counts down from the target.
 - [ ] **M7-93 A food the search does not find** (usability walk, 2026-12-28): the add-food page says that one can be created, but the button is elsewhere and the form is empty. Offer "New “…”" under the message, as the exercise picker does, with the name filled in.
   Verify: search a word nothing matches, tap, and only the figures are left to type.

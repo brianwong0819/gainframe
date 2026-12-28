@@ -411,6 +411,7 @@
   "targets": {
     "title": "Daily targets",
     "notSet": "These are common starting points. The Food tab and Today count toward your targets.",
+    "accept": "Use these targets",
     "hint": "The Food tab and Today count toward these.",
     "protein": "Protein target in grams",
     "proteinPerDay": "Protein · g a day",
