@@ -6,6 +6,7 @@ Short on purpose. If a rule here is enforceable by ESLint, TypeScript or CI, it 
 
 - `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`. ESM only.
 - Types are inferred from Zod schemas in `packages/shared` (`z.infer`). Do not hand-write a type that a schema already describes.
+- A Cognito `sub` is checked with `z.guid()`, never `z.uuid()`: it has a UUID's shape but not always its version and variant digits. IDs the app makes are UUIDv7 (L-158).
 - Prefer plain functions and plain objects. Classes only where a library expects them (Dexie).
 - Errors: throw typed errors in services; `app.onError` maps them to the shared error shape `{ error: { code, message, requestId } }` (`apiErrorSchema` in `packages/shared`). Never swallow an error with an empty `catch`.
 - Naming: `camelCase` values, `PascalCase` types/components, `SCREAMING_SNAKE` for true constants, `kebab-case` file names. DB columns `snake_case`; Drizzle maps them.

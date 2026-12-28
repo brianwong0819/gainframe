@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-158 · 2026-12-29 · auth · A user ID that looks like a UUID was refused as one
+- **What happened:** the review of the admin routes (M2-19) found that `z.uuid()` refuses many Cognito `sub` values. Changing such an account would have answered 400, and one of them in the list would have failed the whole page. Every test passed.
+- **Root cause:** `z.uuid()` checks the version and variant digits of RFC 9562, which Cognito's `sub` does not keep to. The tests made their IDs with `randomUUID()`, which does.
+- **Fix:** PR `m2/19-admin-routes`: `z.guid()`, which checks the shape only.
+- **Prevention:** the integration test gives its users IDs shaped like Cognito's. Rule under "TypeScript" in `docs/conventions.md`.
+- **Status:** guarded
+
 ### L-157 · 2026-12-29 · motion · What opened in place stayed clipped for good
 - **What happened:** the review after the five reviews found that a list opened by `<Unfold>` keeps `overflow: hidden`, which cuts off the focus ring of its rows. The code says it is clipped only on the way (M7-70).
 - **Root cause:** Motion 15.0.3 gives a value named only in `transitionEnd` its place without writing it to the element; the next render of the parent writes it, if there is one. The comment described the intent, and no test read the style at rest.

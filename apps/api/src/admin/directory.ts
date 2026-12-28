@@ -57,7 +57,7 @@ export function cognitoDirectory(issuer: string) {
       } while (token !== undefined)
       return users
     },
-    // `id` goes into the filter's text, so the route takes a UUID only.
+    // `id` goes into the filter's text, so the route takes hex digits and dashes only.
     findUser: async (id: string): Promise<DirectoryUser | null> => {
       const page = await client.send(
         new ListUsersCommand({ UserPoolId, Limit: 1, Filter: `sub = "${id}"` }),

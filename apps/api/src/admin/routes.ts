@@ -1,6 +1,10 @@
-import { type AdminChange, adminChangeSchema, type AdminOverview } from '@gainframe/shared'
+import {
+  adminAccountSchema,
+  type AdminChange,
+  adminChangeSchema,
+  type AdminOverview,
+} from '@gainframe/shared'
 import { Hono } from 'hono'
-import { z } from 'zod'
 
 import type { AppEnv } from '../context.ts'
 import type { Database } from '../db/client.ts'
@@ -56,7 +60,7 @@ export function adminRoutes({
       } satisfies AdminOverview)
     })
     .patch('/accounts/:id', async (c) => {
-      const id = z.uuid().safeParse(c.req.param('id'))
+      const id = adminAccountSchema.shape.id.safeParse(c.req.param('id'))
       const change = adminChangeSchema.safeParse(await c.req.json().catch(() => undefined))
       if (!id.success || !change.success) {
         return c.json(errorBody('invalid_request', 'Invalid change', c.var.requestId), 400)

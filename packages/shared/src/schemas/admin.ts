@@ -10,8 +10,10 @@ const countSchema = z.int().nonnegative()
 const aiUseSchema = z.object({ calls: countSchema, costMicroUsd: countSchema })
 
 export const adminAccountSchema = z.object({
-  // The Cognito `sub`, which is the `user_id` of the account's rows.
-  id: z.uuid(),
+  // The Cognito `sub`, which is the `user_id` of the account's rows. It has a
+  // UUID's shape but not always its version and variant digits, which `z.uuid`
+  // requires.
+  id: z.guid(),
   email: z.string().nullable(),
   joinedAt: instantSchema,
   // Null until the account's first pull after its first backup.
@@ -27,7 +29,7 @@ export type AdminAccount = z.infer<typeof adminAccountSchema>
 
 export const adminOverviewSchema = z.object({
   asOf: instantSchema,
-  // Oldest first; the last one is today. Days are the owner's (`adminConfig.utcOffsetMs`).
+  // Oldest first; the last one is today. Days are the owner's (`adminConfig.timeZone`).
   days: z
     .array(z.object({ date: localDateSchema, requests: countSchema, errors: countSchema }))
     .length(adminConfig.trafficDays),

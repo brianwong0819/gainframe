@@ -45,7 +45,8 @@ afterAll(async () => {
 })
 
 function newUser(): DirectoryUser {
-  const id = randomUUID()
+  // Shaped like Cognito's `sub`, whose fourth group need not start with 8 to b.
+  const id = randomUUID().replace(/-[89ab](?=\w{3}-\w{12}$)/, '-5')
   const user = {
     id,
     username: `name-of-${id}`,

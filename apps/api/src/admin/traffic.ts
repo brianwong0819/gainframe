@@ -1,5 +1,5 @@
 import { CloudWatchClient, GetMetricStatisticsCommand } from '@aws-sdk/client-cloudwatch'
-import { adminConfig, type AdminOverview, localDateSchema } from '@gainframe/shared'
+import { adminConfig, type AdminOverview, toLocalDate } from '@gainframe/shared'
 
 const HOUR_MS = 3_600_000
 const DAY_MS = 24 * HOUR_MS
@@ -16,25 +16,14 @@ export interface Traffic {
 
 export type ReadTraffic = (now: Date) => Promise<Traffic>
 
-// The owner's day an instant falls on.
-const dayOf = (instant: number) =>
-  localDateSchema.parse(new Date(instant + adminConfig.utcOffsetMs).toISOString().slice(0, 10))
-
-// The start of the first of the days shown.
-function periodStart(now: Date): number {
-  const today = Math.floor((now.getTime() + adminConfig.utcOffsetMs) / DAY_MS) * DAY_MS
-  return today - adminConfig.utcOffsetMs - (adminConfig.trafficDays - 1) * DAY_MS
-}
-
 /** The hourly counts summed into the owner's days, a day without any as zero. */
 export function trafficDays({ requests, errors }: Traffic, now: Date): AdminOverview['days'] {
-  const start = periodStart(now)
+  const dayOf = (instant: Date) => toLocalDate(instant, adminConfig.timeZone)
   const sumOn = (date: string, hours: HourCount[]) =>
-    hours
-      .filter(({ at }) => dayOf(at.getTime()) === date)
-      .reduce((sum, { count }) => sum + count, 0)
+    hours.filter(({ at }) => dayOf(at) === date).reduce((sum, { count }) => sum + count, 0)
   return Array.from({ length: adminConfig.trafficDays }, (_, index) => {
-    const date = dayOf(start + index * DAY_MS)
+    const daysAgo = adminConfig.trafficDays - 1 - index
+    const date = dayOf(new Date(now.getTime() - daysAgo * DAY_MS))
     return { date, requests: sumOn(date, requests), errors: sumOn(date, errors) }
   })
 }
@@ -51,12 +40,14 @@ export function cloudWatchTraffic(functions: string[], errorNamespace: string): 
     metric: { Namespace: string; MetricName: string; FunctionName?: string },
   ): Promise<HourCount[]> => {
     const { FunctionName, ...name } = metric
+    // On the hour, so that each count covers one clock hour.
+    const hour = Math.floor(now.getTime() / HOUR_MS) * HOUR_MS
     const { Datapoints = [] } = await client.send(
       new GetMetricStatisticsCommand({
         ...name,
         Dimensions:
           FunctionName === undefined ? [] : [{ Name: 'FunctionName', Value: FunctionName }],
-        StartTime: new Date(periodStart(now)),
+        StartTime: new Date(hour - adminConfig.trafficDays * DAY_MS),
         EndTime: now,
         Period: HOUR_MS / 1000,
         Statistics: ['Sum'],

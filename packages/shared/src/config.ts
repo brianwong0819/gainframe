@@ -672,8 +672,8 @@ export const adminConfig = {
   limitChoicesMb: [50, 100, 200],
   // Days of requests and errors the page shows.
   trafficDays: 14,
-  // The owner's days: Malaysia, which has no daylight saving time.
-  utcOffsetMs: 8 * 60 * 60 * 1000,
+  // The owner's days. Malaysia has no daylight saving time.
+  timeZone: 'Asia/Kuala_Lumpur',
 } as const
 
 export const syncConfig = {
