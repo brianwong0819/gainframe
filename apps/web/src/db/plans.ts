@@ -27,8 +27,9 @@ import {
 } from '@gainframe/shared'
 
 import { restResolver } from './exercise-rest'
-import { nextUpdatedAt, type Repositories } from './repositories'
+import type { Repositories } from './repositories'
 import type { GainframeDb } from './schema'
+import { nextUpdatedAt } from './updated-at'
 
 const builtInsById = new Map(BUILT_IN_EXERCISES.map((exercise) => [exercise.id, exercise]))
 

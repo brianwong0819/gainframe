@@ -28,6 +28,7 @@ import {
 
 import { newId } from './id'
 import type { GainframeDb } from './schema'
+import { nextUpdatedAt } from './updated-at'
 
 interface SyncedRow {
   id: string
@@ -43,13 +44,6 @@ export type NewRow<T> = Omit<T, keyof SyncedRow>
 interface Context {
   db: GainframeDb
   now: () => Date
-}
-
-// Last writer wins on `updatedAt` and an equal value is ignored (ADR-0003), so a
-// change must always move it forward, even when the device clock has gone back.
-export function nextUpdatedAt(previous: string, now: Date): string {
-  const previousMs = Date.parse(previous)
-  return new Date(Math.max(now.getTime(), previousMs + 1)).toISOString()
 }
 
 // Soft-deletes the rows of one child table that belong to a deleted parent.
