@@ -2,6 +2,7 @@ import { domainConfig } from '../config.ts'
 import type { ProgressionSetting } from '../schemas/progression-setting.ts'
 import type { SetKind, WeightUnit, WorkoutSet } from '../schemas/workout.ts'
 import { fromKg, stepToGrid, toKg } from './weight-unit.ts'
+import { latestLive } from './live-rows.ts'
 
 export interface RepRange {
   repsMin: number
@@ -107,15 +108,10 @@ function workoutsAtTop(
 
 export type ProgressionChoice = Pick<ProgressionSetting, 'enabled' | 'topWorkouts'>
 
-// The user's progression setting: the most recently updated live row, else
-// on with the configured number of workouts.
+// The user's progression setting: the live row changed last, else on
+// with the configured number of workouts.
 export function latestProgressionSetting(rows: readonly ProgressionSetting[]): ProgressionChoice {
-  const latest = rows
-    .filter((row) => row.deletedAt === null)
-    .reduce<ProgressionSetting | undefined>(
-      (found, row) => (found === undefined || row.updatedAt > found.updatedAt ? row : found),
-      undefined,
-    )
+  const latest = latestLive(rows)
   return latest === undefined
     ? { enabled: true, topWorkouts: domainConfig.progression.topWorkouts }
     : { enabled: latest.enabled, topWorkouts: latest.topWorkouts }

@@ -14,6 +14,7 @@ import {
   type Workout,
   type WorkoutExercise,
   type WorkoutSet,
+  isLive,
 } from '@gainframe/shared'
 import { Dexie, type Table } from 'dexie'
 
@@ -43,8 +44,6 @@ export interface TurnToday {
 }
 
 export const ONLY_TURN: TurnToday = { turn: 0, turns: 1 }
-
-const live = (row: { deletedAt: string | null }) => row.deletedAt === null
 
 /** The turn of one of a workout's slots. `slots` and `sets` are the workout's, deleted ones included. */
 export function turnToday(
@@ -126,7 +125,7 @@ export async function readHistories(
     },
     earlier: logs
       .flatMap(([, { sets }]) => sets)
-      .filter((set) => live(set) && set.completedAt !== null && earlierIds.has(set.workoutId)),
+      .filter((set) => isLive(set) && set.completedAt !== null && earlierIds.has(set.workoutId)),
   }
 }
 
@@ -147,7 +146,7 @@ function exerciseHistory(
   today: TurnToday,
 ): ExerciseHistory {
   const { slots, sets: all, lighterWeeks } = log
-  const sets = all.filter(live)
+  const sets = all.filter(isLive)
   const workoutIds = new Set(sets.map((set) => set.workoutId))
   const workouts = log.workouts.filter(({ id }) => workoutIds.has(id))
   const earlierIds = new Set(workouts.map(({ id }) => id))
@@ -169,7 +168,7 @@ function exerciseHistory(
     return performances
   }
   const whole = latestOf(sets)
-  const ofTurn = setsOfTurn({ slots, sets: all, ...today }).filter(live)
+  const ofTurn = setsOfTurn({ slots, sets: all, ...today }).filter(isLive)
   const own = ofTurn.length === sets.length ? whole : latestOf(ofTurn)
   const performances = own.length > 0 ? own : whole
 
