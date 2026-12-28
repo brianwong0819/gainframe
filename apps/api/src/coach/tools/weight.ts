@@ -2,6 +2,7 @@ import {
   type DailyWeight,
   type Phase,
   rateStatus,
+  type RateStatus,
   targetRate,
   weeklyAverages,
   weeklyRate,
@@ -23,6 +24,11 @@ const input = z.strictObject({
 })
 
 const kg = (value: number) => Math.round(value * 100) / 100
+
+// The coach keeps the words its prompt was evaluated with (M4-27): a weight
+// that moves the wrong way is too slow, and the signed rate says which way.
+const coachStatus = (status: RateStatus) =>
+  status === 'losing' || status === 'gaining' ? 'tooSlow' : status
 
 /**
  * The body weight trend as the weight page shows it: the first and latest
@@ -56,7 +62,7 @@ export function weightView(input: {
         : {
             kgPerWeek: kg(rate.kgPerWeek),
             pctPerWeek: kg(rate.pctPerWeek),
-            status: rateStatus(rate.pctPerWeek, input.phase),
+            status: coachStatus(rateStatus(rate.pctPerWeek, input.phase)),
           },
     // Percent of body weight per week.
     targetPctPerWeek: target,

@@ -193,6 +193,14 @@ describe('rateStatus', () => {
     expect(rateStatus(-1.5, 'cut')).toBe('tooFast')
   })
 
+  it('names a weight that moves against the phase, but not a steady one', () => {
+    expect(rateStatus(-0.25, 'bulk')).toBe('tooSlow')
+    expect(rateStatus(-0.26, 'bulk')).toBe('losing')
+    expect(rateStatus(-0.43, null)).toBe('losing')
+    expect(rateStatus(0.25, 'cut')).toBe('tooSlow')
+    expect(rateStatus(0.26, 'cut')).toBe('gaining')
+  })
+
   it('reads maintaining as on or off target', () => {
     expect(rateStatus(0.1, 'maintain')).toBe('onTarget')
     expect(rateStatus(0.4, 'maintain')).toBe('offTarget')

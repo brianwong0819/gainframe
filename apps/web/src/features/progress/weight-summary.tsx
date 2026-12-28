@@ -26,6 +26,8 @@ import { useToday } from '@/i18n/use-today'
 import { Chevron } from '@/ui/chevron'
 import { useWidth } from '@/ui/plot'
 
+import { endDotClass } from './weight-chart'
+
 const readWeight = () => weightData(db)
 
 // The Progress page shows the last twelve weeks, or four while the history is shorter, like the weight page.
@@ -187,7 +189,7 @@ export function WeightSummary() {
               cx={x(at(latest.localDate))}
               cy={y(latest.averageKg)}
               r={5}
-              className={`stroke-surface ${status === 'onTarget' ? 'fill-accent' : status === 'tooSlow' ? 'fill-short' : 'fill-ink'}`}
+              className={`stroke-surface ${status === null ? 'fill-ink' : endDotClass[status]}`}
               strokeWidth={2}
             />
           </svg>

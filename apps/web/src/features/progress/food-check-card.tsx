@@ -25,8 +25,8 @@ const { days: SPAN, minLoggedDays, closeKcal } = domainConfig.foodCheck
  * "Compare with the food log" on the weight page ("Progress charts" in
  * docs/design/progress.md): over the full days (`fullDays`) of the fourteen
  * before today, the average energy against the daily target and the days the protein target was met,
- * and, while gaining, the likely cause when the weight moves too slowly or
- * too fast. Hidden until daily targets are set.
+ * and, while gaining, the likely cause when the weight moves too slowly,
+ * too fast or down. Hidden until daily targets are set.
  */
 export function FoodCheckCard({
   today,
@@ -66,6 +66,8 @@ export function FoodCheckCard({
           : t('causeOnTargetSet', { kcal: whole.format(kcalTarget + check.kcalVsTarget) })
     else if (status === 'tooSlow')
       cause = energy === 'below' ? t('causeEatMore') : t('causeUnlogged')
+    else if (status === 'losing')
+      cause = energy === 'below' ? t('causeLosingEatMore') : t('causeLosingUnlogged')
     else if (status === 'tooFast') cause = t('causeTooFast')
   }
 

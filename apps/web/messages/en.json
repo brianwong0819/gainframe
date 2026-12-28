@@ -1224,7 +1224,9 @@
       "onTarget": "On target",
       "tooSlow": "Too slow",
       "tooFast": "Too fast",
-      "offTarget": "Off target"
+      "offTarget": "Off target",
+      "losing": "Losing",
+      "gaining": "Gaining"
     },
     "log": "Log weight",
     "edit": "Change"
@@ -1371,12 +1373,14 @@
     },
     "gain": {
       "heading": "Is the gain muscle?",
+      "headingLoss": "What changed",
       "span": "{from} → {to}",
       "verdict": {
         "muscle": "Likely mostly muscle",
         "waist": "Waist growing fast",
         "unclear": "Not clear yet",
-        "smallGain": "Too little gained yet"
+        "smallGain": "Too little gained yet",
+        "loss": "Weight went down"
       },
       "weight": "Weight",
       "arm": "Arms",
@@ -1386,7 +1390,8 @@
         "muscle": "Without training, this much weight adds about {untrained} cm to the waist. Yours grew far less, while your arms or chest grew.",
         "waist": "Without training, this much weight adds about {untrained} cm to the waist, and yours is close to that. Gaining more slowly adds less fat.",
         "unclear": "Without training, this much weight adds about {untrained} cm to the waist. Yours grew less, but not enough to say the gain is mostly muscle. Measure again in a few weeks.",
-        "smallGain": "Muscle and fat can be told apart once you have gained {min} kg."
+        "smallGain": "Muscle and fat can be told apart once you have gained {min} kg.",
+        "loss": "Your weight went down over this time, so there is no gain to judge."
       },
       "note": "A tape does not measure body fat, so take this as a guide.",
       "needDays": "Measure your waist and arms (or chest) on the same day, twice, at least 4 weeks apart, and weigh yourself around those days to see whether the gain is likely muscle.",
@@ -1414,6 +1419,8 @@
       "causeOnTargetSet": "Your weight is rising as planned, so what you eat now works. You could set the daily energy target to what you actually eat, {kcal} kcal.",
       "causeEatMore": "Your weight is rising slowly, most likely from eating too little. One more of your usual portions a day should do.",
       "causeUnlogged": "You are eating enough but the weight is rising slowly. Some meals may be unlogged, or the daily target may need raising.",
+      "causeLosingEatMore": "Your weight is falling, most likely from eating too little. Start by eating up to the energy target every day.",
+      "causeLosingUnlogged": "You are eating enough but the weight is falling. Some meals may be unlogged, or the daily target may need raising.",
       "causeTooFast": "Your weight is rising fast; consider lowering the daily energy target a little.",
       "notEnough": "{full, plural, one {Only # full day} other {Only # full days}} of food logged in the last two weeks. Log every meal on {min} days to compare it with your weight.",
       "openFood": "Open the food log"
@@ -2254,7 +2261,8 @@
         "muscle": "From {from} to {to}, your gain was likely mostly muscle",
         "waist": "From {from} to {to}, your waist grew fast, so the gain may be more fat",
         "unclear": "From {from} to {to}, it is not clear whether the gain was muscle or fat",
-        "smallGain": "From {from} to {to}, you gained too little weight to tell if it was muscle"
+        "smallGain": "From {from} to {to}, you gained too little weight to tell if it was muscle",
+        "loss": "From {from} to {to}, your weight went down"
       },
       "gainDetail": "Weight {weight} kg, waist {waist} cm{arm, select, none {} other {, arms {arm} cm}}{chest, select, none {} other {, chest {chest} cm}}. A tape does not measure body fat, so take it as a guide.",
       "days": "You usually train on {days}",

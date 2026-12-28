@@ -14,11 +14,14 @@ const NO_MARKS: readonly LocalDate[] = []
 // whole day apart whatever the device's time zone.
 const at = (date: LocalDate) => Date.parse(`${date}T12:00:00.000Z`)
 
-const endDotClass: Record<RateStatus, string> = {
+// The latest point's fill, in the verdict line's colour.
+export const endDotClass: Record<RateStatus, string> = {
   onTarget: 'fill-accent',
   tooSlow: 'fill-short',
   tooFast: 'fill-ink',
   offTarget: 'fill-ink',
+  losing: 'fill-short',
+  gaining: 'fill-short',
 }
 
 /**
