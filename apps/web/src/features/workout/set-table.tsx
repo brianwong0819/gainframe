@@ -17,6 +17,7 @@ import { Button } from '@/ui/button'
 import { fade, pop } from '@/ui/motion'
 import { Pressable } from '@/ui/pressable'
 import { RollingNumber } from '@/ui/rolling-number'
+import { Tag } from '@/ui/tag'
 import { UnfoldRow, UnfoldRows } from '@/ui/unfold'
 
 import { ExerciseInfoButton } from '../exercises/exercise-info-button'
@@ -62,7 +63,7 @@ const layouts = {
 // still draws a dot. Rows that load already done appear done, without the animation.
 function Check({ done }: { done: boolean }) {
   return (
-    <span className="relative flex size-40 items-center justify-center rounded-full border border-line">
+    <span className="relative flex size-40 items-center justify-center rounded-full border border-mark">
       <motion.span
         className="absolute -inset-px rounded-full bg-accent"
         initial={false}
@@ -84,15 +85,6 @@ function Check({ done }: { done: boolean }) {
           transition={{ pathLength: pop, opacity: fade }}
         />
       </svg>
-    </span>
-  )
-}
-
-// The exercise's place in its superset ("A1"), before its name.
-export function SupersetTag({ label }: { label: string }) {
-  return (
-    <span className="num shrink-0 rounded-full bg-accent px-8 text-label font-semibold text-accent-ink">
-      {label}
     </span>
   )
 }
@@ -186,7 +178,7 @@ export function SetTable({
       <div className="flex items-start justify-between gap-12">
         <div className="flex min-w-0 flex-col gap-4">
           <div className="flex items-center gap-8">
-            {supersetLabel !== null && <SupersetTag label={supersetLabel} />}
+            {supersetLabel !== null && <Tag>{supersetLabel}</Tag>}
             <h2 className="text-body font-semibold text-ink">{exerciseName(exercise, locale)}</h2>
             {onInfo && (
               <ExerciseInfoButton

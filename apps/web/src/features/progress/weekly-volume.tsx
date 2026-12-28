@@ -155,7 +155,7 @@ export function WeeklyVolume({
                       ? 'fill-ink'
                       : at === current
                         ? 'fill-accent'
-                        : 'fill-ink-3'
+                        : 'fill-mark'
                   return value(each) > 0 ? (
                     <path
                       key={each.from}

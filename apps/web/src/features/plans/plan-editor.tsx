@@ -24,6 +24,7 @@ import { OrderActions } from '@/ui/order-actions'
 import { Pressable } from '@/ui/pressable'
 import { Sheet } from '@/ui/sheet'
 import { SupersetBlock } from '@/ui/superset-block'
+import { Tag } from '@/ui/tag'
 import { UnfoldRow, UnfoldRows } from '@/ui/unfold'
 
 import { exerciseName, formatRest, type LibraryEntry } from '../exercises/library'
@@ -93,11 +94,7 @@ function Day({
     >
       <span className="flex min-w-0 flex-col">
         <span className="flex items-center gap-8 text-body text-ink">
-          {labels.has(item.id) && (
-            <span className="num shrink-0 rounded-full bg-accent px-8 text-label font-semibold text-accent-ink">
-              {labels.get(item.id)}
-            </span>
-          )}
+          {labels.has(item.id) && <Tag>{labels.get(item.id)}</Tag>}
           {nameOf(item.exerciseId)}
         </span>
         <span className="text-label text-ink-3">

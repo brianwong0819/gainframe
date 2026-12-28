@@ -52,6 +52,7 @@ Defined once in `apps/web/src/styles/tokens.css` as CSS variables. `apps/web/src
 | `--glow` | none | cobalt radial gradient | the page ground's one glow (see "Dark glow" below) |
 | `--ink` / `--ink-2` / `--ink-3` | `#0D0F11` / `#575E66` / `#60666D` | `#F0F1EE` / `#9BA1A9` / `#888E96` | text levels, each at least 4.5:1 on `--bg`, on a group and on `--sunk`; `--short` also on its wash (WCAG AA; `src/styles/contrast.test.ts`, M7-06) |
 | `--line` | `#DADDD7` | `#25282D` | hairlines |
+| `--mark` | `#8F959B` | `#666C74` | neutral marks: a chart's bars and dots, the ring of an empty check or choice. At least 3:1 on a group (WCAG 1.4.11, `contrast.test.ts`), never for text (M7-62) |
 | `--accent` | `#2340E0` | `#7389FF` | toward-goal only |
 | `--short` | `#A35712` | `#E39A54` | below target only |
 | `--logo-disc` | `#FFFFFF` | `#FFFFFF` | the disc under a third-party mark that its brand rules require on white (Google) |
@@ -139,6 +140,10 @@ A button with words on it is `<Button>` or `<ButtonLink>` (`src/ui/button.tsx`):
 - Two sizes, both at least `--tap` (44 px) high: `large` (body text) for the action a card or sheet ends in, `small` (label text) inside a row or for several side by side.
 - `disabled` turns the button grey. A button that is only waiting for its own tap to finish takes `busy` instead, which keeps its look, so a save of a few milliseconds does not flash.
 - `className` says where the button stands (`flex-1`, `self-start`), never how it looks.
+
+## Tags
+
+A short word or figure that marks a row (a record, "达标 / Target met", the current plan, a superset's "A1") is `<Tag>` (`src/ui/tag.tsx`, M7-61): semibold label text on a tint, in three tones: `accent` for what moves toward the goal and for a superset's place, `short` for a shortfall, `plain` for anything neutral. It is never solid, because a list can hold many of them, and a solid pill is a button. A card carries one kind of tag; its other facts are plain text with `·` between them. Lint fails on the classes written out elsewhere.
 
 ## Selection controls
 

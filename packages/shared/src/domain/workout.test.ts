@@ -233,6 +233,7 @@ describe('nextSetValues', () => {
 
   it('starts an exercise never done before from the configured first set', () => {
     expect(nextSetValues([], [])).toEqual({ kind: 'working', weightKg: 0, reps: 8 })
+    expect(nextSetValues([], [], 20)).toEqual({ kind: 'working', weightKg: 20, reps: 8 })
   })
 })
 
@@ -508,6 +509,13 @@ describe('setsTakingWeight', () => {
   it('leaves earlier sets alone', () => {
     const third = set({ weightKg: 70, reps: 8, position: 3 })
     expect(setsTakingWeight(third, [open(1, 0), open(2, 0), third])).toEqual([])
+  })
+
+  it('takes the sets still at the weight a new exercise starts at', () => {
+    const later = open(2, 20)
+    expect(setsTakingWeight(done, [done, later, open(3, 25), open(4, 0)], 20)).toEqual([later])
+    const bar = { ...done, weightKg: 20 }
+    expect(setsTakingWeight(bar, [bar, later], 20)).toEqual([])
   })
 
   it('carries nothing from a set without weight', () => {

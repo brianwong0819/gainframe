@@ -14,6 +14,7 @@ What each task built is in its PR and ROADMAP entry; how it works is in `docs/ar
 - **Built, waiting for bw to tick:** M1-13 field week (ended 2026-11-22 by bw's choice; its open checks are in `docs/checks.md`), M3-03, M3-05, M3-06, M3-08, M3-10, M6-03, M6-04, M7-06, M8-03.
 - **Not started:** M3-09 (photos, bw). The README's second version (M7-03) has its eval results and production figures (M7-43); usage figures and photo accuracy wait on M3-09 and real use.
 
+- **Usability walk of 2026-12-28 (M7-90 to M7-95)**: every main flow walked as a new and a daily user on 390 px; six tasks from it are in ROADMAP. Four other reviews (code, look, layout, motion) run in parallel with their own numbers.
 - **Visual review of every screen**, 2026-12-28 (bw's ask, beside the code, layout, motion and usability reviews): tasks M7-60 to M7-69.
 - **Architecture review (M7-50 to M7-54)**, 2026-12-28: findings and tasks at M7-50 in [ROADMAP.md](ROADMAP.md).
 - **A size for each account (M2-15, M2-16)**, 2026-12-29: 50 MB of records, or the limit the owner sets for one account ("Account limits" in [infra.md](infra.md)); see "Sync rules" in [architecture.md](architecture.md).

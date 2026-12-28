@@ -1240,7 +1240,13 @@ describe('the list of rules', () => {
     // Settings, targets and a user's stored choices.
     ...(['isLive', 'latestLive', 'latestLiveBy'] as const),
     ...(['weightStepFor', 'latestWeightSteps', 'latestProgressionSetting'] as const),
-    ...(['latestBarWeights', 'exerciseBar', 'availablePlates', 'platesPerSide'] as const),
+    ...([
+      'latestBarWeights',
+      'exerciseBar',
+      'availablePlates',
+      'platesPerSide',
+      'firstWeightKg',
+    ] as const),
     ...(['latestCorrections', 'withCorrection', 'dismissedThisWeek', 'suggestsPlateau'] as const),
     ...(['estimateTargets', 'targetFromMaintenance', 'dailyProteinG', 'targetRate'] as const),
     ...(['suggestedGoalKg'] as const),

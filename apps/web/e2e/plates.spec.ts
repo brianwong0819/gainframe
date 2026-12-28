@@ -31,6 +31,8 @@ async function setWeight(page: Page, value: string) {
 
 test('the plates follow the weight, the bar and the unit', async ({ page }) => {
   await start(page, BENCH)
+  await expect(plateRow(page)).toContainText('空杆就够')
+  await setWeight(page, '15')
   await expect(plateRow(page)).toContainText('比空杆还轻')
   await setWeight(page, '75')
   await expect(plateRow(page)).toContainText('20 + 5 + 2.5')

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 
+import { completePanelSet } from './complete-set'
 import { putPlan } from './seed'
 
 // The rest after a set counts down from its stored end, so it survives a
@@ -67,7 +68,7 @@ test('a rest covers no set, and no row shows between the panel and the tab bar',
   await page.goto('/workout')
   await page.getByRole('button', { name: '开始「推」' }).click()
   const panel = page.locator('.set-panel')
-  await panel.getByRole('button', { name: '完成第 1 组' }).click()
+  await completePanelSet(page)
   await page.getByRole('dialog', { name: '组间休息' }).getByRole('button', { name: '关闭' }).click()
   await expect(page.getByRole('dialog')).toBeHidden()
   await expect(panel.getByRole('button', { name: '展开休息计时' })).toBeVisible()

@@ -13,6 +13,8 @@
   --ink-2: #575e66;
   --ink-3: #60666d;
   --line: #daddd7;
+  /* Neutral marks of a chart and the ring of an empty check: 3:1 on a group, lighter than any text. */
+  --mark: #8f959b;
   --accent: #2340e0;
   --accent-ink: #ffffff;
   --accent-wash: rgb(35 64 224 / 0.1);
@@ -134,12 +136,13 @@
     --ink-2: #9ba1a9;
     --ink-3: #888e96;
     --line: #25282d;
+    --mark: #666c74;
     --accent: #7389ff;
     --accent-ink: #0a0b0d;
     --accent-wash: rgb(115 137 255 / 0.15);
     --accent-soft: rgb(115 137 255 / 0.36);
-    --heat-sil: #1b1e22;
-    --heat-0: #2b2f35;
+    --heat-sil: #282c33;
+    --heat-0: #383d45;
     --heat-1: #2e3970;
     --heat-2: #5065d6;
     --short: #e39a54;
@@ -177,12 +180,13 @@
   --ink-2: #9ba1a9;
   --ink-3: #888e96;
   --line: #25282d;
+  --mark: #666c74;
   --accent: #7389ff;
   --accent-ink: #0a0b0d;
   --accent-wash: rgb(115 137 255 / 0.15);
   --accent-soft: rgb(115 137 255 / 0.36);
-  --heat-sil: #1b1e22;
-  --heat-0: #2b2f35;
+  --heat-sil: #282c33;
+  --heat-0: #383d45;
   --heat-1: #2e3970;
   --heat-2: #5065d6;
   --short: #e39a54;
