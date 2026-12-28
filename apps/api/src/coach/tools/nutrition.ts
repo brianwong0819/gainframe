@@ -1,11 +1,13 @@
 import {
   addDays,
   dailyProteinG,
+  domainConfig,
   type FoodDay,
+  intakeCheck,
   type LocalDate,
+  type MealDay,
   onTargetDay,
   type Phase,
-  proteinMet,
 } from '@gainframe/shared'
 import { z } from 'zod'
 
@@ -20,71 +22,100 @@ const input = z.strictObject({
     .min(1)
     .max(nutritionToolConfig.maxDays)
     .default(nutritionToolConfig.defaultDays)
-    .describe('How many days back from today to look, today included.'),
+    .describe('How many finished days before today to look back; today is listed as well.'),
 })
 
-const average = (values: readonly number[]) =>
-  values.length === 0
-    ? null
-    : Math.round(values.reduce((sum, value) => sum + value, 0) / values.length)
+// The days read before today: a short span is too short to show how many meals
+// are usual, so the days of the weekly report's habit are read with it.
+const daysRead = (span: number) => Math.max(span, domainConfig.journey.foodHabitDays)
+
+// For the description the model reads.
+const METS_FROM = `${String(domainConfig.foodCheck.proteinMetShare * 100)}%`
 
 /**
- * The food log of `from` to today: each day's protein, energy and meals;
- * the daily targets; and, over the days with a meal logged, the averages, the
- * days protein was met and the days on target (`onTargetDay`). Today is still being eaten, so it is
- * listed but left out of the averages and counts. Partly logged days still
- * count, unlike in the weekly report (M5-09): the description, which the model
- * reads, says so, and a change to it needs a run of `pnpm eval:coach`.
+ * The food log of the `span` days before today, and today: each day's protein,
+ * energy and meals; the daily targets; and what the protein card and page say
+ * about the finished days (`intakeCheck`, M9-13): the averages over the full
+ * days, and the days protein was met of those that can be judged. A partly
+ * logged day short of the protein target is marked `leftOut`. Today is still
+ * being eaten, so it is listed and not judged. `days` are oldest first and end
+ * today. From the card's own span on, the span itself shows how many meals are
+ * usual, as on the card; for a shorter one all of `days` do, as in the report.
  */
 export function nutritionView(input: {
-  from: LocalDate
+  span: number
   today: LocalDate
-  days: readonly FoodDay[]
+  days: readonly (FoodDay & MealDay)[]
   targets: { proteinG: number | null; kcal: number } | null
   phase: Phase | null
 }) {
-  const { targets } = input
-  const dated = input.days.map((day, index) => ({ date: addDays(input.from, index), ...day }))
-  const logged = dated.filter((day) => day.meals > 0 && day.date < input.today)
+  const { span, targets, phase } = input
+  const dated = input.days.map((day, index) => ({
+    date: addDays(input.today, index + 1 - input.days.length),
+    ...day,
+  }))
+  const finished = dated.slice(0, -1)
+  const inSpan = finished.slice(-span)
   const proteinG = targets?.proteinG ?? null
+  // Without a target no day is known to meet it, and the energy is compared with zero.
+  const check = intakeCheck(
+    inSpan,
+    { proteinG: proteinG ?? Infinity, kcal: 0 },
+    span >= domainConfig.foodCheck.days ? inSpan : finished,
+  )
+  const { loggedDays: fullDays, averageProteinG, kcalVsTarget: averageKcal } = check.full
+  const leftOut = new Set(check.leftOut)
   return {
-    from: input.from,
-    phase: input.phase,
-    targets: targets === null ? null : { proteinG, kcal: targets.kcal },
-    days: dated.map(({ date, proteinG: protein, kcal, meals }) => ({
-      date,
-      proteinG: Math.round(protein),
-      kcal: Math.round(kcal),
-      meals,
+    from: addDays(input.today, -span),
+    phase,
+    targets:
+      targets === null
+        ? null
+        : {
+            proteinG,
+            // A finished day meets the protein target from here.
+            proteinMetFromG:
+              proteinG === null
+                ? null
+                : Math.round(proteinG * domainConfig.foodCheck.proteinMetShare * 10) / 10,
+            kcal: targets.kcal,
+          },
+    days: dated.slice(-span - 1).map((day) => ({
+      date: day.date,
+      proteinG: Math.round(day.proteinG),
+      kcal: Math.round(day.kcal),
+      meals: day.meals,
+      ...(leftOut.has(day) && { leftOut: true }),
     })),
-    // Days before today with at least one meal logged.
-    loggedDays: logged.length,
-    averageProteinG: average(logged.map((day) => day.proteinG)),
-    averageKcal: average(logged.map((day) => day.kcal)),
-    proteinMetDays:
-      proteinG === null ? null : logged.filter((day) => proteinMet(day, proteinG)).length,
+    fullDays,
+    leftOutDays: leftOut.size,
+    averageProteinG: averageProteinG === null ? null : Math.round(averageProteinG),
+    averageKcal: fullDays === 0 ? null : Math.round(averageKcal),
+    // Of these, `proteinMetDays` met the target and `onTargetDays` both targets.
+    judgedDays: check.proteinDays,
+    proteinMetDays: proteinG === null ? null : check.proteinMetDays,
     onTargetDays:
       targets === null || proteinG === null
         ? null
-        : logged.filter((day) => onTargetDay(day, { proteinG, kcal: targets.kcal }, input.phase))
-            .length,
+        : inSpan.filter(
+            (day) => !leftOut.has(day) && onTargetDay(day, { proteinG, kcal: targets.kcal }, phase),
+          ).length,
   }
 }
 
 export const getNutritionSummary = defineTool({
   name: 'get_nutrition_summary',
-  description:
-    "The user's food log of the last `days` days: per day protein (g), energy (kcal) and meals logged; the daily protein and energy targets and the phase (bulk, maintain or cut); and over the finished days with a meal logged, average protein and energy, days protein was met and days on target. Use it for questions about eating, protein, calories or the surplus.",
+  description: `The user's food log of the last \`days\` finished days and today: per day protein (g), energy (kcal) and meals logged; the daily protein and energy targets and the phase (bulk, maintain or cut); and over the finished days, as the app's protein page counts them, average protein and energy, days protein was met and days on target. The averages are over the \`fullDays\` only, the days on which every usual meal was logged; days marked \`leftOut\` were logged in part and are in no average or count, so never call one a day of eating too little. The days met are out of \`judgedDays\`. A finished day meets the protein target from ${METS_FROM} of it (\`proteinMetFromG\`). Averages are null when no day was logged in full; say so then. Today is not over and is in no average or count. Use it for questions about eating, protein, calories or the surplus.`,
   input,
   run: async (context, { days }) => {
-    const from = addDays(context.today, 1 - days)
+    const from = addDays(context.today, -daysRead(days))
     const [{ profile }, weights, foodDays] = await Promise.all([
       context.user(),
       readWeights(context.db, context.userId),
       readFoodDays(context.db, context.userId, from, context.today),
     ])
     return nutritionView({
-      from,
+      span: days,
       today: context.today,
       days: foodDays,
       targets:

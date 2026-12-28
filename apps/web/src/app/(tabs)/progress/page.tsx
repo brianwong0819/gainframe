@@ -31,7 +31,7 @@ export default function ProgressPage() {
   const tToday = useTranslations('today')
   const today = useToday()
   return (
-    <main className="flex flex-col gap-20">
+    <main className="wide-page flex flex-col gap-20">
       <PageHeader back={{ href: '/', label: tToday('title') }} title={t('title')} />
       <SettleGate>
         <JourneyCard />

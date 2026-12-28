@@ -18,6 +18,7 @@ import {
   lighterWeeks,
   plateauAnalyses,
   profiles,
+  weightGoals,
   workoutExercises,
   workouts,
   workoutSets,
@@ -59,8 +60,8 @@ function row(userId: string) {
  * below it since, with a stored analysis of that plateau; each workout
  * followed the plan's first day. A weigh-in every other day from 5 November,
  * 0.1 kg up each time; from 25 November, two meals a day of 50 g protein and
- * 1,400 kcal on odd days of the month and 30 g on even ones. `planName` tells
- * two users apart.
+ * 1,400 kcal on odd days of the month and 30 g on even ones; a goal of 63 kg.
+ * `planName` tells two users apart.
  */
 async function seed(planName: string) {
   const userId = `user-${id()}`
@@ -146,6 +147,7 @@ async function seed(planName: string) {
       source: 'manual',
     })
   }
+  await db.insert(weightGoals).values({ ...row(userId), goalKg: 63, startKg: 60 })
   for (const [localDate, waist, arm] of [
     ['2026-11-04', 75, 30],
     ['2026-12-02', 75.5, 31],
@@ -329,21 +331,23 @@ describe('coach tools', () => {
 
   it('sums the food log and leaves today out of the averages', async () => {
     const userId = await seed('Mine')
-    const result = await call(userId, 'get_nutrition_summary', { days: 3 })
+    const result = await call(userId, 'get_nutrition_summary', { days: 2 })
     expect(result).toEqual({
       ok: true,
       value: {
         from: '2026-11-30',
         phase: 'bulk',
-        targets: { proteinG: 130, kcal: 2800 },
+        targets: { proteinG: 130, proteinMetFromG: 123.5, kcal: 2800 },
         days: [
           { date: '2026-11-30', proteinG: 60, kcal: 2800, meals: 2 },
           { date: '2026-12-01', proteinG: 100, kcal: 2800, meals: 2 },
           { date: '2026-12-02', proteinG: 60, kcal: 2800, meals: 2 },
         ],
-        loggedDays: 2,
+        fullDays: 2,
+        leftOutDays: 0,
         averageProteinG: 80,
         averageKcal: 2800,
+        judgedDays: 2,
         proteinMetDays: 0,
         onTargetDays: 0,
       },
@@ -365,6 +369,35 @@ describe('coach tools', () => {
           { from: '2026-11-18', to: '2026-11-24', averageKg: 60.8 },
         ],
         weeklyRate: { kgPerWeek: 0.35 },
+        goal: { goalKg: 63, progress: 'left', leftKg: 1.8, arrival: '2027-01' },
+      },
+    })
+  })
+
+  it('leaves a partly logged day out of the averages', async () => {
+    const userId = await seed('Mine')
+    // The dinner of 1 December, a full day of 100 g without it.
+    await db
+      .update(meals)
+      .set({ deletedAt: '2026-12-02T00:00:00.000Z' })
+      .where(
+        and(
+          eq(meals.userId, userId),
+          eq(meals.localDate, '2026-12-01'),
+          eq(meals.mealType, 'dinner'),
+        ),
+      )
+    expect(await call(userId, 'get_nutrition_summary', { days: 2 })).toMatchObject({
+      ok: true,
+      value: {
+        days: [
+          { date: '2026-11-30', meals: 2 },
+          { date: '2026-12-01', proteinG: 50, meals: 1, leftOut: true },
+          { date: '2026-12-02', meals: 2 },
+        ],
+        fullDays: 1,
+        leftOutDays: 1,
+        averageProteinG: 60,
       },
     })
   })
@@ -407,10 +440,39 @@ describe('coach tools', () => {
     await db
       .insert(lighterWeeks)
       .values({ ...row(mine), startsOn: '2026-12-01', endsOn: '2026-12-07' })
-    expect(await call(mine, 'get_plateaus', {})).toEqual({ ok: true, value: { plateaus: [] } })
+    const lighterWeek = { from: '2026-12-01', to: '2026-12-07' }
+    expect(await call(mine, 'get_plateaus', {})).toEqual({
+      ok: true,
+      value: { lighterWeek, plateaus: [] },
+    })
+    expect(await call(mine, 'get_exercise_progress', { exercise: bench.id })).toMatchObject({
+      ok: true,
+      value: { plateau: null, lighterWeek },
+    })
     expect(await call(theirs, 'get_plateaus', {})).toMatchObject({
       ok: true,
-      value: { plateaus: [{ exerciseId: bench.id }] },
+      value: { lighterWeek: null, plateaus: [{ exerciseId: bench.id, lighterWeek: null }] },
+    })
+  })
+
+  it('names the lighter week inside the span of a stuck lift', async () => {
+    const userId = await seed('Mine')
+    await db
+      .insert(lighterWeeks)
+      .values({ ...row(userId), startsOn: '2026-11-04', endsOn: '2026-11-10' })
+    expect(await call(userId, 'get_plateaus', {})).toMatchObject({
+      ok: true,
+      value: {
+        lighterWeek: null,
+        plateaus: [
+          {
+            best: { date: '2026-11-04' },
+            flatSince: '2026-11-11',
+            weeksFlat: 3,
+            lighterWeek: { from: '2026-11-04', to: '2026-11-10' },
+          },
+        ],
+      },
     })
   })
 
@@ -461,8 +523,8 @@ describe('coach tools', () => {
       { ok: true, value: { from: '2026-09-04', workoutCount: 0, omitted: 0, workouts: [] } },
       { ok: true, value: { found: false } },
       { ok: true, value: { current: null, otherPlans: [] } },
-      { ok: true, value: { targets: null, loggedDays: 0, averageProteinG: null } },
-      { ok: true, value: { weighIns: 0, latest: null, weeklyAverages: [] } },
+      { ok: true, value: { targets: null, fullDays: 0, averageProteinG: null } },
+      { ok: true, value: { weighIns: 0, latest: null, weeklyAverages: [], goal: null } },
       { ok: true, value: { plateaus: [] } },
       {
         ok: true,
