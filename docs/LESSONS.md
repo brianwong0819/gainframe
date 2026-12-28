@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-152 · 2026-12-28 · ui · Two-column pages lost their width on laptops
+- **What happened:** a layout review at 1440 px found Today, Progress and Food at 640 px instead of 1040, with columns narrower than a phone's.
+- **Root cause:** the width hung on `main:has(> .wide-columns)`. When `SettleGate` was put around the columns (M7-35, M7-38) they were no longer direct children, and the rule matched nothing. The test only checked that a page is not wider than 1040 px.
+- **Fix:** PR `m7/80-wide-pages`: the page's `<main>` takes `wide-page`.
+- **Prevention:** `e2e/wide-layout.spec.ts` checks the exact width of the wide pages and an upper limit of 640 px on the others.
+- **Status:** guarded
+
 ### L-151 · 2026-12-28 · infra · A rest sent twice kept two jobs waiting
 - **What happened:** a security review found that `PUT /api/notifications/rest` with an end already stored started another waiting job, and all of them waited until the end (M7-49).
 - **Root cause:** ADR-0011 states that a user has one waiting job, but a job recognised its row by the rest's end alone, which two requests can share. The tests moved the end and never repeated it.

@@ -185,6 +185,15 @@ Verify (all of M7): someone new to the project understands it and tries it succe
 - [x] **M7-49 Second security review** (review, 2026-12-28; inserted while M6-07 and M5-10 wait for their eval run): read the code added since the review of M7-06 for faults in access, input handling, jobs, sign-in, workflows and IAM, without scanning a live site. Fix what is confirmed, each with a test that fails before the fix. The Strix scan of M7-06 stays open.
   Verify: `docs/security.md` lists each finding with its fix; the integration tests of the rest alarm and the notifications, the unit tests of the session and `sync.spec.ts` pass.
   Built 2026-12-28 in PR `m7/49-security-review`.
+- [x] **M7-80 Two-column pages at their full width again** (layout review 5, 2026-12-28): on a laptop Today, Progress and Food are 640 px wide instead of 1040, so each column is narrower than a phone and its lines wrap.
+  Verify: `e2e/wide-layout.spec.ts` checks the width of every page at 1440 px and fails on the build before.
+  Built 2026-12-28 in PR `m7/80-wide-pages`. The page itself says that it is wide (L-152).
+- [ ] **M7-81 Lines break in sensible places** (layout review 5): a figure is parted from its unit ("+4.2 / kg"), a line starts with a separator, a paragraph ends in a single character, the "+" after three sets of a past workout stands alone in a second row, and in English the strength rows of "Since day one" break in different places.
+  Verify: e2e at 360 px in English and 390 px in Chinese; screenshots of the pages before and after.
+- [ ] **M7-82 Edges and headings line up** (layout review 5): the title of a sheet stands 8 px above the middle of its close button, round buttons end 4 px before the card's edge, the heads of the set table are not over their figures, and in English the bars of the volume list start in different places.
+  Verify: `e2e/page-layout.spec.ts` measures the right edge and the sheet's header.
+- [ ] **M7-83 Order and gaps** (layout review 5): the sheet of a plan exercise opens with three rows of buttons before the sets and reps, empty pages stand sometimes in a card and sometimes on the ground, and stacked buttons have three different gaps.
+  Verify: `e2e/page-layout.spec.ts` and `e2e/plans.spec.ts`; screenshots before and after.
 - [x] **M7-48 Small faults in English and in the library** (review, 2026-12-28), one PR:
   - The add-food page cuts names that would fit on two lines: five of 13 in English at 390 px ("Greek yoghurt with oats a…", "Whey protein shake with …"), seven at 360 px, so two shakes or rice dishes can look the same. Let a name take a second line; a row must still keep its height on the first tap (M7-46).
   - On the same page at 360 px the save button reads "Log Breakfast · 2 item…" and hides the protein (STATUS follow-up). Shorten the label where it does not fit.
