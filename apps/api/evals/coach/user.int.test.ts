@@ -5,7 +5,7 @@ import { coachToolContext } from '../../src/coach/tools.ts'
 import { createDatabase, createPool } from '../../src/db/client.ts'
 import { parseDatabaseUrl } from '../../src/env.ts'
 import { createLogger } from '../../src/log.ts'
-import { EVAL_TODAY, EVAL_USER_ID, evalUserDates, seedEvalUser } from './user.ts'
+import { EVAL_TODAY, type EvalUser, evalUserDates, evalUserId, seedEvalUser } from './user.ts'
 
 // The figures the coach eval's data questions expect in an answer come from
 // these tool results; a change to the tools or the seed that moves them fails
@@ -19,11 +19,14 @@ afterAll(async () => {
   await pool.end()
 })
 
-const call = (name: string, input: unknown) =>
-  runCoachTool(coachToolContext({ db, userId: EVAL_USER_ID, today: EVAL_TODAY, locale: 'en' }), {
-    name,
-    input,
-  })
+const call = (name: string, input: unknown, user: EvalUser = 'steady') =>
+  runCoachTool(
+    coachToolContext({ db, userId: evalUserId(user), today: EVAL_TODAY, locale: 'en' }),
+    {
+      name,
+      input,
+    },
+  )
 
 describe('coach eval user', () => {
   it('reads back the story the eval questions ask about', async () => {
@@ -83,6 +86,8 @@ describe('coach eval user', () => {
         phase: 'bulk',
         first: { date: '2026-10-12', weightKg: 60 },
         latest: { date: '2026-11-29', weightKg: 60.64 },
+        weeklyRate: { status: 'tooSlow' },
+        goal: { goalKg: 62, progress: 'left', arrival: '2027-03' },
       },
     })
   })
@@ -99,6 +104,51 @@ describe('coach eval user', () => {
           learned: { status: 'known', value: { time: '18:00', steady: true } },
         },
       },
+    })
+  })
+
+  it('reads back the setbacks the eval asks about', async () => {
+    await seedEvalUser(db, 'setback')
+    expect(await call('get_weight_trend', {}, 'setback')).toMatchObject({
+      ok: true,
+      value: {
+        weeklyRate: { kgPerWeek: -0.3, status: 'losing' },
+        goal: { goalKg: 65, progress: 'left', arrival: 'notCloser' },
+      },
+    })
+    expect(await call('get_learned_facts', {}, 'setback')).toMatchObject({
+      ok: true,
+      value: { weightGain: { status: 'known', value: { verdict: 'loss' } } },
+    })
+    const food = await call('get_nutrition_summary', { days: 14 }, 'setback')
+    expect(food).toMatchObject({
+      ok: true,
+      value: {
+        targets: { proteinG: 130, proteinMetFromG: 123.5 },
+        fullDays: 10,
+        leftOutDays: 4,
+        averageProteinG: 125,
+        averageKcal: 2500,
+        judgedDays: 10,
+        proteinMetDays: 10,
+      },
+    })
+    // Yesterday, which a question names, was logged in full.
+    expect(food.ok && food.value).toMatchObject({
+      days: expect.arrayContaining([
+        { date: '2026-12-01', proteinG: 125, kcal: 2500, meals: 3 },
+      ]) as unknown,
+    })
+    const lighterWeek = { from: '2026-11-23', to: '2026-11-29' }
+    expect(await call('get_plateaus', {}, 'setback')).toEqual({
+      ok: true,
+      value: { lighterWeek, plateaus: [] },
+    })
+    expect(
+      await call('get_exercise_progress', { exercise: 'bench press' }, 'setback'),
+    ).toMatchObject({
+      ok: true,
+      value: { best: { weight: 70, reps: 8 }, plateau: null, lighterWeek },
     })
   })
 

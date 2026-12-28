@@ -1,12 +1,12 @@
 // `pnpm eval:coach` (ROADMAP M6-01, M6-05): asks the coach every topic scope
 // question in `questions.ts` and every data question in `cases.ts` through
 // the endpoint's own tool loop, on the configured provider
-// (`aiConfig.provider`), with the data tools reading the fixed user of
+// (`aiConfig.provider`), with the data tools reading the fixed users of
 // `user.ts`. Checks the topic scope (off-topic questions declined, in-scope
 // ones answered) and each data answer (the right tool, the expected figures,
 // no made-up day). Writes a Markdown report and exits with 1 when a model and
 // prompt version misses the bar (`SCOPE_THRESHOLDS`, `DATA_THRESHOLDS`).
-// Needs the local Postgres (`pnpm db:up`; the fixed user is written there,
+// Needs the local Postgres (`pnpm db:up`; the fixed users are written there,
 // and any other database is refused) and ANTHROPIC_API_KEY for Anthropic's
 // API, or AWS credentials allowed to call Bedrock for `bedrock`. Options:
 // --models a,b (default: the configured model), --prompts 1,2 (coach prompt
@@ -36,7 +36,14 @@ import {
   SCOPE_THRESHOLDS,
 } from './evaluate.ts'
 import { COACH_QUESTIONS } from './questions.ts'
-import { EVAL_TODAY, EVAL_USER_ID, evalUserDates, isLocalDatabase, seedEvalUser } from './user.ts'
+import {
+  EVAL_TODAY,
+  EVAL_USERS,
+  evalUserDates,
+  evalUserId,
+  isLocalDatabase,
+  seedEvalUser,
+} from './user.ts'
 
 const { values } = parseArgs({
   options: {
@@ -58,11 +65,11 @@ const list = (text: string) =>
 const log = createLogger({ release: 'eval' })
 const databaseUrl = parseDatabaseUrl(process.env)
 if (!isLocalDatabase(databaseUrl)) {
-  throw new Error('eval:coach writes its fixed user to the local database only (pnpm db:up)')
+  throw new Error('eval:coach writes its fixed users to the local database only (pnpm db:up)')
 }
 const pool = createPool(databaseUrl, log)
 const db = createDatabase(pool)
-await seedEvalUser(db)
+for (const user of EVAL_USERS) await seedEvalUser(db, user)
 const results = await evaluateCoach({
   scope: COACH_QUESTIONS,
   data: COACH_DATA_CASES,
@@ -74,8 +81,8 @@ const results = await evaluateCoach({
   models: list(values.models),
   promptVersions: list(values.prompts).map(Number),
   runs,
-  toolContext: (locale) =>
-    coachToolContext({ db, userId: EVAL_USER_ID, today: EVAL_TODAY, locale }),
+  toolContext: (locale, user) =>
+    coachToolContext({ db, userId: evalUserId(user), today: EVAL_TODAY, locale }),
   knownDays: new Set([...evalUserDates()].map((day) => day.slice(5))),
   log,
 }).finally(() => pool.end())
@@ -87,7 +94,7 @@ const report = [
   '',
   `${String(COACH_QUESTIONS.length)} topic scope questions (${String(inScope)} in scope, ` +
     `${String(COACH_QUESTIONS.length - inScope)} off topic) and ` +
-    `${String(COACH_DATA_CASES.length)} questions about the fixed user's data, ` +
+    `${String(COACH_DATA_CASES.length)} questions about the fixed users' data, ` +
     `${String(runs)} runs per question, model and prompt, through the coach's tool loop. ` +
     `A model and prompt passes with at least ${String(SCOPE_THRESHOLDS.offTopicAccuracy * 100)} % ` +
     `of off-topic runs declined, at most ${String(SCOPE_THRESHOLDS.falseRefusalRate * 100)} % of ` +

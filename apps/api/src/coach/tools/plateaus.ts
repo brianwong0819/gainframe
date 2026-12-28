@@ -20,6 +20,8 @@ import {
   type CoachToolContext,
   defineTool,
   exerciseIndex,
+  FLAT_WEEKS,
+  lighterWeekSince,
   type NamedExercise,
   weightIn,
 } from '../tools.ts'
@@ -47,9 +49,10 @@ function adviceView(advice: PlateauAdvice, unit: WeightUnit) {
 /**
  * Every exercise trained in the last `domainConfig.plateau.activeDays` days
  * that the device's rule finds flat (`plateauVerdict`), as its exercise page
- * shows it: the best set and its date, weeks and workouts since, the
- * suggestion, and the stored AI analysis of that plateau where there is one
- * (keyed by exercise and best date, as the plateau job stores it).
+ * shows it: the best set and its date, the weeks flat, the workouts since, a
+ * lighter week since then, the suggestion, and the stored AI analysis of that
+ * plateau where there is one (keyed by exercise and best date, as the plateau
+ * job stores it).
  */
 export function plateausView(input: {
   log: TrainingLog
@@ -97,8 +100,10 @@ export function plateausView(input: {
           weight: weightIn(best.set.weightKg, unit),
           reps: best.set.reps,
         },
+        flatSince: plateau.flatSince,
         weeksFlat: Math.floor(plateau.days / 7),
         workoutsSinceBest: plateau.workoutsSince,
+        lighterWeek: lighterWeekSince(log.lighterWeeks, best.localDate),
         advice: adviceView(verdict.advice, unit),
         analysis,
       },
@@ -132,8 +137,7 @@ async function readAnalyses(context: CoachToolContext, locale: Locale) {
 
 export const getPlateaus = defineTool({
   name: 'get_plateaus',
-  description:
-    "The user's lifts that have stopped progressing, by the app's plateau rule: for each, its ID, name, best set and date (estimated one-rep max, or most reps for a bodyweight exercise), weeks and workouts since the best, the rule's suggestion (moreSets, lighterWeek, dropLoad or harder) and the stored AI analysis when one was written. An empty list means no lift is stuck. Use it for questions about stalls or what to change.",
+  description: `The user's lifts that have stopped progressing, by the app's plateau rule: for each, its ID, name, best set and date (estimated one-rep max, or most reps for a bodyweight exercise), workouts since the best, \`weeksFlat\` counted from \`flatSince\`, the rule's suggestion (moreSets, lighterWeek, dropLoad or harder) and the stored AI analysis when one was written. \`flatSince\` is the day of the best set, or later when a training break or a lighter week came after it, because the count starts again after those; a lift's \`lighterWeek\` is the one since its best, or null. The \`lighterWeek\` beside the list is one in progress, about to start or ended less than ${FLAT_WEEKS} weeks ago: until ${FLAT_WEEKS} weeks after it no lift is judged, so an empty list then means it is too early to tell, not that every lift is rising; say so and name the lighter week. An empty list without one means no lift is stuck. Use it for questions about stalls or what to change.`,
   input: z.strictObject({}),
   run: async (context) => {
     const [{ log, custom }, analyses] = await Promise.all([
@@ -141,6 +145,11 @@ export const getPlateaus = defineTool({
       readAnalyses(context, context.locale),
     ])
     return {
+      // A lighter week that still keeps the rule quiet.
+      lighterWeek: lighterWeekSince(
+        log.lighterWeeks,
+        addDays(context.today, -domainConfig.plateau.flatDays),
+      ),
       plateaus: plateausView({
         log,
         today: context.today,
