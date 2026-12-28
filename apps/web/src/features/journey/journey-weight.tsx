@@ -144,7 +144,7 @@ export function JourneyWeight({
           marks={marks}
         />
       </div>
-      <div className="flex flex-wrap gap-16 pt-8 text-label text-ink-2">
+      <div className="flex flex-wrap gap-x-16 gap-y-4 pt-8 text-label text-ink-2">
         {range.length > 0 && (
           <span className="flex items-center gap-4">
             <svg width="14" height="10" aria-hidden>

@@ -118,6 +118,7 @@ Every page is built from the same few distances, so none looks set by hand (M7-2
 - **Heading of a group:** `<Group>` (`src/ui/group.tsx`), for a heading on the page ground over a list or a card: label size, semibold, `ink-2`, at the page's edge, with a total or a small button at its right. `text-section` is for the few large parts of a long page (Progress, the templates).
 - **Heading inside a card:** `text-label text-ink-2`, not semibold, since the card already sets it apart. A card named after a thing (an exercise, a plan day) has that name in semibold body text.
 - **Gaps:** 8 px from a heading to its cards and between the cards of one list; 20 px between everything else on the page. No other distance between cards.
+- **Line breaks:** a line never starts with a separator, a figure stays with its unit, and no paragraph ends in a line of one character (M7-81). `text-wrap` in `globals.css` does the last for the whole app. Facts joined in code use `SEPARATOR`, a line of short facts `<Facts>` (`src/ui/facts.tsx`), and a line of figures that can wrap goes through `keepTogether` (`src/i18n/keep-together.ts`), as `<Verdict>` does by itself. The space it writes is a no-break space, so a test that matches such a line with a regular expression uses `\s`. Checked by `e2e/line-breaks.spec.ts`.
 - **Tap targets:** at least `--tap` (44 px) each way. A control drawn smaller (a chip, "⋯", a text button in a card) keeps its look and takes `tap-area` (`globals.css`), an unseen layer around it, and needs that room free: a 20 px icon stands at least 12 px from the next control on every side (L-137); a row or a button takes `min-h-tap`. Not measured: a link inside a sentence, and a chart's columns, which are narrower but take taps over their whole height.
 - **In a sheet** a group is `--sunk`, or has no ground and no side padding. `--surface` is the sheet's own colour, so text in such a card only looks set in too far.
 
@@ -141,7 +142,7 @@ A button with words on it is `<Button>` or `<ButtonLink>` (`src/ui/button.tsx`):
 
 One kind of control per kind of choice (layout review 2, 2026-11-28):
 
-- **Exactly one of 2 to 4 options** (meal type, set kind, language, chart range, sex, phase): `SegmentedControl`, a sunk track with the picked segment raised on `--surface`. `ChoiceGroup` adds the label above it and falls back to wrapping chips beyond 4 options (equipment, RPE). The add-food page keeps chips for now (see STATUS).
+- **Exactly one of 2 to 4 options** (meal type, set kind, language, chart range, sex, phase): `SegmentedControl`, a sunk track with the picked segment raised on `--surface`. `ChoiceGroup` adds the label above it and falls back to wrapping chips beyond 4 options (equipment, RPE).
 - **Filters** (muscle groups, "练过 / Done") and options the AI offers: chips (`chipClass` in `src/ui/chip.ts`), `--ink` fill when on.
 - **On or off** (remember a correction, add weight automatically): `Switch` (`src/ui/switch.tsx`), a row whose label and hint sit left of an `--accent` track; the whole row is the target.
 - **Answering a question with a short list** (portion size, a correction): the card-style options already in the confirm list.

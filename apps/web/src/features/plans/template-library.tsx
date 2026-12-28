@@ -9,6 +9,7 @@ import {
 import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
+import { Facts } from '@/ui/facts'
 import { Chevron } from '@/ui/chevron'
 import { Pressable } from '@/ui/pressable'
 import { Sheet } from '@/ui/sheet'
@@ -51,7 +52,9 @@ export function TemplateLibrary() {
               >
                 <span className="flex min-w-0 flex-col gap-4">
                   <span className="text-body font-semibold text-ink">{name}</span>
-                  <span className="text-label text-ink-2">{facts(template)}</span>
+                  <span className="text-label text-ink-2">
+                    <Facts facts={facts(template)} />
+                  </span>
                   <span className="text-label text-ink-3">{suits}</span>
                   <span className="text-label text-ink-3">
                     {equipment.length === 0

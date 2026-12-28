@@ -1,5 +1,6 @@
 'use client'
 
+import { SEPARATOR } from '@/i18n/keep-together'
 import {
   distanceUnitFor,
   exerciseLogType,
@@ -93,7 +94,7 @@ export function setTextFor(
             set.level === null ? null : t('levelValue', { level: set.level }),
           ]
             .filter((part) => part !== null)
-            .join(' · '),
+            .join(SEPARATOR),
       }
   }
 }

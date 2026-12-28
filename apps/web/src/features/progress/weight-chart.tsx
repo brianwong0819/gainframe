@@ -163,7 +163,7 @@ export function WeightChart({
 export function WeightLegend() {
   const t = useTranslations('progress.weight')
   return (
-    <div className="flex flex-wrap gap-16 text-label text-ink-2">
+    <div className="flex flex-wrap gap-x-16 gap-y-4 text-label text-ink-2">
       <span className="flex items-center gap-4">
         <svg width="8" height="8" aria-hidden>
           <circle cx="4" cy="4" r="2.5" className="fill-ink-3" />

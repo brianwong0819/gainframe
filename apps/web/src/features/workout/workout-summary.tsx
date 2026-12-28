@@ -16,6 +16,7 @@ import {
 import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode, useEffect, useState } from 'react'
 
+import { SEPARATOR } from '@/i18n/keep-together'
 import { db, weightUnits } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 import type { WorkoutSummaryDetail } from '@/db/workout-summary'
@@ -200,7 +201,7 @@ export function WorkoutSummaryView({
                   )}
                 </div>
                 <div className="flex items-center justify-between gap-8">
-                  <p className="text-label text-ink-3">{details.join(' · ')}</p>
+                  <p className="text-label text-ink-3">{details.join(SEPARATOR)}</p>
                   {action?.(exerciseSummary)}
                 </div>
               </div>

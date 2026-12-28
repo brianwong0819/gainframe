@@ -159,6 +159,18 @@
     font-size: 15px;
     line-height: 1.45;
     -webkit-font-smoothing: antialiased;
+    /* No line of one character at the end of a paragraph. */
+    text-wrap: pretty;
+  }
+
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
+
+  /* Lines already written stay where they are while more is typed. */
+  textarea {
+    text-wrap: stable;
   }
 
   /*

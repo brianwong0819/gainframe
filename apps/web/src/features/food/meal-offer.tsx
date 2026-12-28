@@ -4,6 +4,7 @@ import { mealTypeAt } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 import { useCallback } from 'react'
 
+import { SEPARATOR } from '@/i18n/keep-together'
 import { db, repositories } from '@/db/client'
 import { logMeal, mealToOffer } from '@/db/food'
 import { useLiveQuery } from '@/db/use-live-query'
@@ -26,7 +27,7 @@ export function MealOffer({ onLogged }: { onLogged: (mealId: string, name: strin
   const offer = useLiveQuery(readOffer)
   if (offer === undefined || offer === null) return null
   const { from, name } = offer
-  const items = offer.items.map((item) => item.name).join(' · ')
+  const items = offer.items.map((item) => item.name).join(SEPARATOR)
   const proteinG = offer.items.reduce((total, item) => total + item.proteinG, 0)
   return (
     <section className="flex items-center justify-between gap-12 rounded-group bg-surface p-16">

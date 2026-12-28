@@ -12,6 +12,7 @@ import {
 import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
+import { SEPARATOR } from '@/i18n/keep-together'
 import { db, repositories } from '@/db/client'
 import { logMealAgain, type MealWithItems, moveMeal, stepGrams } from '@/db/food'
 import { deviceTimeZone } from '@/i18n/time-zone'
@@ -143,7 +144,7 @@ export function MealList({
       <ol className="flex flex-col gap-8">
         {meals.map((entry) => {
           const { meal, items, totals } = entry
-          const foods = items.map((item) => item.name).join(' · ')
+          const foods = items.map((item) => item.name).join(SEPARATOR)
           return (
             <li key={meal.id}>
               <SwipeRow
