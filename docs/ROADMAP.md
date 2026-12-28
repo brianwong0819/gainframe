@@ -266,6 +266,9 @@ Verify (all of M7): someone new to the project understands it and tries it succe
 - [x] **M7-40 How to add the app to the home screen** (bw, 2026-12-27): a first-time visitor learns how to put the app on an iPhone or Android home screen, that it is made for phones, and why it is not in a store, without making any page long or ugly.
   Verify: `e2e/install.spec.ts` gets the right steps for each browser from its user agent, installs with one tap from Android's own offer, and finds no way in from the installed app; a picture of each at 390×844, light and dark.
   Built 2026-12-27 in PR `m7/40-add-to-home-screen`. One sheet, opened from the welcome card, `/about` and Settings ("Adding the app to the home screen" in [design/device.md](design/device.md)).
+- [x] **M7-73 The last jumps of the motion review** (bw's review of the motion, 2026-12-28): the line that judges a day's protein pushed the page down by 29 px in one frame, and warm-ups added from a later set showed the first set for a frame.
+  Verify: `e2e/unfold.spec.ts` sees the meals glide when a day falls short, and `e2e/steps-in-place.spec.ts` reads the panel's title on every frame.
+  Built 2026-12-28 in PR `m7/73-last-jumps`: the line is in `<Unfold>`, and the panel turns to a set just stored once the workout on the screen holds it.
 - [x] **M7-72 A chart changes in place** (bw's review of the motion, 2026-12-28): picking another range or measure on the weight, strength, cardio and volume pages took the chart away at once and faded the next one in from nothing.
   Verify: `e2e/motion.spec.ts` adds up the charts' opacity on every frame of a change of range.
   Built 2026-12-28 in PR `m7/72-chart-switch`: the new chart fades in over the old one (`<CrossFade>` in `src/ui`), and the card stays, so its number rolls to the new value.
