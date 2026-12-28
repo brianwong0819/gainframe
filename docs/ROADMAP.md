@@ -191,7 +191,7 @@ Verify (all of M7): someone new to the project understands it and tries it succe
   Take care: a visitor should not download both languages' clips in full (`preload="metadata"`); a clip that changes must start by itself if it is on screen, and wait on its poster under Reduce Motion; the film is one version for both languages and stays.
   Verify: e2e in both languages and both colour schemes: `currentSrc` of each clip names the page's language, also after the language is switched, and fails on the build before; the clips and GIFs looked at once each.
   Built 2026-12-28 in PR `m7/47-english-clips`. A language change gives each clip a new `<video>` element. The clips and GIFs are recorded again; `demo-clips.ts` now fixes the fun fact it records, so light and dark show the same card.
-- **Architecture review of 2026-12-28** (bw asked for a review of the whole code; design, motion, layout and usability are reviewed beside it, with ids from M7-60). The code is in good order: 0.5% of its lines are duplicated, 2,418 unit tests pass in 20 s, and no import cycle exists outside the device database. Six tasks are worth doing. None changes what the user sees, and none changes what a model reads (M6-07 and M5-10 wait for their eval run).
+- **Architecture review of 2026-12-28** (bw asked for a review of the whole code; design, motion, layout and usability are reviewed beside it, with ids from M7-60). The code is in good order: 0.5% of its lines are duplicated, 2,418 unit tests pass in 20 s, and no import cycle exists outside the device database. Seven tasks are worth doing. None changes what the user sees, and none changes what a model reads (M6-07 and M5-10 wait for their eval run).
 - [x] **M7-50 Backup and download in time that grows with the log**: a first backup re-read the whole outbox for every batch of 200, row by row, and a download read and wrote one row at a time.
   Verify: a queue of 12,000 rows in Chromium before and after; a test that one batch reads only the start of a long queue.
   Built 2026-12-28 in PR `m7/50-long-queue`. Device time without the network for 12,000 rows: backup 28.9 s to 5.4 s, download 6.9 s to 1.3 s.
@@ -207,8 +207,11 @@ Verify (all of M7): someone new to the project understands it and tries it succe
 - [x] **M7-53 Layers of the web app, guarded by lint**: `sync` and `pwa` each import from `features`.
   Verify: a lint rule fails when `db`, `sync`, `ui`, `api`, `auth` or `i18n` imports from `features`.
   Built 2026-12-28 in PR `m7/53-layers`. Helpers that many features share (`history/dates.ts`, `exercises/library.ts`) stay where they are: moving them edits about 80 files and changes only the path.
-- [ ] **M7-54 Shared cards of the exercise pages, and food lists apart from their screen**: `exercise-progress.tsx` and `timed-progress.tsx` repeat about 100 lines, and `manual-entry.tsx` works out its lists between its markup. After the layout changes to these files are merged.
-  Verify: the e2e specs of the three pages pass unchanged; unit tests for the food lists.
+- [x] **M7-56 Food lists apart from their screen**: `manual-entry.tsx` works out its lists between its markup, in one component of about 350 lines, and the rule that two food names are the same is written three times.
+  Verify: the e2e spec of the page passes unchanged; unit tests for the lists.
+  Built 2026-12-28 in PR `m7/54-food-lists`: `food-lists.ts` and `food-row.tsx`.
+- [ ] **M7-54 Shared cards of the exercise pages**: `exercise-progress.tsx` and `timed-progress.tsx` repeat about 100 lines. After the open changes to these files are merged.
+  Verify: the e2e specs of the two pages pass unchanged.
 - [x] **M7-49 Second security review** (review, 2026-12-28; inserted while M6-07 and M5-10 wait for their eval run): read the code added since the review of M7-06 for faults in access, input handling, jobs, sign-in, workflows and IAM, without scanning a live site. Fix what is confirmed, each with a test that fails before the fix. The Strix scan of M7-06 stays open.
   Verify: `docs/security.md` lists each finding with its fix; the integration tests of the rest alarm and the notifications, the unit tests of the session and `sync.spec.ts` pass.
   Built 2026-12-28 in PR `m7/49-security-review`.

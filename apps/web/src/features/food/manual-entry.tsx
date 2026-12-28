@@ -1,7 +1,7 @@
 'use client'
 
 import {
-  domainConfig,
+  foodKey,
   foodLibrary,
   type FoodTableEntry,
   type LibraryFood,
@@ -12,8 +12,6 @@ import {
   mealTypeSchema,
   type PastFood,
   per100G,
-  searchFoods,
-  searchPastFoods,
 } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode, useEffect, useState } from 'react'
@@ -21,13 +19,11 @@ import { type ReactNode, useEffect, useState } from 'react'
 import { db, repositories } from '@/db/client'
 import { knownFoods, logMeal, saveFood, savedFoods } from '@/db/food'
 import { useLiveQuery } from '@/db/use-live-query'
-import { keepTogether } from '@/i18n/keep-together'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { Button } from '@/ui/button'
 import { ChoiceGroup } from '@/ui/choice-group'
 import { Chevron } from '@/ui/chevron'
 import { Pressable } from '@/ui/pressable'
-import { RollingNumber } from '@/ui/rolling-number'
 import { SearchField } from '@/ui/search-field'
 import { useHydrated } from '@/ui/use-hydrated'
 import { useOpenPage } from '@/ui/use-open-page'
@@ -37,8 +33,10 @@ import { AmountSheet, type FoodAmount } from './amount-sheet'
 import { setPendingText } from './describe'
 import type { FoodToEdit } from './food-form'
 import { loadFoodTable } from './food-table'
+import { browseLists, libraryByName, searchLists } from './food-lists'
+import { FoodRow } from './food-row'
 import { fitsMealItem } from './grams'
-import { libraryPortion, librarySource, nameKey } from './library-portion'
+import { libraryPortion, librarySource } from './library-portion'
 import { dayHash, LogDayNote, useLogDay } from './log-day'
 import { type NewFood, NewFoodSheet } from './new-food-sheet'
 import { PageHeader } from '@/ui/page-header'
@@ -58,20 +56,6 @@ const timesPortion = (food: NewFood, count: number) => ({
   proteinG: food.proteinG * count,
   kcal: food.kcal * count,
 })
-
-function Sign({ plus }: { plus: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden
-      className="size-16 fill-none stroke-current"
-      strokeWidth={1.75}
-      strokeLinecap="round"
-    >
-      <path d={plus ? 'M6 12h12M12 6v12' : 'M6 12h12'} />
-    </svg>
-  )
-}
 
 const toEdit = (food: LibraryFood): FoodToEdit => ({
   ...food,
@@ -139,10 +123,10 @@ export function ManualEntry() {
   const change = (food: NewFood, source: MealItemSource, delta: number) => {
     setPicks((current) => {
       const next = new Map(current)
-      const count = (current.get(nameKey(food.name))?.count ?? 0) + delta
-      if (count <= 0) next.delete(nameKey(food.name))
+      const count = (current.get(foodKey(food.name))?.count ?? 0) + delta
+      if (count <= 0) next.delete(foodKey(food.name))
       else if (!fitsMealItem(timesPortion(food, count))) return current
-      else next.set(nameKey(food.name), { food, count, source })
+      else next.set(foodKey(food.name), { food, count, source })
       return next
     })
   }
@@ -168,124 +152,41 @@ export function ManualEntry() {
   }
 
   const row = (usual: NewFood, source: MealItemSource, edit: FoodToEdit) => {
-    const pick = picks.get(nameKey(usual.name))
-    const count = pick?.count ?? 0
+    const pick = picks.get(foodKey(usual.name))
     // Once chosen, the row shows the portion that was chosen.
     const food = pick?.food ?? usual
-    const portion = {
-      grams: whole.format(food.grams),
-      protein: whole.format(food.proteinG),
-      kcal: whole.format(food.kcal),
-    }
+    const count = pick?.count ?? 0
     return (
-      <li key={nameKey(food.name)} className="flex items-center justify-between gap-8 py-8">
-        <Pressable
-          aria-label={t('amount', {
-            name: food.name,
-            portion:
-              food.serving === undefined
-                ? t('portion', portion)
-                : t('servingPortion', { ...portion, serving: food.serving }),
-          })}
-          onClick={() => {
-            setMeasuring({
-              food,
-              chosenGrams: count > 0 ? food.grams * count : null,
-              edit,
-              source,
-            })
-          }}
-          className="tap-area flex min-w-0 flex-1 flex-col items-start text-left"
-        >
-          <span className="flex max-w-full items-center gap-8">
-            <span className="line-clamp-2 min-w-0 text-body text-ink">{food.name}</span>
-            {edit.origin === 'edited' && (
-              <span className="shrink-0 text-label text-ink-3">{t('edited')}</span>
-            )}
-          </span>
-          <span className="text-label break-keep text-ink-3">
-            {keepTogether(
-              food.serving === undefined
-                ? t('portion', portion)
-                : t('servingPortion', { ...portion, serving: food.serving }),
-            )}
-          </span>
-        </Pressable>
-        {/* The minus and the count keep their room before the first tap, so
-            that tap does not narrow the text and grow the row. */}
-        <span className="-mr-4 flex shrink-0 items-center">
-          {count > 0 ? (
-            <>
-              <Pressable
-                aria-label={t('less', { name: food.name })}
-                onClick={() => {
-                  change(food, source, -1)
-                }}
-                className="animate-appear p-4 text-ink"
-              >
-                <span className="flex size-40 items-center justify-center rounded-full bg-sunk">
-                  <Sign plus={false} />
-                </span>
-              </Pressable>
-              <span className="sr-only" aria-live="polite">
-                {count}
-              </span>
-              <span
-                aria-hidden
-                className="num flex w-16 animate-appear justify-center text-body text-ink"
-              >
-                <RollingNumber value={String(count)} />
-              </span>
-            </>
-          ) : (
-            <span aria-hidden className="flex">
-              <span className="p-4">
-                <span className="block size-40" />
-              </span>
-              <span className="w-16" />
-            </span>
-          )}
-          <Pressable
-            aria-label={t('more', { name: food.name })}
-            onClick={() => {
-              change(food, source, 1)
-            }}
-            className="p-4 text-ink"
-          >
-            <span className={`flex size-40 items-center justify-center rounded-full bg-sunk`}>
-              <Sign plus />
-            </span>
-          </Pressable>
-        </span>
-      </li>
+      <FoodRow
+        key={foodKey(food.name)}
+        food={food}
+        count={count}
+        edited={edit.origin === 'edited'}
+        onMeasure={() => {
+          setMeasuring({
+            food,
+            chosenGrams: count > 0 ? food.grams * count : null,
+            edit,
+            source,
+          })
+        }}
+        onChange={(delta) => {
+          change(food, source, delta)
+        }}
+      />
     )
   }
 
   const library = foodLibrary(table ?? [], saved ?? [], locale === 'zh' ? 'zh' : 'en')
-  const mine = library.filter((food) => food.origin !== 'table')
-  // Own foods and edits win a name shared with a table entry.
-  const byName = new Map(
-    [...library.filter((food) => food.origin === 'table'), ...mine].map((food) => [
-      nameKey(food.name),
-      food,
-    ]),
-  )
+  const byName = libraryByName(library)
   const editOf = (food: NewFood) => {
-    const known = byName.get(nameKey(food.name))
+    const known = byName.get(foodKey(food.name))
     return known === undefined ? pastToEdit(food) : toEdit(known)
   }
-  const needle = nameKey(query)
-  const matches = needle === '' ? [] : searchFoods(library, query)
-  const mineMatches = matches.filter((food) => food.origin !== 'table')
-  const shown = new Set(mineMatches.map((food) => nameKey(food.name)))
-  const pastMatches = searchPastFoods(foods ?? [], query).filter(
-    (food) => !shown.has(nameKey(food.name)),
-  )
-  for (const food of pastMatches) shown.add(nameKey(food.name))
-  const recent = (foods ?? []).toSorted((a, b) => b.lastAt.localeCompare(a.lastAt))
-  const tableMatches = matches
-    .filter((food) => food.origin === 'table' && !shown.has(nameKey(food.name)))
-    .slice(0, domainConfig.foodTableResults)
+  const past = foods ?? []
+  const browse = browseLists({ library, past, mealType, noFoods, picks: chosen })
+  // Null while nothing is searched for.
+  const found = query.trim() === '' ? null : searchLists(library, past, query)
   const section = (title: string, rows: ReactNode[]) =>
     rows.length > 0 && (
       <Group heading={title}>
@@ -296,29 +197,6 @@ export function ManualEntry() {
     entries.map((food) => row(libraryPortion(food), librarySource(food), toEdit(food)))
   const pastRows = (entries: PastFood[]) =>
     entries.map((food) => row(food, 'frequent', editOf(food)))
-  const frequent = (foods ?? []).slice(0, domainConfig.frequentFoods)
-  // A food in the frequent list is not repeated under it.
-  const usual = new Set(frequent.map((food) => nameKey(food.name)))
-  const latest = recent
-    .filter((food) => !usual.has(nameKey(food.name)))
-    .slice(0, domainConfig.frequentFoods)
-  // A saved food already in the frequent or recent list is listed there only.
-  const listed = new Set([...frequent, ...latest].map((food) => nameKey(food.name)))
-  const mineUnlisted = mine.filter((food) => !listed.has(nameKey(food.name)))
-  const mineNames = new Set(mine.map((food) => nameKey(food.name)))
-  const starters = noFoods
-    ? domainConfig.starterFoods[mealType].flatMap(
-        (id) => library.find((food) => food.key === id) ?? [],
-      )
-    : []
-  const starterNames = new Set(starters.map((food) => nameKey(food.name)))
-  // A chosen food stays where it was tapped.
-  const tablePicks = chosen.filter(
-    ({ source, food }) =>
-      source === 'table' &&
-      !mineNames.has(nameKey(food.name)) &&
-      !starterNames.has(nameKey(food.name)),
-  )
 
   return (
     <div className="flex flex-1 flex-col gap-20">
@@ -365,27 +243,29 @@ export function ManualEntry() {
               </span>
             </Pressable>
           )}
-          {noFoods && needle === '' && <p className="text-body text-ink-2">{t('noFoods')}</p>}
-          {needle === '' ? (
+          {noFoods && found === null && <p className="text-body text-ink-2">{t('noFoods')}</p>}
+          {found !== null ? (
             <>
-              {section(t('mine'), libraryRows(mineUnlisted))}
-              {section(
-                t('table'),
-                tablePicks.map((pick) => row(pick.food, 'table', editOf(pick.food))),
-              )}
-              {section(t('starters'), libraryRows(starters))}
-              {section(t('frequent'), pastRows(frequent))}
-              {section(t('recent'), pastRows(latest))}
+              {section(t('results'), [...libraryRows(found.mine), ...pastRows(found.logged)])}
+              {section(t('table'), libraryRows(found.table))}
             </>
           ) : (
             <>
-              {section(t('results'), [...libraryRows(mineMatches), ...pastRows(pastMatches)])}
-              {section(t('table'), libraryRows(tableMatches))}
+              {section(t('mine'), libraryRows(browse.mine))}
+              {section(
+                t('table'),
+                browse.chosen.map((pick) => row(pick.food, 'table', editOf(pick.food))),
+              )}
+              {section(t('starters'), libraryRows(browse.starters))}
+              {section(t('frequent'), pastRows(browse.frequent))}
+              {section(t('recent'), pastRows(browse.recent))}
             </>
           )}
-          {needle !== '' && table !== null && shown.size === 0 && tableMatches.length === 0 && (
-            <p className="text-body text-ink-2">{t('noMatch')}</p>
-          )}
+          {found !== null &&
+            table !== null &&
+            Object.values(found).every((list) => list.length === 0) && (
+              <p className="text-body text-ink-2">{t('noMatch')}</p>
+            )}
         </>
       )}
       {/* The dock writes, so it renders only once the foods have loaded (L-028). */}
@@ -446,13 +326,13 @@ export function ManualEntry() {
           if (measuring === null || food.grams === measuring.chosenGrams) return
           const { source } = measuring
           setPicks((current) =>
-            new Map(current).set(nameKey(food.name), { food, count: 1, source }),
+            new Map(current).set(foodKey(food.name), { food, count: 1, source }),
           )
         }}
         onEdited={(name) => {
           setPicks((current) => {
             const next = new Map(current)
-            next.delete(nameKey(name))
+            next.delete(foodKey(name))
             return next
           })
         }}
