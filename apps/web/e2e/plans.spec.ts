@@ -11,7 +11,7 @@ test.use({ locale: 'zh-CN' })
 test('a new plan with two days and an exercise survives a reload', async ({ page }) => {
   await page.goto('/workout')
   await expect(page.getByRole('link', { name: /训练计划\s*还没有计划/ })).toBeVisible()
-  await page.getByRole('link', { name: /训练计划/ }).click()
+  await page.getByRole('link', { name: /^训练计划/ }).click()
   await page.getByRole('button', { name: '新建计划' }).click()
   await expect(page).toHaveURL(/\/workout\/plan\/?#.+$/)
 
@@ -306,7 +306,7 @@ test('an exercise is added to a plan day from its detail, and a workout saved as
   await page.locator('[data-back-link]').click()
   await expect(page).toHaveURL(/\/workout\/?$/)
 
-  await page.getByRole('link', { name: /训练计划/ }).click()
+  await page.getByRole('link', { name: /^训练计划/ }).click()
   // The row just tapped names the plan too, until the list has opened.
   await expect(page).toHaveURL(/\/workout\/plans\/?$/)
   await page.getByRole('link', { name: /新计划/ }).click()
