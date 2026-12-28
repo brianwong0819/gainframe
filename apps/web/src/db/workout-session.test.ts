@@ -916,6 +916,38 @@ async function completeNext(exerciseId: string) {
   await complete(next?.id ?? '', 60, 10)
 }
 
+describe('addExerciseToDo', () => {
+  const added = async (exerciseId: string) => {
+    const workout = await session.start(ZONE)
+    await session.addExerciseToDo(workout.id, exerciseId)
+    return (await slotOf(exerciseId)).sets.length
+  }
+
+  it('brings the sets of a plan item, one for cardio, half of them in a lighter week', async () => {
+    expect(await added(DUMBBELL)).toBe(3)
+    expect(await added(TREADMILL)).toBe(1)
+    await repos.lighterWeeks.create({
+      startsOn: localDateSchema.parse('2026-11-08'),
+      endsOn: localDateSchema.parse('2026-11-14'),
+    })
+    expect(await added(ROW)).toBe(2)
+  })
+
+  it('brings as many sets as last time, warm-ups aside, and rests after the first', async () => {
+    const workout = await session.start(ZONE)
+    const { id } = await session.addExercise(workout.id, ROW)
+    for (let n = 1; n < 5; n += 1) await session.addSet(id)
+    const [warmUp] = (await slotOf(ROW)).sets
+    await repos.workoutSets.update(warmUp?.id ?? '', { kind: 'warmup' })
+    for (let n = 0; n < 5; n += 1) await completeNext(ROW)
+    await session.finish(workout.id)
+    advance(86_400_000)
+    expect(await added(ROW)).toBe(4)
+    const [first] = (await slotOf(ROW)).sets
+    expect((await session.completeSet(first?.id ?? '')).restEndsAt).not.toBeNull()
+  })
+})
+
 describe('swapExercise', () => {
   it('replaces an exercise not started, with its sets, rep range, rest and note', async () => {
     await startDay([{ exerciseId: BARBELL }, { exerciseId: ROW }])

@@ -17,9 +17,12 @@ async function addToPlan(page: Page, name: string): Promise<void> {
   await page.getByRole('searchbox').fill(name)
   await page
     .getByRole('dialog')
-    .getByRole('button', { name: new RegExp(`^${name}`) })
+    .getByRole('button', { name: `加入${name}`, exact: true })
     .click()
-  await page.getByRole('dialog').getByRole('button', { name: '加入「第 1 天」' }).click()
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /^完成 · 加了 1/ })
+    .click()
   await expect(page.getByRole('dialog')).toBeHidden()
 }
 

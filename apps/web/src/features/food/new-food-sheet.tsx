@@ -27,21 +27,51 @@ function parseField(text: string, field: 'grams' | 'proteinG' | 'kcal'): number 
   return mealItemSchema.shape[field].safeParse(value).success ? value : null
 }
 
+// Under a search that found nothing: a new food with the searched name (M7-93).
+export function NoFoodFound({
+  query,
+  onCreate,
+}: {
+  query: string
+  onCreate: (name: string) => void
+}) {
+  const t = useTranslations('manual')
+  const name = query.trim()
+  return (
+    <div className="flex flex-col items-start gap-12">
+      <p className="text-body text-ink-2">{t('noMatch')}</p>
+      <Button
+        kind="second"
+        size="small"
+        onClick={() => {
+          onCreate(name)
+        }}
+      >
+        {t('createNamed', { query: name })}
+      </Button>
+    </div>
+  )
+}
+
 // A food of the user's own, copied once from its nutrition label: a name and
 // one portion's grams, protein and energy. It is not stored on its own: the
 // manual screen adds it to the meal, and once logged it is one of the user's
 // foods (design/food.md, "Food logging").
 export function NewFoodSheet({
   open,
+  name,
+  onName,
   onClose,
   onAdd,
 }: {
   open: boolean
+  // Kept by the page, which fills it with a search that found nothing.
+  name: string
+  onName: (name: string) => void
   onClose: () => void
   onAdd: (food: NewFood) => void
 }) {
   const t = useTranslations('manual')
-  const [name, setName] = useState('')
   const [grams, setGrams] = useState('')
   const [protein, setProtein] = useState('')
   const [kcal, setKcal] = useState('')
@@ -88,14 +118,13 @@ export function NewFoodSheet({
             proteinG: parsed.proteinG,
             kcal: parsed.kcal,
           })
-          setName('')
           setGrams('')
           setProtein('')
           setKcal('')
         }}
       >
         <p className="text-label text-ink-2">{t('labelHint')}</p>
-        {field(t('name'), name, setName, 'text')}
+        {field(t('name'), name, onName, 'text')}
         <div className="grid grid-cols-3 gap-8">
           {field(t('portionGrams'), grams, setGrams, 'decimal')}
           {field(t('portionProtein'), protein, setProtein, 'decimal')}

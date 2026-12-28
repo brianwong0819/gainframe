@@ -300,6 +300,20 @@ export function createSessionPrefill(db: GainframeDb, repos: Repositories, rows:
     return repos.workoutSets.create(await nextSet(slot, workout, own))
   }
 
+  // How many sets an exercise added to a workout in progress gets: as many as
+  // last time, else as a new item of a plan day; half of them in a lighter week.
+  // Cardio is one bout.
+  async function setsToAdd(slot: WorkoutExercise, workout: Workout): Promise<number> {
+    const { newPlanItem, newCardioPlanItemSets } = domainConfig
+    const histories = await readHistories(db, workout, [slot.exerciseId])
+    const today = turnToday(slot, await allSlots(workout.id), await workoutSets(workout.id))
+    const last = withoutWarmUps(histories.of(slot.exerciseId, today).previous).length
+    const { logType } = await exerciseFacts(slot.exerciseId)
+    const usual = logType === 'cardio' ? newCardioPlanItemSets : newPlanItem.targetSets
+    const sets = last > 0 ? last : usual
+    return (await isLighter(workout.localDate)) ? lighterSets(sets) : sets
+  }
+
   // Lays out a workout's plan day: its exercises in order, each with its target
   // number of sets (half of them in a lighter week). `add` stores the rows, or
   // keeps them for a preview.
@@ -346,6 +360,7 @@ export function createSessionPrefill(db: GainframeDb, repos: Repositories, rows:
     exerciseFacts,
     warmUpOffers,
     setsTaking,
+    setsToAdd,
     nextSet,
     createSet,
   }

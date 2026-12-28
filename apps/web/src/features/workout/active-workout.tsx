@@ -103,6 +103,7 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
         <ExerciseRow
           key={slotId}
           sets={slotState.sets}
+          previous={slotState.previous}
           exercise={findExercise(slotState.slot.exerciseId, custom)}
           unit={unitOf(slotState.slot.exerciseId)}
           supersetLabel={labels.get(slotId) ?? null}

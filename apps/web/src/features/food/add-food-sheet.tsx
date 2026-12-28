@@ -14,14 +14,13 @@ import { useState } from 'react'
 import { db, repositories } from '@/db/client'
 import { knownFoods, saveFood } from '@/db/food'
 import { useLiveQuery } from '@/db/use-live-query'
-import { Button } from '@/ui/button'
 import { Pressable } from '@/ui/pressable'
 import { SearchField } from '@/ui/search-field'
 import { Sheet } from '@/ui/sheet'
 
 import type { AddedSource } from './estimate-rows'
 import { libraryPortion, librarySource } from './library-portion'
-import { type NewFood, NewFoodSheet } from './new-food-sheet'
+import { type NewFood, NewFoodSheet, NoFoodFound } from './new-food-sheet'
 
 const readFoods = () => knownFoods(db, 'frequent')
 
@@ -52,6 +51,7 @@ export function AddFoodSheet({
   const past = useLiveQuery(readFoods)
   const [query, setQuery] = useState('')
   const [creating, setCreating] = useState(false)
+  const [newName, setNewName] = useState('')
   const typed = foodKey(query)
   const matches = typed === '' ? [] : searchFoods(library, query, domainConfig.foodTableResults)
   // A food saved under a past food's name is listed once, as the saved food.
@@ -128,22 +128,20 @@ export function AddFoodSheet({
             <p className="text-body text-ink-2">{tEstimate('addFoodHint')}</p>
           )}
           {typed !== '' && tableLoaded && choices.length === 0 && (
-            <>
-              <p className="text-body text-ink-2">{t('noMatch')}</p>
-              <Button
-                kind="second"
-                onClick={() => {
-                  setCreating(true)
-                }}
-              >
-                {t('newFood')}
-              </Button>
-            </>
+            <NoFoodFound
+              query={query}
+              onCreate={(name) => {
+                setNewName(name)
+                setCreating(true)
+              }}
+            />
           )}
         </div>
       </Sheet>
       <NewFoodSheet
         open={open && creating}
+        name={newName}
+        onName={setNewName}
         onClose={() => {
           setCreating(false)
         }}

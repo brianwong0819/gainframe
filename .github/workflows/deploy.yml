@@ -18,28 +18,34 @@ permissions:
   contents: read
 
 jobs:
-  # CI runs can finish out of order, so a deploy for an older commit could
-  # overwrite a newer one (L-022). Only the commit at the tip of main deploys;
-  # an older one is skipped because the newer commit's own run deploys it.
+  # A re-run or a late approval could put an older commit over a newer one
+  # (L-022). A commit deploys unless a newer one on main has passed CI, whose
+  # own run then deploys it. A newer commit that is still in CI does not hold
+  # this one back: with frequent merges nothing would deploy (L-155). GitHub may
+  # not list the run that has just passed yet, hence "behind".
   latest:
-    name: Check the commit is main's tip
+    name: Check no newer commit passed CI
     if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
     outputs:
-      deploy: ${{ steps.tip.outputs.deploy }}
+      deploy: ${{ steps.newest.outputs.deploy }}
     steps:
-      - id: tip
+      - id: newest
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          tip=$(gh api "repos/${GITHUB_REPOSITORY}/commits/main" --jq .sha)
-          echo "main is at ${tip}; CI passed on ${SHA}"
-          if [ "${tip}" = "${SHA}" ]; then
+          passed=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha')
+          order=$(gh api "repos/${GITHUB_REPOSITORY}/compare/${SHA}...${passed}" --jq .status)
+          echo "${passed}, the newest commit that passed CI, is ${order} of ${SHA}"
+          if [ "${order}" = "identical" ] || [ "${order}" = "behind" ]; then
             echo "deploy=true" >> "${GITHUB_OUTPUT}"
           else
-            echo "::notice::skipped: ${SHA} is no longer main's tip"
+            echo "::notice::skipped: a newer commit passed CI and deploys in its own run"
             echo "deploy=false" >> "${GITHUB_OUTPUT}"
           fi
 
@@ -82,60 +88,63 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
+      actions: read
       contents: read
       id-token: write
     env:
       TF_IN_AUTOMATION: 'true'
       TF_INPUT: 'false'
     outputs:
-      deploy: ${{ steps.tip.outputs.deploy }}
+      deploy: ${{ steps.newest.outputs.deploy }}
       previous: ${{ steps.serving.outputs.previous }}
       gate: ${{ steps.gate.outputs.gate }}
     steps:
       # An older commit never replaces a newer one (L-022).
-      - id: tip
+      - id: newest
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          tip=$(gh api "repos/${GITHUB_REPOSITORY}/commits/main" --jq .sha)
-          if [ "${tip}" = "${SHA}" ]; then
+          passed=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha')
+          order=$(gh api "repos/${GITHUB_REPOSITORY}/compare/${SHA}...${passed}" --jq .status)
+          echo "${passed}, the newest commit that passed CI, is ${order} of ${SHA}"
+          if [ "${order}" = "identical" ] || [ "${order}" = "behind" ]; then
             echo "deploy=true" >> "${GITHUB_OUTPUT}"
           else
-            echo "::notice::skipped: ${SHA} is no longer main's tip"
+            echo "::notice::skipped: a newer commit passed CI and deploys in its own run"
             echo "deploy=false" >> "${GITHUB_OUTPUT}"
           fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: steps.tip.outputs.deploy == 'true'
+        if: steps.newest.outputs.deploy == 'true'
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 0
           persist-credentials: false
       - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
-        if: steps.tip.outputs.deploy == 'true'
+        if: steps.newest.outputs.deploy == 'true'
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        if: steps.tip.outputs.deploy == 'true'
+        if: steps.newest.outputs.deploy == 'true'
         with:
           node-version-file: .nvmrc
           cache: pnpm
       - name: Build the API
         # The api module zips the bundle, so the plan needs it.
-        if: steps.tip.outputs.deploy == 'true'
+        if: steps.newest.outputs.deploy == 'true'
         run: |
           pnpm install --frozen-lockfile
           pnpm --filter @gainframe/api build
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
-        if: steps.tip.outputs.deploy == 'true'
+        if: steps.newest.outputs.deploy == 'true'
         with:
           terraform_version: 1.16.7
           terraform_wrapper: false
       - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
-        if: steps.tip.outputs.deploy == 'true'
+        if: steps.newest.outputs.deploy == 'true'
         with:
           role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/gainframe-ci-apply
           aws-region: ap-southeast-1
       - name: Plan prod
-        if: steps.tip.outputs.deploy == 'true'
+        if: steps.newest.outputs.deploy == 'true'
         working-directory: infra/envs/prod
         env:
           RELEASE: ${{ github.event.workflow_run.head_sha }}
@@ -152,7 +161,7 @@ jobs:
       - id: serving
         name: Find the serving release
         # The rollback target. Empty before prod's first deploy.
-        if: steps.tip.outputs.deploy == 'true'
+        if: steps.newest.outputs.deploy == 'true'
         working-directory: infra/envs/prod
         run: |
           site_url=$(terraform output -raw site_url 2> /dev/null || true)
@@ -169,7 +178,7 @@ jobs:
           echo "previous=${previous}" >> "${GITHUB_OUTPUT}"
       - id: gate
         name: Decide whether the owner must approve
-        if: steps.tip.outputs.deploy == 'true'
+        if: steps.newest.outputs.deploy == 'true'
         env:
           PREVIOUS: ${{ steps.serving.outputs.previous }}
           SHA: ${{ github.event.workflow_run.head_sha }}
@@ -234,6 +243,7 @@ jobs:
       group: deploy-prod
       cancel-in-progress: false
     permissions:
+      actions: read
       contents: read
       id-token: write
     env:
@@ -241,25 +251,27 @@ jobs:
       TF_INPUT: 'false'
     steps:
       # An approval can come after a newer commit has deployed (L-022).
-      - id: tip
+      - id: newest
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          tip=$(gh api "repos/${GITHUB_REPOSITORY}/commits/main" --jq .sha)
-          if [ "${tip}" = "${SHA}" ]; then
+          passed=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha')
+          order=$(gh api "repos/${GITHUB_REPOSITORY}/compare/${SHA}...${passed}" --jq .status)
+          echo "${passed}, the newest commit that passed CI, is ${order} of ${SHA}"
+          if [ "${order}" = "identical" ] || [ "${order}" = "behind" ]; then
             echo "deploy=true" >> "${GITHUB_OUTPUT}"
           else
-            echo "::notice::skipped: ${SHA} is no longer main's tip"
+            echo "::notice::skipped: a newer commit passed CI and deploys in its own run"
             echo "deploy=false" >> "${GITHUB_OUTPUT}"
           fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: steps.tip.outputs.deploy == 'true'
+        if: steps.newest.outputs.deploy == 'true'
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
           persist-credentials: false
       - uses: ./.github/actions/deploy
-        if: steps.tip.outputs.deploy == 'true'
+        if: steps.newest.outputs.deploy == 'true'
         with:
           environment: prod
           account-id: ${{ secrets.AWS_ACCOUNT_ID }}

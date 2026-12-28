@@ -43,7 +43,7 @@ import { SupersetSheet } from './superset-sheet'
 const allCustomExercises = (): Promise<Exercise[]> => db.exercises.toArray()
 
 type SheetContent =
-  | { kind: 'picker'; day: PlanDay; picked: LibraryEntry | null }
+  | { kind: 'picker'; day: PlanDay; before: readonly PlanItem[]; picked: LibraryEntry | null }
   | { kind: 'item'; itemId: string }
   // A superset's rounds and rest, found through one of its members.
   | { kind: 'superset'; itemId: string }
@@ -266,7 +266,7 @@ export function PlanEditor({ state }: { state: PlanState }) {
             n={index + 1}
             custom={custom}
             onAddExercise={() => {
-              open({ kind: 'picker', day: dayState.day, picked: null })
+              open({ kind: 'picker', day: dayState.day, before: dayState.items, picked: null })
             }}
             onOpenItem={(item) => {
               open({ kind: 'item', itemId: item.id })
@@ -309,13 +309,8 @@ export function PlanEditor({ state }: { state: PlanState }) {
         {sheet?.kind === 'picker' && sheetDay && (
           <PlanExercisePicker
             day={sheetDay}
-            taken={
-              new Set(
-                days
-                  .find(({ day }) => day.id === sheetDay.id)
-                  ?.items.map(({ exerciseId }) => exerciseId),
-              )
-            }
+            items={days.find(({ day }) => day.id === sheetDay.id)?.items ?? []}
+            before={sheet.before}
             picked={sheet.picked}
             onPick={(picked) => {
               setSheet({ ...sheet, picked })
@@ -324,8 +319,14 @@ export function PlanEditor({ state }: { state: PlanState }) {
               setSheet({ ...sheet, picked: null })
             }}
             onAdd={({ id }) => {
-              setSheetOpen(false)
+              setSheet({ ...sheet, picked: null })
               void planStore.addItem(sheet.day.id, id)
+            }}
+            onRemove={({ id }) => {
+              void repositories.planItems.remove(id)
+            }}
+            onDone={() => {
+              setSheetOpen(false)
             }}
           />
         )}

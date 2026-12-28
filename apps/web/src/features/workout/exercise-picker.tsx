@@ -2,7 +2,7 @@
 
 import type { MuscleGroup } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
-import { useId, useState } from 'react'
+import { type ReactNode, useId, useState } from 'react'
 
 import { Pressable } from '@/ui/pressable'
 import { SearchField } from '@/ui/search-field'
@@ -21,18 +21,21 @@ import { MuscleChips } from '../exercises/muscle-chips'
 import { useCustomExercises } from '../exercises/use-custom-exercises'
 import { useLastTrained } from '../exercises/use-last-trained'
 
-// Exercises to pick from, a tap each.
+// Exercises to pick from, a tap each. `side` stands at the right of a row, for
+// what else can be done with it.
 export function EntryList({
   entries,
   label,
   heading,
   onPick,
+  side,
 }: {
   entries: readonly LibraryEntry[]
   label: string
   // Shows the label above the list.
   heading: boolean
   onPick: (exercise: LibraryEntry) => void
+  side?: ((exercise: LibraryEntry) => ReactNode) | undefined
 }) {
   const tMuscle = useTranslations('muscle')
   const locale = useLocale()
@@ -46,9 +49,12 @@ export function EntryList({
       )}
       <ul {...(heading ? { 'aria-labelledby': headingId } : { 'aria-label': label })}>
         {entries.map((entry) => (
-          <li key={entry.id} className="border-t border-line first:border-t-0">
+          <li
+            key={entry.id}
+            className="flex items-center gap-8 border-t border-line first:border-t-0"
+          >
             <Pressable
-              className="flex w-full flex-col py-12 text-left"
+              className="flex min-w-0 flex-1 flex-col py-12 text-left"
               onClick={() => {
                 onPick(entry)
               }}
@@ -56,6 +62,7 @@ export function EntryList({
               <span className="text-body text-ink">{exerciseName(entry, locale)}</span>
               <span className="text-label text-ink-3">{tMuscle(entry.muscle)}</span>
             </Pressable>
+            {side?.(entry)}
           </li>
         ))}
       </ul>
@@ -73,11 +80,13 @@ export function ExercisePicker({
   taken,
   onPick,
   onCreated,
+  side,
 }: {
   // The ids of the exercises already in the workout or plan day.
   taken: ReadonlySet<string>
   onPick: (exercise: LibraryEntry) => void
   onCreated: (exercise: LibraryEntry) => void
+  side?: ((exercise: LibraryEntry) => ReactNode) | undefined
 }) {
   const t = useTranslations('exercises')
   const custom = useCustomExercises()
@@ -106,7 +115,7 @@ export function ExercisePicker({
         />
         <MuscleChips muscle={muscle} onMuscle={setMuscle} />
         {yours.length > 0 && (
-          <EntryList entries={yours} label={t('yours')} heading onPick={onPick} />
+          <EntryList entries={yours} label={t('yours')} heading onPick={onPick} side={side} />
         )}
         {rest.length > 0 && (
           <EntryList
@@ -114,6 +123,7 @@ export function ExercisePicker({
             label={yours.length > 0 ? t('others') : t('listLabel')}
             heading={yours.length > 0}
             onPick={onPick}
+            side={side}
           />
         )}
         {loaded && entries.length === 0 && (

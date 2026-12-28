@@ -213,7 +213,7 @@ export function CoachScreen({ back }: { back: { href: string; label: string } })
             type="submit"
             aria-label={t('send')}
             disabled={!canAsk || text.trim() === ''}
-            className="group shrink-0 p-4"
+            className="group -mr-4 shrink-0 p-4"
           >
             <span className="flex size-40 items-center justify-center rounded-full bg-accent text-accent-ink group-disabled:bg-sunk group-disabled:text-ink-3">
               <svg

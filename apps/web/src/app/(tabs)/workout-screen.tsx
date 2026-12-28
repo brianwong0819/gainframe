@@ -10,6 +10,7 @@ import { countHistory } from '@/db/workout-history'
 import { LighterWeekCard } from '@/features/workout/lighter-week-card'
 import { LighterWeekSheet } from '@/features/workout/lighter-week-sheet'
 import { NextWorkout, useWorkoutOverview } from '@/features/workout/next-workout'
+import { FirstPlanLink } from '@/features/workout/today-workout'
 import { WeekCard } from '@/features/workout/week-card'
 import { Chevron } from '@/ui/chevron'
 import { Pressable, PressableLink } from '@/ui/pressable'
@@ -32,14 +33,21 @@ export function WorkoutScreen() {
 
   if (overview === undefined) return <TabScreen title={t('title')} />
   const { active, history, today, lighterWeek } = overview
+  // Someone new is led to a plan first, as on Today (M7-95).
+  const firstDay = !active && overview.upNext === null && history.length === 0
   // The workout in progress leads; otherwise the week comes before the start card.
   const week = history.length > 0 && <WeekCard week={summarizeWeek(history, today)} today={today} />
   return (
     <TabScreen title={t('title')}>
       {!active && week}
+      {firstDay && (
+        <section className="rounded-group bg-surface px-16">
+          <FirstPlanLink />
+        </section>
+      )}
       <NextWorkout overview={overview} />
       {lighterWeek !== null && <LighterWeekCard week={lighterWeek} today={today} />}
-      {!active && overview.upNext === null && (
+      {!active && !firstDay && overview.upNext === null && (
         <PressableLink
           href="/workout/templates"
           className="flex items-center justify-between gap-12 rounded-group bg-surface p-16"

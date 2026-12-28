@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { keepSets } from './complete-set'
+
 // Today answers "have I eaten enough?" first, then offers the workout; the week
 // is on the Workout tab only (layout review 4, M7-18). The test runs in Chinese, the language
 // the static export renders.
@@ -27,6 +29,7 @@ test('Today starts a workout, and the Workout tab shows the week it counts for',
     .getByRole('button', { name: /^杠铃卧推/ })
     .click()
   await expect(page.getByRole('dialog')).toBeHidden()
+  await keepSets(page, 1)
   await page.locator('.set-panel').getByRole('button', { name: '完成第 1 组' }).click()
   await expect(page.getByRole('button', { name: '取消完成第 1 组' })).toBeVisible()
   await page.getByRole('button', { name: '结束训练' }).first().click()

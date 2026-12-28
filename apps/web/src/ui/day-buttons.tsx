@@ -35,7 +35,7 @@ export function DayButtons({
     </Pressable>
   )
   return (
-    <div className="flex">
+    <div className="-mr-4 flex">
       {dayButton(-1, t('previousDay'), false)}
       {dayButton(1, t('nextDay'), date >= today)}
     </div>

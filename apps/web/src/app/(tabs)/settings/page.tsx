@@ -26,9 +26,10 @@ const SOURCES = [
 
 const ROW = 'flex items-center justify-between gap-12 py-12 text-left'
 
-type RowKey = 'profile' | 'weightSteps' | 'dataBackup' | 'about' | 'diagnostics'
+type RowKey = 'profile' | 'weightSteps' | 'dataBackup' | 'about' | 'dataSources' | 'diagnostics'
 
-function RowText({ row }: { row: RowKey }) {
+// `open` is for a row that opens in place.
+function RowText({ row, open = false }: { row: RowKey; open?: boolean }) {
   const t = useTranslations('settings')
   return (
     <>
@@ -37,7 +38,7 @@ function RowText({ row }: { row: RowKey }) {
         <span className="text-label text-ink-3">{t(`${row}Hint`)}</span>
       </span>
       <span className="text-ink-3">
-        <Chevron direction="right" />
+        <Chevron direction="right" open={open} />
       </span>
     </>
   )
@@ -86,12 +87,9 @@ export default function SettingsPage() {
             onClick={() => {
               setSourcesOpen(!sourcesOpen)
             }}
-            className="flex w-full items-center justify-between gap-12 py-16 text-left text-body text-ink"
+            className={`${ROW} w-full`}
           >
-            {t('dataSources')}
-            <span className="text-ink-3">
-              <Chevron direction="right" open={sourcesOpen} />
-            </span>
+            <RowText row="dataSources" open={sourcesOpen} />
           </Pressable>
           <Unfold open={sourcesOpen}>
             <ul className="flex flex-col gap-8 pb-16 text-label text-ink-2">

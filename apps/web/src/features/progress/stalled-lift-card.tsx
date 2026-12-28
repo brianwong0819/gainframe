@@ -87,10 +87,12 @@ function Suggestion({
           <CloseIcon />
         </Pressable>
       </div>
-      <p className="text-section">
-        {t('title', { exercise: exerciseName(entry, locale), weeks: stalled.weeks })}
-      </p>
-      <p className="text-body text-ink-2">{t('advice', { advice })}</p>
+      <div className="flex flex-col gap-4">
+        <p className="text-body font-semibold">
+          {t('title', { exercise: exerciseName(entry, locale), weeks: stalled.weeks })}
+        </p>
+        <p className="text-body text-ink-2">{t('advice', { advice })}</p>
+      </div>
       <ButtonLink kind="second" href={`/progress/exercise#${entry.id}`}>
         {t('open')}
       </ButtonLink>
