@@ -108,7 +108,7 @@ export function WeightSummary() {
                   cx={x(index)}
                   cy={y(weightKg)}
                   r={index === days.length - 1 ? 5 : 4}
-                  className={index === days.length - 1 ? 'fill-ink stroke-surface' : 'fill-ink-3'}
+                  className={index === days.length - 1 ? 'fill-ink stroke-surface' : 'fill-mark'}
                   strokeWidth={2}
                 />
               ))}

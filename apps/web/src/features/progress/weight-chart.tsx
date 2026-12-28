@@ -93,7 +93,7 @@ export function WeightChart({
               cx={x(at(localDate))}
               cy={y(weightKg)}
               r={dotR}
-              className="fill-ink-3"
+              className="fill-mark"
             />
           ))}
           {showTrend && (
@@ -166,7 +166,7 @@ export function WeightLegend() {
     <div className="flex flex-wrap gap-16 text-label text-ink-2">
       <span className="flex items-center gap-4">
         <svg width="8" height="8" aria-hidden>
-          <circle cx="4" cy="4" r="2.5" className="fill-ink-3" />
+          <circle cx="4" cy="4" r="2.5" className="fill-mark" />
         </svg>
         {t('legendWeighIns')}
       </span>
