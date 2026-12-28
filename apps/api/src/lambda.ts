@@ -10,7 +10,6 @@
 // there every 30 minutes in the evening, and `{ "job": "weekly" }` the weekly report, which
 // it starts on Monday mornings.
 import { InvokeCommand, LambdaClient } from '@aws-sdk/client-lambda'
-import { GetParameterCommand, SSMClient } from '@aws-sdk/client-ssm'
 import { handle, type LambdaContext, type LambdaEvent, streamHandle } from '@hono/aws-lambda'
 
 import { cognitoIdentityDeleter } from './account/identity.ts'
@@ -34,6 +33,7 @@ import {
 } from './jobs/plateau.ts'
 import { isWeeklyJob, runWeeklyJob, type WeeklyJob } from './jobs/weekly.ts'
 import { createLogger } from './log.ts'
+import { getParameter } from './parameters.ts'
 import { isNudgeJob, type NudgeJob, runNudges } from './notifications/nudges.ts'
 import {
   isRestAlarmJob,
@@ -42,22 +42,6 @@ import {
   type StartRestAlarm,
 } from './notifications/rest-alarm.ts'
 import { configuredNotifier } from './notifications/web-push.ts'
-
-// Bounds the cold-start read so a slow SSM call fails instead of using up the function timeout.
-const SSM_TIMEOUT_MS = 3000
-
-const ssm = new SSMClient({})
-
-async function getParameter(name: string): Promise<string> {
-  const { Parameter } = await ssm.send(
-    new GetParameterCommand({ Name: name, WithDecryption: true }),
-    { abortSignal: AbortSignal.timeout(SSM_TIMEOUT_MS) },
-  )
-  if (Parameter?.Value === undefined) {
-    throw new Error(`SSM parameter ${name} has no value`)
-  }
-  return Parameter.Value
-}
 
 const log = createLogger({ release: readRelease(process.env) })
 const env = await loadLambdaEnv(process.env, getParameter)

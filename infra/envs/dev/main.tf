@@ -49,6 +49,10 @@ module "site" {
 
   coach_function_name = module.api.coach_function_name
   coach_function_url  = module.api.coach_function_url
+
+  admin_function_name = module.admin.function_name
+  admin_function_url  = module.admin.function_url
+
   # The dev deploy builds with GAINFRAME_DEV_PAGES=1.
   dev_pages = true
 }
@@ -76,6 +80,22 @@ module "auth" {
   ]
 }
 
+# The owner's admin page: its sign-in and its function (ADR-0013).
+module "admin" {
+  source = "../../modules/admin"
+
+  name               = local.name
+  ssm_prefix         = "/gainframe/dev"
+  source_dir         = "${path.root}/../../../apps/api/dist/admin"
+  log_retention_days = 14
+  release            = var.release
+
+  callback_urls = [
+    "https://${module.site.domain_name}/admin",
+    "http://localhost:3000/admin",
+  ]
+}
+
 module "scheduler" {
   source = "../../modules/scheduler"
 
@@ -93,11 +113,13 @@ module "monitoring" {
   }
   log_groups = {
     api         = module.api.log_group
+    admin       = module.admin.log_group
     coach       = module.api.coach_log_group
     jobs        = module.api.jobs_log_group
     pre-sign-up = module.auth.pre_sign_up_log_group
   }
   runtime_failure_log_groups = {
+    admin = module.admin.log_group
     coach = module.api.coach_log_group
   }
   refusing_log_groups = {

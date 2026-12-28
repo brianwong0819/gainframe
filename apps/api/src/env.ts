@@ -47,8 +47,23 @@ const lambdaEnvSchema = z.object({
   VAPID_PRIVATE_KEY_PARAMETER: z.string().startsWith('/gainframe/'),
 })
 
-// Written by infra/modules/auth as JSON.
+// Written by infra/modules/auth, and for the admin pool by infra/modules/admin, as JSON.
 const authParameterSchema = z.object({ issuer: z.string(), clientId: z.string() })
+
+const adminLambdaEnvSchema = z.object({
+  AUTH_CONFIG_PARAMETER: z.string().startsWith('/gainframe/'),
+})
+
+/** The admin function's environment (infra/modules/admin). */
+export async function loadAdminEnv(
+  source: Record<string, string | undefined>,
+  getParameter: (name: string) => Promise<string>,
+) {
+  const names = parse(adminLambdaEnvSchema, source)
+  return {
+    auth: authParameterSchema.parse(JSON.parse(await getParameter(names.AUTH_CONFIG_PARAMETER))),
+  }
+}
 
 export async function loadLambdaEnv(
   source: Record<string, string | undefined>,

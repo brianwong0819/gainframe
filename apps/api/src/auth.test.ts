@@ -4,6 +4,7 @@ import { sign } from 'hono/jwt'
 import { describe, expect, it, vi } from 'vitest'
 
 import { type AuthConfig, createKeyCache, type Jwks, requireUser } from './auth.ts'
+import { claims, keyPair } from './auth.fixture.ts'
 import type { AppEnv } from './context.ts'
 
 const config: AuthConfig = {
@@ -11,47 +12,7 @@ const config: AuthConfig = {
   clientId: 'web-client',
 }
 
-async function keyPair(kid: string) {
-  const pair = await crypto.subtle.generateKey(
-    {
-      name: 'RSASSA-PKCS1-v1_5',
-      modulusLength: 2048,
-      publicExponent: new Uint8Array([1, 0, 1]),
-      hash: 'SHA-256',
-    },
-    true,
-    ['sign', 'verify'],
-  )
-  const privateJwk = await crypto.subtle.exportKey('jwk', pair.privateKey)
-  const publicJwk = await crypto.subtle.exportKey('jwk', pair.publicKey)
-  return {
-    signingKey: { ...privateJwk, kid, alg: 'RS256' },
-    publicKey: {
-      kid,
-      kty: 'RSA' as const,
-      alg: 'RS256',
-      n: publicJwk.n ?? '',
-      e: publicJwk.e ?? '',
-    },
-  }
-}
-
 const now = () => Math.floor(Date.now() / 1000)
-
-// An access token shaped like Cognito's.
-function claims(overrides: Record<string, unknown> = {}) {
-  return {
-    sub: 'user-a',
-    username: 'user-a',
-    iss: config.issuer,
-    client_id: config.clientId,
-    token_use: 'access',
-    scope: 'openid email',
-    iat: now(),
-    exp: now() + 3600,
-    ...overrides,
-  }
-}
 
 async function setup() {
   const { signingKey, publicKey } = await keyPair('key-1')
@@ -82,16 +43,18 @@ async function expectUnauthorized(response: Response) {
 describe('requireUser', () => {
   it("takes the user ID from a valid access token's sub", async () => {
     const { signingKey, call } = await setup()
-    const response = await call(await sign(claims(), signingKey))
+    const response = await call(await sign(claims(config), signingKey))
     expect(response.status).toBe(200)
     expect(await response.json()).toEqual({ userId: 'user-a', aiAllowed: false })
   })
 
   it('allows AI only for a token in the ai group', async () => {
     const { signingKey, call } = await setup()
-    const member = await call(await sign(claims({ 'cognito:groups': ['ai'] }), signingKey))
+    const member = await call(await sign(claims(config, { 'cognito:groups': ['ai'] }), signingKey))
     expect(await member.json()).toEqual({ userId: 'user-a', aiAllowed: true })
-    const other = await call(await sign(claims({ 'cognito:groups': ['admins'] }), signingKey))
+    const other = await call(
+      await sign(claims(config, { 'cognito:groups': ['admins'] }), signingKey),
+    )
     expect(await other.json()).toEqual({ userId: 'user-a', aiAllowed: false })
   })
 
@@ -107,42 +70,44 @@ describe('requireUser', () => {
 
   it('rejects an expired token', async () => {
     const { signingKey, call } = await setup()
-    await expectUnauthorized(await call(await sign(claims({ exp: now() - 1 }), signingKey)))
+    await expectUnauthorized(await call(await sign(claims(config, { exp: now() - 1 }), signingKey)))
   })
 
   it('rejects a token without an expiry, which would never expire', async () => {
     const { signingKey, call } = await setup()
-    await expectUnauthorized(await call(await sign(claims({ exp: undefined }), signingKey)))
+    await expectUnauthorized(await call(await sign(claims(config, { exp: undefined }), signingKey)))
   })
 
   it('rejects a token from another issuer', async () => {
     const { signingKey, call } = await setup()
-    const token = await sign(claims({ iss: 'https://example.com/other' }), signingKey)
+    const token = await sign(claims(config, { iss: 'https://example.com/other' }), signingKey)
     await expectUnauthorized(await call(token))
   })
 
   it("rejects another app client's token", async () => {
     const { signingKey, call } = await setup()
-    await expectUnauthorized(await call(await sign(claims({ client_id: 'other' }), signingKey)))
+    await expectUnauthorized(
+      await call(await sign(claims(config, { client_id: 'other' }), signingKey)),
+    )
   })
 
   it('rejects an ID token, which is not meant for APIs', async () => {
     const { signingKey, call } = await setup()
-    const token = await sign(claims({ token_use: 'id', aud: config.clientId }), signingKey)
+    const token = await sign(claims(config, { token_use: 'id', aud: config.clientId }), signingKey)
     await expectUnauthorized(await call(token))
   })
 
   it('rejects a token signed by a key the issuer does not publish', async () => {
     const { call } = await setup()
     const { signingKey: stranger } = await keyPair('key-1')
-    await expectUnauthorized(await call(await sign(claims(), stranger)))
+    await expectUnauthorized(await call(await sign(claims(config), stranger)))
   })
 
   it('rejects a token whose signature was altered', async () => {
     const { signingKey, call } = await setup()
-    const token = await sign(claims(), signingKey)
+    const token = await sign(claims(config), signingKey)
     const [header, , signature] = token.split('.')
-    const forged = btoa(JSON.stringify(claims({ sub: 'user-b' }))).replace(/=+$/, '')
+    const forged = btoa(JSON.stringify(claims(config, { sub: 'user-b' }))).replace(/=+$/, '')
     await expectUnauthorized(await call(`${header ?? ''}.${forged}.${signature ?? ''}`))
   })
 })

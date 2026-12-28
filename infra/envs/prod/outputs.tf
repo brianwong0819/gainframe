@@ -40,6 +40,16 @@ output "auth_user_pool_id" {
   sensitive = true
 }
 
+output "admin_client_id" {
+  value     = module.admin.client_id
+  sensitive = true
+}
+
+output "admin_user_pool_id" {
+  value     = module.admin.user_pool_id
+  sensitive = true
+}
+
 output "auth_domain_origin" {
   value = module.auth.domain_origin
 }
