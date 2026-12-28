@@ -620,6 +620,53 @@ describe('sync (real Postgres)', () => {
       await limit({ limitMb: null })
       expect(await push(user, [workoutSet(at(-17))])).toEqual(['rejected'])
     })
+
+    // ROADMAP M2-17.
+    it('refuses changes while its backup is paused, and takes them again afterwards', async () => {
+      const user = newUser()
+      const set = workoutSet(at(-20))
+      const later = workoutSet(at(-10))
+      await push(user, [set])
+      const pause = (backupPausedAt: string | null) =>
+        db.update(syncState).set({ backupPausedAt }).where(eq(syncState.userId, user))
+
+      await pause(at(0))
+      const res = await app.request('/api/sync/push', {
+        method: 'POST',
+        headers: { ...headers(user), 'content-type': 'application/json' },
+        body: JSON.stringify({ rows: [set, later] }),
+      })
+      expect(pushResponseSchema.parse(await res.json()).results).toEqual([
+        { status: 'ignored' },
+        { status: 'rejected', reason: 'account_paused', issues: ['id'] },
+      ])
+      expect((await pull(user)).rows).toHaveLength(1)
+
+      await pause(null)
+      expect(await push(user, [later])).toEqual(['applied'])
+    })
+  })
+
+  // ROADMAP M2-17: the admin page's "last used".
+  it('records the last pull of an account that has backed up, and no other', async () => {
+    const lastSeen = async (id: string) => {
+      const [state] = await db.select().from(syncState).where(eq(syncState.userId, id))
+      return state?.lastSeenAt
+    }
+    const user = newUser()
+    await pull(user)
+    expect(await lastSeen(user)).toBeUndefined()
+
+    await push(user, [workoutSet(at(-10))])
+    for (const [stored, afterPull] of [
+      [null, at(0)],
+      [at(-59), at(-59)],
+      [at(-61), at(0)],
+    ] as const) {
+      await db.update(syncState).set({ lastSeenAt: stored }).where(eq(syncState.userId, user))
+      await pull(user)
+      expect(await lastSeen(user)).toBe(afterPull)
+    }
   })
 
   it('answers 400 to a body that is not a push request', async () => {

@@ -165,7 +165,7 @@ export function createAi({ provider, usage, now = () => new Date() }: AiDeps) {
       }
       return finish({ ok: false, outcome: 'invalid' })
     } finally {
-      await usage.addTokens(key, tokens)
+      await usage.addTokens(key, tokens, config.model)
     }
   }
 }

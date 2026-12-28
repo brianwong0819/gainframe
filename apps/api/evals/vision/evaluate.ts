@@ -19,7 +19,7 @@ import type { Logger } from '../../src/log.ts'
 import type { EvalCase } from './labels.ts'
 import { type CaseRuns, type ReportRow, type RunResult, summarize, type Truth } from './metrics.ts'
 import { type EvalAi, evalAi } from '../eval-ai.ts'
-import { callCost } from '../prices.ts'
+import { callCost } from '../../src/ai/prices.ts'
 
 const ENTRIES: ReadonlyMap<string, FoodTableEntry> = new Map(
   FOOD_TABLE.map((entry) => [entry.id, entry]),

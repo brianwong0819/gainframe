@@ -101,7 +101,7 @@ const report = [
     'in-scope runs declined, a valid reply on every answer (no retry, as in production) and at ' +
     `least ${String(DATA_THRESHOLDS.passRate * 100)} % of data runs passing their checks (the ` +
     'expected tool called, the expected figures quoted, no day outside the logs). Cost uses ' +
-    'first-party list prices (evals/prices.ts) and covers every call of an answer.',
+    'first-party list prices (src/ai/prices.ts) and covers every call of an answer.',
   '',
   coachReport(results),
 ].join('\n')

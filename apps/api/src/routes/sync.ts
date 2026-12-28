@@ -14,6 +14,7 @@ import type { StartPlateauJob } from '../jobs/plateau.ts'
 import { errorFields } from '../log.ts'
 import { pullRows } from '../sync/pull.ts'
 import { AccountDeletedError, pushRows } from '../sync/push.ts'
+import { markSeen } from '../sync/seen.ts'
 
 // The oldest sync version this server accepts (ADR-0003). Raise it only when a
 // change cannot be read by older apps; they then show "update the app".
@@ -127,6 +128,7 @@ export function syncRoutes(
     .get('/pull', async (c) => {
       const cursor = cursorSchema.safeParse(c.req.query('cursor'))
       if (!cursor.success) return invalidRequest(c, cursor.error)
+      await markSeen(db, signedInUser(c), now())
       return c.json(await pullRows(db, signedInUser(c), cursor.data))
     })
 }
