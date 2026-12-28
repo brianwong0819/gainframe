@@ -51,6 +51,7 @@ apps/
   api/                Hono on AWS Lambda
     src/routes/       one file per resource; thin: validate → call service → respond
     src/sync/, food/, exercises/, coach/, account/   business logic that needs the DB or AI, one folder per area
+    src/admin/        the admin page's function: its own bundle, role and sign-in (ADR-0013)
     src/notifications/  Web Push, the rest alarm and the evening nudge
     src/db/           Drizzle schema, client, migration runner
     drizzle/          SQL migrations written by `drizzle-kit generate` (never edited by hand)

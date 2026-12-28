@@ -667,6 +667,15 @@ export const funFactReferences = {
 } as const
 
 // Sync limits (ADR-0003), shared so the client batches to what the server accepts.
+export const adminConfig = {
+  // The limits the admin page offers for one account; the first is the default.
+  limitChoicesMb: [50, 100, 200],
+  // Days of requests and errors the page shows.
+  trafficDays: 14,
+  // The owner's days: Malaysia, which has no daylight saving time.
+  utcOffsetMs: 8 * 60 * 60 * 1000,
+} as const
+
 export const syncConfig = {
   // Rows in one push request.
   pushBatchMax: 200,

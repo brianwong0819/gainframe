@@ -1,4 +1,7 @@
+import { randomUUID } from 'node:crypto'
+
 import { TOKEN_HEADER, tokenHeaderValue } from '@gainframe/shared'
+import { drizzle } from 'drizzle-orm/node-postgres'
 import { sign } from 'hono/jwt'
 import { describe, expect, it } from 'vitest'
 
@@ -17,10 +20,19 @@ async function setup() {
   const app = createAdminApp({
     log: createLogger({ release: 'test', write: () => undefined }),
     requireAdmin: requireUser(adminPool, () => Promise.resolve([admin.publicKey])),
+    // No request here gets past the sign-in to a route.
+    db: drizzle.mock(),
+    directory: {
+      listUsers: () => Promise.reject(new Error('no directory here')),
+      findUser: () => Promise.reject(new Error('no directory here')),
+      aiMembers: () => Promise.reject(new Error('no directory here')),
+      setAiAllowed: () => Promise.reject(new Error('no directory here')),
+    },
+    readTraffic: () => Promise.reject(new Error('no metrics here')),
   })
-  const status = async (path: string, token?: string) => {
+  const status = async (path: string, token?: string, method = 'GET') => {
     const headers = token === undefined ? {} : { [TOKEN_HEADER]: tokenHeaderValue(token) }
-    return (await app.request(path, { headers })).status
+    return (await app.request(path, { method, headers })).status
   }
   return { admin, user, status }
 }
@@ -49,6 +61,9 @@ describe('the admin function', () => {
       sign({ ...claims(adminPool), client_id: appPool.clientId }, admin.signingKey),
       sign({ ...claims(adminPool), iss: appPool.issuer }, admin.signingKey),
     ])
-    for (const token of tokens) expect(await status('/api/admin/unknown', token)).toBe(401)
+    for (const token of [undefined, ...tokens]) {
+      expect(await status('/api/admin/overview', token)).toBe(401)
+      expect(await status(`/api/admin/accounts/${randomUUID()}`, token, 'PATCH')).toBe(401)
+    }
   })
 })

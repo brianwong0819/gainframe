@@ -91,6 +91,13 @@ module "admin" {
   log_retention_days = 30
   release            = var.release
 
+  database_url_parameter = module.api.database_url_parameter
+  app_user_pool_arn      = module.auth.user_pool_arn
+  app_auth_issuer        = module.auth.issuer
+  request_function_names = [module.api.function_name, module.api.coach_function_name]
+  # As infra/modules/monitoring names it.
+  error_namespace = "Gainframe/${local.name}"
+
   callback_urls = ["https://${module.site.domain_name}/admin"]
 }
 

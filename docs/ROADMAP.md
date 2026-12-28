@@ -58,8 +58,9 @@ Finished tasks (14): [archive/roadmap.md](archive/roadmap.md).
 - [x] **M2-18 The admin sign-in and its function**: a second Cognito user pool for the owner alone (created by an administrator only, password and TOTP, no reset by email), and a Lambda with its own role behind `/api/admin/*`, so the app API never holds the permission to change who may use AI. An ADR records it.
   Verify: the plan in CI adds nothing billed by the hour; on dev, `/api/admin/*` answers 401 without a token.
   Built 2026-12-29 in PR `m2/18-admin-function` ([ADR-0013](adr/0013-admin-function.md)); the deploy checks both answers of the function.
-- [ ] **M2-19 The admin routes**: one read for the page (requests and errors of 14 days, database size, AI calls and cost of the month, the accounts), and the changes to one account: AI on or off, limit, pause. Food, weight and training are never read.
+- [x] **M2-19 The admin routes**: one read for the page (requests and errors of 14 days, database size, AI calls and cost of the month, the accounts), and the changes to one account: AI on or off, limit, pause. Food, weight and training are never read.
   Verify: integration tests show that a missing token and a token of the app's own pool are refused on every route; each change is logged without the email.
+  Built 2026-12-29 in PR `m2/19-admin-routes`: `GET /api/admin/overview` and `PATCH /api/admin/accounts/:id` (`apps/api/src/admin`). Metrics are read with `@aws-sdk/client-cloudwatch`, the same family and version as the AWS clients in use.
 - [ ] **M2-20 The admin page**: `/admin`, linked from nowhere in the app, with its sign-in, loading and error states. A pause asks for a second tap.
   Verify: e2e for each change and for a failed read; screenshots at 390×844 and wide, light and dark, and in English at 360 px.
 

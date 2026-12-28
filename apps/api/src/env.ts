@@ -52,6 +52,16 @@ const authParameterSchema = z.object({ issuer: z.string(), clientId: z.string() 
 
 const adminLambdaEnvSchema = z.object({
   AUTH_CONFIG_PARAMETER: z.string().startsWith('/gainframe/'),
+  DATABASE_URL_PARAMETER: z.string().startsWith('/gainframe/'),
+  // The app's user pool, whose users the page lists.
+  APP_AUTH_ISSUER: z.url({ protocol: /^https$/ }),
+  // The functions whose invocations are the app's requests, separated by commas.
+  REQUEST_FUNCTIONS: z
+    .string()
+    .min(1)
+    .transform((names) => names.split(',')),
+  // Where infra/modules/monitoring counts the error lines.
+  ERROR_NAMESPACE: z.string().startsWith('Gainframe/'),
 })
 
 /** The admin function's environment (infra/modules/admin). */
@@ -59,9 +69,17 @@ export async function loadAdminEnv(
   source: Record<string, string | undefined>,
   getParameter: (name: string) => Promise<string>,
 ) {
-  const names = parse(adminLambdaEnvSchema, source)
+  const env = adminLambdaEnvSchema.parse(source)
+  const [authConfig, databaseUrl] = await Promise.all([
+    getParameter(env.AUTH_CONFIG_PARAMETER),
+    getParameter(env.DATABASE_URL_PARAMETER),
+  ])
   return {
-    auth: authParameterSchema.parse(JSON.parse(await getParameter(names.AUTH_CONFIG_PARAMETER))),
+    auth: authParameterSchema.parse(JSON.parse(authConfig)),
+    databaseUrl: parseDatabaseUrl({ DATABASE_URL: databaseUrl }),
+    appIssuer: env.APP_AUTH_ISSUER,
+    requestFunctions: env.REQUEST_FUNCTIONS,
+    errorNamespace: env.ERROR_NAMESPACE,
   }
 }
 

@@ -18,7 +18,7 @@ export {
 } from './schemas/client-error.ts'
 export { builtInExerciseCues } from './built-in-exercise-cues.ts'
 export { BUILT_IN_EXERCISES, builtInId } from './built-in-exercises.ts'
-export { domainConfig, syncConfig } from './config.ts'
+export { adminConfig, domainConfig, syncConfig } from './config.ts'
 export {
   oilSauceKcal,
   portionGrams,
@@ -649,3 +649,11 @@ export {
   syncedRowSchemas,
   syncedTableNameSchema,
 } from './schemas/sync.ts'
+export {
+  type AdminAccount,
+  adminAccountSchema,
+  type AdminChange,
+  adminChangeSchema,
+  type AdminOverview,
+  adminOverviewSchema,
+} from './schemas/admin.ts'
