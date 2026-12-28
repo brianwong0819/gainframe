@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import { db } from '@/db/client'
+import { isLive } from '@gainframe/shared'
 import { exportData, exportFileName } from '@/db/export'
 import { useLiveQuery } from '@/db/use-live-query'
 import { reportError } from '@/diagnostics/report'
@@ -19,8 +20,6 @@ import { Group } from '@/ui/group'
 // at once: Safari allows `navigator.share` only while the tap's user activation
 // lasts, which awaiting IndexedDB could outlast.
 const loadExport = () => exportData(db, release, new Date().toISOString())
-
-const live = (row: { deletedAt: string | null }) => row.deletedAt === null
 
 /** Saves the file through the browser's download, where there is no share sheet. */
 function download(file: File) {
@@ -85,9 +84,9 @@ export function ExportData() {
           <>
             <p className="text-label text-ink-3" data-testid="export-counts">
               {t('backupCounts', {
-                workouts: data.tables.workouts.filter(live).length,
-                plans: data.tables.plans.filter(live).length,
-                exercises: data.tables.exercises.filter(live).length,
+                workouts: data.tables.workouts.filter(isLive).length,
+                plans: data.tables.plans.filter(isLive).length,
+                exercises: data.tables.exercises.filter(isLive).length,
               })}
             </p>
             <Button kind="main" onClick={exportFile}>

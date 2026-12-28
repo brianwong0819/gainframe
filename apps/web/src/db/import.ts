@@ -22,6 +22,7 @@ import {
   workoutExerciseSchema,
   workoutSchema,
   workoutSetSchema,
+  isLive,
 } from '@gainframe/shared'
 import { z } from 'zod'
 
@@ -137,8 +138,6 @@ type FileRow = ExportFile['tables'][SyncedTableName]['rows'][number]
 
 const IMPORTED_TABLES = fileTablesSchema.keyof().options
 
-const live = (row: { deletedAt: string | null }) => row.deletedAt === null
-
 export interface LeftOut {
   table: SyncedTableName
   count: number
@@ -250,11 +249,11 @@ export async function checkImport(db: GainframeDb, text: string): Promise<Import
     status: 'ready',
     preview: {
       file,
-      workouts: tables.workouts.rows.filter(live).length,
-      plans: tables.plans.rows.filter(live).length,
-      exercises: tables.exercises.rows.filter(live).length,
-      meals: tables.meals.rows.filter(live).length,
-      weighIns: tables.bodyMetrics.rows.filter(live).length,
+      workouts: tables.workouts.rows.filter(isLive).length,
+      plans: tables.plans.rows.filter(isLive).length,
+      exercises: tables.exercises.rows.filter(isLive).length,
+      meals: tables.meals.rows.filter(isLive).length,
+      weighIns: tables.bodyMetrics.rows.filter(isLive).length,
       changes,
       leftOut,
       issues: IMPORTED_TABLES.flatMap((table) =>

@@ -1,4 +1,9 @@
-import type { CorrectableFact, FactCorrectionValue } from '@gainframe/shared'
+import {
+  type CorrectableFact,
+  type FactCorrectionValue,
+  isLive,
+  latestLive,
+} from '@gainframe/shared'
 
 import type { Repositories } from './repositories'
 import type { GainframeDb } from './schema'
@@ -8,18 +13,14 @@ import type { GainframeDb } from './schema'
 // `latestCorrections` over `db.factCorrections`.
 export function createFactCorrectionStore(db: GainframeDb, repositories: Repositories) {
   const liveRows = (fact: CorrectableFact) =>
-    db.factCorrections
-      .filter((row) => row.deletedAt === null && row.correction.fact === fact)
-      .toArray()
+    db.factCorrections.filter((row) => isLive(row) && row.correction.fact === fact).toArray()
 
   return {
     // Updates the latest row of the fact, else creates one, so a change
     // reaches other devices as an update; the latest change wins.
     async set(correction: FactCorrectionValue): Promise<void> {
       await db.transaction('rw', db.factCorrections, db.outbox, async () => {
-        const latest = (await liveRows(correction.fact))
-          .toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-          .at(0)
+        const latest = latestLive(await liveRows(correction.fact))
         if (latest === undefined) {
           await repositories.factCorrections.create({ correction })
         } else {

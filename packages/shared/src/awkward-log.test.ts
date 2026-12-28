@@ -1238,6 +1238,7 @@ describe('the list of rules', () => {
     // Food table ids.
     ...(['currentEntryId', 'entryIdsOf'] as const),
     // Settings, targets and a user's stored choices.
+    ...(['isLive', 'latestLive', 'latestLiveBy'] as const),
     ...(['weightStepFor', 'latestWeightSteps', 'latestProgressionSetting'] as const),
     ...([
       'latestBarWeights',
