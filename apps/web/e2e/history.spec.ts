@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
+import { keepSets } from './complete-set'
 import { earlierToday, put, uuidv7 } from './seed.ts'
 
 // Finished workouts are listed in history and open to their summary (ROADMAP
@@ -18,6 +19,7 @@ async function finishBench(page: Page, sets: number) {
     .getByRole('button', { name: /^杠铃卧推/ })
     .click()
   await expect(page.getByRole('dialog')).toBeHidden()
+  await keepSets(page, 1)
   for (let n = 1; n <= sets; n += 1) {
     if (n > 1) {
       await page.getByRole('button', { name: '加一组' }).click()

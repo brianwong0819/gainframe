@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 
+import { keepSets } from './complete-set'
 import { createSiteServer } from './site-server.ts'
 
 // The gym has no reliable signal, so the whole workout flow must work from the
@@ -46,6 +47,7 @@ test('a workout logged offline is listed in history', async ({ page }) => {
     .getByRole('button', { name: /^杠铃卧推/ })
     .click()
   await expect(page.getByRole('dialog')).toBeHidden()
+  await keepSets(page, 1)
 
   for (const [index, weightKg] of ['60', '62.5', '65'].entries()) {
     const n = String(index + 1)

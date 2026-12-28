@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { keepSets } from './complete-set'
+
 // iOS may end the home-screen app between sets, so every tap is stored at once
 // (ROADMAP M1-05 Verify: a page reload loses nothing). The test runs in Chinese,
 // the language the static export renders.
@@ -15,6 +17,8 @@ test('a logged set and an open workout survive a reload', async ({ page }) => {
     .getByRole('dialog')
     .getByRole('button', { name: /^杠铃卧推/ })
     .click()
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await keepSets(page, 1)
 
   // Typing a weight (a comma is a decimal point), then two steps of 2.5 kg.
   const weight = page.getByRole('textbox', { name: '第 1 组重量' })
@@ -76,6 +80,7 @@ test('a ticked set is corrected from its row, and later sets follow', async ({ p
     .getByRole('dialog')
     .getByRole('button', { name: /^杠铃卧推/ })
     .click()
+  await keepSets(page, 1)
   await expect(page.locator('.set-panel')).toContainText('杠铃卧推 · 组 1/1')
   // Steps, not typing: where a tap leaves the caret in the field differs by engine.
   const heavier = page.getByRole('button', { name: '第 1 组加重量' })
@@ -117,6 +122,7 @@ test('leaving keeps the workout, and discarding deletes it', async ({ page }) =>
   await expect(page.getByRole('heading', { level: 2 })).toHaveCount(1)
 
   // Discarding asks twice, then returns to the tab with nothing in progress.
+  await keepSets(page, 1)
   await page.getByRole('main').getByRole('button', { name: '完成第 1 组' }).last().click()
   await expect(page.getByRole('button', { name: '取消完成第 1 组' })).toBeVisible()
   // The only set is done, so no rest follows.
@@ -193,6 +199,7 @@ test('the header counts the sets, and the finish prompt replaces the panel', asy
     .getByRole('button', { name: /^杠铃卧推/ })
     .click()
   await expect(page.getByRole('dialog')).toBeHidden()
+  await keepSets(page, 1)
 
   const header = page.getByRole('main').locator('header')
   await expect(header.getByRole('timer')).toHaveText(/^\d+:\d{2}$/)
@@ -227,13 +234,7 @@ test('the Workout tab shows the workout in progress, then the week it counts for
     .getByRole('button', { name: /^杠铃卧推/ })
     .click()
   await expect(page.getByRole('dialog')).toBeHidden()
-  await page.getByRole('button', { name: '加一组' }).click()
-  // The panel turns to the new set once it is stored; a row picked before that
-  // would lose the panel to it (L-109).
-  await expect(page.getByRole('button', { name: '组 2', exact: true })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  )
+  await keepSets(page, 2)
   await page.getByRole('button', { name: '组 1', exact: true }).click()
   const panel = page.locator('.set-panel')
   await panel.getByRole('button', { name: '完成第 1 组' }).click()
@@ -275,6 +276,7 @@ test('the next exercise scrolls out from under the set panel when it starts', as
       .click()
     await expect(page.getByRole('dialog')).toBeHidden()
   }
+  await keepSets(page, 1)
   const panel = page.locator('.set-panel')
   await expect(panel).toContainText('平板支撑')
   await panel.getByRole('button', { name: '完成第 1 组' }).click()

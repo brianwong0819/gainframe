@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 
 /**
  * Completes the set in the panel. A loaded exercise never done before asks for
@@ -12,4 +12,23 @@ export async function completePanelSet(page: Page) {
     await page.keyboard.press('Enter')
   }
   await panel.getByRole('button', { name: /^完成第/ }).click()
+}
+
+/**
+ * Takes sets off the end of the open exercise until `keep` are left: an added
+ * exercise brings as many as a plan item has (M7-91).
+ */
+export async function keepSets(page: Page, keep: number) {
+  const rows = page.getByRole('button', { name: /^组 \d+$/ })
+  await expect(rows.first()).toBeVisible()
+  for (let n = await rows.count(); n > keep; n -= 1) {
+    const row = page.getByRole('button', { name: `组 ${String(n)}`, exact: true })
+    await row.click()
+    await expect(row).toHaveAttribute('aria-pressed', 'true')
+    await page.locator('.set-panel').getByRole('button', { name: '类型 · RPE' }).click()
+    const sheet = page.getByRole('dialog')
+    await sheet.getByRole('button', { name: '从这次训练删除这一组' }).click()
+    await expect(sheet).toBeHidden()
+    await expect(row).toHaveCount(0)
+  }
 }
