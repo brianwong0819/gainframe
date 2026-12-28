@@ -1,8 +1,12 @@
 import { Component, createRef, type ReactNode } from 'react'
 
 import { reachedByBrowser } from '@/ui/history-depth'
+import { keptPlace } from '@/ui/place'
+
+import { ReturningPage } from './returning-page'
 
 interface PageBelowProps {
+  path: string
   /** The tab that is open, or null while a page below one is. */
   tab: string | null
   /** False while the open tab still reads its data. */
@@ -41,11 +45,12 @@ function emptyRowsOutsideScreen(page: Element): void {
 /**
  * The page below a tab. When a link of the app leads from it to a tab, its
  * elements are put back in front, inert, until the tab has read its data
- * (`TabScreens`, L-141). They are the page's own elements, no longer rendered
- * by React: a page kept alive would follow the new URL and lose its content.
- * After the iPhone's swipe back the screen already shows the tab, so nothing is
- * held then. A class, because only `getSnapshotBeforeUpdate` sees the page
- * before it is removed.
+ * (`TabScreens`, L-141). The same on the way back to a page that returns to its
+ * place, until it stands there (`ReturningPage`). They are the page's own
+ * elements, no longer rendered by React: a page kept alive would follow the new
+ * URL and lose its content. After the iPhone's swipe back the screen already
+ * shows the page, so nothing is held then. A class, because only
+ * `getSnapshotBeforeUpdate` sees the page before it is removed.
  */
 export class PageBelow extends Component<PageBelowProps> {
   private readonly page = createRef<HTMLDivElement>()
@@ -53,8 +58,9 @@ export class PageBelow extends Component<PageBelowProps> {
 
   override getSnapshotBeforeUpdate(before: PageBelowProps): PageLeft | null {
     const page = this.page.current
-    const { tab } = this.props
-    if (before.tab !== null || tab === null || page === null || reachedByBrowser(tab)) return null
+    const { path, tab } = this.props
+    if (before.tab !== null || before.path === path || page === null) return null
+    if ((tab === null && keptPlace(path) === null) || reachedByBrowser(path)) return null
     const { top, left, width } = page.getBoundingClientRect()
     const scrollers = [...page.querySelectorAll('*')]
       .filter(({ scrollTop, scrollLeft }) => scrollTop !== 0 || scrollLeft !== 0)
@@ -89,10 +95,23 @@ export class PageBelow extends Component<PageBelowProps> {
     }
   }
 
+  private readonly letGo = () => {
+    this.held.current?.replaceChildren()
+  }
+
   override render() {
+    const { path, tab, children } = this.props
     return (
       <>
-        <div ref={this.page}>{this.props.children}</div>
+        <div ref={this.page}>
+          {tab === null ? (
+            <ReturningPage key={path} path={path} onReturned={this.letGo}>
+              {children}
+            </ReturningPage>
+          ) : (
+            children
+          )}
+        </div>
         {/* `aria-hidden` says the same as `inert` to readers and tests that miss it. */}
         <div ref={this.held} inert aria-hidden className="held-page" />
       </>

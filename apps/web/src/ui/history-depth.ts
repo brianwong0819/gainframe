@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { barePath } from './bare-path'
+
 const stateSchema = z.record(z.string(), z.unknown())
 
 // A key of our own inside each history entry's state, so Next's own state
@@ -61,5 +63,5 @@ export function hasPreviousPage(): boolean {
  * then the last step may be one to the page being left.
  */
 export function reachedByBrowser(path: string): boolean {
-  return browserStepTo?.replace(/(.)\/$/, '$1') === path
+  return browserStepTo !== null && barePath(browserStepTo) === path
 }

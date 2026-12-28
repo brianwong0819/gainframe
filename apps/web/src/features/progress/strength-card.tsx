@@ -2,12 +2,13 @@
 
 import { displayWeight, formatClock, type StrengthPoint } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
-import { Fragment, type ReactNode, useState } from 'react'
+import { Fragment, type ReactNode } from 'react'
 
 import { exerciseName } from '@/features/exercises/library'
 import { useToday } from '@/i18n/use-today'
 import { ButtonLink } from '@/ui/button'
 import { Chevron } from '@/ui/chevron'
+import { useKeptOpen } from '@/ui/place'
 import { Pressable, PressableLink } from '@/ui/pressable'
 import { Sparkline } from '@/ui/sparkline'
 
@@ -31,7 +32,7 @@ const LISTED = 3
 export function StrengthCard({ footer }: { footer: ReactNode }) {
   const t = useTranslations('progress.strength')
   const today = useToday()
-  const [expanded, setExpanded] = useState(false)
+  const [expanded, showAll] = useKeptOpen('strength')
   const data = useStrengthData()
   if (data === undefined) return null
   const strength = lifts(data, today)
@@ -77,9 +78,7 @@ export function StrengthCard({ footer }: { footer: ReactNode }) {
       </ul>
       {all.length > LISTED && !expanded ? (
         <Pressable
-          onClick={() => {
-            setExpanded(true)
-          }}
+          onClick={showAll}
           className="flex items-center justify-between gap-12 border-t border-line py-12 text-left text-body font-medium text-ink-2"
         >
           {t('showAll', { count: all.length })}

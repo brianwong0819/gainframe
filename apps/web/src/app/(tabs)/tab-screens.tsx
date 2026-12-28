@@ -10,6 +10,7 @@ import {
   useState,
 } from 'react'
 
+import { keptPlace, returnTo, useKeptPlace } from '@/ui/place'
 import { SettleScope } from '@/ui/settle-gate'
 
 import { PageBelow } from './page-below'
@@ -55,6 +56,7 @@ export function TabScreens({ children }: { children: ReactNode }) {
       {names.map((name) => (
         <TabFrame
           key={name}
+          path={name}
           place={name === held ? 'held' : shown === tab ? 'shown' : 'waiting'}
           onSettled={() => {
             setShown(name)
@@ -63,10 +65,12 @@ export function TabScreens({ children }: { children: ReactNode }) {
         />
       ))}
       <PageBelow
+        path={path}
         tab={tab}
         tabShown={shown === tab}
         onNotHeld={() => {
-          setShown(tab)
+          // One that returns to its place stays hidden until it stands there.
+          if (tab !== null && keptPlace(tab) === null) setShown(tab)
         }}
       >
         {children}
@@ -76,15 +80,24 @@ export function TabScreens({ children }: { children: ReactNode }) {
 }
 
 function TabFrame({
+  path,
   place,
   onSettled,
   Screen,
 }: {
+  path: string
   place: 'shown' | 'held' | 'waiting'
   onSettled: () => void
   Screen: ComponentType | undefined
 }) {
   const frame = useRef<HTMLDivElement>(null)
+  const returning = useRef(useKeptPlace(path))
+  // Once, as the tab comes to the front with its cards.
+  useLayoutEffect(() => {
+    if (place !== 'shown' || frame.current === null || returning.current === null) return
+    returnTo(returning.current, frame.current)
+    returning.current = null
+  }, [place])
   // Pinned where it stands on the screen, whatever the page does under it.
   useLayoutEffect(() => {
     const element = frame.current

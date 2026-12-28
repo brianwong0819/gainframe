@@ -6,9 +6,13 @@ import { reportError } from './diagnostics/report'
 import { installPrompt } from './features/install/install-prompt'
 import { trackHistoryDepth } from './ui/history-depth'
 import { holdTypingLayout } from './ui/hold-typing-layout'
+import { trackPlaces } from './ui/place'
 
 // Lets every back link return to the page before it (src/ui/back-link.tsx).
 trackHistoryDepth()
+
+// Lets going back find a page where it was left.
+trackPlaces()
 
 // A tap into a docked text field, or from one onto a docked button, lands on it.
 holdTypingLayout()

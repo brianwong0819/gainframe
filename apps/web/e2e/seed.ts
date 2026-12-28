@@ -54,8 +54,8 @@ export async function putPlan(
   dayName: string,
   exerciseIds: string[],
   sets: number,
+  at = Date.parse('2026-11-01T00:00:00Z'),
 ): Promise<string> {
-  const at = Date.parse('2026-11-01T00:00:00Z')
   const instant = new Date(at).toISOString()
   const row = { userId: null, deletedAt: null, createdAt: instant, updatedAt: instant }
   const planId = uuidv7(at)

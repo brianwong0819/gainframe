@@ -29,6 +29,20 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-146 · 2026-12-28 · ci · A test found the back link of the page it had left
+- **What happened:** CI's iPhone SE job failed twice on `back-link.spec.ts` in PR #500: `[data-back-link]` matched two links after going back to Settings.
+- **Root cause:** since M7-45 the page being left stays in front while a page that was scrolled returns to its place, as it did for tabs. For those frames both pages are in the document. Before the push only the specs about places and steps had been run, on Chromium, where the frames are fewer.
+- **Fix:** PR #500: the test waits until the held page is gone, then checks the same as before.
+- **Prevention:** "Waiting, taps and gestures" in `docs/conventions.md`.
+- **Status:** documented
+
+### L-145 · 2026-12-28 · ci · A plan seeded with a fixed date stopped being the current one
+- **What happened:** `main` went red on all six devices after PR #499, which changed only documents: `workout-reads.spec.ts` waited in vain for "开始「推」". Nothing was deployed from that commit.
+- **Root cause:** the current plan is the one activated last. The spec seeds its plan with a fixed date, 2026-11-01, beside the sample's plan, which starts 57 days before today. On 2026-12-28 the sample's became the later one.
+- **Fix:** PR #500: `putPlan` takes the time of activation, and this spec passes the present one.
+- **Prevention:** "Seeds and data" in `docs/conventions.md`: a fixed date is not mixed with data that moves with today. No other spec seeds a plan beside the sample's and starts it.
+- **Status:** documented
+
 ### L-144 · 2026-12-27 · ui · A sheet grew under the tap on its close button
 - **What happened:** three tests of `steps-in-place.spec.ts` each failed once in CI's WebKit jobs and passed on the retry (issue #494, PR #493): the tap on 关闭 left the targets sheet open, a tab switch had a frame with the title alone, and a page read just after a switch still showed the tab before.
 - **Root cause:** three, of which two were faults of the app. The targets sheet opened before its read returned and then grew by 184 px, so its close button left the place where the tap landed; the sheets for a forgotten workout and a lighter week did the same. A tab waits 1 s for its reads and then opens, but the gate around its cards counted its own second from later, so on a slow device the screen showed its title alone in between (280 ms with the reads held back). And `eachFrame` stopped 700 ms after the tap, while a slow machine rightly still showed the old screen (1.1 to 1.2 s at a sixth of the speed). The CI runs keep no timing; the match with these three is by the frames in their error messages.

@@ -2,15 +2,17 @@
 
 import { type Exercise, totalWorkouts } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
-import { useCallback, useDeferredValue, useState } from 'react'
+import { useDeferredValue, useLayoutEffect, useState } from 'react'
 
 import { db } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 import { loadWorkoutHistory } from '@/db/workout-history'
 import type { WorkoutSummaryState } from '@/db/workout-summary'
 import { Chevron } from '@/ui/chevron'
+import { keptPlace } from '@/ui/place'
 import { PressableLink } from '@/ui/pressable'
 import { RecordTag } from '@/ui/record-tag'
+import { useSettlePending } from '@/ui/settle-gate'
 
 import { useDurationText } from '../workout/duration'
 import { EmptyLog } from '../workout/empty-log'
@@ -18,7 +20,6 @@ import { findExercise } from '../workout/exercise-info'
 import { mainMuscles } from './card-lines'
 import { formatDay, formatMonth } from './dates'
 import { LogPast } from './log-past'
-import { keepPlace, keptPlace } from './place'
 import { Group } from '@/ui/group'
 
 const loadHistory = () => loadWorkoutHistory(db)
@@ -27,6 +28,8 @@ const allCustomExercises = (): Promise<Exercise[]> => db.exercises.toArray()
 
 // How many workouts are drawn at once; more than fill the tallest screen.
 const firstDrawn = 20
+
+const pastHref = (workoutId: string) => `/workout/past#${workoutId}`
 
 // How many of its main muscle groups a card tags.
 const shownMuscles = 3
@@ -52,9 +55,8 @@ export function HistoryList() {
 // The newest workouts are drawn first and the rest right after, in a render
 // that gives way to taps and scrolling: two years are over 300 cards (L-092).
 // On the way back from a workout, its card returns to where it was tapped
-// before anything is painted. A card beyond the first part needs every card
-// above it, so nothing is drawn until they all are, rather than the top of the
-// list followed by a jump.
+// (`ReturningPage`). A card beyond the first part needs every card above it, so
+// the page counts as still loading until they are all drawn.
 function Months({
   entries,
   custom,
@@ -64,19 +66,15 @@ function Months({
 }) {
   const t = useTranslations('history')
   const locale = useLocale()
-  const [place] = useState(keptPlace)
-  const placeIndex = entries.findIndex(({ workout }) => workout.id === place?.workoutId)
+  const [place] = useState(() => keptPlace('/workout/history'))
+  const placeIndex = entries.findIndex(({ workout }) => pastHref(workout.id) === place?.link?.href)
   // A card in the first part also gets a screen of cards below it, or the page
   // would be too short to scroll to it; without a place the index is -1.
   const drawnFirst = placeIndex < firstDrawn ? firstDrawn + placeIndex + 1 : 0
   const drawn = useDeferredValue(entries.length, drawnFirst)
-  const returnToPlace = useCallback(
-    (card: HTMLLIElement | null) => {
-      if (card === null || place === null) return
-      window.scrollBy(0, card.getBoundingClientRect().top - place.top)
-    },
-    [place],
-  )
+  const pending = useSettlePending()
+  const drawing = drawn === 0 && entries.length > 0
+  useLayoutEffect(() => (drawing ? pending?.() : undefined), [drawing, pending])
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 })
   const shown = new Set(entries.slice(0, drawn))
   const plans = new Set(entries.flatMap(({ planName }) => planName ?? []))
@@ -109,10 +107,7 @@ function Months({
               {month
                 .filter((entry) => shown.has(entry))
                 .map((entry) => (
-                  <li
-                    key={entry.workout.id}
-                    ref={entry.workout.id === place?.workoutId ? returnToPlace : undefined}
-                  >
+                  <li key={entry.workout.id}>
                     <HistoryCard entry={entry} custom={custom} namesPlan={plans.size > 1} />
                   </li>
                 ))}
@@ -147,13 +142,7 @@ function HistoryCard({
 
   return (
     <PressableLink
-      href={`/workout/past#${workout.id}`}
-      onClick={({ currentTarget }) => {
-        // The list item, since the link itself shrinks under the finger.
-        const card = currentTarget.closest('li')
-        if (card === null) return
-        keepPlace({ workoutId: workout.id, top: card.getBoundingClientRect().top })
-      }}
+      href={pastHref(workout.id)}
       className="flex items-center justify-between gap-12 rounded-group bg-surface p-16"
     >
       <span className="flex min-w-0 flex-1 flex-col gap-8">

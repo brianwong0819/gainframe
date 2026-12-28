@@ -55,6 +55,7 @@ Short on purpose. If a rule here is enforceable by ESLint, TypeScript or CI, it 
 - **E2E (Playwright, iPhone viewport):** the critical flows listed in ROADMAP. WebKit runs only in CI (the cloud container has Chromium only), so write each test for the slowest, strictest engine:
   - *Seeds and data*
     - Reload the page after seeding it with `put` (`e2e/seed.ts`): Dexie does not see that write and may answer from its cache (L-093).
+    - A fixed date in a seed is compared only with other fixed dates: next to the sample, which moves with today, a seeded row takes its time from the clock (L-145).
     - A seed that derives IDs from other rows changes a digit the app's own IDs never have there (the version), not only random ones: a rare match overwrites a row (L-116).
     - A spec that needs an exercise missing from the library, or a set number of search results, says so in a comment; a change to the built-in catalog runs the specs that search it (`grep -l searchbox apps/web/e2e`) before pushing (L-036).
     - The scripts that cut the intro page's media (`apps/web/scripts/about-shots.ts`, `demo-clips.ts`) walk through the app as a spec does, but no CI job runs them: a change to a screen they open runs them too (L-122).
@@ -62,6 +63,7 @@ Short on purpose. If a rule here is enforceable by ESLint, TypeScript or CI, it 
     - After a write, wait for the screen to show the stored value before navigating or reloading (L-024); assert each entered value right away (`toHaveValue`) and enter text with `fill` (L-027).
     - After loading the sample by its button, wait for its notice (`demo-notice`) before the next tap: Today hides its cards until all of them have read the sample, then shows them in place (L-114, guarded by `e2e/layout-shift.spec.ts`).
     - After a tap that opens another page, wait for something the page being left does not show, such as a sentence only the new page has. A heading both pages share, or an element's absence, passes before the navigation finishes, and the next step then acts on the old page (L-128).
+    - After a back link, the page being left can stand in front for a moment, unseen by role queries but not by CSS ones: wait until `.held-page` is empty before a CSS locator (L-146).
     - After a tap that changes the day of a screen, wait until the rows of the day before have left, or for a text only the new day has: the heading changes at once, the rows once the new day is read (L-132).
     - After entering a text field on a screen with a dock, wait for the tab bar to be hidden before reading a position or tapping the dock: it moves down in a timer after the tap (issue #440).
     - After a tap that moves the next button ("加一组" adds a row above itself, joining a superset changes the sheet's height), wait for the result before the next tap (L-076). It also selects the new set once stored, unless another row was picked first: a test about the new set waits for its `aria-pressed` (L-109).

@@ -98,7 +98,10 @@ export function FoodScreen() {
             date={date}
             today={today}
             onChange={(next) => {
-              setChosen(next < today ? next : null)
+              const past = next < today ? next : null
+              setChosen(past)
+              // In the URL too, so going back from a page finds the same day.
+              window.history.replaceState(null, '', `/food${dayHash(past)}`)
             }}
           />
         }
