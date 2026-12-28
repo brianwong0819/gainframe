@@ -10,9 +10,15 @@
 import { fillFacts, type WeeklySnapshot } from '@gainframe/shared'
 
 // For a week after a lighter one (M9-10), whose `*_prev` facts are left out.
-function lighterWeekRule({ afterLighterWeek }: WeeklySnapshot): string {
-  if (afterLighterWeek !== true) return ''
-  return `- The week before was a lighter week: the user did fewer sets on purpose, as planned, so its figures are not listed and this week's training is not compared with it. Say in the summary that the week before was a lighter week (zh 前一周是轻松周) and that this week is back to the usual training. Do not call this week's training more, higher or a rise.
+function lighterWeekRule({ afterLighterWeek, facts }: WeeklySnapshot): string {
+  if (afterLighterWeek === undefined) return ''
+  const now =
+    afterLighterWeek === 'ranOn'
+      ? ' and that it ran on into this week, so fewer sets this week were planned too'
+      : (facts.workouts?.value ?? 0) > 0
+        ? ' and that this week is back to the usual training'
+        : ''
+  return `- The week before was a lighter week: the user did fewer sets on purpose, as planned, so its figures are not listed and this week's training is not compared with it. Say in the summary that the week before was a lighter week (zh 前一周是轻松周)${now}. Do not call this week's training more, higher or a rise.
 `
 }
 

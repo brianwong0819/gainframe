@@ -102,8 +102,17 @@ describe('weekly prompt v3', () => {
   })
 
   it('says that the week before was a lighter one', () => {
-    const text = system({ ...snapshot, afterLighterWeek: true })
+    const text = system({ ...snapshot, afterLighterWeek: 'ended' })
     expect(text).toContain('前一周是轻松周')
+    expect(text).toContain('back to the usual training')
     expect(text).not.toContain('gain_')
+    // Not back yet: still partly in the lighter week, or not trained at all.
+    const ranOn = system({ ...snapshot, afterLighterWeek: 'ranOn' })
+    expect(ranOn).toContain('ran on into this week')
+    const facts = { ...snapshot.facts, workouts: { value: 0, unit: 'workouts' as const } }
+    for (const other of [ranOn, system({ ...snapshot, afterLighterWeek: 'ended', facts })]) {
+      expect(other).toContain('前一周是轻松周')
+      expect(other).not.toContain('back to the usual training')
+    }
   })
 })

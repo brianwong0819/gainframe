@@ -308,7 +308,8 @@ describe('weeklySnapshot', () => {
   it('leaves the week before out when any of its workouts was a lighter one', () => {
     // Only the second of its two workouts.
     const after = snapshotOf({ lighterWeeks: lighterFrom('2026-11-18') })
-    expect(after.afterLighterWeek).toBe(true)
+    expect(after.afterLighterWeek).toBe('ranOn')
+    expect(snapshotOf({ lighterWeeks: lighterFrom('2026-11-16') }).afterLighterWeek).toBe('ended')
     const usual = snapshotOf().facts
     expect([usual.workouts_prev?.value, usual.sets_prev?.value]).toEqual([2, 6])
     expect(after.facts).toEqual(
@@ -382,6 +383,14 @@ describe('weeklySnapshot', () => {
         (weekStart) => snapshotOf({ ...overrides, weekStart: date(weekStart) }).gain,
       )
     expect(gains(tape(0.8, 0.9, 1.5))).toEqual([undefined, 'muscle', undefined])
+    // A lighter week's report has no text, so its verdict comes a week later;
+    // the same for a week without a workout or a meal.
+    const lighterWeeks = lighterFrom('2026-11-23')
+    const next = { ...tape(0.8, 0.9, 1.5), weekStart: date('2026-11-30') }
+    expect(snapshotOf({ ...next, lighterWeeks }).gain).toBe('muscle')
+    expect(snapshotOf({ ...next, entries: [] }).gain).toBe('muscle')
+    const fedBefore = [...Array.from({ length: 7 }, () => fed(130, 2900)), ...foodDays]
+    expect(snapshotOf({ ...next, entries: [], foodDays: fedBefore }).gain).toBeUndefined()
     // Measured on Sunday, with the second weigh-in near it two days later.
     const late = {
       measurements: [

@@ -93,7 +93,7 @@ function week(options: {
   facts?: FactValues
   without?: readonly string[]
   gain?: WeeklySnapshot['gain']
-  afterLighterWeek?: true
+  afterLighterWeek?: WeeklySnapshot['afterLighterWeek']
 }): WeeklySnapshot {
   const values = { ...BASE, ...options.facts }
   const facts = Object.fromEntries(
@@ -245,7 +245,7 @@ export const SUMMARY_CASES: readonly SummaryCase[] = [
     // Without weigh-ins, so any comparison with the week before is of training.
     id: 'after-lighter-week',
     snapshot: week({
-      afterLighterWeek: true,
+      afterLighterWeek: 'ended',
       facts: { weigh_ins: [0, 'days'] },
       without: [...WEIGHT_FACTS, 'workouts_prev', 'sets_prev'],
     }),

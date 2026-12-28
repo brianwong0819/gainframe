@@ -330,7 +330,7 @@ describe('weekly job (real Postgres)', () => {
     const snapshotOf = async (user: string) =>
       weeklySnapshotSchema.parse((await stored(user))[0]?.snapshot)
     const mine = await snapshotOf(userId)
-    expect(mine).toMatchObject({ gain: 'muscle', afterLighterWeek: true })
+    expect(mine).toMatchObject({ gain: 'muscle', afterLighterWeek: 'ended' })
     expect(mine.facts.gain_arm).toEqual({ value: 1, unit: 'cmDelta' })
     expect(mine.facts).not.toHaveProperty('workouts_prev')
     const theirs = await snapshotOf(other.userId)

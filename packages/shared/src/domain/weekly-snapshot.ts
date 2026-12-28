@@ -9,7 +9,7 @@ import { type DailyWeight, daysBetween, targetRate } from './body-weight.ts'
 import { intakeCheck, loggedDaysFact, NO_TARGETS, proteinMet } from './food-check.ts'
 import type { MealDay } from './full-days.ts'
 import { newGainReading } from './gain-verdict.ts'
-import { hasLighterWorkout, type LighterDays } from './lighter-week.ts'
+import { hasLighterWorkout, type LighterDays, lighterReportWeek } from './lighter-week.ts'
 import { type ExerciseMuscles, muscleVolume, muscleZone, TRAINED_MUSCLES } from './muscle-volume.ts'
 import { toLocalDate } from './local-date.ts'
 import { addDays, type NutritionTotals } from './nutrition.ts'
@@ -111,7 +111,8 @@ export function weeklySnapshot(input: {
   const week = summarizeWeek(input.entries, weekStart)
   const previousStart = addDays(weekStart, -7)
   const previous = summarizeWeek(input.entries, previousStart)
-  const afterLighterWeek = hasLighterWorkout(input.lighterWeeks, input.workouts, previousStart)
+  const lighterIn = (from: LocalDate) => hasLighterWorkout(input.lighterWeeks, input.workouts, from)
+  const afterLighterWeek = lighterIn(previousStart)
   add('workouts', week.workouts, 'workouts')
   add('trained_days', week.trained.length, 'days')
   add('sets_done', week.setsDone, 'sets')
@@ -204,22 +205,43 @@ export function weeklySnapshot(input: {
     phase,
     zones,
     ...(gain !== null && { gain: gain.verdict }),
-    ...(afterLighterWeek && { afterLighterWeek }),
+    ...(afterLighterWeek && { afterLighterWeek: lighterIn(weekStart) ? 'ranOn' : 'ended' }),
     facts,
   }
 }
 
 // The week's new gain verdict, when it says what the weight gained likely is.
 // The other verdicts have nothing to tell apart; the weight facts cover them.
-function measuredGain(
-  input: Pick<Parameters<typeof newGainReading>[0], 'measurements' | 'weights'>,
-  weekEnd: LocalDate,
-) {
-  const reading = newGainReading({ ...input, weekEnd })
+function measuredGain(input: Parameters<typeof weeklySnapshot>[0], weekEnd: LocalDate) {
+  const { measurements, weights } = input
+  const toldBy = lastReportedDay(input)
+  const reading = newGainReading({ weekEnd, toldBy, measurements, weights })
   const verdict = reading?.value.verdict
   return reading === null || (verdict !== 'muscle' && verdict !== 'waist')
     ? null
     : { ...reading, verdict }
+}
+
+// The Sunday of the latest earlier week whose report had text: a lighter week
+// has none, and a week without a workout or a meal has no report. Looks as far
+// back as `foodDays` tells the meals.
+function lastReportedDay({
+  weekStart,
+  entries,
+  workouts,
+  lighterWeeks,
+  foodDays,
+}: Parameters<typeof weeklySnapshot>[0]): LocalDate {
+  let back = 1
+  for (; back < domainConfig.journey.foodHabitDays / 7; back += 1) {
+    const from = addDays(weekStart, -7 * back)
+    const end = foodDays.length - 7 * back
+    const active =
+      summarizeWeek(entries, from).workouts > 0 ||
+      foodDays.slice(Math.max(0, end - 7), Math.max(0, end)).some(({ meals }) => meals > 0)
+    if (active && !lighterReportWeek(lighterWeeks, workouts, from)) break
+  }
+  return addDays(weekStart, 6 - 7 * back)
 }
 
 /** Whether a week has anything to report: a finished workout or a logged meal. */
