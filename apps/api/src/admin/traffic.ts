@@ -18,7 +18,7 @@ export type ReadTraffic = (now: Date) => Promise<Traffic>
 
 /** The hourly counts summed into the owner's days, a day without any as zero. */
 export function trafficDays({ requests, errors }: Traffic, now: Date): AdminOverview['days'] {
-  const dayOf = (instant: Date) => toLocalDate(instant, adminConfig.timeZone)
+  const dayOf = (instant: Date) => toLocalDate(instant.toISOString(), adminConfig.timeZone)
   const sumOn = (date: string, hours: HourCount[]) =>
     hours.filter(({ at }) => dayOf(at) === date).reduce((sum, { count }) => sum + count, 0)
   return Array.from({ length: adminConfig.trafficDays }, (_, index) => {
