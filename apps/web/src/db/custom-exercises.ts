@@ -5,6 +5,7 @@ import {
   type PlanItem,
   sharedValueChanges,
   takesSetsOf,
+  isLive,
 } from '@gainframe/shared'
 
 import { restResolver } from './exercise-rest'
@@ -17,20 +18,18 @@ export interface ExerciseUsage {
   planDays: number
 }
 
-const live = (row: { deletedAt: string | null }) => row.deletedAt === null
-
 // Taking one of the user's own exercises out of the library (M1-35): deleted,
 // or merged into the exercise it is a second copy of.
 export function createCustomExerciseStore(db: GainframeDb, repos: Repositories) {
   const liveItems = async (exerciseId: string): Promise<PlanItem[]> =>
-    db.planItems.filter((item) => live(item) && item.exerciseId === exerciseId).toArray()
+    db.planItems.filter((item) => isLive(item) && item.exerciseId === exerciseId).toArray()
 
   // Every member of a superset states its rest. One that took the old exercise's
   // default now takes the other one's, so the members are made to agree again.
   async function shareRests(planDayIds: ReadonlySet<string>): Promise<void> {
     const restOf = await restResolver(db.exercises)
     for (const planDayId of planDayIds) {
-      const items = await db.planItems.where('planDayId').equals(planDayId).filter(live).toArray()
+      const items = await db.planItems.where('planDayId').equals(planDayId).filter(isLive).toArray()
       for (const { id, value } of sharedValueChanges(items, restOf, ({ restS }) => restS)) {
         await repos.planItems.update(id, { restS: value })
       }
@@ -43,16 +42,16 @@ export function createCustomExerciseStore(db: GainframeDb, repos: Repositories) 
     const done = await db.workoutSets
       .where('exerciseId')
       .equals(to)
-      .filter((set) => live(set) && set.completedAt !== null)
+      .filter((set) => isLive(set) && set.completedAt !== null)
       .count()
     if (done > 0) return
-    const units = await db.exerciseUnits.filter(live).toArray()
+    const units = await db.exerciseUnits.filter(isLive).toArray()
     if (!units.some(({ exerciseId }) => exerciseId === to)) {
       for (const { id } of units.filter(({ exerciseId }) => exerciseId === from)) {
         await repos.exerciseUnits.update(id, { exerciseId: to })
       }
     }
-    const bars = await db.exerciseBars.filter(live).toArray()
+    const bars = await db.exerciseBars.filter(isLive).toArray()
     if (!bars.some(({ exerciseId }) => exerciseId === to)) {
       for (const { id } of bars.filter(({ exerciseId }) => exerciseId === from)) {
         await repos.exerciseBars.update(id, { exerciseId: to })
@@ -68,7 +67,7 @@ export function createCustomExerciseStore(db: GainframeDb, repos: Repositories) 
         liveItems(exerciseId),
       ])
       return {
-        workouts: new Set(slots.filter(live).map(({ workoutId }) => workoutId)).size,
+        workouts: new Set(slots.filter(isLive).map(({ workoutId }) => workoutId)).size,
         planDays: new Set(items.map(({ planDayId }) => planDayId)).size,
       }
     },
@@ -122,7 +121,7 @@ export function createCustomExerciseStore(db: GainframeDb, repos: Repositories) 
         await shareRests(new Set(items.map(({ planDayId }) => planDayId)))
         // A stall the user has put away stays away under the other name.
         const dismissed = await db.dismissals
-          .filter((row) => live(row) && row.exerciseId === fromId)
+          .filter((row) => isLive(row) && row.exerciseId === fromId)
           .toArray()
         for (const { id } of dismissed) await repos.dismissals.update(id, moved)
         await repos.exercises.remove(fromId)

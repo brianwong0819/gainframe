@@ -23,6 +23,7 @@ import {
   supersetMembers,
   supersetValue,
   unlinkFromNext,
+  isLive,
 } from '@gainframe/shared'
 
 import { restResolver } from './exercise-rest'
@@ -71,7 +72,6 @@ export interface AppliedRest {
   toS: number
 }
 
-const live = (row: { deletedAt: string | null }) => row.deletedAt === null
 const byPosition = (a: { position: number }, b: { position: number }) => a.position - b.position
 
 function nextPosition(rows: readonly { position: number }[]): number {
@@ -122,8 +122,8 @@ export function createPlanStore(
 
     // Every plan, oldest first.
     async list(): Promise<PlanSummary[]> {
-      const plans = await db.plans.filter(live).toArray()
-      const days = await db.planDays.filter(live).toArray()
+      const plans = await db.plans.filter(isLive).toArray()
+      const days = await db.planDays.filter(isLive).toArray()
       const active = activePlanOf(plans)
       return plans
         .toSorted((a, b) => a.createdAt.localeCompare(b.createdAt))
@@ -137,8 +137,8 @@ export function createPlanStore(
     // Null when the plan does not exist or has been deleted.
     async load(planId: string): Promise<PlanState | null> {
       const plan = await db.plans.get(planId)
-      const days = await db.planDays.where('planId').equals(planId).filter(live).toArray()
-      const items = await db.planItems.where('planId').equals(planId).filter(live).toArray()
+      const days = await db.planDays.where('planId').equals(planId).filter(isLive).toArray()
+      const items = await db.planItems.where('planId').equals(planId).filter(isLive).toArray()
       const active = activePlanOf(await db.plans.toArray())
       if (plan?.deletedAt !== null) return null
       return {
@@ -396,7 +396,7 @@ export function createPlanStore(
         const days = await db.planDays.where('planId').equals(plan.id).toArray()
         const day = await repos.planDays.create({
           planId: plan.id,
-          name: names.day(days.filter(live).length + 1),
+          name: names.day(days.filter(isLive).length + 1),
           position: nextPosition(days),
         })
         for (const item of planItemsFromWorkout(slots, sets)) {
@@ -415,10 +415,10 @@ export function createPlanStore(
       const days = await db.planDays.where('planId').equals(plan.id).toArray()
       const workouts = await db.workouts
         .where('planDayId')
-        .anyOf(days.filter(live).map((day) => day.id))
+        .anyOf(days.filter(isLive).map((day) => day.id))
         .filter(
           (workout) =>
-            live(workout) &&
+            isLive(workout) &&
             workout.endedAt !== null &&
             (before === undefined || workout.localDate < before),
         )
@@ -427,10 +427,10 @@ export function createPlanStore(
       const latest = latestPlanWorkout(days, workouts)?.id ?? ''
       const slots = await db.workoutExercises.where('workoutId').equals(latest).toArray()
       const sets = await db.workoutSets.where('workoutId').equals(latest).toArray()
-      const items = await db.planItems.where('planId').equals(plan.id).filter(live).toArray()
+      const items = await db.planItems.where('planId').equals(plan.id).filter(isLive).toArray()
       const day = nextPlanDay(days, workouts, slots, sets)
       if (day === undefined) return null
-      const rotation = days.filter(live).toSorted(byPosition)
+      const rotation = days.filter(isLive).toSorted(byPosition)
       return {
         plan,
         day,
