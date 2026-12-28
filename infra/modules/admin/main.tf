@@ -10,7 +10,9 @@ resource "aws_cognito_user_pool" "admin" {
   name           = "${var.name}-admin"
   user_pool_tier = "ESSENTIALS"
 
-  deletion_protection = "ACTIVE"
+  # Unlike the app's pool: it holds one account the owner can create again, and a
+  # rollback to a release from before this module must be able to remove it.
+  deletion_protection = "INACTIVE"
 
   username_attributes      = ["email"]
   auto_verified_attributes = ["email"]
