@@ -15,5 +15,3 @@ export function libraryPortion(food: LibraryFood): NewFood {
 
 export const librarySource = (food: LibraryFood): 'manual' | 'table' =>
   food.origin === 'own' ? 'manual' : 'table'
-
-export const nameKey = (name: string) => name.trim().toLocaleLowerCase()

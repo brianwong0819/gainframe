@@ -35,7 +35,7 @@ export function CustomExerciseActions({
   const usage = useLiveQuery(useCallback(() => customExercises.usage(id), [id]))
   const used = usage !== undefined && usage.workouts + usage.planDays > 0
   return (
-    <div className="flex flex-col gap-12">
+    <div className="flex flex-col gap-8">
       <Button kind="second" onClick={onEdit}>
         {t('edit')}
       </Button>

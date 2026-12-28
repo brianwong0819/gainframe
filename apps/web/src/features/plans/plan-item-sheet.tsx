@@ -131,37 +131,6 @@ export function PlanItemSheet({
 
   return (
     <div className="flex flex-col gap-20">
-      {exercise && (
-        <ExerciseInfoButton
-          label={t('exerciseDetail')}
-          showLabel
-          onClick={() => {
-            setShowingDetail(true)
-          }}
-        />
-      )}
-      <OrderActions
-        labels={{ up: tWorkout('moveUp'), down: tWorkout('moveDown') }}
-        canMove={(direction) => moveItem(dayItems, item.id, direction).length > 0}
-        onMove={(direction) => {
-          void planStore.moveItem(item.id, direction)
-        }}
-        link={
-          next === undefined
-            ? null
-            : {
-                linked,
-                label: tWorkout(linked ? 'supersetSplit' : 'supersetWith', {
-                  name: exerciseName(findExercise(next.exerciseId, custom), locale),
-                }),
-                onToggle: () => {
-                  void planStore.linkWithNext(item.id, !linked).then(() => {
-                    if (!linked) onOpenSuperset()
-                  })
-                },
-              }
-        }
-      />
       {superset && (
         <Pressable
           onClick={onOpenSuperset}
@@ -289,17 +258,49 @@ export function PlanItemSheet({
         />
       </div>
 
-      <Button
-        kind="delete"
-        size="small"
-        onClick={() => {
-          onRemoved()
-          void repositories.planItems.remove(item.id)
-        }}
-        className="self-start"
-      >
-        {t('removeItem')}
-      </Button>
+      <div className="flex flex-col items-start gap-8">
+        {exercise && (
+          <ExerciseInfoButton
+            label={t('exerciseDetail')}
+            showLabel
+            onClick={() => {
+              setShowingDetail(true)
+            }}
+          />
+        )}
+        <OrderActions
+          labels={{ up: tWorkout('moveUp'), down: tWorkout('moveDown') }}
+          canMove={(direction) => moveItem(dayItems, item.id, direction).length > 0}
+          onMove={(direction) => {
+            void planStore.moveItem(item.id, direction)
+          }}
+          link={
+            next === undefined
+              ? null
+              : {
+                  linked,
+                  label: tWorkout(linked ? 'supersetSplit' : 'supersetWith', {
+                    name: exerciseName(findExercise(next.exerciseId, custom), locale),
+                  }),
+                  onToggle: () => {
+                    void planStore.linkWithNext(item.id, !linked).then(() => {
+                      if (!linked) onOpenSuperset()
+                    })
+                  },
+                }
+          }
+        />
+        <Button
+          kind="delete"
+          size="small"
+          onClick={() => {
+            onRemoved()
+            void repositories.planItems.remove(item.id)
+          }}
+        >
+          {t('removeItem')}
+        </Button>
+      </div>
     </div>
   )
 }

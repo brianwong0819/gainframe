@@ -213,6 +213,9 @@ Verify (all of M7): someone new to the project understands it and tries it succe
 - [x] **M7-55 Upgrade steps of the device database apart from its tables**: `schema.ts` holds the table definitions and all upgrade steps, with two import cycles.
   Verify: the upgrade tests pass unchanged.
   Built 2026-12-28 in PR `m7/55-upgrade-steps`.
+- [x] **M7-56 Food lists apart from their screen**: `manual-entry.tsx` works out its lists between its markup, in one component of about 350 lines, and the rule that two food names are the same is written three times.
+  Verify: the e2e spec of the page passes unchanged; unit tests for the lists.
+  Built 2026-12-28 in PR `m7/54-food-lists`: `food-lists.ts` and `food-row.tsx`.
 - [x] **M7-52 One gate and one failure answer for AI routes**: the photo, text and lookup routes each repeat the check of the `ai` group and the mapping of a failed call to a response.
   Verify: the integration tests of the three routes and the coach pass unchanged.
   Built 2026-12-28 in PR `m7/52-ai-routes`: `requireAi` and `aiFailure` in `routes/ai-responses.ts`, `signedInUser` in `context.ts`. `routes/sync.ts` keeps its own copy of the last one until M5-10, which changes that file, is merged.
@@ -237,8 +240,9 @@ Verify (all of M7): someone new to the project understands it and tries it succe
 - [x] **M7-82 Edges and headings line up** (layout review 5): the title of a sheet stands 8 px above the middle of its close button, round buttons end 4 px before the card's edge, the heads of the set table are not over their figures, and in English the bars of the volume list start in different places.
   Verify: `e2e/page-layout.spec.ts` measures the right edge and the sheet's header.
   Built 2026-12-28 in PR `m7/82-line-up` ("Edges" under "Page layout" in [design-system.md](design-system.md)). The same spec checks the columns of the volume list and of the set table in English at 360 px.
-- [ ] **M7-83 Order and gaps** (layout review 5): the sheet of a plan exercise opens with three rows of buttons before the sets and reps, empty pages stand sometimes in a card and sometimes on the ground, and stacked buttons have three different gaps.
+- [x] **M7-83 Order and gaps** (layout review 5): the sheet of a plan exercise opens with three rows of buttons before the sets and reps, empty pages stand sometimes in a card and sometimes on the ground, and stacked buttons have three different gaps.
   Verify: `e2e/page-layout.spec.ts` and `e2e/plans.spec.ts`; screenshots before and after.
+  Built 2026-12-28 in PR `m7/83-order-gaps` ("Page layout" in [design-system.md](design-system.md)).
 - [x] **M7-84 A toast stands above the tab bar on a short page too** (found while filming M7-70): the toast is part of the page and sticks to its end, so with few meals logged it shows in the middle of the screen.
   Verify: `e2e/log-again.spec.ts` measures the distance to the tab bar and fails on the build before.
   Built 2026-12-29 in PR `m7/84-toast-place`.

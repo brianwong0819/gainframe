@@ -2,6 +2,7 @@ import type { Food, FoodServing } from '../schemas/food.ts'
 import { currentEntryId } from '../food-table/replaced-entries.ts'
 import type { FoodTableEntry, FoodTableSource } from '../schemas/food-table.ts'
 import { searchByName } from './name-search.ts'
+import { foodKey } from './nutrition.ts'
 
 // table: a bundled entry as shipped. edited: an entry with the user's edit.
 // own: a food the user created.
@@ -164,8 +165,6 @@ export function per100G(portion: Portion): Pick<Food, 'proteinPer100G' | 'kcalPe
   }
 }
 
-const nameKey = (name: string) => name.trim().toLocaleLowerCase()
-
 // Past foods (derived from meal items) whose name is a food in the user's
 // library take that food's figures for the amount last eaten, so an edit
 // reaches the frequent and recent lists too; how much, how often and when a
@@ -174,9 +173,9 @@ export function withLibraryPortions<T extends Portion & { name: string }>(
   past: readonly T[],
   foods: readonly Food[],
 ): T[] {
-  const byName = new Map(currentFoods(foods).map((food) => [nameKey(food.name), food]))
+  const byName = new Map(currentFoods(foods).map((food) => [foodKey(food.name), food]))
   return past.map((item) => {
-    const food = byName.get(nameKey(item.name))
+    const food = byName.get(foodKey(item.name))
     return food === undefined ? item : { ...item, ...portionOf(food, item.grams) }
   })
 }

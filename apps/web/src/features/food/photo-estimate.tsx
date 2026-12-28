@@ -132,12 +132,14 @@ function NewPhotoEstimate() {
           <p className="text-body text-ink-2">{t('noPhoto')}</p>
           <p className="text-label text-ink-3">{t('photoTip')}</p>
         </div>
-        <PhotoPicker onPick={retake} className={buttonClass({ kind: 'main' })}>
-          {t('choose')}
-        </PhotoPicker>
-        <ButtonLink kind="second" href="/food/add">
-          {t('manual')}
-        </ButtonLink>
+        <div className="flex flex-col gap-8">
+          <PhotoPicker onPick={retake} className={buttonClass({ kind: 'main' })}>
+            {t('choose')}
+          </PhotoPicker>
+          <ButtonLink kind="second" href="/food/add">
+            {t('manual')}
+          </ButtonLink>
+        </div>
       </div>
     )
   }

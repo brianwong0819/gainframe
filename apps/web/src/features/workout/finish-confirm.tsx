@@ -53,33 +53,35 @@ export function FinishConfirm({
       <p className="text-body text-ink-2">
         {done === 0 ? t('finishEmptyBody') : t('finishBody', { done })}
       </p>
-      <Button
-        kind="main"
-        onClick={() => {
-          if (done === 0) leave(repositories.workouts.remove(workout.id), '/workout')
-          else leave(workoutSession.finish(workout.id), summary)
-        }}
-      >
-        {t('finishConfirm')}
-      </Button>
-      {workout.planDayId === null && done > 0 && (
+      <div className="flex flex-col gap-8">
         <Button
-          kind="second"
+          kind="main"
           onClick={() => {
-            leave(
-              workoutSession.finish(workout.id).then(() =>
-                planStore.saveWorkoutAsDay(workout.id, {
-                  plan: tPlans('newName'),
-                  day: (n) => tPlans('dayName', { n }),
-                }),
-              ),
-              summary,
-            )
+            if (done === 0) leave(repositories.workouts.remove(workout.id), '/workout')
+            else leave(workoutSession.finish(workout.id), summary)
           }}
         >
-          {t('finishAndSave')}
+          {t('finishConfirm')}
         </Button>
-      )}
+        {workout.planDayId === null && done > 0 && (
+          <Button
+            kind="second"
+            onClick={() => {
+              leave(
+                workoutSession.finish(workout.id).then(() =>
+                  planStore.saveWorkoutAsDay(workout.id, {
+                    plan: tPlans('newName'),
+                    day: (n) => tPlans('dayName', { n }),
+                  }),
+                ),
+                summary,
+              )
+            }}
+          >
+            {t('finishAndSave')}
+          </Button>
+        )}
+      </div>
       {done > 0 && (
         <Button
           kind="delete"
