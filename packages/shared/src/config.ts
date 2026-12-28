@@ -368,6 +368,10 @@ export const domainConfig = {
       maintain: { min: -0.25, max: 0.25 },
       cut: { min: -1, max: -0.5 },
     },
+    // From this change a week against the phase's direction, the weight moves
+    // the wrong way instead of too slowly. Less is what maintaining calls
+    // steady: water and food alone move a weekly average that much.
+    wrongWayPct: 0.25,
   },
   // Body circumferences (M4-18). `firstSites` are offered before anything has
   // been measured; `startCm` is where a site's stepper starts the first time,
@@ -400,7 +404,8 @@ export const domainConfig = {
   // set against the tape: one person repeating a waist measurement is off by
   // 0.7 cm at best (Verweij et al. 2013, doi:10.1017/S1368980012002741), so
   // under `minGainKg` the two cannot be told apart, and a limb or chest must
-  // grow by `armGrewCm` or `chestGrewCm` to count.
+  // grow by `armGrewCm` or `chestGrewCm` to count. From `lossKg` down the weight
+  // fell, so there is no gain to ask about; less is a day's water.
   gainVerdict: {
     days: 84,
     minSpanDays: 28,
@@ -409,6 +414,7 @@ export const domainConfig = {
     growthSites: ['leftArm', 'rightArm', 'chest'],
     untrainedWaistCmPerKg: 1.1,
     minGainKg: 1.5,
+    lossKg: 0.5,
     muscleShare: 0.5,
     waistShare: 0.8,
     armGrewCm: 0.5,

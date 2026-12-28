@@ -109,8 +109,8 @@ describe('gainVerdict', () => {
     })
   })
 
-  it('does not judge a small gain or a loss', () => {
-    for (const gainKg of [1.4, 0, -2]) {
+  it('does not judge a small gain', () => {
+    for (const gainKg of [1.4, 0, -0.4]) {
       expect(read(gainKg, { waist: 0, leftArm: 1, rightArm: 1 })).toMatchObject({
         value: { verdict: 'smallGain' },
       })
@@ -118,6 +118,14 @@ describe('gainVerdict', () => {
     expect(read(1.5, { waist: 0, leftArm: 1, rightArm: 1 })).toMatchObject({
       value: { verdict: 'muscle' },
     })
+  })
+
+  it('says the weight fell, whatever the tape says', () => {
+    for (const lossKg of [0.5, 2]) {
+      expect(read(-lossKg, { waist: -1, leftArm: 1, rightArm: 1 })).toMatchObject({
+        value: { verdict: 'loss', weightKg: -lossKg },
+      })
+    }
   })
 
   it('reads the chest alone, and leaves out an arm measured only once', () => {

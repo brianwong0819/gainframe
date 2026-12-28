@@ -98,7 +98,12 @@ export function learnedFactsView(facts: KnownFacts, exercises: Map<string, Named
       ({ kcal, intakeKcal, kgPerWeek }) => ({ kcal, intakeKcal, kgPerWeek: round1(kgPerWeek) }),
       ({ kcal }) => ({ kcal }),
     ),
-    weightGain: learned(body.gain, (value) => value),
+    // `loss` is not in the description the coach was evaluated with (M4-27); the
+    // negative `weightKg` says it.
+    weightGain: learned(body.gain, (value) => ({
+      ...value,
+      verdict: value.verdict === 'loss' ? 'smallGain' : value.verdict,
+    })),
     weekendProtein: learned(food.weekendProtein, (value) => value),
     usualBreakfast: learned(food.breakfast, (value) => value),
   }

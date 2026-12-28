@@ -12,6 +12,7 @@ const {
   targetRatePct,
   targetRangeWeeks,
   farFromAveragePct,
+  wrongWayPct,
 } = domainConfig.bodyWeight
 
 type WeighInRow = Pick<BodyMetric, 'localDate' | 'measuredAt' | 'weightKg'>
@@ -34,7 +35,14 @@ export interface WeeklyRate {
   pctPerWeek: number
 }
 
-export type RateStatus = 'onTarget' | 'tooSlow' | 'tooFast' | 'offTarget'
+export type RateStatus =
+  | 'onTarget'
+  | 'tooSlow'
+  | 'tooFast'
+  | 'offTarget'
+  // The weight moves against the phase: down while gaining, up while cutting.
+  | 'losing'
+  | 'gaining'
 
 export interface RangePoint {
   localDate: LocalDate
@@ -193,14 +201,19 @@ export function targetRate(phase: Phase | null): { min: number; max: number } {
 }
 
 // Whether the weekly rate is in the phase's target range. Slow and fast are
-// in the phase's direction: a cut losing less than its minimum is too slow.
+// in the phase's direction: a cut losing less than its minimum is too slow, and
+// one whose weight clearly rises (`wrongWayPct`) is gaining, not slow.
 // Maintaining has no direction, so outside its range is just off target.
 export function rateStatus(pctPerWeek: number, phase: Phase | null): RateStatus {
   const { min, max } = targetRate(phase)
   if (pctPerWeek >= min && pctPerWeek <= max) return 'onTarget'
   if (phase === 'maintain') return 'offTarget'
-  const belowRange = pctPerWeek < min
-  return belowRange === (phase === 'cut') ? 'tooFast' : 'tooSlow'
+  if (phase === 'cut') {
+    if (pctPerWeek < min) return 'tooFast'
+    return pctPerWeek > wrongWayPct ? 'gaining' : 'tooSlow'
+  }
+  if (pctPerWeek > max) return 'tooFast'
+  return pctPerWeek < -wrongWayPct ? 'losing' : 'tooSlow'
 }
 
 // The target range drawn on the weight chart, over the last weeks of `points`

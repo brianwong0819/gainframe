@@ -17,6 +17,8 @@ export type GainVerdict =
   | 'unclear'
   // Too little weight was gained to tell the two apart.
   | 'smallGain'
+  // The weight fell, so there is no gain to tell apart.
+  | 'loss'
 
 export interface GainReading {
   verdict: GainVerdict
@@ -40,6 +42,7 @@ function verdictOf({
   chestCm,
   untrainedWaistCm,
 }: Omit<GainReading, 'verdict'>): GainVerdict {
+  if (weightKg <= -config.lossKg) return 'loss'
   if (weightKg < config.minGainKg) return 'smallGain'
   const waistShare = waistCm / untrainedWaistCm
   if (waistShare >= config.waistShare) return 'waist'

@@ -32,6 +32,7 @@ const toneOf: Record<GainVerdict, VerdictTone> = {
   waist: 'attention',
   unclear: 'plain',
   smallGain: 'plain',
+  loss: 'plain',
 }
 
 // The verdict's rule over the device's rows; null until something has been
@@ -45,8 +46,8 @@ function useGainVerdict(today: LocalDate) {
 /**
  * Whether the weight gained is likely muscle (M9-11, "Is the gain muscle" in
  * docs/design/progress.md), as a card of the weight page: the verdict, the
- * changes it rests on and the reason, or what the rule still needs. Hidden
- * until something has been measured, when the measurements card below explains
+ * changes it rests on and the reason, or what the rule still needs. After a
+ * loss it names the changes without asking the question. Hidden until something has been measured, when the measurements card below explains
  * what measuring is for.
  */
 export function GainVerdictCard({ today }: { today: LocalDate }) {
@@ -106,7 +107,7 @@ function GainFigures({ fact }: { fact: ReturnType<typeof gainVerdict> }) {
   return (
     <>
       <div className="flex justify-between gap-12 text-label text-ink-2">
-        <h2>{t('heading')}</h2>
+        <h2>{t(value.verdict === 'loss' ? 'headingLoss' : 'heading')}</h2>
         <span>
           {t('span', {
             from: formatShortDay(basis.from, locale),

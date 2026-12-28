@@ -32,11 +32,13 @@ const toneOf: Record<RateStatus, VerdictTone> = {
   tooSlow: 'attention',
   tooFast: 'plain',
   offTarget: 'plain',
+  losing: 'attention',
+  gaining: 'attention',
 }
 
 // The weekly rate as a verdict line: whether it is on target, then "+0.25 kg a
 // week · target +0.15 to +0.31 kg", the target in kg at the current average.
-// `--short` only for too slow. Today's one-row card leaves the target out.
+// `--short` only for too slow or the wrong way. Today's one-row card leaves the target out.
 // With `overdueSince`, the day of a last weigh-in that is too old to judge from
 // (`weighInOverdue`), it names that day and asks for a new one instead.
 export function RateVerdict({
