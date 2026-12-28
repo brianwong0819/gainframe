@@ -65,6 +65,7 @@ function authorizeUrl(
   method: SignInMethod,
   state: string,
   challenge: string,
+  again: boolean,
 ): string {
   const url = new URL('/oauth2/authorize', config.origin)
   url.search = new URLSearchParams({
@@ -76,19 +77,23 @@ function authorizeUrl(
     code_challenge: challenge,
     code_challenge_method: 'S256',
     ...(method === 'google' && { identity_provider: 'Google' }),
+    // Without a prompt, a session still open at Cognito or Google would sign the
+    // same account in again, which may not be the one this device belongs to.
+    ...(again && { prompt: method === 'google' ? 'select_account' : 'login' }),
   }).toString()
   return url.toString()
 }
 
+// `again`: the device belongs to an account whose session expired.
 export async function startSignIn(
   config: AuthConfig,
   method: SignInMethod,
-  retried = false,
+  { retried = false, again = false }: { retried?: boolean; again?: boolean } = {},
 ): Promise<void> {
   const state = randomToken()
   const verifier = randomToken()
   writePending(JSON.stringify({ state, verifier, startedAt: Date.now(), method, retried }))
-  window.location.assign(authorizeUrl(config, method, state, await codeChallenge(verifier)))
+  window.location.assign(authorizeUrl(config, method, state, await codeChallenge(verifier), again))
 }
 
 // Why a redirect back did not sign in. `denied`: Cognito or the user ended the
@@ -97,7 +102,8 @@ export async function startSignIn(
 // `linked`: the pre sign-up trigger linked this first Google sign-in to the
 // email account with the same address, and Cognito failed the attempt as it
 // always does after linking; signing in with Google once more succeeds.
-export type SignInFailure = 'denied' | 'no_pending' | 'exchange' | 'linked'
+// `other_account`: the device still belongs to another account (`joinAccount`).
+export type SignInFailure = 'denied' | 'no_pending' | 'exchange' | 'linked' | 'other_account'
 
 // Cognito's error description after the trigger linked the identity
 // (apps/api/src/cognito/pre-sign-up.ts).

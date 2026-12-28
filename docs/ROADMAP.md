@@ -17,10 +17,10 @@ Estimates assume 10–15 hours a week. Daily gym use from week 5, MVP in week 16
 
 The batch planned after M7-46 (M4-27, M7-47, M7-48) is done (PRs #508 to #510). Version 2 starts with what the app already knows and its AI does not (bw, 2026-12-28). One task a thread, in this order:
 
-1. **M6-07 The coach reads what the app knows** (Opus 5.6)
-2. **M5-10 The report reads the tape and the lighter week** (Opus 5.6)
+1. ~~**M6-07 The coach reads what the app knows**~~ built 2026-12-28.
+2. ~~**M5-10 The report reads the tape and the lighter week**~~ built 2026-12-28.
 
-Both change what a model reads, so one paid run of `pnpm eval:both` on bw's computer (about USD 0.28) covers both. Everything that can be checked with the fake provider, unit tests and fixed snapshots is checked first. Build M5-10 on top of M6-07's branch, run the evals there, and merge both after they pass.
+Both change what a model reads, so one paid run of `pnpm eval:both` on bw's computer covered both, after everything that the fake provider, unit tests and fixed snapshots can check. The coach passed. The report needed a small fix and a second run of the four weeks it changed.
 
 Decided against for version 2 (bw, 2026-12-28); see the end of this file.
 
@@ -123,7 +123,7 @@ Checked against the code at the M4 retro (2026-12-03). Three gaps apply to every
   (b) The week after a lighter one still compares its sets with the lighter week, so a return to normal reads as a rise (M5-09). Leave that comparison out, or name the lighter week.
   Take care: a new weekly prompt version; numbers stay references that code fills in; a tape is not a body fat measurement, and the text must not say it is; stored reports are not rewritten.
   Verify: unit tests for a week with a verdict, a week without one and a week after a lighter one; new fixed snapshots in `pnpm eval:summary`; the eval passes on bw's computer.
-  Built 2026-12-28 (PR `m5/10-report-tape-lighter-week`, "Weekly report" under "Prompts" in [ai.md](ai.md)): weekly prompt v3, sync version 26, three new eval weeks. A verdict is reported once, in the first report with text after it, and only `muscle` or `waist`. The comparison is left out when any workout of the week before was a lighter one, not only from half of them. First eval run 2026-12-28: 34 of 36 (94 %); fixed after it ([L-151](LESSONS.md)), and the four weeks whose prompt changed ran again the same day: 11 of 12, the last one a repeated English unit that `fillFacts` now mends.
+  Built 2026-12-28 (PR `m5/10-report-tape-lighter-week`, "Weekly report" under "Prompts" in [ai.md](ai.md)): weekly prompt v3, sync version 26, three new eval weeks. A verdict is reported once, in the first report with text after it, and only `muscle` or `waist`. The comparison is left out when any workout of the week before was a lighter one, not only from half of them. First eval run 2026-12-28: 34 of 36 (94 %); fixed after it ([L-153](LESSONS.md)), and the four weeks whose prompt changed ran again the same day: 11 of 12, the last one a repeated English unit that `fillFacts` now mends.
 
 ## M6 AI coach (weeks 15–16, MVP complete)
 
@@ -148,13 +148,14 @@ Checked against the code at the M5 retro (2026-12-06); every open point was sett
   Verify: `pnpm eval:coach` passes.
   Built (2026-12-09, PRs `m6/05-coach-eval-user` and `m6/05-coach-eval`, tested with the fake provider and real Postgres; ticked with M6-01 after the first real run on bw's computer): a fixed user seeded into the local Postgres (`apps/api/evals/coach/user.ts`, figures pinned by `user.int.test.ts`), 14 data questions with their tools and figures (`cases.ts`, `checks.ts`), and every question asked through `createCoach`'s tool loop.
   Passed 2026-12-27, the first real run (`pnpm eval:both` on bw's computer; Claude Haiku 5.5, coach prompt v2, 3 runs each): pass; a valid reply on every answer, 98 % of data runs passing their checks, USD 0.00028 an answer. The one kind of miss was a Chinese bench answer without the figure "3 weeks".
-- [ ] **M6-07 The coach reads what the app knows** (version 2, 2026-12-28): the coach's tools lag behind the rules the screens use, so an answer can contradict the app.
+- [x] **M6-07 The coach reads what the app knows** (version 2, 2026-12-28): the coach's tools lag behind the rules the screens use, so an answer can contradict the app.
   (a) Goal weight (M4-26): the weight tool returns the goal and `weightGoalProgress`, so "when do I reach 70 kg?" is answered from them.
   (b) Weight in the wrong direction (M4-27): pass the app's own words (`losing`, `gaining`, `loss`) instead of `tooSlow` and `smallGain`, and describe them.
   (c) Food: `get_nutrition_summary` averages full days only, by the protein card's rule (`intakeCheck`, M9-05, M9-13), and its description names the 95% share from which a day counts (M4-21).
   (d) Lighter week (M9-10): the plateau tool says when a lighter week falls in the span it judges.
   Verify: unit and integration tests give the tools the same figures as the screens for one log; new data questions for (a) to (d) in `pnpm eval:coach`; the eval passes on bw's computer.
-  Built (2026-12-28, PR `m6/07-coach-reads-app`; ticked after the eval run): as planned, and two things beside it. The rate is left out once the last weigh-in is older than seven days, as on the weight page (M4-25), and `get_exercise_progress` names the lighter week too, since it answers the same questions. `days` of the food tool now counts finished days, so 14 are the protein card's 14. The eval has a second fixed user, `setback`, for seven new questions; the 16 earlier ones and their user's logs stay as they were, except for a goal weight.
+  Built (2026-12-28, PR `m6/07-coach-reads-app`): as planned, and two things beside it. The rate is left out once the last weigh-in is older than seven days, as on the weight page (M4-25), and `get_exercise_progress` names the lighter week too, since it answers the same questions. `days` of the food tool now counts finished days, so 14 are the protein card's 14. The eval has a second fixed user, `setback`, for seven new questions; the 16 earlier ones and their user's logs stay as they were, except for a goal weight.
+  Passed 2026-12-28 (bw's run; Claude Haiku 5.5, coach prompt v2, 3 runs each): 99% of off-topic runs declined, no false refusals, 97% of data runs passing their checks, USD 0.00031 an answer. Two of 243 runs failed: one named the first day of the span it had read as a training day, one answered a request for a spreadsheet instead of declining.
 
 ## M7 Polish and showcase (weeks 17–18)
 
@@ -176,13 +177,29 @@ Checked against the code at the M6 retro (2026-12-10). Open points for bw to set
   Verify: `docs/security.md` lists every finding with its fix or accepted risk; Lighthouse reports no layout shift above 0.1, no contrast failure and no missing description on Today, Workout, Food, Progress, Settings and `/about`.
 - [ ] **M7-07 Demo media** (rerun `scripts/about-shots.ts` first: `--ink-3` changed in M7-06): GIFs of the app (for the README and `/about`, beside the screenshots `scripts/about-shots.ts` takes) and screenshots of the Terraform plan comment, deploys and alarms.
   Done so far (2026-12-20): PR `m7/07-about-shots` retook the `/about` screenshots with the AA `--ink-3` and the "Since day one" card, at a fixed 12:30 in Kuala Lumpur so the logged foods show a lunchtime whenever the script runs. PR `m7/07-demo-clips` (bw chose MP4 on the page and GIF in the README, encoded with `ffmpeg-static`, 2026-12-20; bw asked that the page impress and show what the app does best, and a design review set its structure): `scripts/demo-clips.ts` records four clips of the sample with Chromium's screencast (the hero's set and rest timer; the protein card, the body map and the fun fact card, each cut to its card) into `public/about/` (MP4 and poster per language and scheme) and `docs/media/` (light GIF per language); `scripts/about-shots.ts` now cuts stills to their cards (the exercise card, the bench press chart and the rule's advice, the coach's question and answer, an exercise card with its weight-increase line); the sample gains one answered coach question about last week (device-only, like any coach turn). `/about` is a hero with the workout clip, the sample's three figures rolling in (checked against "Since day one" in `e2e/about.spec.ts`), six numbered stories (training and food, workout logging, muscle volume, plateau, AI coach, since day one) and the sample button again at the end. Left: screenshots of the Terraform plan comment, a deploy and an alarm.
-- [ ] **M7-08 Blog post**: e.g. "How accurate is AI at estimating protein?"
+- [x] **M7-08 Blog post**: e.g. "How accurate is AI at estimating protein?"
+  Done 2026-12-28 on another subject, the three runs of the weekly report eval ([post](blog/2026-12-28-weekly-report-eval.md)), since photo accuracy waits on M3-09.
 Verify (all of M7): someone new to the project understands it and tries it successfully within 5 minutes.
 - [x] **M7-47 English clips on the English intro page** (review, 2026-12-28): with the browser in English, `/about` has English text and posters, but all four clips play in Chinese, light and dark, on a first visit and later ones. Pages are prerendered in Chinese and switch once they hydrate; React then changes the `src` of the `<source>` elements, which a `<video>` that has already chosen its file ignores (`AboutClip` in `about-media.tsx`; `currentSrc` stays `clip-workout-zh-light.mp4`).
   Give the video a new element, or load it again, when the language changes. The same PR records the clips and the README's GIFs again with `scripts/demo-clips.ts`, since the workout clip may still show the particles that M7-34 removed (STATUS follow-up).
   Take care: a visitor should not download both languages' clips in full (`preload="metadata"`); a clip that changes must start by itself if it is on screen, and wait on its poster under Reduce Motion; the film is one version for both languages and stays.
   Verify: e2e in both languages and both colour schemes: `currentSrc` of each clip names the page's language, also after the language is switched, and fails on the build before; the clips and GIFs looked at once each.
   Built 2026-12-28 in PR `m7/47-english-clips`. A language change gives each clip a new `<video>` element. The clips and GIFs are recorded again; `demo-clips.ts` now fixes the fun fact it records, so light and dark show the same card.
+- **Architecture review of 2026-12-28** (bw asked for a review of the whole code; design, motion, layout and usability are reviewed beside it, with ids from M7-60). The code is in good order: 0.5% of its lines are duplicated, 2,418 unit tests pass in 20 s, and no import cycle exists outside the device database. Five tasks are worth doing. None changes what the user sees, and none changes what a model reads (M6-07 and M5-10 wait for their eval run).
+- [x] **M7-50 Backup and download in time that grows with the log**: a first backup re-read the whole outbox for every batch of 200, row by row, and a download read and wrote one row at a time.
+  Verify: a queue of 12,000 rows in Chromium before and after; a test that one batch reads only the start of a long queue.
+  Built 2026-12-28 in PR `m7/50-long-queue`. Device time without the network for 12,000 rows: backup 28.9 s to 5.4 s, download 6.9 s to 1.3 s.
+- [ ] **M7-51 One place for each rule of the device database**: "the most recently updated live row wins" is written in nine places in three ways; the list of synced tables is repeated in the export, the import and the dev page (which misses nine tables); `schema.ts` holds the table definitions and all upgrade steps, with two import cycles.
+  Verify: the existing tests of `src/db` and the shared rules pass unchanged; a new table missing from the export or the import fails a test or the type check.
+- [ ] **M7-52 One gate and one failure answer for AI routes**: the photo, text and lookup routes each repeat the check of the `ai` group and the mapping of a failed call to a response.
+  Verify: the integration tests of the three routes and the coach pass unchanged.
+- [ ] **M7-53 Layers of the web app, guarded by lint**: `sync` and `pwa` import from `features`, and helpers used by six or more features (dates, exercise names) live inside one of them.
+  Verify: a lint rule fails when `db`, `sync`, `ui`, `api`, `auth` or `i18n` imports from `features`.
+- [ ] **M7-54 Shared cards of the exercise pages, and food lists apart from their screen**: `exercise-progress.tsx` and `timed-progress.tsx` repeat about 100 lines, and `manual-entry.tsx` works out its lists between its markup. After the layout changes to these files are merged.
+  Verify: the e2e specs of the three pages pass unchanged; unit tests for the food lists.
+- [x] **M7-49 Second security review** (review, 2026-12-28; inserted while M6-07 and M5-10 wait for their eval run): read the code added since the review of M7-06 for faults in access, input handling, jobs, sign-in, workflows and IAM, without scanning a live site. Fix what is confirmed, each with a test that fails before the fix. The Strix scan of M7-06 stays open.
+  Verify: `docs/security.md` lists each finding with its fix; the integration tests of the rest alarm and the notifications, the unit tests of the session and `sync.spec.ts` pass.
+  Built 2026-12-28 in PR `m7/49-security-review`.
 - [x] **M7-48 Small faults in English and in the library** (review, 2026-12-28), one PR:
   - The add-food page cuts names that would fit on two lines: five of 13 in English at 390 px ("Greek yoghurt with oats a…", "Whey protein shake with …"), seven at 360 px, so two shakes or rice dishes can look the same. Let a name take a second line; a row must still keep its height on the first tap (M7-46).
   - On the same page at 360 px the save button reads "Log Breakfast · 2 item…" and hides the protein (STATUS follow-up). Shorten the label where it does not fit.

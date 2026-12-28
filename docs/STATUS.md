@@ -3,7 +3,7 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M9 is built, M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** none open to build. bw's eval run of 2026-12-28 passed the coach (M6-07, PR #512, which merges on its own) and 34 of 36 weekly reports (M5-10, PR #513). The fix is in; M5-10 waits for a rerun of the four weeks it changes (part 3 A of [checks.md](checks.md)), then tick it in ROADMAP and merge. bw's own checks can be done at any time.
+- **Current task:** none open to build; M6-07 and M5-10, the start of version 2, are done. bw's own checks ([checks.md](checks.md)) can be done at any time.
 - **Last updated:** 2026-12-28 (M5-10)
 
 ## Now
@@ -12,21 +12,23 @@ What each task built is in its PR and ROADMAP entry; how it works is in `docs/ar
 
 - **Live:** the address to share is `https://gainframe.pages.dev`, which redirects to production ("Routing" in `docs/architecture.md`). The app works offline, with optional sign-in (email or Google) and backup. A merge deploys dev, then prod (ADR-0009). AI calls go to Anthropic's API (ADR-0008) and only for the Cognito group `ai`.
 - **Built, waiting for bw to tick:** M1-13 field week (ended 2026-11-22 by bw's choice; its open checks are in `docs/checks.md`), M3-03, M3-05, M3-06, M3-08, M3-10, M6-03, M6-04, M7-06, M8-03.
-- **Not started:** M3-09 (photos, bw), M7-08 (needs M3-09). The README's second version (M7-03) has its eval results and production figures (M7-43); usage figures and photo accuracy wait on M3-09 and real use.
+- **Not started:** M3-09 (photos, bw). The README's second version (M7-03) has its eval results and production figures (M7-43); usage figures and photo accuracy wait on M3-09 and real use.
 
+- **Architecture review (M7-50 to M7-54)**, 2026-12-28: findings and tasks at M7-50 in [ROADMAP.md](ROADMAP.md).
+- **Second security review (M7-49)**, 2026-12-28: findings and fixes in [security.md](security.md). The Strix scan is still open.
 - **Review of 2026-12-28 after M7-46**: in [archive/retros.md](archive/retros.md), with what it did not cover. TypeScript 7 is still held (see below).
 
 ## Blocked on bw
 
-Every check and step that waits on bw is in [checks.md](checks.md), as one sitting: a 20-minute walk on the iPhone, things that show up in daily use, and the steps at the computer (four weeks of the report eval are due again). It closes M1-13, M3-03, M3-05, M3-06, M3-10, M6-03, M6-04, M7-06 and M8-03. M3-08 waits on the photos of M3-09.
+Every check and step that waits on bw is in [checks.md](checks.md), as one sitting: a 20-minute walk on the iPhone, things that show up in daily use, and the steps at the computer (both text evals are done). It closes M1-13, M3-03, M3-05, M3-06, M3-10, M6-03, M6-04, M7-06 and M8-03. M3-08 waits on the photos of M3-09.
 
 ## Follow-ups (noticed, not in scope yet)
 
+- Asked why 125 g of 130 g counts as met, the coach once added that the day does not count towards "days on target" (M6-07's eval). `onTargetDays` also needs the energy target, which the food tool's description does not say. Say it there with the next change that runs `pnpm eval:coach`.
 - Times of day are read in the device's present time zone. Records keep their day after a flight, but earlier workouts and meals show the new zone's hour, and the usual training time moves with it (19:00 in Kuala Lumpur reads 03:00 in Los Angeles) until enough new workouts are logged. It matters only if bw trains abroad; storing the zone with each workout would be a schema change.
 - M7-07 is open only for pictures of the Terraform plan comment and a deploy run; the README links both (M7-43). Take them where `github.githubassets.com` is reachable, or close the task with the links.
 - `past-additions.spec.ts:39` failed once on the iPhone SE in a cancelled run (PR #493), without an error text. Nothing in its steps moves at a sixth of the speed in Chromium (M7-44). If it comes back, start from the error in that run.
 - Days are written without a year ("从 11月26日，第一次训练", every weigh-in, the report's weeks inside a month heading). That is clear until a log is older than twelve months, from November 2027 for bw; add the year to days of an earlier year before then.
-- The repository's About panel on GitHub is empty: no description, website or topics, so a visitor who arrives there sees no link to the demo. It is a setting of bw's repository, not a file.
 - The steps for adding the app to the home screen (M7-40) quote the buttons of iOS 27, iOS 26 and Chrome as documented in December 2026. Check them against Apple's and Google's guides (linked in `docs/design/device.md`) with each autumn's iOS release.
 - Weekly reports and plateau analyses that were cut off before L-139 was fixed stay without text: a stored week or plateau is not written again. Decide on writing them again only if bw misses them.
 - Sets changed to another exercise (M1-35) while another device edits one of them offline: the later edit wins with its whole row (ADR-0003), so that set can name the old exercise inside a slot of the new one. No such case is known; changing the exercise again puts it right.
@@ -70,4 +72,5 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 - Wide layout (M4-05): from 768 to 1023 px (an iPad in portrait) the phone layout stretches to the full width. If reviewers use tablets in portrait, cap the one-column pages at `--measure` there too.
 - `theme-color` and the splash screens follow the system colour scheme, not a theme forced with `data-theme`; revisit if Settings adds a theme switch.
 - TypeScript is pinned to 6.0 because `typescript-eslint` 8.77 supports `<6.1`; move to TypeScript 7 once it does. `eslint-config-next` bundles plugins whose peer ranges stop at ESLint 9, so `pnpm install` prints a peer warning; lint runs clean. Re-check on each Next upgrade.
+- `addDays` and `daysBetween` live in `domain/nutrition.ts` and `domain/body-weight.ts`, and the server's reads of one user's rows in `apps/api/src/jobs/user-data.ts`, although the coach and the nudges use them too. Move them (to `domain/local-date.ts` and out of `jobs/`) once M6-07 and M5-10 are merged, since both change the files that import them.
 - The health response shape is declared in `apps/api`, not as a schema in `packages/shared`; move it there when the web app first consumes an API response.

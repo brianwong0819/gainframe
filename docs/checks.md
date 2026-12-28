@@ -87,20 +87,29 @@ When their day comes:
 
 Each block is for Windows PowerShell and can be done on its own.
 
-**A. The weekly report's four changed weeks, about $0.03 (M5-10).** On 2026-12-28 the coach eval passed and the report eval passed 34 of 36. The fix changes what the model reads in four of the twelve weeks only, so only those run again. No Docker needed:
+**A. Both text evals: done on 2026-12-28.** The coach eval passed. The report eval passed 34 of 36, and after a fix 11 of 12 on the four weeks it changed (M5-10). Nothing to run now; the steps stay for the next prompt change (about $0.28). Start Docker Desktop and wait until it is running, then:
 
 ```powershell
 cd C:\dev\gainframe
-git fetch origin
-git checkout m5/10-report-tape-lighter-week
+git checkout main
 git pull
 pnpm install
+pnpm db:up
+if (-not (Test-Path apps\api\.env)) { Copy-Item apps\api\.env.example apps\api\.env }
 aws login --profile gainframe
 $env:ANTHROPIC_API_KEY = aws ssm get-parameter --name /gainframe/dev/anthropic-api-key --with-decryption --query Parameter.Value --output text --profile gainframe
-pnpm eval:summary --cases "low-back-volume,gain-likely-muscle,waist-grew-fast,after-lighter-week" --out C:\eval\summary-report-2.md
+pnpm eval:both --out C:\eval
 ```
 
-Send `C:\eval\summary-report-2.md`, also when it ends with "exit code 1". It holds made-up data only. For both evals in full (about $0.28), start Docker Desktop, run `pnpm db:up`, copy `apps\api\.env.example` to `apps\api\.env` if that file is missing, and end with `pnpm eval:both --out C:\eval`.
+If something is missing, the command says what and how to fix it before it spends anything. At the end it prints the folder with `summary-report.md` and `coach-report.md`: send both files, also when one did not pass ("exit code 1" then only means that). They hold made-up data only.
+
+To run only the report eval (at most about $0.12, no Docker needed), use the block above without `pnpm db:up` and end it with:
+
+```powershell
+pnpm eval:summary --out C:\eval\summary-report.md
+```
+
+Add `--cases "low-back-volume,cut-on-pace"` to run only the weeks a change touches.
 
 **B. Browser, about 5 minutes**
 - Open the prod URL and sign in: the weight, the measurement from 7b and the workouts from the phone are there. If records are still only on dev: on dev, 设置 → 数据和备份 → 导出全部数据, then on prod 从文件导入.

@@ -18,7 +18,8 @@ import {
   type SignInMethod,
   startSignIn,
 } from '@/auth/sign-in'
-import { loadSession, saveSession } from '@/db/auth-session'
+import { revokeRefreshToken } from '@/auth/sign-out'
+import { joinAccount, loadSession } from '@/db/auth-session'
 import { db } from '@/db/client'
 import { countLocalRecords } from '@/db/local-records'
 import { pendingRowCount } from '@/db/sync'
@@ -83,11 +84,11 @@ function withTimeout<T>(promise: Promise<T>): Promise<T> {
 // `uploading`: whether the device held changes for the account before it joined.
 async function saveAndCount(finished: FinishedSession): Promise<boolean> {
   const uploading = (await pendingRowCount(db)) > 0
-  await saveSession(db, finished.session)
+  if (!(await joinAccount(db, finished.session))) throw new SignInError('other_account')
   return uploading
 }
 
-function store(finished: FinishedSession) {
+function store(authConfig: AuthConfig, finished: FinishedSession) {
   const startedAt = Date.now()
   withTimeout(saveAndCount(finished))
     .then((uploading) => {
@@ -112,6 +113,11 @@ function store(finished: FinishedSession) {
         return
       }
       clearFinished()
+      if (error instanceof SignInError) {
+        void revokeRefreshToken(authConfig, finished.session.refreshToken)
+        setRedirect({ step: 'failed', failure: error.failure })
+        return
+      }
       const reason = error instanceof Error ? `${error.name}: ${error.message}` : String(error)
       reportError(
         'unhandledrejection',
@@ -134,19 +140,19 @@ function finishRedirect(authConfig: AuthConfig) {
     const finished = readFinished(Date.now())
     if (finished === null) return
     setRedirect({ step: 'finishing' })
-    store(finished)
+    store(authConfig, finished)
     return
   }
   window.history.replaceState(null, '', window.location.pathname)
   setRedirect({ step: 'finishing' })
   finishSignIn(authConfig, params).then(
     (session) => {
-      store({ session, savedAt: Date.now(), reloadedAt: null })
+      store(authConfig, { session, savedAt: Date.now(), reloadedAt: null })
     },
     (error: unknown) => {
       // The accounts were just linked; the second Google sign-in succeeds.
       if (error instanceof SignInError && error.failure === 'linked') {
-        startSignIn(authConfig, 'google', true).catch((retryError: unknown) => {
+        startSignIn(authConfig, 'google', { retried: true }).catch((retryError: unknown) => {
           reportError('unhandledrejection', retryError)
           setRedirect({ step: 'failed', failure: 'linked' })
         })
@@ -225,7 +231,7 @@ export function SignIn() {
 
   const signIn = (method: SignInMethod) => {
     setLeaving(true)
-    startSignIn(config, method).catch((error: unknown) => {
+    startSignIn(config, method, { again: session !== null }).catch((error: unknown) => {
       setLeaving(false)
       reportError('unhandledrejection', error)
     })
@@ -235,7 +241,7 @@ export function SignIn() {
     <>
       {redirect?.step === 'failed' && (
         <p className="rounded-group bg-surface p-16 text-label text-ink" role="alert">
-          {t(`failed.${redirect.failure}`)}
+          {t(`failed.${redirect.failure}`, { email: session?.email ?? '' })}
         </p>
       )}
       <section className="flex flex-col gap-8 rounded-group bg-surface p-16">
