@@ -66,6 +66,7 @@ export function AboutClip({
   const video = useRef<HTMLVideoElement>(null)
   const reduce = useReducedMotion() === true
   const [width, height] = sizeOf(`clip-${name}-${locale}`)
+  const base = `/about/clip-${name}-${locale}`
 
   useEffect(() => {
     const element = video.current
@@ -85,9 +86,8 @@ export function AboutClip({
     return () => {
       observer.disconnect()
     }
-  }, [reduce])
+  }, [reduce, base])
 
-  const base = `/about/clip-${name}-${locale}`
   return (
     <div className="about-clip">
       <picture>
@@ -101,7 +101,11 @@ export function AboutClip({
           className="about-media"
         />
       </picture>
+      {/* A video keeps the file it first chose when its sources change, and
+          the page switches from the prerendered language once it hydrates:
+          another language gets a new element. */}
       <video
+        key={base}
         ref={video}
         aria-label={label}
         muted

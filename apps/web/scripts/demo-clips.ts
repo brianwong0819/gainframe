@@ -199,6 +199,9 @@ try {
         const context = await browser.newContext({ ...options, storageState })
         await context.clock.install({ time: lunchtime })
         await context.addInitScript(TOUCH_MARK)
+        // "Since day one" picks its fact at random; every recording of a clip
+        // shows the same ones, so light and dark are cut to the same card.
+        await context.addInitScript('Math.random = () => 0')
         const page = await context.newPage()
         await page.goto(clip.path)
         await page.addStyleTag({
