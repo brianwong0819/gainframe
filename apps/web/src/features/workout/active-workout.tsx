@@ -14,7 +14,7 @@ import { Toast } from '@/ui/toast'
 import { findLibraryEntry, formatRest } from '../exercises/library'
 import { estimateRemainingS, itemRestS } from '../plans/estimate'
 import { DonePanel } from './done-panel'
-import { findExercise } from './exercise-info'
+import { asksWeight, findExercise } from './exercise-info'
 import { summaryPath, useLeaveWorkout } from './finish-confirm'
 import { ExerciseRow } from './exercise-row'
 import { useExerciseSwap } from './exercise-swap'
@@ -251,6 +251,11 @@ export function ActiveWorkout({ state }: { state: ActiveWorkoutState }) {
                 unit={unitOf(selected.exerciseId)}
                 repRange={repRangeOf(state, selected.slotId)}
                 barSettings={barSettings}
+                asksWeight={state.slots.some(
+                  (slot) =>
+                    slot.slot.id === selected.slotId &&
+                    asksWeight(findExercise(selected.exerciseId, custom), selected.set, slot),
+                )}
                 countdown={countdown}
                 resting={rest !== null}
                 onDetails={() => {

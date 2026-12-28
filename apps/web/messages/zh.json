@@ -172,6 +172,7 @@
     "setsUnit": "组",
     "allDone": "{done} 组全部完成",
     "completeValues": "完成",
+    "enterWeight": "填重量",
     "nextSet": "下一组：{name} · {set}",
     "remainingSets": "还剩 {count} 组",
     "remainingTime": "约 {minutes} 分钟",

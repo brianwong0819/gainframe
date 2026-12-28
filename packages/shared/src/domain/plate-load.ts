@@ -3,6 +3,7 @@ import { domainConfig } from '../config.ts'
 import type { Exercise } from '../schemas/exercise.ts'
 import type { ExerciseBar } from '../schemas/exercise-bar.ts'
 import type { WeightUnit } from '../schemas/workout.ts'
+import { toKg } from './weight-unit.ts'
 import { exerciseLogType } from './workout.ts'
 
 // The user's own bar weights, by unit and exercise ID; an exercise without an
@@ -56,6 +57,17 @@ export function exerciseBar(
         ? bars.trap[unit]
         : bars.standard[unit]
   return { weight: custom[unit][exerciseId] ?? usual }
+}
+
+/**
+ * The weight in kg an exercise never done before starts at: the empty bar, since
+ * nothing lighter can be lifted on it. `domainConfig.firstSet` without a bar, or
+ * with one whose weight is not known.
+ */
+export function firstWeightKg(...of: Parameters<typeof exerciseBar>): number {
+  const [, , unit] = of
+  const bar = exerciseBar(...of)?.weight
+  return bar == null ? domainConfig.firstSet.weightKg : toKg(bar, unit)
 }
 
 /**

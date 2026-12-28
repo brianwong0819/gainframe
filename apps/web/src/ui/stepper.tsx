@@ -1,5 +1,7 @@
 'use client'
 
+import type { Ref } from 'react'
+
 import { Pressable } from './pressable'
 import { RollingNumber } from './rolling-number'
 import { useNumberField } from './use-number-field'
@@ -24,6 +26,8 @@ interface StepperProps {
   unit?: string
   /** A small second line inside the track, e.g. the same weight in kg. */
   note?: string | undefined
+  /** The text field, for a button elsewhere that opens the keypad. */
+  inputRef?: Ref<HTMLInputElement> | undefined
 }
 
 function Sign({ plus }: { plus: boolean }) {
@@ -47,8 +51,20 @@ function Sign({ plus }: { plus: boolean }) {
  * (16 px or larger, so iOS does not zoom). Unfocused, the field's text is
  * transparent and the rolling number shows through it.
  */
-export function Stepper(props: StepperProps) {
-  const { value, editValue, inputMode, label, onStep, onEnter } = props
+export function Stepper({
+  value,
+  editValue,
+  inputMode,
+  label,
+  onStep,
+  onEnter,
+  decreaseLabel,
+  increaseLabel,
+  canDecrease,
+  unit,
+  note,
+  inputRef,
+}: StepperProps) {
   const field = useNumberField({ value, editValue, onEnter })
   const button = (direction: -1 | 1, buttonLabel: string, disabled: boolean) => (
     <Pressable
@@ -66,9 +82,10 @@ export function Stepper(props: StepperProps) {
   )
   return (
     <div className="flex items-center rounded-full bg-sunk">
-      {button(-1, props.decreaseLabel, !props.canDecrease)}
+      {button(-1, decreaseLabel, !canDecrease)}
       <span className="relative flex min-w-0 flex-1 flex-col items-center justify-center self-stretch">
         <input
+          ref={inputRef}
           aria-label={label}
           inputMode={inputMode}
           enterKeyHint="done"
@@ -85,19 +102,17 @@ export function Stepper(props: StepperProps) {
           ) : (
             <>
               <RollingNumber value={value} />
-              {props.unit !== undefined && (
-                <span className="text-label text-ink-3">{props.unit}</span>
-              )}
+              {unit !== undefined && <span className="text-label text-ink-3">{unit}</span>}
             </>
           )}
         </span>
-        {props.note !== undefined && (
+        {note !== undefined && (
           <span className="num pointer-events-none text-caption text-ink-3 peer-focus:opacity-0">
-            {props.note}
+            {note}
           </span>
         )}
       </span>
-      {button(1, props.increaseLabel, false)}
+      {button(1, increaseLabel, false)}
     </div>
   )
 }

@@ -6,6 +6,7 @@ import {
   displayWeight,
   type MuscleGroup,
   type WeightUnit,
+  type WorkoutSet,
 } from '@gainframe/shared'
 
 // `muscle` is null only for an exercise that cannot be found. `logType` is
@@ -30,6 +31,23 @@ export function findExercise(id: string, custom: readonly Exercise[]): ExerciseI
 // A stored weight in `unit` as a plain number: 60, 62.5, 1.25, 4.5, 135.5.
 export function formatWeight(kg: number, unit: WeightUnit): string {
   return String(displayWeight(kg, unit))
+}
+
+// Whether the panel asks for a set's weight before completing it: an exercise
+// that is always loaded, never done before, still without a weight. Machines are
+// among them, since a stack or a sled has one; bands and other equipment may not.
+export function asksWeight(
+  { equipment, logType = 'weight_reps' }: ExerciseInfo,
+  set: WorkoutSet,
+  slot: { sets: readonly WorkoutSet[]; previous: readonly WorkoutSet[] },
+): boolean {
+  return (
+    set.weightKg === 0 &&
+    logType === 'weight_reps' &&
+    ['barbell', 'dumbbell', 'machine', 'cable', 'kettlebell'].includes(equipment) &&
+    slot.previous.length === 0 &&
+    slot.sets.every(({ completedAt }) => completedAt === null)
+  )
 }
 
 export function isBodyweight(equipment: Equipment): boolean {

@@ -1239,7 +1239,13 @@ describe('the list of rules', () => {
     ...(['currentEntryId', 'entryIdsOf'] as const),
     // Settings, targets and a user's stored choices.
     ...(['weightStepFor', 'latestWeightSteps', 'latestProgressionSetting'] as const),
-    ...(['latestBarWeights', 'exerciseBar', 'availablePlates', 'platesPerSide'] as const),
+    ...([
+      'latestBarWeights',
+      'exerciseBar',
+      'availablePlates',
+      'platesPerSide',
+      'firstWeightKg',
+    ] as const),
     ...(['latestCorrections', 'withCorrection', 'dismissedThisWeek', 'suggestsPlateau'] as const),
     ...(['estimateTargets', 'targetFromMaintenance', 'dailyProteinG', 'targetRate'] as const),
     ...(['suggestedGoalKg'] as const),

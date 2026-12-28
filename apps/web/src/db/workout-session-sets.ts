@@ -3,7 +3,6 @@ import {
   fromKg,
   restSlotAfter,
   setsFollowingWeight,
-  setsTakingWeight,
   supersetMembers,
   stepToGrid,
   toKg,
@@ -30,7 +29,8 @@ export function createSetWrites(
 ) {
   const { writeTables, getWorkout, getSlot, getSet, liveSlots, allSlots, slotSets, workoutSets } =
     rows
-  const { prefillTables, readSettings, exerciseFacts, warmUpOffers, createSet } = prefill
+  const { prefillTables, readSettings, exerciseFacts, warmUpOffers, setsTaking, createSet } =
+    prefill
 
   // Writes a set's weight; a done set's later sets still at its old weight
   // follow it (`setsFollowingWeight`). Runs inside the caller's transaction.
@@ -178,7 +178,7 @@ export function createSetWrites(
     // warm-up it is short (`warmUpRestS`). No rest follows the last set still
     // to do, or an exercise whose rest is 0.
     async completeSet(setId: string): Promise<Workout> {
-      return db.transaction('rw', [...writeTables, db.exercises], async () => {
+      return db.transaction('rw', prefillTables, async () => {
         const at = now()
         const set = await repos.workoutSets.update(setId, { completedAt: at.toISOString() })
         const workout = await getWorkout(set.workoutId)
@@ -189,7 +189,7 @@ export function createSetWrites(
         )
         // A plan day's later sets of a new exercise take this set's weight.
         const sameSlot = sets.filter((other) => other.workoutExerciseId === set.workoutExerciseId)
-        for (const { id } of setsTakingWeight(set, sameSlot)) {
+        for (const { id } of await setsTaking(set, sameSlot)) {
           await repos.workoutSets.update(id, { weightKg: set.weightKg })
         }
         const toDo = sets.some((other) => other.completedAt === null)

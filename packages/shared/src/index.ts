@@ -399,6 +399,7 @@ export {
   exerciseBar,
   latestBarWeights,
   type PlateLoad,
+  firstWeightKg,
   platesPerSide,
 } from './domain/plate-load.ts'
 export {

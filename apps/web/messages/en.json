@@ -172,6 +172,7 @@
     "setsUnit": "sets",
     "allDone": "{done, plural, one {# set} other {All # sets}} done",
     "completeValues": "Complete",
+    "enterWeight": "Enter weight",
     "nextSet": "Next: {name} · {set}",
     "remainingSets": "{count, plural, one {# set} other {# sets}} left",
     "remainingTime": "about {minutes} min",
