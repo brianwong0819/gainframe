@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-148 · 2026-12-28 · tests · A sheet closed at once stayed open under a set clock
+- **What happened:** the new test of M4-25 failed on iPhone SE in PR #502: the weigh-in was saved, but its sheet was still there five seconds later.
+- **Root cause:** measured in PR #503 (40 runs a shard, more than ten failures): the tap came 30 to 60 ms after the sheet opened, while it still faded in, and the fade out began about five seconds late. `page.clock` replaces `performance.now()`, which was then five to six seconds ahead of `document.timeline`, the clock WebKit's animations run on; the two differ by the same time as the delay. Motion starts an interrupted animation at `performance.now()`, so it lay in the future. In the app both clocks are the same one, so no user can meet it.
+- **Fix:** the test waits until the panel has faded in before it taps.
+- **Prevention:** the rule beside `page.clock.setFixedTime` in "Tests", `docs/conventions.md`.
+- **Status:** documented
+
 ### L-147 · 2026-12-28 · ci · A test that scrolls found a page shorter than the tall phones
 - **What happened:** `main` failed after PR #500 on the iPhone 17 and 17 Pro Max: `back-to-place.spec.ts` could not scroll Food away from its top. Pull requests run the iPhone SE and one Android size, which passed.
 - **Root cause:** the spec counted on a sample day being longer than the screen, and was run before the push on two sizes only.
