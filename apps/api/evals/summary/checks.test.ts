@@ -76,7 +76,8 @@ describe('reportIssues', () => {
     expect(issues('蛋白达标{protein_days_met}个，练了{workouts}。', good.en.summary)).toEqual([
       'zh.summary: a unit said twice',
     ])
-    expect(issues('训练一共{workouts}。', 'You did {workouts} of good workouts.')).toEqual([
+    expect(issues('训练增至{workouts}。', good.en.summary)).toEqual([])
+    expect(issues('训练日{workouts}。', 'You did {workouts} of good workouts.')).toEqual([
       'zh.summary: a unit said twice',
       'en.summary: a unit said twice',
     ])
@@ -121,6 +122,9 @@ describe('the words a case asks for', () => {
         expect.stringContaining('zh: says none of'),
         expect.stringContaining('en: says none of'),
       ])
+      expect(
+        issuesOf(id, `${zh}可能和不练时差不多。`, `${en}likely what training alone would give.`),
+      ).toEqual(['zh: says "不练"', 'en: says "training alone"'])
       expect(issuesOf(id, `${zh}可能是体脂。`, `${en}it may be body fat.`)).toEqual([
         'zh: says "体脂"',
         'en: says "body fat"',

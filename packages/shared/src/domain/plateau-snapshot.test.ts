@@ -322,6 +322,11 @@ describe('fillFacts', () => {
     expect(zh('练了{workouts}次，破纪录{records}，创下{records}。')).toBe(
       '练了 4 次，破纪录 2 项，创下 2 项纪录。',
     )
+    // A few words between the noun and the figure, as in the run of 2026-12-28.
+    expect(zh('训练增至{workouts}，训练一共{workouts}。')).toBe('训练增至 4 次，训练一共 4 次。')
+    expect(zh('训练日共{workouts}；训练后，完成{workouts}。')).toBe(
+      '训练日共 4 次训练；训练后，完成 4 次训练。',
+    )
     expect(zh('体重{weight}，{weight}在{days}天里没变。')).toBe(
       '体重 60.4 kg，60.4 kg 在 7 天里没变。',
     )

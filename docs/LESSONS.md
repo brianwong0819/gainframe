@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-151 · 2026-12-28 · ai · A reason in the prompt came back with its meaning reversed
+- **What happened:** the eval of weekly prompt v3 passed 34 of 36. One failure called back volume low in English without its sets, one wrote 训练增至 4 次训练, and a run that passed told a user whose waist grew fast that this is "close to what training alone would give"; the facts said "without training". It was found by reading the report.
+- **Root cause:** the prompt gave the model the rule's reasoning ("about as much as it does without training"), which the text does not need and a small model can turn round. The new rule "name the lowest group" pointed at biceps, while the eval week is about the back.
+- **Fix:** PR #513: the prompt says only what the verdict means, the low groups come as a list worked out by code, and `fillFacts` drops the noun after up to three words.
+- **Prevention:** the eval weeks with a verdict fail a text that speaks of not training or of training alone; tests hold the other two. Rule in "Prompts" in `docs/ai.md`: a prompt gives the conclusion, not the derivation. Read the sample texts of a run, also those that passed.
+- **Status:** guarded; proof is the rerun of the four weeks whose prompt changed
+
 ### L-150 · 2026-12-28 · i18n · English visitors saw the Chinese clips
 - **What happened:** a review found that `/about` in English played all four clips in Chinese (M7-47).
 - **Root cause:** the page is prerendered in Chinese. React changes the `src` of a `<source>` after hydration, and a `<video>` that has chosen its file ignores it. The tests checked the page's text, not the files the videos had chosen.

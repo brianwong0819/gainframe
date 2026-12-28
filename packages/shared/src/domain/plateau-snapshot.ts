@@ -198,7 +198,8 @@ function unitInText({ value, unit }: Fact, before: string, after: string, locale
     const rest = after.trimStart()
     if (rest.startsWith(measure)) return rest === after ? ' ' : ''
     const named =
-      noun !== '' && (rest.startsWith(noun) || new RegExp(`${noun}了?\\s*$`).test(before))
+      noun !== '' &&
+      (rest.startsWith(noun) || new RegExp(`${noun}(?!日)[^\\d，。；、{}]{0,3}$`).test(before))
     return named ? ` ${measure}` : full
   }
   const names = locale === 'zh' ? (ZH_SYMBOLS[unit] ?? word) : word

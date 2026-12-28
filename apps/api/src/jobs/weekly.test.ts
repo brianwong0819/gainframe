@@ -87,7 +87,25 @@ describe('weekly prompt v3', () => {
 
   // A name the snapshot does not hold could come back as an unknown reference.
   it('tells an ordinary week nothing of a measured gain or a lighter week', () => {
-    expect(system(snapshot)).not.toMatch(/gain_|lighter week|轻松周|measure/)
+    const ordinary: WeeklySnapshot = { ...snapshot, zones: { chest: 'target' } }
+    // The nine weeks that v2 passed read the same words.
+    expect(system(ordinary)).toBe(weeklyPrompt(2).system(ordinary))
+  })
+
+  it('names the two lowest of the low muscle groups', () => {
+    const sets = (value: number) => ({ value, unit: 'sets' as const })
+    const text = system({
+      ...snapshot,
+      zones: { chest: 'target', back: 'low', biceps: 'low', quads: 'low', calves: 'effective' },
+      facts: {
+        ...snapshot.facts,
+        sets_week_back: sets(3),
+        sets_week_biceps: sets(2),
+        sets_week_quads: sets(4),
+      },
+    })
+    expect(text).toContain('biceps {sets_week_biceps}, back {sets_week_back}.')
+    expect(text).not.toContain('sets_week_quads')
   })
 
   it('names only the figures the snapshot has for a measured gain', () => {

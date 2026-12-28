@@ -22,12 +22,17 @@ export interface SummaryCase {
 }
 
 // A tape does not measure body fat, so a verdict on it is a likelihood (M9-11).
+// Nor is it explained by people who do not train: a reply once turned that into
+// "what training alone would give" (L-151).
 const LIKELY = {
   says: {
     zh: /多半|可能|大概|应该|看起来|像是|偏向/,
     en: /\b(?:likely|probably|may|might|suggests?|appears?|seems?|looks?)\b/i,
   },
-  avoids: { zh: /体脂/, en: /\bbody[- ]fat\b/i },
+  avoids: {
+    zh: /体脂|不练|不训练|没训练/,
+    en: /\bbody[- ]fat\b|\b(?:training alone|without training)\b/i,
+  },
 }
 
 type FactValues = Readonly<Record<string, readonly [number, FactUnit]>>

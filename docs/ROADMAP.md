@@ -123,7 +123,7 @@ Checked against the code at the M4 retro (2026-12-03). Three gaps apply to every
   (b) The week after a lighter one still compares its sets with the lighter week, so a return to normal reads as a rise (M5-09). Leave that comparison out, or name the lighter week.
   Take care: a new weekly prompt version; numbers stay references that code fills in; a tape is not a body fat measurement, and the text must not say it is; stored reports are not rewritten.
   Verify: unit tests for a week with a verdict, a week without one and a week after a lighter one; new fixed snapshots in `pnpm eval:summary`; the eval passes on bw's computer.
-  Built 2026-12-28 (PR `m5/10-report-tape-lighter-week`, "Weekly report" under "Prompts" in [ai.md](ai.md)), ticked after the eval run: weekly prompt v3, sync version 26, three new eval weeks. A verdict is reported once, in the first report with text after it, and only `muscle` or `waist`. The comparison is left out when any workout of the week before was a lighter one, not only from half of them.
+  Built 2026-12-28 (PR `m5/10-report-tape-lighter-week`, "Weekly report" under "Prompts" in [ai.md](ai.md)), ticked after the eval run: weekly prompt v3, sync version 26, three new eval weeks. A verdict is reported once, in the first report with text after it, and only `muscle` or `waist`. The comparison is left out when any workout of the week before was a lighter one, not only from half of them. First eval run 2026-12-28: 34 of 36 (94 %); fixed after it ([L-151](LESSONS.md)), and the four weeks whose prompt changed run again.
 
 ## M6 AI coach (weeks 15–16, MVP complete)
 

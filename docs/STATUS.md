@@ -3,7 +3,7 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M9 is built, M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** none open to build: M6-07 (`m6/07-coach-reads-app`) and M5-10 (`m5/10-report-tape-lighter-week`, on top of it) are built and not merged. Both wait for one `pnpm eval:both` run by bw (part 3 A of [checks.md](checks.md)); then tick both in ROADMAP and merge M6-07 first. bw's own checks can be done at any time.
+- **Current task:** none open to build. bw's eval run of 2026-12-28 passed the coach (M6-07, PR #512, which merges on its own) and 34 of 36 weekly reports (M5-10, PR #513). The fix is in; M5-10 waits for a rerun of the four weeks it changes (part 3 A of [checks.md](checks.md)), then tick it in ROADMAP and merge. bw's own checks can be done at any time.
 - **Last updated:** 2026-12-28 (M5-10)
 
 ## Now
@@ -18,7 +18,7 @@ What each task built is in its PR and ROADMAP entry; how it works is in `docs/ar
 
 ## Blocked on bw
 
-Every check and step that waits on bw is in [checks.md](checks.md), as one sitting: a 20-minute walk on the iPhone, things that show up in daily use, and the steps at the computer (both text evals are due again). It closes M1-13, M3-03, M3-05, M3-06, M3-10, M6-03, M6-04, M7-06 and M8-03. M3-08 waits on the photos of M3-09.
+Every check and step that waits on bw is in [checks.md](checks.md), as one sitting: a 20-minute walk on the iPhone, things that show up in daily use, and the steps at the computer (four weeks of the report eval are due again). It closes M1-13, M3-03, M3-05, M3-06, M3-10, M6-03, M6-04, M7-06 and M8-03. M3-08 waits on the photos of M3-09.
 
 ## Follow-ups (noticed, not in scope yet)
 
