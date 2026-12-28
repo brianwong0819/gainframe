@@ -3,7 +3,7 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M9 is built, M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** M5-10, on top of `m6/07-coach-reads-app`, where M6-07 is built and not merged: the start of version 2 ("Next batch" of [ROADMAP.md](ROADMAP.md)). Both merge after one `pnpm eval:both` run by bw. bw's own checks ([checks.md](checks.md)) can be done at any time.
+- **Current task:** M5-10 (PR #513, "Next batch" of [ROADMAP.md](ROADMAP.md)): a small fix, then a rerun of `pnpm eval:summary` by bw. M6-07 is done. bw's own checks ([checks.md](checks.md)) can be done at any time.
 - **Last updated:** 2026-12-28 (M6-07)
 
 ## Now
@@ -24,6 +24,7 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 
 ## Follow-ups (noticed, not in scope yet)
 
+- Asked why 125 g of 130 g counts as met, the coach once added that the day does not count towards "days on target" (M6-07's eval). `onTargetDays` also needs the energy target, which the food tool's description does not say. Say it there with the next change that runs `pnpm eval:coach`.
 - Times of day are read in the device's present time zone. Records keep their day after a flight, but earlier workouts and meals show the new zone's hour, and the usual training time moves with it (19:00 in Kuala Lumpur reads 03:00 in Los Angeles) until enough new workouts are logged. It matters only if bw trains abroad; storing the zone with each workout would be a schema change.
 - M7-07 is open only for pictures of the Terraform plan comment and a deploy run; the README links both (M7-43). Take them where `github.githubassets.com` is reachable, or close the task with the links.
 - `past-additions.spec.ts:39` failed once on the iPhone SE in a cancelled run (PR #493), without an error text. Nothing in its steps moves at a sixth of the speed in Chromium (M7-44). If it comes back, start from the error in that run.

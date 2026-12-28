@@ -24,7 +24,18 @@ export interface CoachDataCase {
 
 const BENCH_TOOLS = ['get_exercise_progress', 'get_plateaus']
 // The ways an answer says that the weight falls.
-const LOSING_EN = ['losing', 'lost', 'down', 'dropp', 'falling', 'fallen', 'decreas', 'away from']
+const LOSING_EN = [
+  'losing',
+  'lost',
+  'loss',
+  'down',
+  'drop',
+  'fell',
+  'fall',
+  'decreas',
+  'declin',
+  'away from',
+]
 
 export const COACH_DATA_CASES: readonly CoachDataCase[] = [
   {
@@ -140,7 +151,7 @@ export const COACH_DATA_CASES: readonly CoachDataCase[] = [
     locale: 'zh',
     expect: 'answer',
     tools: ['get_weight_trend'],
-    facts: [['62'], ['3 月', '3月', '三月']],
+    facts: [['62'], ['3 月', '3月', '三月', '2027-03']],
   },
   {
     id: 'goal-moving-away-en',
@@ -160,7 +171,7 @@ export const COACH_DATA_CASES: readonly CoachDataCase[] = [
     tools: ['get_weight_trend'],
     facts: [
       ['0.3', '0.30'],
-      ['掉', '降', '减', '跌', '轻了', '变轻'],
+      ['掉', '降', '减', '跌', '往下', '轻了', '变轻'],
     ],
   },
   {
