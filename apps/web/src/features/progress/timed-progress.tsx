@@ -23,9 +23,9 @@ import { fade } from '@/ui/motion'
 import { NO_BREAK_SPACE } from '@/ui/no-break-space'
 import { PageHeader } from '@/ui/page-header'
 import { clockDomain, niceDomain } from '@/ui/plot'
-import { RecordTag } from '@/ui/record-tag'
 import { RollingNumber } from '@/ui/rolling-number'
 import { SegmentedControl } from '@/ui/segmented-control'
+import { Tag } from '@/ui/tag'
 import { Verdict } from '@/ui/verdict'
 
 import { StrengthChart, StrengthLegend } from './strength-chart'
@@ -391,7 +391,7 @@ function RecentTimed({
             >
               <span className="flex items-center gap-8 text-body">
                 {formatShortDay(point.localDate, locale)}
-                {point.record && <RecordTag>{t('record')}</RecordTag>}
+                {point.record && <Tag>{t('record')}</Tag>}
               </span>
               <span className="flex items-baseline gap-16">
                 <span className="num text-label text-ink-2">{beside(point)}</span>

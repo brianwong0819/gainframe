@@ -20,6 +20,7 @@ import { type MuscleLevels, MuscleMap } from '@/features/exercises/muscle-map'
 import { formatShortDay } from '@/features/history/dates'
 import { ButtonLink } from '@/ui/button'
 import { Pressable } from '@/ui/pressable'
+import { Tag } from '@/ui/tag'
 
 import { type MuscleWeek, useMuscleWeek } from './use-muscle-week'
 
@@ -37,13 +38,13 @@ const zoneClass: Record<MuscleZone, string> = {
   high: 'text-ink-2',
 }
 
-const tagClass: Record<MuscleZone, string> = {
-  none: 'bg-sunk text-ink-3',
-  indirect: 'bg-sunk text-ink-2',
-  low: 'bg-short-wash text-short',
-  effective: 'bg-sunk text-ink-2',
-  target: 'bg-accent-wash text-accent',
-  high: 'bg-sunk text-ink-2',
+const zoneTone: Record<MuscleZone, 'accent' | 'short' | 'plain'> = {
+  none: 'plain',
+  indirect: 'plain',
+  low: 'short',
+  effective: 'plain',
+  target: 'accent',
+  high: 'plain',
 }
 
 /** Each group's fill on the figure, from its sets. */
@@ -244,9 +245,7 @@ function SelectedCard({
     <div aria-live="polite" className="flex flex-col gap-12 rounded-group bg-surface p-16">
       <div className="flex items-center justify-between gap-12">
         <h3 className="text-body font-semibold">{name}</h3>
-        <span className={`rounded-full px-8 text-label ${tagClass[zone]}`}>
-          {t(`zone.${zone}`)}
-        </span>
+        <Tag tone={zoneTone[zone]}>{t(`zone.${zone}`)}</Tag>
       </div>
       <p className="flex items-baseline gap-8">
         <span className="num text-title">{formatSets(volume.sets)}</span>

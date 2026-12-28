@@ -110,6 +110,13 @@ export default defineConfig([
             'Use <Button kind="main"> from src/ui/button.tsx; see "Buttons" in docs/design-system.md.',
         },
         {
+          // Tags had drifted into ten hand-written looks, some solid (M7-61). A
+          // layer that lies over a photo is positioned and no tag.
+          selector:
+            ':matches(Literal[value=/(^|\\s)rounded-full(\\s|$)/][value=/(^|\\s)px-8(\\s|$)/][value=/(^|\\s)text-label(\\s|$)/][value!=/(^|\\s)absolute(\\s|$)/], TemplateElement[value.raw=/(^|\\s)rounded-full(\\s|$)/][value.raw=/(^|\\s)px-8(\\s|$)/][value.raw=/(^|\\s)text-label(\\s|$)/])',
+          message: 'Use <Tag> from src/ui/tag.tsx; see "Tags" in docs/design-system.md.',
+        },
+        {
           // One set of motion presets, so everything moves alike (L-130).
           selector:
             'Property[key.name=/^(duration|stiffness|damping|mass|bounce|ease|bounceStiffness|bounceDamping)$/][value.type=/^(Literal|ArrayExpression)$/]',

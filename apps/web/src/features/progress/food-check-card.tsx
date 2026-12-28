@@ -18,6 +18,7 @@ import { currentTargets } from '@/db/profile'
 import { useLiveQuery } from '@/db/use-live-query'
 import { Chevron } from '@/ui/chevron'
 import { PressableLink } from '@/ui/pressable'
+import { Tag } from '@/ui/tag'
 
 const { days: SPAN, minLoggedDays, closeKcal } = domainConfig.foodCheck
 
@@ -75,7 +76,7 @@ export function FoodCheckCard({
     <section className="flex flex-col gap-8 rounded-group bg-surface px-16 pt-16 pb-4">
       <div className="flex items-center justify-between gap-12">
         <h2 className="text-label text-ink-2">{t('heading')}</h2>
-        <span className="rounded-full bg-sunk px-8 text-label text-ink-2">{t('source')}</span>
+        <Tag tone="plain">{t('source')}</Tag>
       </div>
       {enough ? (
         <>

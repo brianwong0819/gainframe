@@ -6,6 +6,7 @@ import { planStore } from '@/db/client'
 import { Chevron } from '@/ui/chevron'
 import { Button, ButtonLink } from '@/ui/button'
 import { PressableLink } from '@/ui/pressable'
+import { Tag } from '@/ui/tag'
 import { useOpenPage } from '@/ui/use-open-page'
 
 import { usePlans } from './use-plans'
@@ -34,11 +35,7 @@ export function PlanList() {
               <span className="flex min-w-0 flex-col">
                 <span className="flex items-center gap-8">
                   <span className="truncate text-body font-semibold text-ink">{plan.name}</span>
-                  {active && (
-                    <span className="shrink-0 rounded-full bg-accent px-8 text-label text-accent-ink">
-                      {t('active')}
-                    </span>
-                  )}
+                  {active && <Tag>{t('active')}</Tag>}
                 </span>
                 <span className="truncate text-label text-ink-3">
                   {t('rotation', { count: days.length })}
