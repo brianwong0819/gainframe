@@ -140,7 +140,7 @@ export function SetTable({
           sets: p.sets,
           reps: p.reps,
           workouts: p.workouts,
-          step: String(p.step),
+          added: String(p.addedWeight),
           unit: t(`unit.${p.unit}`),
         })
       case 'moreReps':

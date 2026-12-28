@@ -219,7 +219,7 @@ Verify (all of M7): someone new to the project understands it and tries it succe
   Built 2026-12-28 in PR `m7/54-food-lists`: `food-lists.ts` and `food-row.tsx`.
 - [x] **M7-52 One gate and one failure answer for AI routes**: the photo, text and lookup routes each repeat the check of the `ai` group and the mapping of a failed call to a response.
   Verify: the integration tests of the three routes and the coach pass unchanged.
-  Built 2026-12-28 in PR `m7/52-ai-routes`: `requireAi` and `aiFailure` in `routes/ai-responses.ts`, `signedInUser` in `context.ts`. `routes/sync.ts` keeps its own copy of the last one until M5-10, which changes that file, is merged.
+  Built 2026-12-28 in PR `m7/52-ai-routes`: `requireAi` and `aiFailure` in `routes/ai-responses.ts`, `signedInUser` in `context.ts`. `routes/sync.ts` uses it since M7-96.
 - [x] **M7-53 Layers of the web app, guarded by lint**: `sync` and `pwa` each import from `features`.
   Verify: a lint rule fails when `db`, `sync`, `ui`, `api`, `auth` or `i18n` imports from `features`.
   Built 2026-12-28 in PR `m7/53-layers`. Helpers that many features share (`history/dates.ts`, `exercises/library.ts`) stay where they are: moving them edits about 80 files and changes only the path.
@@ -250,6 +250,9 @@ Verify (all of M7): someone new to the project understands it and tries it succe
 - [x] **M7-85 What opens in place can be reached at once with Reduce Motion** (red main, issue #542): two device tests read the weigh-in list right after the tap, while it was in the page at no height for one frame.
   Verify: `e2e/unfold.spec.ts` measures the height as the rows arrive and fails on the build before.
   Built 2026-12-29 in PR `m7/85-wait-unfold`.
+- [x] **M7-96 Review after the five reviews** (bw's ask, 2026-12-29): the whole app used again after M7-50 to M7-95 (30 pages in both languages, both colour schemes, phone and laptop, with no data, with the sample and with two years of workouts, and offline), and their diffs read for conflicts and leftovers. No page failed and nothing overflowed. Four faults, one PR: what opens in place stays clipped (L-157); the hint after a full round says "+2 kg" where 9 kg goes to 10 kg; sentences part a figure from its unit; and two copies of shared code that waited for M5-10. The flaky checks of issue #542 are mended too.
+  Verify: `e2e/unfold.spec.ts` and `e2e/line-breaks.spec.ts` fail on the build before; `progression.test.ts` covers the added weight.
+  Built 2026-12-29 in PR `m7/96-review-faults`.
 - [x] **M7-48 Small faults in English and in the library** (review, 2026-12-28), one PR:
   - The add-food page cuts names that would fit on two lines: five of 13 in English at 390 px ("Greek yoghurt with oats a…", "Whey protein shake with …"), seven at 360 px, so two shakes or rice dishes can look the same. Let a name take a second line; a row must still keep its height on the first tap (M7-46).
   - On the same page at 360 px the save button reads "Log Breakfast · 2 item…" and hides the protein (STATUS follow-up). Shorten the label where it does not fit.

@@ -589,6 +589,7 @@ describe('progression', () => {
       reps: 12,
       workouts: 2,
       step: 2.5,
+      addedWeight: 2.5,
       unit: 'kg',
     })
     // The last-time column still shows what was done.

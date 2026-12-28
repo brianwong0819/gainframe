@@ -7,7 +7,7 @@ import {
 import { type Context, Hono, type MiddlewareHandler } from 'hono'
 import { z } from 'zod'
 
-import type { AppEnv } from '../context.ts'
+import { type AppEnv, signedInUser } from '../context.ts'
 import type { Database } from '../db/client.ts'
 import { errorBody } from '../error-body.ts'
 import type { StartPlateauJob } from '../jobs/plateau.ts'
@@ -59,12 +59,6 @@ const requireSyncVersion: MiddlewareHandler<AppEnv> = async (c, next) => {
     return c.json(errorBody('update_required', 'Update the app to sync', c.var.requestId), 426)
   }
   return next()
-}
-
-function signedInUser(c: Context<AppEnv>): string {
-  const { userId } = c.var
-  if (userId === undefined) throw new Error('sync route reached without requireUser')
-  return userId
 }
 
 function invalidRequest(c: Context<AppEnv>, error: z.ZodError) {

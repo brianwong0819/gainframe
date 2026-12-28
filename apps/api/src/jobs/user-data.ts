@@ -6,8 +6,9 @@ import {
   exerciseMuscles,
   exerciseSchema,
   exerciseUnitSchema,
-  type LocalDate,
+  latestLiveBy,
   latestWeightSteps,
+  type LocalDate,
   lighterWeekSchema,
   mainMealCount,
   type MealDay,
@@ -72,12 +73,11 @@ export async function readUser(db: Database, userId: string) {
     ])
   const custom = z.array(exerciseSchema).parse(customRows)
   const units = new Map<string, WeightUnit>()
-  const latestUnit = new Map<string, { updatedAt: string; weightUnit: WeightUnit }>()
-  for (const row of live(z.array(exerciseUnitSchema).parse(unitRows))) {
-    const kept = latestUnit.get(row.exerciseId)
-    if (kept === undefined || row.updatedAt > kept.updatedAt) latestUnit.set(row.exerciseId, row)
-  }
-  for (const [exerciseId, { weightUnit }] of latestUnit) {
+  const unitRowsByExercise = latestLiveBy(
+    z.array(exerciseUnitSchema).parse(unitRows),
+    ({ exerciseId }) => exerciseId,
+  )
+  for (const [exerciseId, { weightUnit }] of unitRowsByExercise) {
     if (weightUnit !== 'kg') units.set(exerciseId, weightUnit)
   }
   const log: TrainingLog = {

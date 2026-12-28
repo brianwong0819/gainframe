@@ -69,17 +69,15 @@ test('two years of weigh-ins fill the chart, and both pages judge today alike', 
   await expect(page.getByText('在目标范围')).toBeVisible()
   await page.getByRole('button', { name: '全部', exact: true }).click()
   const chart = page.getByRole('img', { name: /体重趋势/ })
-  const latestFill = () =>
-    chart
-      .locator('circle')
-      .last()
-      .evaluate((dot) => getComputedStyle(dot).fill)
+  const latest = chart.locator('circle').last()
   await expect(page.getByText('65.0', { exact: true })).toBeVisible()
-  const onWeightPage = await latestFill()
+  const onWeightPage = await latest.evaluate((dot) => getComputedStyle(dot).fill)
 
   await page.goto('/progress/journey')
   await expect(page.getByText('65.0', { exact: true })).toBeVisible()
-  expect(await latestFill()).toBe(onWeightPage)
+  // The chart is drawn again once its width is known, so a dot read too early
+  // may already be off the page.
+  await expect(latest).toHaveCSS('fill', onWeightPage)
 })
 
 test('the Progress card still draws the average after months without a weigh-in', async ({

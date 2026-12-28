@@ -16,6 +16,7 @@ import { type ReactNode, useState } from 'react'
 import { TARGETS_HREF } from '@/features/food/targets-link'
 import { formatShortDay } from '@/features/history/dates'
 import { formatWeight } from '@/features/workout/exercise-info'
+import { keepTogether } from '@/i18n/keep-together'
 import { ButtonLink } from '@/ui/button'
 import { Chevron } from '@/ui/chevron'
 import { Pressable } from '@/ui/pressable'
@@ -152,12 +153,14 @@ function StandingFigures({
       </div>
       {beyond !== 'below' && reach}
       <p className="text-body">
-        {t(`group.${group.sex}`, {
-          band: band(group),
-          from: group.ageFrom,
-          to: group.ageTo,
-          lifters: number.format(group.lifters),
-        })}
+        {keepTogether(
+          t(`group.${group.sex}`, {
+            band: band(group),
+            from: group.ageFrom,
+            to: group.ageTo,
+            lifters: number.format(group.lifters),
+          }),
+        )}
       </p>
       <HowCompared standing={standing} unit={unit} />
     </>
@@ -189,12 +192,14 @@ function HowCompared({ standing, unit }: { standing: PlacedStanding; unit: Weigh
       <Unfold open={open}>
         <div className="flex flex-col gap-8 pb-12 text-label text-ink-2">
           <p>
-            {t('basis', {
-              date: formatShortDay(best.localDate, locale),
-              set: `${weight(best.set.weightKg)} × ${best.set.reps.toString()}`,
-              e1rm: weight(best.value),
-              bodyWeight: new Intl.NumberFormat(locale).format(standing.bodyWeightKg),
-            })}
+            {keepTogether(
+              t('basis', {
+                date: formatShortDay(best.localDate, locale),
+                set: `${weight(best.set.weightKg)} × ${best.set.reps.toString()}`,
+                e1rm: weight(best.value),
+                bodyWeight: new Intl.NumberFormat(locale).format(standing.bodyWeightKg),
+              }),
+            )}
           </p>
           {!standing.fewReps && <p>{t('manyReps')}</p>}
           <p className="font-normal">{t('note')}</p>
