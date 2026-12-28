@@ -5,10 +5,11 @@ import { streamSSE } from 'hono/streaming'
 
 import type { createCoach } from '../coach/answer.ts'
 import { coachToolContext } from '../coach/tools.ts'
-import type { AppEnv } from '../context.ts'
+import { type AppEnv, signedInUser } from '../context.ts'
 import type { Database } from '../db/client.ts'
 import { errorBody } from '../error-body.ts'
 import { errorFields } from '../log.ts'
+import { requireAi } from './ai-responses.ts'
 
 // A question, three earlier turns and the JSON around them stay far below this.
 const COACH_BODY_BYTES_MAX = 16_384
@@ -26,16 +27,10 @@ export function coachRoutes(db: Database, coach: ReturnType<typeof createCoach>)
       onError: (c: Context<AppEnv>) =>
         c.json(errorBody('invalid_request', 'Question too long', c.var.requestId), 413),
     }),
+    requireAi,
     async (c) => {
-      const { userId, log, requestId } = c.var
-      if (userId === undefined) throw new Error('coach route reached without requireUser')
-      // Only members of AI_GROUP may spend model calls ("Who can use AI" in docs/ai.md).
-      if (c.var.aiAllowed !== true) {
-        return c.json(
-          errorBody('ai_not_enabled', 'AI features are not enabled for this account', requestId),
-          403,
-        )
-      }
+      const { log, requestId } = c.var
+      const userId = signedInUser(c)
       const body = coachRequestSchema.safeParse(await c.req.json().catch(() => undefined))
       if (!body.success) {
         return c.json(errorBody('invalid_request', 'Invalid question', requestId), 400)

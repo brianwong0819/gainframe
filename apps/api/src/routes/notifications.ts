@@ -8,7 +8,7 @@ import {
 } from '@gainframe/shared'
 import { type Context, Hono } from 'hono'
 
-import type { AppEnv } from '../context.ts'
+import { type AppEnv, signedInUser } from '../context.ts'
 import type { Database } from '../db/client.ts'
 import { errorBody } from '../error-body.ts'
 import { setRestAlarm, type StartRestAlarm } from '../notifications/rest-alarm.ts'
@@ -17,12 +17,6 @@ import type { Notifier } from '../notifications/web-push.ts'
 
 // A test notification is worth nothing after a minute.
 const TEST_OPTIONS = { ttlS: 60, urgency: 'high' } as const
-
-function signedInUser(c: Context<AppEnv>): string {
-  const { userId } = c.var
-  if (userId === undefined) throw new Error('notification route reached without requireUser')
-  return userId
-}
 
 const invalid = (c: Context<AppEnv>) =>
   c.json(errorBody('invalid_request', 'Invalid notification request', c.var.requestId), 400)
