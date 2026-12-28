@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 
+import { keepSets } from './complete-set'
 import { delayScripts } from './loaded.ts'
 import { putPlan } from './seed'
 
@@ -298,6 +299,7 @@ test('an exercise is added to a plan day from its detail, and a workout saved as
     .getByRole('button', { name: /^杠铃深蹲/ })
     .click()
   await expect(page.getByRole('dialog')).toBeHidden()
+  await keepSets(page, 1)
   await page.getByRole('main').getByRole('button', { name: '完成第 1 组' }).last().click()
   await expect(page.getByRole('button', { name: '取消完成第 1 组' })).toBeVisible()
   await page.getByRole('button', { name: '结束训练' }).first().click()

@@ -187,11 +187,11 @@ export function WorkoutSheet({
           taken={exerciseIds}
           onPick={({ id }) => {
             onClose()
-            void workoutSession.addExercise(workout.id, id)
+            void workoutSession.addExerciseToDo(workout.id, id)
           }}
           onCreated={({ id }) => {
             onClose()
-            void workoutSession.addExercise(workout.id, id)
+            void workoutSession.addExerciseToDo(workout.id, id)
           }}
         />
       )}

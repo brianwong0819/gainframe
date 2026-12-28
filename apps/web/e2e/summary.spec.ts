@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
+import { keepSets } from './complete-set'
 import { seedTwoDayPlan, train } from './two-day-plan'
 
 // Finishing a workout opens its summary: duration, volume, sets and records
@@ -17,6 +18,7 @@ async function benchWorkout(page: Page, weight: string) {
     .getByRole('button', { name: /^杠铃卧推/ })
     .click()
   await expect(page.getByRole('dialog')).toBeHidden()
+  await keepSets(page, 1)
   const field = page.getByRole('textbox', { name: '第 1 组重量' })
   await field.fill(weight)
   await field.press('Enter')

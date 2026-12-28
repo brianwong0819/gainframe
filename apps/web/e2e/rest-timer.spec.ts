@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { completePanelSet } from './complete-set'
+import { completePanelSet, keepSets } from './complete-set'
 import { putPlan } from './seed'
 
 // The rest after a set counts down from its stored end, so it survives a
@@ -21,7 +21,7 @@ test('completing a set starts its rest, which survives a reload and ends on a ta
     .getByRole('button', { name: /^杠铃卧推/ })
     .click()
   await expect(page.getByRole('dialog')).toBeHidden()
-  await page.getByRole('button', { name: '加一组' }).click()
+  await keepSets(page, 2)
   await expect(page.getByRole('button', { name: '完成第 2 组' }).first()).toBeVisible()
 
   // The bench press rests 180 s by default; +15 s takes it above 3:00. Real
@@ -53,6 +53,25 @@ test('completing a set starts its rest, which survives a reload and ends on a ta
   await over.click()
   await expect(over).toBeHidden()
   await expect(countdown).toBeHidden()
+})
+
+// ROADMAP M7-91: an added exercise came with one set, so nothing followed the
+// first and no rest started.
+test('an exercise added to a blank workout brings its sets, and rests after the first', async ({
+  page,
+}) => {
+  await page.goto('/workout')
+  await page.getByRole('button', { name: '开始训练' }).click()
+  await page.getByRole('button', { name: '添加动作' }).click()
+  await page.getByRole('searchbox').fill('杠铃卧推')
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /^杠铃卧推/ })
+    .click()
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(page.locator('.set-panel')).toContainText('杠铃卧推 · 组 1/3')
+  await completePanelSet(page)
+  await expect(page.getByRole('dialog', { name: '组间休息' })).toContainText('杠铃卧推 · 组 2/3')
 })
 
 // ROADMAP M1-30: the countdown floated over the figures of the sets below, and
