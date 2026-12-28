@@ -15,6 +15,7 @@ import { plateauAnalysisRowSchema } from './plateau-analysis.ts'
 import { profileSchema } from './profile.ts'
 import { progressionSettingSchema } from './progression-setting.ts'
 import { weeklySummaryRowSchema } from './weekly-summary.ts'
+import { weightGoalSchema } from './weight-goal.ts'
 import { weightStepSchema } from './weight-step.ts'
 import { workoutExerciseSchema, workoutSchema, workoutSetSchema } from './workout.ts'
 
@@ -47,8 +48,9 @@ import { workoutExerciseSchema, workoutSchema, workoutSetSchema } from './workou
 // weeks and version 22 (M1-18) the bar weights, likewise. Version 23 (M4-20)
 // adds the dismissed card `plateau` and its exercise, which an older app fails
 // to parse in a pull. Version 24 allows longer weekly reports and plateau
-// analyses, which an older app fails to parse in a pull.
-export const SYNC_VERSION = 24
+// analyses, which an older app fails to parse in a pull. Version 25 (M4-26)
+// adds the goal weight, likewise.
+export const SYNC_VERSION = 25
 export const SYNC_VERSION_HEADER = 'x-gainframe-sync-version'
 
 // Synced tables by their Dexie names; the server's Drizzle tables use the same keys.
@@ -73,6 +75,7 @@ export const syncedRowSchemas = {
   bodyMeasurements: bodyMeasurementSchema,
   lighterWeeks: lighterWeekSchema,
   exerciseBars: exerciseBarSchema,
+  weightGoals: weightGoalSchema,
 }
 
 export const syncedTableNameSchema = z.object(syncedRowSchemas).keyof()

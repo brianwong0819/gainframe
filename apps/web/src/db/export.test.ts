@@ -99,6 +99,7 @@ describe('exportData', () => {
       'profiles',
       'progressionSettings',
       'settings',
+      'weightGoals',
       'weightSteps',
       'workoutExercises',
       'workoutSets',

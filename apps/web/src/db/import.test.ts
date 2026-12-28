@@ -188,6 +188,20 @@ describe('checkImport', () => {
     ])
   })
 
+  it('brings the goal weight back, and reads a file from before version 35 without one', async () => {
+    const goal = { ...row(1), goalKg: 70, startKg: 64.1 }
+    await source.weightGoals.add(goal)
+    const data = await exportData(source, 'abc1234', '2026-12-28T03:05:00.000Z')
+    await importData(target, await readyFile(JSON.stringify(data)))
+    expect(await target.weightGoals.toArray()).toEqual([goal])
+
+    const older = Object.fromEntries(
+      Object.entries(data.tables).filter(([table]) => table !== 'weightGoals'),
+    )
+    const file = await readyFile(JSON.stringify({ ...data, tables: older }))
+    expect(file.tables.weightGoals.rows).toEqual([])
+  })
+
   it('refuses a file that is not a Gainframe export', async () => {
     expect(await checkImport(target, 'not json')).toEqual({ status: 'notExport' })
     expect(await checkImport(target, '{"format":"other"}')).toEqual({ status: 'notExport' })

@@ -17,6 +17,7 @@ import {
   weeklySummaryRowSchema,
   profileSchema,
   progressionSettingSchema,
+  weightGoalSchema,
   weightStepSchema,
   workoutExerciseSchema,
   workoutSchema,
@@ -75,6 +76,7 @@ const mirrors = [
     schema: lighterWeekSchema,
   },
   { name: 'exerciseBars', table: pulledTables.exerciseBars, schema: exerciseBarSchema },
+  { name: 'weightGoals', table: pulledTables.weightGoals, schema: weightGoalSchema },
   {
     name: 'plateauAnalyses',
     table: pulledTables.plateauAnalyses,

@@ -44,6 +44,7 @@ describe('migrations (real Postgres)', () => {
       'rest_alarms',
       'sync_state',
       'weekly_summaries',
+      'weight_goals',
       'weight_steps',
       'workout_exercises',
       'workout_sets',

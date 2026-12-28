@@ -17,6 +17,7 @@ import {
   profileSchema,
   type SyncedTableName,
   progressionSettingSchema,
+  weightGoalSchema,
   weightStepSchema,
   workoutExerciseSchema,
   workoutSchema,
@@ -118,6 +119,8 @@ const fileTablesSchema = z.object({
   lighterWeeks: tableOf(lighterWeekSchema).prefault([]),
   // A file exported before the bar weights (database version 31) has none.
   exerciseBars: tableOf(exerciseBarSchema).prefault([]),
+  // A file exported before the goal weight (database version 35) has none.
+  weightGoals: tableOf(weightGoalSchema).prefault([]),
 })
 
 const exportFileSchema = z.object({

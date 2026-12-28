@@ -28,6 +28,7 @@ const EXPORTED_TABLES = [
   'bodyMeasurements',
   'lighterWeeks',
   'exerciseBars',
+  'weightGoals',
   'settings',
 ] as const
 
@@ -65,6 +66,7 @@ export async function exportData(db: GainframeDb, release: string, exportedAt: s
       bodyMeasurements: await db.bodyMeasurements.toArray(),
       lighterWeeks: await db.lighterWeeks.toArray(),
       exerciseBars: await db.exerciseBars.toArray(),
+      weightGoals: await db.weightGoals.toArray(),
       settings: await db.settings.filter((setting) => !NOT_EXPORTED.has(setting.key)).toArray(),
     },
   }))

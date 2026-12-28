@@ -6,6 +6,7 @@ import { createPlanStore } from './plans'
 import { createProgressionSettingStore } from './progression-settings'
 import { createRepositories } from './repositories'
 import { GainframeDb } from './schema'
+import { createWeightGoalStore } from './weight-goals'
 import { createWeightStepStore } from './weight-steps'
 import { createWeightUnitStore } from './weight-units'
 import { createWorkoutSession } from './workout-session'
@@ -22,4 +23,5 @@ export const weightSteps = createWeightStepStore(db, repositories)
 export const progressionSettings = createProgressionSettingStore(db, repositories)
 export const factCorrections = createFactCorrectionStore(db, repositories)
 export const lighterWeeks = createLighterWeekStore(db, repositories)
+export const weightGoals = createWeightGoalStore(db, repositories)
 export const barWeights = createBarWeightStore(db, repositories)

@@ -256,7 +256,7 @@ describe('sync (real Postgres)', () => {
     expect(res.status).toBe(426)
   })
 
-  it.each(['1', '2', '3', '4', '5', '10', '11', '14', '18', '19', '20', '21', '22'])(
+  it.each(['1', '2', '3', '4', '5', '10', '11', '14', '18', '19', '20', '21', '22', '24'])(
     'asks a version %s app, which cannot read the newer tables, to update',
     async (version) => {
       const res = await app.request('/api/sync/pull', {
@@ -481,6 +481,35 @@ describe('sync (real Postgres)', () => {
       { table: 'dismissals', row: { ...lowMuscle.row, userId: user } },
       { table: 'dismissals', row: { ...plateau.row, userId: user } },
     ])
+  })
+
+  it('brings a goal weight, its change and its removal to a second device, never to another user', async () => {
+    const user = newUser()
+    const set = {
+      table: 'weightGoals' as const,
+      row: {
+        id: uuidv7(),
+        createdAt: at(-30),
+        updatedAt: at(-30),
+        deletedAt: null as string | null,
+        goalKg: 70,
+        startKg: 64.1,
+      },
+    }
+    expect(await push(user, [set])).toEqual(['applied'])
+    const first = await pull(user)
+    expect(first.rows).toEqual([{ table: 'weightGoals', row: { ...set.row, userId: user } }])
+
+    const changed = { ...set, row: { ...set.row, goalKg: 72.5, updatedAt: at(-20) } }
+    const removed = { ...set, row: { ...changed.row, deletedAt: at(-10), updatedAt: at(-10) } }
+    expect(await push(user, [changed])).toEqual(['applied'])
+    const second = await pull(user, first.cursor)
+    expect(second.rows).toEqual([{ table: 'weightGoals', row: { ...changed.row, userId: user } }])
+    expect(await push(user, [removed])).toEqual(['applied'])
+    expect((await pull(user, second.cursor)).rows).toEqual([
+      { table: 'weightGoals', row: { ...removed.row, userId: user } },
+    ])
+    expect((await pull(newUser())).rows).toEqual([])
   })
 
   it('pages a pull across tables in the order the rows were applied', async () => {
