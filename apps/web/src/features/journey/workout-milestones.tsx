@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { useToday } from '@/i18n/use-today'
 import { Chevron } from '@/ui/chevron'
 import { PressableLink } from '@/ui/pressable'
+import { Tag } from '@/ui/tag'
 
 import { useMilestoneText } from './milestone-text'
 import { type JourneyView, useJourney } from './use-journey'
@@ -33,9 +34,7 @@ function MilestoneLine({ view, workoutId }: { view: JourneyView; workoutId: stri
       aria-label={t('milestoneLabel', { goals })}
       className="flex items-center gap-8 rounded-group bg-surface px-16 py-12"
     >
-      <span className="shrink-0 rounded-full bg-accent-wash px-8 py-4 text-label font-semibold text-accent">
-        {t('milestone')}
-      </span>
+      <Tag>{t('milestone')}</Tag>
       <span className="min-w-0 flex-1 text-body text-ink">{goals}</span>
       <Chevron direction="right" />
     </PressableLink>

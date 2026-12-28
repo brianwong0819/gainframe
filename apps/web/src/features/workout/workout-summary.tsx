@@ -16,12 +16,13 @@ import {
 import { useLocale, useTranslations } from 'next-intl'
 import { type ReactNode, useEffect, useState } from 'react'
 
+import { SEPARATOR } from '@/i18n/keep-together'
 import { db, weightUnits } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 import type { WorkoutSummaryDetail } from '@/db/workout-summary'
-import { RecordTag } from '@/ui/record-tag'
 import { RollingNumber } from '@/ui/rolling-number'
 import { SettleGate } from '@/ui/settle-gate'
+import { Tag } from '@/ui/tag'
 import { useArrived } from '@/ui/use-arrived'
 
 import { exerciseName } from '../exercises/library'
@@ -79,6 +80,11 @@ export function WorkoutSummaryView({
   const planned = summary.cutShort?.total ? summary.cutShort : null
   const volumeChange = planned === null ? (comparison?.volumeChange ?? null) : null
 
+  const changeText =
+    volumeChange === null
+      ? null
+      : `${percent.format(volumeChange)} ${dayName === null ? t('vsLast') : t('vsLastDay', { day: dayName })}`
+
   const duration = useDurationText()
   const figures = [
     ...(summary.durationS === null
@@ -112,17 +118,9 @@ export function WorkoutSummaryView({
                 <span className="text-label text-ink-3"> {tWorkout('unit.kg')}</span>
               </span>
               {lighter && <span className="text-label text-ink-2">{t('lighterWeek')}</span>}
-              {volumeChange !== null && (
-                <span
-                  className={
-                    volumeChange > 0
-                      ? 'rounded-full bg-accent px-8 text-label font-semibold text-accent-ink'
-                      : 'text-label text-ink-2'
-                  }
-                >
-                  <span className="num">{percent.format(volumeChange)}</span>{' '}
-                  {dayName === null ? t('vsLast') : t('vsLastDay', { day: dayName })}
-                </span>
+              {volumeChange !== null && volumeChange > 0 && <Tag>{changeText}</Tag>}
+              {volumeChange !== null && volumeChange <= 0 && (
+                <span className="num text-label text-ink-2">{changeText}</span>
               )}
             </dd>
           </div>
@@ -191,7 +189,7 @@ export function WorkoutSummaryView({
                   </h2>
                   {headline && (
                     <p className="flex shrink-0 items-baseline gap-8 text-label text-ink-3">
-                      {onTop && <RecordTag>{t('newRecord')}</RecordTag>}
+                      {onTop && <Tag>{t('newRecord')}</Tag>}
                       <span>
                         {headline.label}{' '}
                         <span className="num text-body text-ink">{headline.text}</span>
@@ -200,13 +198,13 @@ export function WorkoutSummaryView({
                   )}
                 </div>
                 <div className="flex items-center justify-between gap-8">
-                  <p className="text-label text-ink-3">{details.join(' · ')}</p>
+                  <p className="text-label text-ink-3">{details.join(SEPARATOR)}</p>
                   {action?.(exerciseSummary)}
                 </div>
               </div>
               {record !== null && !onTop && (
                 <div className="flex flex-wrap items-center gap-8">
-                  <RecordTag>{t('newRecord')}</RecordTag>
+                  <Tag>{t('newRecord')}</Tag>
                   <span className="num text-body text-ink">{setText.full(record.set)}</span>
                   <span className="text-label text-ink-2">
                     {recordText(record.kind, record.set, unit, unitLabel)}

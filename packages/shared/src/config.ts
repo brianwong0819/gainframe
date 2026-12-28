@@ -684,6 +684,11 @@ export const syncConfig = {
   // foreground tries again at once.
   retryBaseMs: 5 * 1000,
   retryMaxMs: 5 * 60 * 1000,
+  // What one account can hold in MB (millions of bytes), as the summed size of its synced rows in Postgres;
+  // indexes add about 70%. The sample log takes 1.2 MB a year, and four times
+  // that rate still leaves ten years (measured 2026-12-29, M2-15).
+  // `sync_state.limit_mb` replaces it for one account (M2-16).
+  accountMbMax: 50,
   // How long the app waits after a change before backing it up, so the sets of
   // a workout logged in quick succession go in one push.
   pushDelayMs: 3 * 1000,

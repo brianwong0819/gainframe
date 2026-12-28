@@ -1,5 +1,7 @@
 import { expect, type Locator, test } from '@playwright/test'
 
+import { eachFrame, places } from './frames.ts'
+
 // Controls move the same way everywhere ("Motion" in docs/design-system.md).
 test.use({ reducedMotion: 'no-preference', locale: 'zh-CN' })
 
@@ -63,4 +65,50 @@ test('the ground of the picked segment slides under the next one', async ({ page
     expect(ground?.width).toBeCloseTo(target?.width ?? 0, 0)
   }
   expect(await slides).toBe('transform')
+})
+
+// The decimals left at once, so 47.5 read 47 before it rolled to 50 (M7-71).
+test('digits glide to their place when decimals go', async ({ page }) => {
+  await page.goto('/workout')
+  await page.getByRole('button', { name: /^开始「/ }).click()
+  const weight = page.getByRole('textbox', { name: '第 1 组重量' })
+  await weight.fill('47.5')
+  await weight.press('Enter')
+  const more = page.getByRole('button', { name: '第 1 组加重量' })
+  const first = 'input[aria-label="第 1 组重量"] ~ .num > span > span:first-child'
+  const frames = await eachFrame(page, { selector: first }, () => more.click())
+  await expect(weight).toHaveValue('50')
+  expect(places(frames, 'left').length).toBeGreaterThan(2)
+})
+
+// The old chart left at once and the new one faded in from nothing (M7-72).
+test('a chart over another range fades in over the one before it', async ({ page }) => {
+  await page.goto('/progress/weight')
+  const chart = page.getByRole('main').locator('section svg[role="img"]').first()
+  await expect(chart).toBeVisible()
+  const year = page.getByRole('main').getByRole('group').first().getByRole('button').last()
+
+  const inks = page.evaluate(
+    () =>
+      new Promise<number[]>((resolve) => {
+        const seen: number[] = []
+        const until = performance.now() + 700
+        const look = () => {
+          let ink = 0
+          for (const svg of document.querySelectorAll('main section svg[role="img"]')) {
+            let opacity = 1
+            for (let at: Element | null = svg; at !== null; at = at.parentElement)
+              opacity *= Number(getComputedStyle(at).opacity)
+            ink += opacity
+          }
+          seen.push(ink)
+          if (performance.now() < until) requestAnimationFrame(look)
+          else resolve(seen)
+        }
+        look()
+      }),
+  )
+  await year.click()
+  expect(Math.min(...(await inks))).toBeGreaterThan(0.8)
+  await expect(chart).toHaveCount(1)
 })

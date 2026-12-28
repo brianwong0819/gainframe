@@ -24,6 +24,7 @@
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
   --color-line: var(--line);
+  --color-mark: var(--mark);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-logo-disc: var(--logo-disc);
@@ -159,6 +160,18 @@
     font-size: 15px;
     line-height: 1.45;
     -webkit-font-smoothing: antialiased;
+    /* No line of one character at the end of a paragraph. */
+    text-wrap: pretty;
+  }
+
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
+
+  /* Lines already written stay where they are while more is typed. */
+  textarea {
+    text-wrap: stable;
   }
 
   /*

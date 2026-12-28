@@ -54,6 +54,7 @@
     "nextDay": "下一练：{day}",
     "active": "训练中",
     "addExercise": "添加动作",
+    "firstTime": "第一次做 · {reps} 次",
     "setsDone": "{done}/{total} 组",
     "addSet": "加一组",
     "addRound": "加一轮",
@@ -172,6 +173,7 @@
     "setsUnit": "组",
     "allDone": "{done} 组全部完成",
     "completeValues": "完成",
+    "enterWeight": "填重量",
     "nextSet": "下一组：{name} · {set}",
     "remainingSets": "还剩 {count} 组",
     "remainingTime": "约 {minutes} 分钟",
@@ -410,6 +412,7 @@
   "targets": {
     "title": "每日目标",
     "notSet": "下面是常见的起点。饮食页和今天页会按你的目标计算还差多少。",
+    "accept": "用这个目标",
     "hint": "饮食页和今天页按这两个目标计算。",
     "protein": "蛋白质目标（克）",
     "proteinPerDay": "蛋白质 · 克/天",
@@ -599,6 +602,10 @@
     "exerciseDetail": "动作详情",
     "backToItem": "返回设置",
     "addToDay": "加入「{day}」",
+    "inDay": "已在这天",
+    "addNamed": "加入{name}",
+    "takeOutNamed": "去掉{name}",
+    "addingDone": "{count, plural, =0 {完成} other {完成 · 加了 # 个动作}}",
     "sets": "组数",
     "repsMin": "最少次数",
     "repsMax": "最多次数",
@@ -671,6 +678,7 @@
     "accountHint": "记录目前只存在这台手机",
     "accountSignedIn": "已登录 · {email}",
     "dataSources": "数据来源",
+    "dataSourcesHint": "食物和力量排名的数据从哪里来",
     "sourceMyfcd": "马来西亚食物成分数据库（MyFCD），马来西亚卫生部",
     "sourceUsda": "美国农业部农业研究局 FoodData Central（2019）",
     "sourceSgfoodid": "Contains information from Singapore Food Insights Database (SG FoodID) accessed on 23 November 2026 from Health Promotion Board, which is made available under the terms of use of SG FoodID",
@@ -884,6 +892,10 @@
       "title": "{count} 条改动没备份成功",
       "body": "账号没有收下它们。它们还在这台手机上，没有丢。App 每天会再试一次，更新后也会马上再试。"
     },
+    "full": {
+      "title": "备份空间满了",
+      "body": "{count} 条改动只存在这台手机上，没有丢，App 照常能用。这个账号能存的记录已经到上限，新的改动不再备份。请导出一份留底。"
+    },
     "expired": {
       "title": "需要重新登录",
       "body": "登录过期了。{count, plural, =0 {重新登录后继续备份。} other {# 条改动存在这台手机上，重新登录后继续备份。}}"
@@ -895,6 +907,7 @@
     "backUpNow": "现在备份",
     "retryNow": "现在再试",
     "signInAgain": "重新登录",
+    "exportCopy": "去导出",
     "updateNow": "更新",
     "account": "账号",
     "lastBackup": "上次备份",
@@ -939,7 +952,8 @@
     "table": "食物库",
     "starters": "常见食物",
     "noFoods": "点 + 加进来，也可以搜索或新建别的食物。",
-    "noMatch": "没有匹配的食物，可以新建一个。",
+    "noMatch": "没有匹配的食物。",
+    "createNamed": "新建“{query}”",
     "portion": "{grams} g · 蛋白质 {protein} g · {kcal} kcal",
     "servingPortion": "{serving} · {grams} g · 蛋白质 {protein} g · {kcal} kcal",
     "more": "加一份{name}",

@@ -10,7 +10,6 @@ import {
   type TimedPoint,
   timedHistory,
 } from '@gainframe/shared'
-import { motion } from 'motion/react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
@@ -19,13 +18,13 @@ import { formatDay, formatShortDay } from '@/features/history/dates'
 import { setTextFor } from '@/features/workout/set-text'
 import { useToday } from '@/i18n/use-today'
 import { ButtonLink } from '@/ui/button'
-import { fade } from '@/ui/motion'
+import { CrossFade } from '@/ui/cross-fade'
 import { NO_BREAK_SPACE } from '@/ui/no-break-space'
 import { PageHeader } from '@/ui/page-header'
 import { clockDomain, niceDomain } from '@/ui/plot'
-import { RecordTag } from '@/ui/record-tag'
 import { RollingNumber } from '@/ui/rolling-number'
 import { SegmentedControl } from '@/ui/segmented-control'
+import { Tag } from '@/ui/tag'
 import { Verdict } from '@/ui/verdict'
 
 import { StrengthChart, StrengthLegend } from './strength-chart'
@@ -98,7 +97,6 @@ export function TimedProgress({
         />
       )}
       <TimedReadingCard
-        key={measure}
         {...recentSpan(listed, today)}
         entry={entry}
         today={today}
@@ -173,6 +171,11 @@ function TimedReadingCard({
   const beside = useBeside(measure, entry, unit)
   const { value, format, distanceUnit } = measured(measure, unit)
   const [reading, setReading] = useState<number | null>(null)
+  const [shownMeasure, setShownMeasure] = useState(measure)
+  if (measure !== shownMeasure) {
+    setShownMeasure(measure)
+    setReading(null)
+  }
 
   const latest = points.at(-1)
   if (latest === undefined) {
@@ -238,12 +241,7 @@ function TimedReadingCard({
       {sub}
       {points.length > 1 && (
         <>
-          <motion.div
-            className="pt-8"
-            initial={draw ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={fade}
-          >
+          <CrossFade id={measure} className="pt-8">
             <StrengthChart
               points={points}
               value={value}
@@ -261,7 +259,7 @@ function TimedReadingCard({
               onRead={setReading}
               draw={draw}
             />
-          </motion.div>
+          </CrossFade>
           {measure === 'hold' && (
             <div className="pt-8">
               <StrengthLegend />
@@ -391,7 +389,7 @@ function RecentTimed({
             >
               <span className="flex items-center gap-8 text-body">
                 {formatShortDay(point.localDate, locale)}
-                {point.record && <RecordTag>{t('record')}</RecordTag>}
+                {point.record && <Tag>{t('record')}</Tag>}
               </span>
               <span className="flex items-baseline gap-16">
                 <span className="num text-label text-ink-2">{beside(point)}</span>

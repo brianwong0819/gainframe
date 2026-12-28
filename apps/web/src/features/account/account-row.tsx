@@ -26,6 +26,7 @@ export function AccountRow() {
     offline: tBackup('offline.title'),
     retry: tBackup('retry.title'),
     refused: tBackup('refused.title', { count: backup.pending }),
+    full: tBackup('full.title'),
     expired: tBackup('expired.title'),
     update: tBackup('update.title'),
   }[backup.state]

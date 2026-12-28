@@ -4,18 +4,18 @@ import type { WeightUnit, WorkoutSet } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 
 import { Pressable } from '@/ui/pressable'
-import { RecordTag } from '@/ui/record-tag'
+import { Tag } from '@/ui/tag'
 
 import { exerciseName } from '../exercises/library'
-import type { ExerciseInfo } from './exercise-info'
+import { asksWeight, type ExerciseInfo } from './exercise-info'
 import { useSetText } from './set-text'
-import { SupersetTag } from './set-table'
 
 // An exercise of the workout that is not open: its name, the set to do next
 // (once it is finished, the record or else the last one) and the sets done. The name stands where
 // the open card (`SetTable`) has it, so it does not move when a tap opens it.
 export function ExerciseRow({
   sets,
+  previous,
   exercise,
   unit,
   supersetLabel,
@@ -24,6 +24,8 @@ export function ExerciseRow({
   onOpen,
 }: {
   sets: readonly WorkoutSet[]
+  // Its sets of last time, empty the first time.
+  previous: readonly WorkoutSet[]
   exercise: ExerciseInfo
   unit: WeightUnit
   // The exercise's place in its superset ("A1"); null when it stands alone.
@@ -51,19 +53,25 @@ export function ExerciseRow({
         >
           <span className="flex min-w-0 flex-col gap-4">
             <span className="flex items-center gap-8">
-              {supersetLabel !== null && <SupersetTag label={supersetLabel} />}
+              {supersetLabel !== null && <Tag>{supersetLabel}</Tag>}
               <span className={`text-body font-semibold ${finished ? 'text-ink-2' : 'text-ink'}`}>
                 {exerciseName(exercise, locale)}
               </span>
             </span>
-            {shown && <span className="num text-label text-ink-3">{text.full(shown)}</span>}
+            {shown && (
+              <span className="num text-label text-ink-3">
+                {asksWeight(exercise, shown, { sets, previous })
+                  ? t('firstTime', { reps: shown.reps })
+                  : text.full(shown)}
+              </span>
+            )}
           </span>
           <span
             className={`num flex shrink-0 items-center gap-4 text-label ${
               finished || current ? 'text-accent' : 'text-ink-2'
             }`}
           >
-            {record !== undefined && <RecordTag>{t('newRecord')}</RecordTag>}
+            {record !== undefined && <Tag>{t('newRecord')}</Tag>}
             {finished && (
               <svg
                 viewBox="0 0 24 24"

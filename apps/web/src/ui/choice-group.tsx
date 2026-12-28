@@ -25,7 +25,7 @@ export function ChoiceGroup<T extends string>({
   value: T | null
   onChange: (value: T) => void
   optionLabel: (option: T) => string
-  // Keeps the chips for a short list; the add-food page does, see STATUS.
+  // Keeps the chips for a short list, as the bar's plates do.
   chips?: boolean
 }) {
   const labelId = useId()

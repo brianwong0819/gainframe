@@ -103,8 +103,8 @@ export function LowMuscleCard({
         </Pressable>
       </div>
       <div className="flex items-center gap-16">
-        <div className="flex min-w-0 flex-1 flex-col gap-8">
-          <p className="text-section">{t('title', { muscle })}</p>
+        <div className="flex min-w-0 flex-1 flex-col gap-4">
+          <p className="text-body font-semibold">{t('title', { muscle })}</p>
           <Verdict tone="attention" word={tMuscles('zone.low')}>
             {t('sets', { days, latest, previous })}
           </Verdict>

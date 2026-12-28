@@ -21,6 +21,7 @@ import { type ReactNode, useEffect, useState } from 'react'
 import { db, repositories } from '@/db/client'
 import { knownFoods, logMeal, saveFood, savedFoods } from '@/db/food'
 import { useLiveQuery } from '@/db/use-live-query'
+import { keepTogether } from '@/i18n/keep-together'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { Button } from '@/ui/button'
 import { ChoiceGroup } from '@/ui/choice-group'
@@ -39,7 +40,7 @@ import { loadFoodTable } from './food-table'
 import { fitsMealItem } from './grams'
 import { libraryPortion, librarySource, nameKey } from './library-portion'
 import { dayHash, LogDayNote, useLogDay } from './log-day'
-import { type NewFood, NewFoodSheet } from './new-food-sheet'
+import { type NewFood, NewFoodSheet, NoFoodFound } from './new-food-sheet'
 import { PageHeader } from '@/ui/page-header'
 import { Group } from '@/ui/group'
 
@@ -117,6 +118,7 @@ export function ManualEntry() {
   const [query, setQuery] = useState('')
   const [picks, setPicks] = useState<Map<string, Pick>>(new Map())
   const [creating, setCreating] = useState(false)
+  const [newName, setNewName] = useState('')
   const [table, setTable] = useState<readonly FoodTableEntry[] | null>(null)
   // Before the user has a food of their own, the list starts from everyday ones.
   const noFoods = foods?.length === 0 && saved?.length === 0
@@ -203,9 +205,11 @@ export function ManualEntry() {
             )}
           </span>
           <span className="text-label break-keep text-ink-3">
-            {food.serving === undefined
-              ? t('portion', portion)
-              : t('servingPortion', { ...portion, serving: food.serving })}
+            {keepTogether(
+              food.serving === undefined
+                ? t('portion', portion)
+                : t('servingPortion', { ...portion, serving: food.serving }),
+            )}
           </span>
         </Pressable>
         {/* The minus and the count keep their room before the first tap, so
@@ -328,7 +332,6 @@ export function ManualEntry() {
         value={hydrated ? mealType : null}
         onChange={setMealType}
         optionLabel={(option) => tFood(`mealType.${option}`)}
-        chips
       />
       {foods !== undefined && aiAccess !== undefined && (
         <>
@@ -382,7 +385,13 @@ export function ManualEntry() {
             </>
           )}
           {needle !== '' && table !== null && shown.size === 0 && tableMatches.length === 0 && (
-            <p className="text-body text-ink-2">{t('noMatch')}</p>
+            <NoFoodFound
+              query={query}
+              onCreate={(name) => {
+                setNewName(name)
+                setCreating(true)
+              }}
+            />
           )}
         </>
       )}
@@ -421,11 +430,14 @@ export function ManualEntry() {
       )}
       <NewFoodSheet
         open={creating}
+        name={newName}
+        onName={setNewName}
         onClose={() => {
           setCreating(false)
         }}
         onAdd={(food) => {
           setCreating(false)
+          setNewName('')
           change(food, 'manual', 1)
           void saveFood(
             db,

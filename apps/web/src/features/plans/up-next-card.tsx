@@ -4,6 +4,7 @@ import type { Exercise, WorkoutSummaryEntry } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
+import { SEPARATOR } from '@/i18n/keep-together'
 import { db, planStore, workoutSession } from '@/db/client'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import type { UpNext } from '@/db/plans'
@@ -78,15 +79,16 @@ export function UpNextCard({
           <p className="text-label text-ink-2">{t('again', { ...again })}</p>
         )}
       </div>
-      <p className="text-label text-ink-2">
+      {/* Lines break between the exercises, not inside a Chinese name. */}
+      <p className="text-label break-keep text-ink-2">
         {items.length === 0
           ? t('noItems')
           : items
               .map((item) => exerciseName(findExercise(item.exerciseId, custom), locale))
-              .join(' · ')}
+              .join(SEPARATOR)}
       </p>
       {last && (
-        <p className="flex items-baseline justify-between gap-12 rounded-ctl bg-bg px-12 py-8 text-label text-ink-3">
+        <p className="flex items-baseline justify-between gap-12 text-label text-ink-3">
           <span className="min-w-0 truncate">
             {t(again ? 'lastFull' : 'lastTime', {
               date: formatDay(last.workout.localDate, locale),

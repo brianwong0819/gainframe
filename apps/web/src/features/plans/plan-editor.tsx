@@ -24,6 +24,8 @@ import { OrderActions } from '@/ui/order-actions'
 import { Pressable } from '@/ui/pressable'
 import { Sheet } from '@/ui/sheet'
 import { SupersetBlock } from '@/ui/superset-block'
+import { Tag } from '@/ui/tag'
+import { UnfoldRow, UnfoldRows } from '@/ui/unfold'
 
 import { exerciseName, formatRest, type LibraryEntry } from '../exercises/library'
 import { useDurationText } from '../workout/duration'
@@ -41,7 +43,7 @@ import { SupersetSheet } from './superset-sheet'
 const allCustomExercises = (): Promise<Exercise[]> => db.exercises.toArray()
 
 type SheetContent =
-  | { kind: 'picker'; day: PlanDay; picked: LibraryEntry | null }
+  | { kind: 'picker'; day: PlanDay; before: readonly PlanItem[]; picked: LibraryEntry | null }
   | { kind: 'item'; itemId: string }
   // A superset's rounds and rest, found through one of its members.
   | { kind: 'superset'; itemId: string }
@@ -92,11 +94,7 @@ function Day({
     >
       <span className="flex min-w-0 flex-col">
         <span className="flex items-center gap-8 text-body text-ink">
-          {labels.has(item.id) && (
-            <span className="num shrink-0 rounded-full bg-accent px-8 text-label font-semibold text-accent-ink">
-              {labels.get(item.id)}
-            </span>
-          )}
+          {labels.has(item.id) && <Tag>{labels.get(item.id)}</Tag>}
           {nameOf(item.exerciseId)}
         </span>
         <span className="text-label text-ink-3">
@@ -146,30 +144,38 @@ function Day({
         </p>
       </div>
       {items.length > 0 && (
-        <div className="flex flex-col">
-          {supersetBlocks(items).map(({ letter, items: members }) =>
-            letter === null ? (
-              members.map(row)
-            ) : (
-              <div key={letter} className="py-8">
-                <SupersetBlock
-                  title={tWorkout('supersetTitle', { letter })}
-                  detail={t('supersetSummary', {
-                    rounds: supersetValue(members, ({ targetSets }) => targetSets),
-                    time: formatRest(supersetValue(members, (item) => itemRestS(item, custom))),
-                  })}
-                  onEdit={() => {
-                    if (members[0]) onOpenSuperset(members[0])
-                  }}
-                >
-                  <div className="flex flex-col rounded-ctl bg-surface px-8">
-                    {members.map(row)}
+        <ul className="flex flex-col">
+          <UnfoldRows>
+            {supersetBlocks(items).flatMap(({ letter, items: members }) =>
+              letter === null ? (
+                members.map((item) => (
+                  <UnfoldRow key={item.id} className="border-t border-line first:border-t-0">
+                    {row(item)}
+                  </UnfoldRow>
+                ))
+              ) : (
+                <UnfoldRow key={letter}>
+                  <div className="py-8">
+                    <SupersetBlock
+                      title={tWorkout('supersetTitle', { letter })}
+                      detail={t('supersetSummary', {
+                        rounds: supersetValue(members, ({ targetSets }) => targetSets),
+                        time: formatRest(supersetValue(members, (item) => itemRestS(item, custom))),
+                      })}
+                      onEdit={() => {
+                        if (members[0]) onOpenSuperset(members[0])
+                      }}
+                    >
+                      <div className="flex flex-col rounded-ctl bg-surface px-8">
+                        {members.map(row)}
+                      </div>
+                    </SupersetBlock>
                   </div>
-                </SupersetBlock>
-              </div>
-            ),
-          )}
-        </div>
+                </UnfoldRow>
+              ),
+            )}
+          </UnfoldRows>
+        </ul>
       )}
       <Button kind="second" size="small" onClick={onAddExercise} className="self-start">
         {t('addExercise')}
@@ -260,7 +266,7 @@ export function PlanEditor({ state }: { state: PlanState }) {
             n={index + 1}
             custom={custom}
             onAddExercise={() => {
-              open({ kind: 'picker', day: dayState.day, picked: null })
+              open({ kind: 'picker', day: dayState.day, before: dayState.items, picked: null })
             }}
             onOpenItem={(item) => {
               open({ kind: 'item', itemId: item.id })
@@ -303,13 +309,8 @@ export function PlanEditor({ state }: { state: PlanState }) {
         {sheet?.kind === 'picker' && sheetDay && (
           <PlanExercisePicker
             day={sheetDay}
-            taken={
-              new Set(
-                days
-                  .find(({ day }) => day.id === sheetDay.id)
-                  ?.items.map(({ exerciseId }) => exerciseId),
-              )
-            }
+            items={days.find(({ day }) => day.id === sheetDay.id)?.items ?? []}
+            before={sheet.before}
             picked={sheet.picked}
             onPick={(picked) => {
               setSheet({ ...sheet, picked })
@@ -318,8 +319,14 @@ export function PlanEditor({ state }: { state: PlanState }) {
               setSheet({ ...sheet, picked: null })
             }}
             onAdd={({ id }) => {
-              setSheetOpen(false)
+              setSheet({ ...sheet, picked: null })
               void planStore.addItem(sheet.day.id, id)
+            }}
+            onRemove={({ id }) => {
+              void repositories.planItems.remove(id)
+            }}
+            onDone={() => {
+              setSheetOpen(false)
             }}
           />
         )}

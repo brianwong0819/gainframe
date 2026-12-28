@@ -123,23 +123,30 @@ function UpNextRow({
   )
 }
 
-function FirstWorkoutRows({ onStart }: { onStart: WorkoutOverview['start'] }) {
+// The ready-made plans, for someone who has never trained here and has no plan.
+export function FirstPlanLink() {
   const t = useTranslations('workout')
+  return (
+    <PressableLink
+      href="/workout/templates"
+      className="flex items-center justify-between gap-12 py-16"
+    >
+      <span className="flex min-w-0 flex-col">
+        <span className="text-body font-semibold text-ink">{t('firstPlan')}</span>
+        <span className="text-label text-ink-3">{t('firstPlanHint')}</span>
+      </span>
+      <span className={buttonClass({ kind: 'main', size: 'small', className: 'shrink-0' })}>
+        {t('firstPlanOpen')}
+      </span>
+    </PressableLink>
+  )
+}
+
+function FirstWorkoutRows({ onStart }: { onStart: WorkoutOverview['start'] }) {
   const tPlans = useTranslations('plans')
   return (
     <section className="flex flex-col rounded-group bg-surface px-16">
-      <PressableLink
-        href="/workout/templates"
-        className="flex items-center justify-between gap-12 py-16"
-      >
-        <span className="flex min-w-0 flex-col">
-          <span className="text-body font-semibold text-ink">{t('firstPlan')}</span>
-          <span className="text-label text-ink-3">{t('firstPlanHint')}</span>
-        </span>
-        <span className={buttonClass({ kind: 'main', size: 'small', className: 'shrink-0' })}>
-          {t('firstPlanOpen')}
-        </span>
-      </PressableLink>
+      <FirstPlanLink />
       <Pressable
         opensPage
         onClick={() => {

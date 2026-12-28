@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
 import { BUILT_IN_EXERCISES, builtInId } from '../built-in-exercises.ts'
-import { availablePlates, exerciseBar, latestBarWeights, platesPerSide } from './plate-load.ts'
+import {
+  availablePlates,
+  exerciseBar,
+  firstWeightKg,
+  latestBarWeights,
+  platesPerSide,
+} from './plate-load.ts'
+import { toKg } from './weight-unit.ts'
 
 const KG = availablePlates('kg', 2.5)
 const LB = availablePlates('lb', 5)
@@ -121,6 +128,28 @@ describe('exerciseBar', () => {
     expect(bar('Barbell bench press', 'kg', custom)).toEqual({ weight: 15 })
     expect(bar('Barbell bench press', 'lb', custom)).toEqual({ weight: 45 })
     expect(bar('Smith machine bench press', 'kg', custom)).toEqual({ weight: 0 })
+  })
+})
+
+describe('firstWeightKg', () => {
+  const first = (n: number, unit: 'kg' | 'lb', custom: Parameters<typeof exerciseBar>[3] = NONE) =>
+    firstWeightKg(
+      builtInId(n),
+      { equipment: BUILT_IN_EXERCISES.find(({ id }) => id === builtInId(n))?.equipment ?? 'other' },
+      unit,
+      custom,
+    )
+
+  it("starts at the exercise's empty bar, in its unit", () => {
+    expect(first(1, 'kg')).toBe(20)
+    expect(first(1, 'lb')).toBe(toKg(45, 'lb'))
+    expect(first(1, 'kg', { kg: { [builtInId(1)]: 15 }, lb: {} })).toBe(15)
+  })
+
+  it('has no weight to start at without a known bar', () => {
+    const dumbbell = BUILT_IN_EXERCISES.find(({ equipment }) => equipment === 'dumbbell')
+    expect(firstWeightKg(dumbbell?.id ?? '', { equipment: 'dumbbell' }, 'kg', NONE)).toBe(0)
+    expect(first(67, 'kg')).toBe(0)
   })
 })
 

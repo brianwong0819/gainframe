@@ -34,6 +34,32 @@ test('Today leads to the first set of a beginner plan in five taps', async ({ pa
   expect(taps()).toBe(5)
 })
 
+test('a lift never done before starts at the empty bar, others ask for a weight', async ({
+  page,
+}) => {
+  await page.goto('/workout/templates')
+  await page.getByRole('button', { name: /^新手全身 A\/B/ }).click()
+  await page.getByRole('dialog').getByRole('button', { name: '用这个计划' }).click()
+  await page.getByRole('button', { name: '开始「全身 A」' }).click()
+  const panel = page.locator('.set-panel')
+  await expect(panel.getByRole('button', { name: '完成第 1 组' })).toHaveText('完成 · 20 kg × 6')
+  await expect(panel.getByText('空杆')).toBeVisible()
+
+  await page.getByRole('button', { name: /^坐姿绳索划船 ?第一次做 · 8 次/ }).click()
+  await panel.getByRole('button', { name: '填重量' }).click()
+  await expect(panel.getByLabel('第 1 组重量')).toBeFocused()
+  await page.keyboard.type('35')
+  await page.keyboard.press('Enter')
+  await expect(panel.getByRole('button', { name: '完成第 1 组' })).toHaveText('完成 · 35 kg × 8')
+
+  // A sled or a bar without plates: the second tap takes 0.
+  await page.getByRole('button', { name: /^俯卧腿弯举/ }).click()
+  await panel.getByRole('button', { name: '填重量' }).click()
+  await page.keyboard.press('Enter')
+  await panel.getByRole('button', { name: '完成第 1 组' }).click()
+  await expect(page.getByRole('button', { name: '取消完成第 1 组' })).toBeVisible()
+})
+
 test('the empty workout is still one tap from an empty Today', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: '空白训练' }).click()
@@ -176,3 +202,12 @@ for (const [locale, heading] of [
     })
   })
 }
+
+// ROADMAP M7-95: the Workout tab led with an empty workout there.
+test('the Workout tab of a first day leads to a plan too', async ({ page }) => {
+  await page.goto('/workout')
+  const main = page.getByRole('main')
+  await expect(main.getByRole('button', { name: '开始训练' })).toBeVisible()
+  await main.getByRole('link').first().click()
+  await expect(page).toHaveURL(/\/workout\/templates\/?$/)
+})

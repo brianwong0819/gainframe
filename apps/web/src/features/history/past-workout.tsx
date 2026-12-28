@@ -160,6 +160,7 @@ export function PastWorkout({ state }: { state: WorkoutSummaryDetail }) {
   )
 }
 
+// Narrow enough for three sets and the button that adds one to share a row on an iPhone.
 function SetButton({
   n,
   text,
@@ -177,7 +178,7 @@ function SetButton({
     <Pressable
       onClick={onEdit}
       aria-label={label}
-      className="flex items-center gap-8 rounded-ctl bg-sunk p-12"
+      className="flex items-center gap-8 rounded-ctl bg-sunk px-8 py-12"
     >
       <span className="num text-label text-ink-3">{n}</span>
       <span className="num text-body text-ink">{text}</span>

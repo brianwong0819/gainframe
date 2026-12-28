@@ -20,6 +20,7 @@ import { type MuscleLevels, MuscleMap } from '@/features/exercises/muscle-map'
 import { formatShortDay } from '@/features/history/dates'
 import { ButtonLink } from '@/ui/button'
 import { Pressable } from '@/ui/pressable'
+import { Tag } from '@/ui/tag'
 
 import { type MuscleWeek, useMuscleWeek } from './use-muscle-week'
 
@@ -37,13 +38,13 @@ const zoneClass: Record<MuscleZone, string> = {
   high: 'text-ink-2',
 }
 
-const tagClass: Record<MuscleZone, string> = {
-  none: 'bg-sunk text-ink-3',
-  indirect: 'bg-sunk text-ink-2',
-  low: 'bg-short-wash text-short',
-  effective: 'bg-sunk text-ink-2',
-  target: 'bg-accent-wash text-accent',
-  high: 'bg-sunk text-ink-2',
+const zoneTone: Record<MuscleZone, 'accent' | 'short' | 'plain'> = {
+  none: 'plain',
+  indirect: 'plain',
+  low: 'short',
+  effective: 'plain',
+  target: 'accent',
+  high: 'plain',
 }
 
 /** Each group's fill on the figure, from its sets. */
@@ -171,13 +172,17 @@ function MuscleSectionView({
       />
 
       <div className="flex flex-col rounded-group bg-surface px-16 py-4">
-        <ul aria-label={t('rowsLabel')}>
+        {/* One set of columns for all rows, so every bar starts and ends in line. */}
+        <ul aria-label={t('rowsLabel')} className="grid grid-cols-[auto_1fr_auto_auto] gap-x-12">
           {TRAINED_MUSCLES.map((muscle) => {
             const { sets } = volume[muscle]
             const zone = zoneOf(muscle)
             const on = muscle === selected
             return (
-              <li key={muscle} className="border-b border-line">
+              <li
+                key={muscle}
+                className="col-span-full grid grid-cols-subgrid border-b border-line"
+              >
                 <Pressable
                   aria-pressed={on}
                   aria-label={t('rowLabel', {
@@ -188,7 +193,7 @@ function MuscleSectionView({
                   onClick={() => {
                     setPicked(muscle)
                   }}
-                  className="grid w-full grid-cols-[3fr_6fr_2fr_3fr] items-center gap-8 py-16 text-left"
+                  className="col-span-full grid grid-cols-subgrid items-center py-16 text-left"
                 >
                   <span className={`text-body ${on ? 'font-semibold' : ''}`}>
                     {tMuscle(muscle)}
@@ -244,9 +249,7 @@ function SelectedCard({
     <div aria-live="polite" className="flex flex-col gap-12 rounded-group bg-surface p-16">
       <div className="flex items-center justify-between gap-12">
         <h3 className="text-body font-semibold">{name}</h3>
-        <span className={`rounded-full px-8 text-label ${tagClass[zone]}`}>
-          {t(`zone.${zone}`)}
-        </span>
+        <Tag tone={zoneTone[zone]}>{t(`zone.${zone}`)}</Tag>
       </div>
       <p className="flex items-baseline gap-8">
         <span className="num text-title">{formatSets(volume.sets)}</span>

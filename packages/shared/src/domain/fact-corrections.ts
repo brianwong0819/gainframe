@@ -4,6 +4,7 @@ import type {
   FactCorrectionValue,
 } from '../schemas/fact-correction.ts'
 import type { FactUse, LearnedFact } from './learned-facts.ts'
+import { latestLiveBy } from './live-rows.ts'
 
 // The user's value for each corrected fact, without its `fact` tag.
 export type Corrections = {
@@ -17,10 +18,8 @@ export type Corrections = {
  */
 export function latestCorrections(rows: readonly FactCorrection[]): Corrections {
   const result: Corrections = {}
-  const live = rows
-    .filter((row) => row.deletedAt === null)
-    .toSorted((a, b) => a.updatedAt.localeCompare(b.updatedAt))
-  for (const { correction } of live) {
+  const latest = latestLiveBy(rows, (row) => row.correction.fact)
+  for (const { correction } of latest.values()) {
     switch (correction.fact) {
       case 'trainingDays':
         result.trainingDays = { weekdays: correction.weekdays.toSorted((a, b) => a - b) }

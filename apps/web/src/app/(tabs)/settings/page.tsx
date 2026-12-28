@@ -12,6 +12,7 @@ import { PageHeader } from '@/ui/page-header'
 import { Chevron } from '@/ui/chevron'
 import { Pressable, PressableLink } from '@/ui/pressable'
 import { Group } from '@/ui/group'
+import { Unfold } from '@/ui/unfold'
 
 // The food table's sources, named as each asks to be cited (docs/design/credits.md).
 const SOURCES = [
@@ -25,9 +26,10 @@ const SOURCES = [
 
 const ROW = 'flex items-center justify-between gap-12 py-12 text-left'
 
-type RowKey = 'profile' | 'weightSteps' | 'dataBackup' | 'about' | 'diagnostics'
+type RowKey = 'profile' | 'weightSteps' | 'dataBackup' | 'about' | 'dataSources' | 'diagnostics'
 
-function RowText({ row }: { row: RowKey }) {
+// `open` is for a row that opens in place.
+function RowText({ row, open = false }: { row: RowKey; open?: boolean }) {
   const t = useTranslations('settings')
   return (
     <>
@@ -36,7 +38,7 @@ function RowText({ row }: { row: RowKey }) {
         <span className="text-label text-ink-3">{t(`${row}Hint`)}</span>
       </span>
       <span className="text-ink-3">
-        <Chevron direction="right" />
+        <Chevron direction="right" open={open} />
       </span>
     </>
   )
@@ -55,6 +57,7 @@ export default function SettingsPage() {
   const tToday = useTranslations('today')
   const tLanguage = useTranslations('language')
   const [editingTargets, setEditingTargets] = useState(false)
+  const [sourcesOpen, setSourcesOpen] = useState(false)
   return (
     <main className="flex flex-col gap-20">
       <PageHeader back={{ href: '/', label: tToday('title') }} title={t('title')} />
@@ -78,23 +81,28 @@ export default function SettingsPage() {
         <div className="browser-only border-b border-line">
           <InstallRow quiet />
         </div>
-        <details className="group border-b border-line">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-12 py-16 text-body text-ink [&::-webkit-details-marker]:hidden">
-            {t('dataSources')}
-            <span className="slide text-ink-3 group-open:rotate-90">
-              <Chevron direction="right" />
-            </span>
-          </summary>
-          <ul className="flex flex-col gap-8 pb-16 group-open:animate-reveal text-label text-ink-2">
-            {SOURCES.map(({ key, href }) => (
-              <li key={key}>
-                <a href={href} target="_blank" rel="noopener noreferrer" className="underline">
-                  {t(key)}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </details>
+        <div className="border-b border-line">
+          <Pressable
+            aria-expanded={sourcesOpen}
+            onClick={() => {
+              setSourcesOpen(!sourcesOpen)
+            }}
+            className={`${ROW} w-full`}
+          >
+            <RowText row="dataSources" open={sourcesOpen} />
+          </Pressable>
+          <Unfold open={sourcesOpen}>
+            <ul className="flex flex-col gap-8 pb-16 text-label text-ink-2">
+              {SOURCES.map(({ key, href }) => (
+                <li key={key}>
+                  <a href={href} target="_blank" rel="noopener noreferrer" className="underline">
+                    {t(key)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </Unfold>
+        </div>
         <LinkRow row="diagnostics" href="/settings/diagnostics" />
       </nav>
       <TargetsSheet

@@ -40,9 +40,9 @@ See [ADR-0001](adr/0001-aws-account-model.md). The account was created under the
 
 | Workflow | Trigger | Does |
 |---|---|---|
-| `ci.yml` | PR, push to main | install, lint, typecheck, unit + integration tests (Postgres service), build; `terraform fmt -check` and `validate` for every stack; device layout e2e (two devices on a PR, all six on main, one parallel shard per device, skipped for a docs-only PR); the required `Device layout` check passes only when every shard did. On main a failed device test runs once more: failing twice fails the job, passing the second time lets the deploy go on, and the `Flaky tests` job names the test in a warning and in the open issue "Flaky device tests on main" (M7-19) |
+| `ci.yml` | PR, push to main (on main a running one finishes and the newest commit waits, L-155) | install, lint, typecheck, unit + integration tests (Postgres service), build; `terraform fmt -check` and `validate` for every stack; device layout e2e (two devices on a PR, all six on main, one parallel shard per device, skipped for a docs-only PR); the required `Device layout` check passes only when every shard did. On main a failed device test runs once more: failing twice fails the job, passing the second time lets the deploy go on, and the `Flaky tests` job names the test in a warning and in the open issue "Flaky device tests on main" (M7-19) |
 | `plan.yml` | PR touching `infra/**`, `apps/api/**`, `packages/shared/**` or the lockfile | builds the API bundle, `terraform plan` for dev and prod as `gainframe-ci-plan`, posts both plans as one PR comment (updated on each push; the account ID and Cognito IDs replaced) |
-| `deploy.yml` | CI succeeded on a push to main (`workflow_run`) | build the API bundle → migrate the dev database → `terraform apply` dev as `gainframe-ci-apply` → build the web app with `RELEASE` = the commit SHA and the Cognito origin and client ID from the Terraform outputs → upload the site to S3 → invalidate CloudFront → smoke test; then prod for the same commit, if it is still main's tip: `Check prod changes` plans prod and stops for the owner's approval only on a risky change, `Deploy prod` runs the same steps, and `Roll prod back` redeploys the previous release if it fails ([ADR-0009](adr/0009-automatic-prod-deploy.md)). The steps are one composite action, `.github/actions/deploy`, used by both jobs |
+| `deploy.yml` | CI succeeded on a push to main (`workflow_run`) | build the API bundle → migrate the dev database → `terraform apply` dev as `gainframe-ci-apply` → build the web app with `RELEASE` = the commit SHA and the Cognito origin and client ID from the Terraform outputs → upload the site to S3 → invalidate CloudFront → smoke test; then prod for the same commit, if no newer commit has passed CI by then: `Check prod changes` plans prod and stops for the owner's approval only on a risky change, `Deploy prod` runs the same steps, and `Roll prod back` redeploys the previous release if it fails ([ADR-0009](adr/0009-automatic-prod-deploy.md)). The steps are one composite action, `.github/actions/deploy`, used by both jobs |
 
 Deploy details:
 
@@ -62,6 +62,21 @@ Workflow scripts:
 - Workflow logs are public. Terraform output, plan text and `GITHUB_ENV` values appear in them; only repository secrets are masked. Anything that must stay private is a secret, masked with `::add-mask::`, or not printed.
 
 Actions are pinned to a full commit SHA. Workflow permissions default to `contents: read`; jobs add only what they need (`id-token: write` for OIDC, `pull-requests: write` for plan comments).
+
+## Account limits
+
+An account holds 50 MB of records by default (`syncConfig.accountMbMax`). The owner sees and changes the limit of single accounts in the Neon console: project, branch `production`, SQL Editor. A change counts from the account's next backup; rows refused before it are sent again within a day.
+
+```sql
+-- What each account uses, largest first. No limit_mb means the default.
+select user_id, round(stored_bytes / 1000000.0, 2) as used_mb, limit_mb
+from sync_state order by stored_bytes desc limit 50;
+
+-- Another limit for one account; 0 stops its backup, null returns to the default.
+update sync_state set limit_mb = 100 where user_id = 'PASTE-USER-ID';
+```
+
+`user_id` is the user's `sub` in Cognito (User pools, Users), where the email is. Lowering a limit deletes nothing: the account keeps what it holds and takes no more. Do not edit `server_version` or `stored_bytes`, which sync counts on.
 
 ## Cost watch
 

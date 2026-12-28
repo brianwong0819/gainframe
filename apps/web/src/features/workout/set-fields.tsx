@@ -17,6 +17,7 @@ import {
   type WorkoutSet,
 } from '@gainframe/shared'
 import { useTranslations } from 'next-intl'
+import type { Ref } from 'react'
 
 import { repositories, weightSteps, weightUnits, workoutSession } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
@@ -37,6 +38,8 @@ interface SetFieldsProps {
   repRange?: string | null
   // Shows what to load on each side of the bar: for a set still to do.
   plates?: { settings: BarSettings | undefined }
+  // The weight's text field.
+  weightRef?: Ref<HTMLInputElement>
 }
 
 const loadWeightSteps = () => weightSteps.all()
@@ -126,7 +129,7 @@ function UnitSwitch({
 // The weight is shown and typed in the exercise's unit; tapping the weight
 // label switches it between kg and lb for this exercise, and a weight in
 // pounds shows its kg beneath.
-function WeightRow({ set, n, exerciseId, exercise, unit }: SetFieldsProps) {
+function WeightRow({ set, n, exerciseId, exercise, unit, weightRef }: SetFieldsProps) {
   const t = useTranslations('workout')
   // The user's step for this equipment (Settings, M4-09), else the default.
   const customSteps = useLiveQuery(loadWeightSteps)
@@ -155,6 +158,7 @@ function WeightRow({ set, n, exerciseId, exercise, unit }: SetFieldsProps) {
         editValue={bodyweightOnly ? '' : formatWeight(set.weightKg, unit)}
         inputMode="decimal"
         label={t('weightLabel', { n })}
+        inputRef={weightRef}
         onEnter={(text) => {
           const weightKg = parseWeight(text === '' && bodyweight ? '0' : text, unit)
           if (weightKg !== null) void workoutSession.setWeight(set.id, weightKg)

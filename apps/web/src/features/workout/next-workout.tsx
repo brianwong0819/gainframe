@@ -94,12 +94,13 @@ export function useWorkoutOverview(): WorkoutOverview | undefined {
 
 // The one workout action of the moment: continue the workout in progress,
 // start the plan's next day, or start an empty workout when there is no plan.
-// Once today's workout is done, a further one is offered with a quiet button.
+// Once today's workout is done, a further one is offered with a quiet button, and
+// so is an empty workout under the plans on a first day (M7-95).
 export function NextWorkout({ overview }: { overview: WorkoutOverview }) {
   const t = useTranslations('workout')
   const { active, upNext, history, doneToday, custom, lighter, start } = overview
   if (active) return <ContinueCard state={active} custom={custom} />
-  const quiet = doneToday !== null
+  const quiet = doneToday !== null || (upNext === null && history.length === 0)
   if (upNext) {
     const last = lastOfPlanDay(history, upNext.day.id)
     return (

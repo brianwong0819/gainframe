@@ -6,9 +6,8 @@ import { useSyncExternalStore } from 'react'
 import { workoutSession } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 import { useBackup } from '@/features/account/use-backup'
+import { appUpdate } from '@/pwa/update'
 import { Button } from '@/ui/button'
-
-import { appUpdate } from './update'
 
 const notWaiting = () => false
 const loadInWorkout = async () => (await workoutSession.findActive()) !== undefined

@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-155 · 2026-12-28 · ci · Frequent merges stopped every deploy
+- **What happened:** pull requests were merged every few minutes for more than an hour (16 commits from 16:30 to 17:41 UTC), and none of them reached prod. Each merge cancelled the CI run of the commit before it.
+- **Root cause:** a run on main takes about 15 minutes and was cancelled by the next push, as on a pull request. The deploy also skipped a commit that was no longer main's tip (L-022), so a run that finished would not have deployed either.
+- **Fix:** PR `m7/57-finish-main-runs`: on main a running CI finishes and the newest commit waits. A commit deploys unless a newer one has passed CI.
+- **Prevention:** both rules are in the workflows.
+- **Status:** guarded
+
 ### L-154 · 2026-12-28 · ai · A reason in the prompt came back with its meaning reversed
 - **What happened:** the eval of weekly prompt v3 passed 34 of 36. One failure called back volume low in English without its sets, one wrote 训练增至 4 次训练, and a run that passed told a user whose waist grew fast that this is "close to what training alone would give"; the facts said "without training". It was found by reading the report.
 - **Root cause:** the prompt gave the model the rule's reasoning ("about as much as it does without training"), which the text does not need and a small model can turn round. The new rule "name the lowest group" pointed at biceps, while the eval week is about the back.

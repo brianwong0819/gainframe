@@ -14,6 +14,8 @@ test('setting the daily targets turns the day card into protein to go', async ({
   const sheet = page.getByRole('dialog', { name: '每日目标' })
   await sheet.getByRole('button', { name: '提高蛋白质目标' }).click()
   await expect(sheet.getByRole('textbox', { name: '蛋白质目标（克）' })).toHaveValue('145')
+  // The button stays after a change, so the steppers keep their place (M7-92).
+  await expect(sheet.getByRole('button', { name: '用这个目标' })).toBeVisible()
   await sheet.getByRole('button', { name: '关闭' }).click()
   await expect(sheet).toBeHidden()
 
@@ -25,6 +27,23 @@ test('setting the daily targets turns the day card into protein to go', async ({
   // The target is stored: it survives a reload.
   await page.reload()
   await expect(page.getByRole('button', { name: '修改每日目标' })).toContainText('0 / 145 g')
+})
+
+// ROADMAP M7-93: the button for a new food was elsewhere and its form empty.
+test('a search that finds nothing starts a new food of that name', async ({ page }) => {
+  await page.goto('/food/add')
+  await page.getByRole('searchbox', { name: '搜索食物' }).fill('妈妈的卤肉')
+  await page.getByRole('button', { name: '新建“妈妈的卤肉”' }).click()
+  const sheet = page.getByRole('dialog', { name: '新建食物' })
+  await expect(sheet.getByLabel('名称')).toHaveValue('妈妈的卤肉')
+  await sheet.getByLabel('每份克数').fill('100')
+  await sheet.getByLabel('蛋白质 g').fill('20')
+  await sheet.getByLabel('热量 kcal').fill('250')
+  await sheet.getByRole('button', { name: '加入这餐' }).click()
+  await expect(sheet).toBeHidden()
+  await expect(page.getByRole('button', { name: '减一份妈妈的卤肉' })).toBeVisible()
+  await page.getByRole('button', { name: '新建食物' }).click()
+  await expect(sheet.getByLabel('名称')).toHaveValue('')
 })
 
 test('a meal typed from a label is logged, and its food is then one tap away', async ({ page }) => {
@@ -423,12 +442,10 @@ test('Today suggests habit foods for the protein gap and logs one in one tap', a
   await page.getByRole('dialog', { name: '每日目标' }).getByRole('button', { name: '关闭' }).click()
   await expect(page.getByText('用你常吃的补上')).toBeHidden()
 
-  // Any change stores the targets: 140 g with nothing eaten today.
+  // One tap takes the shown targets as they are (M7-92): 140 g, nothing eaten today.
   await page.getByRole('button', { name: '设定每日目标' }).click()
   const targets = page.getByRole('dialog', { name: '每日目标' })
-  await targets.getByRole('button', { name: '提高蛋白质目标' }).click()
-  await targets.getByRole('button', { name: '降低蛋白质目标' }).click()
-  await targets.getByRole('button', { name: '关闭' }).click()
+  await targets.getByRole('button', { name: '用这个目标' }).click()
   // The closing sheet also shows 140 until it has left.
   await expect(targets).toBeHidden()
   await expect(page.getByText('用你常吃的补上')).toBeVisible()
@@ -689,7 +706,7 @@ test('a food the photo missed is added to its estimate and logged with it', asyn
   // A food in no list is typed from its label.
   await add.click()
   await sheet.getByRole('searchbox', { name: '搜索食物' }).fill('zzz')
-  await sheet.getByRole('button', { name: '新建食物' }).click()
+  await sheet.getByRole('button', { name: '新建“zzz”' }).click()
   const form = page.getByRole('dialog', { name: '新建食物' })
   await form.getByRole('textbox', { name: '名称' }).fill('妈妈的汤')
   await form.getByRole('textbox', { name: '每份克数' }).fill('200')

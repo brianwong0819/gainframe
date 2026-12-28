@@ -2,6 +2,7 @@ import { domainConfig } from '../config.ts'
 import type { Equipment } from '../schemas/exercise.ts'
 import type { WeightStep } from '../schemas/weight-step.ts'
 import type { WeightUnit } from '../schemas/workout.ts'
+import { latestLiveBy } from './live-rows.ts'
 
 // The user's own steps, by unit and equipment; a missing entry uses the default.
 export type CustomWeightSteps = Record<WeightUnit, Partial<Record<Equipment, number>>>
@@ -10,17 +11,9 @@ export const NO_CUSTOM_STEPS: CustomWeightSteps = { kg: {}, lb: {} }
 
 type StepRow = Pick<WeightStep, 'equipment' | 'weightUnit' | 'step' | 'updatedAt' | 'deletedAt'>
 
-// The step that applies to each equipment and unit: the most recently updated
-// live row. Two devices that set a step before their first sync can each
-// create a row for the same pair; the latest change wins, as for any row.
+// The step that applies to each equipment and unit: the live row changed last.
 export function latestWeightSteps(rows: readonly StepRow[]): CustomWeightSteps {
-  const latest = new Map<string, StepRow>()
-  for (const row of rows) {
-    if (row.deletedAt !== null) continue
-    const key = `${row.weightUnit}:${row.equipment}`
-    const other = latest.get(key)
-    if (other === undefined || row.updatedAt > other.updatedAt) latest.set(key, row)
-  }
+  const latest = latestLiveBy(rows, (row) => `${row.weightUnit}:${row.equipment}`)
   const steps: CustomWeightSteps = { kg: {}, lb: {} }
   for (const row of latest.values()) steps[row.weightUnit][row.equipment] = row.step
   return steps

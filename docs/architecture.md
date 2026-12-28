@@ -31,7 +31,8 @@ Region: `ap-southeast-1` for everything. Environments: `dev` and `prod`, both de
 apps/
   web/                Next.js (output: 'export'), React, Tailwind, Motion, Dexie, Serwist, next-intl, visx
     src/app/          routes (client components; static only)
-    src/features/     one folder per feature: workout/, plans/, food/, progress/, journey/, known/, coach/, settings/ and others
+    src/features/     one folder per feature: workout/, plans/, food/, progress/, journey/, known/, coach/, settings/ and others;
+                      the folders below never import from it (ESLint)
     src/db/           Dexie schema + repositories (the only code that touches IndexedDB)
     src/auth/         sign-in with Cognito: PKCE, the redirect flow, token refresh and the session's shape (ADR-0007)
     src/api/          the API client: token and body-hash headers, refresh on demand, failures recorded for Diagnostics (ADR-0002)
@@ -74,7 +75,7 @@ Dependency direction: `web` → `shared`, `api` → `shared`. `shared` depends o
 
 ## Data model
 
-All synced tables: `id uuid` (client-generated UUIDv7), `user_id`, `created_at`, `updated_at`, `deleted_at`; on the server also `server_version`, and the server-only `sync_state` table holds each user's last `server_version` (`apps/api/src/db/schema.ts`); the server-only `deleted_users` table keeps the `sub` of each deleted account, so a push from a token issued before the deletion is refused. Units: kg, g, kcal (a weight shown in pounds is converted when typed and when shown). `weekly_summaries` and `plateau_analyses` (M5-05) are written by the server and only pulled; `push_subscriptions`, `rest_alarms`, `ai_usage` and `client_error_counts` are not synced.
+All synced tables: `id uuid` (client-generated UUIDv7), `user_id`, `created_at`, `updated_at`, `deleted_at`; on the server also `server_version`, and the server-only `sync_state` table holds each user's last `server_version` and the size of the user's synced rows (`apps/api/src/db/schema.ts`); the server-only `deleted_users` table keeps the `sub` of each deleted account, so a push from a token issued before the deletion is refused. Units: kg, g, kcal (a weight shown in pounds is converted when typed and when shown). `weekly_summaries` and `plateau_analyses` (M5-05) are written by the server and only pulled; `push_subscriptions`, `rest_alarms`, `ai_usage` and `client_error_counts` are not synced.
 
 | Table | Key fields |
 |---|---|
@@ -110,6 +111,7 @@ Device-only Dexie tables, never synced or exported: `outbox`, `refusedRows` (row
 
 - Local first: every write goes to Dexie and an outbox row in one transaction.
 - Push: batches of outbox rows; server upserts by `id`; **last writer wins on `updated_at`** (row level; equal or older is ignored, too far in the future is rejected); a `deleted_at` is just another update. `user_id` comes from the JWT, never the payload.
+- An account holds up to `syncConfig.accountMbMax` (50 MB; the sample log takes 1.2 MB a year), or the limit the owner set for it in `sync_state.limit_mb` ([infra.md](infra.md), "Account limits"). A push counts the size of the rows it writes under the user's lock; once the account is full, further changes are answered `account_full` and stay on the device, which says so on Today (M2-15). Replays, pulls and account deletion work as before.
 - Pull: by a per-user `server_version` counter assigned under a per-user lock, not by any clock.
 - Idempotent: re-sending the same batch is harmless.
 - One user, few devices — no CRDTs, no merge UI.

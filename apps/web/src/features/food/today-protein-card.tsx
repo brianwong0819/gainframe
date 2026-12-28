@@ -132,9 +132,9 @@ export function TodayProteinCard({
                     onClick={() => {
                       void logPortion(food)
                     }}
-                    className="shrink-0 p-4"
+                    className="-mr-4 shrink-0 p-4"
                   >
-                    <span className="flex size-40 items-center justify-center rounded-full bg-accent text-accent-ink">
+                    <span className="flex size-40 items-center justify-center rounded-full bg-sunk text-ink">
                       <svg
                         viewBox="0 0 24 24"
                         aria-hidden

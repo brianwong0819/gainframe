@@ -23,26 +23,40 @@ export function createSlotWrites(
   prefill: SessionPrefill,
 ) {
   const { getWorkout, getSlot, liveSlots, slotSets } = rows
-  const { prefillTables, createSet } = prefill
+  const { prefillTables, createSet, setsToAdd } = prefill
+
+  // Appends an exercise to the workout with its first set, prefilled.
+  async function addExercise(workoutId: string, exerciseId: string): Promise<WorkoutExercise> {
+    return db.transaction('rw', prefillTables, async () => {
+      const workout = await getWorkout(workoutId)
+      const slots = await db.workoutExercises.where('workoutId').equals(workoutId).toArray()
+      const slot = await repos.workoutExercises.create({
+        workoutId,
+        exerciseId,
+        position: nextPosition(slots),
+        supersetGroup: null,
+        note: null,
+        repsMin: null,
+        repsMax: null,
+        restS: null,
+        planNote: null,
+      })
+      await createSet(slot, workout)
+      return slot
+    })
+  }
 
   return {
-    // Appends an exercise to the workout with its first set, prefilled.
-    async addExercise(workoutId: string, exerciseId: string): Promise<WorkoutExercise> {
+    addExercise,
+
+    // Appends an exercise with all its sets to do (`setsToAdd`), so that the rest
+    // starts after the first one as on a plan day.
+    async addExerciseToDo(workoutId: string, exerciseId: string): Promise<WorkoutExercise> {
       return db.transaction('rw', prefillTables, async () => {
+        const slot = await addExercise(workoutId, exerciseId)
         const workout = await getWorkout(workoutId)
-        const slots = await db.workoutExercises.where('workoutId').equals(workoutId).toArray()
-        const slot = await repos.workoutExercises.create({
-          workoutId,
-          exerciseId,
-          position: nextPosition(slots),
-          supersetGroup: null,
-          note: null,
-          repsMin: null,
-          repsMax: null,
-          restS: null,
-          planNote: null,
-        })
-        await createSet(slot, workout)
+        const sets = await setsToAdd(slot, workout)
+        for (let n = 1; n < sets; n += 1) await createSet(slot, workout)
         return slot
       })
     },

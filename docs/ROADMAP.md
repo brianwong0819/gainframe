@@ -46,6 +46,13 @@ Done when: a full week of training is logged only in Gainframe, at ≤ 5 seconds
 
 Finished tasks (14): [archive/roadmap.md](archive/roadmap.md).
 
+- [x] **M2-15 A size for each account** (review, 2026-12-29; inserted into the review bw asked for on 2026-12-28): the database is shared by every account, so each one gets a fixed share that a normal log does not reach in many years. A full account keeps its records on the phone and the user is told what to do.
+  Verify: integration tests compare the counted size with the size of the rows through edits, deletes and replays, and show that a full account takes no change while another account does; an e2e test reaches the export from the card on Today; screenshots at 390×844, light and dark.
+  Built 2026-12-29 in PR `m2/15-account-allowance`: 50 MB (`syncConfig.accountMbMax`), counted in `sync_state.stored_bytes`; migration 0029 counts what each account already holds.
+- [x] **M2-16 A limit the owner can change for one account** (bw, 2026-12-29: "can this be more controllable?"): the limit is a constant in the code, so changing it for one account takes a release.
+  Verify: an integration test raises, lowers and removes the limit of one account; 👤 the statements in "Account limits" ([infra.md](infra.md)) run in Neon's SQL editor.
+  Built 2026-12-29 in PR `m2/16-account-limit`: `sync_state.limit_mb`, set by hand in Neon's SQL editor.
+
 ## M3 Food logging + AI vision (weeks 8–10)
 
 Finished tasks (11): [archive/roadmap.md](archive/roadmap.md).
@@ -185,17 +192,37 @@ Verify (all of M7): someone new to the project understands it and tries it succe
   Take care: a visitor should not download both languages' clips in full (`preload="metadata"`); a clip that changes must start by itself if it is on screen, and wait on its poster under Reduce Motion; the film is one version for both languages and stays.
   Verify: e2e in both languages and both colour schemes: `currentSrc` of each clip names the page's language, also after the language is switched, and fails on the build before; the clips and GIFs looked at once each.
   Built 2026-12-28 in PR `m7/47-english-clips`. A language change gives each clip a new `<video>` element. The clips and GIFs are recorded again; `demo-clips.ts` now fixes the fun fact it records, so light and dark show the same card.
-- **Architecture review of 2026-12-28** (bw asked for a review of the whole code; design, motion, layout and usability are reviewed beside it, with ids from M7-60). The code is in good order: 0.5% of its lines are duplicated, 2,418 unit tests pass in 20 s, and no import cycle exists outside the device database. Five tasks are worth doing. None changes what the user sees, and none changes what a model reads (M6-07 and M5-10 wait for their eval run).
+- [x] **M7-90 A first set with a real weight** (usability walk, 2026-12-28): the first time an exercise was done, every set was prefilled with 0 kg, and one tap logged it. A beginner's whole first workout could be stored as 0 kg, under a row that said "lighter than the empty bar". A barbell exercise now starts at its empty bar; one with dumbbells, a machine, a cable or a kettlebell asks for the weight once.
+  Verify: from an empty device, the squat of the beginner plan offers 20 kg; the cable row opens the keypad; the first weight carries to the later sets.
+- [x] **M7-91 An exercise added to a workout brings its sets** (usability walk, 2026-12-28): an exercise added in a workout has one set. After it the panel offers to finish the workout, no rest starts, and each further set takes a tap on "Add set" first, so a workout without a plan never shows the rest timer. Add as many sets as last time, or as many as a plan item starts with.
+  Verify: an empty workout with one exercise shows the rest after its first set; sets not ticked count nowhere.
+- [x] **M7-92 Accept the suggested daily target** (usability walk, 2026-12-28): the target sheet opens on 140 g and 2,800 kcal, but stores them only after a change. Someone who agrees closes the sheet and has no target. Offer a button that takes the shown figures while none are stored.
+  Verify: on an empty device, open the sheet, tap the button; Today counts down from the target.
+- [x] **M7-93 A food the search does not find** (usability walk, 2026-12-28): the add-food page says that one can be created, but the button is elsewhere and the form is empty. Offer "New “…”" under the message, as the exercise picker does, with the name filled in.
+  Verify: search a word nothing matches, tap, and only the figures are left to type.
+- [x] **M7-94 Several exercises into a plan day** (usability walk, 2026-12-28): each exercise takes three taps and reopens the list at the top, so a day of five takes fifteen. Let a row of the list be added in one tap and keep the list open.
+  Verify: a day of five exercises takes one tap to open the list and one for each exercise.
+- [x] **M7-95 Small faults of the first day** (usability walk, 2026-12-28), one PR: the Workout tab of a device without a plan leads with the empty workout, while Today leads with choosing a plan; "Data sources" is the only row of Settings without a line that explains it; and a closed exercise never done before reads "0 × 8".
+  Verify: both tabs of an empty device lead to the plan templates first.
+- **Architecture review of 2026-12-28** (bw asked for a review of the whole code; design, motion, layout and usability are reviewed beside it, with ids from M7-60). The code is in good order: 0.5% of its lines are duplicated, 2,418 unit tests pass in 20 s, and no import cycle exists outside the device database. Six tasks are worth doing. None changes what the user sees, and none changes what a model reads (M6-07 and M5-10 wait for their eval run).
 - [x] **M7-50 Backup and download in time that grows with the log**: a first backup re-read the whole outbox for every batch of 200, row by row, and a download read and wrote one row at a time.
   Verify: a queue of 12,000 rows in Chromium before and after; a test that one batch reads only the start of a long queue.
   Built 2026-12-28 in PR `m7/50-long-queue`. Device time without the network for 12,000 rows: backup 28.9 s to 5.4 s, download 6.9 s to 1.3 s.
-- [ ] **M7-51 One place for each rule of the device database**: "the most recently updated live row wins" is written in nine places in three ways; the list of synced tables is repeated in the export, the import and the dev page (which misses nine tables); `schema.ts` holds the table definitions and all upgrade steps, with two import cycles.
+- [x] **M7-51 One place for each rule of the device database**: "the most recently updated live row wins" is written in nine places in three ways; the list of synced tables is repeated in the export, the import and the dev page (which misses nine tables).
   Verify: the existing tests of `src/db` and the shared rules pass unchanged; a new table missing from the export or the import fails a test or the type check.
+  Built 2026-12-28 in PR `m7/51-data-rules`: `latestLive`, `latestLiveBy` and `isLive` in `packages/shared/src/domain/live-rows.ts`.
+- [x] **M7-55 Upgrade steps of the device database apart from its tables**: `schema.ts` holds the table definitions and all upgrade steps, with two import cycles.
+  Verify: the upgrade tests pass unchanged.
+  Built 2026-12-28 in PR `m7/55-upgrade-steps`.
 - [x] **M7-52 One gate and one failure answer for AI routes**: the photo, text and lookup routes each repeat the check of the `ai` group and the mapping of a failed call to a response.
   Verify: the integration tests of the three routes and the coach pass unchanged.
   Built 2026-12-28 in PR `m7/52-ai-routes`: `requireAi` and `aiFailure` in `routes/ai-responses.ts`, `signedInUser` in `context.ts`. `routes/sync.ts` keeps its own copy of the last one until M5-10, which changes that file, is merged.
-- [ ] **M7-53 Layers of the web app, guarded by lint**: `sync` and `pwa` import from `features`, and helpers used by six or more features (dates, exercise names) live inside one of them.
+- [x] **M7-53 Layers of the web app, guarded by lint**: `sync` and `pwa` each import from `features`.
   Verify: a lint rule fails when `db`, `sync`, `ui`, `api`, `auth` or `i18n` imports from `features`.
+  Built 2026-12-28 in PR `m7/53-layers`. Helpers that many features share (`history/dates.ts`, `exercises/library.ts`) stay where they are: moving them edits about 80 files and changes only the path.
+- [x] **M7-57 Deploys that frequent merges do not stop**: a merge cancels the CI run of the commit before it, and a commit that is no longer main's tip does not deploy, so nothing reaches prod while merges come closer together than a run (15 minutes).
+  Verify: the order check answers "identical", "behind" and "ahead" for the newest passed commit, a newer one and an older one; the first two merges after this one both deploy, or the second waits for the first.
+  Built 2026-12-28 in PR `m7/57-finish-main-runs`.
 - [ ] **M7-54 Shared cards of the exercise pages, and food lists apart from their screen**: `exercise-progress.tsx` and `timed-progress.tsx` repeat about 100 lines, and `manual-entry.tsx` works out its lists between its markup. After the layout changes to these files are merged.
   Verify: the e2e specs of the three pages pass unchanged; unit tests for the food lists.
 - [x] **M7-49 Second security review** (review, 2026-12-28; inserted while M6-07 and M5-10 wait for their eval run): read the code added since the review of M7-06 for faults in access, input handling, jobs, sign-in, workflows and IAM, without scanning a live site. Fix what is confirmed, each with a test that fails before the fix. The Strix scan of M7-06 stays open.
@@ -204,10 +231,12 @@ Verify (all of M7): someone new to the project understands it and tries it succe
 - [x] **M7-80 Two-column pages at their full width again** (layout review 5, 2026-12-28): on a laptop Today, Progress and Food are 640 px wide instead of 1040, so each column is narrower than a phone and its lines wrap.
   Verify: `e2e/wide-layout.spec.ts` checks the width of every page at 1440 px and fails on the build before.
   Built 2026-12-28 in PR `m7/80-wide-pages`. The page itself says that it is wide (L-153).
-- [ ] **M7-81 Lines break in sensible places** (layout review 5): a figure is parted from its unit ("+4.2 / kg"), a line starts with a separator, a paragraph ends in a single character, the "+" after three sets of a past workout stands alone in a second row, and in English the strength rows of "Since day one" break in different places.
+- [x] **M7-81 Lines break in sensible places** (layout review 5): a figure is parted from its unit ("+4.2 / kg"), a line starts with a separator, a paragraph ends in a single character, the "+" after three sets of a past workout stands alone in a second row, and in English the strength rows of "Since day one" break in different places.
   Verify: e2e at 360 px in English and 390 px in Chinese; screenshots of the pages before and after.
-- [ ] **M7-82 Edges and headings line up** (layout review 5): the title of a sheet stands 8 px above the middle of its close button, round buttons end 4 px before the card's edge, the heads of the set table are not over their figures, and in English the bars of the volume list start in different places.
+  Built 2026-12-28 in PR `m7/81-line-breaks` ("Line breaks" under "Page layout" in [design-system.md](design-system.md)). The meal choice on the add-food page uses segments like the others, since its fourth chip stood alone in a second row. Not applied to the whole catalogue: 28 tests match its messages with plain spaces.
+- [x] **M7-82 Edges and headings line up** (layout review 5): the title of a sheet stands 8 px above the middle of its close button, round buttons end 4 px before the card's edge, the heads of the set table are not over their figures, and in English the bars of the volume list start in different places.
   Verify: `e2e/page-layout.spec.ts` measures the right edge and the sheet's header.
+  Built 2026-12-28 in PR `m7/82-line-up` ("Edges" under "Page layout" in [design-system.md](design-system.md)). The same spec checks the columns of the volume list and of the set table in English at 360 px.
 - [ ] **M7-83 Order and gaps** (layout review 5): the sheet of a plan exercise opens with three rows of buttons before the sets and reps, empty pages stand sometimes in a card and sometimes on the ground, and stacked buttons have three different gaps.
   Verify: `e2e/page-layout.spec.ts` and `e2e/plans.spec.ts`; screenshots before and after.
 - [x] **M7-48 Small faults in English and in the library** (review, 2026-12-28), one PR:
@@ -217,6 +246,18 @@ Verify (all of M7): someone new to the project understands it and tries it succe
   - The exercise library forgets its search and filters when an exercise's progress page is opened from it: search "卧推", open a press, go back, and all 172 exercises are listed (STATUS follow-up). Keep them in the history entry, beside the place (M7-45); a tap that opens the library anew starts empty.
   Verify: e2e for each of the four, failing on the build before; screenshots at 390×844, light and dark, and in English at 360 px.
   Built 2026-12-28. A name takes up to two lines; at 360 px the longest sample name needs a third and is cut there. A save button narrower than 15rem leaves out the item count in English. `english.spec.ts` now counts the lines a clamped name shows, not those it hides.
+- [x] **M7-60 Large figures without the terminal look** (visual review, 2026-12-28): the number font's slashed zero and its full-width point and colon make "64 . 1" and "2 , 5 0 6" read like code, and the units beside the largest figures are heavier than the figures ("第 56 天", "116 g").
+  Verify: screenshots of Today, Food, the weight page and "Since day one" in both schemes; digits keep one width, so a rolling number does not move.
+  Built 2026-12-28 in PR `m7/60-hero-figures`.
+- [x] **M7-61 One accent action, one tag** (visual review, 2026-12-28): Today shows up to four solid `--accent` buttons at once (three quick-add plus buttons beside "Start"), and tags are written out by hand in ten places, some solid, some tinted. The plus buttons take the `--sunk` look they have on the add-food page, and every tag is one component, tinted, never solid. The muscle groups on a history card become plain text, so the record tag is the only tag there.
+  Verify: lint or a test fails on a tag written out by hand; screenshots in both schemes.
+  Built 2026-12-28 in PR `m7/61-one-tag`.
+- [x] **M7-62 Lighter neutral marks in charts** (visual review, 2026-12-28): `--ink-3` was darkened for text contrast (M7-06), and the neutral bars and dots of the charts, which use it, became the heaviest thing on their pages. Give marks a token of their own at 3:1 (WCAG 1.4.11). The ring of an empty check, nearly invisible on the current set's row in dark mode, takes it too, and the "last time" line of the next workout loses its box, which read as a hole in dark mode. The muscle map's dark greys are lifted too: its head, hands and feet could not be seen.
+  Verify: the contrast test holds the token to 3:1 on a group in both schemes; screenshots of the volume, protein and weight pages.
+  Built 2026-12-28 in PR `m7/62-lighter-marks`.
+- [x] **M7-63 Suggestions quieter than the day's figures** (visual review, 2026-12-28): the sentence of a suggestion card on Today ("杠铃卧推 4 周没涨") is as large as the headings of a page and louder than the weight below it. It takes the semibold body text of every other card.
+  Verify: Today in both schemes with a stalled lift and with a low muscle, before and after.
+  Built 2026-12-28 in PR `m7/63-quiet-suggestions`.
 - [x] **M7-45 Back to where you were** (review, 2026-12-28; seen in M7-41): going back to Progress or Today opens it at the top. Measured in Chromium at 390×844 on the sample: Progress left at 1,145 of 1,989 px and Today at 580 of 1,424 px both return at 0, by the back link and by the browser's back. Progress links to seven pages, most of them below the first screen, so comparing two lifts means scrolling down again after each. History alone keeps its place (M1-20, `features/history/place.ts`).
   Keep the place in the history entry for every page that is longer than the screen and links onward, with one shared mechanism that History uses too. Only going back restores it: a tap on the tab bar, a link forward and a new day open at the top, as now.
   Take care: the cards arrive after their reads (`SettleGate`), so the page has its height only then, and the top must never flash before the jump (M1-20 leaves the list blank until then); the page held in front on the way back to a tab (`PageBelow`, M7-41); a folded list that was open, such as "全部练过的动作", is closed again on return, so either keep it open or aim at the row that was tapped; content that changed meanwhile, as after a weigh-in; the iPhone's swipe back, where WebKit shows its own picture of the page first; `/food#<date>` keeps its day.
@@ -260,6 +301,18 @@ Verify (all of M7): someone new to the project understands it and tries it succe
 - [x] **M7-40 How to add the app to the home screen** (bw, 2026-12-27): a first-time visitor learns how to put the app on an iPhone or Android home screen, that it is made for phones, and why it is not in a store, without making any page long or ugly.
   Verify: `e2e/install.spec.ts` gets the right steps for each browser from its user agent, installs with one tap from Android's own offer, and finds no way in from the installed app; a picture of each at 390×844, light and dark.
   Built 2026-12-27 in PR `m7/40-add-to-home-screen`. One sheet, opened from the welcome card, `/about` and Settings ("Adding the app to the home screen" in [design/device.md](design/device.md)).
+- [x] **M7-73 The last jumps of the motion review** (bw's review of the motion, 2026-12-28): the line that judges a day's protein pushed the page down by 29 px in one frame, and warm-ups added from a later set showed the first set for a frame.
+  Verify: `e2e/unfold.spec.ts` sees the meals glide when a day falls short, and `e2e/steps-in-place.spec.ts` reads the panel's title on every frame.
+  Built 2026-12-28 in PR `m7/71-steady-changes`: the line is in `<Unfold>`, and the panel turns to a set just stored once the workout on the screen holds it.
+- [x] **M7-72 A chart changes in place** (bw's review of the motion, 2026-12-28): picking another range or measure on the weight, strength, cardio and volume pages took the chart away at once and faded the next one in from nothing.
+  Verify: `e2e/motion.spec.ts` adds up the charts' opacity on every frame of a change of range.
+  Built 2026-12-28 in PR `m7/71-steady-changes`: the new chart fades in over the old one (`<CrossFade>` in `src/ui`), and the card stays, so its number rolls to the new value.
+- [x] **M7-71 Numbers and links answer cleanly** (bw's review of the motion, 2026-12-28): 47.5 to 50 read 47 for 60 ms, and 102 to 64 read 02, because the places a number loses left at once; the weight, volume and protein cards, the weight row on Today and the back link gave no answer to a press.
+  Verify: `e2e/motion.spec.ts` sees the digits glide when decimals go; lint refuses a plain `<Link>`.
+  Built 2026-12-28 in PR `m7/71-steady-changes`: `RollingNumber` closes the width of a place that goes, and the links are `<PressableLink>`.
+- [x] **M7-70 What opens, arrives or leaves does it smoothly** (bw's review of the motion, 2026-12-28; about 170 steps filmed frame by frame): logging or deleting a meal moved the rows below by 83 px in one frame, a set by 48 px, a fact on "What it knows about you" by up to 131 px, and the protein bar jumped while the energy bar under it slid. A second message pushed the first one down as it left.
+  Verify: `e2e/unfold.spec.ts` finds the row below in more than two places on the way, and in two with Reduce Motion.
+  Built 2026-12-28 in PR `m7/70-unfold`: `<Unfold>` and `<UnfoldRow>` (`src/ui/unfold.tsx`) for the meals of a day, the meal offer, the sets of an exercise, a plan's exercises, the facts, the weigh-ins, "How this is compared", the plan's muscle table, the automatic weight setting, the data sources and the install guide.
 - [x] **M7-39 Faults from bw's check walk** (2026-12-27): switching airplane mode on and off left "Load failed" in Diagnostics, and two lines of `docs/checks.md` were out of date.
   Verify: unit tests show that a request lost while the device reports being online counts as offline and records nothing.
   Built 2026-12-27: the API client, the token refresh and the coach's stream raise `ConnectionError` for a `fetch` or body read that the network lost; backup, the coach and the estimates show it as offline, and `reportError` leaves it out. The same PR removes the passed Neon check, renames GitHub's security settings page in `docs/checks.md` and ticks M6-01 and M6-05.

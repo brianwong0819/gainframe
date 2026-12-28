@@ -4,11 +4,13 @@ import {
   type CustomBarWeights,
   type CustomWeightSteps,
   defaultRepRange,
+  domainConfig,
   easeBack,
   type Equipment,
   type Exercise,
   exerciseBar,
   exerciseLogType,
+  firstWeightKg,
   inLighterWeek,
   lighterSets,
   type LighterWeek,
@@ -21,6 +23,7 @@ import {
   type ProgressionChoice,
   progressionFor,
   type RepRange,
+  setsTakingWeight,
   warmUpOffer,
   type WarmUpSlot,
   type WarmUpValues,
@@ -170,8 +173,28 @@ export function createSessionPrefill(db: GainframeDb, repos: Repositories, rows:
     })
   }
 
-  async function exerciseFacts(exerciseId: string) {
-    return factsOf(builtIns.get(exerciseId) ?? (await db.exercises.get(exerciseId)))
+  const exerciseOf = async (exerciseId: string) =>
+    builtIns.get(exerciseId) ?? (await db.exercises.get(exerciseId))
+
+  const exerciseFacts = async (exerciseId: string) => factsOf(await exerciseOf(exerciseId))
+
+  // The later sets of a slot that take the weight of one just completed
+  // (`setsTakingWeight`). On a bar they started at its weight, which may also be
+  // last time's, so an exercise done in an earlier workout has none.
+  async function setsTaking(done: WorkoutSet, slotSets: readonly WorkoutSet[]) {
+    const exercise = await exerciseOf(done.exerciseId)
+    if (exercise === undefined) return setsTakingWeight(done, slotSets)
+    const { units, bars } = await readSettings()
+    const unit = units.get(done.exerciseId) ?? 'kg'
+    const firstKg = firstWeightKg(done.exerciseId, exercise, unit, bars)
+    const taking = setsTakingWeight(done, slotSets, firstKg)
+    if (firstKg === domainConfig.firstSet.weightKg || taking.length === 0) return taking
+    const before = await db.workoutSets
+      .where('exerciseId')
+      .equals(done.exerciseId)
+      .filter((set) => live(set) && set.completedAt !== null && set.workoutId !== done.workoutId)
+      .first()
+    return before === undefined ? taking : []
   }
 
   // The warm-up sets to offer for each of the workout's slots, given in order.
@@ -201,7 +224,8 @@ export function createSessionPrefill(db: GainframeDb, repos: Repositories, rows:
   // enough workouts in a row, or with more reps for a bodyweight exercise;
   // lighter after a break (`easeBack`);
   // otherwise last time's weight and reps, so the user repeats or beats them.
-  // An exercise never done before starts at the low end of its plan's range.
+  // An exercise never done before starts at the low end of its plan's range, a
+  // barbell exercise with the empty bar (`firstWeightKg`).
   // A timed or cardio set starts from `nextTimedValues` instead.
   // A set added to a finished workout (M1-34) says what was done, not what to
   // aim for: it repeats the last one logged there, else starts from last time
@@ -217,7 +241,8 @@ export function createSessionPrefill(db: GainframeDb, repos: Repositories, rows:
       .toSorted((a, b) => a.position - b.position)
     const histories = await readHistories(db, workout, [slot.exerciseId])
     const history = histories.of(slot.exerciseId, turnToday(slot, rows.slots, rows.sets))
-    const { logType } = await exerciseFacts(slot.exerciseId)
+    const exercise = await exerciseOf(slot.exerciseId)
+    const { logType } = factsOf(exercise)
     const slotFields = {
       workoutExerciseId: slot.id,
       workoutId: slot.workoutId,
@@ -248,16 +273,20 @@ export function createSessionPrefill(db: GainframeDb, repos: Repositories, rows:
         ),
       }
     }
+    const settings = await readSettings()
     const progression =
-      workout.endedAt === null
-        ? slotProgression(slot, history, workout.localDate, await readSettings())
-        : null
+      workout.endedAt === null ? slotProgression(slot, history, workout.localDate, settings) : null
     const start = progressedSets(
       history.previous,
       progression,
       planRange(slot) ?? defaultRepRange(),
     )
-    const values = nextSetValues(setsFromRound(start, firstRound(all)), all.filter(live))
+    const unit = settings.units.get(slot.exerciseId) ?? 'kg'
+    const values = nextSetValues(
+      setsFromRound(start, firstRound(all)),
+      all.filter(live),
+      exercise && firstWeightKg(slot.exerciseId, exercise, unit, settings.bars),
+    )
     return {
       ...slotFields,
       ...values,
@@ -269,6 +298,20 @@ export function createSessionPrefill(db: GainframeDb, repos: Repositories, rows:
   async function createSet(slot: WorkoutExercise, workout: Workout): Promise<WorkoutSet> {
     const own = { slots: await allSlots(workout.id), sets: await workoutSets(workout.id) }
     return repos.workoutSets.create(await nextSet(slot, workout, own))
+  }
+
+  // How many sets an exercise added to a workout in progress gets: as many as
+  // last time, else as a new item of a plan day; half of them in a lighter week.
+  // Cardio is one bout.
+  async function setsToAdd(slot: WorkoutExercise, workout: Workout): Promise<number> {
+    const { newPlanItem, newCardioPlanItemSets } = domainConfig
+    const histories = await readHistories(db, workout, [slot.exerciseId])
+    const today = turnToday(slot, await allSlots(workout.id), await workoutSets(workout.id))
+    const last = withoutWarmUps(histories.of(slot.exerciseId, today).previous).length
+    const { logType } = await exerciseFacts(slot.exerciseId)
+    const usual = logType === 'cardio' ? newCardioPlanItemSets : newPlanItem.targetSets
+    const sets = last > 0 ? last : usual
+    return (await isLighter(workout.localDate)) ? lighterSets(sets) : sets
   }
 
   // Lays out a workout's plan day: its exercises in order, each with its target
@@ -316,6 +359,8 @@ export function createSessionPrefill(db: GainframeDb, repos: Repositories, rows:
     slotProgression,
     exerciseFacts,
     warmUpOffers,
+    setsTaking,
+    setsToAdd,
     nextSet,
     createSet,
   }

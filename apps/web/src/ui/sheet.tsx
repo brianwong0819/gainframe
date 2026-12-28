@@ -126,13 +126,14 @@ export function Sheet({
             >
               <span className="sheet-grab" aria-hidden />
               <div className="flex items-start justify-between gap-12">
-                <h2 id={titleId} className="text-section">
+                {/* Its first line stands level with the close button. */}
+                <h2 id={titleId} className="pt-8 text-section">
                   {title}
                 </h2>
                 <Pressable
                   aria-label={closeLabel}
                   onClick={onClose}
-                  className="-mr-8 shrink-0 rounded-full bg-sunk p-12 text-ink-2"
+                  className="shrink-0 rounded-full bg-sunk p-12 text-ink-2"
                 >
                   <CloseIcon />
                 </Pressable>

@@ -11,7 +11,6 @@ import type { WorkoutSummaryState } from '@/db/workout-summary'
 import { Chevron } from '@/ui/chevron'
 import { keptPlace } from '@/ui/place'
 import { PressableLink } from '@/ui/pressable'
-import { RecordTag } from '@/ui/record-tag'
 import { useSettlePending } from '@/ui/settle-gate'
 
 import { useDurationText } from '../workout/duration'
@@ -21,6 +20,7 @@ import { mainMuscles } from './card-lines'
 import { formatDay, formatMonth } from './dates'
 import { LogPast } from './log-past'
 import { Group } from '@/ui/group'
+import { Tag } from '@/ui/tag'
 
 const loadHistory = () => loadWorkoutHistory(db)
 // Custom exercises including deleted ones, so names never go missing.
@@ -154,15 +154,10 @@ function HistoryCard({
             {formatDay(workout.localDate, locale)}
           </span>
         </span>
-        <span className="flex items-center gap-8">
-          {muscles.map((muscle) => (
-            <span key={muscle} className="shrink-0 rounded-full bg-sunk px-8 text-label text-ink-2">
-              {tMuscle(muscle)}
-            </span>
-          ))}
-          {namesPlan && planName !== null && (
-            <span className="truncate text-label text-ink-3">{planName}</span>
-          )}
+        <span className="truncate text-label text-ink-2">
+          {[...muscles.map((muscle) => tMuscle(muscle)), ...(namesPlan ? [planName] : [])]
+            .filter((part) => part !== null)
+            .join(' · ')}
         </span>
         <span className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
           <span className="text-label text-ink">
@@ -177,9 +172,7 @@ function HistoryCard({
                   sets: summary.setsDone,
                 })}
           </span>
-          {summary.recordCount > 0 && (
-            <RecordTag>{t('records', { count: summary.recordCount })}</RecordTag>
-          )}
+          {summary.recordCount > 0 && <Tag>{t('records', { count: summary.recordCount })}</Tag>}
         </span>
       </span>
       <span className="text-ink-3">

@@ -3,7 +3,7 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M9 is built, M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** none open to build; M6-07 and M5-10, the start of version 2, are done. bw's own checks ([checks.md](checks.md)) can be done at any time.
+- **Current task:** the review batch of 2026-12-28 (below). M6-07 and M5-10, the start of version 2, are done. bw's own checks ([checks.md](checks.md)) can be done at any time.
 - **Last updated:** 2026-12-28 (M5-10)
 
 ## Now
@@ -14,7 +14,10 @@ What each task built is in its PR and ROADMAP entry; how it works is in `docs/ar
 - **Built, waiting for bw to tick:** M1-13 field week (ended 2026-11-22 by bw's choice; its open checks are in `docs/checks.md`), M3-03, M3-05, M3-06, M3-08, M3-10, M6-03, M6-04, M7-06, M8-03.
 - **Not started:** M3-09 (photos, bw). The README's second version (M7-03) has its eval results and production figures (M7-43); usage figures and photo accuracy wait on M3-09 and real use.
 
+- **Usability walk of 2026-12-28 (M7-90 to M7-95)**: every main flow walked as a new and a daily user on 390 px; six tasks from it, all built. Four other reviews (code, look, layout, motion) run in parallel with their own numbers.
+- **Visual review of every screen**, 2026-12-28 (bw's ask, beside the code, layout, motion and usability reviews): tasks M7-60 to M7-69.
 - **Architecture review (M7-50 to M7-54)**, 2026-12-28: findings and tasks at M7-50 in [ROADMAP.md](ROADMAP.md).
+- **A size for each account (M2-15, M2-16)**, 2026-12-29: 50 MB of records, or the limit the owner sets for one account ("Account limits" in [infra.md](infra.md)); see "Sync rules" in [architecture.md](architecture.md).
 - **Second security review (M7-49)**, 2026-12-28: findings and fixes in [security.md](security.md). The Strix scan is still open.
 - **Review of 2026-12-28 after M7-46**: in [archive/retros.md](archive/retros.md), with what it did not cover. TypeScript 7 is still held (see below).
 
@@ -60,7 +63,6 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 - The coach endpoint's per-call timeout path (`timeout` outcome) is covered only by reading the code; `createAi`'s test of the same pattern uses fake timers. Add one with fake timers if the loop changes.
 - Plateau analysis prompt v1 (M5-05) has no eval: its text uses the same `{fact}` references, so `pnpm eval:summary` could take fixed plateau snapshots with the same checks (`evals/summary/checks.ts`, which reads only facts and text).
 - The rest sheet's hint after a rest that ended while the app was away (`restAwayHint`) still says no reminder comes while the phone is locked. Once bw has seen the M5-02 alert, reword it for a device with notifications on, or hide it there.
-- The add-food page keeps chips for the meal type (`ChoiceGroup chips`), because the taller segmented control made a tap on "记入…" miss twice in WebKit. The cause, the dock moving under the tap, is fixed (M1-23, L-112), so the page can switch to segments like the others; do it with the next change to that page.
 - The text estimate still has the 2,048-token reply limit that photo estimates (L-075) and the weekly report (L-139) had. Raise it if the log shows `stopReason: max_tokens` for `textMeal`.
 - Sync's occasional 500 (L-078): fixed on the evidence of its timing. If one appears in Diagnostics after 2026-12-22, run `by-request-id` for it: the error line's `causeMessage` and `causeCode` name the failure.
 - AI accuracy (2026-12-03, 2026-12-10): vision v6 (v5 plus cut fruit and mixed vegetables as one item each, at most 10 items, L-075; v5 is v4 plus package labels and no single ingredient for a filled food, L-071) is served before an eval run, like v3 and v4 (entry name checked against its number, cooking and economy rice rules, L-061). The first `pnpm eval:vision` run compares v6 with v5, v4, v3 and v2 (`--prompts 2,3,4,5,6 --split all`) on cases `m01-chap-fan` and `m02-onigiri-label` (cropped from bw's screenshot; replace it with the original photo when bw has it) and the M3-09 photos, re-measures v4's tokens with the counting endpoint (about 1,300 characters longer than v3), and chooses the image size. Text-meal v4 (v3's same-dish rule, L-062, plus Chinese names in the table lines and local food first, L-063) is served before it too; the run re-measures its tokens (the Chinese names add about 20,700 characters; the table has had 32 fewer entries since M3-15); it names entries by number like v3, so give it v4's name check if the eval shows number slips.
