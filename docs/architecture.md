@@ -13,6 +13,7 @@ iPhone PWA (Next.js static export)
 CloudFront (one domain)
   ├─ /*      → S3 (static site, OAC)
   ├─ /api/coach → coach Lambda Function URL, response streaming (ADR-0012)
+  ├─ /api/admin/* → admin Lambda Function URL, with its own role and user pool (ADR-0013)
   └─ /api/*  → Lambda Function URL (Hono, Node.js, zip)
                  ├─ Cognito JWT verification
                  ├─ Neon Postgres (Drizzle over the `pg` driver)
@@ -66,7 +67,7 @@ packages/
     src/food-table/   the bundled food table (`@gainframe/shared/food-table`): source extracts in sources/, their curation, the table built from them, the everyday names and plain foods that only search reads (`everyday-names.ts`), and the ids of removed entries with what replaced each
 infra/
   bootstrap/          state bucket, GitHub OIDC, CI roles (applied once by bw)
-  modules/            site, api (API, coach and jobs functions), auth, monitoring, scheduler
+  modules/            site, api (API, coach and jobs functions), admin, auth, monitoring, scheduler
   envs/dev, envs/prod
 docs/                 this folder; docs/media/ holds the README's GIFs, docs/blog/ the posts
 ```

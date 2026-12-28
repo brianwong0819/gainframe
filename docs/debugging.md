@@ -9,7 +9,7 @@ From "something broke" to the log line that explains it. The design behind it is
 
 | Alarm | Means | Look at |
 |---|---|---|
-| `<env>-error-lines` | The API, the coach, the jobs function or the pre sign-up trigger logged a line at `level: error` in the last 5 minutes, or the coach function or the pre sign-up trigger crashed or timed out. A refused sign-up does not count. Hono turns a thrown error into a 500, so this is the alarm for most bugs. | Saved query `errors`; if it is empty, `runtime-failures` |
+| `<env>-error-lines` | The API, the coach, the jobs function, the admin function or the pre sign-up trigger logged a line at `level: error` in the last 5 minutes, or the coach function, the admin function or the pre sign-up trigger crashed or timed out. A refused sign-up does not count. Hono turns a thrown error into a 500, so this is the alarm for most bugs. | Saved query `errors`; if it is empty, `runtime-failures` |
 | `<env>-api-errors` | The API function itself failed: a crash, an init failure (bad environment, a parameter it could not read) or a timeout. These never reach the logger. | The API log group around the alarm time: `REPORT` lines with `Status: timeout` or `Init Duration`, and `ERROR` lines from the runtime |
 | `<env>-api-throttles` | Requests were refused at the account's concurrency limit. | Lambda → Concurrency in the console; a loop or a burst from one client |
 | `<env>-jobs-errors` | A job in the jobs function failed or timed out (the rest alarm job, M5-02). It is not retried, so that rest's lock-screen alert was lost. | The jobs log group around the alarm time, as for `api-errors` |

@@ -134,6 +134,24 @@ resource "aws_lambda_permission" "cloudfront_invoke_coach" {
   invoked_via_function_url = true
 }
 
+resource "aws_lambda_permission" "cloudfront_invoke_admin_url" {
+  statement_id           = "AllowCloudFrontInvokeFunctionUrl"
+  action                 = "lambda:InvokeFunctionUrl"
+  function_name          = var.admin_function_name
+  principal              = "cloudfront.amazonaws.com"
+  source_arn             = aws_cloudfront_distribution.site.arn
+  function_url_auth_type = "AWS_IAM"
+}
+
+resource "aws_lambda_permission" "cloudfront_invoke_admin" {
+  statement_id             = "AllowCloudFrontInvokeFunction"
+  action                   = "lambda:InvokeFunction"
+  function_name            = var.admin_function_name
+  principal                = "cloudfront.amazonaws.com"
+  source_arn               = aws_cloudfront_distribution.site.arn
+  invoked_via_function_url = true
+}
+
 # --- Distribution ---
 
 data "aws_cloudfront_cache_policy" "caching_optimized" {
@@ -154,9 +172,11 @@ locals {
   site_origin_id  = "site"
   api_origin_id   = "api"
   coach_origin_id = "coach"
+  admin_origin_id = "admin"
   # https://<id>.lambda-url.<region>.on.aws/ -> <id>.lambda-url.<region>.on.aws
   api_domain   = split("/", var.api_function_url)[2]
   coach_domain = split("/", var.coach_function_url)[2]
+  admin_domain = split("/", var.admin_function_url)[2]
   # One directive per line; trimmed so a CRLF checkout yields the same header.
   content_security_policy = [
     for line in split("\n", file("${path.module}/content-security-policy.txt")) : trimspace(line) if trimspace(line) != ""
@@ -263,6 +283,20 @@ resource "aws_cloudfront_distribution" "site" {
     }
   }
 
+  # The admin page's function (ADR-0013).
+  origin {
+    origin_id                = local.admin_origin_id
+    domain_name              = local.admin_domain
+    origin_access_control_id = aws_cloudfront_origin_access_control.api.id
+
+    custom_origin_config {
+      http_port              = 80
+      https_port             = 443
+      origin_protocol_policy = "https-only"
+      origin_ssl_protocols   = ["TLSv1.2"]
+    }
+  }
+
   default_cache_behavior {
     target_origin_id           = local.site_origin_id
     viewer_protocol_policy     = "redirect-to-https"
@@ -290,6 +324,18 @@ resource "aws_cloudfront_distribution" "site" {
     origin_request_policy_id   = data.aws_cloudfront_origin_request_policy.all_viewer_except_host.id
     response_headers_policy_id = aws_cloudfront_response_headers_policy.security.id
     compress                   = false
+  }
+
+  ordered_cache_behavior {
+    path_pattern               = "/api/admin/*"
+    target_origin_id           = local.admin_origin_id
+    viewer_protocol_policy     = "https-only"
+    allowed_methods            = ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"]
+    cached_methods             = ["GET", "HEAD"]
+    cache_policy_id            = data.aws_cloudfront_cache_policy.caching_disabled.id
+    origin_request_policy_id   = data.aws_cloudfront_origin_request_policy.all_viewer_except_host.id
+    response_headers_policy_id = aws_cloudfront_response_headers_policy.security.id
+    compress                   = true
   }
 
   ordered_cache_behavior {

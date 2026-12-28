@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { loadLambdaEnv, parseEnv, readRelease } from './env.ts'
+import { loadAdminEnv, loadLambdaEnv, parseEnv, readRelease } from './env.ts'
 
 const auth = {
   AUTH_ISSUER: 'https://cognito-idp.ap-southeast-1.amazonaws.com/ap-southeast-1_test',
@@ -90,5 +90,15 @@ describe('readRelease', () => {
 
   it('reports local when RELEASE is not set', () => {
     expect(readRelease({})).toBe('local')
+  })
+})
+
+describe('loadAdminEnv', () => {
+  it('reads the admin pool from the parameter named in the environment', async () => {
+    const pool = { issuer: auth.AUTH_ISSUER, clientId: 'admin-client' }
+    const source = { AUTH_CONFIG_PARAMETER: '/gainframe/dev/admin-auth-config' }
+    const getParameter = (name: string) =>
+      Promise.resolve(name === source.AUTH_CONFIG_PARAMETER ? JSON.stringify(pool) : '')
+    expect(await loadAdminEnv(source, getParameter)).toEqual({ auth: pool })
   })
 })

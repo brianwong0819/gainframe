@@ -5,7 +5,7 @@
 # "Security"). Run after `terraform init` in an environment directory; before
 # the first apply the outputs do not exist yet and nothing is masked.
 set -euo pipefail
-for name in auth_user_pool_id auth_client_id; do
+for name in auth_user_pool_id auth_client_id admin_user_pool_id admin_client_id; do
   value="$(terraform output -raw "${name}" 2>/dev/null || true)"
   if [ -n "${value}" ]; then
     echo "::add-mask::${value}"

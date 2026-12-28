@@ -23,6 +23,16 @@ variable "coach_function_url" {
   type        = string
 }
 
+variable "admin_function_name" {
+  description = "Lambda function behind /api/admin/* (ADR-0013)."
+  type        = string
+}
+
+variable "admin_function_url" {
+  description = "Function URL of the admin Lambda."
+  type        = string
+}
+
 variable "dev_pages" {
   description = "Route the developer pages (routes.json devPages); true only where the build includes them."
   type        = bool

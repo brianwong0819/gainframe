@@ -19,6 +19,8 @@ const lambda = (input: string, dir: string) => ({
 
 export default defineConfig([
   lambda('src/lambda.ts', 'lambda'),
+  // The admin page's function (infra/modules/admin).
+  lambda('src/admin/lambda.ts', 'admin'),
   // The Cognito pre sign-up trigger (infra/modules/auth).
   lambda('src/cognito/pre-sign-up-lambda.ts', 'pre-sign-up'),
 ])

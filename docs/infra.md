@@ -22,7 +22,7 @@ See [ADR-0001](adr/0001-aws-account-model.md). The account was created under the
 
 - `infra/bootstrap` — state bucket `gainframe-tfstate` (versioned, SSE-S3, TLS only, S3 native locking via `use_lockfile`), GitHub OIDC provider, `gainframe-ci-plan` (read-only, `pull_request` events) and `gainframe-ci-apply` (`main` only) roles. Trust policies pinned to the repository by its immutable OIDC subject `repo:brianwong0819@59221587/gainframe@1439499232:…` (owner and repository IDs; GitHub sends this form, not `repo:brianwong0819/gainframe:…`). Applied by hand; its own state lives in the bucket under `bootstrap/`. Details and first-run steps: [infra/bootstrap/README.md](../infra/bootstrap/README.md).
 - **State:** every stack uses the S3 backend in `gainframe-tfstate` with key `<stack>/terraform.tfstate` (`envs/dev` → `dev/terraform.tfstate`), `use_lockfile = true`, `encrypt = true`.
-- `infra/modules/*` — `site` (S3 + CloudFront with two origins, both behind origin access control; [ADR-0002](adr/0002-cloudfront-to-api-auth.md)), `api` (Lambda zip + Function URL + log group + SSM parameters, and the jobs function: the same zip with a 15-minute timeout, started by the API with an asynchronous invocation, [ADR-0011](adr/0011-rest-alarm-job.md)), `auth` (Cognito user pool, managed login, the Google identity provider, and the pre sign-up trigger Lambda bundled from `apps/api/src/cognito`), `monitoring` (alarms, budget), `scheduler` (EventBridge Scheduler schedules that invoke the jobs function at a time of day, and the role they invoke it with; M5-03's nudge job every 30 minutes in the evening, Malaysia time). No `storage` module: meal photos are sent inside the estimate request and never stored (M3-03, bw 2026-11-24).
+- `infra/modules/*` — `site` (S3 + CloudFront with two origins, both behind origin access control; [ADR-0002](adr/0002-cloudfront-to-api-auth.md)), `api` (Lambda zip + Function URL + log group + SSM parameters, and the jobs function: the same zip with a 15-minute timeout, started by the API with an asynchronous invocation, [ADR-0011](adr/0011-rest-alarm-job.md)), `admin` (the admin page's user pool and function, [ADR-0013](adr/0013-admin-function.md)), `auth` (Cognito user pool, managed login, the Google identity provider, and the pre sign-up trigger Lambda bundled from `apps/api/src/cognito`), `monitoring` (alarms, budget), `scheduler` (EventBridge Scheduler schedules that invoke the jobs function at a time of day, and the role they invoke it with; M5-03's nudge job every 30 minutes in the evening, Malaysia time). No `storage` module: meal photos are sent inside the estimate request and never stored (M3-03, bw 2026-11-24).
 - `infra/envs/{dev,prod}` — thin: call modules with env-specific variables. First-apply steps: [infra/envs/dev/README.md](../infra/envs/dev/README.md).
 - **API bundle:** `pnpm --filter @gainframe/api build` runs rolldown and writes one ES module (`apps/api/dist/lambda/index.mjs`, dependencies included); the `api` module zips that folder with the `archive` provider, so build before `terraform plan`. Lambda runs `nodejs24.x` on `arm64`.
 
@@ -77,6 +77,23 @@ update sync_state set limit_mb = 100 where user_id = 'PASTE-USER-ID';
 ```
 
 `backup_paused_at` (M2-17) pauses an account whatever its limit: set it to `now()` to pause and to `null` to resume. `user_id` is the user's `sub` in Cognito (User pools, Users), where the email is. Lowering a limit deletes nothing: the account keeps what it holds and takes no more. Do not edit `server_version` or `stored_bytes`, which sync counts on.
+
+## Admin account
+
+The admin page ([ADR-0013](adr/0013-admin-function.md)) has a user pool of its own, `gainframe-<env>-admin`, with one account that only the owner creates. Once for each environment, in PowerShell (check `aws --version` first); the password typed here is used once, at the first sign-in, and needs at least 14 characters:
+
+```powershell
+cd C:\dev\gainframe
+$env:AWS_PROFILE = "gainframe"
+aws login --profile gainframe
+$pool = aws cognito-idp list-user-pools --max-results 20 --query "UserPools[?Name=='gainframe-prod-admin'].Id" --output text
+$email = Read-Host "Email of the admin account"
+$password = Read-Host "One-time password"
+aws cognito-idp admin-create-user --user-pool-id $pool --username $email --temporary-password $password --message-action SUPPRESS --user-attributes "Name=email,Value=$email" "Name=email_verified,Value=true" --query User.UserStatus
+Remove-Variable email, password, pool
+```
+
+It prints `"FORCE_CHANGE_PASSWORD"`. The first sign-in, within seven days, asks for a new password and sets up the authenticator app. If the authenticator is lost, delete the user (`aws cognito-idp admin-delete-user`) and create it again. No email is sent, so mask the email address before sharing a screenshot.
 
 ## Cost watch
 
