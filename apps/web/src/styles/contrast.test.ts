@@ -76,6 +76,12 @@ describe.each([
     expect(contrast(rgb(color(ink)), onGroup)).toBeGreaterThanOrEqual(AA_TEXT)
   })
 
+  it('--mark stands out on a group, and less than any text', () => {
+    // WCAG 2.2 AA for graphics (1.4.11).
+    expect(contrast(rgb(color('mark')), group)).toBeGreaterThanOrEqual(3)
+    expect(contrast(rgb(color('mark')), group)).toBeLessThan(contrast(rgb(color('ink-3')), group))
+  })
+
   it('--short reads on its wash in a group', () => {
     const wash = over(color('short-wash'), group)
     expect(contrast(rgb(color('short')), wash)).toBeGreaterThanOrEqual(AA_TEXT)

@@ -53,7 +53,7 @@ export function MilestoneList({ view }: { view: JourneyView }) {
             <span className="flex w-12 shrink-0 flex-col items-center pt-16" aria-hidden>
               <span
                 className={`size-12 shrink-0 rounded-full border-2 ${
-                  index === 0 ? 'border-accent bg-accent' : 'border-ink-3 bg-surface'
+                  index === 0 ? 'border-accent bg-accent' : 'border-mark bg-surface'
                 }`}
               />
               {index < shown.length - 1 && <span className="mt-4 w-px flex-1 bg-line" />}

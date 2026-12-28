@@ -52,6 +52,7 @@ Defined once in `apps/web/src/styles/tokens.css` as CSS variables. `apps/web/src
 | `--glow` | none | cobalt radial gradient | the page ground's one glow (see "Dark glow" below) |
 | `--ink` / `--ink-2` / `--ink-3` | `#0D0F11` / `#575E66` / `#60666D` | `#F0F1EE` / `#9BA1A9` / `#888E96` | text levels, each at least 4.5:1 on `--bg`, on a group and on `--sunk`; `--short` also on its wash (WCAG AA; `src/styles/contrast.test.ts`, M7-06) |
 | `--line` | `#DADDD7` | `#25282D` | hairlines |
+| `--mark` | `#8F959B` | `#666C74` | neutral marks: a chart's bars and dots, the ring of an empty check or choice. At least 3:1 on a group (WCAG 1.4.11, `contrast.test.ts`), never for text (M7-62) |
 | `--accent` | `#2340E0` | `#7389FF` | toward-goal only |
 | `--short` | `#A35712` | `#E39A54` | below target only |
 | `--logo-disc` | `#FFFFFF` | `#FFFFFF` | the disc under a third-party mark that its brand rules require on white (Google) |

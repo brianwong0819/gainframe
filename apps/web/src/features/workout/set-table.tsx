@@ -63,7 +63,7 @@ const layouts = {
 // still draws a dot. Rows that load already done appear done, without the animation.
 function Check({ done }: { done: boolean }) {
   return (
-    <span className="relative flex size-40 items-center justify-center rounded-full border border-line">
+    <span className="relative flex size-40 items-center justify-center rounded-full border border-mark">
       <motion.span
         className="absolute -inset-px rounded-full bg-accent"
         initial={false}

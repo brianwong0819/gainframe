@@ -9,7 +9,7 @@ const MAX_BAR_W = 16
 
 export type BarTone = 'met' | 'plain'
 
-const toneClass: Record<BarTone, string> = { met: 'fill-accent', plain: 'fill-ink-3' }
+const toneClass: Record<BarTone, string> = { met: 'fill-accent', plain: 'fill-mark' }
 
 // A bar with rounded top corners, from the baseline up to `top`.
 export function barPath(x: number, width: number, top: number, base: number): string {
