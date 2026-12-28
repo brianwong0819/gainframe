@@ -18,6 +18,7 @@ const marks: Record<Exclude<BackupState, 'signedOut'>, string> = {
   retry: 'M12 11v2.8M12 16v.1',
   refused: 'M12 11v2.8M12 16v.1',
   full: 'M12 11v2.8M12 16v.1',
+  paused: 'M12 11v2.8M12 16v.1',
   expired: 'M12 11v2.8M12 16v.1',
   update: 'M12 11v2.8M12 16v.1',
 }
@@ -98,8 +99,8 @@ export function BackupStatus() {
 }
 
 // The card that leads Today when backup needs the user: the session expired,
-// the app is too old for the server, the account is full, or backups have failed
-// for a day.
+// the app is too old for the server, the account is full or paused, or
+// backups have failed for a day.
 export function BackupCard() {
   const backup = useBackup()
   if (backup?.needsUser !== true) return null

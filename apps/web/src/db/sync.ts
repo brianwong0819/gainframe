@@ -5,6 +5,8 @@ import {
   pulledRowSchemas,
   type PulledTableName,
   pulledTableNameSchema,
+  type PushRejection,
+  pushRejectionSchema,
   type PushResult,
   syncConfig,
   type SyncedTableName,
@@ -78,10 +80,17 @@ function countPending(entries: OutboxEntry[], refusedRows: RefusedRow[]) {
   return { pending: queued.size + refused, refused }
 }
 
+// Why the account takes no change at all: it holds as much as it may (M2-15), or
+// the owner of the app paused its backup (M2-17).
+const accountStopSchema = pushRejectionSchema.extract(['account_full', 'account_paused'])
+export type AccountStop = z.infer<typeof accountStopSchema>
+export const isAccountStop = (reason: PushRejection): reason is AccountStop =>
+  accountStopSchema.safeParse(reason).success
+
 // Everything the backup status reads, for one live query: the reads start
 // together, so Dexie observes all of them (L-026). `queued` counts outbox
-// entries, which grows with every write; `accountFull` is whether the account had
-// no room for some row; the rest is `countPending`.
+// entries, which grows with every write; `accountStop` is why the account
+// took no change, if it did; the rest is `countPending`.
 export async function readBackupState(db: GainframeDb) {
   const [session, entries, refused, lastSync] = await Promise.all([
     db.settings.get('authSession'),
@@ -91,7 +100,7 @@ export async function readBackupState(db: GainframeDb) {
   ])
   return {
     session: parseSession(session),
-    accountFull: refused.some((row) => row.reason === 'account_full'),
+    accountStop: refused.map((row) => row.reason).find(isAccountStop) ?? null,
     queued: entries.length,
     ...countPending(entries, refused),
     lastSyncAt: lastSync?.value ?? null,
@@ -100,8 +109,8 @@ export async function readBackupState(db: GainframeDb) {
 
 // Queues the refused rows that are due again, behind the changes already
 // waiting: those refused by another release of the app, or long enough ago. A
-// row the account had no room for keeps its record, dated now, until a push
-// settles it: the account is still full while the device is offline (M2-15).
+// row the account took no change for keeps its record, dated now, until a push
+// settles it: the account is still full or paused while the device is offline.
 export async function requeueRefused(db: GainframeDb, release: string, now: Date): Promise<void> {
   await db.transaction('rw', db.outbox, db.refusedRows, async () => {
     const rows = await requeueWhere(
@@ -112,7 +121,7 @@ export async function requeueRefused(db: GainframeDb, release: string, now: Date
     )
     await db.refusedRows.bulkPut(
       rows
-        .filter((row) => row.reason === 'account_full')
+        .filter((row) => isAccountStop(row.reason))
         .map((row) => ({ ...row, release, refusedAt: now.toISOString() })),
     )
   })
@@ -187,8 +196,9 @@ export interface PushAttempt {
 // succeed. A row rejected for good leaves the outbox, so it cannot hold up the
 // rows behind it, and is recorded in `refusedRows` until the account holds it
 // (`requeueRefused` sends it again). Rows refused for an exercise the account
-// did not have are queued again as soon as it takes an exercise. Returns the
-// rows rejected for good, and how many entries were removed.
+// did not have are queued again as soon as it takes an exercise, and those of a
+// full or paused account as soon as a push shows that it no longer is. Returns
+// the rows rejected for good, and how many entries were removed.
 export async function settlePush(
   db: GainframeDb,
   { userId, release, at }: PushAttempt,
@@ -222,6 +232,10 @@ export async function settlePush(
     await db.refusedRows.bulkDelete(held.map(({ table, rowId }) => [table, rowId]))
     if (held.some((entry) => entry.table === 'exercises')) {
       await requeueWhere(db, (row) => row.reason === 'unknown_exercise')
+    }
+    const stop = rejected.map(({ result }) => result.reason).find(isAccountStop)
+    if (stop !== undefined || results.some(({ status }) => status === 'applied')) {
+      await requeueWhere(db, (row) => isAccountStop(row.reason) && row.reason !== stop)
     }
     for (const { table, rowId, result } of rejected) {
       // Gone when the device was cleared while the push was on its way.

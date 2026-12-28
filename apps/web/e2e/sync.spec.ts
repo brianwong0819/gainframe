@@ -191,25 +191,30 @@ test('a refused weigh-in stays named until a later backup takes it', async ({ br
   expect(await serverTables(user)).toContain('bodyMetrics')
 })
 
-// ROADMAP M2-15: an account with no room keeps the changes on the phone, and Today
-// says so and leads to the export.
-test('a full account says so on Today and keeps the records on the phone', async ({
-  browser,
-}, info) => {
-  const page = await device(browser, info, `e2e-${randomUUID()}`)
-  const refuse = { status: 'rejected', reason: 'account_full', issues: ['id'] }
-  await page.route('**/api/sync/push', async (route) => {
-    const { rows } = pushRequestSchema.parse(route.request().postDataJSON())
-    await route.fulfill({ json: { results: rows.map(() => refuse) } })
+// ROADMAP M2-15 and M2-17: an account with no room, or paused by the owner, keeps
+// the changes on the phone, and Today says so and leads to the export.
+for (const { reason, state, title } of [
+  { reason: 'account_full', state: 'full', title: '备份空间满了' },
+  { reason: 'account_paused', state: 'paused', title: '备份暂停了' },
+]) {
+  test(`a ${state} account says so on Today and keeps the records on the phone`, async ({
+    browser,
+  }, info) => {
+    const page = await device(browser, info, `e2e-${randomUUID()}`)
+    const refuse = { status: 'rejected', reason, issues: ['id'] }
+    await page.route('**/api/sync/push', async (route) => {
+      const { rows } = pushRequestSchema.parse(route.request().postDataJSON())
+      await route.fulfill({ json: { results: rows.map(() => refuse) } })
+    })
+    await weigh(page, '加 0.1 公斤')
+    await expect(page.locator(`[data-backup-state="${state}"]`)).toBeVisible()
+    await expect(page.getByText(title)).toBeVisible()
+    await expect(weightCard(page)).toContainText('65.1kg')
+    await page.getByRole('link', { name: '去导出' }).click()
+    await expect(page).toHaveURL(/\/settings\/data/)
+    await expect(page.getByTestId('backup-hint')).toContainText(/还有 \d+ 条改动没备份/)
   })
-  await weigh(page, '加 0.1 公斤')
-  await expect(page.locator('[data-backup-state="full"]')).toBeVisible()
-  await expect(page.getByText('备份空间满了')).toBeVisible()
-  await expect(weightCard(page)).toContainText('65.1kg')
-  await page.getByRole('link', { name: '去导出' }).click()
-  await expect(page).toHaveURL(/\/settings\/data/)
-  await expect(page.getByTestId('backup-hint')).toContainText(/还有 \d+ 条改动没备份/)
-})
+}
 
 // ROADMAP M7-49: a device whose session expired keeps its account's records, so
 // another account cannot take them over. Cognito's token endpoint is out of

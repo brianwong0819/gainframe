@@ -387,19 +387,22 @@ export const weeklySummaries = pgTable(
 // `pg_column_size` of the user's rows in `syncedTables`, which a push keeps
 // current and checks against the account's limit (M2-15): `limit_mb`, which only
 // the owner sets, by hand (docs/infra.md, "Account limits"), or
-// `syncConfig.accountMbMax` where it is null (M2-16). A push locks
-// this row (`UPDATE ... RETURNING`), which serializes one user's pushes
+// `syncConfig.accountMbMax` where it is null (M2-16). While `backup_paused_at`
+// is set, pushes are refused; `last_seen_at` is the last pull, to the hour (M2-17).
+// A push locks this row (`UPDATE ... RETURNING`), which serializes one user's pushes
 // (ADR-0003).
 export const syncState = pgTable('sync_state', {
   userId: text('user_id').primaryKey(),
   serverVersion: bigint('server_version', { mode: 'number' }).notNull().default(0),
   storedBytes: bigint('stored_bytes', { mode: 'number' }).notNull().default(0),
   limitMb: integer('limit_mb'),
+  backupPausedAt: instant('backup_paused_at'),
+  lastSeenAt: instant('last_seen_at'),
 })
 
 // Server-only, never synced: one row per user, day and AI feature, counting
-// the calls made and their tokens. A call is counted before it is made, so the
-// daily cap holds even when calls fail (apps/api/src/ai/usage.ts). `day` is
+// the calls made, their tokens and their list price. A call is counted before it
+// is made, so the daily cap holds even when calls fail (apps/api/src/ai/usage.ts). `day` is
 // the UTC date: a date sent by the client could be changed to reset the cap.
 export const aiUsage = pgTable(
   'ai_usage',
@@ -410,6 +413,7 @@ export const aiUsage = pgTable(
     calls: integer('calls').notNull(),
     inputTokens: integer('input_tokens').notNull().default(0),
     outputTokens: integer('output_tokens').notNull().default(0),
+    costMicroUsd: integer('cost_micro_usd').notNull().default(0),
   },
   (table) => [primaryKey({ columns: [table.userId, table.day, table.feature] })],
 )

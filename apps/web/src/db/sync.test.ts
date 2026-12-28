@@ -207,18 +207,22 @@ describe('refused rows', () => {
   // ROADMAP M2-15.
   it('say whether the account is full, until it takes the row', async () => {
     await refuse()
-    expect(await readBackupState(db)).toMatchObject({ accountFull: false })
+    expect(await readBackupState(db)).toMatchObject({ accountStop: null })
     await repos.exercises.create(exercise)
     const batch = await readPushBatch(db, 1)
     await settlePush(db, attempt(), batch, [
       { status: 'rejected', reason: 'account_full', issues: ['id'] },
     ])
-    expect(await readBackupState(db)).toMatchObject({ accountFull: true, pending: 2 })
+    expect(await readBackupState(db)).toMatchObject({ accountStop: 'account_full', pending: 2 })
 
     // Due again, but no push has gone through: still full, queued only once.
     await requeueRefused(db, 'r2', clock)
     await requeueRefused(db, 'r2', clock)
-    expect(await readBackupState(db)).toMatchObject({ accountFull: true, pending: 2, queued: 2 })
+    expect(await readBackupState(db)).toMatchObject({
+      accountStop: 'account_full',
+      pending: 2,
+      queued: 2,
+    })
 
     const due = await readPushBatch(db, 200)
     await settlePush(
@@ -227,7 +231,47 @@ describe('refused rows', () => {
       due,
       due.map(() => ({ status: 'applied' })),
     )
-    expect(await readBackupState(db)).toMatchObject({ accountFull: false, pending: 0 })
+    expect(await readBackupState(db)).toMatchObject({ accountStop: null, pending: 0 })
+  })
+
+  // ROADMAP M2-17.
+  it('are sent again as soon as a paused account takes a change', async () => {
+    const paused = {
+      status: 'rejected' as const,
+      reason: 'account_paused' as const,
+      issues: ['id'],
+    }
+    const create = async () => (await repos.exercises.create(exercise)).id
+    const first = await create()
+    await settlePush(db, attempt(), await readPushBatch(db, 200), [paused])
+    const second = await create()
+    await settlePush(db, attempt(), await readPushBatch(db, 200), [paused])
+    expect(await readBackupState(db)).toMatchObject({ accountStop: 'account_paused', queued: 0 })
+
+    await create()
+    await settlePush(db, attempt(), await readPushBatch(db, 200), [{ status: 'applied' }])
+    expect((await queuedIds()).toSorted()).toEqual([first, second].toSorted())
+  })
+
+  it('follow the reason the account gives now', async () => {
+    await repos.exercises.create(exercise)
+    const refuseFor = async (reason: 'account_full' | 'account_paused') => {
+      const batch = await readPushBatch(db, 200)
+      const refusal = { status: 'rejected' as const, reason, issues: ['id'] }
+      await settlePush(
+        db,
+        attempt(),
+        batch,
+        batch.map(() => refusal),
+      )
+    }
+    await refuseFor('account_paused')
+    await repos.exercises.create(exercise)
+    await refuseFor('account_full')
+    // The row refused while paused is tried again, and is now refused as full.
+    expect(await readBackupState(db)).toMatchObject({ queued: 1 })
+    await refuseFor('account_full')
+    expect(await readBackupState(db)).toMatchObject({ accountStop: 'account_full', queued: 0 })
   })
 
   it('are sent again by the same release only after the wait', async () => {

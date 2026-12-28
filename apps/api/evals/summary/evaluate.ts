@@ -11,7 +11,7 @@ import type { AiProvider } from '../../src/ai/provider.ts'
 import { weeklyPrompt } from '../../src/jobs/weekly.ts'
 import type { Logger } from '../../src/log.ts'
 import { evalAi } from '../eval-ai.ts'
-import { callCost } from '../prices.ts'
+import { callCost } from '../../src/ai/prices.ts'
 import type { SummaryCase } from './cases.ts'
 import { reportIssues, sameFacts } from './checks.ts'
 

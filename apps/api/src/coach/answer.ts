@@ -241,7 +241,7 @@ export function createCoach({
         emit({ type: 'error', code: 'internal_error' })
         throw error
       } finally {
-        await usage.addTokens(key, tokens)
+        await usage.addTokens(key, tokens, config.model)
       }
     },
   }

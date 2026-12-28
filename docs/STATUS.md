@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M9 is built, M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** none open; the reviews of 2026-12-28 (below) are done, and so are M6-07 and M5-10, the start of version 2. bw's own checks ([checks.md](checks.md)) can be done at any time.
-- **Last updated:** 2026-12-29 (M7-64)
+- **Current task:** the admin page (M2-17 to M2-20); M2-17 is built, M2-18 is next. The reviews of 2026-12-28 (below) are done, and so are M6-07 and M5-10, the start of version 2. bw's own checks ([checks.md](checks.md)) can be done at any time.
+- **Last updated:** 2026-12-29 (M2-17)
 
 ## Now
 
@@ -14,8 +14,8 @@ What each task built is in its PR and ROADMAP entry; how it works is in `docs/ar
 - **Built, waiting for bw to tick:** M1-13 field week (ended 2026-11-22 by bw's choice; its open checks are in `docs/checks.md`), M3-03, M3-05, M3-06, M3-08, M3-10, M6-03, M6-04, M7-06, M8-03.
 - **Not started:** M3-09 (photos, bw). The README's second version (M7-03) has its eval results and production figures (M7-43); usage figures and photo accuracy wait on M3-09 and real use.
 
-- **Reviews of the whole app**, 2026-12-28 (bw's ask), all built and merged: code (M7-50 to M7-57), look (M7-60 to M7-64), motion (M7-70 to M7-73), layout (M7-80 to M7-85) and usability (M7-90 to M7-95). The app was then used and read once more as a whole (M7-96); findings are at each task in [ROADMAP.md](ROADMAP.md).
-- **A size for each account (M2-15, M2-16)**, 2026-12-29: 50 MB of records, or the limit the owner sets for one account ("Account limits" in [infra.md](infra.md)); see "Sync rules" in [architecture.md](architecture.md).
+- **Reviews of the whole app**, 2026-12-28 (bw's ask), all built and merged: code (M7-50 to M7-57), look (M7-60 to M7-63), motion (M7-70 to M7-73), layout (M7-80 to M7-85) and usability (M7-90 to M7-95). The app was then used and read once more as a whole (M7-96); findings are at each task in [ROADMAP.md](ROADMAP.md).
+- **A size for each account (M2-15, M2-16)**, 2026-12-29: 50 MB of records, or the limit the owner sets for one account ("Account limits" in [infra.md](infra.md)); see "Sync rules" in [architecture.md](architecture.md). The owner can also pause an account's backup (M2-17).
 - **Second security review (M7-49)**, 2026-12-28: findings and fixes in [security.md](security.md). The Strix scan is still open.
 - **Review of 2026-12-28 after M7-46**: in [archive/retros.md](archive/retros.md), with what it did not cover. TypeScript 7 is still held (see below).
 

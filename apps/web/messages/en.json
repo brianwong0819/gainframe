@@ -896,6 +896,10 @@
       "title": "Backup is full",
       "body": "{count, plural, one {# change is only on this phone} other {# changes are only on this phone}}. Nothing is lost and the app works as usual, but this account holds as many records as it can, so new changes are no longer backed up. Export a copy to keep them safe."
     },
+    "paused": {
+      "title": "Backup is paused",
+      "body": "The administrator paused the backup of this account. {count, plural, one {# change is only on this phone} other {# changes are only on this phone}}. Nothing is lost and the app works as usual. Export a copy to keep them safe."
+    },
     "expired": {
       "title": "Sign in again",
       "body": "Your sign-in has expired. {count, plural, =0 {Backup continues after you sign in again.} one {# change is kept on this phone and backed up after you sign in again.} other {# changes are kept on this phone and backed up after you sign in again.}}"

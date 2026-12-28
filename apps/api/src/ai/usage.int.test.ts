@@ -42,15 +42,19 @@ describe('usageStore', () => {
     expect(results.filter(Boolean)).toHaveLength(3)
   })
 
-  it('adds tokens to the row of the call', async () => {
+  it('adds tokens and their cost to the row of the call', async () => {
     const key = { userId: `user-${randomUUID()}`, feature: 'vision', day: '2026-11-23' }
     await usage.reserve(key, 5)
-    await usage.addTokens(key, tokens(100))
-    await usage.addTokens(key, tokens(50))
-    const { rows } = await pool.query<{ input_tokens: number; output_tokens: number }>(
-      'select input_tokens, output_tokens from ai_usage where user_id = $1',
-      [key.userId],
-    )
-    expect(rows).toEqual([{ input_tokens: 150, output_tokens: 20 }])
+    await usage.addTokens(key, tokens(100), 'claude-haiku-5-5')
+    await usage.addTokens(key, tokens(50), 'claude-haiku-5-5')
+    await usage.addTokens(key, tokens(1), 'unlisted')
+    const { rows } = await pool.query<{
+      input_tokens: number
+      output_tokens: number
+      cost_micro_usd: number
+    }>('select input_tokens, output_tokens, cost_micro_usd from ai_usage where user_id = $1', [
+      key.userId,
+    ])
+    expect(rows).toEqual([{ input_tokens: 151, output_tokens: 30, cost_micro_usd: 25 }])
   })
 })

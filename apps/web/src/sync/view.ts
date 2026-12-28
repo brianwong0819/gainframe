@@ -2,15 +2,27 @@
 // derived from the engine's status and what the device holds.
 import { syncConfig } from '@gainframe/shared'
 
+import type { AccountStop } from '../db/sync'
+
 import type { SyncStatus } from './engine'
 
 // signedOut: no icon. ok, busy, offline, retry, refused: the icon and its
 // sheet; `refused` when all that is left waiting is what the server refused.
 // full: the account has no room for more; it stays while new changes are tried.
-// expired, update, full: also a card that leads Today; so does `retry` once it has
-// failed for longer than `syncConfig.needsUserAfterMs`.
+// paused: the owner of the app paused the account's backup; it stays likewise.
+// expired, update, full, paused: also a card that leads Today; so does `retry` once
+// it has failed for longer than `syncConfig.needsUserAfterMs`.
 export type BackupState =
-  'signedOut' | 'ok' | 'busy' | 'offline' | 'retry' | 'refused' | 'full' | 'expired' | 'update'
+  | 'signedOut'
+  | 'ok'
+  | 'busy'
+  | 'offline'
+  | 'retry'
+  | 'refused'
+  | 'full'
+  | 'paused'
+  | 'expired'
+  | 'update'
 
 export interface BackupView {
   state: BackupState
@@ -24,7 +36,7 @@ interface BackupInputs {
   pending: number
   // Those of `pending` that no push is about to send (`readBackupState`).
   refused: number
-  accountFull: boolean
+  accountStop: AccountStop | null
   online: boolean
   now: Date
 }
@@ -34,7 +46,7 @@ export function backupView({
   session,
   pending,
   refused,
-  accountFull,
+  accountStop,
   online,
   now,
 }: BackupInputs): BackupView {
@@ -42,7 +54,8 @@ export function backupView({
   if (session.expired || status.phase === 'needsSignIn')
     return { state: 'expired', needsUser: true }
   if (status.phase === 'updateRequired') return { state: 'update', needsUser: true }
-  if (accountFull) return { state: 'full', needsUser: true }
+  if (accountStop !== null)
+    return { state: accountStop === 'account_paused' ? 'paused' : 'full', needsUser: true }
   if (status.phase === 'syncing') return { state: 'busy', needsUser: false }
   if (!online || status.phase === 'offline') return { state: 'offline', needsUser: false }
   if (status.phase === 'failed') {

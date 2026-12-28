@@ -23,6 +23,7 @@ export function BackupText({ backup }: { backup: Backup }) {
     retry: [t('retry.title'), t('retry.body', { count })],
     refused: [t('refused.title', { count: backup.pending }), t('refused.body')],
     full: [t('full.title'), t('full.body', { count: backup.pending })],
+    paused: [t('paused.title'), t('paused.body', { count: backup.pending })],
     expired: [t('expired.title'), t('expired.body', { count })],
     update: [t('update.title'), t('update.body')],
   }[backup.state]
@@ -56,6 +57,7 @@ export function BackupAction({ backup, kind }: { backup: Backup; kind: 'main' | 
         </ButtonLink>
       )
     case 'full':
+    case 'paused':
       return (
         <ButtonLink kind={kind} href="/settings/data">
           {t('exportCopy')}

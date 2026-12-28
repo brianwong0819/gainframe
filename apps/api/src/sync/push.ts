@@ -1,7 +1,8 @@
 // Push (ADR-0003): each row is upserted by `id` when its `updatedAt` is later
 // than the stored one (last writer wins), and ignored otherwise, so a replayed
 // batch changes nothing. Applied rows take the user's next `server_version`. An
-// account that has reached its size limit takes no more changes.
+// account that has reached its size limit, or whose backup the owner paused,
+// takes no more changes.
 import {
   BUILT_IN_EXERCISES,
   type PushRequest,
@@ -164,6 +165,7 @@ export async function pushRows(
         serverVersion: syncState.serverVersion,
         storedBytes: syncState.storedBytes,
         limitMb: syncState.limitMb,
+        backupPausedAt: syncState.backupPausedAt,
       })
     if (state === undefined) throw new Error('sync state upsert returned no row')
     // Checked under the lock, which a deletion also takes: a token can outlive
@@ -177,6 +179,7 @@ export async function pushRows(
     let version = state.serverVersion
     // Checked before the batch, so an account can end one batch over the limit.
     const full = state.storedBytes >= (state.limitMb ?? syncConfig.accountMbMax) * 1_000_000
+    const stop = state.backupPausedAt !== null ? 'account_paused' : full ? 'account_full' : null
 
     const stored = await storedRows(tx, candidates)
     const knownExercises = await ownExercises(tx, userId, candidates)
@@ -199,8 +202,8 @@ export async function pushRows(
         Date.parse(row.updatedAt) <= Date.parse(previous.updatedAt)
       ) {
         results[index] = { status: 'ignored' }
-      } else if (full) {
-        results[index] = { status: 'rejected', reason: 'account_full', issues: ['id'] }
+      } else if (stop !== null) {
+        results[index] = { status: 'rejected', reason: stop, issues: ['id'] }
       } else if (
         'exerciseId' in row &&
         row.exerciseId !== null &&

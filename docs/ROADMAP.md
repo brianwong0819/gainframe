@@ -52,6 +52,15 @@ Finished tasks (14): [archive/roadmap.md](archive/roadmap.md).
 - [x] **M2-16 A limit the owner can change for one account** (bw, 2026-12-29: "can this be more controllable?"): the limit is a constant in the code, so changing it for one account takes a release.
   Verify: an integration test raises, lowers and removes the limit of one account; 👤 the statements in "Account limits" ([infra.md](infra.md)) run in Neon's SQL editor.
   Built 2026-12-29 in PR `m2/16-account-limit`: `sync_state.limit_mb`, set by hand in Neon's SQL editor.
+- [x] **M2-17 An account whose backup is paused** (bw, 2026-12-29: one small admin page, so that AWS and Neon need not be opened every day; first of four parts): what the page needs in the database, and what the phone says when the owner pauses a backup.
+  Verify: integration tests pause and resume an account, and show when a pull records the last use; every model the app calls has a price; an e2e test shows the card on Today; screenshots at 390×844, light and dark, and in English at 360 px.
+  Built 2026-12-29 in PR `m2/17-pause-backup`: `sync_state.backup_paused_at` and `last_seen_at`, `ai_usage.cost_micro_usd` (migration 0031).
+- [ ] **M2-18 The admin sign-in and its function**: a second Cognito user pool for the owner alone (created by an administrator only, password and TOTP, no reset by email), and a Lambda with its own role behind `/api/admin/*`, so the app API never holds the permission to change who may use AI. An ADR records it.
+  Verify: the plan in CI adds nothing billed by the hour; on dev, `/api/admin/*` answers 401 without a token.
+- [ ] **M2-19 The admin routes**: one read for the page (requests and errors of 14 days, database size, AI calls and cost of the month, the accounts), and the changes to one account: AI on or off, limit, pause. Food, weight and training are never read.
+  Verify: integration tests show that a missing token and a token of the app's own pool are refused on every route; each change is logged without the email.
+- [ ] **M2-20 The admin page**: `/admin`, linked from nowhere in the app, with its sign-in, loading and error states. A pause asks for a second tap.
+  Verify: e2e for each change and for a failed read; screenshots at 390×844 and wide, light and dark, and in English at 360 px.
 
 ## M3 Food logging + AI vision (weeks 8–10)
 

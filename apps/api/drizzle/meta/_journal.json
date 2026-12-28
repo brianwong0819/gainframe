@@ -218,6 +218,13 @@
       "when": 1798477566439,
       "tag": "0030_account_limit",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1798487488334,
+      "tag": "0031_admin_columns",
+      "breakpoints": true
     }
   ]
 }
