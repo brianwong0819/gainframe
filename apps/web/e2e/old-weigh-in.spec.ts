@@ -11,6 +11,19 @@ const OVERDUE = /上次称重是 \d+月\d+日，称一次就更新。/
 const todayCard = (page: Page) =>
   page.locator('section').filter({ has: page.getByRole('button', { name: /^(记体重|修改)$/ }) })
 
+// Moves the date of every page opened from now on, on top of earlier moves, and
+// leaves the clock animations run on alone, which `page.clock` does not (L-148).
+async function daysPass(page: Page, days: number) {
+  await page.addInitScript((ms) => {
+    window.Date = new Proxy(Date, {
+      construct: (target, args) =>
+        Reflect.construct(target, args.length === 0 ? [target.now() + ms] : args) as Date,
+      get: (target, key): unknown =>
+        key === 'now' ? () => target.now() + ms : Reflect.get(target, key),
+    })
+  }, days * DAY_MS)
+}
+
 // Today's card, the Progress card and the weight page's main card, in turn.
 async function onEachCard(page: Page, check: (text: () => Promise<string>) => Promise<void>) {
   await page.goto('/')
@@ -26,8 +39,6 @@ async function weighIn(page: Page) {
   await page.goto('/')
   await todayCard(page).getByRole('button', { name: '记体重' }).click()
   const sheet = page.getByRole('dialog', { name: '记体重' })
-  // Under a set clock, a sheet closed while it still fades in stays for seconds (L-148).
-  await expect(sheet.locator('.sheet-panel')).toHaveCSS('opacity', '1')
   await sheet.getByRole('button', { name: /^记下/ }).click()
   try {
     await expect(sheet).toBeHidden()
@@ -53,7 +64,6 @@ async function weighIn(page: Page) {
 test('an old last weigh-in is named with its day, and the verdict returns with new ones', async ({
   page,
 }) => {
-  const start = Date.now()
   page.on('pageerror', (error) => {
     console.log('PAGEERROR', error.message, error.stack)
   })
@@ -114,7 +124,7 @@ test('an old last weigh-in is named with its day, and the verdict returns with n
   })
 
   // 24 days later, without a weigh-in in between.
-  await page.clock.setFixedTime(start + 24 * DAY_MS)
+  await daysPass(page, 24)
   await onEachCard(page, async (text) => {
     await expect.poll(text).toMatch(OVERDUE)
     expect(await text()).not.toMatch(VERDICT)
@@ -130,7 +140,7 @@ test('an old last weigh-in is named with its day, and the verdict returns with n
     expect((await text()).split('\n')[0]).not.toContain('7 日平均')
   })
 
-  await page.clock.setFixedTime(start + 31 * DAY_MS)
+  await daysPass(page, 7)
   await weighIn(page)
   await onEachCard(page, async (text) => {
     await expect.poll(text).toMatch(VERDICT)
