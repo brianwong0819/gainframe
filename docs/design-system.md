@@ -87,11 +87,12 @@ In CSS the presets are used through four names in `globals.css`, so a component 
 |---|---|
 | `slide` | a part of a control that moves to its new place, with `std`: a switch's knob, the ground of the picked segment, the chevron of a row that opens in place (`<Chevron open>`) |
 | `fade-colors` | a control whose colours tell its state, with `fade`: chips, buttons, the switch's track |
-| `animate-reveal` | what a tap opens or adds in place, with `std`: an answer, more rows, a new set. Only after a tap, never when a page opens |
+| `animate-reveal` | what a tap adds in place with nothing below it to move, with `std`: more rows at the end of a list, a tag. Only after a tap, never when a page opens |
 | `animate-appear` | the same as a fade alone, for a control that appears beside another |
 
 Rules:
-- Animate only `transform` and `opacity` (60 fps on iPhone). The exceptions are ring/line drawing via `stroke-dashoffset` and a small control's colours (`fade-colors`).
+- Animate only `transform` and `opacity` (60 fps on iPhone). The exceptions are ring/line drawing via `stroke-dashoffset`, a small control's colours (`fade-colors`), the height of what opens in place (`<Unfold>`) and the width of the protein bar's segments.
+- What opens, arrives or leaves in the middle of a page does it with `<Unfold>`, or `<UnfoldRows>` and `<UnfoldRow>` for the rows of a list (`src/ui/unfold.tsx`, M7-70): its height follows `std` and it fades, so what stands below glides. Before, it jumped by the row's height in one frame. A transform cannot do this: the rows below would slide over what they uncover, and dark groups are translucent. What is there when the page opens never unfolds (`e2e/unfold.spec.ts`).
 - Every tap that changes something on the page shows the change with one of the names above. Lint rejects durations, easings and spring numbers outside `motion.ts` and Tailwind's `transition`, `duration-*` and `ease-*` classes; `motion.test.ts` checks the stylesheet.
 - Feedback stays on the element that changed, at its own place and size (L-131).
 - What is dragged and let go returns with `std`, also when it ends where it began (`dragSettle` in `motion.ts`, `e2e/motion.spec.ts`, L-130).
