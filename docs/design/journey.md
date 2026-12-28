@@ -4,7 +4,7 @@ Part of the [design system](../design-system.md).
 
 ## Since day one
 
-Designed 2026-12-06 (canvas: https://claude.ai/artifact/QsYzuCtL71QSB9NFKVW9ES, light and dark; built in M7-09, M7-10 and M9). The page answers "how far have I come?" for a user gaining muscle, so its hero is body weight since day one, not total kilograms lifted.
+Designed 2026-12-06 (canvas: https://claude.ai/artifact/QsYzuCtL71QSB9NFKVW9ES, light and dark; built in M7-09, M7-10 and M9). The page answers "how far have I come?" for a user gaining muscle, so its hero is body weight since day one, not total kilograms lifted. Until the seventh weigh-in it shows the latest weigh-in and how many more the average needs, as Today and the weight page do, and no change since day one (M7-46).
 
 - **Entry.** A card at the top of `/progress` (day count, weight change, best lift change, workouts, and the latest milestone as a verdict line). A milestone reached in a workout adds one line to its summary. No fourth tab and no effect of its own.
 - **Sections, in order.** Day count and the weight chart since day one (the weight page's target range as `--accent-wash` over the last four weeks and its verdict as the latest point's colour, milestones as hollow points); "第一周和这周", a two-column table that puts food and training side by side (food over full days only, M9-13); "换个说法"; strength, one row per main lift with its change as an `--accent` tag and a full-width line; the consistency grid since day one (one column per week, Monday first, each month named under its first week; the first month's name is left out when it has one week, which the next name needs) with a segmented control for workouts and protein met; milestones as a timeline, the next one first with what is left; a row to "它对你的了解" (M9).

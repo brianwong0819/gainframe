@@ -1518,16 +1518,16 @@
       "thisWeekShort": "This week",
       "weekOf": "Week of {date}",
       "notOver": "In progress",
-      "average": "8-week average {value}",
-      "noAverage": "The average appears after a full week",
+      "average": "{weeks}-week average {value}",
+      "noAverage": "The average appears after two full weeks",
       "beforeFirst": "Before your first workout",
       "atAverage": "About average",
       "aboveAverage": "{value} above average",
       "belowAverage": "{value} below average",
-      "chartLabel": "Weekly training volume for 12 weeks, with the 8-week average as a line. Tap a bar to see that week",
+      "chartLabel": "Weekly training volume for 12 weeks{weeks, select, 0 {} other {, with the {weeks}-week average as a line}}. Tap a bar to see that week",
       "barLabel": "Week of {date}, {value}",
       "footnote": {
-        "sets": "Working sets only; warm-ups are not counted. The line is the 8-week average. Tap a bar to show that week's muscles below.",
+        "sets": "Working sets only; warm-ups are not counted. {weeks, select, 0 {} other {The line is the {weeks}-week average. }}Tap a bar to show that week's muscles below.",
         "kg": "Weight × reps, warm-ups not counted; leg exercises are heavy, so kg mostly follows legs. Tap a bar to show that week's muscles below."
       }
     },
@@ -1782,6 +1782,7 @@
     "weight": {
       "heading": "Weight · 7-day average, against day one",
       "headingLatest": "Weight · 7-day average",
+      "headingReading": "Weight · latest weigh-in",
       "span": "{from} → {to} kg",
       "perWeek": "{change} kg a week on average",
       "needWeek": "Once you have weighed in for 7 days, this compares with the first week.",

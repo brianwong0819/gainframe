@@ -1518,16 +1518,16 @@
       "thisWeekShort": "本周",
       "weekOf": "{date}那周",
       "notOver": "这周还没结束",
-      "average": "近 8 周平均每周 {value}",
-      "noAverage": "练满一周后显示平均",
+      "average": "近 {weeks} 周平均每周 {value}",
+      "noAverage": "练满两周后显示平均",
       "beforeFirst": "那时还没有训练记录",
       "atAverage": "和平均差不多",
       "aboveAverage": "比平均多 {value}",
       "belowAverage": "比平均少 {value}",
-      "chartLabel": "近 12 周每周训练量，横线是近 8 周平均。点一根柱子看那一周",
+      "chartLabel": "近 12 周每周训练量{weeks, select, 0 {} other {，横线是近 {weeks} 周平均}}。点一根柱子看那一周",
       "barLabel": "{date}那周，{value}",
       "footnote": {
-        "sets": "只算正式组，热身组不算。横线是近 8 周的平均。点一根柱子，下面的肌群就换成那一周。",
+        "sets": "只算正式组，热身组不算。{weeks, select, 0 {} other {横线是近 {weeks} 周的平均。}}点一根柱子，下面的肌群就换成那一周。",
         "kg": "重量 × 次数的总和，热身组不算；腿的动作重，所以 kg 主要看腿。点一根柱子，下面的肌群就换成那一周。"
       }
     },
@@ -1782,6 +1782,7 @@
     "weight": {
       "heading": "体重 · 7 日平均，比第一天",
       "headingLatest": "体重 · 7 日平均",
+      "headingReading": "体重 · 最近一次",
       "span": "{from} → {to} kg",
       "perWeek": "平均每周 {change} kg",
       "needWeek": "称满 7 天，就能和第一周比较。",

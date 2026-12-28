@@ -494,7 +494,7 @@ export const domainConfig = {
   strengthStanding: { days: 56, fewReps: 5, fewRepsShare: 0.95, weighInDays: 14 },
   // The volume page's weekly bars: how many weeks are drawn, and how many full
   // weeks before the current one the average hairline covers.
-  weeklyVolume: { weeks: 12, averageWeeks: 8 },
+  weeklyVolume: { weeks: 12, averageWeeks: 8, minAverageWeeks: 2 },
   // Weekly report (M5-06): a logged day is on target when it met the protein
   // target and its energy was on the phase's side of the energy target, or
   // within `kcalTolerance` of it (either side when maintaining). The report

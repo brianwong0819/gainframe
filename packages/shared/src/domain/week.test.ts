@@ -294,9 +294,24 @@ describe('weeklyVolume', () => {
   })
 
   it('averages the full weeks since the first workout, without the week in progress', () => {
-    expect(averageFullWeeks(weeks, ({ sets }) => sets)).toBe(2)
+    // One full week has a workout: nothing to compare it with.
+    expect(averageFullWeeks(weeks, ({ sets }) => sets)).toBeNull()
     const sparse = weeks.map((week, index) => (index === 8 ? { ...week, sets: 4 } : week))
-    expect(averageFullWeeks(sparse, ({ sets }) => sets)).toBe(2)
+    expect(averageFullWeeks(sparse, ({ sets }) => sets)?.value).toBe(2)
     expect(averageFullWeeks(weeks.slice(-1), ({ sets }) => sets)).toBeNull()
+  })
+
+  it.each([
+    [0, null],
+    [1, null],
+    [3, { value: 10, weeks: 3 }],
+    [8, { value: 10, weeks: 8 }],
+    [11, { value: 10, weeks: 8 }],
+  ])('says how many of %i full weeks it averaged', (full, expected) => {
+    const trained = weeks.map((week, index) => ({
+      ...week,
+      sets: index >= weeks.length - 1 - full ? 10 : 0,
+    }))
+    expect(averageFullWeeks(trained, ({ sets }) => sets)).toEqual(expected)
   })
 })

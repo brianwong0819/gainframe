@@ -177,7 +177,7 @@ export function ManualEntry() {
       kcal: whole.format(food.kcal),
     }
     return (
-      <li key={nameKey(food.name)} className="flex items-center justify-between gap-12 py-8">
+      <li key={nameKey(food.name)} className="flex items-center justify-between gap-8 py-8">
         <Pressable
           aria-label={t('amount', {
             name: food.name,
@@ -202,14 +202,16 @@ export function ManualEntry() {
               <span className="shrink-0 text-label text-ink-3">{t('edited')}</span>
             )}
           </span>
-          <span className="text-label text-ink-3">
+          <span className="text-label break-keep text-ink-3">
             {food.serving === undefined
               ? t('portion', portion)
               : t('servingPortion', { ...portion, serving: food.serving })}
           </span>
         </Pressable>
-        <span className="flex shrink-0 items-center">
-          {count > 0 && (
+        {/* The minus and the count keep their room before the first tap, so
+            that tap does not narrow the text and grow the row. */}
+        <span className="-mr-4 flex shrink-0 items-center">
+          {count > 0 ? (
             <>
               <Pressable
                 aria-label={t('less', { name: food.name })}
@@ -225,10 +227,20 @@ export function ManualEntry() {
               <span className="sr-only" aria-live="polite">
                 {count}
               </span>
-              <span aria-hidden className="num animate-appear px-4 text-body text-ink">
+              <span
+                aria-hidden
+                className="num flex w-16 animate-appear justify-center text-body text-ink"
+              >
                 <RollingNumber value={String(count)} />
               </span>
             </>
+          ) : (
+            <span aria-hidden className="flex">
+              <span className="p-4">
+                <span className="block size-40" />
+              </span>
+              <span className="w-16" />
+            </span>
           )}
           <Pressable
             aria-label={t('more', { name: food.name })}

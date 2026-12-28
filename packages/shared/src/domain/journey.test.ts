@@ -284,6 +284,18 @@ describe('journey', () => {
     expect(weight?.changeKg).toBeNull()
   })
 
+  it('compares no weight until the 7-day average is shown', () => {
+    const today = date('2026-11-25')
+    const log = training([[date('2026-11-01'), 40]])
+    const weights: DailyWeight[] = Array.from({ length: 4 }, (_, week) => ({
+      localDate: addDays(date('2026-11-01'), 8 * week),
+      weightKg: 60 + week,
+    }))
+    const weight = journey({ ...empty(today), ...log, weights })?.weight
+    expect(weight).toMatchObject({ needed: 3, changeKg: null, kgPerWeek: null })
+    expect(weight?.latest.weightKg).toBe(63)
+  })
+
   it('marks days without a meal as unlogged once a target is set', () => {
     const today = date('2026-11-25')
     const log = training([[today, 40]])
