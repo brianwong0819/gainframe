@@ -110,7 +110,7 @@ export function WeightProgress() {
         />
       )}
       <WeightReadingCard
-        key={range}
+        range={range}
         points={points}
         latest={latest}
         wedge={wedge}

@@ -48,7 +48,10 @@ Finished tasks (14): [archive/roadmap.md](archive/roadmap.md).
 
 - [x] **M2-15 A size for each account** (review, 2026-12-29; inserted into the review bw asked for on 2026-12-28): the database is shared by every account, so each one gets a fixed share that a normal log does not reach in many years. A full account keeps its records on the phone and the user is told what to do.
   Verify: integration tests compare the counted size with the size of the rows through edits, deletes and replays, and show that a full account takes no change while another account does; an e2e test reaches the export from the card on Today; screenshots at 390×844, light and dark.
-  Built 2026-12-29 in PR `m2/15-account-allowance`: 50 MB (`syncConfig.accountBytesMax`), counted in `sync_state.stored_bytes`; migration 0029 counts what each account already holds.
+  Built 2026-12-29 in PR `m2/15-account-allowance`: 50 MB (`syncConfig.accountMbMax`), counted in `sync_state.stored_bytes`; migration 0029 counts what each account already holds.
+- [x] **M2-16 A limit the owner can change for one account** (bw, 2026-12-29: "can this be more controllable?"): the limit is a constant in the code, so changing it for one account takes a release.
+  Verify: an integration test raises, lowers and removes the limit of one account; 👤 the statements in "Account limits" ([infra.md](infra.md)) run in Neon's SQL editor.
+  Built 2026-12-29 in PR `m2/16-account-limit`: `sync_state.limit_mb`, set by hand in Neon's SQL editor.
 
 ## M3 Food logging + AI vision (weeks 8–10)
 
@@ -195,8 +198,9 @@ Verify (all of M7): someone new to the project understands it and tries it succe
 - [x] **M7-51 One place for each rule of the device database**: "the most recently updated live row wins" is written in nine places in three ways; the list of synced tables is repeated in the export, the import and the dev page (which misses nine tables).
   Verify: the existing tests of `src/db` and the shared rules pass unchanged; a new table missing from the export or the import fails a test or the type check.
   Built 2026-12-28 in PR `m7/51-data-rules`: `latestLive`, `latestLiveBy` and `isLive` in `packages/shared/src/domain/live-rows.ts`.
-- [ ] **M7-55 Upgrade steps of the device database apart from its tables**: `schema.ts` holds the table definitions and all upgrade steps, with two import cycles.
+- [x] **M7-55 Upgrade steps of the device database apart from its tables**: `schema.ts` holds the table definitions and all upgrade steps, with two import cycles.
   Verify: the upgrade tests pass unchanged.
+  Built 2026-12-28 in PR `m7/55-upgrade-steps`.
 - [x] **M7-52 One gate and one failure answer for AI routes**: the photo, text and lookup routes each repeat the check of the `ai` group and the mapping of a failed call to a response.
   Verify: the integration tests of the three routes and the coach pass unchanged.
   Built 2026-12-28 in PR `m7/52-ai-routes`: `requireAi` and `aiFailure` in `routes/ai-responses.ts`, `signedInUser` in `context.ts`. `routes/sync.ts` keeps its own copy of the last one until M5-10, which changes that file, is merged.
@@ -276,6 +280,15 @@ Verify (all of M7): someone new to the project understands it and tries it succe
 - [x] **M7-40 How to add the app to the home screen** (bw, 2026-12-27): a first-time visitor learns how to put the app on an iPhone or Android home screen, that it is made for phones, and why it is not in a store, without making any page long or ugly.
   Verify: `e2e/install.spec.ts` gets the right steps for each browser from its user agent, installs with one tap from Android's own offer, and finds no way in from the installed app; a picture of each at 390×844, light and dark.
   Built 2026-12-27 in PR `m7/40-add-to-home-screen`. One sheet, opened from the welcome card, `/about` and Settings ("Adding the app to the home screen" in [design/device.md](design/device.md)).
+- [x] **M7-73 The last jumps of the motion review** (bw's review of the motion, 2026-12-28): the line that judges a day's protein pushed the page down by 29 px in one frame, and warm-ups added from a later set showed the first set for a frame.
+  Verify: `e2e/unfold.spec.ts` sees the meals glide when a day falls short, and `e2e/steps-in-place.spec.ts` reads the panel's title on every frame.
+  Built 2026-12-28 in PR `m7/71-steady-changes`: the line is in `<Unfold>`, and the panel turns to a set just stored once the workout on the screen holds it.
+- [x] **M7-72 A chart changes in place** (bw's review of the motion, 2026-12-28): picking another range or measure on the weight, strength, cardio and volume pages took the chart away at once and faded the next one in from nothing.
+  Verify: `e2e/motion.spec.ts` adds up the charts' opacity on every frame of a change of range.
+  Built 2026-12-28 in PR `m7/71-steady-changes`: the new chart fades in over the old one (`<CrossFade>` in `src/ui`), and the card stays, so its number rolls to the new value.
+- [x] **M7-71 Numbers and links answer cleanly** (bw's review of the motion, 2026-12-28): 47.5 to 50 read 47 for 60 ms, and 102 to 64 read 02, because the places a number loses left at once; the weight, volume and protein cards, the weight row on Today and the back link gave no answer to a press.
+  Verify: `e2e/motion.spec.ts` sees the digits glide when decimals go; lint refuses a plain `<Link>`.
+  Built 2026-12-28 in PR `m7/71-steady-changes`: `RollingNumber` closes the width of a place that goes, and the links are `<PressableLink>`.
 - [x] **M7-70 What opens, arrives or leaves does it smoothly** (bw's review of the motion, 2026-12-28; about 170 steps filmed frame by frame): logging or deleting a meal moved the rows below by 83 px in one frame, a set by 48 px, a fact on "What it knows about you" by up to 131 px, and the protein bar jumped while the energy bar under it slid. A second message pushed the first one down as it left.
   Verify: `e2e/unfold.spec.ts` finds the row below in more than two places on the way, and in two with Reduce Motion.
   Built 2026-12-28 in PR `m7/70-unfold`: `<Unfold>` and `<UnfoldRow>` (`src/ui/unfold.tsx`) for the meals of a day, the meal offer, the sets of an exercise, a plan's exercises, the facts, the weigh-ins, "How this is compared", the plan's muscle table, the automatic weight setting, the data sources and the install guide.

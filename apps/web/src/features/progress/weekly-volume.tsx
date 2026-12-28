@@ -1,7 +1,6 @@
 'use client'
 
 import { averageFullWeeks, type WeekVolume, weeklyVolume, loadRules } from '@gainframe/shared'
-import { motion } from 'motion/react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
@@ -10,7 +9,7 @@ import { completedSets, liveRows } from '@/db/live-rows'
 import { useLiveQuery } from '@/db/use-live-query'
 import { formatShortDay } from '@/features/history/dates'
 import { useToday } from '@/i18n/use-today'
-import { fade } from '@/ui/motion'
+import { CrossFade } from '@/ui/cross-fade'
 import { useWidth } from '@/ui/plot'
 import { Pressable } from '@/ui/pressable'
 import { RollingNumber } from '@/ui/rolling-number'
@@ -57,7 +56,6 @@ export function WeeklyVolume({
   const locale = useLocale()
   const today = useToday()
   const [measure, setMeasure] = useState<Measure>('sets')
-  const [switched, setSwitched] = useState(false)
   const [box, width] = useWidth()
   const data = useLiveQuery(readVolumeData)
   if (data === undefined) return null
@@ -127,10 +125,7 @@ export function WeeklyVolume({
         label={t('measureLabel')}
         options={measures}
         value={measure}
-        onChange={(next) => {
-          setMeasure(next)
-          setSwitched(true)
-        }}
+        onChange={setMeasure}
         optionLabel={(option) => t(`measure.${option}`)}
       />
       <section className="flex flex-col gap-4 rounded-group bg-surface p-16">
@@ -142,51 +137,45 @@ export function WeeklyVolume({
           <span className="text-label text-ink-2">{unit}</span>
         </p>
         {verdict}
-        <motion.div
-          key={measure}
-          className="relative mt-8"
-          style={{ height: HEIGHT }}
-          ref={box}
-          initial={switched ? { opacity: 0 } : false}
-          animate={{ opacity: 1 }}
-          transition={fade}
-        >
+        <div className="relative mt-8" style={{ height: HEIGHT }} ref={box}>
           {width > 0 && (
-            <svg
-              width={width}
-              height={HEIGHT}
-              role="img"
-              aria-label={t('chartLabel', { weeks: averaged })}
-              className="block"
-            >
-              <line x1={0} x2={width} y1={HEIGHT} y2={HEIGHT} className="stroke-line" />
-              {weeks.map((each, at) => {
-                const top = y(value(each))
-                const fill =
-                  at === index && selected !== null
-                    ? 'fill-ink'
-                    : at === current
-                      ? 'fill-accent'
-                      : 'fill-ink-3'
-                return value(each) > 0 ? (
-                  <path
-                    key={each.from}
-                    d={barPath(at * pitch + (pitch - barW) / 2, barW, top, HEIGHT)}
-                    className={fill}
+            <CrossFade id={measure}>
+              <svg
+                width={width}
+                height={HEIGHT}
+                role="img"
+                aria-label={t('chartLabel', { weeks: averaged })}
+                className="block"
+              >
+                <line x1={0} x2={width} y1={HEIGHT} y2={HEIGHT} className="stroke-line" />
+                {weeks.map((each, at) => {
+                  const top = y(value(each))
+                  const fill =
+                    at === index && selected !== null
+                      ? 'fill-ink'
+                      : at === current
+                        ? 'fill-accent'
+                        : 'fill-ink-3'
+                  return value(each) > 0 ? (
+                    <path
+                      key={each.from}
+                      d={barPath(at * pitch + (pitch - barW) / 2, barW, top, HEIGHT)}
+                      className={fill}
+                    />
+                  ) : null
+                })}
+                {average !== null && (
+                  <line
+                    x1={0}
+                    x2={width}
+                    y1={y(average)}
+                    y2={y(average)}
+                    className="stroke-ink-2"
+                    strokeWidth={1}
                   />
-                ) : null
-              })}
-              {average !== null && (
-                <line
-                  x1={0}
-                  x2={width}
-                  y1={y(average)}
-                  y2={y(average)}
-                  className="stroke-ink-2"
-                  strokeWidth={1}
-                />
-              )}
-            </svg>
+                )}
+              </svg>
+            </CrossFade>
           )}
           <div className="absolute inset-0 flex touch-pan-y">
             {weeks.map((each, at) => (
@@ -205,7 +194,7 @@ export function WeeklyVolume({
               />
             ))}
           </div>
-        </motion.div>
+        </div>
         <div className="flex justify-between pt-4 text-caption text-ink-2">
           <span>{t('weekOf', { date: formatShortDay(weeks[0]?.from ?? week.from, locale) })}</span>
           <span>{t('thisWeekShort')}</span>

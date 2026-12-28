@@ -14,7 +14,6 @@ import {
   weightTrend,
 } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
-import Link from 'next/link'
 
 import { weightData } from '@/db/body-metrics'
 import { db } from '@/db/client'
@@ -22,6 +21,7 @@ import { useLiveQuery } from '@/db/use-live-query'
 import { formatShortDay } from '@/features/history/dates'
 import { useToday } from '@/i18n/use-today'
 import { Verdict, type VerdictTone } from '@/ui/verdict'
+import { PressableLink } from '@/ui/pressable'
 
 import { WeighInButton } from './weigh-in-button'
 
@@ -111,7 +111,7 @@ export function WeightCard() {
 
   return (
     <section className="flex items-center justify-between gap-12 rounded-group bg-surface p-16">
-      <Link href="/progress/weight" className="flex min-w-0 flex-1 flex-col gap-4">
+      <PressableLink href="/progress/weight" className="flex min-w-0 flex-1 flex-col gap-4">
         <h2 className="text-label text-ink-2">
           {averaged && latest.isAverage ? t('averageHeading') : t('heading')}
         </h2>
@@ -138,7 +138,7 @@ export function WeightCard() {
             )}
           </>
         )}
-      </Link>
+      </PressableLink>
       <WeighInButton rows={data.rows} today={today} kind="second" className="shrink-0">
         {data.rows.at(-1)?.localDate === today ? t('edit') : t('log')}
       </WeighInButton>
