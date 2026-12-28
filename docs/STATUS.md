@@ -4,7 +4,7 @@ The handover note between sessions: where the project is now, what waits on bw, 
 
 - **Milestone:** every milestone up to M7 is built; M9 is built, M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
 - **Current task:** none open; the reviews of 2026-12-28 (below) are done, and so are M6-07 and M5-10, the start of version 2. bw's own checks ([checks.md](checks.md)) can be done at any time.
-- **Last updated:** 2026-12-29 (M7-96)
+- **Last updated:** 2026-12-29 (M7-64)
 
 ## Now
 
@@ -14,7 +14,7 @@ What each task built is in its PR and ROADMAP entry; how it works is in `docs/ar
 - **Built, waiting for bw to tick:** M1-13 field week (ended 2026-11-22 by bw's choice; its open checks are in `docs/checks.md`), M3-03, M3-05, M3-06, M3-08, M3-10, M6-03, M6-04, M7-06, M8-03.
 - **Not started:** M3-09 (photos, bw). The README's second version (M7-03) has its eval results and production figures (M7-43); usage figures and photo accuracy wait on M3-09 and real use.
 
-- **Reviews of the whole app**, 2026-12-28 (bw's ask), all built and merged: code (M7-50 to M7-57), look (M7-60 to M7-63), motion (M7-70 to M7-73), layout (M7-80 to M7-85) and usability (M7-90 to M7-95). The app was then used and read once more as a whole (M7-96); findings are at each task in [ROADMAP.md](ROADMAP.md).
+- **Reviews of the whole app**, 2026-12-28 (bw's ask), all built and merged: code (M7-50 to M7-57), look (M7-60 to M7-64), motion (M7-70 to M7-73), layout (M7-80 to M7-85) and usability (M7-90 to M7-95). The app was then used and read once more as a whole (M7-96); findings are at each task in [ROADMAP.md](ROADMAP.md).
 - **A size for each account (M2-15, M2-16)**, 2026-12-29: 50 MB of records, or the limit the owner sets for one account ("Account limits" in [infra.md](infra.md)); see "Sync rules" in [architecture.md](architecture.md).
 - **Second security review (M7-49)**, 2026-12-28: findings and fixes in [security.md](security.md). The Strix scan is still open.
 - **Review of 2026-12-28 after M7-46**: in [archive/retros.md](archive/retros.md), with what it did not cover. TypeScript 7 is still held (see below).
@@ -36,7 +36,7 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 - A device that was offline during a merge (M1-35) can still log sets under the merged exercise, which is deleted but keeps its name. Those sets are moved from the past workout with the two arrows. Offer the merge again there if bw meets it.
 - The question about a weight far from the average (M4-23) is asked in the weigh-in sheet only. The target calculator also stores a weigh-in when its weight is changed, without the question; its slip can be put right on the weight page. Ask there too if bw meets it.
 - A workout logged afterwards (M1-34) is placed at noon of its day, so on a day that also has a workout with a clock it may come before or after the real order; two of them on one day share their instant. It matters only for "last time" and the plan's next day. A plan day whose exercises were all never done before is stored with no set counted; left like that, it is not in History but the plan offers that day again.
-- The intro film may still show the particles that M7-34 removed (the clips and GIFs were recorded again in M7-47). Redraw the film with its next change.
+- The intro film may still show the particles that M7-34 removed (the clips and GIFs were recorded again in M7-64). Redraw the film with its next change.
 - Import (M2-14): a workout, meal or custom exercise the app cannot read is left out together with what belongs to it. No such record is known; if Diagnostics shows "import left out rows", fix the field it names, then the same file can be imported again.
 - The stalled-lift card on Today (M4-20) stays after its extra sets were written into the plan, until the lift rises or the card is put away; the exercise's page then says that the plan has enough. If bw finds it repeats itself, hide it once the plan holds the advice.
 - New records (M1-24): on the sample, a beginner who adds a rep nearly every time, 22 of 24 workouts still hold a record, 3.6 on average instead of 5.3, and 1 to 3 in the last weeks. Each is a real rise in estimated 1RM. If bw's own History still shows the tag on most workouts, ask for a minimum rise in `domainConfig` (about 2.5%), and keep the plateau rule on the same measure.
