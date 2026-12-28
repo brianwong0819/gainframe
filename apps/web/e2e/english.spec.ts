@@ -21,21 +21,6 @@ const SPARE_PX = 24
 // What does not fit on the page as it is now.
 async function misfits(page: Page): Promise<string[]> {
   return page.evaluate((labelLength) => {
-    // The lines a text takes: pieces whose middles are at one height.
-    const linesOf = (element: Element) => {
-      const middles: number[] = []
-      const texts = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
-      while (texts.nextNode()) {
-        const range = document.createRange()
-        range.selectNodeContents(texts.currentNode)
-        for (const { top, width, height } of range.getClientRects()) {
-          if (width > 0) middles.push(top + height / 2)
-        }
-      }
-      return middles
-        .toSorted((a, b) => a - b)
-        .filter((middle, index, all) => middle - (all[index - 1] ?? -Infinity) > 8).length
-    }
     // What hides the text that runs out of it; a list that scrolls hides none.
     const clipOf = (element: Element): Element | null => {
       for (let each: Element | null = element; each !== null; each = each.parentElement) {
@@ -44,6 +29,24 @@ async function misfits(page: Page): Promise<string[]> {
         if (overflowX === 'hidden' && display !== 'inline') return each
       }
       return null
+    }
+    // The lines a text takes on the screen: pieces whose middles are at one
+    // height, without those a clamped name hides.
+    const linesOf = (element: Element) => {
+      const middles: number[] = []
+      const texts = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+      while (texts.nextNode()) {
+        const parent = texts.currentNode.parentElement
+        const bottom = (parent && clipOf(parent)?.getBoundingClientRect().bottom) ?? Infinity
+        const range = document.createRange()
+        range.selectNodeContents(texts.currentNode)
+        for (const { top, width, height } of range.getClientRects()) {
+          if (width > 0 && top + height / 2 <= bottom) middles.push(top + height / 2)
+        }
+      }
+      return middles
+        .toSorted((a, b) => a - b)
+        .filter((middle, index, all) => middle - (all[index - 1] ?? -Infinity) > 8).length
     }
     const found = new Set<string>()
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)

@@ -197,7 +197,7 @@ export function ManualEntry() {
           className="tap-area flex min-w-0 flex-1 flex-col items-start text-left"
         >
           <span className="flex max-w-full items-center gap-8">
-            <span className="truncate text-body text-ink">{food.name}</span>
+            <span className="line-clamp-2 min-w-0 text-body text-ink">{food.name}</span>
             {edit.origin === 'edited' && (
               <span className="shrink-0 text-label text-ink-3">{t('edited')}</span>
             )}
@@ -404,14 +404,17 @@ export function ManualEntry() {
             onClick={() => {
               void save()
             }}
-            className="min-w-0 flex-1 truncate"
+            className="@container min-w-0 flex-1 truncate"
           >
             {chosen.length === 0
               ? t('chooseFirst')
-              : t('save', {
+              : t.rich('save', {
                   meal: tFood(`mealType.${mealType}`),
                   count: chosen.length,
                   protein: whole.format(proteinG),
+                  // Left out where the button is too narrow for it, so the
+                  // protein still shows.
+                  items: (chunks) => <span className="@max-[15rem]:hidden">{chunks}</span>,
                 })}
           </Button>
         </div>

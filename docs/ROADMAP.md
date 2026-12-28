@@ -19,7 +19,7 @@ The batch planned after M7-44 (M7-45, M4-25, M4-26, M7-46) is done (PRs #500 to 
 
 1. **M4-27 Say that the weight goes the wrong way** (Opus 5.6): someone who loses 0.27 kg a week while trying to gain reads "slow" and "gained too little so far".
 2. ~~**M7-47 English clips on the English intro page**~~ built 2026-12-28.
-3. **M7-48 Small faults in English and in the library** (Sonnet 5.6): cut names and a cut button, rows that touch, a search that is lost on the way back.
+3. ~~**M7-48 Small faults in English and in the library**~~ built 2026-12-28.
 
 Left out: dependency updates (nothing in `pnpm audit --prod`) and every follow-up that needs a paid eval run.
 
@@ -169,12 +169,13 @@ Verify (all of M7): someone new to the project understands it and tries it succe
   Take care: a visitor should not download both languages' clips in full (`preload="metadata"`); a clip that changes must start by itself if it is on screen, and wait on its poster under Reduce Motion; the film is one version for both languages and stays.
   Verify: e2e in both languages and both colour schemes: `currentSrc` of each clip names the page's language, also after the language is switched, and fails on the build before; the clips and GIFs looked at once each.
   Built 2026-12-28 in PR `m7/47-english-clips`. A language change gives each clip a new `<video>` element. The clips and GIFs are recorded again; `demo-clips.ts` now fixes the fun fact it records, so light and dark show the same card.
-- [ ] **M7-48 Small faults in English and in the library** (review, 2026-12-28), one PR:
+- [x] **M7-48 Small faults in English and in the library** (review, 2026-12-28), one PR:
   - The add-food page cuts names that would fit on two lines: five of 13 in English at 390 px ("Greek yoghurt with oats a…", "Whey protein shake with …"), seven at 360 px, so two shakes or rice dishes can look the same. Let a name take a second line; a row must still keep its height on the first tap (M7-46).
   - On the same page at 360 px the save button reads "Log Breakfast · 2 item…" and hides the protein (STATUS follow-up). Shorten the label where it does not fit.
   - On Today, under "Fill it with your usual", a food whose name takes two lines touches the next one. Keep the space between rows.
   - The exercise library forgets its search and filters when an exercise's progress page is opened from it: search "卧推", open a press, go back, and all 172 exercises are listed (STATUS follow-up). Keep them in the history entry, beside the place (M7-45); a tap that opens the library anew starts empty.
   Verify: e2e for each of the four, failing on the build before; screenshots at 390×844, light and dark, and in English at 360 px.
+  Built 2026-12-28. A name takes up to two lines; at 360 px the longest sample name needs a third and is cut there. A save button narrower than 15rem leaves out the item count in English. `english.spec.ts` now counts the lines a clamped name shows, not those it hides.
 - [x] **M7-45 Back to where you were** (review, 2026-12-28; seen in M7-41): going back to Progress or Today opens it at the top. Measured in Chromium at 390×844 on the sample: Progress left at 1,145 of 1,989 px and Today at 580 of 1,424 px both return at 0, by the back link and by the browser's back. Progress links to seven pages, most of them below the first screen, so comparing two lifts means scrolling down again after each. History alone keeps its place (M1-20, `features/history/place.ts`).
   Keep the place in the history entry for every page that is longer than the screen and links onward, with one shared mechanism that History uses too. Only going back restores it: a tap on the tab bar, a link forward and a new day open at the top, as now.
   Take care: the cards arrive after their reads (`SettleGate`), so the page has its height only then, and the top must never flash before the jump (M1-20 leaves the list blank until then); the page held in front on the way back to a tab (`PageBelow`, M7-41); a folded list that was open, such as "全部练过的动作", is closed again on return, so either keep it open or aim at the row that was tapped; content that changed meanwhile, as after a weigh-in; the iPhone's swipe back, where WebKit shows its own picture of the page first; `/food#<date>` keeps its day.
