@@ -181,16 +181,19 @@ const ONE_PLURAL =
 
 /**
  * The unit to write after a value, without what the words around the
- * reference already say: a model writes "训练{workouts}", "{sets_done} sets"
- * or "{trained_days} training days" however it is told not to.
+ * reference already say: a model writes "训练{workouts}", "{sets_done} sets",
+ * "{trained_days} training days" or "{trained_days} of the days you trained"
+ * however it is told not to.
  */
 function unitInText({ value, unit }: Fact, before: string, after: string, locale: Locale): string {
   const full = UNIT_WORDS[locale][unit](value)
   const word = full.trim()
   if (locale === 'en' && EN_NOUNS.has(unit)) {
     const plural = value === 1 ? `${word}s?` : word
-    const said = new RegExp(`^\\s+(?:(?:logged|training|trained|rest)\\s+)?${plural}\\b`, 'i')
-    return said.test(after) ? '' : full
+    const kind = '(?:(?:logged|training|trained|rest)\\s+)?'
+    const said = new RegExp(`^\\s+${kind}${plural}\\b`, 'i')
+    const partOf = new RegExp(`^\\s+of\\s+(?:the|those|your)\\s+${kind}${unit}\\b`, 'i')
+    return said.test(after) || partOf.test(after) ? '' : full
   }
   if (locale === 'zh' && /\p{Script=Han}/u.test(word)) {
     const noun = ZH_NOUNS[unit] ?? ''

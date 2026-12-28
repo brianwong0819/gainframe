@@ -333,6 +333,11 @@ describe('fillFacts', () => {
     expect(en('{sets} sets over {days} logged days, {days} training days')).toBe(
       '72 sets over 7 logged days, 7 training days',
     )
+    // As in the run of four weeks on 2026-12-28.
+    expect(en('protein met on {days} of the days you trained, {days} of your logged days')).toBe(
+      'protein met on 7 of the days you trained, 7 of your logged days',
+    )
+    expect(en('{days} of the week')).toBe('7 days of the week')
     expect(zh('体重{weight}公斤，{weight} kg。')).toBe('体重 60.4 公斤，60.4 kg。')
     const once = {
       workouts: { value: 1, unit: 'workouts' as const },
