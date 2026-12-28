@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { type Exercise, toLocalDate } from '@gainframe/shared'
 
-import { createRepositories, type NewRow, nextUpdatedAt } from './repositories'
+import { createRepositories, type NewRow } from './repositories'
 import { GainframeDb } from './schema'
 
 const start = new Date('2026-11-08T10:00:00.000Z')
@@ -283,19 +283,5 @@ describe('remove', () => {
     await repos.plans.remove(plan.id)
     expect(await repos.planDays.get(pull.id)).toBeUndefined()
     expect(await repos.planItems.get(pullItem.id)).toBeUndefined()
-  })
-})
-
-describe('nextUpdatedAt', () => {
-  it('uses the current time when it is later than the stored value', () => {
-    expect(nextUpdatedAt('2026-11-08T10:00:00.000Z', new Date('2026-11-08T10:00:05.000Z'))).toBe(
-      '2026-11-08T10:00:05.000Z',
-    )
-  })
-
-  it('adds one millisecond when the current time is not later', () => {
-    expect(nextUpdatedAt('2026-11-08T10:00:00.000Z', new Date('2026-11-08T10:00:00.000Z'))).toBe(
-      '2026-11-08T10:00:00.001Z',
-    )
   })
 })
