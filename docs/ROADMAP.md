@@ -188,8 +188,9 @@ Verify (all of M7): someone new to the project understands it and tries it succe
   Built 2026-12-28 in PR `m7/50-long-queue`. Device time without the network for 12,000 rows: backup 28.9 s to 5.4 s, download 6.9 s to 1.3 s.
 - [ ] **M7-51 One place for each rule of the device database**: "the most recently updated live row wins" is written in nine places in three ways; the list of synced tables is repeated in the export, the import and the dev page (which misses nine tables); `schema.ts` holds the table definitions and all upgrade steps, with two import cycles.
   Verify: the existing tests of `src/db` and the shared rules pass unchanged; a new table missing from the export or the import fails a test or the type check.
-- [ ] **M7-52 One gate and one failure answer for AI routes**: the photo, text and lookup routes each repeat the check of the `ai` group and the mapping of a failed call to a response.
+- [x] **M7-52 One gate and one failure answer for AI routes**: the photo, text and lookup routes each repeat the check of the `ai` group and the mapping of a failed call to a response.
   Verify: the integration tests of the three routes and the coach pass unchanged.
+  Built 2026-12-28 in PR `m7/52-ai-routes`: `requireAi` and `aiFailure` in `routes/ai-responses.ts`, `signedInUser` in `context.ts`. `routes/sync.ts` keeps its own copy of the last one until M5-10, which changes that file, is merged.
 - [x] **M7-53 Layers of the web app, guarded by lint**: `sync` and `pwa` each import from `features`.
   Verify: a lint rule fails when `db`, `sync`, `ui`, `api`, `auth` or `i18n` imports from `features`.
   Built 2026-12-28 in PR `m7/53-layers`. Helpers that many features share (`history/dates.ts`, `exercises/library.ts`) stay where they are: moving them edits about 80 files and changes only the path.
