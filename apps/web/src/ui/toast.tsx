@@ -42,7 +42,7 @@ export function Toast({
   }, [id, onDone])
   return (
     <div
-      className={`grid ${docked ? 'absolute inset-x-0 bottom-full mb-8' : 'screen-dock'}`}
+      className={`grid ${docked ? 'absolute inset-x-0 bottom-full mb-8' : 'toast-dock'}`}
       aria-live="polite"
     >
       <AnimatePresence>
