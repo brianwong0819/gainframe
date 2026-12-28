@@ -139,5 +139,24 @@ export default defineConfig([
       ],
     },
   },
+  {
+    // The layers under the features (docs/architecture.md, "Repository layout"):
+    // a feature may use them and never the other way round, so that they can be
+    // read, tested and changed without the screens.
+    files: ['apps/web/src/{api,auth,db,diagnostics,i18n,pwa,sync,ui}/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '(^@|\\.\\.)/(app|features)/',
+              message: 'A feature imports this layer, not the other way round: pass it in instead.',
+            },
+          ],
+        },
+      ],
+    },
+  },
   prettier,
 ])
