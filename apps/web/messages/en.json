@@ -884,6 +884,10 @@
       "title": "{count, plural, one {# change couldn't be backed up} other {# changes couldn't be backed up}}",
       "body": "Your account did not accept them. They are still on this phone, nothing is lost. The app tries again once a day, and right after an update."
     },
+    "full": {
+      "title": "Backup is full",
+      "body": "{count, plural, one {# change is only on this phone} other {# changes are only on this phone}}. Nothing is lost and the app works as usual, but this account holds as many records as it can, so new changes are no longer backed up. Export a copy to keep them safe."
+    },
     "expired": {
       "title": "Sign in again",
       "body": "Your sign-in has expired. {count, plural, =0 {Backup continues after you sign in again.} one {# change is kept on this phone and backed up after you sign in again.} other {# changes are kept on this phone and backed up after you sign in again.}}"
@@ -895,6 +899,7 @@
     "backUpNow": "Back up now",
     "retryNow": "Retry now",
     "signInAgain": "Sign in again",
+    "exportCopy": "Go to export",
     "updateNow": "Update",
     "account": "Account",
     "lastBackup": "Last backup",

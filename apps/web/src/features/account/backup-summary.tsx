@@ -22,6 +22,7 @@ export function BackupText({ backup }: { backup: Backup }) {
     offline: [t('offline.title'), t('offline.body', { count })],
     retry: [t('retry.title'), t('retry.body', { count })],
     refused: [t('refused.title', { count: backup.pending }), t('refused.body')],
+    full: [t('full.title'), t('full.body', { count: backup.pending })],
     expired: [t('expired.title'), t('expired.body', { count })],
     update: [t('update.title'), t('update.body')],
   }[backup.state]
@@ -34,8 +35,8 @@ export function BackupText({ backup }: { backup: Backup }) {
   )
 }
 
-// The state's one action, if it has one: back up now, retry, sign in again, or
-// apply a downloaded update. Refused changes have none: the app sends them again
+// The state's one action, if it has one: back up now, retry, sign in again,
+// apply a downloaded update, or go to the export. Refused changes have none: the app sends them again
 // by itself, and asking sooner would not help.
 export function BackupAction({ backup, kind }: { backup: Backup; kind: 'main' | 'second' }) {
   const t = useTranslations('backup')
@@ -52,6 +53,12 @@ export function BackupAction({ backup, kind }: { backup: Backup; kind: 'main' | 
       return (
         <ButtonLink kind={kind} href="/settings/sign-in">
           {t('signInAgain')}
+        </ButtonLink>
+      )
+    case 'full':
+      return (
+        <ButtonLink kind={kind} href="/settings/data">
+          {t('exportCopy')}
         </ButtonLink>
       )
     case 'update':
