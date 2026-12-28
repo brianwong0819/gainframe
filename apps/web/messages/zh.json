@@ -2412,5 +2412,79 @@
     "qrLabel": "gainframe.pages.dev 的二维码",
     "whyTitle": "为什么不在 App Store 和 Google Play？",
     "whyText": "积肌现在还是自用和测试阶段，所以先做成网页版的 App（PWA）：不用下载，加到桌面就能用。以后用的人多了，再考虑上架。"
+  },
+  "admin": {
+    "title": "后台",
+    "asOf": "今天 {time} 更新",
+    "signOut": "退出",
+    "loading": "正在读取…",
+    "signIn": {
+      "heading": "只有管理员账号可以进",
+      "text": "平时用 App 的账号在这里登录不了。登录要密码和一个 6 位数验证码，iPhone 会帮你填。",
+      "action": "登录",
+      "ends": "关掉页面，或者过一小时，就要重新登录。",
+      "failed": "没有登录成功，请再试一次。",
+      "expired": "登录过期了，请再登录一次。",
+      "unavailable": "这个版本没有接上管理员登录。"
+    },
+    "unreadable": {
+      "heading": "现在读不到",
+      "text": "服务器没有回应。所有设置都保持原样。",
+      "retry": "再试一次"
+    },
+    "traffic": {
+      "label": "请求",
+      "of": "{day}的请求",
+      "today": "今天",
+      "unit": "次",
+      "days": "最近 {days} 天，点一天看那天",
+      "bar": "{day}，{requests} 次请求，{errors} 个错误",
+      "allClear": {
+        "word": "正常",
+        "why": " · {days} 天没有错误"
+      },
+      "clear": {
+        "word": "没有错误"
+      },
+      "errors": {
+        "word": "{count} 个错误",
+        "why": " · 告警邮件已经发给你"
+      }
+    },
+    "usage": {
+      "database": "数据库",
+      "databaseLine": "免费额度 1 GB 的 {percent}%",
+      "ai": "这个月的 AI",
+      "dollars": "美元",
+      "aiLine": "约数 · 用了 {calls} 次"
+    },
+    "accounts": {
+      "heading": "用户 · {count} 人",
+      "used": "{days, plural, =0 {今天用过} =1 {昨天用过} other {{days} 天前用过}}",
+      "neverUsed": "还没有使用记录",
+      "near": "空间快满，{used} / {limit} MB",
+      "full": "空间满了，{used} / {limit} MB",
+      "paused": "备份已暂停",
+      "noEmail": "没有邮箱的账号",
+      "privacy": "这里看不到任何人的饮食、体重和训练。"
+    },
+    "account": {
+      "close": "关闭",
+      "joined": "{day}加入 · {used}",
+      "ai": "可以用 AI",
+      "aiUse": "这个月 {calls} 次 · 约 {cost} 美元",
+      "aiUnused": "这个月还没用过",
+      "aiOff": "打开后，对方一小时内可以用",
+      "aiOnSoon": "已打开，对方一小时内可以用",
+      "aiOffSoon": "已关掉，最迟一小时后停用",
+      "space": "备份空间",
+      "limit": "空间上限",
+      "pauseLine": "暂停后，新记录还在对方手机上，只是不再传上来。",
+      "pausedLine": "对方的新记录只存在自己手机上。恢复后，一天内会自动补传。",
+      "pause": "暂停备份",
+      "pauseConfirm": "再点一次，确认暂停",
+      "resume": "恢复备份",
+      "failed": "没有改成，设置还是原来的。请再试一次。"
+    }
   }
 }

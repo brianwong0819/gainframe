@@ -2,6 +2,7 @@
   "pages": [
     "/",
     "/about",
+    "/admin",
     "/coach",
     "/food",
     "/food/add",

@@ -2412,5 +2412,79 @@
     "qrLabel": "QR code of gainframe.pages.dev",
     "whyTitle": "Why not the App Store or Google Play?",
     "whyText": "Gainframe is still in personal use and testing, so for now it is a web app (PWA): nothing to download, just add it to your home screen. A store release may follow once more people use it."
+  },
+  "admin": {
+    "title": "Admin",
+    "asOf": "Updated today at {time}",
+    "signOut": "Sign out",
+    "loading": "Loading…",
+    "signIn": {
+      "heading": "Admin account only",
+      "text": "The account you use in the app does not work here. Signing in takes a password and a 6-digit code, which iPhone fills in for you.",
+      "action": "Sign in",
+      "ends": "You sign in again after an hour, or once this page is closed.",
+      "failed": "Sign-in did not work. Try again.",
+      "expired": "Your session has ended. Sign in again.",
+      "unavailable": "Admin sign-in is not set up in this version."
+    },
+    "unreadable": {
+      "heading": "Can't load right now",
+      "text": "The server did not answer. All settings are as they were.",
+      "retry": "Try again"
+    },
+    "traffic": {
+      "label": "Requests",
+      "of": "Requests, {day}",
+      "today": "today",
+      "unit": "{count, plural, one {request} other {requests}}",
+      "days": "Last {days} days, tap one to see it",
+      "bar": "{day}, {requests, plural, one {# request} other {# requests}}, {errors, plural, one {# error} other {# errors}}",
+      "allClear": {
+        "word": "All good",
+        "why": " · no errors in {days} days"
+      },
+      "clear": {
+        "word": "No errors"
+      },
+      "errors": {
+        "word": "{count, plural, one {# error} other {# errors}}",
+        "why": " · an alarm email was sent to you"
+      }
+    },
+    "usage": {
+      "database": "Database",
+      "databaseLine": "{percent}% of the free 1 GB",
+      "ai": "AI this month",
+      "dollars": "USD",
+      "aiLine": "Estimate · {calls, plural, one {# call} other {# calls}}"
+    },
+    "accounts": {
+      "heading": "{count, plural, one {# user} other {# users}}",
+      "used": "{days, plural, =0 {Used today} =1 {Used yesterday} other {Used {days} days ago}}",
+      "neverUsed": "No use recorded yet",
+      "near": "Nearly full, {used} / {limit} MB",
+      "full": "Full, {used} / {limit} MB",
+      "paused": "Backup paused",
+      "noEmail": "Account without email",
+      "privacy": "Nobody's meals, weight or workouts can be seen here."
+    },
+    "account": {
+      "close": "Close",
+      "joined": "Joined {day} · {used}",
+      "ai": "Can use AI",
+      "aiUse": "{calls, plural, one {# call} other {# calls}} this month · about {cost} USD",
+      "aiUnused": "Not used this month",
+      "aiOff": "Once on, they can use it within an hour",
+      "aiOnSoon": "On. They can use it within an hour",
+      "aiOffSoon": "Off. It stops within an hour",
+      "space": "Backup space",
+      "limit": "Space limit",
+      "pauseLine": "While paused, new records stay on their phone and are not uploaded.",
+      "pausedLine": "New records are only on their phone. Once resumed, they upload by themselves within a day.",
+      "pause": "Pause backup",
+      "pauseConfirm": "Tap again to pause",
+      "resume": "Resume backup",
+      "failed": "Not changed, the setting is as it was. Try again."
+    }
   }
 }

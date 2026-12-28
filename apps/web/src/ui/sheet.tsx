@@ -127,7 +127,7 @@ export function Sheet({
               <span className="sheet-grab" aria-hidden />
               <div className="flex items-start justify-between gap-12">
                 {/* Its first line stands level with the close button. */}
-                <h2 id={titleId} className="pt-8 text-section">
+                <h2 id={titleId} className="min-w-0 pt-8 text-section wrap-anywhere">
                   {title}
                 </h2>
                 <Pressable

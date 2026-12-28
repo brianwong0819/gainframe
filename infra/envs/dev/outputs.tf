@@ -50,6 +50,10 @@ output "admin_user_pool_id" {
   sensitive = true
 }
 
+output "admin_domain_origin" {
+  value = module.admin.domain_origin
+}
+
 output "auth_domain_origin" {
   value = module.auth.domain_origin
 }

@@ -18,6 +18,7 @@ const byButton = {
   'food-describe': '写一句话来记',
   'sign-in': 'needs sign-in configured',
   account: 'needs sign-in configured',
+  admin: 'the owner opens it by its address; the app links to it nowhere',
 }
 
 // On an empty device the card that leads to the page says what will appear
