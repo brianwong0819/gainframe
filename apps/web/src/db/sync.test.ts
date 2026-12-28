@@ -215,8 +215,19 @@ describe('refused rows', () => {
     ])
     expect(await readBackupState(db)).toMatchObject({ accountFull: true, pending: 2 })
 
-    await settlePush(db, attempt(), batch, [{ status: 'applied' }])
-    expect(await readBackupState(db)).toMatchObject({ accountFull: false, pending: 1 })
+    // Due again, but no push has gone through: still full, queued only once.
+    await requeueRefused(db, 'r2', clock)
+    await requeueRefused(db, 'r2', clock)
+    expect(await readBackupState(db)).toMatchObject({ accountFull: true, pending: 2, queued: 2 })
+
+    const due = await readPushBatch(db, 200)
+    await settlePush(
+      db,
+      attempt(),
+      due,
+      due.map(() => ({ status: 'applied' })),
+    )
+    expect(await readBackupState(db)).toMatchObject({ accountFull: false, pending: 0 })
   })
 
   it('are sent again by the same release only after the wait', async () => {
