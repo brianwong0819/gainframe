@@ -31,7 +31,8 @@ Region: `ap-southeast-1` for everything. Environments: `dev` and `prod`, both de
 apps/
   web/                Next.js (output: 'export'), React, Tailwind, Motion, Dexie, Serwist, next-intl, visx
     src/app/          routes (client components; static only)
-    src/features/     one folder per feature: workout/, plans/, food/, progress/, journey/, known/, coach/, settings/ and others
+    src/features/     one folder per feature: workout/, plans/, food/, progress/, journey/, known/, coach/, settings/ and others;
+                      the folders below never import from it (ESLint)
     src/db/           Dexie schema + repositories (the only code that touches IndexedDB)
     src/auth/         sign-in with Cognito: PKCE, the redirect flow, token refresh and the session's shape (ADR-0007)
     src/api/          the API client: token and body-hash headers, refresh on demand, failures recorded for Diagnostics (ADR-0002)

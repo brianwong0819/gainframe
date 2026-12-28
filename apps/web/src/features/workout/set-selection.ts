@@ -38,6 +38,12 @@ interface Chosen {
   setId: string | null
 }
 
+const holds = (state: ActiveWorkoutState, { slotId, setId }: Chosen) =>
+  state.slots.some(
+    ({ slot, sets }) =>
+      slot.id === slotId && (setId === null || sets.some(({ id }) => id === setId)),
+  )
+
 // The set the panel edits: the chosen one while it is still there and not done,
 // else the next one of the chosen exercise, else of the exercise being done, so
 // an exercise started out of order is finished first (M1-22), else the first set
@@ -62,6 +68,13 @@ export function selectedSet(state: ActiveWorkoutState, chosen: Chosen | null) {
 // another one.
 export function useSetSelection(state: ActiveWorkoutState) {
   const [chosen, setChosen] = useState<Chosen | null>(null)
+  // A choice just stored that `state` has not caught up with. Turning to it at
+  // once would show the exercise's first set for a frame (M7-73).
+  const [awaited, setAwaited] = useState<Chosen | null>(null)
+  if (awaited !== null && holds(state, awaited)) {
+    setChosen(awaited)
+    setAwaited(null)
+  }
   const choices = useRef(0)
   // An exercise with nothing left to do, opened to correct it.
   const [reopenedId, setReopenedId] = useState<string | null>(null)
@@ -81,6 +94,7 @@ export function useSetSelection(state: ActiveWorkoutState) {
   function choose(next: Chosen | null) {
     choices.current += 1
     setChosen(next)
+    setAwaited(null)
   }
   // Turns to a set once it is stored, unless the user has turned to another
   // one since the tap that asked for it (L-109).
@@ -88,7 +102,7 @@ export function useSetSelection(state: ActiveWorkoutState) {
     choices.current += 1
     const choice = choices.current
     void stored.then((next) => {
-      if (next !== null && choice === choices.current) setChosen(next)
+      if (next !== null && choice === choices.current) setAwaited(next)
     })
   }
 

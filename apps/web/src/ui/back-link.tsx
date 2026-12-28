@@ -1,12 +1,12 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCallback, useState } from 'react'
 
 import { Chevron } from './chevron'
 import { hasPreviousPage } from './history-depth'
+import { MotionLink, usePressMotion } from './pressable'
 
 // The way back from a page below a tab, at the top of the page. Every such
 // page has one (docs/design-system.md, "Navigation"; e2e/layout.spec.ts checks).
@@ -26,7 +26,9 @@ export function BackLink({ href, label }: { href: string; label: string }) {
     if (link !== null) setHasPrevious(hasPreviousPage())
   }, [])
   return (
-    <Link
+    <MotionLink
+      data-pressable
+      {...usePressMotion(true)}
       ref={readHistory}
       href={href}
       data-back-link
@@ -39,6 +41,6 @@ export function BackLink({ href, label }: { href: string; label: string }) {
     >
       <Chevron direction="left" />
       {hasPrevious ? t('back') : label}
-    </Link>
+    </MotionLink>
   )
 }

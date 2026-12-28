@@ -1,4 +1,4 @@
-import { type ExerciseUnit, type WeightUnit } from '@gainframe/shared'
+import { type ExerciseUnit, latestLiveBy, type WeightUnit } from '@gainframe/shared'
 
 import type { Repositories } from './repositories'
 import type { GainframeDb } from './schema'
@@ -30,14 +30,6 @@ export function createWeightUnitStore(db: GainframeDb, repositories: Repositorie
   }
 }
 
-// Two devices that set a unit before their first sync can each create a row for
-// the same exercise; the most recently updated one counts.
 async function latestRows(db: GainframeDb): Promise<Map<string, ExerciseUnit>> {
-  const rows = await db.exerciseUnits.filter((row) => row.deletedAt === null).toArray()
-  const latest = new Map<string, ExerciseUnit>()
-  for (const row of rows) {
-    const other = latest.get(row.exerciseId)
-    if (other === undefined || row.updatedAt > other.updatedAt) latest.set(row.exerciseId, row)
-  }
-  return latest
+  return latestLiveBy(await db.exerciseUnits.toArray(), (row) => row.exerciseId)
 }

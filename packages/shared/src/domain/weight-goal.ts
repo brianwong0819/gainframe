@@ -5,6 +5,7 @@ import type { WeightGoal } from '../schemas/weight-goal.ts'
 import { type DailyWeight, daysBetween, weighInOverdue, weightTrend } from './body-weight.ts'
 import { weightRate } from './energy-calibration.ts'
 import { addDays } from './nutrition.ts'
+import { latestLive } from './live-rows.ts'
 
 const { rateDays, rateMinSpanDays, maxDaysAhead, suggestPct } = domainConfig.weightGoal
 
@@ -22,12 +23,7 @@ export type WeightGoalProgress =
 
 /** The user's goal weight, or null without one: the live row changed last. */
 export function latestWeightGoal(rows: readonly WeightGoal[]): WeightGoal | null {
-  return rows
-    .filter((row) => row.deletedAt === null)
-    .reduce<WeightGoal | null>(
-      (latest, row) => (latest === null || row.updatedAt > latest.updatedAt ? row : latest),
-      null,
-    )
+  return latestLive(rows) ?? null
 }
 
 /** Where the goal starts before one is entered: a whole number of kg, below the weight on a cut. */

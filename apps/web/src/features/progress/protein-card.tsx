@@ -2,12 +2,12 @@
 
 import { domainConfig, intakeCheck, proteinMet } from '@gainframe/shared'
 import { useTranslations } from 'next-intl'
-import Link from 'next/link'
 
 import { TARGETS_HREF } from '@/features/food/targets-link'
 import { useToday } from '@/i18n/use-today'
 import { ButtonLink } from '@/ui/button'
 import { Chevron } from '@/ui/chevron'
+import { PressableLink } from '@/ui/pressable'
 
 import { DayBars } from './day-bars'
 import { ProteinCount, ProteinVerdict } from './intake-verdict'
@@ -46,7 +46,10 @@ export function ProteinCard() {
   }
 
   return (
-    <Link href="/progress/protein" className="flex flex-col gap-4 rounded-group bg-surface p-16">
+    <PressableLink
+      href="/progress/protein"
+      className="flex flex-col gap-4 rounded-group bg-surface p-16"
+    >
       <div className="flex items-center justify-between gap-12 text-label text-ink-2">
         <h2>{t('heading')}</h2>
         <Chevron direction="right" />
@@ -65,6 +68,6 @@ export function ProteinCard() {
           label={t('chartLabel', { met: check.proteinMetDays, logged: check.proteinDays })}
         />
       </div>
-    </Link>
+    </PressableLink>
   )
 }

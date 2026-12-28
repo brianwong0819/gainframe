@@ -96,6 +96,11 @@ export default defineConfig([
           message: 'Open the page with useOpenPage; see L-118 in docs/LESSONS.md.',
         },
         {
+          // Five cards and the back link gave no answer to a press (M7-71).
+          selector: "JSXOpeningElement[name.name='Link']",
+          message: 'Use <PressableLink>, so that the link answers a press.',
+        },
+        {
           // The main button had drifted into two shapes and two colours at 40
           // places (L-123). The words of a filled, padded, bold box are a button's.
           selector:
@@ -142,6 +147,25 @@ export default defineConfig([
             "CallExpression[callee.name='useLiveQuery'] > :matches(ArrowFunctionExpression, FunctionExpression)",
           message:
             'Pass useLiveQuery a module-level or memoised function; see L-069 in docs/archive/lessons.md.',
+        },
+      ],
+    },
+  },
+  {
+    // The layers under the features (docs/architecture.md, "Repository layout"):
+    // a feature may use them and never the other way round, so that they can be
+    // read, tested and changed without the screens.
+    files: ['apps/web/src/{api,auth,db,diagnostics,i18n,pwa,sync,ui}/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '(^@|\\.\\.)/(app|features)/',
+              message: 'A feature imports this layer, not the other way round: pass it in instead.',
+            },
+          ],
         },
       ],
     },

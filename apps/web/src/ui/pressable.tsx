@@ -13,7 +13,7 @@ import { useOpenPage } from './use-open-page'
  * Scale to 0.96 on press and spring back with `pop`; with Reduce Motion, dim
  * instead. A control that opens a page is back at rest at once.
  */
-function usePressMotion(opensPage: boolean) {
+export function usePressMotion(opensPage: boolean) {
   const reduced = useReducedMotion() ?? false
   return {
     whileTap: reduced
@@ -53,7 +53,8 @@ export function Pressable({
   )
 }
 
-const MotionLink = motion.create(Link)
+/** For a link with a navigation of its own, such as the back link; others are <PressableLink>. */
+export const MotionLink = motion.create(Link)
 
 type PressableLinkProps = Omit<
   ComponentProps<typeof MotionLink>,
