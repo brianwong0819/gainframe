@@ -33,7 +33,7 @@ _Newest first._
 - **What happened:** a review found that `/about` in English played all four clips in Chinese (M7-47).
 - **Root cause:** the page is prerendered in Chinese. React changes the `src` of a `<source>` after hydration, and a `<video>` that has chosen its file ignores it. The tests checked the page's text, not the files the videos had chosen.
 - **Fix:** PR `m7/47-english-clips`: the video is keyed by its file, so another language gets a new element.
-- **Prevention:** `e2e/about.spec.ts` compares each clip's `currentSrc` with the language and colour scheme.
+- **Prevention:** `e2e/about.spec.ts` compares each clip's `currentSrc` with the language and colour scheme. It waits for that before it touches a video: CI's iPhone SE caught the new test holding the element that hydration replaces.
 - **Status:** guarded
 
 ### L-149 · 2026-12-28 · tests · A new verdict word broke a test that quoted the old one

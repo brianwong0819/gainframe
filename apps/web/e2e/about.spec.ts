@@ -129,6 +129,9 @@ test.describe('in English, with motion', () => {
 
   test('the English clip on screen starts by itself', async ({ page }) => {
     await page.goto('/about')
+    // Hydration replaces the prerendered video with the English one, so wait
+    // for that before holding on to the element.
+    await expect.poll(() => chosenClips(page)).toEqual(clipsOf('en', 'light'))
     const hero = page.locator('.about-phone video')
     await hero.scrollIntoViewIfNeeded()
     await expect
