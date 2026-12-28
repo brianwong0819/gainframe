@@ -7,7 +7,7 @@ test.use({ locale: 'zh-CN' })
 
 test('a template from the Workout tab becomes the current plan', async ({ page }) => {
   await page.goto('/workout')
-  await page.getByRole('link', { name: '还没有计划？从现成的模板里挑一个' }).click()
+  await page.getByRole('link', { name: /^先选一个训练计划/ }).click()
   await expect(page).toHaveURL(/\/workout\/templates\/?$/)
   await expect(page.getByRole('heading', { name: '推拉腿', exact: true })).toBeVisible()
 
@@ -29,7 +29,7 @@ test('a template from the Workout tab becomes the current plan', async ({ page }
 
   await page.goto('/workout')
   await expect(page.getByRole('heading', { name: '上肢 A' })).toBeVisible()
-  await expect(page.getByRole('link', { name: '还没有计划？从现成的模板里挑一个' })).toBeHidden()
+  await expect(page.getByRole('link', { name: /^先选一个训练计划/ })).toBeHidden()
 })
 
 test('the plans page offers templates next to an empty plan', async ({ page }) => {

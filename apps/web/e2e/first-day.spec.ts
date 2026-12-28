@@ -45,7 +45,7 @@ test('a lift never done before starts at the empty bar, others ask for a weight'
   await expect(panel.getByRole('button', { name: '完成第 1 组' })).toHaveText('完成 · 20 kg × 6')
   await expect(panel.getByText('空杆')).toBeVisible()
 
-  await page.getByRole('button', { name: /^坐姿绳索划船/ }).click()
+  await page.getByRole('button', { name: /^坐姿绳索划船 ?第一次做 · 8 次/ }).click()
   await panel.getByRole('button', { name: '填重量' }).click()
   await expect(panel.getByLabel('第 1 组重量')).toBeFocused()
   await page.keyboard.type('35')
@@ -202,3 +202,12 @@ for (const [locale, heading] of [
     })
   })
 }
+
+// ROADMAP M7-95: the Workout tab led with an empty workout there.
+test('the Workout tab of a first day leads to a plan too', async ({ page }) => {
+  await page.goto('/workout')
+  const main = page.getByRole('main')
+  await expect(main.getByRole('button', { name: '开始训练' })).toBeVisible()
+  await main.getByRole('link').first().click()
+  await expect(page).toHaveURL(/\/workout\/templates\/?$/)
+})
