@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 
+import { keepTogether, SEPARATOR } from '@/i18n/keep-together'
+
 // `ok` marks progress toward the goal (`--accent`), `attention` a shortfall the
 // user can act on (`--short`), `plain` anything else.
 export type VerdictTone = 'ok' | 'attention' | 'plain'
@@ -33,7 +35,12 @@ export function Verdict({
       </span>
       <span>
         <span className={`font-semibold ${wordClass}`}>{word}</span>
-        {children !== undefined && <span className="num text-ink-2"> · {children}</span>}
+        {children !== undefined && (
+          <span className="num text-ink-2">
+            {SEPARATOR}
+            {typeof children === 'string' ? keepTogether(children) : children}
+          </span>
+        )}
       </span>
     </p>
   )

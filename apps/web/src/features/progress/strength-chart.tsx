@@ -127,7 +127,7 @@ export function StrengthChart<T extends ChartPoint>({
 export function StrengthLegend() {
   const t = useTranslations('progress.strength')
   return (
-    <div className="flex flex-wrap gap-16 text-label text-ink-2">
+    <div className="flex flex-wrap gap-x-16 gap-y-4 text-label text-ink-2">
       <span className="flex items-center gap-4">
         <svg width="10" height="10" aria-hidden>
           <circle cx="5" cy="5" r="4" className="fill-accent" />

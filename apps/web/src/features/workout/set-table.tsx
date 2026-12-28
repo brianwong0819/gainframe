@@ -11,6 +11,7 @@ import { motion } from 'motion/react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
+import { SEPARATOR } from '@/i18n/keep-together'
 import type { SlotState } from '@/db/workout-session-active'
 import { Button } from '@/ui/button'
 import { fade, pop } from '@/ui/motion'
@@ -194,7 +195,7 @@ export function SetTable({
               />
             )}
           </div>
-          {hints.length > 0 && <p className="text-label text-ink-3">{hints.join(' · ')}</p>}
+          {hints.length > 0 && <p className="text-label text-ink-3">{hints.join(SEPARATOR)}</p>}
           {progression !== null && <p className="text-label text-ink-3">{progression}</p>}
           {slot.planNote !== null && (
             <p className="text-label whitespace-pre-line text-ink-2">

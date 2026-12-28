@@ -336,13 +336,10 @@ function StrengthReadingCard({
               : t('notRising')
         }
       >
-        {setText(latest.set)}
-        {!first.beyond && !latest.beyond && (
-          <>
-            {' · '}
-            {t('since', { date: formatShortDay(first.localDate, locale) })} {signed} {unitText}
-          </>
-        )}
+        {setText(latest.set) +
+          (first.beyond || latest.beyond
+            ? ''
+            : ` · ${t('since', { date: formatShortDay(first.localDate, locale) })} ${signed} ${unitText}`)}
       </Verdict>
     )
   }

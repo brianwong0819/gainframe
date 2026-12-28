@@ -7,6 +7,7 @@ import { useCallback, useState } from 'react'
 import { db } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 import { type StoredReport, weeklyReports } from '@/db/weekly-reports'
+import { SEPARATOR } from '@/i18n/keep-together'
 import { ButtonLink } from '@/ui/button'
 import { cardRowClass, CardRowContent } from '@/ui/card-row'
 import { Pressable } from '@/ui/pressable'
@@ -50,7 +51,7 @@ export function WeeklyReportRow({ today }: { today: LocalDate }) {
       ? t('rowLogged', { count: facts.logged_days?.value ?? 0 })
       : t('rowOnTarget', { days }),
     ...(weightChange === undefined ? [] : [`${signed.format(weightChange.value)} kg`]),
-  ].join(' · ')
+  ].join(SEPARATOR)
 
   return (
     <>

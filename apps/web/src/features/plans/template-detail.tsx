@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { planStore } from '@/db/client'
 import type { Locale } from '@/i18n/locale'
 import { Button } from '@/ui/button'
+import { Facts } from '@/ui/facts'
 import { useOpenPage } from '@/ui/use-open-page'
 
 import { exerciseName, findLibraryEntry } from '../exercises/library'
@@ -16,7 +17,7 @@ import { WeeklySetsGrid } from './weekly-sets-grid'
 
 // The facts line a template's card and detail share: level, days a week,
 // estimated session length and goal.
-export function useTemplateFacts(): (template: PlanTemplate) => string {
+export function useTemplateFacts(): (template: PlanTemplate) => string[] {
   const t = useTranslations('templates')
   return (template) => {
     const { min, max } = estimateTemplateS(template)
@@ -29,7 +30,7 @@ export function useTemplateFacts(): (template: PlanTemplate) => string {
       t('perWeek', { count: template.daysPerWeek }),
       minutes,
       t(`goal.${template.goal}`),
-    ].join(' · ')
+    ]
   }
 }
 
@@ -52,7 +53,9 @@ export function TemplateDetail({ template }: { template: PlanTemplate }) {
 
   return (
     <div className="flex flex-col gap-20">
-      <p className="text-label text-ink-2">{facts(template)}</p>
+      <p className="text-label text-ink-2">
+        <Facts facts={facts(template)} />
+      </p>
       <section className="flex flex-col gap-4">
         <h3 className="text-label text-ink-3">{t('suits')}</h3>
         <p className="text-body text-ink">{suits}</p>

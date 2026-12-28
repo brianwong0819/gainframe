@@ -21,6 +21,7 @@ import { type ReactNode, useEffect, useState } from 'react'
 import { db, repositories } from '@/db/client'
 import { knownFoods, logMeal, saveFood, savedFoods } from '@/db/food'
 import { useLiveQuery } from '@/db/use-live-query'
+import { keepTogether } from '@/i18n/keep-together'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { Button } from '@/ui/button'
 import { ChoiceGroup } from '@/ui/choice-group'
@@ -203,9 +204,11 @@ export function ManualEntry() {
             )}
           </span>
           <span className="text-label break-keep text-ink-3">
-            {food.serving === undefined
-              ? t('portion', portion)
-              : t('servingPortion', { ...portion, serving: food.serving })}
+            {keepTogether(
+              food.serving === undefined
+                ? t('portion', portion)
+                : t('servingPortion', { ...portion, serving: food.serving }),
+            )}
           </span>
         </Pressable>
         {/* The minus and the count keep their room before the first tap, so
@@ -328,7 +331,6 @@ export function ManualEntry() {
         value={hydrated ? mealType : null}
         onChange={setMealType}
         optionLabel={(option) => tFood(`mealType.${option}`)}
-        chips
       />
       {foods !== undefined && aiAccess !== undefined && (
         <>

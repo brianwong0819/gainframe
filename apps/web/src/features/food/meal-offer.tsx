@@ -4,6 +4,7 @@ import { type MealType, mealTypeAt } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 import { useCallback } from 'react'
 
+import { SEPARATOR } from '@/i18n/keep-together'
 import { db, repositories } from '@/db/client'
 import { logMeal, type MealOffer as Offer, mealToOffer } from '@/db/food'
 import { useLiveQuery } from '@/db/use-live-query'
@@ -43,7 +44,7 @@ function OfferCard({
   const locale = useLocale()
   const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 })
   const { from, name } = offer
-  const items = offer.items.map((item) => item.name).join(' · ')
+  const items = offer.items.map((item) => item.name).join(SEPARATOR)
   const proteinG = offer.items.reduce((total, item) => total + item.proteinG, 0)
   return (
     <div className="pt-20">

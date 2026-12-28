@@ -39,7 +39,8 @@ export function CoachTurnCard({ turn, onRetry }: { turn: CoachTurn; onRetry: () 
         aria-busy={turn.status === 'answering'}
       >
         {(turn.status === 'answering' || turn.status === 'answered') && turn.answer !== '' && (
-          <p className="text-body whitespace-pre-line text-ink">{turn.answer}</p>
+          // Lines already read stay as they are while the rest arrives.
+          <p className="text-body text-wrap whitespace-pre-line text-ink">{turn.answer}</p>
         )}
         {turn.status === 'answering' && (
           <p role="status" className="flex items-center gap-8 text-label text-ink-2">

@@ -80,9 +80,10 @@ export function RateVerdict({
   const perWeek = (pct: number) => bound.format((averageKg * pct) / 100)
   return (
     <Verdict tone={toneOf[status]} word={t(`status.${status}`)}>
-      {t(showTarget ? 'rate' : 'rateKg', { rate: rate.format(weekly.kgPerWeek) })}
-      {showTarget &&
-        ` · ${t('targetRate', { min: perWeek(target.min), max: perWeek(target.max) })}`}
+      {t(showTarget ? 'rate' : 'rateKg', { rate: rate.format(weekly.kgPerWeek) }) +
+        (showTarget
+          ? ` · ${t('targetRate', { min: perWeek(target.min), max: perWeek(target.max) })}`
+          : '')}
     </Verdict>
   )
 }
