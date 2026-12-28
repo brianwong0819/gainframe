@@ -175,7 +175,7 @@ test('a change whose answer is lost shows what the server holds', async ({ page 
 test('a change made while another is on its way is sent after it', async ({ page }) => {
   await openSignedIn(page)
   const sent: unknown[] = []
-  const { promise: held, resolve: answer } = Promise.withResolvers<void>()
+  const { promise: held, resolve: answer } = Promise.withResolvers<boolean>()
   await page.route('**/api/admin/accounts/*', async (route) => {
     sent.push(route.request().postDataJSON())
     await held
@@ -187,7 +187,7 @@ test('a change made while another is on its way is sent after it', async ({ page
   await sheet.getByRole('button', { name: '200 MB' }).click()
   await expect(sheet).toContainText('3.2 / 200 MB')
   expect(sent).toEqual([{ aiAllowed: true }])
-  answer()
+  answer(true)
   await expect.poll(() => sent).toEqual([{ aiAllowed: true }, { limitMb: 200 }])
   await expect(sheet.getByRole('switch')).toBeChecked()
 })
