@@ -15,6 +15,7 @@ What each task built is in its PR and ROADMAP entry; how it works is in `docs/ar
 - **Not started:** M3-09 (photos, bw). The README's second version (M7-03) has its eval results and production figures (M7-43); usage figures and photo accuracy wait on M3-09 and real use.
 
 - **Visual review of every screen**, 2026-12-28 (bw's ask, beside the code, layout, motion and usability reviews): tasks M7-60 to M7-69.
+- **Architecture review (M7-50 to M7-54)**, 2026-12-28: findings and tasks at M7-50 in [ROADMAP.md](ROADMAP.md).
 - **Second security review (M7-49)**, 2026-12-28: findings and fixes in [security.md](security.md). The Strix scan is still open.
 - **Review of 2026-12-28 after M7-46**: in [archive/retros.md](archive/retros.md), with what it did not cover. TypeScript 7 is still held (see below).
 
@@ -70,4 +71,5 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 - Wide layout (M4-05): from 768 to 1023 px (an iPad in portrait) the phone layout stretches to the full width. If reviewers use tablets in portrait, cap the one-column pages at `--measure` there too.
 - `theme-color` and the splash screens follow the system colour scheme, not a theme forced with `data-theme`; revisit if Settings adds a theme switch.
 - TypeScript is pinned to 6.0 because `typescript-eslint` 8.77 supports `<6.1`; move to TypeScript 7 once it does. `eslint-config-next` bundles plugins whose peer ranges stop at ESLint 9, so `pnpm install` prints a peer warning; lint runs clean. Re-check on each Next upgrade.
+- `addDays` and `daysBetween` live in `domain/nutrition.ts` and `domain/body-weight.ts`, and the server's reads of one user's rows in `apps/api/src/jobs/user-data.ts`, although the coach and the nudges use them too. Move them (to `domain/local-date.ts` and out of `jobs/`) once M6-07 and M5-10 are merged, since both change the files that import them.
 - The health response shape is declared in `apps/api`, not as a schema in `packages/shared`; move it there when the web app first consumes an API response.
