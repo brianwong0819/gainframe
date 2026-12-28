@@ -38,6 +38,9 @@ test('a new plan with two days and an exercise survives a reload', async ({ page
   await expect(page.getByRole('searchbox')).toHaveValue('杠铃卧推')
   await dialog.getByRole('button', { name: /^杠铃卧推/ }).click()
   await dialog.getByRole('button', { name: '加入「推」' }).click()
+  // The list stays for the next exercise; the row's tick takes it out again.
+  await expect(dialog.getByRole('button', { name: '去掉杠铃卧推' })).toBeVisible()
+  await dialog.getByRole('button', { name: '完成 · 加了 1 个动作' }).click()
   await expect(dialog).toBeHidden()
   // Shown once read back from the database (L-024).
   await expect(page.getByRole('main').getByText('3 组 · 8–12 次')).toBeVisible()
@@ -59,11 +62,11 @@ test("an exercise's sets, rep range and rest are kept, and its detail opens", as
   await page.getByRole('button', { name: '新建计划' }).click()
   await page.getByRole('button', { name: '添加动作' }).click()
   await page.getByRole('searchbox').fill('杠铃深蹲')
+  await page.getByRole('dialog').getByRole('button', { name: '加入杠铃深蹲', exact: true }).click()
   await page
     .getByRole('dialog')
-    .getByRole('button', { name: /^杠铃深蹲/ })
+    .getByRole('button', { name: /^完成 · 加了 1/ })
     .click()
-  await page.getByRole('dialog').getByRole('button', { name: '加入「第 1 天」' }).click()
   // The picker sheet sits inside the page; wait for it to close before tapping
   // the new row.
   await expect(page.getByRole('dialog')).toBeHidden()
@@ -123,11 +126,11 @@ test("the Workout tab offers the current plan's next day and starts it", async (
   await firstDay.press('Enter')
   await page.getByRole('button', { name: '添加动作' }).click()
   await page.getByRole('searchbox').fill('杠铃卧推')
+  await page.getByRole('dialog').getByRole('button', { name: '加入杠铃卧推', exact: true }).click()
   await page
     .getByRole('dialog')
-    .getByRole('button', { name: /^杠铃卧推/ })
+    .getByRole('button', { name: /^完成 · 加了 1/ })
     .click()
-  await page.getByRole('dialog').getByRole('button', { name: '加入「推」' }).click()
   await expect(page.getByRole('dialog')).toBeHidden()
   // The plan note is saved when its field loses focus, and shown on the row.
   await page.getByRole('button', { name: /^杠铃卧推 3 组/ }).click()
@@ -329,17 +332,23 @@ test('"新建计划" opens the editor even when tapped as soon as it shows', asy
 test('a superset linked in the plan carries into its workout', async ({ page }) => {
   await page.goto('/workout/plans')
   await page.getByRole('button', { name: '新建计划' }).click()
-  for (const name of ['杠铃卧推', '杠铃深蹲']) {
-    await page.getByRole('button', { name: '添加动作' }).click()
-    await page.getByRole('searchbox').fill(name)
-    await page
-      .getByRole('dialog')
-      .getByRole('button', { name: new RegExp(`^${name}`) })
-      .click()
-    await page.getByRole('dialog').getByRole('button', { name: '加入「第 1 天」' }).click()
-    await expect(page.getByRole('dialog')).toBeHidden()
-    await expect(page.getByRole('button', { name: new RegExp(`^${name} 3 组`) })).toBeVisible()
-  }
+  // One visit to the list adds both, a tap each (M7-94).
+  await page.getByRole('button', { name: '添加动作' }).click()
+  const picker = page.getByRole('dialog', { name: '添加到「第 1 天」' })
+  const side = (label: string) => picker.getByRole('button', { name: label, exact: true })
+  const search = page.getByRole('searchbox')
+  await search.fill('杠铃卧推')
+  await side('加入杠铃卧推').click()
+  await expect(side('去掉杠铃卧推')).toBeVisible()
+  await search.fill('杠铃深蹲')
+  await side('加入杠铃深蹲').click()
+  await expect(side('完成 · 加了 2 个动作')).toBeVisible()
+  // The tick takes an exercise out again.
+  await side('去掉杠铃深蹲').click()
+  await expect(side('完成 · 加了 1 个动作')).toBeVisible()
+  await side('加入杠铃深蹲').click()
+  await side('完成 · 加了 2 个动作').click()
+  await expect(picker).toBeHidden()
   // Squat moves above bench press, then joins it as a superset.
   await page.getByRole('button', { name: /^杠铃深蹲 3 组/ }).click()
   const dialog = page.getByRole('dialog')
@@ -396,7 +405,7 @@ test('an exercise missing from the library is created from the picker and added 
   await dialog.getByRole('button', { name: '新建“地雷管划船”' }).click()
   await dialog.getByRole('button', { name: '背', exact: true }).click()
   await dialog.getByRole('button', { name: '保存' }).click()
-
+  await dialog.getByRole('button', { name: '完成 · 加了 1 个动作' }).click()
   await expect(dialog).toBeHidden()
   // Shown once read back from the database (L-024).
   await expect(page.getByRole('main').getByText('地雷管划船')).toBeVisible()
@@ -409,11 +418,11 @@ test('a cardio exercise in a plan is one set with no reps or rest', async ({ pag
   await page.getByRole('button', { name: '新建计划' }).click()
   await page.getByRole('button', { name: '添加动作' }).click()
   await page.getByRole('searchbox').fill('爬楼机')
+  await page.getByRole('dialog').getByRole('button', { name: '加入爬楼机', exact: true }).click()
   await page
     .getByRole('dialog')
-    .getByRole('button', { name: /^爬楼机/ })
+    .getByRole('button', { name: /^完成 · 加了 1/ })
     .click()
-  await page.getByRole('dialog').getByRole('button', { name: /^加入/ }).click()
   await expect(page.getByRole('dialog')).toBeHidden()
   const row = page.getByRole('button', { name: /^爬楼机/ })
   await expect(row).toContainText('1 组')

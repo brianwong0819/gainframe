@@ -199,7 +199,7 @@ Verify (all of M7): someone new to the project understands it and tries it succe
   Verify: on an empty device, open the sheet, tap the button; Today counts down from the target.
 - [x] **M7-93 A food the search does not find** (usability walk, 2026-12-28): the add-food page says that one can be created, but the button is elsewhere and the form is empty. Offer "New “…”" under the message, as the exercise picker does, with the name filled in.
   Verify: search a word nothing matches, tap, and only the figures are left to type.
-- [ ] **M7-94 Several exercises into a plan day** (usability walk, 2026-12-28): each exercise takes three taps and reopens the list at the top, so a day of five takes fifteen. Let a row of the list be added in one tap and keep the list open.
+- [x] **M7-94 Several exercises into a plan day** (usability walk, 2026-12-28): each exercise takes three taps and reopens the list at the top, so a day of five takes fifteen. Let a row of the list be added in one tap and keep the list open.
   Verify: a day of five exercises takes one tap to open the list and one for each exercise.
 - [ ] **M7-95 Small faults of the first day** (usability walk, 2026-12-28), one PR: the Workout tab of a device without a plan leads with the empty workout, while Today leads with choosing a plan; "Data sources" is the only row of Settings without a line that explains it.
   Verify: both tabs of an empty device lead to the plan templates first.
