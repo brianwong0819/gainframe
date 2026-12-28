@@ -859,10 +859,9 @@
       --screen-foot: calc(var(--safe-bottom) + var(--space-20));
     }
 
-    main:has(> .wide-columns, > .progress-columns) {
-      max-width: var(--measure-wide);
-    }
-
+    /* On the page itself, not found through its columns: they appear only
+       once their data is read, and what wraps them changes (L-153). */
+    main.wide-page,
     main.about {
       max-width: var(--measure-wide);
     }

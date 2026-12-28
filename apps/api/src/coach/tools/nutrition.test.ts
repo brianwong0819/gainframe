@@ -14,6 +14,8 @@ import { describe, expect, it } from 'vitest'
 
 import { nutritionView } from './nutrition.ts'
 
+const NOTHING = { meals: 0, mainMeals: 0, proteinG: 0, kcal: 0 }
+
 // The protein page and "Since day one" count on the device, the weekly report
 // and the coach on the server (M4-21). All four read the same week here.
 describe('days that met the protein target', () => {
@@ -23,10 +25,7 @@ describe('days that met the protein target', () => {
   const byDay = new Map(
     journeyFoodDays(log.meals, log.mealItems).map((day) => [day.localDate, day]),
   )
-  const foodDays = dates.map(
-    (localDate) =>
-      byDay.get(localDate) ?? { localDate, meals: 0, mainMeals: 0, proteinG: 0, kcal: 0 },
-  )
+  const foodDays = dates.map((localDate) => byDay.get(localDate) ?? { localDate, ...NOTHING })
   const entries = summarizeHistory({ ...log, load: loadRules(log.custom) })
   const fullDays = foodDays.filter(({ proteinG }) => proteinG === AWKWARD_FULL_DAY.proteinG).length
 
@@ -48,9 +47,9 @@ describe('days that met the protein target', () => {
       phase: 'bulk',
     })
     const coach = nutritionView({
-      from: weekStart,
+      span: 7,
       today: addDays(weekStart, 7),
-      days: foodDays,
+      days: [...foodDays, { localDate: addDays(weekStart, 7), ...NOTHING }],
       targets,
       phase: 'bulk',
     })
@@ -67,5 +66,58 @@ describe('days that met the protein target', () => {
     expect(grid?.protein?.metDays).toBe(met)
     expect(report.facts.protein_days_met?.value).toBe(met)
     expect(coach.proteinMetDays).toBe(met)
+    expect(coach.averageProteinG).toBe(report.facts.protein_avg?.value)
+    expect(coach.averageKcal).toBe(report.facts.kcal_avg?.value)
+    expect(coach.onTargetDays).toBe(report.facts.on_target_days?.value)
+  })
+})
+
+describe('partly logged days', () => {
+  const log = awkwardLog()
+  const byDay = new Map(
+    journeyFoodDays(log.meals, log.mealItems).map((day) => [day.localDate, day]),
+  )
+  const targets = { proteinG: 130, kcal: 2600 }
+  const today = addDays(AWKWARD_TODAY, 1)
+  const daysBefore = (count: number) =>
+    Array.from({ length: count }, (_, index) => {
+      const localDate = addDays(today, index - count)
+      return byDay.get(localDate) ?? { localDate, ...NOTHING }
+    })
+
+  // The card reads 14 days and the page up to 30, each on its own.
+  it.each([14, 30])('leave the coach the figures of the protein card over %i days', (span) => {
+    const card = intakeCheck(daysBefore(span), targets)
+    const coach = nutritionView({
+      span,
+      today,
+      days: [...daysBefore(30), { localDate: today, ...NOTHING }],
+      targets,
+      phase: 'bulk',
+    })
+    expect(card.leftOut.length).toBeGreaterThan(0)
+    expect(coach).toMatchObject({
+      fullDays: card.full.loggedDays,
+      leftOutDays: card.leftOut.length,
+      judgedDays: card.proteinDays,
+      proteinMetDays: card.proteinMetDays,
+      averageProteinG: Math.round(card.full.averageProteinG ?? NaN),
+      averageKcal: Math.round(card.full.kcalVsTarget + targets.kcal),
+    })
+    expect(coach.days.filter((day) => day.leftOut).map(({ date }) => date)).toEqual(
+      card.leftOut.map(({ localDate }) => localDate),
+    )
+  })
+
+  it('judge nothing when no day was logged in full', () => {
+    const snack = { meals: 1, mainMeals: 0, proteinG: 20, kcal: 300 }
+    const view = nutritionView({ span: 1, today, days: [snack, NOTHING], targets, phase: 'bulk' })
+    expect(view).toMatchObject({
+      fullDays: 0,
+      judgedDays: 0,
+      averageProteinG: null,
+      averageKcal: null,
+      proteinMetDays: 0,
+    })
   })
 })

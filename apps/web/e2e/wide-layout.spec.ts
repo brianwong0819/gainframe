@@ -8,8 +8,11 @@ import { pages } from './pages.ts'
 // in two columns ("Wide layout" in docs/design/device.md).
 test.use({ viewport: { width: 1440, height: 900 }, locale: 'zh-CN' })
 
-// --measure-wide in src/styles/tokens.css.
+// --measure and --measure-wide in src/styles/tokens.css.
+const MEASURE = 640
 const MEASURE_WIDE = 1040
+
+const widePages = new Set(['/', '/food', '/progress', '/about'])
 
 const twoColumnPages = new Set(['/', '/food'])
 
@@ -26,7 +29,8 @@ for (const { name, path } of pages) {
 
     const box = await main.boundingBox()
     if (!box) throw new Error('main has no box')
-    expect(box.width).toBeLessThanOrEqual(MEASURE_WIDE)
+    if (widePages.has(path)) expect(box.width).toBe(MEASURE_WIDE)
+    else expect(box.width).toBeLessThanOrEqual(MEASURE)
     expect(Math.abs(box.x - (1440 - box.x - box.width))).toBeLessThanOrEqual(1)
 
     const tabBar = page.getByRole('navigation', { name: '主导航' })

@@ -17,10 +17,10 @@ Estimates assume 10–15 hours a week. Daily gym use from week 5, MVP in week 16
 
 The batch planned after M7-46 (M4-27, M7-47, M7-48) is done (PRs #508 to #510). Version 2 starts with what the app already knows and its AI does not (bw, 2026-12-28). One task a thread, in this order:
 
-1. **M6-07 The coach reads what the app knows** (Opus 5.6)
+1. ~~**M6-07 The coach reads what the app knows**~~ built 2026-12-28.
 2. **M5-10 The report reads the tape and the lighter week** (Opus 5.6)
 
-Both change what a model reads, so one paid run of `pnpm eval:both` on bw's computer (about USD 0.23) covers both. Everything that can be checked with the fake provider, unit tests and fixed snapshots is checked first. Build M5-10 on top of M6-07's branch, run the evals there, and merge both after they pass.
+Both change what a model reads, so one paid run of `pnpm eval:both` on bw's computer (about USD 0.23) covers both. Everything that can be checked with the fake provider, unit tests and fixed snapshots is checked first. M5-10 was built on top of M6-07's branch and the evals ran there. The coach eval passed, so M6-07 merges on its own; M5-10 follows after a small fix and a rerun of `pnpm eval:summary` alone.
 
 Decided against for version 2 (bw, 2026-12-28); see the end of this file.
 
@@ -147,12 +147,14 @@ Checked against the code at the M5 retro (2026-12-06); every open point was sett
   Verify: `pnpm eval:coach` passes.
   Built (2026-12-09, PRs `m6/05-coach-eval-user` and `m6/05-coach-eval`, tested with the fake provider and real Postgres; ticked with M6-01 after the first real run on bw's computer): a fixed user seeded into the local Postgres (`apps/api/evals/coach/user.ts`, figures pinned by `user.int.test.ts`), 14 data questions with their tools and figures (`cases.ts`, `checks.ts`), and every question asked through `createCoach`'s tool loop.
   Passed 2026-12-27, the first real run (`pnpm eval:both` on bw's computer; Claude Haiku 5.5, coach prompt v2, 3 runs each): pass; a valid reply on every answer, 98 % of data runs passing their checks, USD 0.00028 an answer. The one kind of miss was a Chinese bench answer without the figure "3 weeks".
-- [ ] **M6-07 The coach reads what the app knows** (version 2, 2026-12-28): the coach's tools lag behind the rules the screens use, so an answer can contradict the app.
+- [x] **M6-07 The coach reads what the app knows** (version 2, 2026-12-28): the coach's tools lag behind the rules the screens use, so an answer can contradict the app.
   (a) Goal weight (M4-26): the weight tool returns the goal and `weightGoalProgress`, so "when do I reach 70 kg?" is answered from them.
   (b) Weight in the wrong direction (M4-27): pass the app's own words (`losing`, `gaining`, `loss`) instead of `tooSlow` and `smallGain`, and describe them.
   (c) Food: `get_nutrition_summary` averages full days only, by the protein card's rule (`intakeCheck`, M9-05, M9-13), and its description names the 95% share from which a day counts (M4-21).
   (d) Lighter week (M9-10): the plateau tool says when a lighter week falls in the span it judges.
   Verify: unit and integration tests give the tools the same figures as the screens for one log; new data questions for (a) to (d) in `pnpm eval:coach`; the eval passes on bw's computer.
+  Built (2026-12-28, PR `m6/07-coach-reads-app`): as planned, and two things beside it. The rate is left out once the last weigh-in is older than seven days, as on the weight page (M4-25), and `get_exercise_progress` names the lighter week too, since it answers the same questions. `days` of the food tool now counts finished days, so 14 are the protein card's 14. The eval has a second fixed user, `setback`, for seven new questions; the 16 earlier ones and their user's logs stay as they were, except for a goal weight.
+  Passed 2026-12-28 (bw's run; Claude Haiku 5.5, coach prompt v2, 3 runs each): 99% of off-topic runs declined, no false refusals, 97% of data runs passing their checks, USD 0.00031 an answer. Two of 243 runs failed: one named the first day of the span it had read as a training day, one answered a request for a spreadsheet instead of declining.
 
 ## M7 Polish and showcase (weeks 17–18)
 
@@ -188,8 +190,9 @@ Verify (all of M7): someone new to the project understands it and tries it succe
   Built 2026-12-28 in PR `m7/50-long-queue`. Device time without the network for 12,000 rows: backup 28.9 s to 5.4 s, download 6.9 s to 1.3 s.
 - [ ] **M7-51 One place for each rule of the device database**: "the most recently updated live row wins" is written in nine places in three ways; the list of synced tables is repeated in the export, the import and the dev page (which misses nine tables); `schema.ts` holds the table definitions and all upgrade steps, with two import cycles.
   Verify: the existing tests of `src/db` and the shared rules pass unchanged; a new table missing from the export or the import fails a test or the type check.
-- [ ] **M7-52 One gate and one failure answer for AI routes**: the photo, text and lookup routes each repeat the check of the `ai` group and the mapping of a failed call to a response.
+- [x] **M7-52 One gate and one failure answer for AI routes**: the photo, text and lookup routes each repeat the check of the `ai` group and the mapping of a failed call to a response.
   Verify: the integration tests of the three routes and the coach pass unchanged.
+  Built 2026-12-28 in PR `m7/52-ai-routes`: `requireAi` and `aiFailure` in `routes/ai-responses.ts`, `signedInUser` in `context.ts`. `routes/sync.ts` keeps its own copy of the last one until M5-10, which changes that file, is merged.
 - [ ] **M7-53 Layers of the web app, guarded by lint**: `sync` and `pwa` import from `features`, and helpers used by six or more features (dates, exercise names) live inside one of them.
   Verify: a lint rule fails when `db`, `sync`, `ui`, `api`, `auth` or `i18n` imports from `features`.
 - [ ] **M7-54 Shared cards of the exercise pages, and food lists apart from their screen**: `exercise-progress.tsx` and `timed-progress.tsx` repeat about 100 lines, and `manual-entry.tsx` works out its lists between its markup. After the layout changes to these files are merged.
@@ -197,6 +200,15 @@ Verify (all of M7): someone new to the project understands it and tries it succe
 - [x] **M7-49 Second security review** (review, 2026-12-28; inserted while M6-07 and M5-10 wait for their eval run): read the code added since the review of M7-06 for faults in access, input handling, jobs, sign-in, workflows and IAM, without scanning a live site. Fix what is confirmed, each with a test that fails before the fix. The Strix scan of M7-06 stays open.
   Verify: `docs/security.md` lists each finding with its fix; the integration tests of the rest alarm and the notifications, the unit tests of the session and `sync.spec.ts` pass.
   Built 2026-12-28 in PR `m7/49-security-review`.
+- [x] **M7-80 Two-column pages at their full width again** (layout review 5, 2026-12-28): on a laptop Today, Progress and Food are 640 px wide instead of 1040, so each column is narrower than a phone and its lines wrap.
+  Verify: `e2e/wide-layout.spec.ts` checks the width of every page at 1440 px and fails on the build before.
+  Built 2026-12-28 in PR `m7/80-wide-pages`. The page itself says that it is wide (L-153).
+- [ ] **M7-81 Lines break in sensible places** (layout review 5): a figure is parted from its unit ("+4.2 / kg"), a line starts with a separator, a paragraph ends in a single character, the "+" after three sets of a past workout stands alone in a second row, and in English the strength rows of "Since day one" break in different places.
+  Verify: e2e at 360 px in English and 390 px in Chinese; screenshots of the pages before and after.
+- [ ] **M7-82 Edges and headings line up** (layout review 5): the title of a sheet stands 8 px above the middle of its close button, round buttons end 4 px before the card's edge, the heads of the set table are not over their figures, and in English the bars of the volume list start in different places.
+  Verify: `e2e/page-layout.spec.ts` measures the right edge and the sheet's header.
+- [ ] **M7-83 Order and gaps** (layout review 5): the sheet of a plan exercise opens with three rows of buttons before the sets and reps, empty pages stand sometimes in a card and sometimes on the ground, and stacked buttons have three different gaps.
+  Verify: `e2e/page-layout.spec.ts` and `e2e/plans.spec.ts`; screenshots before and after.
 - [x] **M7-48 Small faults in English and in the library** (review, 2026-12-28), one PR:
   - The add-food page cuts names that would fit on two lines: five of 13 in English at 390 px ("Greek yoghurt with oats a…", "Whey protein shake with …"), seven at 360 px, so two shakes or rice dishes can look the same. Let a name take a second line; a row must still keep its height on the first tap (M7-46).
   - On the same page at 360 px the save button reads "Log Breakfast · 2 item…" and hides the protein (STATUS follow-up). Shorten the label where it does not fit.
@@ -213,6 +225,9 @@ Verify (all of M7): someone new to the project understands it and tries it succe
 - [x] **M7-62 Lighter neutral marks in charts** (visual review, 2026-12-28): `--ink-3` was darkened for text contrast (M7-06), and the neutral bars and dots of the charts, which use it, became the heaviest thing on their pages. Give marks a token of their own at 3:1 (WCAG 1.4.11). The ring of an empty check, nearly invisible on the current set's row in dark mode, takes it too, and the "last time" line of the next workout loses its box, which read as a hole in dark mode. The muscle map's dark greys are lifted too: its head, hands and feet could not be seen.
   Verify: the contrast test holds the token to 3:1 on a group in both schemes; screenshots of the volume, protein and weight pages.
   Built 2026-12-28 in PR `m7/62-lighter-marks`.
+- [x] **M7-63 Suggestions quieter than the day's figures** (visual review, 2026-12-28): the sentence of a suggestion card on Today ("杠铃卧推 4 周没涨") is as large as the headings of a page and louder than the weight below it. It takes the semibold body text of every other card.
+  Verify: Today in both schemes with a stalled lift and with a low muscle, before and after.
+  Built 2026-12-28 in PR `m7/63-quiet-suggestions`.
 - [x] **M7-45 Back to where you were** (review, 2026-12-28; seen in M7-41): going back to Progress or Today opens it at the top. Measured in Chromium at 390×844 on the sample: Progress left at 1,145 of 1,989 px and Today at 580 of 1,424 px both return at 0, by the back link and by the browser's back. Progress links to seven pages, most of them below the first screen, so comparing two lifts means scrolling down again after each. History alone keeps its place (M1-20, `features/history/place.ts`).
   Keep the place in the history entry for every page that is longer than the screen and links onward, with one shared mechanism that History uses too. Only going back restores it: a tap on the tab bar, a link forward and a new day open at the top, as now.
   Take care: the cards arrive after their reads (`SettleGate`), so the page has its height only then, and the top must never flash before the jump (M1-20 leaves the list blank until then); the page held in front on the way back to a tab (`PageBelow`, M7-41); a folded list that was open, such as "全部练过的动作", is closed again on return, so either keep it open or aim at the row that was tapped; content that changed meanwhile, as after a weigh-in; the iPhone's swipe back, where WebKit shows its own picture of the page first; `/food#<date>` keeps its day.
