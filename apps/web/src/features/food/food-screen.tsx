@@ -89,7 +89,7 @@ export function FoodScreen() {
     setDone({ id: mealId, message, undo: () => void repositories.meals.remove(mealId) })
   }
   return (
-    <main className="flex flex-col gap-20">
+    <main className="wide-page flex flex-col gap-20">
       <PageHeader
         title={t('title')}
         line={date === today ? t('today') : formatDay(date, locale)}

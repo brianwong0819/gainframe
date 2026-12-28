@@ -10,15 +10,18 @@ export function TabScreen({
   title,
   subtitle,
   action,
+  wide = false,
   children,
 }: {
   title: string
   subtitle?: string | undefined
   action?: ReactNode
+  /** Its cards stand in two columns on a wide screen (`WideColumns`). */
+  wide?: boolean
   children?: ReactNode
 }) {
   return (
-    <main className="flex flex-col gap-20">
+    <main className={`${wide ? 'wide-page ' : ''}flex flex-col gap-20`}>
       <PageHeader title={title} line={subtitle} action={action} />
       {children}
     </main>

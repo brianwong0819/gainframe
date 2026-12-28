@@ -79,6 +79,7 @@ function Today({ onSampleLoaded }: { onSampleLoaded: () => void }) {
   const planSets = usePlanSets()
   return (
     <TabScreen
+      wide
       title={t('title')}
       // The line keeps its place while the date loads, or the buttons beside it move.
       subtitle={overview ? formatDay(overview.today, locale) : NO_BREAK_SPACE}
