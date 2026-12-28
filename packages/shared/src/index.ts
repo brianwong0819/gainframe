@@ -159,6 +159,7 @@ export {
   weeklyRate,
   type WeeklyRate,
   type WeekAverage,
+  weighInOverdue,
   weighInsNeeded,
   weightTrend,
 } from './domain/body-weight.ts'

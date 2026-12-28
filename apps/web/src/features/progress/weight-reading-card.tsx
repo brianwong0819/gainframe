@@ -31,6 +31,7 @@ export function WeightReadingCard({
   latest,
   wedge,
   weekly,
+  overdueSince,
   phase,
   needed,
   from,
@@ -41,6 +42,8 @@ export function WeightReadingCard({
   latest: TrendPoint | undefined
   wedge: readonly RangePoint[] | null
   weekly: WeeklyRate | null
+  // The day of a last weigh-in that is too old to judge from, else null.
+  overdueSince: LocalDate | null
   phase: Phase | null
   needed: number
   from: LocalDate
@@ -83,7 +86,8 @@ export function WeightReadingCard({
   let value
   let sub
   if (read !== undefined) {
-    label = t('readingLabel', { date: formatDay(read.localDate, locale) })
+    const date = formatDay(read.localDate, locale)
+    label = read.isAverage ? t('readingLabel', { date }) : date
     value = showTrend ? read.averageKg : read.weightKg
     sub = (
       <p className="num text-label text-ink-2">
@@ -91,9 +95,16 @@ export function WeightReadingCard({
       </p>
     )
   } else if (showTrend) {
-    label = t('averageLabel', { date: latestDate })
+    label = t(latest.isAverage ? 'averageLabel' : 'latestLabel', { date: latestDate })
     value = latest.averageKg
-    sub = <RateVerdict weekly={weekly} averageKg={latest.averageKg} phase={phase} />
+    sub = (
+      <RateVerdict
+        weekly={weekly}
+        averageKg={latest.averageKg}
+        phase={phase}
+        overdueSince={overdueSince}
+      />
+    )
   } else {
     label = t('latestLabel', { date: latestDate })
     value = latest.weightKg

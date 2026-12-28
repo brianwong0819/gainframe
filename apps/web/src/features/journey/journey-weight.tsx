@@ -8,6 +8,7 @@ import {
   rateStatus,
   targetRange,
   weeklyRate,
+  weighInOverdue,
   type WeightJourney,
 } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
@@ -26,7 +27,8 @@ import { useArrived } from '@/ui/use-arrived'
  * week, the first and latest averages, the average rate, and the chart with
  * the target range and the weight milestones as hollow points. The latest point
  * has the colour of the weight page's verdict: the last week's rate over every
- * weigh-in (`days`), not the average rate since day one.
+ * weigh-in (`days`), not the average rate since day one, and none once the last
+ * weigh-in is too old to judge from.
  */
 export function JourneyWeight({
   weight,
@@ -80,7 +82,7 @@ export function JourneyWeight({
   }
 
   const { trend, firstDate, firstKg, latest, changeKg, kgPerWeek } = weight
-  const weekly = weeklyRate(days)
+  const weekly = weighInOverdue(latest.localDate, today) ? null : weeklyRate(days)
   const status = weekly === null ? null : rateStatus(weekly.pctPerWeek, phase)
   const range = targetRange(trend, phase)
   const span =
@@ -100,7 +102,8 @@ export function JourneyWeight({
     />
   )
   if (read !== undefined) {
-    heading = tWeight('readingLabel', { date: formatDay(read.localDate, locale) })
+    const date = formatDay(read.localDate, locale)
+    heading = read.isAverage ? tWeight('readingLabel', { date }) : date
     figure = <>{tenth.format(read.averageKg)}</>
   }
 

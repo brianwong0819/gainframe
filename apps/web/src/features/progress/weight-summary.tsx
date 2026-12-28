@@ -7,6 +7,7 @@ import {
   rateStatus,
   targetRange,
   weeklyRate,
+  weighInOverdue,
   weighInsNeeded,
   weightTrend,
 } from '@gainframe/shared'
@@ -39,7 +40,8 @@ const at = (date: LocalDate) => Date.parse(`${date}T12:00:00.000Z`)
 /**
  * The weight card of the Progress page ("Progress charts" in
  * docs/design/progress.md): the 7-day average, the weekly rate against the
- * target and a small chart of the last twelve weeks, opening the weight page.
+ * target (or, after a week without a weigh-in, the day of the last one) and a
+ * small chart of the last twelve weeks, opening the weight page.
  * Before seven weigh-ins it is the first-days version: the latest weigh-in,
  * the dots logged so far, how many more days the average needs, and the button
  * that logs today's weight. Its heading opens the weight page too.
@@ -126,7 +128,8 @@ export function WeightSummary() {
   const points = trend.filter(({ localDate }) => localDate >= addDays(today, 1 - spanDays))
   // The axis starts at the first weigh-in in the span, not at an empty edge.
   const from = points[0]?.localDate ?? latest.localDate
-  const weekly = weeklyRate(days)
+  const overdue = weighInOverdue(latest.localDate, today)
+  const weekly = overdue ? null : weeklyRate(days)
   const status = weekly === null ? null : rateStatus(weekly.pctPerWeek, data.phase)
   const range = targetRange(points, data.phase)
   const values = [
@@ -147,14 +150,19 @@ export function WeightSummary() {
   return (
     <Link href="/progress/weight" className="flex flex-col gap-4 rounded-group bg-surface p-16">
       <div className="flex items-center justify-between gap-12 text-label text-ink-2">
-        <h2>{tWeight('averageHeading')}</h2>
+        <h2>{latest.isAverage ? tWeight('averageHeading') : t('weightLatest')}</h2>
         <Chevron direction="right" />
       </div>
       <p className="flex items-baseline gap-4 pt-4">
         <span className="num text-title">{tenth.format(latest.averageKg)}</span>
         <span className="text-label text-ink-2">kg</span>
       </p>
-      <RateVerdict weekly={weekly} averageKg={latest.averageKg} phase={data.phase} />
+      <RateVerdict
+        weekly={weekly}
+        averageKg={latest.averageKg}
+        phase={data.phase}
+        overdueSince={overdue ? latest.localDate : null}
+      />
       <div ref={box} className="mt-8" style={{ height: HEIGHT }}>
         {width > 0 && (
           <svg width={width} height={HEIGHT} role="img" aria-label={t('weightChartLabel')}>

@@ -42,7 +42,7 @@ test('the sample knows its gain is likely muscle', async ({ page }) => {
   await page.getByRole('button', { name: '看示例数据' }).click()
   await expect(page.getByTestId('demo-notice')).toBeVisible()
   await page.goto('/progress/known')
-  await page.getByRole('button', { name: /^这段时间涨的多半是肌肉/ }).click()
+  await page.getByRole('button', { name: /^\d+月\d+日 到 \d+月\d+日，涨的多半是肌肉/ }).click()
   await expect(page.getByText(/^体重 \+[\d.]+ kg，腰 \+[\d.]+ cm，手臂 \+/)).toBeVisible()
   await expect(page.getByText(/^根据 \d+ 天的围度和体重/)).toBeVisible()
 })

@@ -338,6 +338,12 @@ export const domainConfig = {
   // maintain.
   bodyWeight: {
     trendMinWeighIns: 7,
+    // A week's figure is called an average from two weigh-ins; one is a reading.
+    averageMinWeighIns: 2,
+    // From the eighth day without a weigh-in, the week that the average covers
+    // holds none, so its verdict no longer speaks of now. Someone who weighs
+    // in once a week is on day seven when the next one is due.
+    currentForDays: 7,
     // One tap on the weigh-in sheet's steppers: kg, body fat %, muscle kg.
     step: { weightKg: 0.1, bodyFatPct: 0.1, skeletalMuscleKg: 0.1 },
     // Where the optional scan fields start before a first scan: a lean young
