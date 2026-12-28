@@ -29,6 +29,20 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-152 · 2026-12-28 · sync · Every batch of a first backup read the whole queue again
+- **What happened:** a review measured the backup of a long log: 12,000 queued rows took 28.9 s of device time in 60 batches, and the time grew with the square of the queue (M7-50).
+- **Root cause:** the rule against walking a whole table row by row (L-092) was applied to screens only. The sync code was tested with a few rows, where a cursor over the outbox costs nothing.
+- **Fix:** PR `m7/50-long-queue`: a batch reads the outbox a part at a time, and rows are read and written per table in one request.
+- **Prevention:** `sync.test.ts` counts the outbox entries read for one batch of a long queue.
+- **Status:** guarded
+
+### L-151 · 2026-12-28 · infra · A rest sent twice kept two jobs waiting
+- **What happened:** a security review found that `PUT /api/notifications/rest` with an end already stored started another waiting job, and all of them waited until the end (M7-49).
+- **Root cause:** ADR-0011 states that a user has one waiting job, but a job recognised its row by the rest's end alone, which two requests can share. The tests moved the end and never repeated it.
+- **Fix:** PR `m7/49-security-review`: the job also holds the time its request was stored, which every request moves forward.
+- **Prevention:** `rest-alarm.int.test.ts` sends the same rest again and sets it back, and expects one job to wait.
+- **Status:** guarded
+
 ### L-150 · 2026-12-28 · i18n · English visitors saw the Chinese clips
 - **What happened:** a review found that `/about` in English played all four clips in Chinese (M7-47).
 - **Root cause:** the page is prerendered in Chinese. React changes the `src` of a `<source>` after hydration, and a `<video>` that has chosen its file ignores it. The tests checked the page's text, not the files the videos had chosen.

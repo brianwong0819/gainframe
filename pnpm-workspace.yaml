@@ -4,6 +4,10 @@ packages:
 
 saveExact: true
 engineStrict: true
+overrides:
+  # drizzle-kit 0.31 declares this deprecated loader but never imports it, and the loader pins
+  # an esbuild with an advisory (GHSA-67mh-4wv8-2f99). "-" drops it from the install.
+  'drizzle-kit>@esbuild-kit/esm-loader': '-'
 # next-intl's message extractor (unused) brings these; the runtime needs neither build step.
 allowBuilds:
   '@parcel/watcher': false

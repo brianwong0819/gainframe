@@ -670,6 +670,9 @@ export const funFactReferences = {
 export const syncConfig = {
   // Rows in one push request.
   pushBatchMax: 200,
+  // Queued changes the device reads at a time to fill a push. Larger than a
+  // batch, since a row changed several times has an entry for each change.
+  outboxReadMax: 400,
   // Rows in one pull page.
   pullPageMax: 500,
   // How far a row's `updatedAt` may be ahead of the server clock. Phone clocks

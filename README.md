@@ -114,7 +114,7 @@ Run on 27 December 2026 with Claude Haiku 5.5. Both use fixed, made-up cases, so
 | Coach | 58 questions on what it should answer or decline and 16 on a made-up user's log, 3 runs each | 100 % of off-topic questions declined, no in-scope question declined, 98 % of data runs passed their checks (right tool, expected figures, no day outside the log) | USD 0.00028 an answer |
 | Weekly report | 9 made-up weeks, 3 runs each | 26 of 27 runs passed, all valid on the first try. The failure calls volume low without giving the number of sets | about USD 0.002 a call |
 
-The weekly report passed only on its third run. The first passed 0 of 27: the 2,048-token limit also covered the model's thinking and cut off nearly every reply, so reports in production very likely had figures and no text ([#480](https://github.com/brianwong0819/gainframe/pull/480)). The second passed 4 of 27: the text limit was too short once names were filled in, and units were printed twice ([#486](https://github.com/brianwong0819/gainframe/pull/486)). Photo estimate accuracy is not measured yet.
+The weekly report passed only on its third run. The first passed 0 of 27: the 2,048-token limit also covered the model's thinking and cut off nearly every reply, so reports in production very likely had figures and no text ([#480](https://github.com/brianwong0819/gainframe/pull/480)). The second passed 4 of 27: the text limit was too short once names were filled in, and units were printed twice ([#486](https://github.com/brianwong0819/gainframe/pull/486)). [The full story](docs/blog/2026-12-28-weekly-report-eval.md) is written up as a post. Photo estimate accuracy is not measured yet.
 
 ### Production
 

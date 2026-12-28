@@ -67,7 +67,7 @@ infra/
   bootstrap/          state bucket, GitHub OIDC, CI roles (applied once by bw)
   modules/            site, api (API, coach and jobs functions), auth, monitoring, scheduler
   envs/dev, envs/prod
-docs/                 this folder; docs/media/ holds the README's GIFs
+docs/                 this folder; docs/media/ holds the README's GIFs, docs/blog/ the posts
 ```
 
 Dependency direction: `web` → `shared`, `api` → `shared`. `shared` depends on nothing but Zod. `web` and `api` never import each other.

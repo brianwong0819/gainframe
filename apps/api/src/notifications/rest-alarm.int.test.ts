@@ -97,7 +97,7 @@ describe('PUT /api/notifications/rest', () => {
     expect((await putRest(user, at(90))).status).toBe(204)
 
     expect(await alarmOf(user)).toMatchObject({ endsAt: at(90), title: 'Rest over' })
-    expect(started).toEqual([{ job: 'rest-alarm', userId: user, endsAt: at(90) }])
+    expect(started).toEqual([{ job: 'rest-alarm', userId: user, endsAt: at(90), setAt: at(0) }])
   })
 
   it('moves the end when the rest is adjusted, and clears it when the rest ends', async () => {
@@ -141,6 +141,30 @@ describe('PUT /api/notifications/rest', () => {
 })
 
 describe('the rest alarm job', () => {
+  it('keeps one waiting job when the same rest is sent again, or set back', async () => {
+    const user = newUser()
+    await subscribe(user)
+    for (const endsAt of [at(12), at(12), at(27), at(12)]) await putRest(user, endsAt)
+    expect(started).toHaveLength(4)
+
+    // The clock stands still, so a job that still waits would sleep.
+    const waiting: RestAlarmJob[] = []
+    for (const job of started) {
+      const outcome = await runRestAlarm(
+        {
+          ...clock().deps,
+          sleep: () => {
+            waiting.push(job)
+            return Promise.reject(new Error('still waiting'))
+          },
+        },
+        job,
+      ).catch(() => 'waiting')
+      expect(outcome).toBe(job === started.at(-1) ? 'waiting' : 'superseded')
+    }
+    expect(waiting).toEqual([started.at(-1)])
+  })
+
   // A clock that a sleep moves forward, so the job's wait takes no real time.
   function clock(remainingMs = 900_000) {
     let nowMs = NOW.getTime()
@@ -170,8 +194,9 @@ describe('the rest alarm job', () => {
     const user = newUser()
     await subscribe(user)
     await putRest(user, endsAt)
-    started.length = 0
-    return { job: 'rest-alarm', userId: user, endsAt } as const
+    const job = started.pop()
+    if (job === undefined) throw new Error('no rest alarm job started')
+    return job
   }
 
   it('pushes at the end of the rest, opening the workout, and only once', async () => {
