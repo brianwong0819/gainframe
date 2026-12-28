@@ -177,7 +177,12 @@ export {
   type WeightGoalProgress,
 } from './domain/weight-goal.ts'
 export { type WeightGoal, weightGoalSchema } from './schemas/weight-goal.ts'
-export { type GainReading, type GainVerdict, gainVerdict } from './domain/gain-verdict.ts'
+export {
+  type GainReading,
+  type GainVerdict,
+  gainVerdict,
+  newGainReading,
+} from './domain/gain-verdict.ts'
 export {
   type FoodCheck,
   foodCheck,
@@ -308,6 +313,7 @@ export {
   currentLighterWeek,
   inLighterWeek,
   type LighterDays,
+  hasLighterWorkout,
   lighterReportWeek,
   lighterSets,
   newLighterWeek,

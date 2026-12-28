@@ -1,12 +1,15 @@
 import { domainConfig } from '../config.ts'
+import type { BodyMeasurement } from '../schemas/body-measurement.ts'
 import type { Fact, FactUnit } from '../schemas/plateau-analysis.ts'
 import type { Phase } from '../schemas/profile.ts'
 import type { LocalDate } from '../schemas/row.ts'
 import type { WeeklySnapshot } from '../schemas/weekly-summary.ts'
 import type { Workout, WorkoutSet } from '../schemas/workout.ts'
-import { type DailyWeight, targetRate } from './body-weight.ts'
+import { type DailyWeight, daysBetween, targetRate } from './body-weight.ts'
 import { intakeCheck, loggedDaysFact, NO_TARGETS, proteinMet } from './food-check.ts'
 import type { MealDay } from './full-days.ts'
+import { newGainReading } from './gain-verdict.ts'
+import { hasLighterWorkout, type LighterDays } from './lighter-week.ts'
 import { type ExerciseMuscles, muscleVolume, muscleZone, TRAINED_MUSCLES } from './muscle-volume.ts'
 import { toLocalDate } from './local-date.ts'
 import { addDays, type NutritionTotals } from './nutrition.ts'
@@ -81,7 +84,9 @@ export function onTargetDay(
  * finished workouts as `summarizeHistory` returns them; `foodDays` holds each
  * day up to the week's Sunday, from `reportFoodStart`: the week is judged as
  * the protein card judges it (`intakeCheck`), and the weeks before it show how
- * many meals are usual. `targets` are null when the user set none.
+ * many meals are usual. `targets` are null when the user set none. The week
+ * before is left out when it had lighter workouts, and a verdict on the weight
+ * gained is there only when it is new and says muscle or waist (M5-10).
  */
 export function weeklySnapshot(input: {
   weekStart: LocalDate
@@ -89,7 +94,9 @@ export function weeklySnapshot(input: {
   workouts: readonly Workout[]
   sets: readonly WorkoutSet[]
   muscles: ExerciseMuscles
+  lighterWeeks: readonly LighterDays[]
   weights: readonly DailyWeight[]
+  measurements: readonly BodyMeasurement[]
   foodDays: readonly (FoodDay & MealDay)[]
   targets: { proteinG: number; kcal: number } | null
   phase: Phase | null
@@ -102,12 +109,16 @@ export function weeklySnapshot(input: {
   }
 
   const week = summarizeWeek(input.entries, weekStart)
-  const previous = summarizeWeek(input.entries, addDays(weekStart, -7))
+  const previousStart = addDays(weekStart, -7)
+  const previous = summarizeWeek(input.entries, previousStart)
+  const afterLighterWeek = hasLighterWorkout(input.lighterWeeks, input.workouts, previousStart)
   add('workouts', week.workouts, 'workouts')
   add('trained_days', week.trained.length, 'days')
   add('sets_done', week.setsDone, 'sets')
-  add('workouts_prev', previous.workouts, 'workouts')
-  add('sets_prev', previous.setsDone, 'sets')
+  if (!afterLighterWeek) {
+    add('workouts_prev', previous.workouts, 'workouts')
+    add('sets_prev', previous.setsDone, 'sets')
+  }
   const records = input.entries
     .filter(({ workout }) => week.dates.includes(workout.localDate))
     .reduce((sum, { summary }) => sum + summary.recordCount, 0)
@@ -162,7 +173,7 @@ export function weeklySnapshot(input: {
       .filter(({ localDate }) => localDate >= from && localDate <= addDays(from, 6))
       .map(({ weightKg }) => weightKg)
   const thisWeek = weighIns(weekStart)
-  const lastWeek = weighIns(addDays(weekStart, -7))
+  const lastWeek = weighIns(previousStart)
   add('weigh_ins', thisWeek.length, 'days')
   if (thisWeek.length > 0) {
     add('weight_avg', round(mean(thisWeek)), 'kg')
@@ -177,7 +188,38 @@ export function weeklySnapshot(input: {
   add('target_rate_min_pct', rate.min, 'pctDelta')
   add('target_rate_max_pct', rate.max, 'pctDelta')
 
-  return { weekStart, weekEnd, phase, zones, facts }
+  const gain = measuredGain(input, weekEnd)
+  if (gain !== null) {
+    const { value, from, to } = gain
+    add('gain_weeks', Math.floor(daysBetween(from, to) / 7), 'weeks')
+    add('gain_weight', value.weightKg, 'kgDelta')
+    add('gain_waist', value.waistCm, 'cmDelta')
+    if (value.armCm !== null) add('gain_arm', value.armCm, 'cmDelta')
+    if (value.chestCm !== null) add('gain_chest', value.chestCm, 'cmDelta')
+  }
+
+  return {
+    weekStart,
+    weekEnd,
+    phase,
+    zones,
+    ...(gain !== null && { gain: gain.verdict }),
+    ...(afterLighterWeek && { afterLighterWeek }),
+    facts,
+  }
+}
+
+// The week's new gain verdict, when it says what the weight gained likely is.
+// The other verdicts have nothing to tell apart; the weight facts cover them.
+function measuredGain(
+  input: Pick<Parameters<typeof newGainReading>[0], 'measurements' | 'weights'>,
+  weekEnd: LocalDate,
+) {
+  const reading = newGainReading({ ...input, weekEnd })
+  const verdict = reading?.value.verdict
+  return reading === null || (verdict !== 'muscle' && verdict !== 'waist')
+    ? null
+    : { ...reading, verdict }
 }
 
 /** Whether a week has anything to report: a finished workout or a logged meal. */

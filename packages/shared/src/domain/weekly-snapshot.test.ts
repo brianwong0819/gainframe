@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { BUILT_IN_EXERCISES } from '../built-in-exercises.ts'
+import { bodyMeasurementSchema } from '../schemas/body-measurement.ts'
 import { localDateSchema } from '../schemas/row.ts'
 import { weeklyReportReplySchema, weeklySnapshotSchema } from '../schemas/weekly-summary.ts'
 import type { Workout, WorkoutExercise, WorkoutSet } from '../schemas/workout.ts'
@@ -145,6 +146,8 @@ function snapshotOf(overrides: Partial<Parameters<typeof weeklySnapshot>[0]> = {
   return weeklySnapshot({
     weekStart: monday,
     ...log,
+    lighterWeeks: [],
+    measurements: [],
     weights: weights([
       ['2026-11-17', 60],
       ['2026-11-20', 60.2],
@@ -298,8 +301,111 @@ describe('weeklySnapshot', () => {
     expect(alone.weight_change).toBeUndefined()
   })
 
-  it('parses as a snapshot, and fills in every fact', () => {
-    const snapshot = weeklySnapshotSchema.parse(snapshotOf())
+  const lighterFrom = (startsOn: string, deletedAt: string | null = null) => [
+    { startsOn: date(startsOn), endsOn: addDays(date(startsOn), 6), deletedAt },
+  ]
+
+  it('leaves the week before out when any of its workouts was a lighter one', () => {
+    // Only the second of its two workouts.
+    const after = snapshotOf({ lighterWeeks: lighterFrom('2026-11-18') })
+    expect(after.afterLighterWeek).toBe(true)
+    const usual = snapshotOf().facts
+    expect([usual.workouts_prev?.value, usual.sets_prev?.value]).toEqual([2, 6])
+    expect(after.facts).toEqual(
+      Object.fromEntries(Object.entries(usual).filter(([name]) => !name.endsWith('_prev'))),
+    )
+    // Taken back, or over before its first workout.
+    for (const lighterWeeks of [lighterFrom('2026-11-18', 'deleted'), lighterFrom('2026-11-10')]) {
+      expect(snapshotOf({ lighterWeeks })).toEqual(snapshotOf())
+    }
+  })
+
+  const measured = (day: string, cm: Partial<Record<'waist' | 'leftArm' | 'chest', number>>) =>
+    Object.entries(cm).map(([site, valueCm]) =>
+      bodyMeasurementSchema.parse({
+        ...row,
+        id: uuid(),
+        measuredAt: `${day}T00:00:00.000Z`,
+        localDate: day,
+        site,
+        valueCm,
+      }),
+    )
+  // The tape on two days eight weeks apart, the second in the reported week,
+  // with the weight flat around each.
+  const tape = (waist: number, leftArm: number, chest: number, gainKg = 2.4) => ({
+    measurements: [
+      ...measured('2026-09-29', { waist: 75, leftArm: 30, chest: 90 }),
+      ...measured('2026-11-24', { waist: 75 + waist, leftArm: 30 + leftArm, chest: 90 + chest }),
+    ],
+    weights: weights([
+      ['2026-09-28', 58],
+      ['2026-09-30', 58],
+      ['2026-11-23', 58 + gainKg],
+      ['2026-11-25', 58 + gainKg],
+    ]),
+  })
+
+  it('says what the weight gained likely is, with its figures', () => {
+    const { gain, facts } = snapshotOf(tape(0.8, 0.9, 1.5))
+    expect(gain).toBe('muscle')
+    expect(facts).toMatchObject({
+      gain_weeks: { value: 8, unit: 'weeks' },
+      gain_weight: { value: 2.4, unit: 'kgDelta' },
+      gain_waist: { value: 0.8, unit: 'cmDelta' },
+      gain_arm: { value: 0.9, unit: 'cmDelta' },
+      gain_chest: { value: 1.5, unit: 'cmDelta' },
+    })
+    expect(fillFacts('腰{gain_waist}，手臂{gain_arm}厘米', facts, 'zh')).toBe(
+      '腰 +0.8 cm，手臂 +0.9 厘米',
+    )
+    expect(fillFacts('waist {gain_waist}, arms {gain_arm} cm', facts, 'en')).toBe(
+      'waist +0.8 cm, arms +0.9 cm',
+    )
+    expect(snapshotOf(tape(2.5, 0.2, 0)).gain).toBe('waist')
+  })
+
+  it.each([
+    ['no measurements', {}],
+    ['a gain between the two', tape(1.8, 0.9, 0)],
+    ['too little weight gained', tape(0, 1, 1, 0.5)],
+    ['weight lost', tape(-1, 0, 0, -2)],
+  ])('says nothing about the gain with %s', (_, overrides) => {
+    const snapshot = snapshotOf(overrides)
+    expect(snapshot).not.toHaveProperty('gain')
+    expect(Object.keys(snapshot.facts).filter((name) => name.startsWith('gain_'))).toEqual([])
+  })
+
+  it('gives a verdict in the week that brought it, and not again', () => {
+    const gains = (overrides: ReturnType<typeof tape>) =>
+      ['2026-11-16', '2026-11-23', '2026-11-30'].map(
+        (weekStart) => snapshotOf({ ...overrides, weekStart: date(weekStart) }).gain,
+      )
+    expect(gains(tape(0.8, 0.9, 1.5))).toEqual([undefined, 'muscle', undefined])
+    // Measured on Sunday, with the second weigh-in near it two days later.
+    const late = {
+      measurements: [
+        ...measured('2026-09-29', { waist: 75, leftArm: 30 }),
+        ...measured('2026-11-29', { waist: 75.5, leftArm: 31 }),
+      ],
+      weights: weights([
+        ['2026-09-28', 58],
+        ['2026-09-30', 58],
+        ['2026-11-28', 60.4],
+        ['2026-12-01', 60.4],
+      ]),
+    }
+    expect(gains(late)).toEqual([undefined, undefined, 'muscle'])
+  })
+
+  it.each([
+    ['an ordinary week', {}],
+    [
+      'a gain verdict after a lighter week',
+      { ...tape(0.8, 0.9, 1.5), lighterWeeks: lighterFrom('2026-11-16') },
+    ],
+  ])('parses as a snapshot, and fills in every fact: %s', (_, overrides) => {
+    const snapshot = weeklySnapshotSchema.parse(snapshotOf(overrides))
     const text = Object.keys(snapshot.facts)
       .map((name) => `{${name}}`)
       .join(' ')

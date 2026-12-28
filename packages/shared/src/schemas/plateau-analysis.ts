@@ -26,6 +26,7 @@ export const factUnitSchema = z.enum([
   'pct',
   'kcalDelta',
   'kgDelta',
+  'cmDelta',
   'pctDelta',
 ])
 export type FactUnit = z.infer<typeof factUnitSchema>

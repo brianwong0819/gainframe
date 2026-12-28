@@ -130,6 +130,7 @@ const UNIT_WORDS: Record<Locale, Record<FactUnit, (value: number) => string>> = 
     pct: () => '%',
     kcalDelta: () => ' kcal',
     kgDelta: () => ' kg',
+    cmDelta: () => ' cm',
     pctDelta: () => '%',
   },
   en: {
@@ -146,11 +147,12 @@ const UNIT_WORDS: Record<Locale, Record<FactUnit, (value: number) => string>> = 
     pct: () => '%',
     kcalDelta: () => ' kcal',
     kgDelta: () => ' kg',
+    cmDelta: () => ' cm',
     pctDelta: () => '%',
   },
 }
 
-const SIGNED: ReadonlySet<FactUnit> = new Set(['kcalDelta', 'kgDelta', 'pctDelta'])
+const SIGNED: ReadonlySet<FactUnit> = new Set(['kcalDelta', 'kgDelta', 'cmDelta', 'pctDelta'])
 
 // Units written as a word in en, not as a symbol.
 const EN_NOUNS: ReadonlySet<FactUnit> = new Set([
@@ -169,6 +171,7 @@ const ZH_NOUNS: Partial<Record<FactUnit, string>> = { workouts: '训练', record
 const ZH_SYMBOLS: Partial<Record<FactUnit, string>> = {
   kg: 'kg|公斤|千克',
   kgDelta: 'kg|公斤|千克',
+  cmDelta: 'cm|厘米|公分',
   g: 'g|克',
 }
 

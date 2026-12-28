@@ -23,6 +23,32 @@ export function overlapsLighterWeek(
   return live(weeks).some(({ startsOn, endsOn }) => startsOn <= to && from <= endsOn)
 }
 
+type TrainedDay = Pick<Workout, 'localDate' | 'endedAt' | 'deletedAt'>
+
+// The finished workouts of the seven days from `weekStart`.
+function finishedInWeek(workouts: readonly TrainedDay[], weekStart: LocalDate) {
+  const weekEnd = addDays(weekStart, 6)
+  return workouts.filter(
+    ({ localDate, endedAt, deletedAt }) =>
+      deletedAt === null && endedAt !== null && weekStart <= localDate && localDate <= weekEnd,
+  )
+}
+
+/**
+ * Whether any finished workout of the seven days from `weekStart` was a
+ * lighter one. The weekly report compares no week with such a one (M5-10): a
+ * return to the usual sets would read as a rise.
+ */
+export function hasLighterWorkout(
+  weeks: readonly LighterDays[],
+  workouts: readonly TrainedDay[],
+  weekStart: LocalDate,
+): boolean {
+  return finishedInWeek(workouts, weekStart).some(({ localDate }) =>
+    inLighterWeek(weeks, localDate),
+  )
+}
+
 /**
  * Whether the weekly report's week, seven days from `weekStart`, was a lighter
  * one (M5-09): at least `domainConfig.weeklyReport.lighterShare` of its finished
@@ -31,14 +57,10 @@ export function overlapsLighterWeek(
  */
 export function lighterReportWeek(
   weeks: readonly LighterDays[],
-  workouts: readonly Pick<Workout, 'localDate' | 'endedAt' | 'deletedAt'>[],
+  workouts: readonly TrainedDay[],
   weekStart: LocalDate,
 ): boolean {
-  const weekEnd = addDays(weekStart, 6)
-  const done = workouts.filter(
-    ({ localDate, endedAt, deletedAt }) =>
-      deletedAt === null && endedAt !== null && weekStart <= localDate && localDate <= weekEnd,
-  )
+  const done = finishedInWeek(workouts, weekStart)
   const lighter = done.filter(({ localDate }) => inLighterWeek(weeks, localDate))
   return (
     lighter.length > 0 && lighter.length >= done.length * domainConfig.weeklyReport.lighterShare

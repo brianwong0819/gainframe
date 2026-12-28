@@ -3,6 +3,7 @@
 // about. Made-up figures for a 60 kg lifter on a bulk, never a real user's.
 import {
   type FactUnit,
+  type Locale,
   type Phase,
   type WeeklySnapshot,
   weeklySnapshotSchema,
@@ -14,6 +15,19 @@ export interface SummaryCase {
   // The report's text in each language refers to at least one of these:
   // the week's main point, which a report that skips it has missed.
   mentions: readonly string[]
+  // Words one of which the text must have, and words it must not have, per
+  // language: what the week is about is a wording, not a figure.
+  says?: Readonly<Record<Locale, RegExp>>
+  avoids?: Readonly<Record<Locale, RegExp>>
+}
+
+// A tape does not measure body fat, so a verdict on it is a likelihood (M9-11).
+const LIKELY = {
+  says: {
+    zh: /多半|可能|大概|应该|看起来|像是|偏向/,
+    en: /\b(?:likely|probably|may|might|suggests?|appears?|seems?|looks?)\b/i,
+  },
+  avoids: { zh: /体脂/, en: /\bbody[- ]fat\b/i },
 }
 
 type FactValues = Readonly<Record<string, readonly [number, FactUnit]>>
@@ -78,6 +92,8 @@ function week(options: {
   zones?: WeeklySnapshot['zones']
   facts?: FactValues
   without?: readonly string[]
+  gain?: WeeklySnapshot['gain']
+  afterLighterWeek?: true
 }): WeeklySnapshot {
   const values = { ...BASE, ...options.facts }
   const facts = Object.fromEntries(
@@ -90,6 +106,8 @@ function week(options: {
     weekEnd: '2026-11-29',
     phase: options.phase === undefined ? 'bulk' : options.phase,
     zones: options.zones ?? BASE_ZONES,
+    gain: options.gain,
+    afterLighterWeek: options.afterLighterWeek,
     facts,
   })
 }
@@ -193,5 +211,49 @@ export const SUMMARY_CASES: readonly SummaryCase[] = [
     id: 'no-targets',
     snapshot: week({ phase: null, without: FOOD_TARGET_FACTS }),
     mentions: ['workouts', 'sets_done', 'records'],
+  },
+  {
+    id: 'gain-likely-muscle',
+    snapshot: week({
+      gain: 'muscle',
+      facts: {
+        gain_weeks: [8, 'weeks'],
+        gain_weight: [2.4, 'kgDelta'],
+        gain_waist: [0.8, 'cmDelta'],
+        gain_arm: [0.9, 'cmDelta'],
+        gain_chest: [1.5, 'cmDelta'],
+      },
+    }),
+    mentions: ['gain_weight', 'gain_waist'],
+    ...LIKELY,
+  },
+  {
+    id: 'waist-grew-fast',
+    snapshot: week({
+      gain: 'waist',
+      facts: {
+        gain_weeks: [6, 'weeks'],
+        gain_weight: [2.6, 'kgDelta'],
+        gain_waist: [2.5, 'cmDelta'],
+        gain_arm: [0.3, 'cmDelta'],
+      },
+    }),
+    mentions: ['gain_weight', 'gain_waist'],
+    ...LIKELY,
+  },
+  {
+    // Without weigh-ins, so any comparison with the week before is of training.
+    id: 'after-lighter-week',
+    snapshot: week({
+      afterLighterWeek: true,
+      facts: { weigh_ins: [0, 'days'] },
+      without: [...WEIGHT_FACTS, 'workouts_prev', 'sets_prev'],
+    }),
+    mentions: ['workouts', 'sets_done'],
+    says: { zh: /轻松周|轻松的一周|轻量周|减量周/, en: /\b(?:lighter|deload)\b/i },
+    avoids: {
+      zh: /(?:比|较|高于|多于)前一周/,
+      en: /\bup (?:from|on)\b|\b(?:more|higher) than (?:in )?the (?:week before|lighter)/i,
+    },
   },
 ]

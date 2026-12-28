@@ -87,11 +87,12 @@ When their day comes:
 
 Each block is for Windows PowerShell and can be done on its own.
 
-**A. Both text evals: done on 2026-12-27.** The coach eval passed, and the report eval passed 26 of 27 (M5-07). Nothing to run now; the steps stay for the next prompt change (about $0.23). Start Docker Desktop and wait until it is running, then:
+**A. Both text evals, about $0.28 (M6-07, M5-10).** What the coach and the weekly report read has changed, so both run once more, on the branch that holds both changes. On 2026-12-27 the coach eval passed and the report eval passed 26 of 27. Start Docker Desktop and wait until it is running, then:
 
 ```powershell
 cd C:\dev\gainframe
-git checkout main
+git fetch origin
+git checkout m5/10-report-tape-lighter-week
 git pull
 pnpm install
 pnpm db:up
@@ -103,7 +104,7 @@ pnpm eval:both --out C:\eval
 
 If something is missing, the command says what and how to fix it before it spends anything. At the end it prints the folder with `summary-report.md` and `coach-report.md`: send both files, also when one did not pass ("exit code 1" then only means that). They hold made-up data only.
 
-To run only the report eval (at most about $0.12, no Docker needed), use the block above without `pnpm db:up` and end it with:
+To run only the report eval (at most about $0.16, no Docker needed), use the block above without `pnpm db:up` and end it with:
 
 ```powershell
 pnpm eval:summary --out C:\eval\summary-report.md

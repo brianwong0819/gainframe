@@ -22,6 +22,12 @@ export const weeklySnapshotSchema = z.strictObject({
     trainedMuscleSchema,
     z.enum(['indirect', 'low', 'effective', 'target', 'high']),
   ),
+  // What the weight gained likely is, in the report of the week whose
+  // measurements showed it (`newGainReading`, M5-10); its figures are the
+  // `gain_*` facts.
+  gain: z.enum(['muscle', 'waist']).optional(),
+  // The week before had lighter workouts (M9-10), so it has no `*_prev` facts.
+  afterLighterWeek: z.literal(true).optional(),
   facts: z.record(factNameSchema, factSchema),
 })
 export type WeeklySnapshot = z.infer<typeof weeklySnapshotSchema>

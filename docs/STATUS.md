@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M9 is built, M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** M5-10, on top of `m6/07-coach-reads-app`, where M6-07 is built and not merged: the start of version 2 ("Next batch" of [ROADMAP.md](ROADMAP.md)). Both merge after one `pnpm eval:both` run by bw. bw's own checks ([checks.md](checks.md)) can be done at any time.
-- **Last updated:** 2026-12-28 (M6-07)
+- **Current task:** none open to build: M6-07 (`m6/07-coach-reads-app`) and M5-10 (`m5/10-report-tape-lighter-week`, on top of it) are built and not merged. Both wait for one `pnpm eval:both` run by bw (part 3 A of [checks.md](checks.md)); then tick both in ROADMAP and merge M6-07 first. bw's own checks can be done at any time.
+- **Last updated:** 2026-12-28 (M5-10)
 
 ## Now
 
@@ -18,7 +18,7 @@ What each task built is in its PR and ROADMAP entry; how it works is in `docs/ar
 
 ## Blocked on bw
 
-Every check and step that waits on bw is in [checks.md](checks.md), as one sitting: a 20-minute walk on the iPhone, things that show up in daily use, and the steps at the computer (both text evals are done). It closes M1-13, M3-03, M3-05, M3-06, M3-10, M6-03, M6-04, M7-06 and M8-03. M3-08 waits on the photos of M3-09.
+Every check and step that waits on bw is in [checks.md](checks.md), as one sitting: a 20-minute walk on the iPhone, things that show up in daily use, and the steps at the computer (both text evals are due again). It closes M1-13, M3-03, M3-05, M3-06, M3-10, M6-03, M6-04, M7-06 and M8-03. M3-08 waits on the photos of M3-09.
 
 ## Follow-ups (noticed, not in scope yet)
 
@@ -48,7 +48,8 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 - Heavy and light slots (M1-19) pair by their order in the workout. Moving the light slot above the heavy one during a workout makes the next one pair them the wrong way round; match them by rep range if bw does that. The same exercise twice inside one superset that a swap then splits is paired wrongly too.
 - History keeps its place on the way back (M1-20), but deleting a past workout opens History as a new page, at the top. If bw deletes workouts far down the list, return to the neighbouring card.
 - Swap suggestions (M9-08) judge a similar movement by the secondary muscles in the library, so a pulldown may be offered an inverted row, which lists only the biceps. If bw meets a poor suggestion, review those muscles in `built-in-exercises.ts` (they also feed the muscle volume) before adding a movement field.
-- Body measurements (M4-18): the weekly report and "Since day one" do not read them yet, and the coach reads only the verdict on them (M9-11). M5-10 adds the verdict to the report; "Since day one" stays open.
+- Body measurements (M4-18): the coach (M9-11) and the weekly report (M5-10) read only the verdict on them; "Since day one" does not read them yet.
+- A week with fewer than half of its workouts in a lighter week (M9-10) still gets a normal report, which compares its fewer sets with the full week before. Leave that comparison out too if such a report reads wrongly (M5-10 did it for the week after).
 - Full days (M9-05, M9-13): on "Since day one" the consistency grid still marks a partly logged day under the target as missed, and the fun fact on training-day protein still averages every logged day.
 - Timed and cardio (M1-14): a custom cardio exercise has no MET, so it shows only the machine's energy figure; a MET choice in the form could close that if bw wants it.
 - The exercise lookup prompt (M1-16) has no eval. A small `pnpm eval:lookup` could hold about 20 names with the expected answer: other names for built-in exercises (a gym's machine label, a brand, a Malay or Chinese name), real exercises missing from the library, and words that are not exercises.

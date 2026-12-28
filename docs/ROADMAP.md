@@ -20,7 +20,7 @@ The batch planned after M7-46 (M4-27, M7-47, M7-48) is done (PRs #508 to #510). 
 1. **M6-07 The coach reads what the app knows** (Opus 5.6)
 2. **M5-10 The report reads the tape and the lighter week** (Opus 5.6)
 
-Both change what a model reads, so one paid run of `pnpm eval:both` on bw's computer (about USD 0.23) covers both. Everything that can be checked with the fake provider, unit tests and fixed snapshots is checked first. Build M5-10 on top of M6-07's branch, run the evals there, and merge both after they pass.
+Both change what a model reads, so one paid run of `pnpm eval:both` on bw's computer (about USD 0.28) covers both. Everything that can be checked with the fake provider, unit tests and fixed snapshots is checked first. Build M5-10 on top of M6-07's branch, run the evals there, and merge both after they pass.
 
 Decided against for version 2 (bw, 2026-12-28); see the end of this file.
 
@@ -123,6 +123,7 @@ Checked against the code at the M4 retro (2026-12-03). Three gaps apply to every
   (b) The week after a lighter one still compares its sets with the lighter week, so a return to normal reads as a rise (M5-09). Leave that comparison out, or name the lighter week.
   Take care: a new weekly prompt version; numbers stay references that code fills in; a tape is not a body fat measurement, and the text must not say it is; stored reports are not rewritten.
   Verify: unit tests for a week with a verdict, a week without one and a week after a lighter one; new fixed snapshots in `pnpm eval:summary`; the eval passes on bw's computer.
+  Built 2026-12-28 (PR `m5/10-report-tape-lighter-week`, "Weekly report" under "Prompts" in [ai.md](ai.md)), ticked after the eval run: weekly prompt v3, sync version 26, three new eval weeks. A verdict is reported once, in the week that brought it, and only `muscle` or `waist`. The comparison is left out when any workout of the week before was a lighter one, not only from half of them.
 
 ## M6 AI coach (weeks 15–16, MVP complete)
 

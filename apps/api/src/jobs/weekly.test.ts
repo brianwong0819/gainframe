@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { fakeProvider, reply } from '../ai/fake.ts'
 import { createAi } from '../ai/generate.ts'
 import { createLogger } from '../log.ts'
-import { writeWeeklyReport } from './weekly.ts'
+import { weeklyPrompt, writeWeeklyReport } from './weekly.ts'
 
 const snapshot: WeeklySnapshot = {
   weekStart: localDateSchema.parse('2026-11-23'),
@@ -68,5 +68,42 @@ describe('writeWeeklyReport', () => {
     const result = await writeWeeklyReport(generate, { userId: 'user-a', log, snapshot })
     expect(result).toEqual({ ok: false, outcome: 'invalid' })
     expect(provider.requests).toHaveLength(2)
+  })
+})
+
+describe('weekly prompt v3', () => {
+  const { system, request } = weeklyPrompt(3)
+  const gain: WeeklySnapshot = {
+    ...snapshot,
+    gain: 'muscle',
+    facts: {
+      ...snapshot.facts,
+      gain_weeks: { value: 8, unit: 'weeks' },
+      gain_weight: { value: 2.4, unit: 'kgDelta' },
+      gain_waist: { value: 0.8, unit: 'cmDelta' },
+      gain_chest: { value: 1.5, unit: 'cmDelta' },
+    },
+  }
+
+  // A name the snapshot does not hold could come back as an unknown reference.
+  it('tells an ordinary week nothing of a measured gain or a lighter week', () => {
+    expect(system(snapshot)).not.toMatch(/gain_|lighter week|轻松周|measure/)
+  })
+
+  it('names only the figures the snapshot has for a measured gain', () => {
+    const text = system(gain)
+    const named = [...text.matchAll(/\{(gain_\w+)\}/g)].map(([, name = '']) => name)
+    expect(new Set(named)).toEqual(
+      new Set(['gain_weeks', 'gain_weight', 'gain_waist', 'gain_chest']),
+    )
+    expect(text).toContain('多半是肌肉')
+    expect(system({ ...gain, gain: 'waist' })).toContain('可能脂肪偏多')
+    expect(request(gain)).toContain('{gain_waist} becomes "+0.8 cm" / "+0.8 cm"')
+  })
+
+  it('says that the week before was a lighter one', () => {
+    const text = system({ ...snapshot, afterLighterWeek: true })
+    expect(text).toContain('前一周是轻松周')
+    expect(text).not.toContain('gain_')
   })
 })

@@ -49,8 +49,9 @@ import { workoutExerciseSchema, workoutSchema, workoutSetSchema } from './workou
 // adds the dismissed card `plateau` and its exercise, which an older app fails
 // to parse in a pull. Version 24 allows longer weekly reports and plateau
 // analyses, which an older app fails to parse in a pull. Version 25 (M4-26)
-// adds the goal weight, likewise.
-export const SYNC_VERSION = 25
+// adds the goal weight, likewise. Version 26 (M5-10) adds the weekly report's
+// `gain`, `afterLighterWeek` and figures in cm, likewise.
+export const SYNC_VERSION = 26
 export const SYNC_VERSION_HEADER = 'x-gainframe-sync-version'
 
 // Synced tables by their Dexie names; the server's Drizzle tables use the same keys.

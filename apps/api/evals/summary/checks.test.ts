@@ -103,6 +103,49 @@ describe('reportIssues', () => {
   })
 })
 
+describe('the words a case asks for', () => {
+  const issuesOf = (id: string, zh: string, en: string) => {
+    const item = SUMMARY_CASES.find((each) => each.id === id)
+    if (item === undefined) throw new Error(id)
+    return reportIssues(report(zh, en), item.snapshot.facts, item.mentions, item)
+  }
+
+  it.each(['gain-likely-muscle', 'waist-grew-fast'])(
+    'takes a likely gain, and fails a certain one or one of body fat: %s',
+    (id) => {
+      const zh = '这{gain_weeks}里体重{gain_weight}、腰{gain_waist}，涨的'
+      const en = 'Over {gain_weeks}, weight {gain_weight} and waist {gain_waist}: '
+      expect(issuesOf(id, `${zh}多半是肌肉。`, `${en}most of it is likely muscle.`)).toEqual([])
+      expect(issuesOf(id, `${zh}可能脂肪偏多。`, `${en}more of it may be fat.`)).toEqual([])
+      expect(issuesOf(id, `${zh}是肌肉。`, `${en}it is muscle.`)).toEqual([
+        expect.stringContaining('zh: says none of'),
+        expect.stringContaining('en: says none of'),
+      ])
+      expect(issuesOf(id, `${zh}可能是体脂。`, `${en}it may be body fat.`)).toEqual([
+        'zh: says "体脂"',
+        'en: says "body fat"',
+      ])
+    },
+  )
+
+  it('fails a week after a lighter one that is called a rise', () => {
+    const issues = (zh: string, en: string) => issuesOf('after-lighter-week', zh, en)
+    expect(
+      issues(
+        '前一周是轻松周，这周恢复正常训练，完成{workouts}、{sets_done}。',
+        'After a lighter week you were back to your usual training: {workouts} and {sets_done}.',
+      ),
+    ).toEqual([])
+    expect(
+      issues(
+        '完成{workouts}，比前一周的轻松周多。',
+        'You did {workouts}, up from the lighter week before.',
+      ),
+    ).toEqual(['zh: says "比前一周"', 'en: says "up from"'])
+    expect(issues('完成{workouts}。', 'You did {workouts}.')).toHaveLength(2)
+  })
+})
+
 describe('sameFacts', () => {
   it('compares the facts both languages refer to', () => {
     expect(sameFacts(good)).toBe(true)
