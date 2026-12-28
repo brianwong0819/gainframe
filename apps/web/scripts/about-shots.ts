@@ -98,6 +98,8 @@ const sizes = z
 const out = path.join('public', 'about')
 mkdirSync(out, { recursive: true })
 
+const viewport = { width: 390, height: 844 }
+
 const port = Number(process.env.PORT ?? '4190')
 const server = createSiteServer().listen(port)
 // CHROMIUM_PATH points at a Chromium other than Playwright's own download.
@@ -108,7 +110,7 @@ try {
     for (const colorScheme of ['light', 'dark'] as const) {
       const context = await browser.newContext({
         baseURL: `http://localhost:${String(port)}`,
-        viewport: { width: 390, height: 844 },
+        viewport,
         deviceScaleFactor: 2,
         locale: browserLocale,
         colorScheme,
@@ -131,8 +133,16 @@ try {
         await page.mouse.move(0, 0)
         // Charts draw in with `soft`; Reduce Motion fades them in 200 ms.
         await page.waitForTimeout(600)
+        // A full-page screenshot resizes the page, which starts a chart's draw-in
+        // again and can catch it without its line. The cards fit the screen, so
+        // they are scrolled into it instead.
+        const last = await cards.at(-1)?.boundingBox()
+        if (last && last.y + last.height > viewport.height) {
+          await cards[0]?.evaluate((card) => {
+            window.scrollBy(0, card.getBoundingClientRect().top - 100)
+          })
+        }
         const boxes = await Promise.all(cards.map((card) => card.boundingBox()))
-        const scroll = await page.evaluate(() => window.scrollY)
         const [first] = boxes
         if (first === undefined || first === null) throw new Error(`${shot.name}: no card`)
         const pad = shot.pad ?? 0
@@ -143,6 +153,7 @@ try {
             ? Math.max(...boxes.map((box) => (box ? box.y + box.height : 0))) + pad
             : end.y - 12
         const height = bottom - top
+        if (top < 0 || bottom > viewport.height) throw new Error(`${shot.name}: off the screen`)
         const width = first.width + 2 * pad
         if (colorScheme === 'light') {
           sizes[`${shot.name}-${locale}`] = [Math.round(width), Math.round(height)]
@@ -151,8 +162,7 @@ try {
           path: path.join(out, `${shot.name}-${locale}-${colorScheme}.jpg`),
           type: 'jpeg',
           quality: 82,
-          fullPage: true,
-          clip: { x: first.x - pad, y: top + scroll, width, height },
+          clip: { x: first.x - pad, y: top, width, height },
         })
       }
       await context.close()
