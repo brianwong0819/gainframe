@@ -1,7 +1,6 @@
 'use client'
 
 import { useLocale, useTranslations } from 'next-intl'
-import Link from 'next/link'
 import { useState } from 'react'
 
 import type { WorkoutSummaryState } from '@/db/workout-summary'
@@ -24,6 +23,7 @@ import { TodayWorkout } from '@/features/workout/today-workout'
 import { useToday } from '@/i18n/use-today'
 import { UpdatePrompt } from '@/pwa/update-prompt'
 import { NO_BREAK_SPACE } from '@/ui/no-break-space'
+import { PressableLink } from '@/ui/pressable'
 import { SettleGate } from '@/ui/settle-gate'
 import { WideColumns } from '@/ui/wide-columns'
 
@@ -134,9 +134,13 @@ function Today({ onSampleLoaded }: { onSampleLoaded: () => void }) {
         {process.env.NEXT_PUBLIC_DEV_PAGES === '1' && (
           <nav aria-label="Dev pages" className="flex flex-col">
             {devPages.map((page) => (
-              <Link key={page.href} href={page.href} className="py-12 text-body text-accent">
+              <PressableLink
+                key={page.href}
+                href={page.href}
+                className="py-12 text-body text-accent"
+              >
                 {page.label}
-              </Link>
+              </PressableLink>
             ))}
           </nav>
         )}

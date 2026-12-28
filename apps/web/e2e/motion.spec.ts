@@ -1,5 +1,7 @@
 import { expect, type Locator, test } from '@playwright/test'
 
+import { eachFrame, places } from './frames.ts'
+
 // Controls move the same way everywhere ("Motion" in docs/design-system.md).
 test.use({ reducedMotion: 'no-preference', locale: 'zh-CN' })
 
@@ -63,4 +65,18 @@ test('the ground of the picked segment slides under the next one', async ({ page
     expect(ground?.width).toBeCloseTo(target?.width ?? 0, 0)
   }
   expect(await slides).toBe('transform')
+})
+
+// The decimals left at once, so 47.5 read 47 before it rolled to 50 (M7-71).
+test('digits glide to their place when decimals go', async ({ page }) => {
+  await page.goto('/workout')
+  await page.getByRole('button', { name: /^开始「/ }).click()
+  const weight = page.getByRole('textbox', { name: '第 1 组重量' })
+  await weight.fill('47.5')
+  await weight.press('Enter')
+  const more = page.getByRole('button', { name: '第 1 组加重量' })
+  const first = 'input[aria-label="第 1 组重量"] ~ .num > span > span:first-child'
+  const frames = await eachFrame(page, { selector: first }, () => more.click())
+  await expect(weight).toHaveValue('50')
+  expect(places(frames, 'left').length).toBeGreaterThan(2)
 })
