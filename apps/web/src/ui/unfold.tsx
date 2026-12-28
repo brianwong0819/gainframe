@@ -9,15 +9,15 @@ import { fade, instant, reducedFade, std } from './motion'
  * What a part does as it opens or closes in place: its height follows `std` and
  * it fades, so what stands below glides instead of jumping. Nothing else
  * animates a height ("Motion" in docs/design-system.md). It is clipped only on
- * the way, so that at rest nothing cuts off a focus ring. With Reduce Motion the
- * height changes at once.
+ * the way, so that at rest nothing cuts off a focus ring. With Reduce Motion it
+ * has its height from the first frame, so its rows can be reached at once.
  */
 function useUnfoldMotion() {
   const reduced = useReducedMotion() ?? false
   const moving = { height: std, opacity: fade }
   const closed = { height: 0, opacity: 0, overflow: 'hidden' }
   return {
-    initial: closed,
+    initial: reduced ? { height: 'auto', opacity: 0 } : closed,
     animate: { height: 'auto', opacity: 1, transitionEnd: { overflow: 'visible' } },
     exit: { ...closed, pointerEvents: 'none', transition: reduced ? instant : moving },
     transition: reduced ? { height: instant, opacity: reducedFade } : moving,
