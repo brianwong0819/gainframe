@@ -13,15 +13,16 @@ Estimates assume 10–15 hours a week. Daily gym use from week 5, MVP in week 16
 
 ---
 
-## Next batch (2026-12-28, after M7-46)
+## Next batch (version 2, planned 2026-12-28)
 
-The batch planned after M7-44 (M7-45, M4-25, M4-26, M7-46) is done (PRs #500 to #506). Three tasks, from a walk in English and as people the earlier reviews had not tried: someone who loses weight while trying to gain, someone who cuts or maintains, someone who lifts in pounds and someone who travels. Nothing was added to fill the list. They run in this order, one task a thread; bw may reorder or drop any. None waits on bw, makes a paid model call or adds a cost.
+The batch planned after M7-46 (M4-27, M7-47, M7-48) is done (PRs #508 to #510). Version 2 starts with what the app already knows and its AI does not (bw, 2026-12-28). One task a thread, in this order:
 
-1. **M4-27 Say that the weight goes the wrong way** (Opus 5.6): someone who loses 0.27 kg a week while trying to gain reads "slow" and "gained too little so far".
-2. ~~**M7-47 English clips on the English intro page**~~ built 2026-12-28.
-3. ~~**M7-48 Small faults in English and in the library**~~ built 2026-12-28.
+1. **M6-07 The coach reads what the app knows** (Opus 5.6)
+2. **M5-10 The report reads the tape and the lighter week** (Opus 5.6)
 
-Left out: dependency updates (nothing in `pnpm audit --prod`) and every follow-up that needs a paid eval run.
+Both change what a model reads, so one paid run of `pnpm eval:both` on bw's computer (about USD 0.23) covers both. Everything that can be checked with the fake provider, unit tests and fixed snapshots is checked first. Build M5-10 on top of M6-07's branch, run the evals there, and merge both after they pass.
+
+Decided against for version 2 (bw, 2026-12-28); see the end of this file.
 
 ## M0 Foundation (weeks 1–2)
 
@@ -117,6 +118,11 @@ Checked against the code at the M4 retro (2026-12-03). Three gaps apply to every
   Take care: the names of the facts and the prompts stay as they are, since a prompt change needs a paid eval run; the prompt calls the log thin from `logged_days`, so decide what it counts when few days are full; stored reports are not rewritten; a week only partly inside a lighter week needs a rule. The coach's nutrition tool keeps its averages until the next change that runs `pnpm eval:coach`, because its description, which the model reads, would change too.
   Verify: unit tests give the report, the plateau analysis and the protein card the same figures for a log with half-logged days; an integration test finds no model call and the fixed line for a lighter week; the snapshots of `pnpm eval:summary` are unchanged.
   Built (2026-12-27, PRs `m5/09-full-days-report` and `m5/09-lighter-week-report`): both snapshots read `intakeCheck`, with the 28 days up to the week's Sunday showing which days are full; `logged_days` counts the days that can be judged, or every logged day when none can. A week counts as lighter when at least half of its finished workouts fell in a lighter week (`lighterReportWeek`); the server then calls no model, and the device works out the same rule and shows the line to every user, so no stored shape changed.
+- [ ] **M5-10 The report reads the tape and the lighter week** (version 2, 2026-12-28): the weekly report leaves out two things the app knows.
+  (a) Body measurements (M4-18). Give the snapshot the verdict of `gainVerdict` (M9-11) with its figures, only when there is one, so the report can say whether the gain looks like muscle.
+  (b) The week after a lighter one still compares its sets with the lighter week, so a return to normal reads as a rise (M5-09). Leave that comparison out, or name the lighter week.
+  Take care: a new weekly prompt version; numbers stay references that code fills in; a tape is not a body fat measurement, and the text must not say it is; stored reports are not rewritten.
+  Verify: unit tests for a week with a verdict, a week without one and a week after a lighter one; new fixed snapshots in `pnpm eval:summary`; the eval passes on bw's computer.
 
 ## M6 AI coach (weeks 15–16, MVP complete)
 
@@ -141,6 +147,12 @@ Checked against the code at the M5 retro (2026-12-06); every open point was sett
   Verify: `pnpm eval:coach` passes.
   Built (2026-12-09, PRs `m6/05-coach-eval-user` and `m6/05-coach-eval`, tested with the fake provider and real Postgres; ticked with M6-01 after the first real run on bw's computer): a fixed user seeded into the local Postgres (`apps/api/evals/coach/user.ts`, figures pinned by `user.int.test.ts`), 14 data questions with their tools and figures (`cases.ts`, `checks.ts`), and every question asked through `createCoach`'s tool loop.
   Passed 2026-12-27, the first real run (`pnpm eval:both` on bw's computer; Claude Haiku 5.5, coach prompt v2, 3 runs each): pass; a valid reply on every answer, 98 % of data runs passing their checks, USD 0.00028 an answer. The one kind of miss was a Chinese bench answer without the figure "3 weeks".
+- [ ] **M6-07 The coach reads what the app knows** (version 2, 2026-12-28): the coach's tools lag behind the rules the screens use, so an answer can contradict the app.
+  (a) Goal weight (M4-26): the weight tool returns the goal and `weightGoalProgress`, so "when do I reach 70 kg?" is answered from them.
+  (b) Weight in the wrong direction (M4-27): pass the app's own words (`losing`, `gaining`, `loss`) instead of `tooSlow` and `smallGain`, and describe them.
+  (c) Food: `get_nutrition_summary` averages full days only, by the protein card's rule (`intakeCheck`, M9-05, M9-13), and its description names the 95% share from which a day counts (M4-21).
+  (d) Lighter week (M9-10): the plateau tool says when a lighter week falls in the span it judges.
+  Verify: unit and integration tests give the tools the same figures as the screens for one log; new data questions for (a) to (d) in `pnpm eval:coach`; the eval passes on bw's computer.
 
 ## M7 Polish and showcase (weeks 17–18)
 
@@ -241,4 +253,11 @@ Decided in [ADR-0006](adr/0006-strength-standing.md) (accepted 2026-12-22). Only
 
 ---
 
-If time runs short, compress M4 and M7 first; M5 and M6 are the differentiators and stay. After the MVP: M8 strength standing, M9 what the app knows about you, training programmes, CSV import/export, a second AI provider and bring-your-own key (removed from M3 on 2026-11-22). Version 2: body composition import from an InBody result sheet photo (through the M3 vision pipeline, every field confirmed by the user before saving) and Apple Health weight through an iOS Shortcut ([ADR-0004](adr/0004-pwa-over-native.md)), both writing `body_metrics` rows with their own `source`.
+If time runs short, compress M4 and M7 first; M5 and M6 are the differentiators and stay. After the MVP: M8 strength standing, M9 what the app knows about you, training programmes, CSV import/export, a second AI provider and bring-your-own key (removed from M3 on 2026-11-22).
+
+**Version 2, reviewed with bw on 2026-12-28.** It starts with M6-07 and M5-10 ("Next batch"). Not planned:
+- Apple Health weight through an iOS Shortcut ([ADR-0004](adr/0004-pwa-over-native.md)): each user would have to install a shortcut, paste a key and set up the automation by hand, on an iPhone only, to save a few seconds a weigh-in.
+- Body composition from a photo of an InBody sheet: bw no longer has access to an InBody, and the two figures can already be typed in with a weigh-in.
+- A verdict on muscle gain from a home scale's body fat: such scales estimate it with errors of kilograms ([study against DXA](https://pmc.ncbi.nlm.nih.gov/articles/PMC8122302/)). The tape verdict (M9-11) stays.
+
+Open: training cycles of several weeks (sets rise week by week, then a lighter week). Advice to bw is to wait until several lifts stall often; design first.

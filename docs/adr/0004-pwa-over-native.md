@@ -24,6 +24,6 @@ Option 4. Gainframe is a PWA installed from Safari to the home screen. A native 
 
 - iOS limits apply and are designed around: background JavaScript is suspended, so the rest timer uses three layers ([ADR-0005](0005-ios-rest-timer.md)); Web Push works only for a home-screen install after a user gesture (iOS 16.4+, M5-01); no Live Activities or Dynamic Island.
 - Storage: WebKit's seven-day cap on script-writable storage counts days of use per home-screen app, and WebKit does not expect a home-screen app's own data to be deleted ([WebKit: Full Third-Party Cookie Blocking and More](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/)). Data in a Safari tab has no such guarantee, so the app asks for persistent storage (M1-02), offers a JSON export (M1-11), and from M2 the server holds a copy.
-- No HealthKit. Apple Health data, planned for version 2, has to arrive through an iOS Shortcut or a file export, not a direct API.
+- No HealthKit. Apple Health data, planned for version 2, has to arrive through an iOS Shortcut or a file export, not a direct API. Amended 2026-12-28: no longer planned; the set-up each user would need outweighs the few seconds it saves (end of `docs/ROADMAP.md`).
 - No App Store presence; reviewers try the app from a URL on any phone or laptop (M4-05, M7-01).
 - Revisit if the owner gets a Mac and the Developer Program, or if a native-only feature (Live Activities, HealthKit) becomes core. The cheapest path then is a Capacitor shell around the same static export, so no web code is thrown away.
