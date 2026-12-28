@@ -17,9 +17,8 @@ import {
   type WeightUnit,
   type WorkoutSet,
 } from '@gainframe/shared'
-import { motion } from 'motion/react'
 import { useLocale, useTranslations } from 'next-intl'
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 
 import { findLibraryEntry, exerciseName } from '@/features/exercises/library'
 import { readPlanRows, usePlanSets } from '@/features/plans/plan-sets'
@@ -34,7 +33,7 @@ import { deviceTimeZone } from '@/i18n/time-zone'
 import { useToday } from '@/i18n/use-today'
 import { BackLink } from '@/ui/back-link'
 import { ButtonLink } from '@/ui/button'
-import { fade } from '@/ui/motion'
+import { CrossFade } from '@/ui/cross-fade'
 import { RecordTag } from '@/ui/record-tag'
 import { RollingNumber } from '@/ui/rolling-number'
 import { SegmentedControl } from '@/ui/segmented-control'
@@ -155,7 +154,6 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string | null }) 
           />
         )}
         <StrengthReadingCard
-          key={measure}
           points={span.points}
           from={span.from}
           today={today}
@@ -252,7 +250,7 @@ function useValueFormat(measure: ChartMeasure, unit: WeightUnit) {
  * The page's main card: the latest value with a verdict line (the set it
  * comes from and the change since the first workout shown), the chart and its
  * legend. Reading the chart puts that workout in the header. The reading lives
- * here, so a drag re-renders this card only; a new measure mounts a new card.
+ * here, so a drag re-renders this card only; a new measure ends it.
  */
 function StrengthReadingCard({
   points,
@@ -280,7 +278,12 @@ function StrengthReadingCard({
   const { set: setText } = useSetText(unit, bodyweight)
   const { value, format, text, unitText } = useValueFormat(measure, unit)
   const [reading, setReading] = useState<number | null>(null)
-  const [xLabels] = useState(() => {
+  const [shownMeasure, setShownMeasure] = useState(measure)
+  if (measure !== shownMeasure) {
+    setShownMeasure(measure)
+    setReading(null)
+  }
+  const xLabels = useMemo(() => {
     const spanDays =
       (Date.parse(`${today}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000
     return [
@@ -288,7 +291,7 @@ function StrengthReadingCard({
       formatShortDay(addDays(from, Math.round(spanDays / 2)), locale),
       t('today'),
     ] as const
-  })
+  }, [from, today, locale, t])
 
   const latest = points.at(-1)
   if (latest === undefined) {
@@ -356,12 +359,7 @@ function StrengthReadingCard({
       {sub}
       {points.length > 1 && (
         <>
-          <motion.div
-            className="pt-8"
-            initial={draw ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={fade}
-          >
+          <CrossFade id={measure} className="pt-8">
             <StrengthChart
               points={points}
               value={value}
@@ -374,7 +372,7 @@ function StrengthReadingCard({
               draw={draw}
               flatFrom={flat === null ? null : flat.flatSince > from ? flat.flatSince : from}
             />
-          </motion.div>
+          </CrossFade>
           <div className="pt-8">
             <StrengthLegend />
           </div>

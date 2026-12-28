@@ -9,13 +9,12 @@ import {
   type TrendPoint,
   type WeeklyRate,
 } from '@gainframe/shared'
-import { motion } from 'motion/react'
 import { useLocale, useTranslations } from 'next-intl'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 
 import { RateVerdict } from '@/features/body/weight-card'
 import { formatDay, formatShortDay } from '@/features/history/dates'
-import { fade } from '@/ui/motion'
+import { CrossFade } from '@/ui/cross-fade'
 import { RollingNumber } from '@/ui/rolling-number'
 
 import { WeightChart, WeightLegend } from './weight-chart'
@@ -36,6 +35,7 @@ export function WeightReadingCard({
   needed,
   from,
   today,
+  range,
   draw,
 }: {
   points: readonly TrendPoint[]
@@ -48,6 +48,8 @@ export function WeightReadingCard({
   needed: number
   from: LocalDate
   today: LocalDate
+  // Names the range shown; another one replaces the chart and ends the reading.
+  range: string
   draw: boolean
 }) {
   const t = useTranslations('progress.weight')
@@ -57,7 +59,12 @@ export function WeightReadingCard({
     () => new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
   )
   const [reading, setReading] = useState<number | null>(null)
-  const [xLabels] = useState(() => {
+  const [shownRange, setShownRange] = useState(range)
+  if (range !== shownRange) {
+    setShownRange(range)
+    setReading(null)
+  }
+  const xLabels = useMemo(() => {
     const spanDays =
       (Date.parse(`${today}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000
     return [
@@ -65,7 +72,7 @@ export function WeightReadingCard({
       formatShortDay(addDays(from, Math.round(spanDays / 2)), locale),
       t('today'),
     ] as const
-  })
+  }, [from, today, locale, t])
   const [yFormat] = useState(() => (value: number) => tenth.format(value))
 
   if (latest === undefined) {
@@ -125,11 +132,7 @@ export function WeightReadingCard({
         {points.length === 0 ? (
           <p className="py-28 text-center text-body text-ink-2">{t('noneInRange')}</p>
         ) : (
-          <motion.div
-            initial={draw ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={fade}
-          >
+          <CrossFade id={range}>
             <WeightChart
               points={points}
               range={wedge}
@@ -142,7 +145,7 @@ export function WeightReadingCard({
               onRead={setReading}
               draw={draw}
             />
-          </motion.div>
+          </CrossFade>
         )}
       </div>
       {showTrend && points.length > 0 && (

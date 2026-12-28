@@ -1,9 +1,9 @@
 'use client'
 
-import { AnimatePresence, motion, type Variants } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion, type Variants } from 'motion/react'
 import { useState } from 'react'
 
-import { ROLL_STAGGER_S, std } from './motion'
+import { fade, ROLL_STAGGER_S, std } from './motion'
 import { rollPlaces } from './roll-places'
 
 const graphemes = new Intl.Segmenter()
@@ -21,6 +21,10 @@ const roll: Variants = {
   exit: (sign: number) => ({ y: `${String(sign * -100)}%`, opacity: 0 }),
 }
 
+// The cell of one place, clipped only while its width changes.
+const closed = { width: 0, opacity: 0, overflow: 'hidden' }
+const open = { width: 'auto', opacity: 1, transitionEnd: { overflow: 'visible' } }
+
 /**
  * Text whose characters roll into place when it changes: each changed
  * character slides out and its replacement slides in with `std`, one 28 ms
@@ -30,7 +34,11 @@ const roll: Variants = {
  * cell of its successor. Taken out of the flow (`popLayout`), Motion holds it
  * where it stood on the screen, which is beside its place when the number
  * changes width (L-134).
- * With Reduce Motion, Motion skips the slide and only the fade remains.
+ * A place that comes or goes opens or closes its width as it fades, so the
+ * other digits glide to where they belong. Taken away at once, 47.5 → 50 read 47
+ * for a moment, a number that was never set (M7-71).
+ * With Reduce Motion, Motion skips the slide and only the fade remains, and the
+ * places come and go at once.
  */
 export function RollingNumber({ value }: { value: string }) {
   const [shown, setShown] = useState(value)
@@ -39,28 +47,37 @@ export function RollingNumber({ value }: { value: string }) {
     setSign(direction(shown, value))
     setShown(value)
   }
+  const reduced = useReducedMotion() ?? false
   const chars = Array.from(graphemes.segment(value), (part) => part.segment)
   const places = rollPlaces(chars)
+  const cells = chars.map((char, index) => (
+    <motion.span
+      key={places[index]}
+      className="inline-grid"
+      initial={reduced ? false : closed}
+      animate={open}
+      exit={closed}
+      transition={{ width: std, opacity: fade }}
+    >
+      <AnimatePresence initial={false} custom={sign}>
+        <motion.span
+          key={char}
+          className="col-start-1 row-start-1"
+          custom={sign}
+          variants={roll}
+          initial="enter"
+          animate="center"
+          exit="exit"
+          transition={{ ...std, delay: index * ROLL_STAGGER_S }}
+        >
+          {char}
+        </motion.span>
+      </AnimatePresence>
+    </motion.span>
+  ))
   return (
     <span className="inline-flex overflow-hidden">
-      {chars.map((char, index) => (
-        <span key={places[index]} className="inline-grid">
-          <AnimatePresence initial={false} custom={sign}>
-            <motion.span
-              key={char}
-              className="col-start-1 row-start-1"
-              custom={sign}
-              variants={roll}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={{ ...std, delay: index * ROLL_STAGGER_S }}
-            >
-              {char}
-            </motion.span>
-          </AnimatePresence>
-        </span>
-      ))}
+      {reduced ? cells : <AnimatePresence initial={false}>{cells}</AnimatePresence>}
     </span>
   )
 }

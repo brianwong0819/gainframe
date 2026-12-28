@@ -52,6 +52,26 @@ test('a meal logged in one tap makes room for itself, and gives it back', async 
   expect(places(undone, 'top').length).toBeGreaterThan(JUMP)
 })
 
+test('the line that judges a day opens in place', async ({ page }) => {
+  await loadSample(page)
+  await page.goto('/food')
+  const missed = page.getByText('没达标')
+  const back = page.getByRole('button', { name: '前一天' })
+  const dinner = page.getByRole('main').locator('ol > li').filter({ hasText: '晚餐' })
+  // The last day that reached its target, which it does not without its dinner.
+  await expect(async () => {
+    await back.click()
+    await expect(dinner).toBeVisible({ timeout: 1000 })
+    await expect(missed).toHaveCount(0, { timeout: 200 })
+  }).toPass()
+  const frames = await eachFrame(page, { selector: 'main h2', text: '餐食' }, () =>
+    // The button a swipe uncovers.
+    dinner.locator('button[aria-hidden]').dispatchEvent('click'),
+  )
+  await expect(missed).toBeVisible()
+  expect(places(frames, 'top').length).toBeGreaterThan(JUMP)
+})
+
 test.describe('with Reduce Motion', () => {
   test.use({ reducedMotion: 'reduce' })
 
