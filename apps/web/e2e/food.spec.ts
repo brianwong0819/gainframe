@@ -29,6 +29,23 @@ test('setting the daily targets turns the day card into protein to go', async ({
   await expect(page.getByRole('button', { name: '修改每日目标' })).toContainText('0 / 145 g')
 })
 
+// ROADMAP M7-93: the button for a new food was elsewhere and its form empty.
+test('a search that finds nothing starts a new food of that name', async ({ page }) => {
+  await page.goto('/food/add')
+  await page.getByRole('searchbox', { name: '搜索食物' }).fill('妈妈的卤肉')
+  await page.getByRole('button', { name: '新建“妈妈的卤肉”' }).click()
+  const sheet = page.getByRole('dialog', { name: '新建食物' })
+  await expect(sheet.getByLabel('名称')).toHaveValue('妈妈的卤肉')
+  await sheet.getByLabel('每份克数').fill('100')
+  await sheet.getByLabel('蛋白质 g').fill('20')
+  await sheet.getByLabel('热量 kcal').fill('250')
+  await sheet.getByRole('button', { name: '加入这餐' }).click()
+  await expect(sheet).toBeHidden()
+  await expect(page.getByRole('button', { name: '减一份妈妈的卤肉' })).toBeVisible()
+  await page.getByRole('button', { name: '新建食物' }).click()
+  await expect(sheet.getByLabel('名称')).toHaveValue('')
+})
+
 test('a meal typed from a label is logged, and its food is then one tap away', async ({ page }) => {
   await page.goto('/food')
   await page.getByRole('link', { name: '手动添加' }).click()
@@ -689,7 +706,7 @@ test('a food the photo missed is added to its estimate and logged with it', asyn
   // A food in no list is typed from its label.
   await add.click()
   await sheet.getByRole('searchbox', { name: '搜索食物' }).fill('zzz')
-  await sheet.getByRole('button', { name: '新建食物' }).click()
+  await sheet.getByRole('button', { name: '新建“zzz”' }).click()
   const form = page.getByRole('dialog', { name: '新建食物' })
   await form.getByRole('textbox', { name: '名称' }).fill('妈妈的汤')
   await form.getByRole('textbox', { name: '每份克数' }).fill('200')
