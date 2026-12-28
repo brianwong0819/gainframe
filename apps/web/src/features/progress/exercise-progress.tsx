@@ -1,7 +1,6 @@
 'use client'
 
 import {
-  addDays,
   currentLighterWeek,
   displayWeight,
   exerciseLogType,
@@ -18,7 +17,7 @@ import {
   type WorkoutSet,
 } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useState } from 'react'
 
 import { findLibraryEntry, exerciseName } from '@/features/exercises/library'
 import { readPlanRows, usePlanSets } from '@/features/plans/plan-sets'
@@ -32,19 +31,18 @@ import { useLiveQuery } from '@/db/use-live-query'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { useToday } from '@/i18n/use-today'
 import { BackLink } from '@/ui/back-link'
-import { ButtonLink } from '@/ui/button'
 import { CrossFade } from '@/ui/cross-fade'
-import { RollingNumber } from '@/ui/rolling-number'
 import { SegmentedControl } from '@/ui/segmented-control'
 import { SettleGate } from '@/ui/settle-gate'
 import { Verdict } from '@/ui/verdict'
 
 import { PlateauCard } from './plateau-card'
+import { ReadingHeader, useAxisDays, useReading } from './chart-reading'
+import { BestsCard, NoWorkoutsCard, RecentCard } from './exercise-cards'
 import { StrengthChart, StrengthLegend } from './strength-chart'
 import { TimedProgress } from './timed-progress'
 import { recentSpan, type StrengthData, strengthSpan, useStrengthData } from './use-strength'
 import { PageHeader } from '@/ui/page-header'
-import { Tag } from '@/ui/tag'
 
 const weightMeasures = ['e1rm', 'heaviest'] as const
 
@@ -56,8 +54,6 @@ type ChartMeasure = StrengthMeasure | 'standing'
 type ChartPoint = StrengthPoint & Partial<Pick<StandingPoint, 'beyond'>>
 
 const beyondSign = { below: '<', above: '>' } as const
-
-const RECENT_LISTED = 5
 
 // How a set's load reads ("70 kg", "+10 kg", or the bodyweight label), and the whole set
 // ("70 kg × 6").
@@ -203,13 +199,7 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string | null }) 
           />
         )}
         {count > 0 && (
-          <RecentWorkouts
-            points={span.all}
-            measure={measure}
-            unit={unit}
-            bodyweight={bodyweight}
-            locale={locale}
-          />
+          <RecentWorkouts points={span.all} measure={measure} unit={unit} bodyweight={bodyweight} />
         )}
       </SettleGate>
       {planSets.toast}
@@ -277,33 +267,11 @@ function StrengthReadingCard({
   const locale = useLocale()
   const { set: setText } = useSetText(unit, bodyweight)
   const { value, format, text, unitText } = useValueFormat(measure, unit)
-  const [reading, setReading] = useState<number | null>(null)
-  const [shownMeasure, setShownMeasure] = useState(measure)
-  if (measure !== shownMeasure) {
-    setShownMeasure(measure)
-    setReading(null)
-  }
-  const xLabels = useMemo(() => {
-    const spanDays =
-      (Date.parse(`${today}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000
-    return [
-      formatShortDay(from, locale),
-      formatShortDay(addDays(from, Math.round(spanDays / 2)), locale),
-      t('today'),
-    ] as const
-  }, [from, today, locale, t])
+  const [reading, setReading] = useReading(measure)
+  const xLabels = useAxisDays(from, today, t('today'))
 
   const latest = points.at(-1)
-  if (latest === undefined) {
-    return (
-      <section className="flex flex-col gap-12 rounded-group bg-surface p-16">
-        <p className="text-body text-ink-2">{t('none')}</p>
-        <ButtonLink kind="second" href="/workout">
-          {t('start')}
-        </ButtonLink>
-      </section>
-    )
-  }
+  if (latest === undefined) return <NoWorkoutsCard />
 
   const first = points[0] ?? latest
   const read = reading === null ? undefined : points[reading]
@@ -346,14 +314,9 @@ function StrengthReadingCard({
 
   return (
     <section className="flex flex-col gap-4 rounded-group bg-surface p-16">
-      <h2 className="text-label text-ink-2">{label}</h2>
-      <p className="flex items-baseline gap-4 pt-4">
-        <span className="num text-title">
-          {read === undefined ? <RollingNumber value={text(shown)} /> : text(shown)}
-        </span>
-        <span className="text-label text-ink-2">{unitText}</span>
-      </p>
-      {sub}
+      <ReadingHeader label={label} value={text(shown)} unit={unitText} rolls={read === undefined}>
+        {sub}
+      </ReadingHeader>
       {points.length > 1 && (
         <>
           <CrossFade id={measure} className="pt-8">
@@ -408,88 +371,44 @@ function ExerciseBests({
   const heavy = heaviest?.set
   const items = [
     {
-      key: 'heaviest',
+      label: t('bests.heaviest'),
       value: heavy === undefined ? '–' : weight(heavy),
       unit: heavy === undefined || (bodyweight && heavy.weightKg === 0) ? '' : unitText,
       detail: '',
     },
     {
-      key: 'mostReps',
+      label: t('bests.mostReps'),
       value: reps === undefined ? '–' : reps.set.reps.toString(),
       unit: t('repsUnit'),
       detail: reps === undefined ? '' : `× ${load(reps.set)}`,
     },
-    { key: 'count', value: count.toString(), unit: t('timesUnit'), detail: '' },
-  ] as const
-  return (
-    <section className="rounded-group bg-surface p-16">
-      <dl className="grid grid-cols-3 gap-12">
-        {items.map((item) => (
-          <div key={item.key} className="flex min-w-0 flex-col-reverse justify-end">
-            <dt className="text-label text-ink-2">
-              {t(`bests.${item.key}`)}
-              {item.detail !== '' && <span className="num block">{item.detail}</span>}
-            </dt>
-            <dd>
-              <span className="flex items-baseline gap-4 whitespace-nowrap">
-                <span className="num text-section">{item.value}</span>
-                <span className="text-label text-ink-2">{item.unit}</span>
-              </span>
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </section>
-  )
+    { label: t('bests.count'), value: count.toString(), unit: t('timesUnit'), detail: '' },
+  ]
+  return <BestsCard items={items} />
 }
 
-// The latest workouts as a list, newest first: the date, a record tag, the
-// best set and its value by the measure, so nothing is readable only by
-// touching the chart.
+// The latest workouts, each with its best set and that set's value.
 function RecentWorkouts({
   points,
   measure,
   unit,
   bodyweight,
-  locale,
 }: {
   points: readonly ChartPoint[]
   measure: ChartMeasure
   unit: WeightUnit
   bodyweight: boolean
-  locale: string
 }) {
   const t = useTranslations('progress.strength')
   const { set: setText } = useSetText(unit, bodyweight)
   const { text } = useValueFormat(measure, unit)
-  const recent = points.slice(-RECENT_LISTED).toReversed()
   return (
-    <section className="rounded-group bg-surface px-16 pt-16 pb-4">
-      <div className="flex justify-between gap-12 pb-8 text-label text-ink-2">
-        <h2>{t('recent')}</h2>
-        <span>{t(`measure.${measure}`)}</span>
-      </div>
-      <ul>
-        {recent.map((point) => (
-          <li
-            key={point.workoutId}
-            className="flex items-center justify-between gap-12 border-t border-line py-12"
-          >
-            <span className="flex items-center gap-8 text-body">
-              {formatShortDay(point.localDate, locale)}
-              {point.record && <Tag>{t('record')}</Tag>}
-            </span>
-            <span className="flex items-baseline gap-16">
-              <span className="num text-label text-ink-2">{setText(point.set)}</span>
-              {measure !== 'reps' && (
-                <span className="num min-w-40 text-right text-body font-semibold">
-                  {text(point)}
-                </span>
-              )}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <RecentCard
+      title={t('recent')}
+      measureLabel={t(`measure.${measure}`)}
+      points={points}
+      detail={(point) => setText(point.set)}
+      value={measure === 'reps' ? null : text}
+    />
   )
 }

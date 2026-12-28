@@ -2,6 +2,7 @@
 
 import {
   addDays,
+  daysBetween,
   type DailyWeight,
   type LocalDate,
   type Phase,
@@ -86,8 +87,7 @@ export function JourneyWeight({
   const weekly = weighInOverdue(latest.localDate, today) ? null : weeklyRate(days)
   const status = weekly === null ? null : rateStatus(weekly.pctPerWeek, phase)
   const range = targetRange(trend, phase)
-  const span =
-    (Date.parse(`${today}T12:00:00Z`) - Date.parse(`${firstDate}T12:00:00Z`)) / 86_400_000
+  const span = daysBetween(firstDate, today)
   const xLabels = [
     formatShortDay(firstDate, locale),
     formatShortDay(addDays(firstDate, Math.round(span / 2)), locale),

@@ -1,7 +1,6 @@
 'use client'
 
 import {
-  addDays,
   type LocalDate,
   type Phase,
   type RangePoint,
@@ -10,13 +9,13 @@ import {
   type WeeklyRate,
 } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 
 import { RateVerdict } from '@/features/body/weight-card'
 import { formatDay, formatShortDay } from '@/features/history/dates'
 import { CrossFade } from '@/ui/cross-fade'
-import { RollingNumber } from '@/ui/rolling-number'
 
+import { ReadingHeader, useAxisDays, useReading } from './chart-reading'
 import { WeightChart, WeightLegend } from './weight-chart'
 
 /**
@@ -58,21 +57,8 @@ export function WeightReadingCard({
   const [tenth] = useState(
     () => new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
   )
-  const [reading, setReading] = useState<number | null>(null)
-  const [shownRange, setShownRange] = useState(range)
-  if (range !== shownRange) {
-    setShownRange(range)
-    setReading(null)
-  }
-  const xLabels = useMemo(() => {
-    const spanDays =
-      (Date.parse(`${today}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000
-    return [
-      formatShortDay(from, locale),
-      formatShortDay(addDays(from, Math.round(spanDays / 2)), locale),
-      t('today'),
-    ] as const
-  }, [from, today, locale, t])
+  const [reading, setReading] = useReading(range)
+  const xLabels = useAxisDays(from, today, t('today'))
   const [yFormat] = useState(() => (value: number) => tenth.format(value))
 
   if (latest === undefined) {
@@ -120,14 +106,9 @@ export function WeightReadingCard({
 
   return (
     <section className="flex flex-col gap-4 rounded-group bg-surface p-16">
-      <h2 className="text-label text-ink-2">{label}</h2>
-      <p className="flex items-baseline gap-4 pt-4">
-        <span className="num text-title">
-          {read === undefined ? <RollingNumber value={tenth.format(value)} /> : tenth.format(value)}
-        </span>
-        <span className="text-label text-ink-2">kg</span>
-      </p>
-      {sub}
+      <ReadingHeader label={label} value={tenth.format(value)} unit="kg" rolls={read === undefined}>
+        {sub}
+      </ReadingHeader>
       <div className="pt-8">
         {points.length === 0 ? (
           <p className="py-28 text-center text-body text-ink-2">{t('noneInRange')}</p>
