@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { keepSets } from './complete-set'
+
 // Every back link returns to the page the person came from, not to the page
 // above it in the app's layout; with no earlier page it goes to the parent.
 test.use({ locale: 'zh-CN' })
@@ -16,6 +18,7 @@ test("back from an exercise's strength page returns to the workout in progress",
     .getByRole('button', { name: /^杠铃卧推/ })
     .click()
   await expect(page.getByRole('dialog')).toBeHidden()
+  await keepSets(page, 1)
   const weight = page.getByRole('textbox', { name: '第 1 组重量' })
   await weight.fill('40')
   await weight.press('Enter')

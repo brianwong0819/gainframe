@@ -10,6 +10,7 @@ import { useToday } from '@/i18n/use-today'
 import { ButtonLink } from '@/ui/button'
 import { EmptyCard } from '@/ui/empty-card'
 import { SegmentedControl } from '@/ui/segmented-control'
+import { Tag } from '@/ui/tag'
 import { Verdict } from '@/ui/verdict'
 
 import { DayBars } from './day-bars'
@@ -185,16 +186,8 @@ export function ProteinProgress() {
             >
               <span className="flex items-center gap-8 text-body">
                 {formatDay(each.localDate, locale)}
-                {met(each) && (
-                  <span className="rounded-full bg-accent-wash px-8 text-label text-accent">
-                    {t('metTag')}
-                  </span>
-                )}
-                {check.leftOut.includes(each) && (
-                  <span className="rounded-full bg-sunk px-8 text-label text-ink-2">
-                    {t('partialTag')}
-                  </span>
-                )}
+                {met(each) && <Tag>{t('metTag')}</Tag>}
+                {check.leftOut.includes(each) && <Tag tone="plain">{t('partialTag')}</Tag>}
               </span>
               {each.meals === 0 ? (
                 <span className="text-label text-ink-3">{t('notLogged')}</span>

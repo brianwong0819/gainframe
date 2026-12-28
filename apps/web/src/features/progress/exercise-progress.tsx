@@ -34,7 +34,6 @@ import { useToday } from '@/i18n/use-today'
 import { BackLink } from '@/ui/back-link'
 import { ButtonLink } from '@/ui/button'
 import { CrossFade } from '@/ui/cross-fade'
-import { RecordTag } from '@/ui/record-tag'
 import { RollingNumber } from '@/ui/rolling-number'
 import { SegmentedControl } from '@/ui/segmented-control'
 import { SettleGate } from '@/ui/settle-gate'
@@ -45,6 +44,7 @@ import { StrengthChart, StrengthLegend } from './strength-chart'
 import { TimedProgress } from './timed-progress'
 import { recentSpan, type StrengthData, strengthSpan, useStrengthData } from './use-strength'
 import { PageHeader } from '@/ui/page-header'
+import { Tag } from '@/ui/tag'
 
 const weightMeasures = ['e1rm', 'heaviest'] as const
 
@@ -477,7 +477,7 @@ function RecentWorkouts({
           >
             <span className="flex items-center gap-8 text-body">
               {formatShortDay(point.localDate, locale)}
-              {point.record && <RecordTag>{t('record')}</RecordTag>}
+              {point.record && <Tag>{t('record')}</Tag>}
             </span>
             <span className="flex items-baseline gap-16">
               <span className="num text-label text-ink-2">{setText(point.set)}</span>

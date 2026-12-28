@@ -88,7 +88,7 @@ export function UpNextCard({
               .join(SEPARATOR)}
       </p>
       {last && (
-        <p className="flex items-baseline justify-between gap-12 rounded-ctl bg-bg px-12 py-8 text-label text-ink-3">
+        <p className="flex items-baseline justify-between gap-12 text-label text-ink-3">
           <span className="min-w-0 truncate">
             {t(again ? 'lastFull' : 'lastTime', {
               date: formatDay(last.workout.localDate, locale),

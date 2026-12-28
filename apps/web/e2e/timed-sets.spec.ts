@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
+import { keepSets } from './complete-set'
 import { put, uuidv7 } from './seed'
 
 // ROADMAP M1-14: a hold logs added load and a time, a cardio machine logs a
@@ -58,6 +59,7 @@ async function addExercise(page: Page, name: string) {
     .getByRole('button', { name: new RegExp(`^${name}`) })
     .click()
   await expect(page.getByRole('dialog')).toBeHidden()
+  await keepSets(page, 1)
 }
 
 test.beforeEach(async ({ page }) => {

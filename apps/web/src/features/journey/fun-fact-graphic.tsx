@@ -14,7 +14,7 @@ import type { FilledValues } from './fun-fact-card'
 const TONE: Record<FunTone, string> = {
   accent: 'bg-accent',
   soft: 'bg-accent-soft',
-  muted: 'bg-ink-3',
+  muted: 'bg-mark',
 }
 
 // Cells, plates and dots pop in one after another, the whole run within
@@ -166,7 +166,7 @@ function Plates({ rows }: { rows: Extract<FunGraphic, { kind: 'plates' }>['rows'
               width={width}
               height={4}
               rx={2}
-              className="fill-ink-3"
+              className="fill-mark"
             />
             {plates.flatMap((plate, index) => {
               const h = PLATE_HEIGHT[plate] ?? PLATES_H / 2

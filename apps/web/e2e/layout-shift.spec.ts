@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
+import { keepSets } from './complete-set'
 import { keepEstimatedPhoto, putPlan } from './seed'
 
 // Today's and Progress's cards read Dexie one by one; shown as each read
@@ -143,6 +144,7 @@ test('a finished workout shows its summary and buttons in place', async ({ page 
     .getByRole('button', { name: /^杠铃卧推/ })
     .click()
   await expect(page.getByRole('dialog')).toBeHidden()
+  await keepSets(page, 1)
   await page.getByRole('main').getByRole('button', { name: '完成第 1 组' }).last().click()
   await expect(page.getByRole('button', { name: '取消完成第 1 组' })).toBeVisible()
   await page.getByRole('button', { name: '结束训练' }).first().click()

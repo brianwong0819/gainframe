@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
+import { completePanelSet } from './complete-set'
 import { putPlan } from './seed'
 
 // ROADMAP M1-22: one exercise (or superset) of the workout is open at a time,
@@ -30,9 +31,7 @@ async function start(page: Page, exerciseIds: string[], sets: number) {
 // One tap on the panel's button, then one to end the rest, when one starts.
 async function completeSet(page: Page, set: string, rests = true) {
   await expect(panel(page)).toContainText(set)
-  await panel(page)
-    .getByRole('button', { name: /^完成第/ })
-    .click()
+  await completePanelSet(page)
   if (!rests) return
   const rest = page.getByRole('dialog', { name: '组间休息' })
   await rest.getByRole('button', { name: '开始下一组' }).click()

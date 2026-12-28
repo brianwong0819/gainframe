@@ -330,6 +330,32 @@ describe('startFromPlanDay', () => {
     await session.finish(first.id)
   })
 
+  it('starts a new barbell exercise at the empty bar, and its later sets follow the first', async () => {
+    const weights = async (exerciseId: string) =>
+      (await slotOf(exerciseId)).sets.map((set) => set.weightKg)
+    const done = async (id: string | undefined, kg: number) => {
+      await session.setWeight(id ?? '', kg)
+      return session.completeSet(id ?? '')
+    }
+    await startDay([{ exerciseId: BARBELL }, { exerciseId: DUMBBELL }])
+    expect(await weights(BARBELL)).toEqual([20, 20, 20])
+    expect(await weights(DUMBBELL)).toEqual([0, 0, 0])
+    const [first] = (await slotOf(BARBELL)).sets
+    await done(first?.id, 40)
+    expect(await weights(BARBELL)).toEqual([40, 40, 40])
+
+    // Next time a last set at the bar's weight is last time's, not a start.
+    const [, second, third] = (await slotOf(BARBELL)).sets
+    await done(second?.id, 40)
+    const workout = await done(third?.id, 20)
+    await session.finish(workout.id)
+    advance(86_400_000)
+    await startDay([{ exerciseId: BARBELL }])
+    expect(await weights(BARBELL)).toEqual([40, 40, 20])
+    await done((await slotOf(BARBELL)).sets[0]?.id, 45)
+    expect(await weights(BARBELL)).toEqual([45, 40, 20])
+  })
+
   it('resumes the workout in progress instead', async () => {
     const day = await pushDay()
     const active = await session.start(ZONE)
@@ -890,6 +916,38 @@ async function completeNext(exerciseId: string) {
   await complete(next?.id ?? '', 60, 10)
 }
 
+describe('addExerciseToDo', () => {
+  const added = async (exerciseId: string) => {
+    const workout = await session.start(ZONE)
+    await session.addExerciseToDo(workout.id, exerciseId)
+    return (await slotOf(exerciseId)).sets.length
+  }
+
+  it('brings the sets of a plan item, one for cardio, half of them in a lighter week', async () => {
+    expect(await added(DUMBBELL)).toBe(3)
+    expect(await added(TREADMILL)).toBe(1)
+    await repos.lighterWeeks.create({
+      startsOn: localDateSchema.parse('2026-11-08'),
+      endsOn: localDateSchema.parse('2026-11-14'),
+    })
+    expect(await added(ROW)).toBe(2)
+  })
+
+  it('brings as many sets as last time, warm-ups aside, and rests after the first', async () => {
+    const workout = await session.start(ZONE)
+    const { id } = await session.addExercise(workout.id, ROW)
+    for (let n = 1; n < 5; n += 1) await session.addSet(id)
+    const [warmUp] = (await slotOf(ROW)).sets
+    await repos.workoutSets.update(warmUp?.id ?? '', { kind: 'warmup' })
+    for (let n = 0; n < 5; n += 1) await completeNext(ROW)
+    await session.finish(workout.id)
+    advance(86_400_000)
+    expect(await added(ROW)).toBe(4)
+    const [first] = (await slotOf(ROW)).sets
+    expect((await session.completeSet(first?.id ?? '')).restEndsAt).not.toBeNull()
+  })
+})
+
 describe('swapExercise', () => {
   it('replaces an exercise not started, with its sets, rep range, rest and note', async () => {
     await startDay([{ exerciseId: BARBELL }, { exerciseId: ROW }])
@@ -1099,14 +1157,14 @@ describe('warm-up sets', () => {
     expect(await kinds(BARBELL)).toEqual([...ramp, working, working, working])
   })
 
-  it('does not carry a warm-up weight to working sets without one', async () => {
+  it('does not carry a warm-up weight to working sets still at the empty bar', async () => {
     await startDay([{ exerciseId: BARBELL }])
     const { slot, sets } = await slotOf(BARBELL)
     await session.setWeight(sets[0]?.id ?? '', 100)
     await session.addWarmUps(slot.id)
     const [warmUp, , , first] = (await slotOf(BARBELL)).sets
     await session.completeSet(warmUp?.id ?? '')
-    expect((await kinds(BARBELL)).map(([, kg]) => kg)).toEqual([40, 60, 80, 100, 0, 0])
+    expect((await kinds(BARBELL)).map(([, kg]) => kg)).toEqual([40, 60, 80, 100, 20, 20])
     await session.completeSet(first?.id ?? '')
     expect((await kinds(BARBELL)).map(([, kg]) => kg)).toEqual([40, 60, 80, 100, 100, 100])
   })
@@ -1171,7 +1229,7 @@ describe('warm-up sets', () => {
     await session.setWeight(second?.id ?? '', 0)
     await session.completeSet(warmUp?.id ?? '')
     await session.setWeight(warmUp?.id ?? '', 20)
-    expect((await kinds(BARBELL)).map(([, kg]) => kg)).toEqual([20, 20, 80, 100, 0, 0])
+    expect((await kinds(BARBELL)).map(([, kg]) => kg)).toEqual([20, 20, 80, 100, 20, 20])
   })
 
   it('counts a done set marked as a warm-up later on as a round of a swap', async () => {

@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
+import { completePanelSet } from './complete-set'
 import { putPlan } from './seed'
 
 // ROADMAP M9-08: an exercise whose machine is taken is swapped in two taps, for
@@ -88,7 +89,7 @@ test('a superset swapped after its first round keeps alternating', async ({ page
   const panel = page.locator('.set-panel')
   await panel.getByRole('button', { name: '完成第 1 组' }).click()
   await expect(panel).toContainText('A2 · 坐姿绳索划船 · 组 1')
-  await panel.getByRole('button', { name: '完成第 1 组' }).click()
+  await completePanelSet(page)
   const rest = page.getByRole('dialog', { name: '组间休息' })
   await expect(rest).toBeVisible()
   await rest.getByRole('button', { name: '关闭' }).click()
@@ -98,6 +99,6 @@ test('a superset swapped after its first round keeps alternating', async ({ page
   const later = page.getByRole('region', { name: '超级组 B · 轮流做' })
   await expect(later).toContainText('第 1/2 轮')
   await expect(panel).toContainText('B1 · 哑铃卧推 · 组 1')
-  await panel.getByRole('button', { name: '完成第 1 组' }).click()
+  await completePanelSet(page)
   await expect(panel).toContainText('B2 · 坐姿绳索划船 · 组 1')
 })
