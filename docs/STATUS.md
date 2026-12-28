@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M9 is built, M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** M6-07, then M5-10: the start of version 2 ("Next batch" of [ROADMAP.md](ROADMAP.md)). Both merge after one `pnpm eval:both` run by bw. bw's own checks ([checks.md](checks.md)) can be done at any time.
-- **Last updated:** 2026-12-28 (version 2 planned)
+- **Current task:** M5-10 (PR #513, "Next batch" of [ROADMAP.md](ROADMAP.md)): a small fix, then a rerun of `pnpm eval:summary` by bw. M6-07 is done. bw's own checks ([checks.md](checks.md)) can be done at any time.
+- **Last updated:** 2026-12-28 (M6-07)
 
 ## Now
 
@@ -14,7 +14,9 @@ What each task built is in its PR and ROADMAP entry; how it works is in `docs/ar
 - **Built, waiting for bw to tick:** M1-13 field week (ended 2026-11-22 by bw's choice; its open checks are in `docs/checks.md`), M3-03, M3-05, M3-06, M3-08, M3-10, M6-03, M6-04, M7-06, M8-03.
 - **Not started:** M3-09 (photos, bw). The README's second version (M7-03) has its eval results and production figures (M7-43); usage figures and photo accuracy wait on M3-09 and real use.
 
+- **Visual review of every screen**, 2026-12-28 (bw's ask, beside the code, layout, motion and usability reviews): tasks M7-60 to M7-69.
 - **Architecture review (M7-50 to M7-54)**, 2026-12-28: findings and tasks at M7-50 in [ROADMAP.md](ROADMAP.md).
+- **A size for each account (M2-15)**, 2026-12-29: 50 MB of records; see "Sync rules" in [architecture.md](architecture.md).
 - **Second security review (M7-49)**, 2026-12-28: findings and fixes in [security.md](security.md). The Strix scan is still open.
 - **Review of 2026-12-28 after M7-46**: in [archive/retros.md](archive/retros.md), with what it did not cover. TypeScript 7 is still held (see below).
 
@@ -24,6 +26,7 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 
 ## Follow-ups (noticed, not in scope yet)
 
+- Asked why 125 g of 130 g counts as met, the coach once added that the day does not count towards "days on target" (M6-07's eval). `onTargetDays` also needs the energy target, which the food tool's description does not say. Say it there with the next change that runs `pnpm eval:coach`.
 - Times of day are read in the device's present time zone. Records keep their day after a flight, but earlier workouts and meals show the new zone's hour, and the usual training time moves with it (19:00 in Kuala Lumpur reads 03:00 in Los Angeles) until enough new workouts are logged. It matters only if bw trains abroad; storing the zone with each workout would be a schema change.
 - M7-07 is open only for pictures of the Terraform plan comment and a deploy run; the README links both (M7-43). Take them where `github.githubassets.com` is reachable, or close the task with the links.
 - `past-additions.spec.ts:39` failed once on the iPhone SE in a cancelled run (PR #493), without an error text. Nothing in its steps moves at a sixth of the speed in Chromium (M7-44). If it comes back, start from the error in that run.

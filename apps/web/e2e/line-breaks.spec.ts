@@ -28,19 +28,20 @@ function separatorsAtLineStart(page: Page): Promise<string[]> {
       const node = texts.currentNode
       const text = node.nodeValue ?? ''
       for (let at = text.indexOf('·', 2); at !== -1; at = text.indexOf('·', at + 1)) {
-        if (topOf(node, at) > topOf(node, at - 2) + 4) found.push(text.slice(at - 12, at + 12))
+        if (topOf(node, at) > topOf(node, at - 2) + 4)
+          found.push(text.slice(Math.max(0, at - 12), at + 12))
       }
     }
     return found
   })
 }
 
-for (const { locale, width } of [
-  { locale: 'en-US', width: 360 },
-  { locale: 'zh-CN', width: 390 },
-]) {
+// Several widths, since a machine without the app's fonts breaks elsewhere.
+const widths = [320, 340, 360, 375, 390, 412]
+
+for (const locale of ['en-US', 'zh-CN']) {
   test.describe(locale, () => {
-    test.use({ locale, viewport: { width, height: 844 } })
+    test.use({ locale })
 
     test('no line starts with a separator', async ({ page }) => {
       await openSample(page)
@@ -57,8 +58,12 @@ for (const { locale, width } of [
       ]) {
         await page.goto(path)
         await dataLoaded(page)
-        const here = await separatorsAtLineStart(page)
-        if (here.length > 0) broken[path] = here
+        const here = new Set<string>()
+        for (const width of widths) {
+          await page.setViewportSize({ width, height: 844 })
+          for (const line of await separatorsAtLineStart(page)) here.add(line)
+        }
+        if (here.size > 0) broken[path] = [...here]
       }
       expect(broken).toEqual({})
     })

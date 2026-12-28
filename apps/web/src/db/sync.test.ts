@@ -204,6 +204,32 @@ describe('refused rows', () => {
     await expect(db.refusedRows.count()).resolves.toBe(0)
   })
 
+  // ROADMAP M2-15.
+  it('say whether the account is full, until it takes the row', async () => {
+    await refuse()
+    expect(await readBackupState(db)).toMatchObject({ accountFull: false })
+    await repos.exercises.create(exercise)
+    const batch = await readPushBatch(db, 1)
+    await settlePush(db, attempt(), batch, [
+      { status: 'rejected', reason: 'account_full', issues: ['id'] },
+    ])
+    expect(await readBackupState(db)).toMatchObject({ accountFull: true, pending: 2 })
+
+    // Due again, but no push has gone through: still full, queued only once.
+    await requeueRefused(db, 'r2', clock)
+    await requeueRefused(db, 'r2', clock)
+    expect(await readBackupState(db)).toMatchObject({ accountFull: true, pending: 2, queued: 2 })
+
+    const due = await readPushBatch(db, 200)
+    await settlePush(
+      db,
+      attempt(),
+      due,
+      due.map(() => ({ status: 'applied' })),
+    )
+    expect(await readBackupState(db)).toMatchObject({ accountFull: false, pending: 0 })
+  })
+
   it('are sent again by the same release only after the wait', async () => {
     const [id = ''] = await refuse()
     const after = (ms: number) => new Date(clock.getTime() + ms)

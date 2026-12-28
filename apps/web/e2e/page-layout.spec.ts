@@ -295,7 +295,7 @@ test.describe('in English on a narrow phone', () => {
     await expect(page.getByRole('button', { name: 'Complete set 1' }).first()).toBeVisible()
     // Under "Last", "Weight kg" and "Reps".
     const off = await page.evaluate(() => {
-      const list = document.querySelector('[data-selected-set]')?.parentElement
+      const list = document.querySelector('[data-selected-set]')?.closest('ol')
       const heads = [...(list?.previousElementSibling?.children ?? [])].slice(1, 4)
       const cells = [...(list?.querySelector('li button')?.children ?? [])].slice(1, 4)
       if (heads.length !== 3 || cells.length !== 3) throw new Error('no set table')

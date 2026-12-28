@@ -3,6 +3,7 @@ import { domainConfig } from '../config.ts'
 import type { Exercise } from '../schemas/exercise.ts'
 import type { ExerciseBar } from '../schemas/exercise-bar.ts'
 import type { WeightUnit } from '../schemas/workout.ts'
+import { latestLiveBy } from './live-rows.ts'
 import { exerciseLogType } from './workout.ts'
 
 // The user's own bar weights, by unit and exercise ID; an exercise without an
@@ -14,13 +15,11 @@ type BarRow = Pick<
   'exerciseId' | 'weightUnit' | 'barWeight' | 'updatedAt' | 'deletedAt'
 >
 
-// The bar weight that applies to each exercise and unit: the most recently
-// updated live row, since two devices can each create one before their first
-// sync.
+// The bar weight that applies to each exercise and unit: the live row changed last.
 export function latestBarWeights(rows: readonly BarRow[]): CustomBarWeights {
   const weights: Record<WeightUnit, Record<string, number>> = { kg: {}, lb: {} }
-  const live = rows.filter(({ deletedAt }) => deletedAt === null)
-  for (const row of live.toSorted((a, b) => a.updatedAt.localeCompare(b.updatedAt))) {
+  const latest = latestLiveBy(rows, (row) => `${row.weightUnit}:${row.exerciseId}`)
+  for (const row of latest.values()) {
     weights[row.weightUnit][row.exerciseId] = row.barWeight
   }
   return weights

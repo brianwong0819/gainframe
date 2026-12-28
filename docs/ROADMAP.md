@@ -17,10 +17,10 @@ Estimates assume 10–15 hours a week. Daily gym use from week 5, MVP in week 16
 
 The batch planned after M7-46 (M4-27, M7-47, M7-48) is done (PRs #508 to #510). Version 2 starts with what the app already knows and its AI does not (bw, 2026-12-28). One task a thread, in this order:
 
-1. **M6-07 The coach reads what the app knows** (Opus 5.6)
+1. ~~**M6-07 The coach reads what the app knows**~~ built 2026-12-28.
 2. **M5-10 The report reads the tape and the lighter week** (Opus 5.6)
 
-Both change what a model reads, so one paid run of `pnpm eval:both` on bw's computer (about USD 0.23) covers both. Everything that can be checked with the fake provider, unit tests and fixed snapshots is checked first. Build M5-10 on top of M6-07's branch, run the evals there, and merge both after they pass.
+Both change what a model reads, so one paid run of `pnpm eval:both` on bw's computer (about USD 0.23) covers both. Everything that can be checked with the fake provider, unit tests and fixed snapshots is checked first. M5-10 was built on top of M6-07's branch and the evals ran there. The coach eval passed, so M6-07 merges on its own; M5-10 follows after a small fix and a rerun of `pnpm eval:summary` alone.
 
 Decided against for version 2 (bw, 2026-12-28); see the end of this file.
 
@@ -45,6 +45,10 @@ Done when: a full week of training is logged only in Gainframe, at ≤ 5 seconds
 ## M2 Accounts and sync (weeks 6–7)
 
 Finished tasks (14): [archive/roadmap.md](archive/roadmap.md).
+
+- [x] **M2-15 A size for each account** (review, 2026-12-29; inserted into the review bw asked for on 2026-12-28): the database is shared by every account, so each one gets a fixed share that a normal log does not reach in many years. A full account keeps its records on the phone and the user is told what to do.
+  Verify: integration tests compare the counted size with the size of the rows through edits, deletes and replays, and show that a full account takes no change while another account does; an e2e test reaches the export from the card on Today; screenshots at 390×844, light and dark.
+  Built 2026-12-29 in PR `m2/15-account-allowance`: 50 MB (`syncConfig.accountBytesMax`), counted in `sync_state.stored_bytes`; migration 0029 counts what each account already holds.
 
 ## M3 Food logging + AI vision (weeks 8–10)
 
@@ -147,12 +151,14 @@ Checked against the code at the M5 retro (2026-12-06); every open point was sett
   Verify: `pnpm eval:coach` passes.
   Built (2026-12-09, PRs `m6/05-coach-eval-user` and `m6/05-coach-eval`, tested with the fake provider and real Postgres; ticked with M6-01 after the first real run on bw's computer): a fixed user seeded into the local Postgres (`apps/api/evals/coach/user.ts`, figures pinned by `user.int.test.ts`), 14 data questions with their tools and figures (`cases.ts`, `checks.ts`), and every question asked through `createCoach`'s tool loop.
   Passed 2026-12-27, the first real run (`pnpm eval:both` on bw's computer; Claude Haiku 5.5, coach prompt v2, 3 runs each): pass; a valid reply on every answer, 98 % of data runs passing their checks, USD 0.00028 an answer. The one kind of miss was a Chinese bench answer without the figure "3 weeks".
-- [ ] **M6-07 The coach reads what the app knows** (version 2, 2026-12-28): the coach's tools lag behind the rules the screens use, so an answer can contradict the app.
+- [x] **M6-07 The coach reads what the app knows** (version 2, 2026-12-28): the coach's tools lag behind the rules the screens use, so an answer can contradict the app.
   (a) Goal weight (M4-26): the weight tool returns the goal and `weightGoalProgress`, so "when do I reach 70 kg?" is answered from them.
   (b) Weight in the wrong direction (M4-27): pass the app's own words (`losing`, `gaining`, `loss`) instead of `tooSlow` and `smallGain`, and describe them.
   (c) Food: `get_nutrition_summary` averages full days only, by the protein card's rule (`intakeCheck`, M9-05, M9-13), and its description names the 95% share from which a day counts (M4-21).
   (d) Lighter week (M9-10): the plateau tool says when a lighter week falls in the span it judges.
   Verify: unit and integration tests give the tools the same figures as the screens for one log; new data questions for (a) to (d) in `pnpm eval:coach`; the eval passes on bw's computer.
+  Built (2026-12-28, PR `m6/07-coach-reads-app`): as planned, and two things beside it. The rate is left out once the last weigh-in is older than seven days, as on the weight page (M4-25), and `get_exercise_progress` names the lighter week too, since it answers the same questions. `days` of the food tool now counts finished days, so 14 are the protein card's 14. The eval has a second fixed user, `setback`, for seven new questions; the 16 earlier ones and their user's logs stay as they were, except for a goal weight.
+  Passed 2026-12-28 (bw's run; Claude Haiku 5.5, coach prompt v2, 3 runs each): 99% of off-topic runs declined, no false refusals, 97% of data runs passing their checks, USD 0.00031 an answer. Two of 243 runs failed: one named the first day of the span it had read as a training day, one answered a request for a spreadsheet instead of declining.
 
 ## M7 Polish and showcase (weeks 17–18)
 
@@ -182,17 +188,21 @@ Verify (all of M7): someone new to the project understands it and tries it succe
   Take care: a visitor should not download both languages' clips in full (`preload="metadata"`); a clip that changes must start by itself if it is on screen, and wait on its poster under Reduce Motion; the film is one version for both languages and stays.
   Verify: e2e in both languages and both colour schemes: `currentSrc` of each clip names the page's language, also after the language is switched, and fails on the build before; the clips and GIFs looked at once each.
   Built 2026-12-28 in PR `m7/47-english-clips`. A language change gives each clip a new `<video>` element. The clips and GIFs are recorded again; `demo-clips.ts` now fixes the fun fact it records, so light and dark show the same card.
-- **Architecture review of 2026-12-28** (bw asked for a review of the whole code; design, motion, layout and usability are reviewed beside it, with ids from M7-60). The code is in good order: 0.5% of its lines are duplicated, 2,418 unit tests pass in 20 s, and no import cycle exists outside the device database. Five tasks are worth doing. None changes what the user sees, and none changes what a model reads (M6-07 and M5-10 wait for their eval run).
+- **Architecture review of 2026-12-28** (bw asked for a review of the whole code; design, motion, layout and usability are reviewed beside it, with ids from M7-60). The code is in good order: 0.5% of its lines are duplicated, 2,418 unit tests pass in 20 s, and no import cycle exists outside the device database. Six tasks are worth doing. None changes what the user sees, and none changes what a model reads (M6-07 and M5-10 wait for their eval run).
 - [x] **M7-50 Backup and download in time that grows with the log**: a first backup re-read the whole outbox for every batch of 200, row by row, and a download read and wrote one row at a time.
   Verify: a queue of 12,000 rows in Chromium before and after; a test that one batch reads only the start of a long queue.
   Built 2026-12-28 in PR `m7/50-long-queue`. Device time without the network for 12,000 rows: backup 28.9 s to 5.4 s, download 6.9 s to 1.3 s.
-- [ ] **M7-51 One place for each rule of the device database**: "the most recently updated live row wins" is written in nine places in three ways; the list of synced tables is repeated in the export, the import and the dev page (which misses nine tables); `schema.ts` holds the table definitions and all upgrade steps, with two import cycles.
+- [x] **M7-51 One place for each rule of the device database**: "the most recently updated live row wins" is written in nine places in three ways; the list of synced tables is repeated in the export, the import and the dev page (which misses nine tables).
   Verify: the existing tests of `src/db` and the shared rules pass unchanged; a new table missing from the export or the import fails a test or the type check.
+  Built 2026-12-28 in PR `m7/51-data-rules`: `latestLive`, `latestLiveBy` and `isLive` in `packages/shared/src/domain/live-rows.ts`.
+- [ ] **M7-55 Upgrade steps of the device database apart from its tables**: `schema.ts` holds the table definitions and all upgrade steps, with two import cycles.
+  Verify: the upgrade tests pass unchanged.
 - [x] **M7-52 One gate and one failure answer for AI routes**: the photo, text and lookup routes each repeat the check of the `ai` group and the mapping of a failed call to a response.
   Verify: the integration tests of the three routes and the coach pass unchanged.
   Built 2026-12-28 in PR `m7/52-ai-routes`: `requireAi` and `aiFailure` in `routes/ai-responses.ts`, `signedInUser` in `context.ts`. `routes/sync.ts` keeps its own copy of the last one until M5-10, which changes that file, is merged.
-- [ ] **M7-53 Layers of the web app, guarded by lint**: `sync` and `pwa` import from `features`, and helpers used by six or more features (dates, exercise names) live inside one of them.
+- [x] **M7-53 Layers of the web app, guarded by lint**: `sync` and `pwa` each import from `features`.
   Verify: a lint rule fails when `db`, `sync`, `ui`, `api`, `auth` or `i18n` imports from `features`.
+  Built 2026-12-28 in PR `m7/53-layers`. Helpers that many features share (`history/dates.ts`, `exercises/library.ts`) stay where they are: moving them edits about 80 files and changes only the path.
 - [ ] **M7-54 Shared cards of the exercise pages, and food lists apart from their screen**: `exercise-progress.tsx` and `timed-progress.tsx` repeat about 100 lines, and `manual-entry.tsx` works out its lists between its markup. After the layout changes to these files are merged.
   Verify: the e2e specs of the three pages pass unchanged; unit tests for the food lists.
 - [x] **M7-49 Second security review** (review, 2026-12-28; inserted while M6-07 and M5-10 wait for their eval run): read the code added since the review of M7-06 for faults in access, input handling, jobs, sign-in, workflows and IAM, without scanning a live site. Fix what is confirmed, each with a test that fails before the fix. The Strix scan of M7-06 stays open.
@@ -216,6 +226,13 @@ Verify (all of M7): someone new to the project understands it and tries it succe
   - The exercise library forgets its search and filters when an exercise's progress page is opened from it: search "卧推", open a press, go back, and all 172 exercises are listed (STATUS follow-up). Keep them in the history entry, beside the place (M7-45); a tap that opens the library anew starts empty.
   Verify: e2e for each of the four, failing on the build before; screenshots at 390×844, light and dark, and in English at 360 px.
   Built 2026-12-28. A name takes up to two lines; at 360 px the longest sample name needs a third and is cut there. A save button narrower than 15rem leaves out the item count in English. `english.spec.ts` now counts the lines a clamped name shows, not those it hides.
+- [x] **M7-60 Large figures without the terminal look** (visual review, 2026-12-28): the number font's slashed zero and its full-width point and colon make "64 . 1" and "2 , 5 0 6" read like code, and the units beside the largest figures are heavier than the figures ("第 56 天", "116 g").
+  Verify: screenshots of Today, Food, the weight page and "Since day one" in both schemes; digits keep one width, so a rolling number does not move.
+  Built 2026-12-28 in PR `m7/60-hero-figures`.
+- [ ] **M7-61 One accent action, one tag** (visual review, 2026-12-28): Today shows up to four solid `--accent` buttons at once (three quick-add plus buttons beside "Start"), and tags are written out by hand in ten places, some solid, some tinted. The plus buttons take the `--sunk` look they have on the add-food page, and every tag is one component, tinted, never solid. The muscle groups on a history card become plain text, so the record tag is the only tag there.
+  Verify: lint or a test fails on a tag written out by hand; screenshots in both schemes.
+- [ ] **M7-62 Lighter neutral marks in charts** (visual review, 2026-12-28): `--ink-3` was darkened for text contrast (M7-06), and the neutral bars and dots of the charts, which use it, became the heaviest thing on their pages. Give marks a token of their own at 3:1 (WCAG 1.4.11).
+  Verify: the contrast test holds the token to 3:1 on a group in both schemes; screenshots of the volume, protein and weight pages.
 - [x] **M7-45 Back to where you were** (review, 2026-12-28; seen in M7-41): going back to Progress or Today opens it at the top. Measured in Chromium at 390×844 on the sample: Progress left at 1,145 of 1,989 px and Today at 580 of 1,424 px both return at 0, by the back link and by the browser's back. Progress links to seven pages, most of them below the first screen, so comparing two lifts means scrolling down again after each. History alone keeps its place (M1-20, `features/history/place.ts`).
   Keep the place in the history entry for every page that is longer than the screen and links onward, with one shared mechanism that History uses too. Only going back restores it: a tap on the tab bar, a link forward and a new day open at the top, as now.
   Take care: the cards arrive after their reads (`SettleGate`), so the page has its height only then, and the top must never flash before the jump (M1-20 leaves the list blank until then); the page held in front on the way back to a tab (`PageBelow`, M7-41); a folded list that was open, such as "全部练过的动作", is closed again on return, so either keep it open or aim at the row that was tapped; content that changed meanwhile, as after a weigh-in; the iPhone's swipe back, where WebKit shows its own picture of the page first; `/food#<date>` keeps its day.
@@ -259,6 +276,9 @@ Verify (all of M7): someone new to the project understands it and tries it succe
 - [x] **M7-40 How to add the app to the home screen** (bw, 2026-12-27): a first-time visitor learns how to put the app on an iPhone or Android home screen, that it is made for phones, and why it is not in a store, without making any page long or ugly.
   Verify: `e2e/install.spec.ts` gets the right steps for each browser from its user agent, installs with one tap from Android's own offer, and finds no way in from the installed app; a picture of each at 390×844, light and dark.
   Built 2026-12-27 in PR `m7/40-add-to-home-screen`. One sheet, opened from the welcome card, `/about` and Settings ("Adding the app to the home screen" in [design/device.md](design/device.md)).
+- [x] **M7-70 What opens, arrives or leaves does it smoothly** (bw's review of the motion, 2026-12-28; about 170 steps filmed frame by frame): logging or deleting a meal moved the rows below by 83 px in one frame, a set by 48 px, a fact on "What it knows about you" by up to 131 px, and the protein bar jumped while the energy bar under it slid. A second message pushed the first one down as it left.
+  Verify: `e2e/unfold.spec.ts` finds the row below in more than two places on the way, and in two with Reduce Motion.
+  Built 2026-12-28 in PR `m7/70-unfold`: `<Unfold>` and `<UnfoldRow>` (`src/ui/unfold.tsx`) for the meals of a day, the meal offer, the sets of an exercise, a plan's exercises, the facts, the weigh-ins, "How this is compared", the plan's muscle table, the automatic weight setting, the data sources and the install guide.
 - [x] **M7-39 Faults from bw's check walk** (2026-12-27): switching airplane mode on and off left "Load failed" in Diagnostics, and two lines of `docs/checks.md` were out of date.
   Verify: unit tests show that a request lost while the device reports being online counts as offline and records nothing.
   Built 2026-12-27: the API client, the token refresh and the coach's stream raise `ConnectionError` for a `fetch` or body read that the network lost; backup, the coach and the estimates show it as offline, and `reportError` leaves it out. The same PR removes the passed Neon check, renames GitHub's security settings page in `docs/checks.md` and ticks M6-01 and M6-05.

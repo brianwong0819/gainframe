@@ -24,6 +24,7 @@ import { Sheet } from '@/ui/sheet'
 import { Stepper } from '@/ui/stepper'
 import { useNumberField } from '@/ui/use-number-field'
 import { SwipeRow } from '@/ui/swipe-row'
+import { UnfoldRow, UnfoldRows } from '@/ui/unfold'
 
 import { formatTime } from '../history/dates'
 import { AiConfidence } from './ai-confidence'
@@ -141,62 +142,66 @@ export function MealList({
   }
   return (
     <Group heading={t('meals')}>
-      <ol className="flex flex-col gap-8">
-        {meals.map((entry) => {
-          const { meal, items, totals } = entry
-          const foods = items.map((item) => item.name).join(SEPARATOR)
-          return (
-            <li key={meal.id}>
-              <SwipeRow
-                open={swipedId === meal.id}
-                onOpenChange={(open) => {
-                  setSwipedId(open ? meal.id : null)
-                }}
-                actionLabel={t('delete')}
-                onAction={() => {
-                  remove(meal.id)
-                }}
-              >
-                <Pressable
-                  onClick={() => {
-                    setSwipedId(null)
-                    setOpenId(meal.id)
-                    setSheetOpen(true)
-                  }}
-                  className="flex w-full items-center justify-between gap-12 bg-surface p-16 text-left"
-                >
-                  <span className="flex min-w-0 flex-col gap-4">
-                    <span className="num text-label text-ink-3">
-                      {formatTime(meal.eatenAt, locale)} · {t(`mealType.${meal.mealType}`)}
-                      {items.some((item) => item.source === 'ai') && (
-                        <>
-                          {' · '}
-                          <span className="text-accent">{tEstimate('aiTag')}</span>
-                        </>
-                      )}
-                    </span>
-                    {/* A meal without a name of its own reads as its foods, once. */}
-                    <span className="truncate text-body text-ink">{meal.name ?? foods}</span>
-                    {meal.name !== null && items.length > 1 && (
-                      <span className="truncate text-label text-ink-2">{foods}</span>
-                    )}
-                  </span>
-                  <span className="flex shrink-0 flex-col items-end gap-4">
-                    <span className="text-body text-ink-2">
-                      {t.rich('proteinRich', {
-                        value: whole.format(totals.proteinG),
-                        figure: (chunks) => <span className="num text-accent">{chunks}</span>,
-                      })}
-                    </span>
-                    <span className="num text-label text-ink-3">
-                      {t('kcalShort', { value: whole.format(totals.kcal) })}
-                    </span>
-                  </span>
-                </Pressable>
-              </SwipeRow>
-            </li>
-          )
-        })}
+      <ol className="-mb-8 flex flex-col">
+        <UnfoldRows>
+          {meals.map((entry) => {
+            const { meal, items, totals } = entry
+            const foods = items.map((item) => item.name).join(SEPARATOR)
+            return (
+              <UnfoldRow key={meal.id}>
+                <div className="pb-8">
+                  <SwipeRow
+                    open={swipedId === meal.id}
+                    onOpenChange={(open) => {
+                      setSwipedId(open ? meal.id : null)
+                    }}
+                    actionLabel={t('delete')}
+                    onAction={() => {
+                      remove(meal.id)
+                    }}
+                  >
+                    <Pressable
+                      onClick={() => {
+                        setSwipedId(null)
+                        setOpenId(meal.id)
+                        setSheetOpen(true)
+                      }}
+                      className="flex w-full items-center justify-between gap-12 bg-surface p-16 text-left"
+                    >
+                      <span className="flex min-w-0 flex-col gap-4">
+                        <span className="num text-label text-ink-3">
+                          {formatTime(meal.eatenAt, locale)} · {t(`mealType.${meal.mealType}`)}
+                          {items.some((item) => item.source === 'ai') && (
+                            <>
+                              {' · '}
+                              <span className="text-accent">{tEstimate('aiTag')}</span>
+                            </>
+                          )}
+                        </span>
+                        {/* A meal without a name of its own reads as its foods, once. */}
+                        <span className="truncate text-body text-ink">{meal.name ?? foods}</span>
+                        {meal.name !== null && items.length > 1 && (
+                          <span className="truncate text-label text-ink-2">{foods}</span>
+                        )}
+                      </span>
+                      <span className="flex shrink-0 flex-col items-end gap-4">
+                        <span className="text-body text-ink-2">
+                          {t.rich('proteinRich', {
+                            value: whole.format(totals.proteinG),
+                            figure: (chunks) => <span className="num text-accent">{chunks}</span>,
+                          })}
+                        </span>
+                        <span className="num text-label text-ink-3">
+                          {t('kcalShort', { value: whole.format(totals.kcal) })}
+                        </span>
+                      </span>
+                    </Pressable>
+                  </SwipeRow>
+                </div>
+              </UnfoldRow>
+            )
+          })}
+        </UnfoldRows>
       </ol>
       <Sheet
         open={sheetOpen}

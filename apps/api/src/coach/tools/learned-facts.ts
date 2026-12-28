@@ -98,12 +98,7 @@ export function learnedFactsView(facts: KnownFacts, exercises: Map<string, Named
       ({ kcal, intakeKcal, kgPerWeek }) => ({ kcal, intakeKcal, kgPerWeek: round1(kgPerWeek) }),
       ({ kcal }) => ({ kcal }),
     ),
-    // `loss` is not in the description the coach was evaluated with (M4-27); the
-    // negative `weightKg` says it.
-    weightGain: learned(body.gain, (value) => ({
-      ...value,
-      verdict: value.verdict === 'loss' ? 'smallGain' : value.verdict,
-    })),
+    weightGain: learned(body.gain, (value) => value),
     weekendProtein: learned(food.weekendProtein, (value) => value),
     usualBreakfast: learned(food.breakfast, (value) => value),
   }
@@ -112,7 +107,7 @@ export function learnedFactsView(facts: KnownFacts, exercises: Map<string, Named
 export const getLearnedFacts = defineTool({
   name: 'get_learned_facts',
   description:
-    'What the app has worked out about the user\'s habits from their logs, as its "What it knows about you" page shows it: usual training weekdays, usual start time (HH:MM in `timeZone`), real rest between working sets against the planned rest (seconds), the fastest and slowest lift by estimated 1RM trend (kg and percent a month), maintenance energy (kcal), whether the weight gained is likely muscle, weekend against weekday protein (g a day) and the usual breakfast. `weightGain` compares tape measurements between two days (cm) with the weight change (kg): `muscle` (arms or chest grew, waist far less than the `untrainedWaistCm` such a gain adds without training), `waist` (the waist grew about that much), `unclear`, or `smallGain` (too little weight gained to tell); a tape is not a body fat measurement, so present it as likely, never certain. Each fact is "known" with the data it rests on, "learning" with the data it still needs, or "corrected": the user set the value, which wins over what the log works out (under `learned`). Use it for questions about the user\'s routine, schedule, habits, rest, maintenance calories or whether they are gaining muscle or fat.',
+    'What the app has worked out about the user\'s habits from their logs, as its "What it knows about you" page shows it: usual training weekdays, usual start time (HH:MM in `timeZone`), real rest between working sets against the planned rest (seconds), the fastest and slowest lift by estimated 1RM trend (kg and percent a month), maintenance energy (kcal), whether the weight gained is likely muscle, weekend against weekday protein (g a day) and the usual breakfast. `weightGain` compares tape measurements between two days (cm) with the weight change (kg): `muscle` (arms or chest grew, waist far less than the `untrainedWaistCm` such a gain adds without training), `waist` (the waist grew about that much), `unclear`, `smallGain` (too little weight gained to tell), or `loss` (the weight fell, so there is no gain to judge); a tape is not a body fat measurement, so present it as likely, never certain. Each fact is "known" with the data it rests on, "learning" with the data it still needs, or "corrected": the user set the value, which wins over what the log works out (under `learned`). Use it for questions about the user\'s routine, schedule, habits, rest, maintenance calories or whether they are gaining muscle or fat.',
   input: z.strictObject({}),
   run: async (context) => {
     const { db, userId } = context

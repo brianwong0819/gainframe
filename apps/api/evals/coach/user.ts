@@ -1,7 +1,7 @@
-// The fixed user of `pnpm eval:coach` (M6-05): eight weeks of logs that the
+// The fixed users of `pnpm eval:coach` (M6-05): eight weeks of logs that the
 // coach's data tools read, so the eval can ask about a user's own data and
-// check the figures in each answer against it. The story, on "today"
-// (Wednesday 2 December 2026, Kuala Lumpur):
+// check the figures in each answer against it. The story of `steady`, on
+// "today" (Wednesday 2 December 2026, Kuala Lumpur):
 // - an Upper / Lower plan, Upper on Mondays and Lower on Thursdays from
 //   12 October; the last workout was Upper on 30 November, so Lower is next;
 // - every workout starts at 18:00, but the user corrected their usual start
@@ -13,12 +13,22 @@
 // - bulking, with targets of 130 g protein and 2,900 kcal; for the last two
 //   weeks 95 g and 2,500 kcal a day, and one 30 g meal so far today;
 // - a weigh-in every third day, about 0.1 kg a week up from 60 kg, under the
-//   bulk's target rate.
+//   bulk's target rate; a goal of 62 kg, reached in March at that pace.
+// `setback` (M6-07) has the same workouts and targets, and differs in what the
+// app judges and the coach once did not:
+// - the weight falls by about 0.3 kg a week from 62 kg, away from a goal of
+//   65 kg, and the arms and the waist shrink with it;
+// - a lighter week from 23 to 29 November, with half the sets, so the bench is
+//   not called stuck yet;
+// - on full days 125 g protein, which meets 130 g from 95% of it, and 2,500
+//   kcal; every third day only lunch was logged.
 import { randomBytes } from 'node:crypto'
 
 import {
   addDays,
   BUILT_IN_EXERCISES,
+  inLighterWeek,
+  lighterSets,
   type LocalDate,
   localDateSchema,
   uuidv7,
@@ -27,14 +37,17 @@ import {
 import { deleteUserRows } from '../../src/account/delete.ts'
 import type { Database } from '../../src/db/client.ts'
 import {
+  bodyMeasurements,
   bodyMetrics,
   factCorrections,
+  lighterWeeks,
   mealItems,
   meals,
   planDays,
   planItems,
   plans,
   profiles,
+  weightGoals,
   workoutExercises,
   workouts,
   workoutSets,
@@ -45,9 +58,9 @@ export function isLocalDatabase(databaseUrl: string): boolean {
   return ['localhost', '127.0.0.1', '[::1]'].includes(new URL(databaseUrl).hostname)
 }
 
-export const EVAL_USER_ID = 'eval-coach-user'
-export const EVAL_TODAY = localDateSchema.parse('2026-12-02')
-const FIRST_DAY = localDateSchema.parse('2026-10-12')
+const day = (text: string) => localDateSchema.parse(text)
+export const EVAL_TODAY = day('2026-12-02')
+const FIRST_DAY = day('2026-10-12')
 const CREATED_AT = '2026-10-12T00:00:00.000Z'
 
 const builtIn = (nameEn: string) => {
@@ -89,7 +102,42 @@ const DAY_MEALS = [
   { mealType: 'lunch', proteinG: 35, kcal: 900 },
   { mealType: 'dinner', proteinG: 30, kcal: 900 },
 ] as const
+const SETBACK_DAY_MEALS = [
+  { mealType: 'lunch', proteinG: 45, kcal: 900 },
+  { mealType: 'breakfast', proteinG: 40, kcal: 700 },
+  { mealType: 'dinner', proteinG: 40, kcal: 900 },
+] as const
 const FOOD_DAYS = 14
+
+const STORIES = {
+  steady: {
+    userId: 'eval-coach-user',
+    firstKg: 60,
+    kgPerWeighIn: 0.04,
+    goal: { goalKg: 62, startKg: 60 },
+    meals: DAY_MEALS,
+    // Every how many days only the first meal was logged.
+    partlyLoggedEvery: null,
+    lighterWeeks: [],
+    measurements: [],
+  },
+  setback: {
+    userId: 'eval-coach-user-setback',
+    firstKg: 62,
+    kgPerWeighIn: -0.12,
+    goal: { goalKg: 65, startKg: 62 },
+    meals: SETBACK_DAY_MEALS,
+    partlyLoggedEvery: 3,
+    lighterWeeks: [{ startsOn: day('2026-11-23'), endsOn: day('2026-11-29'), deletedAt: null }],
+    measurements: [
+      { localDate: day('2026-10-14'), waist: 76, leftArm: 30.5 },
+      { localDate: day('2026-11-28'), waist: 75, leftArm: 30 },
+    ],
+  },
+} as const
+export type EvalUser = keyof typeof STORIES
+export const EVAL_USERS: readonly EvalUser[] = ['steady', 'setback']
+export const evalUserId = (user: EvalUser) => STORIES[user].userId
 
 const id = () => uuidv7(Date.parse(CREATED_AT), randomBytes(10))
 /** The days from the first log to today: the days an answer may name. */
@@ -100,10 +148,15 @@ export function evalUserDates(): Set<LocalDate> {
 }
 
 /**
- * Replaces the rows of `userId`, the eval's own user unless a test names
- * another, with the story above. No other user is touched.
+ * Replaces the rows of `userId`, the eval's own unless a test names another,
+ * with the story of `user`. No other user is touched.
  */
-export async function seedEvalUser(db: Database, userId = EVAL_USER_ID): Promise<void> {
+export async function seedEvalUser(
+  db: Database,
+  user: EvalUser = 'steady',
+  userId: string = evalUserId(user),
+): Promise<void> {
+  const story = STORIES[user]
   await deleteUserRows(db, userId, new Date())
   const base = () => ({
     id: id(),
@@ -158,8 +211,9 @@ export async function seedEvalUser(db: Database, userId = EVAL_USER_ID): Promise
     for (const [position, [exerciseId, [weightKg, reps]]] of lifts.entries()) {
       const slot = { ...base(), workoutId: workout.id, exerciseId, position }
       await db.insert(workoutExercises).values(slot)
+      const lighter = inLighterWeek(story.lighterWeeks, localDate)
       await db.insert(workoutSets).values(
-        Array.from({ length: WORKING_SETS }, (_, index) => ({
+        Array.from({ length: lighter ? lighterSets(WORKING_SETS) : WORKING_SETS }, (_, index) => ({
           ...base(),
           workoutExerciseId: slot.id,
           workoutId: workout.id,
@@ -209,15 +263,27 @@ export async function seedEvalUser(db: Database, userId = EVAL_USER_ID): Promise
       ...base(),
       measuredAt: `${day}T00:00:00.000Z`,
       localDate: day,
-      weightKg: Math.round((60 + index * 0.04) * 100) / 100,
+      weightKg: Math.round((story.firstKg + index * story.kgPerWeighIn) * 100) / 100,
       source: 'manual',
     })
+  }
+  await db.insert(weightGoals).values({ ...base(), ...story.goal })
+  for (const week of story.lighterWeeks) {
+    await db.insert(lighterWeeks).values({ ...base(), ...week })
+  }
+  for (const { localDate, ...sites } of story.measurements) {
+    const measured = { measuredAt: `${localDate}T00:00:00.000Z`, localDate }
+    await db.insert(bodyMeasurements).values([
+      { ...base(), ...measured, site: 'waist', valueCm: sites.waist },
+      { ...base(), ...measured, site: 'leftArm', valueCm: sites.leftArm },
+    ])
   }
 
   for (let back = FOOD_DAYS; back >= 0; back--) {
     const localDate = addDays(EVAL_TODAY, -back)
-    for (const [position, meal] of DAY_MEALS.entries()) {
-      if (back === 0 && position > 0) break
+    for (const [position, meal] of story.meals.entries()) {
+      const partly = story.partlyLoggedEvery !== null && back % story.partlyLoggedEvery === 0
+      if ((back === 0 || partly) && position > 0) break
       const eaten = {
         ...base(),
         eatenAt: `${localDate}T0${String(1 + position * 4)}:00:00.000Z`,

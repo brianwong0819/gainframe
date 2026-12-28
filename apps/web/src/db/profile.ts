@@ -6,6 +6,7 @@ import {
   type Profile,
   type Sex,
   toLocalDate,
+  latestLive,
 } from '@gainframe/shared'
 
 import { deviceTimeZone } from '../i18n/time-zone'
@@ -19,12 +20,7 @@ import type { GainframeDb } from './schema'
  * device reads the same row, and the next change goes to it.
  */
 export async function currentProfile(db: GainframeDb): Promise<Profile | undefined> {
-  const live = await db.profiles.filter((profile) => profile.deletedAt === null).toArray()
-  return live.reduce<Profile | undefined>(
-    (latest, profile) =>
-      latest === undefined || profile.updatedAt > latest.updatedAt ? profile : latest,
-    undefined,
-  )
+  return latestLive(await db.profiles.toArray())
 }
 
 // A profile made by the targets sheet before the calculator has been used.

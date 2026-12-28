@@ -24,6 +24,7 @@ import { OrderActions } from '@/ui/order-actions'
 import { Pressable } from '@/ui/pressable'
 import { Sheet } from '@/ui/sheet'
 import { SupersetBlock } from '@/ui/superset-block'
+import { UnfoldRow, UnfoldRows } from '@/ui/unfold'
 
 import { exerciseName, formatRest, type LibraryEntry } from '../exercises/library'
 import { useDurationText } from '../workout/duration'
@@ -146,30 +147,38 @@ function Day({
         </p>
       </div>
       {items.length > 0 && (
-        <div className="flex flex-col">
-          {supersetBlocks(items).map(({ letter, items: members }) =>
-            letter === null ? (
-              members.map(row)
-            ) : (
-              <div key={letter} className="py-8">
-                <SupersetBlock
-                  title={tWorkout('supersetTitle', { letter })}
-                  detail={t('supersetSummary', {
-                    rounds: supersetValue(members, ({ targetSets }) => targetSets),
-                    time: formatRest(supersetValue(members, (item) => itemRestS(item, custom))),
-                  })}
-                  onEdit={() => {
-                    if (members[0]) onOpenSuperset(members[0])
-                  }}
-                >
-                  <div className="flex flex-col rounded-ctl bg-surface px-8">
-                    {members.map(row)}
+        <ul className="flex flex-col">
+          <UnfoldRows>
+            {supersetBlocks(items).flatMap(({ letter, items: members }) =>
+              letter === null ? (
+                members.map((item) => (
+                  <UnfoldRow key={item.id} className="border-t border-line first:border-t-0">
+                    {row(item)}
+                  </UnfoldRow>
+                ))
+              ) : (
+                <UnfoldRow key={letter}>
+                  <div className="py-8">
+                    <SupersetBlock
+                      title={tWorkout('supersetTitle', { letter })}
+                      detail={t('supersetSummary', {
+                        rounds: supersetValue(members, ({ targetSets }) => targetSets),
+                        time: formatRest(supersetValue(members, (item) => itemRestS(item, custom))),
+                      })}
+                      onEdit={() => {
+                        if (members[0]) onOpenSuperset(members[0])
+                      }}
+                    >
+                      <div className="flex flex-col rounded-ctl bg-surface px-8">
+                        {members.map(row)}
+                      </div>
+                    </SupersetBlock>
                   </div>
-                </SupersetBlock>
-              </div>
-            ),
-          )}
-        </div>
+                </UnfoldRow>
+              ),
+            )}
+          </UnfoldRows>
+        </ul>
       )}
       <Button kind="second" size="small" onClick={onAddExercise} className="self-start">
         {t('addExercise')}

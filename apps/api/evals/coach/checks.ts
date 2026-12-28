@@ -70,7 +70,7 @@ export function namedDays(text: string): string[] {
 /**
  * What is wrong with `answer` to `item`; empty when it passes. `knownDays`
  * are the MM-DD days from the fixed user's first log to today: a day outside
- * them is made up.
+ * them is made up, unless the question expects it (`daysAhead`).
  */
 export function answerIssues(
   item: CoachDataCase,
@@ -92,7 +92,8 @@ export function answerIssues(
     }
   }
   for (const day of namedDays(text)) {
-    if (!knownDays.has(day)) issues.push(`names ${day}, outside the logs`)
+    if (!knownDays.has(day) && !item.daysAhead?.includes(day))
+      issues.push(`names ${day}, outside the logs`)
   }
   return issues
 }
