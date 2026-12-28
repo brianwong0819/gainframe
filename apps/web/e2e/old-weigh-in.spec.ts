@@ -27,7 +27,24 @@ async function weighIn(page: Page) {
   await todayCard(page).getByRole('button', { name: '记体重' }).click()
   const sheet = page.getByRole('dialog', { name: '记体重' })
   await sheet.getByRole('button', { name: /^记下/ }).click()
-  await expect(sheet).toBeHidden()
+  try {
+    await expect(sheet).toBeHidden()
+  } catch (error) {
+    console.log(
+      'STUCK',
+      await page.evaluate(() => {
+        const w = window as unknown as { diag: string[]; frames: number }
+        return JSON.stringify({
+          log: w.diag,
+          frames: w.frames,
+          now: Date.now(),
+          perf: performance.now(),
+        })
+      }),
+      await sheet.innerText(),
+    )
+    throw error
+  }
   await expect(todayCard(page).getByRole('button', { name: '修改' })).toBeVisible()
 }
 
@@ -35,6 +52,58 @@ test('an old last weigh-in is named with its day, and the verdict returns with n
   page,
 }) => {
   const start = Date.now()
+  page.on('pageerror', (error) => {
+    console.log('PAGEERROR', error.message, error.stack)
+  })
+  page.on('console', (message) => {
+    if (message.type() === 'error') console.log('CONSOLE', message.text())
+  })
+  await page.addInitScript(() => {
+    const w = window as unknown as { diag: string[]; frames: number }
+    w.diag = []
+    w.frames = 0
+    const t = () => Math.round(document.timeline.currentTime as number)
+    for (const name of ['pointerdown', 'pointerup', 'pointercancel', 'click', 'blur', 'focus']) {
+      addEventListener(
+        name,
+        (event) => {
+          const el = event.target as HTMLElement
+          const p = event as PointerEvent
+          w.diag.push(
+            [t(), name, el.tagName, (el.innerText ?? '').slice(0, 14), p.clientX, p.clientY].join(
+              ' ',
+            ),
+          )
+        },
+        true,
+      )
+    }
+    addEventListener('unhandledrejection', (event) => w.diag.push(`reject ${String(event.reason)}`))
+    let last = ''
+    const frame = () => {
+      w.frames += 1
+      const button = [...document.querySelectorAll('dialog button')].find((b) =>
+        (b as HTMLElement).innerText.includes('记下'),
+      ) as HTMLButtonElement | undefined
+      if (button) {
+        const dialog = button.closest('dialog')
+        const panel = dialog?.querySelector('.sheet-panel')
+        const r = button.getBoundingClientRect()
+        const now = [
+          dialog?.open,
+          button.innerText,
+          Math.round(r.y),
+          button.disabled,
+          button.getAttribute('aria-busy'),
+          panel ? getComputedStyle(panel).opacity.slice(0, 4) : '',
+        ].join()
+        if (now !== last) w.diag.push(`${String(t())} ${now}`)
+        last = now
+      }
+      requestAnimationFrame(frame)
+    }
+    requestAnimationFrame(frame)
+  })
   await page.goto('/')
   await page.getByRole('button', { name: '看示例数据' }).click()
   await expect(page.getByTestId('demo-notice')).toBeVisible()
