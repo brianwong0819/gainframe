@@ -63,6 +63,21 @@ Workflow scripts:
 
 Actions are pinned to a full commit SHA. Workflow permissions default to `contents: read`; jobs add only what they need (`id-token: write` for OIDC, `pull-requests: write` for plan comments).
 
+## Account limits
+
+An account holds 50 MB of records by default (`syncConfig.accountMbMax`). The owner sees and changes the limit of single accounts in the Neon console: project, branch `production`, SQL Editor. A change counts from the account's next backup; rows refused before it are sent again within a day.
+
+```sql
+-- What each account uses, largest first. No limit_mb means the default.
+select user_id, round(stored_bytes / 1000000.0, 2) as used_mb, limit_mb
+from sync_state order by stored_bytes desc limit 50;
+
+-- Another limit for one account; 0 stops its backup, null returns to the default.
+update sync_state set limit_mb = 100 where user_id = 'PASTE-USER-ID';
+```
+
+`user_id` is the user's `sub` in Cognito (User pools, Users), where the email is. Lowering a limit deletes nothing: the account keeps what it holds and takes no more. Do not edit `server_version` or `stored_bytes`, which sync counts on.
+
 ## Cost watch
 
 - Budgets (management account, covers the whole organization): `monthly-5usd`, credits excluded so alerts reflect real usage even while credits pay the bill; alerts at USD 1 (actual), 5 (actual) and forecast > 5.
