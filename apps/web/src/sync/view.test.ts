@@ -12,6 +12,7 @@ function view(phase: SyncPhase, overrides: Partial<Parameters<typeof backupView>
     session: signedIn,
     pending: 0,
     refused: 0,
+    accountFull: false,
     online: true,
     now,
     ...overrides,
@@ -58,6 +59,24 @@ describe('backup view', () => {
     expect(view('idle', { pending: 2, refused: 2 })).toEqual({ state: 'refused', needsUser: false })
     expect(view('idle', { pending: 3, refused: 2 }).state).toBe('busy')
     expect(view('offline', { pending: 2, refused: 2 }).state).toBe('offline')
+  })
+})
+
+// ROADMAP M2-15.
+describe('a full account', () => {
+  const full = { pending: 2, refused: 2, accountFull: true }
+
+  it('needs the user, and stays while new changes are tried', () => {
+    for (const phase of ['idle', 'syncing', 'offline'] as const) {
+      expect(view(phase, full)).toEqual({ state: 'full', needsUser: true })
+    }
+    expect(view('idle', { ...full, pending: 3 }).state).toBe('full')
+  })
+
+  it('gives way to a new sign-in and an update', () => {
+    expect(view('needsSignIn', full).state).toBe('expired')
+    expect(view('updateRequired', full).state).toBe('update')
+    expect(view('idle', { ...full, session: null }).state).toBe('signedOut')
   })
 })
 

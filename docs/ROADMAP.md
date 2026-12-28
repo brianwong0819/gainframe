@@ -46,6 +46,10 @@ Done when: a full week of training is logged only in Gainframe, at ≤ 5 seconds
 
 Finished tasks (14): [archive/roadmap.md](archive/roadmap.md).
 
+- [x] **M2-15 A size for each account** (review, 2026-12-29; inserted into the review bw asked for on 2026-12-28): the database is shared by every account, so each one gets a fixed share that a normal log does not reach in many years. A full account keeps its records on the phone and the user is told what to do.
+  Verify: integration tests compare the counted size with the size of the rows through edits, deletes and replays, and show that a full account takes no change while another account does; an e2e test reaches the export from the card on Today; screenshots at 390×844, light and dark.
+  Built 2026-12-29 in PR `m2/15-account-allowance`: 50 MB (`syncConfig.accountBytesMax`), counted in `sync_state.stored_bytes`; migration 0029 counts what each account already holds.
+
 ## M3 Food logging + AI vision (weeks 8–10)
 
 Finished tasks (11): [archive/roadmap.md](archive/roadmap.md).
@@ -271,6 +275,9 @@ Verify (all of M7): someone new to the project understands it and tries it succe
 - [x] **M7-40 How to add the app to the home screen** (bw, 2026-12-27): a first-time visitor learns how to put the app on an iPhone or Android home screen, that it is made for phones, and why it is not in a store, without making any page long or ugly.
   Verify: `e2e/install.spec.ts` gets the right steps for each browser from its user agent, installs with one tap from Android's own offer, and finds no way in from the installed app; a picture of each at 390×844, light and dark.
   Built 2026-12-27 in PR `m7/40-add-to-home-screen`. One sheet, opened from the welcome card, `/about` and Settings ("Adding the app to the home screen" in [design/device.md](design/device.md)).
+- [x] **M7-70 What opens, arrives or leaves does it smoothly** (bw's review of the motion, 2026-12-28; about 170 steps filmed frame by frame): logging or deleting a meal moved the rows below by 83 px in one frame, a set by 48 px, a fact on "What it knows about you" by up to 131 px, and the protein bar jumped while the energy bar under it slid. A second message pushed the first one down as it left.
+  Verify: `e2e/unfold.spec.ts` finds the row below in more than two places on the way, and in two with Reduce Motion.
+  Built 2026-12-28 in PR `m7/70-unfold`: `<Unfold>` and `<UnfoldRow>` (`src/ui/unfold.tsx`) for the meals of a day, the meal offer, the sets of an exercise, a plan's exercises, the facts, the weigh-ins, "How this is compared", the plan's muscle table, the automatic weight setting, the data sources and the install guide.
 - [x] **M7-39 Faults from bw's check walk** (2026-12-27): switching airplane mode on and off left "Load failed" in Diagnostics, and two lines of `docs/checks.md` were out of date.
   Verify: unit tests show that a request lost while the device reports being online counts as offline and records nothing.
   Built 2026-12-27: the API client, the token refresh and the coach's stream raise `ConnectionError` for a `fetch` or body read that the network lost; backup, the coach and the estimates show it as offline, and `reportError` leaves it out. The same PR removes the passed Neon check, renames GitHub's security settings page in `docs/checks.md` and ticks M6-01 and M6-05.

@@ -9,6 +9,7 @@ import { SITE_ADDRESS } from '@/site-address'
 import { Button } from '@/ui/button'
 import { Chevron } from '@/ui/chevron'
 import { Pressable } from '@/ui/pressable'
+import { Unfold } from '@/ui/unfold'
 
 import { MoreIcon, PageMenuIcon, ShareIcon } from './install-icons'
 import { installPrompt, useInstallState } from './install-prompt'
@@ -191,18 +192,27 @@ function Way() {
  */
 export function InstallGuide() {
   const t = useTranslations('install')
+  const [whyOpen, setWhyOpen] = useState(false)
   return (
     <>
       <Way />
-      <details className="group border-t border-line">
-        <summary className="flex min-h-tap cursor-pointer list-none items-center justify-between gap-12 text-label text-ink-2 [&::-webkit-details-marker]:hidden">
+      <div className="border-t border-line">
+        <Pressable
+          aria-expanded={whyOpen}
+          onClick={() => {
+            setWhyOpen(!whyOpen)
+          }}
+          className="flex min-h-tap w-full items-center justify-between gap-12 text-left text-label text-ink-2"
+        >
           {t('whyTitle')}
-          <span className="slide text-ink-3 group-open:rotate-90">
-            <Chevron direction="right" />
+          <span className="text-ink-3">
+            <Chevron direction="right" open={whyOpen} />
           </span>
-        </summary>
-        <p className="group-open:animate-reveal text-label text-ink-2">{t('whyText')}</p>
-      </details>
+        </Pressable>
+        <Unfold open={whyOpen}>
+          <p className="text-label text-ink-2">{t('whyText')}</p>
+        </Unfold>
+      </div>
     </>
   )
 }
