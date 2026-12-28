@@ -1215,7 +1215,8 @@
     "averageHeading": "Body weight · 7-day average",
     "empty": "Weigh yourself once a day after waking up. After 7 days this shows your 7-day average and weekly change.",
     "needMore": "{count, plural, one {Weigh in # more day} other {Weigh in # more days}} to see your 7-day average.",
-    "noRate": "The weekly change needs a weigh-in last week too.",
+    "noRate": "Weigh in two weeks in a row to see your weekly change.",
+    "overdue": "Last weighed on {date}. Weigh in to update.",
     "rate": "{rate}/week",
     "rateKg": "{rate} kg/week",
     "targetRate": "target {min} to {max} kg",
@@ -1256,7 +1257,7 @@
     "scanValues": "Body fat {fat}% · Muscle {muscle} kg",
     "delete": "Delete this weigh-in",
     "confirmDelete": "Tap again to delete",
-    "far": "That is {difference} kg {way, select, less {below} other {above}} your 7-day average of {average} kg on {date}. Is {weight} right?",
+    "far": "That is {difference} kg {way, select, less {below} other {above}} {kind, select, reading {the} other {your 7-day average of}} {average} kg on {date}. Is {weight} right?",
     "saveFar": "Yes, log {weight} kg"
   },
   "measurements": {
@@ -2222,10 +2223,10 @@
       "maintenance": "You maintain your weight on about {kcal, number} kcal a day",
       "maintenanceDetail": "Lately you eat {intake, number} kcal a day on average, and your weight moves {rate} kg a week",
       "gain": {
-        "muscle": "Your recent gain is likely mostly muscle",
-        "waist": "Your waist is growing fast, so the gain may be more fat",
-        "unclear": "Not clear yet whether the gain is muscle or fat",
-        "smallGain": "Too little weight gained to tell if it is muscle"
+        "muscle": "From {from} to {to}, your gain was likely mostly muscle",
+        "waist": "From {from} to {to}, your waist grew fast, so the gain may be more fat",
+        "unclear": "From {from} to {to}, it is not clear whether the gain was muscle or fat",
+        "smallGain": "From {from} to {to}, you gained too little weight to tell if it was muscle"
       },
       "gainDetail": "Weight {weight} kg, waist {waist} cm{arm, select, none {} other {, arms {arm} cm}}{chest, select, none {} other {, chest {chest} cm}}. A tape does not measure body fat, so take it as a guide.",
       "days": "You usually train on {days}",

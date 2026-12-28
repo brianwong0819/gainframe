@@ -990,6 +990,15 @@ describe('eating and body weight', () => {
     },
   )
 
+  check(['weighInOverdue'], 'never holds two weights of one week too old', () => {
+    for (const [index, { localDate }] of weights.entries()) {
+      const next = weights[index + 1]
+      if (next === undefined) continue
+      const gap = shared.daysBetween(localDate, next.localDate)
+      expect(shared.weighInOverdue(localDate, next.localDate), localDate).toBe(gap > 7)
+    }
+  })
+
   check(
     ['farFromAverage'],
     'asks about a mistyped digit on any day, never about a real one',

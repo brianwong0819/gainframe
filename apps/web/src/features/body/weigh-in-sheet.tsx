@@ -280,6 +280,7 @@ export function WeighInSheet({
             <p role="status" className="animate-reveal text-center text-body text-balance text-ink">
               {t('far', {
                 date: formatShortDay(far.localDate, locale),
+                kind: far.isAverage ? 'average' : 'reading',
                 average: tenth.format(far.averageKg),
                 way: weightKg < far.averageKg ? 'less' : 'more',
                 difference: tenth.format(Math.abs(weightKg - Math.round(far.averageKg * 10) / 10)),

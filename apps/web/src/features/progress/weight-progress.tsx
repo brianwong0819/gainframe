@@ -8,6 +8,7 @@ import {
   targetRange,
   weeklyAverages,
   weeklyRate,
+  weighInOverdue,
   weighInsNeeded,
   weightTrend,
 } from '@gainframe/shared'
@@ -80,7 +81,11 @@ export function WeightProgress() {
   const points = trend.filter(({ localDate }) => localDate >= rangeStart)
   // The axis starts at the first weigh-in in the range, not at an empty edge.
   const from = points[0]?.localDate ?? rangeStart
-  const weekly = weeklyRate(days)
+  const latest = trend.at(-1)
+  const overdueSince =
+    latest !== undefined && weighInOverdue(latest.localDate, today) ? latest.localDate : null
+  // Without a rate, neither the chart nor the food check judges the weight.
+  const weekly = overdueSince === null ? weeklyRate(days) : null
   const wedge = showTrend ? targetRange(points, data.phase) : null
   const weeks = weeklyAverages(days, WEEKS_LISTED)
   const scans = compositionChange(data.rows)
@@ -103,9 +108,10 @@ export function WeightProgress() {
       <WeightReadingCard
         key={range}
         points={points}
-        latest={trend.at(-1)}
+        latest={latest}
         wedge={wedge}
         weekly={weekly}
+        overdueSince={overdueSince}
         phase={data.phase}
         needed={weighInsNeeded(days)}
         from={from}

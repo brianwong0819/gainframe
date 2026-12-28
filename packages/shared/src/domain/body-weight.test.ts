@@ -11,6 +11,7 @@ import {
   targetRange,
   weeklyAverages,
   weeklyRate,
+  weighInOverdue,
   weighInsNeeded,
   weightTrend,
 } from './body-weight.ts'
@@ -98,6 +99,51 @@ describe('weighInsNeeded and weeklyRate', () => {
   it('reports no rate when the week before has no weigh-in', () => {
     const lastWeekOnly = twoWeeks.slice(7)
     expect(weeklyRate(lastWeekOnly)).toBeNull()
+  })
+})
+
+describe('weighInOverdue', () => {
+  it('lets the last weigh-in speak of now for a week, and not from the eighth day', () => {
+    expect(weighInOverdue(date('2026-11-14'), date('2026-11-14'))).toBe(false)
+    expect(weighInOverdue(date('2026-11-14'), date('2026-11-21'))).toBe(false)
+    expect(weighInOverdue(date('2026-11-14'), date('2026-11-22'))).toBe(true)
+  })
+})
+
+describe('someone who weighs in once a week', () => {
+  const weekly = Array.from({ length: 8 }, (_, week) => ({
+    localDate: addDays(date('2026-10-04'), week * 7),
+    weightKg: 60 + week * 0.2,
+  }))
+
+  it('keeps a weekly rate, also on the day the next weigh-in is due', () => {
+    expect(weeklyRate(weekly)?.kgPerWeek).toBeCloseTo(0.2)
+    expect(weighInOverdue(date('2026-11-22'), date('2026-11-29'))).toBe(false)
+  })
+
+  it('has readings, not averages', () => {
+    expect(weightTrend(weekly).some(({ isAverage }) => isAverage)).toBe(false)
+  })
+})
+
+describe('the first weigh-ins after a break', () => {
+  const back = [
+    ...twoWeeks,
+    { localDate: date('2026-12-08'), weightKg: 60.8 },
+    { localDate: date('2026-12-09'), weightKg: 61 },
+    { localDate: date('2026-12-15'), weightKg: 61.2 },
+  ]
+
+  it('are a reading, then an average, and give a rate again a week later', () => {
+    const first = back.slice(0, 15)
+    expect(weightTrend(first).at(-1)).toMatchObject({ averageKg: 60.8, isAverage: false })
+    expect(weeklyRate(first)).toBeNull()
+
+    const second = back.slice(0, 16)
+    expect(weightTrend(second).at(-1)).toMatchObject({ isAverage: true })
+    expect(weeklyRate(second)).toBeNull()
+
+    expect(weeklyRate(back)).not.toBeNull()
   })
 })
 

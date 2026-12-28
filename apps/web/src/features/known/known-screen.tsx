@@ -113,10 +113,10 @@ function useItems(
   const { body, training, food } = view
   const known = <V, A>(
     fact: LearnedFact<V, A>,
-    read: (value: V, action: A | null) => Omit<Item, 'uses' | 'basis'>,
+    read: (value: V, action: A | null, basis: FactBasis) => Omit<Item, 'uses' | 'basis'>,
   ): Item | null =>
     fact.status === 'known'
-      ? { ...read(fact.value, fact.action), uses: fact.uses, basis: fact.basis }
+      ? { ...read(fact.value, fact.action, fact.basis), uses: fact.uses, basis: fact.basis }
       : null
   const base = { detail: null, action: null, correction: null }
   const daysSaid = (weekdays: readonly number[]) =>
@@ -142,11 +142,14 @@ function useItems(
         own: ({ kcal }) => ({ fact: 'maintenanceEnergy', kcal }),
       },
     ),
-    known(body.gain, (gain) => ({
+    known(body.gain, (gain, _action, basis) => ({
       ...base,
       id: 'gain',
       group: 'body',
-      statement: t(`gain.${gain.verdict}`),
+      statement: t(`gain.${gain.verdict}`, {
+        from: formatShortDay(basis.from, locale),
+        to: formatShortDay(basis.to, locale),
+      }),
       detail: t('gainDetail', {
         weight: signed.format(gain.weightKg),
         waist: signed.format(gain.waistCm),

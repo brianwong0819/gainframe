@@ -5,8 +5,14 @@ import type { LocalDate } from '../schemas/row.ts'
 import { addDays } from './nutrition.ts'
 
 const DAY_MS = 24 * 60 * 60 * 1000
-const { trendMinWeighIns, targetRatePct, targetRangeWeeks, farFromAveragePct } =
-  domainConfig.bodyWeight
+const {
+  trendMinWeighIns,
+  averageMinWeighIns,
+  currentForDays,
+  targetRatePct,
+  targetRangeWeeks,
+  farFromAveragePct,
+} = domainConfig.bodyWeight
 
 type WeighInRow = Pick<BodyMetric, 'localDate' | 'measuredAt' | 'weightKg'>
 
@@ -18,6 +24,8 @@ export interface DailyWeight {
 export interface TrendPoint extends DailyWeight {
   // The average of the weigh-ins of the seven days ending on this one.
   averageKg: number
+  // Whether those days hold enough weigh-ins to call it an average.
+  isAverage: boolean
 }
 
 export interface WeeklyRate {
@@ -85,11 +93,19 @@ export function weightTrend(days: readonly DailyWeight[]): TrendPoint[] {
   return days.map((day, index) => {
     const from = addDays(day.localDate, -6)
     while ((days[first]?.localDate ?? from) < from) first += 1
+    const week = days.slice(first, index + 1)
     return {
       ...day,
-      averageKg: mean(days.slice(first, index + 1).map(({ weightKg }) => weightKg)),
+      averageKg: mean(week.map(({ weightKg }) => weightKg)),
+      isAverage: week.length >= averageMinWeighIns,
     }
   })
+}
+
+// Whether the last weigh-in is too old for the weekly rate, which counts back
+// from it, to say how the weight is going today.
+export function weighInOverdue(last: LocalDate, today: LocalDate): boolean {
+  return daysBetween(last, today) > currentForDays
 }
 
 // How many more weigh-ins the trend needs before it is shown.

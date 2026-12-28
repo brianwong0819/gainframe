@@ -1215,7 +1215,8 @@
     "averageHeading": "体重 · 7 日平均",
     "empty": "每天起床后称一次。称满 7 天，这里显示 7 日平均和每周变化。",
     "needMore": "再称 {count} 天就能看到 7 日平均。",
-    "noRate": "上周也有称重，才能算每周变化。",
+    "noRate": "连续两周都称过，就能看到每周变化。",
+    "overdue": "上次称重是 {date}，称一次就更新。",
     "rate": "每周 {rate}",
     "rateKg": "每周 {rate} kg",
     "targetRate": "目标 {min} 到 {max} kg",
@@ -1256,7 +1257,7 @@
     "scanValues": "体脂率 {fat}% · 骨骼肌量 {muscle} kg",
     "delete": "删除这次体重",
     "confirmDelete": "再点一次删除",
-    "far": "比 {date}的 7 日平均 {average} kg {way, select, less {少} other {多}} {difference} kg，是 {weight} 吗？",
+    "far": "比 {date}的{kind, select, reading { } other { 7 日平均 }}{average} kg {way, select, less {少} other {多}} {difference} kg，是 {weight} 吗？",
     "saveFar": "没错，记下 {weight} kg"
   },
   "measurements": {
@@ -2222,10 +2223,10 @@
       "maintenance": "维持体重大约要每天 {kcal, number} kcal",
       "maintenanceDetail": "最近平均每天吃 {intake, number} kcal，体重每周 {rate} kg",
       "gain": {
-        "muscle": "这段时间涨的多半是肌肉",
-        "waist": "这段时间腰长得偏快，可能脂肪偏多",
-        "unclear": "涨的是肌肉还是脂肪，还看不清",
-        "smallGain": "体重还没涨多少，看不出是不是肌肉"
+        "muscle": "{from} 到 {to}，涨的多半是肌肉",
+        "waist": "{from} 到 {to}，腰长得偏快，可能脂肪偏多",
+        "unclear": "{from} 到 {to}，涨的是肌肉还是脂肪，还看不清",
+        "smallGain": "{from} 到 {to}，体重没涨多少，看不出是不是肌肉"
       },
       "gainDetail": "体重 {weight} kg，腰 {waist} cm{arm, select, none {} other {，手臂 {arm} cm}}{chest, select, none {} other {，胸 {chest} cm}}。软尺量的不是体脂，只能当参考。",
       "days": "你通常{days}练",
