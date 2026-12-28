@@ -111,7 +111,7 @@ Device-only Dexie tables, never synced or exported: `outbox`, `refusedRows` (row
 
 - Local first: every write goes to Dexie and an outbox row in one transaction.
 - Push: batches of outbox rows; server upserts by `id`; **last writer wins on `updated_at`** (row level; equal or older is ignored, too far in the future is rejected); a `deleted_at` is just another update. `user_id` comes from the JWT, never the payload.
-- An account holds up to `syncConfig.accountBytesMax` (50 MB; the sample log takes 1.2 MB a year). A push counts the size of the rows it writes under the user's lock; once the account is full, further changes are answered `account_full` and stay on the device, which says so on Today (M2-15). Replays, pulls and account deletion work as before.
+- An account holds up to `syncConfig.accountMbMax` (50 MB; the sample log takes 1.2 MB a year), or the limit the owner set for it in `sync_state.limit_mb` ([infra.md](infra.md), "Account limits"). A push counts the size of the rows it writes under the user's lock; once the account is full, further changes are answered `account_full` and stay on the device, which says so on Today (M2-15). Replays, pulls and account deletion work as before.
 - Pull: by a per-user `server_version` counter assigned under a per-user lock, not by any clock.
 - Idempotent: re-sending the same batch is harmless.
 - One user, few devices — no CRDTs, no merge UI.

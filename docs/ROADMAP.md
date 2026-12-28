@@ -48,7 +48,10 @@ Finished tasks (14): [archive/roadmap.md](archive/roadmap.md).
 
 - [x] **M2-15 A size for each account** (review, 2026-12-29; inserted into the review bw asked for on 2026-12-28): the database is shared by every account, so each one gets a fixed share that a normal log does not reach in many years. A full account keeps its records on the phone and the user is told what to do.
   Verify: integration tests compare the counted size with the size of the rows through edits, deletes and replays, and show that a full account takes no change while another account does; an e2e test reaches the export from the card on Today; screenshots at 390×844, light and dark.
-  Built 2026-12-29 in PR `m2/15-account-allowance`: 50 MB (`syncConfig.accountBytesMax`), counted in `sync_state.stored_bytes`; migration 0029 counts what each account already holds.
+  Built 2026-12-29 in PR `m2/15-account-allowance`: 50 MB (`syncConfig.accountMbMax`), counted in `sync_state.stored_bytes`; migration 0029 counts what each account already holds.
+- [x] **M2-16 A limit the owner can change for one account** (bw, 2026-12-29: "can this be more controllable?"): the limit is a constant in the code, so changing it for one account takes a release.
+  Verify: an integration test raises, lowers and removes the limit of one account; 👤 the statements in "Account limits" ([infra.md](infra.md)) run in Neon's SQL editor.
+  Built 2026-12-29 in PR `m2/16-account-limit`: `sync_state.limit_mb`, set by hand in Neon's SQL editor.
 
 ## M3 Food logging + AI vision (weeks 8–10)
 

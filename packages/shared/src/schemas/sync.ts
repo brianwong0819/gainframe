@@ -110,8 +110,8 @@ export const pushRequestSchema = z.object({
 // invalid: the row fails its schema. clock_skew: `updatedAt` is further ahead
 // of the server clock than `syncConfig.clockSkewMs`. not_owned: the ID belongs
 // to another user. unknown_exercise: `exerciseId` is neither built in nor one
-// of the user's exercises. account_full: the account holds
-// `syncConfig.accountBytesMax` already; an app from before M2-15 fails to parse
+// of the user's exercises. account_full: the account has
+// reached its size limit (`syncConfig.accountMbMax`); an app from before M2-15 fails to parse
 // it, keeps the rows queued and shows a failed backup. `issues` holds Zod issue paths, never values.
 export const pushRejectionSchema = z.enum([
   'invalid',
