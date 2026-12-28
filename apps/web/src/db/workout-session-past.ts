@@ -2,7 +2,6 @@ import {
   instantAt,
   type LocalDate,
   loggedLaterAt,
-  setsTakingWeight,
   takesSetsOf,
   type Workout,
   type WorkoutExercise,
@@ -46,7 +45,7 @@ export function createPastWrites(
   db: GainframeDb,
   repos: Repositories,
   rows: SessionRows,
-  { prefillTables, exerciseFacts, layOut, nextSet, createSet }: SessionPrefill,
+  { prefillTables, exerciseFacts, layOut, setsTaking, nextSet, createSet }: SessionPrefill,
   { addExercise }: Pick<ReturnType<typeof createSlotWrites>, 'addExercise'>,
   now: () => Date,
 ) {
@@ -173,13 +172,13 @@ export function createPastWrites(
     // Counts an offered set as done. As in the workout, later sets of a new
     // exercise that still have no weight take this one's.
     async logSet(setId: string): Promise<void> {
-      await db.transaction('rw', db.workouts, db.workoutSets, db.outbox, async () => {
+      await db.transaction('rw', prefillTables, async () => {
         const set = await getSet(setId)
         const workout = await getWorkout(set.workoutId)
         const completedAt = loggedLaterAt(workout, await workoutSets(workout.id), set)
         await repos.workoutSets.update(setId, { completedAt })
         const sameSlot = (await slotSets(set.workoutExerciseId)).filter(live)
-        for (const { id } of setsTakingWeight(set, sameSlot)) {
+        for (const { id } of await setsTaking(set, sameSlot)) {
           await repos.workoutSets.update(id, { weightKg: set.weightKg })
         }
       })

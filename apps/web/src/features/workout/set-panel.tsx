@@ -2,7 +2,7 @@
 
 import { exerciseLogType, formatClock, type WeightUnit, type WorkoutSet } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useRef, useState } from 'react'
 
 import { repositories } from '@/db/client'
 
@@ -30,6 +30,8 @@ interface SetPanelProps {
   repRange: string | null
   barSettings: BarSettings | undefined
   countdown: ReactNode
+  // The weight is still to be entered (`asksWeight`).
+  asksWeight: boolean
   // Whether the countdown shows a rest now.
   resting: boolean
   onDetails: () => void
@@ -39,6 +41,8 @@ interface SetPanelProps {
 
 // The selected set's values (`SetFields`), with the complete button in the
 // thumb zone. The button spells out what it will log ("62.5 kg × 8", "0:45").
+// While the weight of a new exercise is missing it opens the keypad for it, once:
+// a second tap completes the set at 0, for a sled or a bar without plates.
 export function SetPanel({
   set,
   n,
@@ -49,6 +53,7 @@ export function SetPanel({
   unit,
   repRange,
   barSettings,
+  asksWeight,
   countdown,
   resting,
   onDetails,
@@ -61,6 +66,9 @@ export function SetPanel({
   // A hold can be timed by the app; the start of the running timer, or null.
   const hold = exerciseLogType(exercise) === 'duration'
   const [timerStart, setTimerStart] = useState<string | null>(null)
+  const weightField = useRef<HTMLInputElement>(null)
+  const [asked, setAsked] = useState(false)
+  const asking = asksWeight && !asked
   const details = t(exerciseLogType(exercise) === 'cardio' ? 'detailsCardio' : 'details')
 
   return (
@@ -108,6 +116,7 @@ export function SetPanel({
             // The range is for the working sets.
             repRange={set.kind === 'warmup' ? null : repRange}
             plates={{ settings: barSettings }}
+            weightRef={weightField}
           />
           <div className="flex gap-8">
             {hold && (
@@ -127,15 +136,31 @@ export function SetPanel({
             )}
             <Button
               kind="main"
-              onClick={onComplete}
-              aria-label={t(set.kind === 'warmup' ? 'completeWarmUp' : 'complete', { n })}
+              onClick={() => {
+                if (!asking) {
+                  onComplete()
+                  return
+                }
+                setAsked(true)
+                // In the tap itself, or iOS shows no keypad.
+                weightField.current?.focus({ preventScroll: true })
+              }}
+              aria-label={
+                asking ? undefined : t(set.kind === 'warmup' ? 'completeWarmUp' : 'complete', { n })
+              }
               className="flex-1"
             >
-              {t('completeValues')}
-              <span className="num">
-                {' · '}
-                {text.full(set)}
-              </span>
+              {asking ? (
+                t('enterWeight')
+              ) : (
+                <>
+                  {t('completeValues')}
+                  <span className="num">
+                    {' · '}
+                    {text.full(set)}
+                  </span>
+                </>
+              )}
             </Button>
           </div>
         </>

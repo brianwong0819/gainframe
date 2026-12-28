@@ -238,33 +238,39 @@ export function bestWeightKg(sets: readonly WorkoutSet[]): number | null {
 // Values for the next set of an exercise slot. The Nth set takes the Nth set of
 // last time (`previous`, from `previousPerformance`); past last time's count it
 // repeats the slot's own last set, then last time's last set; an exercise never
-// done before starts from `domainConfig.firstSet`. `current` is the slot's sets
+// done before starts from `domainConfig.firstSet` at `firstKg` (`firstWeightKg`). `current` is the slot's sets
 // in position order, deleted ones excluded. Warm-ups are left out on both
 // sides: a plan day's sets are working sets, and a warm-up of last time must
 // not take the place of one (today's are offered anew, `warmUpOffer`).
 export function nextSetValues(
   previous: readonly WorkoutSet[],
   current: readonly WorkoutSet[],
+  firstKg: number = domainConfig.firstSet.weightKg,
 ): SetValues {
   const last = withoutWarmUps(previous)
   const mine = withoutWarmUps(current)
   const source = last[mine.length] ?? mine.at(-1) ?? last.at(-1)
-  if (source === undefined) return { kind: 'working', ...domainConfig.firstSet }
+  if (source === undefined) {
+    return { kind: 'working', ...domainConfig.firstSet, weightKg: firstKg }
+  }
   return { kind: source.kind, weightKg: source.weightKg, reps: source.reps }
 }
 
 // The sets that take the weight of a set just completed: the later sets of its
-// slot that are not done and still at `domainConfig.firstSet.weightKg`, the
-// weight a set starts at when the exercise was never done. A plan day lays
+// slot that are not done and still at `firstKg`, the weight a set starts at
+// when the exercise was never done (`firstWeightKg`). A plan day lays
 // out all its sets before any weight is known, so without this each set of a
 // new exercise is typed again. A set that already has a weight, from last time
 // or typed by the user, is never changed, and a warm-up's weight is not the
 // one to lift. `slotSets` are the slot's live sets.
-export function setsTakingWeight(done: WorkoutSet, slotSets: readonly WorkoutSet[]): WorkoutSet[] {
-  const unset = domainConfig.firstSet.weightKg
-  if (done.weightKg === unset || done.kind === 'warmup') return []
+export function setsTakingWeight(
+  done: WorkoutSet,
+  slotSets: readonly WorkoutSet[],
+  firstKg: number = domainConfig.firstSet.weightKg,
+): WorkoutSet[] {
+  if (done.weightKg === firstKg || done.kind === 'warmup') return []
   return slotSets.filter(
-    (set) => set.position > done.position && set.completedAt === null && set.weightKg === unset,
+    (set) => set.position > done.position && set.completedAt === null && set.weightKg === firstKg,
   )
 }
 
