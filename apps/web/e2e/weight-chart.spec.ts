@@ -71,12 +71,16 @@ test('two years of weigh-ins fill the chart, and both pages judge today alike', 
   const chart = page.getByRole('img', { name: /体重趋势/ })
   const latest = chart.locator('circle').last()
   await expect(page.getByText('65.0', { exact: true })).toBeVisible()
-  const onWeightPage = await latest.evaluate((dot) => getComputedStyle(dot).fill)
+  // Each chart is drawn again after it first shows, and a dot already off the
+  // page has an empty fill, so both reads are retried.
+  let onWeightPage = ''
+  await expect(async () => {
+    onWeightPage = await latest.evaluate((dot) => getComputedStyle(dot).fill)
+    expect(onWeightPage).not.toBe('')
+  }).toPass()
 
   await page.goto('/progress/journey')
   await expect(page.getByText('65.0', { exact: true })).toBeVisible()
-  // The chart is drawn again once its width is known, so a dot read too early
-  // may already be off the page.
   await expect(latest).toHaveCSS('fill', onWeightPage)
 })
 
