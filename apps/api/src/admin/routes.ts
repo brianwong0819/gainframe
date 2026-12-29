@@ -11,6 +11,7 @@ import type { Database } from '../db/client.ts'
 import { errorBody } from '../error-body.ts'
 import {
   adminAccount,
+  answerAiRequest,
   pauseBackup,
   readUse,
   resumeBackup,
@@ -34,7 +35,11 @@ export function adminRoutes({
   now = () => new Date(),
 }: AdminRouteDeps) {
   async function apply({ id, username }: DirectoryUser, change: AdminChange) {
-    if ('aiAllowed' in change) return directory.setAiAllowed(username, change.aiAllowed)
+    if ('aiAllowed' in change) {
+      await directory.setAiAllowed(username, change.aiAllowed)
+      return answerAiRequest(db, id, null)
+    }
+    if ('aiRequest' in change) return answerAiRequest(db, id, now())
     if ('limitMb' in change) return saveLimit(db, id, change.limitMb)
     return change.backupPaused ? pauseBackup(db, id, now()) : resumeBackup(db, id)
   }

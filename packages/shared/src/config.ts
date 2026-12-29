@@ -676,6 +676,8 @@ export const adminConfig = {
   timeZone: 'Asia/Kuala_Lumpur',
   // From this share of its limit an account's space is shown as nearly full.
   nearLimitShare: 0.8,
+  // Days after the owner declined a request for AI until the user may ask again.
+  aiAskAgainDays: 30,
   // What Neon's free plan stores for one branch.
   databaseMaxBytes: 1_000_000_000,
 } as const

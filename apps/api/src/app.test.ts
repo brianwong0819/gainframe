@@ -35,6 +35,7 @@ function setup() {
       reserve: () => Promise.reject(new Error('no coach route here')),
       answer: () => Promise.reject(new Error('no coach route here')),
     },
+    isAiMember: () => Promise.resolve(false),
     notifier: null,
     startRestAlarm: () => Promise.resolve(),
     startPlateauJob: () => Promise.resolve(),

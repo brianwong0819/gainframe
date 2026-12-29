@@ -389,6 +389,8 @@ export const weeklySummaries = pgTable(
 // the owner sets, by hand (docs/infra.md, "Account limits"), or
 // `syncConfig.accountMbMax` where it is null (M2-16). While `backup_paused_at`
 // is set, pushes are refused; `last_seen_at` is the last pull, to the hour (M2-17).
+// `ai_requested_at` is an open request for AI, `ai_declined_at` the owner's last
+// refusal (M6-08); one row per user, so a user has at most one request.
 // A push locks this row (`UPDATE ... RETURNING`), which serializes one user's pushes
 // (ADR-0003).
 export const syncState = pgTable('sync_state', {
@@ -398,6 +400,8 @@ export const syncState = pgTable('sync_state', {
   limitMb: integer('limit_mb'),
   backupPausedAt: instant('backup_paused_at'),
   lastSeenAt: instant('last_seen_at'),
+  aiRequestedAt: instant('ai_requested_at'),
+  aiDeclinedAt: instant('ai_declined_at'),
 })
 
 // Server-only, never synced: one row per user, day and AI feature, counting

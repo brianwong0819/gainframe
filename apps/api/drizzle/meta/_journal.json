@@ -225,6 +225,13 @@
       "when": 1798487488334,
       "tag": "0031_admin_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1798525666490,
+      "tag": "0032_ai_requests",
+      "breakpoints": true
     }
   ]
 }

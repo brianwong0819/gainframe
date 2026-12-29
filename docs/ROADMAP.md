@@ -183,6 +183,11 @@ Checked against the code at the M5 retro (2026-12-06); every open point was sett
   Built (2026-12-28, PR `m6/07-coach-reads-app`): as planned, and two things beside it. The rate is left out once the last weigh-in is older than seven days, as on the weight page (M4-25), and `get_exercise_progress` names the lighter week too, since it answers the same questions. `days` of the food tool now counts finished days, so 14 are the protein card's 14. The eval has a second fixed user, `setback`, for seven new questions; the 16 earlier ones and their user's logs stay as they were, except for a goal weight.
   Passed 2026-12-28 (bw's run; Claude Haiku 5.5, coach prompt v2, 3 runs each): 99% of off-topic runs declined, no false refusals, 97% of data runs passing their checks, USD 0.00031 an answer. Two of 243 runs failed: one named the first day of the span it had read as a training day, one answered a request for a spreadsheet instead of declining.
 
+- [x] **M6-08 AI access changes at once and can be asked for: the server** (bw, 2026-12-29): the AI switch of the admin page took up to an hour, because the API read the group from the access token. AI requests now ask the user pool, and `/api/ai-access` keeps a user's request, which the owner approves or declines.
+  Verify: integration tests: one token is refused and let through as the group changes; a request opens nothing, is kept once, and is closed by an approval or a refusal.
+- [ ] **M6-09 AI access can be seen and asked for: the screens** (bw, 2026-12-29): without access the Food tab hides the photo button, so nobody learns that AI exists. Show it dimmed, open a sheet that says what AI does and takes the request, and list the requests on the admin page. The app reads its access each time it opens, instead of from the token.
+  Verify: e2e for signed out, not asked, asked, declined, offline and allowed; screenshots at 390×844, light and dark, zh and en.
+
 ## M7 Polish and showcase (weeks 17–18)
 
 Finished tasks (32): [archive/roadmap.md](archive/roadmap.md).

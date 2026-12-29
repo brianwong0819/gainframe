@@ -9,14 +9,12 @@ export interface AppEnv {
   Bindings: { lambdaContext?: Pick<LambdaContext, 'awsRequestId'> }
   // `userId` (the Cognito `sub`) and `username` (the Cognito user name, which
   // differs from `sub` for a Google-only user) are set by `requireUser`
-  // (auth.ts) on routes that need a signed-in user, with `aiAllowed`: whether
-  // the token's groups include AI_GROUP.
+  // (auth.ts) on routes that need a signed-in user.
   Variables: {
     requestId: string
     log: Logger
     userId?: string
     username?: string
-    aiAllowed?: boolean
   }
 }
 
@@ -26,4 +24,10 @@ export function signedInUser(c: Context<AppEnv>): string {
   const { userId } = c.var
   if (userId === undefined) throw new Error('route reached without requireUser')
   return userId
+}
+
+export function signedInUsername(c: Context<AppEnv>): string {
+  const { username } = c.var
+  if (username === undefined) throw new Error('route reached without requireUser')
+  return username
 }

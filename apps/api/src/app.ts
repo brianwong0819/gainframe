@@ -1,6 +1,7 @@
 import type { MiddlewareHandler } from 'hono'
 
 import type { createAi } from './ai/generate.ts'
+import type { IsAiMember } from './ai/members.ts'
 import { createBaseApp } from './base-app.ts'
 import type { createCoach } from './coach/answer.ts'
 import type { AppEnv } from './context.ts'
@@ -10,6 +11,7 @@ import type { StartPlateauJob } from './jobs/plateau.ts'
 import type { StartRestAlarm } from './notifications/rest-alarm.ts'
 import type { Notifier } from './notifications/web-push.ts'
 import { accountRoutes, type DeleteIdentity } from './routes/account.ts'
+import { aiAccessRoutes } from './routes/ai-access.ts'
 import { clientErrorRoutes } from './routes/client-errors.ts'
 import { coachRoutes } from './routes/coach.ts'
 import { exerciseRoutes } from './routes/exercises.ts'
@@ -28,6 +30,8 @@ export interface AppDeps {
   generate: ReturnType<typeof createAi>
   // The coach's tool loop (coach/answer.ts), on the same provider and caps.
   coach: ReturnType<typeof createCoach>
+  // Asks the user pool whether a user may use AI now (ai/members.ts).
+  isAiMember: IsAiMember
   // Web Push with the server's VAPID key, or null without one (routes/notifications.ts).
   notifier: Notifier
   // Starts the job that pushes the end of a rest (notifications/rest-alarm.ts).
@@ -46,6 +50,7 @@ export function createApp({
   deleteIdentity,
   generate,
   coach,
+  isAiMember,
   notifier,
   startRestAlarm,
   startPlateauJob,
@@ -60,12 +65,13 @@ export function createApp({
   // Every other route needs a signed-in user; an unknown route without a token
   // gets 401 rather than 404, so the API's shape is not visible to strangers.
   app.use('/api/*', requireUser)
-  app.route('/api/sync', syncRoutes(db, startPlateauJob, now))
+  app.route('/api/sync', syncRoutes(db, startPlateauJob, isAiMember, now))
   app.route('/api/account', accountRoutes(db, deleteIdentity, now))
   app.route('/api/client-errors', clientErrorRoutes(db, now))
-  app.route('/api/food', foodRoutes(db, generate))
-  app.route('/api/exercises', exerciseRoutes(generate))
-  app.route('/api/coach', coachRoutes(db, coach))
+  app.route('/api/food', foodRoutes(db, generate, isAiMember))
+  app.route('/api/exercises', exerciseRoutes(generate, isAiMember))
+  app.route('/api/coach', coachRoutes(db, coach, isAiMember))
+  app.route('/api/ai-access', aiAccessRoutes(db, isAiMember, now))
   app.route('/api/notifications', notificationRoutes(db, notifier, startRestAlarm, now))
 
   return app

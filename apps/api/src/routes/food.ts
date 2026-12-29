@@ -10,6 +10,7 @@ import { type Context, Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 
 import type { createAi } from '../ai/generate.ts'
+import type { IsAiMember } from '../ai/members.ts'
 import { type AppEnv, signedInUser } from '../context.ts'
 import type { Database } from '../db/client.ts'
 import { errorBody } from '../error-body.ts'
@@ -44,9 +45,13 @@ const TEXT_ESTIMATE_BODY_BYTES_MAX = 4096
 // the model and protein and energy from the bundled food table, with the
 // user's own edits of its entries applied. The user comes
 // from the token, never from the body; the photo is not stored or logged.
-export function foodRoutes(db: Database, generate: ReturnType<typeof createAi>) {
+export function foodRoutes(
+  db: Database,
+  generate: ReturnType<typeof createAi>,
+  isAiMember: IsAiMember,
+) {
   return new Hono<AppEnv>()
-    .use(requireAi)
+    .use(requireAi(isAiMember))
     .post(
       '/estimate',
       bodyLimit({

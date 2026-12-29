@@ -257,6 +257,14 @@ data "aws_iam_policy_document" "api_delete_user" {
     actions   = ["cognito-idp:ListUsersInGroup"]
     resources = [aws_cognito_user_pool.main.arn]
   }
+
+  # Each AI request asks whether its user is in the `ai` group now, since the
+  # token's groups can be an hour old (M6-08).
+  statement {
+    sid       = "ReadGroupsOfThisPool"
+    actions   = ["cognito-idp:AdminListGroupsForUser"]
+    resources = [aws_cognito_user_pool.main.arn]
+  }
 }
 
 resource "aws_iam_role_policy" "api_delete_user" {

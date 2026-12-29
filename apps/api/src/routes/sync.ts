@@ -7,7 +7,8 @@ import {
 import { type Context, Hono, type MiddlewareHandler } from 'hono'
 import { z } from 'zod'
 
-import { type AppEnv, signedInUser } from '../context.ts'
+import type { IsAiMember } from '../ai/members.ts'
+import { type AppEnv, signedInUser, signedInUsername } from '../context.ts'
 import type { Database } from '../db/client.ts'
 import { errorBody } from '../error-body.ts'
 import type { StartPlateauJob } from '../jobs/plateau.ts'
@@ -79,6 +80,7 @@ const finishedWorkout = ({ table, row }: { table: string; row: Record<string, un
 export function syncRoutes(
   db: Database,
   startPlateauJob: StartPlateauJob,
+  isAiMember: IsAiMember,
   now: () => Date = () => new Date(),
 ) {
   return new Hono<AppEnv>()
@@ -116,12 +118,14 @@ export function syncRoutes(
       const finished = rows.some(
         (row, index) => results[index]?.status === 'applied' && finishedWorkout(row),
       )
-      if (finished && c.var.aiAllowed === true) {
-        await startPlateauJob({ job: 'plateau', userId: signedInUser(c) }).catch(
-          (error: unknown) => {
-            c.var.log.error('plateau job not started', errorFields(error))
-          },
-        )
+      if (finished) {
+        try {
+          if (await isAiMember(signedInUsername(c))) {
+            await startPlateauJob({ job: 'plateau', userId: signedInUser(c) })
+          }
+        } catch (error) {
+          c.var.log.error('plateau job not started', errorFields(error))
+        }
       }
       return c.json({ results } satisfies PushResponse)
     })

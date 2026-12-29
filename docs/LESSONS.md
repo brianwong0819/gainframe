@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-163 · 2026-12-29 · auth · AI turned on again did not work, although turning it off had
+- **What happened:** on the iPhone, bw saw the admin page's AI switch take effect at once when turned off, and not at all when turned on again a few minutes later.
+- **Root cause:** the API and the app read the group from the access token, which lasts an hour. Whether a change shows at once depends on when the token happens to be renewed, so the two directions looked different. "Within an hour" was written down as a property of the token, and nobody asked whether a switch may behave like that.
+- **Fix:** PR `m6/08-ai-access-server`: each AI request asks the user pool; the app reads its access when it opens (M6-09).
+- **Prevention:** `ai-access.int.test.ts` changes the group under one token and expects both directions at once. `requireUser` no longer reads the groups, so no route can depend on them.
+- **Status:** guarded
+
 ### L-162 · 2026-12-29 · pwa · The admin icon still opened the app after its manifest was fixed
 - **What happened:** with a manifest, name and icon of its own, the icon added from `/admin` still opened Today.
 - **Root cause:** not known inside iOS. The design left it to iOS to keep two installed apps on one origin apart, which web.dev advises against, and the M2-21 tests read the manifest, not what an icon opens.

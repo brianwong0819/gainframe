@@ -42,6 +42,7 @@ const app = createApp({
     reserve: () => Promise.reject(new Error('no coach route here')),
     answer: () => Promise.reject(new Error('no coach route here')),
   },
+  isAiMember: () => Promise.resolve(false),
   notifier: { publicKey: Buffer.alloc(65, 4).toString('base64url'), send },
   startRestAlarm: (job) => {
     started.push(job)

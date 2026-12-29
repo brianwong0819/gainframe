@@ -42,6 +42,7 @@ const app = createApp({
     reserve: () => Promise.reject(new Error('no coach in the sync spec')),
     answer: () => Promise.reject(new Error('no coach in the sync spec')),
   },
+  isAiMember: () => Promise.resolve(false),
   notifier: null,
   startRestAlarm: () => Promise.resolve(),
   startPlateauJob: () => Promise.resolve(),
