@@ -10,6 +10,14 @@ output "distribution_id" {
   value = module.site.distribution_id
 }
 
+output "admin_url" {
+  value = "https://${module.site.admin_domain_name}/admin"
+}
+
+output "admin_distribution_id" {
+  value = module.site.admin_distribution_id
+}
+
 output "api_function_url" {
   description = "Direct calls must be rejected with 403; only CloudFront may invoke it."
   value       = module.api.function_url

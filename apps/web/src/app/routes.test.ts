@@ -3,7 +3,7 @@ import { basename, dirname, sep } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { loadRouteFunction, siteRoutes } from '../../e2e/route-function.ts'
+import { loadAdminRouteFunction, loadRouteFunction, siteRoutes } from '../../e2e/route-function.ts'
 
 // Keeps infra/modules/site/routes.json in step with the pages, and checks the
 // CloudFront Function that maps clean URLs to the exported files.
@@ -57,5 +57,31 @@ describe('route function', () => {
 
   it('does not route a page that was left out of the table', () => {
     expect(loadRouteFunction([])('/dev/database')).toBe('/404.html')
+  })
+})
+
+describe('the admin page at its own address', () => {
+  const address = 'https://admin.example/admin'
+
+  it('is where the app’s address sends its visitor', () => {
+    const route = loadRouteFunction(siteRoutes.pages, address)
+    expect(route('/admin')).toBe(`302 ${address}`)
+    expect(route('/admin/')).toBe(`302 ${address}`)
+    expect(route('/')).toBe('/index.html')
+  })
+
+  it('is what every address there opens, so an icon can open nothing else', () => {
+    const route = loadAdminRouteFunction()
+    expect(route('/admin')).toBe('/admin.html')
+    for (const uri of [...siteRoutes.pages.filter((page) => page !== '/admin'), '/index.html']) {
+      expect(route(uri), uri).toBe('302 /admin')
+    }
+  })
+
+  it('has its files, but not the service worker, which holds the app’s pages', () => {
+    const route = loadAdminRouteFunction()
+    expect(route('/_next/static/chunks/app.js')).toBe('/_next/static/chunks/app.js')
+    expect(route('/pwa/admin.webmanifest')).toBe('/pwa/admin.webmanifest')
+    expect(route('/sw.js')).toBe('302 /admin')
   })
 })

@@ -84,6 +84,8 @@ runs:
           echo "SITE_URL=$(terraform output -raw site_url)"
           echo "SITE_BUCKET=$(terraform output -raw site_bucket)"
           echo "DISTRIBUTION_ID=$(terraform output -raw distribution_id)"
+          echo "ADMIN_URL=$(terraform output -raw admin_url)"
+          echo "ADMIN_DISTRIBUTION_ID=$(terraform output -raw admin_distribution_id)"
           echo "LOG_GROUP=$(terraform output -raw api_log_group)"
           echo "FUNCTION_NAME=$(terraform output -raw api_function_name)"
         } >> "${GITHUB_ENV}"
@@ -117,9 +119,11 @@ runs:
     - name: Invalidate CloudFront
       shell: bash
       run: |
-        id=$(aws cloudfront create-invalidation --distribution-id "${DISTRIBUTION_ID}" \
-          --paths "/*" --query Invalidation.Id --output text)
-        aws cloudfront wait invalidation-completed --distribution-id "${DISTRIBUTION_ID}" --id "${id}"
+        for distribution in "${DISTRIBUTION_ID}" "${ADMIN_DISTRIBUTION_ID}"; do
+          id=$(aws cloudfront create-invalidation --distribution-id "${distribution}" \
+            --paths "/*" --query Invalidation.Id --output text)
+          aws cloudfront wait invalidation-completed --distribution-id "${distribution}" --id "${id}"
+        done
     - name: Remove old hashed assets
       # Only now that no edge serves the previous HTML.
       shell: bash
@@ -178,11 +182,21 @@ runs:
           echo "::error::POST /api/coach without a token returned ${coach_status}, not 401"
           exit 1
         fi
+        # The admin page has an address of its own (ADR-0014): the app's sends
+        # its visitor there, and so does every other path on it.
+        for from in "${SITE_URL}/admin" "${ADMIN_URL%/admin}/"; do
+          landed=$(curl -sS -L -o "${RUNNER_TEMP}/admin.html" -w '%{http_code} %{url_effective}' "${from}")
+          if [ "${landed}" != "200 ${ADMIN_URL}" ] \
+            || ! grep -qF '/pwa/admin.webmanifest' "${RUNNER_TEMP}/admin.html"; then
+            echo "::error::${from} led to '${landed}', not to the admin page"
+            exit 1
+          fi
+        done
         # The admin function answers through CloudFront (ADR-0013): it alone
         # serves this health route (the API answers 401 there), and refuses
         # every other request without a token.
         for expected in "200 health" "401 accounts"; do
-          admin_status=$(curl -sS -o /dev/null -w '%{http_code}' "${SITE_URL}/api/admin/${expected#* }")
+          admin_status=$(curl -sS -o /dev/null -w '%{http_code}' "${ADMIN_URL%/admin}/api/admin/${expected#* }")
           if [ "${admin_status}" != "${expected% *}" ]; then
             echo "::error::/api/admin/${expected#* } returned ${admin_status}, not ${expected% *}"
             exit 1

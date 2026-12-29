@@ -10,7 +10,6 @@ import { readAdminAuthConfig } from '@/auth/config'
 import { describeError } from '@/diagnostics/error-log'
 import { reportError } from '@/diagnostics/report'
 import { formatTime } from '@/features/history/dates'
-import { UpdateCard } from '@/features/install/update-prompt'
 import { Button } from '@/ui/button'
 import { PageHeader } from '@/ui/page-header'
 import { WideColumns } from '@/ui/wide-columns'
@@ -284,7 +283,6 @@ export function AdminPage() {
           )
         }
       />
-      <UpdateCard />
       {view.step === 'loading' && (
         <p role="status" className="text-body text-ink-2">
           {t('loading')}

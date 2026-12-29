@@ -29,6 +29,20 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-162 · 2026-12-29 · pwa · The admin icon still opened the app after its manifest was fixed
+- **What happened:** with a manifest, name and icon of its own, the icon added from `/admin` still opened Today.
+- **Root cause:** not known inside iOS. The design left it to iOS to keep two installed apps on one origin apart, which web.dev advises against, and the M2-21 tests read the manifest, not what an icon opens.
+- **Fix:** PR `m2/23-admin-address`: the page has its own address, where every page address leads to it (ADR-0014).
+- **Prevention:** `src/app/routes.test.ts` and the deploy's smoke test check it. Rule under "React" in `docs/conventions.md`: a second installed app gets its own origin.
+- **Status:** guarded
+
+### L-161 · 2026-12-29 · pwa · A new admin page was served from the old release
+- **What happened:** after M2-21 was live, bw had to close every Safari tab and open `/admin` again to be sure of getting it.
+- **Root cause:** the service worker precached the page with the rest of the export, and a new release waits until every window of the old one is closed. That suits the app; a page used online only, and just after a release, gains nothing from it. The M2-21 tests block service workers, so none of them met a phone that already held the app.
+- **Fix:** PR `m2/22-admin-always-current`: the precache leaves the admin page out.
+- **Prevention:** `e2e/admin-current.spec.ts`. A change that must reach the owner's phone is checked with the previous release's worker in control.
+- **Status:** guarded
+
 ### L-160 · 2026-12-29 · pwa · The icon of the admin page opened the app
 - **What happened:** bw added `/admin` to the iPhone's home screen, and the icon opened an empty Today page under the app's own name and icon.
 - **Root cause:** every page inherits the root layout's manifest, whose `start_url` is `/`. The page was built as one more page of the app, and nobody asked how the owner would open it each day.

@@ -26,7 +26,7 @@ export const app: Installed = {
 export const admin: Installed = {
   start: '/admin',
   name: 'Gainframe Admin',
-  // iOS cuts a longer one off under the icon.
+  // For launchers with less room; iOS shows `name` under the icon.
   shortName: 'GF Admin',
   iconPrefix: 'admin-',
 }
@@ -48,7 +48,8 @@ export function webManifest(
     name,
     short_name: shortName,
     start_url: start,
-    scope: start,
+    // Each has the whole of its address (ADR-0014).
+    scope: '/',
     display: 'standalone',
     orientation: 'portrait',
     background_color: light.bg,
