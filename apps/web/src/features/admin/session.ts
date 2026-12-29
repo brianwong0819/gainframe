@@ -43,39 +43,42 @@ const readSession = () => readStored(localStorage, SESSION_KEY, sessionSchema)
 export const hasSession = (): boolean => readSession() !== null
 
 /**
- * An access token to call the API with, renewed when it is about to expire, or
- * null when the session has ended. Throws when it cannot be renewed right now.
+ * An access token to call the API with, or null when the session has ended.
+ * Renewed when it is about to expire, or when the API refused it (`refused`),
+ * as it does when this device's clock is behind. Throws when it cannot be
+ * renewed right now.
  */
 export async function accessToken(
   config: AuthConfig | null,
-  now = new Date(),
+  { refused, now = new Date() }: { refused?: string; now?: Date } = {},
 ): Promise<string | null> {
   const session = readSession()
   if (session === null) return null
-  if (!needsRefresh(session, now)) return session.accessToken
-  if (config === null) return null
+  if (session.accessToken !== refused && !needsRefresh(session, now)) return session.accessToken
+  // Another tab may have signed out, or in again, while the answer was on its way.
+  const isCurrent = () => readSession()?.refreshToken === session.refreshToken
   try {
-    const renewed = await refreshSession(config, session, now)
-    // Signed out meanwhile: the answer must not bring the session back.
-    if (readSession()?.refreshToken !== session.refreshToken) return null
+    if (config === null) throw new SessionExpiredError()
+    const renewed = await refreshSession(
+      config,
+      session,
+      now,
+      AbortSignal.timeout(TOKEN_TIMEOUT_MS),
+    )
+    if (!isCurrent()) return null
     localStorage.setItem(SESSION_KEY, JSON.stringify(renewed))
     return renewed.accessToken
   } catch (error) {
     if (!(error instanceof SessionExpiredError)) throw error
-    endSession()
+    if (isCurrent()) localStorage.removeItem(SESSION_KEY)
     return null
   }
-}
-
-/** Forgets the session on this device. */
-export function endSession(): void {
-  localStorage.removeItem(SESSION_KEY)
 }
 
 /** Signs out: off this device at once, then at Cognito, so that no copy can be renewed. */
 export async function signOut(config: AuthConfig | null): Promise<void> {
   const session = readSession()
-  endSession()
+  localStorage.removeItem(SESSION_KEY)
   if (config !== null && session !== null) await revokeRefreshToken(config, session.refreshToken)
 }
 

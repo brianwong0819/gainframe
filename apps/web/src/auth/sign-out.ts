@@ -11,6 +11,8 @@ export async function revokeRefreshToken(config: AuthConfig, refreshToken: strin
   try {
     await fetch(new URL('/oauth2/revoke', config.origin), {
       method: 'POST',
+      // Sent even if the page is closed right after the tap.
+      keepalive: true,
       headers: { 'content-type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({ token: refreshToken, client_id: config.clientId }),
     })

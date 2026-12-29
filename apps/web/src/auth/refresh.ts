@@ -44,10 +44,12 @@ export async function refreshSession<Session extends RenewableSession>(
   config: AuthConfig,
   session: Session,
   now: Date = new Date(),
+  signal: AbortSignal | null = null,
 ): Promise<Session> {
   const response = await overNetwork(
     fetch(new URL('/oauth2/token', config.origin), {
       method: 'POST',
+      signal,
       headers: { 'content-type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
         grant_type: 'refresh_token',

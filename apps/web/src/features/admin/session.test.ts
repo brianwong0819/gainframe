@@ -92,34 +92,59 @@ describe('admin session', () => {
     await signIn()
     for (const key of store.keys()) if (key.startsWith('sessionStorage.')) store.delete(key)
     expect(hasSession()).toBe(true)
-    await expect(accessToken(config, later(58 * MINUTE))).resolves.toBe('access-1')
+    await expect(accessToken(config, { now: later(58 * MINUTE) })).resolves.toBe('access-1')
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
   it('renews the access token once its hour is over, and keeps the new one', async () => {
     await signIn()
     fetchMock.mockResolvedValueOnce(Response.json({ access_token: 'access-2', expires_in: 3600 }))
-    await expect(accessToken(config, later(600 * MINUTE))).resolves.toBe('access-2')
+    await expect(accessToken(config, { now: later(600 * MINUTE) })).resolves.toBe('access-2')
     expect(sentBody()).toEqual({
       grant_type: 'refresh_token',
       client_id: 'admin-client',
       refresh_token: 'refresh-1',
     })
-    await expect(accessToken(config, later(601 * MINUTE))).resolves.toBe('access-2')
+    await expect(accessToken(config, { now: later(601 * MINUTE) })).resolves.toBe('access-2')
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
   it('ends when Cognito no longer renews it', async () => {
     await signIn()
     fetchMock.mockResolvedValueOnce(Response.json({ error: 'invalid_grant' }, { status: 400 }))
-    await expect(accessToken(config, later(600 * MINUTE))).resolves.toBeNull()
+    await expect(accessToken(config, { now: later(600 * MINUTE) })).resolves.toBeNull()
     expect(hasSession()).toBe(false)
+  })
+
+  it('renews a token the API refused, whatever this device’s clock says', async () => {
+    await signIn()
+    fetchMock.mockResolvedValueOnce(Response.json({ access_token: 'access-2', expires_in: 3600 }))
+    await expect(accessToken(config, { refused: 'access-1', now: NOW })).resolves.toBe('access-2')
+    await expect(accessToken(config, { refused: 'access-1', now: NOW })).resolves.toBe('access-2')
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('that was replaced by a new sign-in does not take it along when it ends', async () => {
+    await signIn()
+    let answer: (response: Response) => void = () => undefined
+    fetchMock.mockReturnValueOnce(
+      new Promise((resolve) => {
+        answer = resolve
+      }),
+    )
+    const renewal = accessToken(config, { now: later(600 * MINUTE) })
+    const params = await redirectBack()
+    fetchMock.mockResolvedValueOnce(Response.json({ ...tokens, refresh_token: 'refresh-2' }))
+    await finishAdminSignIn(config, params, later(600 * MINUTE))
+    answer(Response.json({ error: 'invalid_grant' }, { status: 400 }))
+    await expect(renewal).resolves.toBeNull()
+    expect(hasSession()).toBe(true)
   })
 
   it('survives a renewal that the network lost', async () => {
     await signIn()
     fetchMock.mockRejectedValueOnce(new TypeError('Load failed'))
-    await expect(accessToken(config, later(600 * MINUTE))).rejects.toThrow('Load failed')
+    await expect(accessToken(config, { now: later(600 * MINUTE) })).rejects.toThrow('Load failed')
     expect(hasSession()).toBe(true)
   })
 
@@ -142,7 +167,7 @@ describe('admin session', () => {
         answer = resolve
       }),
     )
-    const renewal = accessToken(config, later(600 * MINUTE))
+    const renewal = accessToken(config, { now: later(600 * MINUTE) })
     fetchMock.mockResolvedValueOnce(new Response(null))
     await signOut(config)
     answer(Response.json({ access_token: 'access-2', expires_in: 3600 }))
