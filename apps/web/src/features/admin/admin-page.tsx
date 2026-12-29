@@ -17,7 +17,7 @@ import { WideColumns } from '@/ui/wide-columns'
 import { AccountList } from './account-list'
 import { AccountSheet } from './account-sheet'
 import { AdminSignedOutError, changeAccount, readOverview } from './api'
-import { endSession, finishAdminSignIn, readToken, startAdminSignIn } from './session'
+import { finishAdminSignIn, hasSession, signOut, startAdminSignIn } from './session'
 import { TrafficCard } from './traffic-card'
 import { UsageTiles } from './usage-tiles'
 
@@ -82,7 +82,7 @@ async function arrive(): Promise<View> {
       return signInFailed(error)
     }
   }
-  return readToken() === null ? { step: 'signedOut', why: 'fresh' } : load()
+  return hasSession() ? load() : { step: 'signedOut', why: 'fresh' }
 }
 
 function Reason({ text }: { text: string | null | undefined }) {
@@ -274,7 +274,7 @@ export function AdminPage() {
               kind="quiet"
               size="small"
               onClick={() => {
-                endSession()
+                void signOut(config)
                 setView({ step: 'signedOut', why: 'left' })
               }}
             >
