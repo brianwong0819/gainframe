@@ -3,8 +3,8 @@
 The handover note between sessions: where the project is now, what waits on bw, and what was noticed but not done. It is not a changelog. What each task built is in its PR and its ROADMAP entry; where code lives is in `docs/architecture.md`. Keep this file under 100 lines: replace the "Now" section at the end of each task instead of appending to it.
 
 - **Milestone:** every milestone up to M7 is built; M9 is built, M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
-- **Current task:** M6-09, asking for AI access (M6-08 built its server). The admin page (M2-17 to M2-24) is built, and bw signs in to it on the iPhone (`https://gainframe.pages.dev/admin`). The reviews of 2026-12-28 (below) are done, and so are M6-07 and M5-10, the start of version 2. bw's own checks ([checks.md](checks.md)) can be done at any time.
-- **Last updated:** 2026-12-29 (M2-24)
+- **Current task:** asking for AI access (M6-08, M6-09) is built. The admin page (M2-17 to M2-24) is built, and bw signs in to it on the iPhone (`https://gainframe.pages.dev/admin`). The reviews of 2026-12-28 (below) are done, and so are M6-07 and M5-10, the start of version 2. bw's own checks ([checks.md](checks.md)) can be done at any time.
+- **Last updated:** 2026-12-29 (M6-09)
 
 ## Now
 
@@ -25,6 +25,7 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 
 ## Follow-ups (noticed, not in scope yet)
 
+- A request for AI (M6-09) is seen only when bw opens the admin page. If requests wait too long, tell bw by email or push.
 - The admin page reads its figures once, when it opens. iOS can bring back a page left open since yesterday, whose line still says "updated today". Read again when the page returns to the foreground with old figures.
 - The app's distribution still forwards `/api/admin/*`, which only the admin page's own address needs since M2-23. Removing it deletes two permissions, so the prod deploy asks for approval: do it with the next change that needs one, together with the app's `/admin` among the admin client's callback URLs (ADR-0014).
 - Asked why 125 g of 130 g counts as met, the coach once added that the day does not count towards "days on target" (M6-07's eval). `onTargetDays` also needs the energy target, which the food tool's description does not say. Say it there with the next change that runs `pnpm eval:coach`.

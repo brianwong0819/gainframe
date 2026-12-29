@@ -557,38 +557,7 @@ test('with a body fat reading the calculator can estimate from lean mass', async
   await expect(sheet.getByText(/体脂 12%/)).toBeVisible()
 })
 
-// The AI features are offered only to members of the AI group ("Who can use
-// AI" in docs/ai.md). For everyone else the Food tab and the manual screen leave
-// their AI entries out, without a word about access: the coach row on Today is
-// the one place that offers it (M7-21).
-async function expectNoAiOffer(page: Page) {
-  const manual = page.getByRole('link', { name: '手动添加' })
-  await expect(manual).toBeVisible()
-  await expect(page.getByLabel('拍照')).toHaveCount(0)
-  await expect(page.getByText(/管理员/)).toHaveCount(0)
-  // The manual entry takes the space of both buttons.
-  const [button, row] = await Promise.all([
-    manual.boundingBox(),
-    manual.locator('..').boundingBox(),
-  ])
-  expect(button?.width).toBeCloseTo(row?.width ?? 0, 0)
-
-  await manual.click()
-  await expect(page.getByRole('searchbox')).toBeVisible()
-  await expect(page.getByRole('button', { name: /写一句话来记/ })).toHaveCount(0)
-  await expect(page.getByText(/管理员/)).toHaveCount(0)
-}
-
-test('without AI access the Food tab offers only the manual entry', async ({ page }) => {
-  await page.goto('/food')
-  await expectNoAiOffer(page)
-
-  await page.goto('/food')
-  await signInAs(page, [])
-  await expectNoAiOffer(page)
-})
-
-test('the sample keeps its AI answers but offers no AI entry on the Food tab', async ({ page }) => {
+test('the sample keeps its AI answers, and AI itself has to be asked for', async ({ page }) => {
   await trackReads(page)
   await page.goto('/')
   await page.getByRole('button', { name: '看示例数据' }).click()
@@ -599,7 +568,8 @@ test('the sample keeps its AI answers but offers no AI entry on the Food tab', a
   await expect(page.getByRole('article').first().getByText('AI', { exact: true })).toBeVisible()
 
   await page.goto('/food')
-  await expectNoAiOffer(page)
+  await page.getByRole('button', { name: 'AI 拍照 需申请' }).click()
+  await expect(page.getByRole('dialog').getByRole('link', { name: '登录' })).toBeVisible()
 })
 
 test('with AI access the Food tab offers the photo and the sentence', async ({ page }) => {

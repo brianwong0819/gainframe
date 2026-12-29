@@ -110,7 +110,7 @@ test('an account gets AI, more space and a pause', async ({ page }) => {
 
   await sheet.getByRole('switch', { name: '可以用 AI' }).click()
   await expect(sheet.getByRole('switch')).toBeChecked()
-  await expect(sheet).toContainText('已打开，对方一小时内可以用')
+  await expect(sheet).toContainText('已打开，对方重新打开 App 就能用')
   await expect.poll(() => sent).toEqual([{ aiAllowed: true }])
 
   await sheet.getByRole('button', { name: '100 MB' }).click()
@@ -126,6 +126,35 @@ test('an account gets AI, more space and a pause', async ({ page }) => {
 
   await sheet.getByRole('button', { name: '关闭' }).click()
   await expect(page.getByRole('button', { name: /^lin@/ })).toContainText('备份已暂停')
+})
+
+// ROADMAP M6-09: requests stand first, and an answer takes them off the page.
+test('a request for AI is approved or declined', async ({ page }) => {
+  const sent = await takeChanges(page, () => 204)
+  const asked = { aiRequestedAt: '2026-12-28T03:00:00.000Z' }
+  await openSignedIn(page, {
+    ...overview(),
+    accounts: [account(1, 'wei@example.com', asked), account(2, 'lin@example.com', asked)],
+  })
+  await page
+    .getByRole('region', { name: '申请使用 AI · 2 人' })
+    .getByRole('button', { name: /^wei@/ })
+    .click()
+  const wei = page.getByRole('dialog', { name: 'wei@example.com' })
+  await expect(wei).toContainText('12月28日申请使用 AI')
+  await wei.getByRole('button', { name: '批准' }).click()
+  await expect(wei.getByRole('switch', { name: '可以用 AI' })).toBeChecked()
+  await expect(wei).toContainText('已打开，对方重新打开 App 就能用')
+  await expect.poll(() => sent).toEqual([{ aiAllowed: true }])
+  await wei.getByRole('button', { name: '关闭' }).click()
+
+  const requests = page.getByRole('region', { name: '申请使用 AI · 1 人' })
+  await requests.getByRole('button', { name: /^lin@/ }).click()
+  const lin = page.getByRole('dialog', { name: 'lin@example.com' })
+  await lin.getByRole('button', { name: '拒绝' }).click()
+  await expect(lin.getByRole('switch', { name: '可以用 AI' })).not.toBeChecked()
+  await expect.poll(() => sent.at(-1)).toEqual({ aiRequest: 'declined' })
+  await expect(requests).toHaveCount(0)
 })
 
 // An email is one unbroken word: it wraps instead of pushing the button out.

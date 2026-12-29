@@ -4,7 +4,7 @@ import type { MuscleGroup } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
-import { useAiAccess } from '@/features/food/ai-access'
+import { useAiAccess } from '@/features/ai-access/use-ai-access'
 import { type EstimateProblem, problemOf } from '@/features/food/estimate-error'
 import { Button } from '@/ui/button'
 
@@ -107,7 +107,7 @@ export function NoExerciseFound({
         <Button kind="second" size="small" onClick={createPlain}>
           {tExercises('createNamed', { query })}
         </Button>
-        {access === 'allowed' && state.kind !== 'unknown' && (
+        {access?.state === 'allowed' && state.kind !== 'unknown' && (
           <Button
             kind="second"
             size="small"

@@ -10,7 +10,8 @@ import type { CoachTurn } from '@/db/schema'
 import { useLiveQuery } from '@/db/use-live-query'
 import { reportError } from '@/diagnostics/report'
 import { useOnline } from '@/features/account/use-online'
-import { AiLockedNote, useAiAccess } from '@/features/food/ai-access'
+import { AiRequest } from '@/features/ai-access/ai-request'
+import { useAiAccess } from '@/features/ai-access/use-ai-access'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { api } from '@/sync/backup'
 import { ConfirmButton } from '@/ui/confirm-button'
@@ -44,8 +45,8 @@ const deps = {
  * above the keyboard. Rendered in a `.viewport-screen`: the back link and
  * header stay at the top while the conversation scrolls on its own (L-067).
  * One question at a time; the field stays closed while an answer streams,
- * offline, and for an account outside the AI group, which reads here what AI
- * does in the app and how to get it (M7-21).
+ * and offline. Without AI access what AI does and the request for it stand in the
+ * field's place (M6-09); earlier answers can still be read.
  */
 export function CoachScreen({ back }: { back: { href: string; label: string } }) {
   const t = useTranslations('coach')
@@ -98,7 +99,7 @@ export function CoachScreen({ back }: { back: { href: string; label: string } })
 
   const answering = turns?.some(({ status }) => status === 'answering') ?? true
   const canClear = count > 0 && !answering
-  const allowed = access === 'allowed'
+  const allowed = access?.state === 'allowed'
   const canAsk = allowed && online && !answering
 
   const ask = (question: string) => {
@@ -179,62 +180,64 @@ export function CoachScreen({ back }: { back: { href: string; label: string } })
         </div>
       </div>
       <div className="viewport-screen-dock flex shrink-0 flex-col gap-8">
-        <form
-          className="flex items-end gap-8"
-          onSubmit={(event) => {
-            event.preventDefault()
-            ask(text.trim())
-          }}
-        >
-          <label htmlFor={fieldId} className="sr-only">
-            {t('label')}
-          </label>
-          <textarea
-            id={fieldId}
-            value={text}
-            rows={1}
-            maxLength={COACH_QUESTION_CHARS_MAX}
-            enterKeyHint="send"
-            disabled={!allowed || !online}
-            aria-describedby="coach-locked"
-            placeholder={online ? t('placeholder') : t('offline')}
-            onChange={(event) => {
-              setText(event.target.value)
+        {access === undefined || access.state === 'allowed' ? (
+          <form
+            className="flex items-end gap-8"
+            onSubmit={(event) => {
+              event.preventDefault()
+              ask(text.trim())
             }}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
-                event.preventDefault()
-                ask(text.trim())
-              }
-            }}
-            className="min-w-0 flex-1 resize-none rounded-ctl bg-surface px-16 py-12 text-input text-ink placeholder:text-ink-3 disabled:bg-sunk"
-          />
-          <Pressable
-            type="submit"
-            aria-label={t('send')}
-            disabled={!canAsk || text.trim() === ''}
-            className="group -mr-4 shrink-0 p-4"
           >
-            <span className="flex size-40 items-center justify-center rounded-full bg-accent text-accent-ink group-disabled:bg-sunk group-disabled:text-ink-3">
-              <svg
-                aria-hidden
-                viewBox="0 0 24 24"
-                className="size-20"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M12 19V5M6 11l6-6 6 6" />
-              </svg>
-            </span>
-          </Pressable>
-        </form>
-        {access !== undefined && !allowed && (
-          <p className="text-label text-ink-2">{t('whatAiDoes')}</p>
+            <label htmlFor={fieldId} className="sr-only">
+              {t('label')}
+            </label>
+            <textarea
+              id={fieldId}
+              value={text}
+              rows={1}
+              maxLength={COACH_QUESTION_CHARS_MAX}
+              enterKeyHint="send"
+              disabled={!allowed || !online}
+              placeholder={online ? t('placeholder') : t('offline')}
+              onChange={(event) => {
+                setText(event.target.value)
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+                  event.preventDefault()
+                  ask(text.trim())
+                }
+              }}
+              className="min-w-0 flex-1 resize-none rounded-ctl bg-surface px-16 py-12 text-input text-ink placeholder:text-ink-3 disabled:bg-sunk"
+            />
+            <Pressable
+              type="submit"
+              aria-label={t('send')}
+              disabled={!canAsk || text.trim() === ''}
+              className="group -mr-4 shrink-0 p-4"
+            >
+              <span className="flex size-40 items-center justify-center rounded-full bg-accent text-accent-ink group-disabled:bg-sunk group-disabled:text-ink-3">
+                <svg
+                  aria-hidden
+                  viewBox="0 0 24 24"
+                  className="size-20"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M12 19V5M6 11l6-6 6 6" />
+                </svg>
+              </span>
+            </Pressable>
+          </form>
+        ) : (
+          <>
+            <p className="text-label text-ink-2">{t('whatAiDoes')}</p>
+            <AiRequest access={access} />
+          </>
         )}
-        <AiLockedNote access={access} id="coach-locked" />
       </div>
     </>
   )

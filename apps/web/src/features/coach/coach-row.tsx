@@ -2,17 +2,18 @@
 
 import { useTranslations } from 'next-intl'
 
-import { AiLockedNote, useAiAccess } from '@/features/food/ai-access'
+import { useAiAccess } from '@/features/ai-access/use-ai-access'
 import { cardRowClass, CardRowContent } from '@/ui/card-row'
 import { PressableLink } from '@/ui/pressable'
 
-// The row on Today that opens the coach. For an account outside the AI group
-// it is the one AI entry point left (M7-21): greyed, with the line that says
-// how to get AI in place of the hint. Its page says what AI does here.
+// The row on Today that opens the coach. Without AI access it is
+// greyed, and in place of the hint one line says where the user stands; its page
+// takes the request (M6-09).
 export function CoachRow() {
   const t = useTranslations('coach')
+  const tAccess = useTranslations('aiAccess.row')
   const access = useAiAccess()
-  const allowed = access === 'allowed'
+  const allowed = access?.state === 'allowed'
   return (
     <PressableLink href="/coach" className={cardRowClass}>
       <CardRowContent
@@ -22,10 +23,12 @@ export function CoachRow() {
           </span>
         }
       >
-        {allowed ? (
-          <span className="text-label text-ink-2">{t('rowHint')}</span>
-        ) : (
-          <AiLockedNote access={access} id="coach-row-locked" />
+        {access !== undefined && (
+          <span
+            className={`text-label ${access.state === 'allowed' ? 'text-ink-2' : 'text-ink-3'}`}
+          >
+            {access.state === 'allowed' ? t('rowHint') : tAccess(access.state)}
+          </span>
         )}
       </CardRowContent>
     </PressableLink>
