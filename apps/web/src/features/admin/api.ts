@@ -10,8 +10,9 @@ import {
 
 import { ApiRequestError, sha256Hex } from '@/api/client'
 import { overNetwork } from '@/api/connection-error'
+import { readAdminAuthConfig } from '@/auth/config'
 
-import { endSession, readToken } from './session'
+import { accessToken, endSession } from './session'
 
 const TIMEOUT_MS = 20 * 1000
 
@@ -24,7 +25,7 @@ export class AdminSignedOutError extends Error {
 }
 
 async function send(path: string, change?: AdminChange): Promise<Response> {
-  const token = readToken()
+  const token = await accessToken(readAdminAuthConfig())
   if (token === null) throw new AdminSignedOutError()
   const headers = new Headers({ [TOKEN_HEADER]: tokenHeaderValue(token) })
   const body = change === undefined ? null : JSON.stringify(change)

@@ -73,15 +73,16 @@ resource "aws_cognito_user_pool_client" "admin" {
   callback_urls                        = var.callback_urls
   explicit_auth_flows                  = ["ALLOW_REFRESH_TOKEN_AUTH"]
 
-  # The page keeps the access token for its hour and drops the refresh token,
-  # so the owner signs in again after that.
+  # The page renews its access token with the refresh token, so the owner signs
+  # in again once it ends, counted from the sign-in. The sign-in card names the
+  # days (`admin.signIn.ends`).
   access_token_validity  = 60
   id_token_validity      = 60
-  refresh_token_validity = 120
+  refresh_token_validity = 7
   token_validity_units {
     access_token  = "minutes"
     id_token      = "minutes"
-    refresh_token = "minutes"
+    refresh_token = "days"
   }
 
   prevent_user_existence_errors = "ENABLED"

@@ -1,7 +1,7 @@
 # ADR-0013: Give the admin page a user pool and a function of its own
 
 - Status: accepted
-- Date: 2026-12-29
+- Date: 2026-12-29, amended 2026-12-29
 
 ## Context
 
@@ -25,6 +25,8 @@ Option 3. `infra/modules/admin` holds the pool, its client, the function and its
 
 - **The account.** The pool has no sign-up: the owner creates the one account with the AWS CLI ("Admin account" in [infra.md](../infra.md)). Password and a code from an authenticator app at every sign-in, no reset by email, no Google.
 - **The session.** An access token of one hour, kept for the browser tab only; the refresh token is dropped.
+
+  _Amended 2026-12-29 (M2-24):_ bw had to sign in with password and code at every opening of the installed page, since iOS ends the tab with it. The page now keeps the refresh token on the device and renews the access token with it for 7 days from the sign-in. Signing out deletes both and revokes the refresh token; an access token copied before that still works for the rest of its hour, because the function checks signatures and does not ask Cognito. What makes this acceptable: the page has an origin of its own (ADR-0014) with no third-party script, a Content-Security-Policy that names its own scripts, and Cognito's sign-in still asks for password and code.
 - **The function.** It accepts only tokens signed by the admin pool for its own client; a token of the app's pool is refused whatever it claims. Everything but `/api/admin/health` needs one. The API function does not serve these routes.
 - **The permissions.** The role may read and change what the page shows and nothing else; each task that adds a route adds the permission it needs.
 

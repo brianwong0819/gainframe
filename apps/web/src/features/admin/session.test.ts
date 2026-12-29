@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { endSession, finishAdminSignIn, readToken, startAdminSignIn } from './session'
+import { accessToken, finishAdminSignIn, hasSession, signOut, startAdminSignIn } from './session'
 
 const config = { origin: 'https://admin.auth.example.com', clientId: 'admin-client' }
-const NOW = Date.UTC(2026, 11, 28)
+const NOW = new Date('2026-12-28T00:00:00.000Z')
+const later = (ms: number) => new Date(NOW.getTime() + ms)
+const MINUTE = 60_000
 
 let assigned: URL
 const store = new Map<string, string>()
@@ -12,11 +14,13 @@ const fetchMock = vi.fn<typeof fetch>()
 beforeEach(() => {
   store.clear()
   fetchMock.mockReset()
-  vi.stubGlobal('sessionStorage', {
-    getItem: (key: string) => store.get(key) ?? null,
-    setItem: (key: string, value: string) => store.set(key, value),
-    removeItem: (key: string) => store.delete(key),
-  })
+  for (const name of ['sessionStorage', 'localStorage']) {
+    vi.stubGlobal(name, {
+      getItem: (key: string) => store.get(`${name}.${key}`) ?? null,
+      setItem: (key: string, value: string) => store.set(`${name}.${key}`, value),
+      removeItem: (key: string) => store.delete(`${name}.${key}`),
+    })
+  }
   vi.stubGlobal('window', {
     location: {
       origin: 'https://app.example.com',
@@ -51,16 +55,6 @@ describe('admin sign-in', () => {
     })
   })
 
-  it('keeps the access token for its hour and never the refresh token', async () => {
-    fetchMock.mockResolvedValue(Response.json(tokens))
-    await finishAdminSignIn(config, await redirectBack(), NOW)
-    expect(readToken(NOW + 3_599_000)).toBe('access-1')
-    expect(readToken(NOW + 3_600_000)).toBeNull()
-    expect([...store.values()].join()).not.toContain('refresh-1')
-    endSession()
-    expect(readToken(NOW)).toBeNull()
-  })
-
   it('refuses a redirect it did not start, and one used before', async () => {
     fetchMock.mockResolvedValue(Response.json(tokens))
     const params = await redirectBack()
@@ -74,11 +68,85 @@ describe('admin sign-in', () => {
   it('stores nothing when the token endpoint refuses', async () => {
     fetchMock.mockResolvedValue(new Response(null, { status: 400 }))
     await expect(finishAdminSignIn(config, await redirectBack(), NOW)).rejects.toThrow('400')
-    expect(readToken(NOW)).toBeNull()
+    expect(hasSession()).toBe(false)
   })
 
   it('reads damaged storage as signed out', () => {
-    store.set('gainframe.admin.session', '{')
-    expect(readToken(NOW)).toBeNull()
+    store.set('localStorage.gainframe.admin.session', '{')
+    expect(hasSession()).toBe(false)
+  })
+})
+
+describe('admin session', () => {
+  async function signIn() {
+    fetchMock.mockResolvedValueOnce(Response.json(tokens))
+    await finishAdminSignIn(config, await redirectBack(), NOW)
+    fetchMock.mockClear()
+  }
+  const sentBody = () => {
+    const body = fetchMock.mock.calls[0]?.[1]?.body
+    return body instanceof URLSearchParams ? Object.fromEntries(body) : null
+  }
+
+  it('outlives the tab, and uses the access token while it lasts', async () => {
+    await signIn()
+    for (const key of store.keys()) if (key.startsWith('sessionStorage.')) store.delete(key)
+    expect(hasSession()).toBe(true)
+    await expect(accessToken(config, later(58 * MINUTE))).resolves.toBe('access-1')
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('renews the access token once its hour is over, and keeps the new one', async () => {
+    await signIn()
+    fetchMock.mockResolvedValueOnce(Response.json({ access_token: 'access-2', expires_in: 3600 }))
+    await expect(accessToken(config, later(600 * MINUTE))).resolves.toBe('access-2')
+    expect(sentBody()).toEqual({
+      grant_type: 'refresh_token',
+      client_id: 'admin-client',
+      refresh_token: 'refresh-1',
+    })
+    await expect(accessToken(config, later(601 * MINUTE))).resolves.toBe('access-2')
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('ends when Cognito no longer renews it', async () => {
+    await signIn()
+    fetchMock.mockResolvedValueOnce(Response.json({ error: 'invalid_grant' }, { status: 400 }))
+    await expect(accessToken(config, later(600 * MINUTE))).resolves.toBeNull()
+    expect(hasSession()).toBe(false)
+  })
+
+  it('survives a renewal that the network lost', async () => {
+    await signIn()
+    fetchMock.mockRejectedValueOnce(new TypeError('Load failed'))
+    await expect(accessToken(config, later(600 * MINUTE))).rejects.toThrow('Load failed')
+    expect(hasSession()).toBe(true)
+  })
+
+  it('is deleted and revoked at sign-out', async () => {
+    await signIn()
+    fetchMock.mockResolvedValueOnce(new Response(null))
+    const done = signOut(config)
+    expect(hasSession()).toBe(false)
+    await done
+    expect(fetchMock.mock.calls[0]?.[0]).toEqual(new URL('/oauth2/revoke', config.origin))
+    expect(sentBody()).toEqual({ token: 'refresh-1', client_id: 'admin-client' })
+    expect([...store.values()].join()).not.toMatch(/access-1|refresh-1/)
+  })
+
+  it('is not brought back by a renewal that was under way at sign-out', async () => {
+    await signIn()
+    let answer: (response: Response) => void = () => undefined
+    fetchMock.mockReturnValueOnce(
+      new Promise((resolve) => {
+        answer = resolve
+      }),
+    )
+    const renewal = accessToken(config, later(600 * MINUTE))
+    fetchMock.mockResolvedValueOnce(new Response(null))
+    await signOut(config)
+    answer(Response.json({ access_token: 'access-2', expires_in: 3600 }))
+    await expect(renewal).resolves.toBeNull()
+    expect(hasSession()).toBe(false)
   })
 })

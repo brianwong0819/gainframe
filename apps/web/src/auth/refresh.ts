@@ -30,18 +30,21 @@ export class SessionExpiredError extends Error {
   }
 }
 
-export function needsRefresh(session: AuthSession, now: Date): boolean {
+// What a renewal needs of a session: the app's own has more, the admin page's no more.
+type RenewableSession = Pick<AuthSession, 'accessToken' | 'accessExpiresAt' | 'refreshToken'>
+
+export function needsRefresh(session: RenewableSession, now: Date): boolean {
   return Date.parse(session.accessExpiresAt) - now.getTime() <= REFRESH_LEAD_MS
 }
 
 // Returns the session with a new access token. Throws SessionExpiredError when
 // Cognito refuses the refresh token, and any other error (offline, a server
 // error) when the refresh can be tried again later.
-export async function refreshSession(
+export async function refreshSession<Session extends RenewableSession>(
   config: AuthConfig,
-  session: AuthSession,
+  session: Session,
   now: Date = new Date(),
-): Promise<AuthSession> {
+): Promise<Session> {
   const response = await overNetwork(
     fetch(new URL('/oauth2/token', config.origin), {
       method: 'POST',
