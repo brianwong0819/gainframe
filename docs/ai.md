@@ -27,9 +27,10 @@ Most of what makes the app smart is arithmetic on the user's own data, and that 
 
 AI calls cost money per call, so the AI features are open only to members of the Cognito group `ai` (bw, 2026-11-24). Everyone else, signed in or not, keeps every other feature.
 
-- The API reads the groups from the verified access token (`cognito:groups`, `AI_GROUP` in `packages/shared/src/ai-access.ts`) and answers 403 `ai_not_enabled` before any model call or cap count (`apps/api/src/routes/food.ts`). Later AI routes (coach, weekly report) use the same check.
+- Every AI route asks the user pool whether its caller is in the group at that moment (`AdminListGroupsForUser`, `requireAi` in `apps/api/src/routes/ai-responses.ts`) and answers 403 `ai_not_enabled` before any model call or cap count. The groups in the access token are not used: they can be an hour old, so a removal or an addition would take that long (M6-08). Only AI requests, `/api/ai-access` and a push that finishes a workout make this call, which is free; when it fails, the request fails, and nobody gets AI by it.
+- A user without access can ask for it: `POST /api/ai-access` (M6-08) writes `sync_state.ai_requested_at`, so an account has at most one open request. It grants nothing and calls no model. The owner turns AI on or declines on the admin page; after a refusal the user can ask again in 30 days (`adminConfig.aiAskAgainDays`). `GET` on the same path says where the user stands.
 - The web app reads the same claim from the stored token (`src/auth/groups.ts`) only to choose what to show. Without access the AI entry points are left out, except the coach's row on Today, which says how to get access (signed out: sign in, then ask the administrator; signed in: ask the administrator) and whose page says what AI does here (M7-21). A new AI feature adds no second offer: its entry shows only for `useAiAccess() === 'allowed'`. A 403 that still arrives, for example after a removal, shows its own problem state.
-- The group is created by Terraform (`infra/modules/auth`); bw adds a member in the Cognito console (User pool, Groups, `ai`, Add user). A new member's access token carries the group from its next refresh, within an hour, or at once after signing out and in.
+- The group is created by Terraform (`infra/modules/auth`); the owner changes its members on the admin page, or in the Cognito console (User pool, Groups, `ai`).
 - The per-user daily caps stay in place for members.
 
 ## Models and cost

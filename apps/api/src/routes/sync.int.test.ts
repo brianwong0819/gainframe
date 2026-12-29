@@ -34,7 +34,7 @@ const NOW = new Date('2026-11-22T12:00:00.000Z')
 const requireUser: MiddlewareHandler<AppEnv> = async (c, next) => {
   const userId = c.req.header(TOKEN_HEADER)?.replace('Bearer ', '') ?? ''
   c.set('userId', userId)
-  c.set('aiAllowed', userId.startsWith('ai-'))
+  c.set('username', userId)
   return next()
 }
 const plateauJobs: PlateauJob[] = []
@@ -48,6 +48,7 @@ const app = createApp({
     reserve: () => Promise.reject(new Error('no coach route here')),
     answer: () => Promise.reject(new Error('no coach route here')),
   },
+  isAiMember: (username) => Promise.resolve(username.startsWith('ai-')),
   notifier: null,
   startRestAlarm: () => Promise.resolve(),
   startPlateauJob: (job) => {

@@ -77,7 +77,7 @@ Dependency direction: `web` → `shared`, `api` → `shared`. `shared` depends o
 
 ## Data model
 
-All synced tables: `id uuid` (client-generated UUIDv7), `user_id`, `created_at`, `updated_at`, `deleted_at`; on the server also `server_version`, and the server-only `sync_state` table holds each user's last `server_version` and the size of the user's synced rows (`apps/api/src/db/schema.ts`); the server-only `deleted_users` table keeps the `sub` of each deleted account, so a push from a token issued before the deletion is refused. Units: kg, g, kcal (a weight shown in pounds is converted when typed and when shown). `weekly_summaries` and `plateau_analyses` (M5-05) are written by the server and only pulled; `push_subscriptions`, `rest_alarms`, `ai_usage` and `client_error_counts` are not synced.
+All synced tables: `id uuid` (client-generated UUIDv7), `user_id`, `created_at`, `updated_at`, `deleted_at`; on the server also `server_version`, and the server-only `sync_state` table holds each user's last `server_version` and the size of the user's synced rows (`apps/api/src/db/schema.ts`); `sync_state` also holds the user's open request for AI (`ai_requested_at`) and the owner's last refusal (`ai_declined_at`, M6-08); the server-only `deleted_users` table keeps the `sub` of each deleted account, so a push from a token issued before the deletion is refused. Units: kg, g, kcal (a weight shown in pounds is converted when typed and when shown). `weekly_summaries` and `plateau_analyses` (M5-05) are written by the server and only pulled; `push_subscriptions`, `rest_alarms`, `ai_usage` and `client_error_counts` are not synced.
 
 | Table | Key fields |
 |---|---|

@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 
 import { deleteUserRows } from '../account/delete.ts'
-import { type AppEnv, signedInUser } from '../context.ts'
+import { type AppEnv, signedInUser, signedInUsername } from '../context.ts'
 import type { Database } from '../db/client.ts'
 
 // Deletes the sign-in identity (Cognito AdminDeleteUser in Lambda). Resolves
@@ -19,8 +19,7 @@ export function accountRoutes(
 ) {
   return new Hono<AppEnv>().delete('/', async (c) => {
     const userId = signedInUser(c)
-    const { username } = c.var
-    if (username === undefined) throw new Error('route reached without requireUser')
+    const username = signedInUsername(c)
     const removed = await deleteUserRows(db, userId, now())
     await deleteIdentity(username)
     c.var.log.info('account deleted', {

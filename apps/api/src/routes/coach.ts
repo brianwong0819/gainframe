@@ -3,6 +3,7 @@ import { type Context, Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { streamSSE } from 'hono/streaming'
 
+import type { IsAiMember } from '../ai/members.ts'
 import type { createCoach } from '../coach/answer.ts'
 import { coachToolContext } from '../coach/tools.ts'
 import { type AppEnv, signedInUser } from '../context.ts'
@@ -19,7 +20,11 @@ const COACH_BODY_BYTES_MAX = 16_384
 // (not in AI_GROUP, invalid body, daily cap) are plain JSON errors before the
 // stream starts; once it has started, a failure is an `error` event. The user
 // comes from the token, and the tools read only that user's rows.
-export function coachRoutes(db: Database, coach: ReturnType<typeof createCoach>) {
+export function coachRoutes(
+  db: Database,
+  coach: ReturnType<typeof createCoach>,
+  isAiMember: IsAiMember,
+) {
   return new Hono<AppEnv>().post(
     '/',
     bodyLimit({
@@ -27,7 +32,7 @@ export function coachRoutes(db: Database, coach: ReturnType<typeof createCoach>)
       onError: (c: Context<AppEnv>) =>
         c.json(errorBody('invalid_request', 'Question too long', c.var.requestId), 413),
     }),
-    requireAi,
+    requireAi(isAiMember),
     async (c) => {
       const { log, requestId } = c.var
       const userId = signedInUser(c)

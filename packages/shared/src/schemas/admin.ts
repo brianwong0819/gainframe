@@ -22,6 +22,8 @@ export const adminAccountSchema = z.object({
   limitMb: countSchema,
   backupPaused: z.boolean(),
   aiAllowed: z.boolean(),
+  // When the user asked for AI, while the owner has not answered (M6-08).
+  aiRequestedAt: instantSchema.nullable(),
   // This month's (UTC, as the daily caps count).
   ai: aiUseSchema,
 })
@@ -43,7 +45,9 @@ export type AdminOverview = z.infer<typeof adminOverviewSchema>
 
 // One change to one account.
 export const adminChangeSchema = z.union([
+  // Turning AI on also answers the account's request.
   z.strictObject({ aiAllowed: z.boolean() }),
+  z.strictObject({ aiRequest: z.literal('declined') }),
   z.strictObject({ limitMb: z.literal(adminConfig.limitChoicesMb) }),
   z.strictObject({ backupPaused: z.boolean() }),
 ])

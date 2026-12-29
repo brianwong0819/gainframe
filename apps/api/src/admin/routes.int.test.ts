@@ -93,6 +93,7 @@ describe('GET /api/admin/overview', () => {
       limitMb: syncConfig.accountMbMax,
       backupPaused: false,
       aiAllowed: false,
+      aiRequestedAt: null,
       ai: { calls: 0, costMicroUsd: 0 },
     })
   })
@@ -150,6 +151,25 @@ describe('PATCH /api/admin/accounts/:id', () => {
     })
     // The default is stored as null, so the account follows a later default.
     expect(await stateOf(user)).toMatchObject({ limitMb: null, serverVersion: 0, storedBytes: 0 })
+  })
+
+  it('shows a request for AI until it is approved or declined', async () => {
+    const at = NOW.toISOString()
+    const ask = (user: DirectoryUser) =>
+      db.insert(syncState).values({ userId: user.id, aiRequestedAt: at })
+    const [approved, declined] = [newUser(), newUser()]
+    await ask(approved)
+    await ask(declined)
+    expect(await account(approved)).toMatchObject({ aiAllowed: false, aiRequestedAt: at })
+
+    await change(approved, { aiAllowed: true })
+    expect(await account(approved)).toMatchObject({ aiAllowed: true, aiRequestedAt: null })
+    expect(await stateOf(approved)).toMatchObject({ aiRequestedAt: null, aiDeclinedAt: null })
+    expect(await account(declined)).toMatchObject({ aiRequestedAt: at })
+
+    await change(declined, { aiRequest: 'declined' })
+    expect(await account(declined)).toMatchObject({ aiAllowed: false, aiRequestedAt: null })
+    expect(await stateOf(declined)).toMatchObject({ aiRequestedAt: null, aiDeclinedAt: at })
   })
 
   it('leaves what sync counts on alone', async () => {

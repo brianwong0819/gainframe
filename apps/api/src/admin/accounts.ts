@@ -57,6 +57,8 @@ export function adminAccount(
     limitMb: state?.limitMb ?? syncConfig.accountMbMax,
     backupPaused: (state?.backupPausedAt ?? null) !== null,
     aiAllowed,
+    // One answered in the Cognito console, or not cleared after an approval, is over.
+    aiRequestedAt: aiAllowed ? null : (state?.aiRequestedAt ?? null),
     ai: ai.get(id) ?? NO_AI_USE,
   }
 }
@@ -82,4 +84,17 @@ export async function pauseBackup(db: Database, userId: string, now: Date): Prom
 
 export async function resumeBackup(db: Database, userId: string): Promise<void> {
   await db.update(syncState).set({ backupPausedAt: null }).where(eq(syncState.userId, userId))
+}
+
+// The owner's answer to a request for AI; `declinedAt` is null for a yes.
+// Updates only: an account without a row has not asked.
+export async function answerAiRequest(
+  db: Database,
+  userId: string,
+  declinedAt: Date | null,
+): Promise<void> {
+  await db
+    .update(syncState)
+    .set({ aiRequestedAt: null, aiDeclinedAt: declinedAt?.toISOString() ?? null })
+    .where(eq(syncState.userId, userId))
 }
