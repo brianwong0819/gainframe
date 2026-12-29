@@ -16,12 +16,17 @@ const loadInWorkout = async () => (await workoutSession.findActive()) !== undefi
 // stays hidden while a workout is in progress; it reappears once it is finished.
 // It also gives way to the backup card when that card asks for the same update.
 export function UpdatePrompt() {
-  const t = useTranslations('update')
-  const waiting = useSyncExternalStore(appUpdate.subscribe, appUpdate.isWaiting, notWaiting)
   const inWorkout = useLiveQuery(loadInWorkout)
   const backup = useBackup()
-  if (!waiting || inWorkout !== false || backup === undefined || backup.state === 'update')
-    return null
+  if (inWorkout !== false || backup === undefined || backup.state === 'update') return null
+  return <UpdateCard />
+}
+
+/** The card itself, once a new version waits; for a page with nothing that a reload could lose. */
+export function UpdateCard() {
+  const t = useTranslations('update')
+  const waiting = useSyncExternalStore(appUpdate.subscribe, appUpdate.isWaiting, notWaiting)
+  if (!waiting) return null
   return (
     <div
       role="status"

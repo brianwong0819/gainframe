@@ -36,6 +36,7 @@ Short on purpose. If a rule here is enforceable by ESLint, TypeScript or CI, it 
 - State that points at a synced row holds its id and looks the row up in the live data; a copied row goes stale when a write finishes later (L-107).
 - Every interactive element is keyboard- and screen-reader-accessible (Radix where it applies). Tap targets ≥ 44×44 px (`tap-area` for a control drawn smaller; "Page layout" in `docs/design-system.md`).
 - All user-facing text through next-intl. Numbers and dates formatted with `Intl` using the user's locale.
+- A page inherits the root layout's web app manifest, whose icon opens Today. A page that people open by itself, such as `/admin`, sets its own manifest, icon and home-screen name (`src/pwa/web-manifest.ts`, L-160).
 
 ## API (apps/api)
 

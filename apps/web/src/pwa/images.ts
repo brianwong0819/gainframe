@@ -2,7 +2,7 @@ import { renderPng, ring, roundedRect, type Shape } from './png.ts'
 import { bar, letterG, markSpan, plates, splashMarkShare } from './mark.ts'
 import type { SchemeColors, ThemeColors } from './theme-colors.ts'
 
-// The app icon and the iOS splash screens. scripts/pwa-images.ts renders them
+// The app icon, the admin page's and the iOS splash screens. scripts/pwa-images.ts renders them
 // into public/pwa/ before `next dev` and `next build`; they are not committed.
 
 export const pwaImageDir = 'pwa'
@@ -80,6 +80,14 @@ export function* renderPwaImages(colors: ThemeColors): Generator<{ file: string;
         { top: colors.dark.surface, bottom: colors.dark.bg },
         mark(size, size, size * 0.68, colors.dark),
       ),
+    }
+    // The admin page's: the mark in one colour on the accent, so that the two
+    // cannot be confused on a home screen.
+    const { accent, surface } = colors.light
+    const oneColor = { ...colors.light, ink: surface, ink2: surface, accent: surface }
+    yield {
+      file: `admin-${file}`,
+      png: renderPng(size, size, accent, mark(size, size, size * 0.68, oneColor)),
     }
   }
   for (const { width, height, ratio, scheme, file } of splashScreens) {

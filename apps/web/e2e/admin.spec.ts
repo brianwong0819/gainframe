@@ -51,7 +51,9 @@ async function openSignedIn(page: Page, body: object | null = overview()) {
     )
   })
   await page.route('**/api/admin/overview', (route) =>
-    body === null ? route.fulfill({ status: 500 }) : route.fulfill({ json: body }),
+    body === null
+      ? route.fulfill({ status: 500, headers: { 'x-request-id': 'request-1' } })
+      : route.fulfill({ json: body }),
   )
   await page.goto('/admin')
 }
@@ -192,9 +194,73 @@ test('a change made while another is on its way is sent after it', async ({ page
   await expect(sheet.getByRole('switch')).toBeChecked()
 })
 
+test('nothing on the page leads into the app', async ({ page }) => {
+  const apart = async () => {
+    await expect(page.getByRole('link')).toHaveCount(0)
+    await expect(page.getByRole('navigation')).toHaveCount(0)
+  }
+  await openSignedIn(page)
+  await expect(page.getByRole('region', { name: '请求' })).toBeVisible()
+  await apart()
+  await page.getByRole('button', { name: '退出' }).click()
+  await expect(page.getByRole('button', { name: '退出' })).toHaveCount(0)
+  await apart()
+})
+
+// bw added the page to the home screen and the icon opened the app (M2-21).
+test('an icon added from the page opens the page, and from the app the app', async ({ page }) => {
+  const installed = async (path: string) => {
+    await page.goto(path)
+    const link = page.locator('link[rel="manifest"]')
+    await expect(link).toHaveCount(1)
+    const response = await page.request.get((await link.getAttribute('href')) ?? '')
+    const manifest: unknown = await response.json()
+    const icon = await page.locator('link[rel="apple-touch-icon"]').getAttribute('href')
+    expect((await page.request.get(icon ?? '')).ok()).toBe(true)
+    return { manifest, icon }
+  }
+  const app = await installed('/')
+  expect(app.manifest).toMatchObject({ id: '/', start_url: '/', scope: '/', name: 'Gainframe' })
+  const admin = await installed('/admin')
+  expect(admin.manifest).toMatchObject({
+    id: '/admin',
+    start_url: '/admin',
+    scope: '/admin',
+    name: 'Gainframe Admin',
+  })
+  expect(admin.icon).not.toBe(app.icon)
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+})
+
+// Installed apart, the page never meets the app's own offer on Today.
+test('a waiting release is offered on the page', async ({ page }) => {
+  // The tests block service workers, so this stands in a registration.
+  await page.addInitScript(() => {
+    const registration = {
+      waiting: { postMessage: () => undefined },
+      installing: null,
+      addEventListener: () => undefined,
+      update: () => Promise.resolve(),
+    }
+    Object.defineProperty(navigator, 'serviceWorker', {
+      value: {
+        controller: {},
+        ready: Promise.resolve(registration),
+        register: () => Promise.resolve(registration),
+        addEventListener: () => undefined,
+      },
+    })
+  })
+  await openSignedIn(page)
+  await expect(page.getByText('有新版本')).toBeVisible()
+  await expect(page.getByRole('button', { name: '更新', exact: true })).toBeVisible()
+})
+
 test('a failed read says so and tries again', async ({ page }) => {
   await openSignedIn(page, null)
-  await expect(page.getByRole('alert', { name: '现在读不到' })).toBeVisible()
+  await expect(page.getByRole('alert', { name: '现在读不到' })).toContainText(
+    'API answered 500 (request-1)',
+  )
   await page.route('**/api/admin/overview', (route) => route.fulfill({ json: overview() }))
   await page.getByRole('button', { name: '再试一次' }).click()
   await expect(page.getByRole('region', { name: '用户 · 4 人' })).toBeVisible()
@@ -204,6 +270,7 @@ test('signing out leaves nothing on the page or in the tab', async ({ page }) =>
   await openSignedIn(page)
   await page.getByRole('button', { name: '退出' }).click()
   await expect(page.getByText('wei@example.com')).toHaveCount(0)
+  await expect(page).toHaveURL(/\/admin$/)
   await page.reload()
   await expect(page.getByRole('heading', { name: '后台' })).toBeVisible()
   await expect(page.getByRole('region', { name: '请求' })).toHaveCount(0)

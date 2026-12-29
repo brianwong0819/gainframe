@@ -4,7 +4,7 @@
 export const pages: { name: string; path: string; parent?: string }[] = [
   { name: 'today', path: '/' },
   { name: 'about', path: '/about', parent: '/' },
-  { name: 'admin', path: '/admin', parent: '/' },
+  { name: 'admin', path: '/admin' },
   { name: 'workout', path: '/workout' },
   { name: 'exercises', path: '/workout/exercises', parent: '/workout' },
   { name: 'workout-session', path: '/workout/session', parent: '/workout' },

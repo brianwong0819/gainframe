@@ -93,7 +93,7 @@ aws cognito-idp admin-create-user --user-pool-id $pool --username $email --tempo
 Remove-Variable email, password, pool
 ```
 
-It prints `"FORCE_CHANGE_PASSWORD"`. The first sign-in, within seven days, asks for a new password and sets up the authenticator app. If the authenticator is lost, delete the user (`aws cognito-idp admin-delete-user`) and create it again. No email is sent, so mask the email address before sharing a screenshot.
+It prints `"FORCE_CHANGE_PASSWORD"`. Sign in at `https://gainframe.pages.dev/admin`, which redirects to production. The first sign-in, within seven days, asks for a new password and sets up the authenticator app. If the authenticator is lost, delete the user (`aws cognito-idp admin-delete-user`) and create it again. No email is sent, so mask the email address before sharing a screenshot.
 
 ## Cost watch
 
