@@ -10,18 +10,18 @@ test.use({ locale: 'zh-CN' })
 // seeded as the app stores them (unit tests in src/features/coach cover the
 // stream).
 
-test('the coach is greyed out outside the AI group, and its page keeps a way back', async ({
+test('the coach is greyed out without AI access, and its page takes the request', async ({
   page,
 }) => {
   await page.goto('/')
   await signInAs(page, [])
   const row = page.getByRole('link', { name: /^教练/ })
-  await expect(row).toContainText('这个账号还没开通 AI 功能')
+  await expect(row).toContainText('需要开通，点开申请')
   await row.click()
   await expect(page).toHaveURL(/\/coach\/?$/)
   await expect(page.getByText(/^AI 会回答这里的问题/)).toBeVisible()
-  await expect(page.getByText(/请联系管理员开通/)).toBeVisible()
-  await expect(page.getByRole('textbox', { name: '问题' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: '申请使用' })).toBeEnabled()
+  await expect(page.getByRole('textbox', { name: '问题' })).toHaveCount(0)
   await expect(page.getByRole('button', { name: '我哪个动作停滞了？为什么？' })).toBeDisabled()
   await page.getByRole('link', { name: '返回' }).click()
   await expect(page).toHaveURL(/\/$/)

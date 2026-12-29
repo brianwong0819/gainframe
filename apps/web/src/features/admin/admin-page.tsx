@@ -14,7 +14,7 @@ import { Button } from '@/ui/button'
 import { PageHeader } from '@/ui/page-header'
 import { WideColumns } from '@/ui/wide-columns'
 
-import { AccountList } from './account-list'
+import { AccountList, AiRequests } from './account-list'
 import { AccountSheet } from './account-sheet'
 import { AdminSignedOutError, changeAccount, readOverview } from './api'
 import { endSession, finishAdminSignIn, readToken, startAdminSignIn } from './session'
@@ -187,13 +187,27 @@ function Overview({
 
   const change = (before: AdminAccount, change: AdminChange) => {
     setFailedId(null)
-    onAccount({ ...before, ...change })
+    // Turning AI on answers an open request too.
+    const shown =
+      'aiRequest' in change
+        ? { aiRequestedAt: null }
+        : 'aiAllowed' in change
+          ? { ...change, aiRequestedAt: null }
+          : change
+    onAccount({ ...before, ...shown })
     queue.current.push({ id: before.id, change })
     if (queue.current.length === 1) void sendQueue()
   }
 
+  const openAccount = (id: string) => {
+    setOpenId(id)
+    setFailedId(null)
+    setOpen(true)
+  }
+
   return (
     <>
+      <AiRequests accounts={accounts} onOpen={openAccount} />
       <WideColumns
         start={
           <>
@@ -201,17 +215,7 @@ function Overview({
             <UsageTiles databaseBytes={databaseBytes} ai={ai} />
           </>
         }
-        end={
-          <AccountList
-            accounts={accounts}
-            asOf={asOf}
-            onOpen={(id) => {
-              setOpenId(id)
-              setFailedId(null)
-              setOpen(true)
-            }}
-          />
-        }
+        end={<AccountList accounts={accounts} asOf={asOf} onOpen={openAccount} />}
       />
       {account !== undefined && (
         <AccountSheet

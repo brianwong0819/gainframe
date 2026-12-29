@@ -352,6 +352,8 @@
     "close": "关闭",
     "editTargets": "修改每日目标：{eaten} / {target} g",
     "addPhoto": "拍照",
+    "photoLocked": "AI 拍照 · <note>需申请</note>",
+    "photoAsked": "AI 拍照 · <note>已申请</note>",
     "addManual": "手动添加",
     "loggingFor": "补记到 {day}",
     "frequent": "常吃",
@@ -1052,10 +1054,6 @@
       "large": "大份"
     },
     "portionGrams": "{grams} g",
-    "locked": {
-      "signedOut": "登录后，请管理员为你的账号开通 AI 功能。",
-      "notEnabled": "这个账号还没开通 AI 功能，请联系管理员开通。"
-    },
     "notEnabled": {
       "title": "AI 估算还没开放给这个账号",
       "body": "这个账号还不能用 AI 估算，其他功能都能照常用。先手动输入这餐，什么都没有记下。"
@@ -1727,13 +1725,44 @@
       "failed": "没答完，出了点问题。",
       "offline": "没连上网，这个问题没发出去。",
       "capped": "今天的问题已经问完了，明天再来。之前的回答都还在。",
-      "notEnabled": "这个账号还没开通 AI 功能，请联系管理员开通。",
+      "notEnabled": "这个账号的 AI 没有开通。重新打开 App 后，可以在这里申请。",
       "signIn": "登录后才能问教练。"
     },
     "retry": "再问一次",
     "clear": "清空",
     "clearConfirm": "再点一次清空",
     "askAbout": "问教练"
+  },
+  "aiAccess": {
+    "title": "AI 功能",
+    "close": "关闭",
+    "features": {
+      "estimate": "拍照或写一句话，估算这餐的蛋白质和热量",
+      "coach": "教练看你的记录，回答训练和饮食的问题",
+      "plateau": "动作停滞时，说明可能的原因",
+      "report": "每周写一份总结"
+    },
+    "why": "AI 每用一次都有成本，所以由管理员逐个开通。申请不收费，管理员会看到你的邮箱。",
+    "signInFirst": "AI 按账号开通，登录后就能申请。",
+    "signIn": "登录",
+    "ask": "申请使用",
+    "asking": "正在申请…",
+    "offline": "没连上网，申请没发出去。联网后再点一次。",
+    "failed": "没申请成功，再点一次试试。",
+    "requested": {
+      "title": "已申请",
+      "body": "{day}申请的，等管理员开通。开通后，重新打开 App 就能用。"
+    },
+    "declined": {
+      "title": "这次没有开通",
+      "body": "{day}起可以再申请。其他功能照常能用。"
+    },
+    "row": {
+      "signedOut": "登录后可以申请使用",
+      "none": "需要开通，点开申请",
+      "requested": "已申请，等管理员开通",
+      "declined": "还没开通"
+    }
   },
   "demo": {
     "offerTitle": "第一次用积肌？",
@@ -2468,7 +2497,9 @@
       "full": "空间满了，{used} / {limit} MB",
       "paused": "备份已暂停",
       "noEmail": "没有邮箱的账号",
-      "privacy": "这里看不到任何人的饮食、体重和训练。"
+      "privacy": "这里看不到任何人的饮食、体重和训练。",
+      "requests": "申请使用 AI · {count} 人",
+      "requested": "{day}申请"
     },
     "account": {
       "close": "关闭",
@@ -2476,9 +2507,9 @@
       "ai": "可以用 AI",
       "aiUse": "这个月 {calls} 次 · 约 {cost} 美元",
       "aiUnused": "这个月还没用过",
-      "aiOff": "打开后，对方一小时内可以用",
-      "aiOnSoon": "已打开，对方一小时内可以用",
-      "aiOffSoon": "已关掉，最迟一小时后停用",
+      "aiOff": "打开后，对方重新打开 App 就能用",
+      "aiOnSoon": "已打开，对方重新打开 App 就能用",
+      "aiOffSoon": "已关掉，马上停用",
       "space": "备份空间",
       "limit": "空间上限",
       "pauseLine": "暂停后，新记录还在对方手机上，只是不再传上来。",
@@ -2486,7 +2517,10 @@
       "pause": "暂停备份",
       "pauseConfirm": "再点一次，确认暂停",
       "resume": "恢复备份",
-      "failed": "服务器没有确认这次改动。上面是现在的设置，不对就再改一次。"
+      "failed": "服务器没有确认这次改动。上面是现在的设置，不对就再改一次。",
+      "aiRequested": "{day}申请使用 AI",
+      "approve": "批准",
+      "decline": "拒绝"
     }
   }
 }

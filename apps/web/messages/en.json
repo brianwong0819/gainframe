@@ -352,6 +352,8 @@
     "close": "Close",
     "editTargets": "Change daily targets: {eaten} / {target} g",
     "addPhoto": "Photo",
+    "photoLocked": "AI photo · <note>Ask</note>",
+    "photoAsked": "AI photo · <note>Asked</note>",
     "addManual": "Add by hand",
     "loggingFor": "Logging for {day}",
     "frequent": "Frequent",
@@ -1052,10 +1054,6 @@
       "large": "Large"
     },
     "portionGrams": "{grams} g",
-    "locked": {
-      "signedOut": "Sign in, then ask the administrator to turn on AI features for your account.",
-      "notEnabled": "AI features are not enabled for this account. Ask the administrator to turn them on."
-    },
     "notEnabled": {
       "title": "AI estimates are not enabled for this account",
       "body": "This account cannot use AI estimates yet; everything else works as usual. Enter this meal by hand. Nothing was saved."
@@ -1727,13 +1725,44 @@
       "failed": "The answer didn't finish.",
       "offline": "No connection, so the question wasn't sent.",
       "capped": "That's today's questions used up. Come back tomorrow; earlier answers stay here.",
-      "notEnabled": "AI isn't enabled for this account. Ask the admin to enable it.",
+      "notEnabled": "AI isn't on for this account. Reopen the app to ask for it here.",
       "signIn": "Sign in to ask the coach."
     },
     "retry": "Ask again",
     "clear": "Clear",
     "clearConfirm": "Tap again to clear",
     "askAbout": "Ask the coach"
+  },
+  "aiAccess": {
+    "title": "AI features",
+    "close": "Close",
+    "features": {
+      "estimate": "Estimates a meal's protein and energy from a photo or a sentence",
+      "coach": "A coach that reads your records and answers training and food questions",
+      "plateau": "Explains why a lift may have stalled",
+      "report": "Writes a summary of each week"
+    },
+    "why": "Each use of AI costs money, so the administrator turns it on account by account. Asking is free, and the administrator sees your email.",
+    "signInFirst": "AI is turned on for an account. Sign in, then ask for it.",
+    "signIn": "Sign in",
+    "ask": "Ask for access",
+    "asking": "Asking…",
+    "offline": "No connection, so the request wasn't sent. Try again once you're connected.",
+    "failed": "The request didn't go through. Try again.",
+    "requested": {
+      "title": "Access requested",
+      "body": "Asked on {day}. Once the administrator turns it on, reopen the app to use it."
+    },
+    "declined": {
+      "title": "Not turned on this time",
+      "body": "You can ask again from {day}. Everything else works as usual."
+    },
+    "row": {
+      "signedOut": "Sign in to ask for access",
+      "none": "Needs access. Open to ask",
+      "requested": "Access requested",
+      "declined": "Not turned on yet"
+    }
   },
   "demo": {
     "offerTitle": "New to Gainframe?",
@@ -2468,7 +2497,9 @@
       "full": "Full, {used} / {limit} MB",
       "paused": "Backup paused",
       "noEmail": "Account without email",
-      "privacy": "Nobody's meals, weight or workouts can be seen here."
+      "privacy": "Nobody's meals, weight or workouts can be seen here.",
+      "requests": "{count, plural, one {# request for AI} other {# requests for AI}}",
+      "requested": "Asked on {day}"
     },
     "account": {
       "close": "Close",
@@ -2476,9 +2507,9 @@
       "ai": "Can use AI",
       "aiUse": "{calls, plural, one {# call} other {# calls}} this month · about {cost} USD",
       "aiUnused": "Not used this month",
-      "aiOff": "Once on, they can use it within an hour",
-      "aiOnSoon": "On. They can use it within an hour",
-      "aiOffSoon": "Off. It stops within an hour",
+      "aiOff": "Once on, they can use it when they reopen the app",
+      "aiOnSoon": "On. They can use it when they reopen the app",
+      "aiOffSoon": "Off. It has stopped",
       "space": "Backup space",
       "limit": "Space limit",
       "pauseLine": "While paused, new records stay on their phone and are not uploaded.",
@@ -2486,7 +2517,10 @@
       "pause": "Pause backup",
       "pauseConfirm": "Tap again to pause",
       "resume": "Resume backup",
-      "failed": "The server did not confirm the change. These are the settings now; change again if needed."
+      "failed": "The server did not confirm the change. These are the settings now; change again if needed.",
+      "aiRequested": "Asked for AI on {day}",
+      "approve": "Approve",
+      "decline": "Decline"
     }
   }
 }

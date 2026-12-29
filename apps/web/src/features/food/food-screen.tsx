@@ -10,8 +10,10 @@ import { foodDay } from '@/db/food'
 import { pendingPhotosOn } from '@/db/pending-photos'
 import { currentTargets } from '@/db/profile'
 import { useLiveQuery } from '@/db/use-live-query'
+import { AiAccessSheet } from '@/features/ai-access/ai-access-sheet'
+import { useAiAccess } from '@/features/ai-access/use-ai-access'
 import { useToday } from '@/i18n/use-today'
-import { buttonClass, ButtonLink } from '@/ui/button'
+import { Button, buttonClass, ButtonLink } from '@/ui/button'
 import { DayButtons } from '@/ui/day-buttons'
 import { SettleGate } from '@/ui/settle-gate'
 import { Toast } from '@/ui/toast'
@@ -27,7 +29,6 @@ import { KeptPhotos } from './kept-photos'
 import { dayHash, LogDayNote, useLogDay } from './log-day'
 import { MealList } from './meal-list'
 import { MealOffer } from './meal-offer'
-import { useAiAccess } from './ai-access'
 import { setPendingPhoto } from './photo'
 import { PhotoPicker } from './photo-picker'
 import { TARGETS_HASH } from './targets-link'
@@ -40,7 +41,8 @@ const readTargets = () => currentTargets(db)
 // meals. The header steps between days; the next day stops at today. An
 // earlier day keeps the photo and manual entries, which log for that day;
 // `/food#<date>` opens on that day, where a meal logged for it returns. Without
-// AI access there is no photo entry, and the manual one is the main button. The
+// AI access the photo button is dimmed and opens the sheet that says what AI does
+// and takes a request for it (M6-09), and the manual one is the main button. The
 // cards show together once each has read its data (`SettleGate`), so the offers
 // do not push the entry buttons down under a tap.
 export function FoodScreen() {
@@ -67,6 +69,7 @@ export function FoodScreen() {
   const wantsTargets = useIdFromHash() === TARGETS_HASH
   const [openedTargets, setOpenedTargets] = useState(false)
   const [editingTargets, setEditingTargets] = useState(false)
+  const [askingForAi, setAskingForAi] = useState(false)
   if (wantsTargets !== openedTargets) {
     setOpenedTargets(wantsTargets)
     if (wantsTargets) setEditingTargets(true)
@@ -140,7 +143,7 @@ export function FoodScreen() {
                   <div className="flex flex-col gap-8">
                     <LogDayNote day={pastDay} />
                     <div className="flex gap-8">
-                      {aiAccess === 'allowed' && (
+                      {aiAccess.state === 'allowed' ? (
                         <PhotoPicker
                           onPick={(photo) => {
                             setPendingPhoto({ photo, day: pastDay })
@@ -150,9 +153,24 @@ export function FoodScreen() {
                         >
                           {t('addPhoto')}
                         </PhotoPicker>
+                      ) : (
+                        <Button
+                          kind="quiet"
+                          aria-haspopup="dialog"
+                          className="min-w-0 flex-1"
+                          onClick={() => {
+                            setAskingForAi(true)
+                          }}
+                        >
+                          <span className="text-ink-3">
+                            {t.rich(aiAccess.state === 'requested' ? 'photoAsked' : 'photoLocked', {
+                              note: (chunks) => <span className="text-label">{chunks}</span>,
+                            })}
+                          </span>
+                        </Button>
                       )}
                       <ButtonLink
-                        kind={aiAccess === 'allowed' ? 'quiet' : 'main'}
+                        kind={aiAccess.state === 'allowed' ? 'quiet' : 'main'}
                         className="min-w-0 flex-1"
                         href={`/food/add${dayHash(pastDay)}`}
                       >
@@ -198,6 +216,12 @@ export function FoodScreen() {
               setDone(null)
             }}
             onDone={dismissToast}
+          />
+          <AiAccessSheet
+            open={askingForAi}
+            onClose={() => {
+              setAskingForAi(false)
+            }}
           />
           <TargetsSheet
             open={editingTargets}

@@ -183,7 +183,7 @@ Checked against the code at the M5 retro (2026-12-06); every open point was sett
 
 - [x] **M6-08 AI access changes at once and can be asked for: the server** (bw, 2026-12-29): the AI switch of the admin page took up to an hour, because the API read the group from the access token. AI requests now ask the user pool, and `/api/ai-access` keeps a user's request, which the owner approves or declines.
   Verify: integration tests: one token is refused and let through as the group changes; a request opens nothing, is kept once, and is closed by an approval or a refusal.
-- [ ] **M6-09 AI access can be seen and asked for: the screens** (bw, 2026-12-29): without access the Food tab hides the photo button, so nobody learns that AI exists. Show it dimmed, open a sheet that says what AI does and takes the request, and list the requests on the admin page. The app reads its access each time it opens, instead of from the token.
+- [x] **M6-09 AI access can be seen and asked for: the screens** (bw, 2026-12-29): without access the Food tab hides the photo button, so nobody learns that AI exists. Show it dimmed, open a sheet that says what AI does and takes the request, and list the requests on the admin page. The app reads its access each time it opens, instead of from the token.
   Verify: e2e for signed out, not asked, asked, declined, offline and allowed; screenshots at 390×844, light and dark, zh and en.
 
 ## M7 Polish and showcase (weeks 17–18)

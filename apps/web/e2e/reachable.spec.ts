@@ -9,14 +9,13 @@ import { pages } from './pages.ts'
 // a reason that no longer holds.
 test.use({ locale: 'zh-CN' })
 
-// Opened by a button that first writes a row or picks a file, or by the
-// account, which this build has no sign-in for.
+// Opened by a button that first writes a row or picks a file, or by an account,
+// which this build has no sign-in for.
 const byButton = {
   'workout-session': '开始训练',
   'workout-summary': 'finishing a workout',
   'food-photo': '拍照',
   'food-describe': '写一句话来记',
-  'sign-in': 'needs sign-in configured',
   account: 'needs sign-in configured',
   admin: 'the owner opens it by its address; the app links to it nowhere',
 }

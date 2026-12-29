@@ -23,16 +23,44 @@ interface Controls {
   onChange: (change: AdminChange) => void
 }
 
-function AiSwitch({ account, failed, onChange }: Controls) {
+function AiSetting({ account, failed, onChange }: Controls) {
   const t = useTranslations('admin.account')
   const locale = useLocale()
   const [changed, setChanged] = useState(false)
-  const { aiAllowed, ai } = account
+  const { aiAllowed, aiRequestedAt, ai } = account
   const cost = formatCost(ai.costMicroUsd, locale)
   const use = ai.calls === 0 ? t('aiUnused') : t('aiUse', { calls: ai.calls, cost })
-  // The permission travels in the account's token, which lasts an hour.
   const hint =
     changed && !failed ? t(aiAllowed ? 'aiOnSoon' : 'aiOffSoon') : aiAllowed ? use : t('aiOff')
+  if (aiRequestedAt !== null) {
+    const day = formatShortDay(toLocalDate(aiRequestedAt, adminConfig.timeZone), locale)
+    return (
+      <div className="flex flex-col gap-12">
+        <p className="text-body">{t('aiRequested', { day })}</p>
+        <div className="flex gap-8">
+          <Button
+            kind="second"
+            className="min-w-0 flex-1"
+            onClick={() => {
+              onChange({ aiRequest: 'declined' })
+            }}
+          >
+            {t('decline')}
+          </Button>
+          <Button
+            kind="main"
+            className="min-w-0 flex-1"
+            onClick={() => {
+              setChanged(true)
+              onChange({ aiAllowed: true })
+            }}
+          >
+            {t('approve')}
+          </Button>
+        </div>
+      </div>
+    )
+  }
   return (
     <Switch
       checked={aiAllowed}
@@ -122,7 +150,7 @@ export function AccountSheet({
         <p className="text-label text-ink-2">
           {t('joined', { day: joined, used: lastUsed(account) })}
         </p>
-        <AiSwitch account={account} failed={failed} onChange={onChange} />
+        <AiSetting account={account} failed={failed} onChange={onChange} />
         <SpaceLimit account={account} onChange={onChange} />
         <PauseBackup account={account} onChange={onChange} />
         {failed && (

@@ -77,7 +77,8 @@ export interface ErrorLogEntry extends ClientError {
 // `errorsReportedSeq` is the last error log entry sent to the API
 // (diagnostics/error-reports.ts). `demo` marks a device holding the sample
 // data (features/demo), with when it was loaded; `demoOfferDismissed` hides
-// Today's offer of it.
+// Today's offer of it. `aiAccess` is what the server last said about the user's
+// access to AI (db/ai-access.ts).
 export type DeviceSetting =
   | { key: 'authSession'; value: string }
   | { key: 'syncCursor'; value: string }
@@ -86,6 +87,7 @@ export type DeviceSetting =
   | { key: 'errorsReportedSeq'; value: string }
   | { key: 'demo'; value: string }
   | { key: 'demoOfferDismissed'; value: string }
+  | { key: 'aiAccess'; value: string }
 
 // A meal photo taken while offline (M3-03), kept on this device only and never
 // synced or exported: the photo is personal and only the estimate needs it. It

@@ -19,6 +19,7 @@ import { type ReactNode, useEffect, useState } from 'react'
 import { db, repositories } from '@/db/client'
 import { knownFoods, logMeal, saveFood, savedFoods } from '@/db/food'
 import { useLiveQuery } from '@/db/use-live-query'
+import { useAiAccess } from '@/features/ai-access/use-ai-access'
 import { deviceTimeZone } from '@/i18n/time-zone'
 import { Button } from '@/ui/button'
 import { ChoiceGroup } from '@/ui/choice-group'
@@ -28,7 +29,6 @@ import { SearchField } from '@/ui/search-field'
 import { useHydrated } from '@/ui/use-hydrated'
 import { useOpenPage } from '@/ui/use-open-page'
 
-import { useAiAccess } from './ai-access'
 import { AmountSheet, type FoodAmount } from './amount-sheet'
 import { setPendingText } from './describe'
 import type { FoodToEdit } from './food-form'
@@ -223,7 +223,7 @@ export function ManualEntry() {
           {/* A food the lists lack is described in a sentence for the AI (M3-10),
               offered only with AI access; the search text is the start of the
               description. */}
-          {aiAccess === 'allowed' && (
+          {aiAccess.state === 'allowed' && (
             <Pressable
               opensPage
               onClick={() => {

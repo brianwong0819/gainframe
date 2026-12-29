@@ -1,10 +1,11 @@
 'use client'
 
-import type { AdminAccount } from '@gainframe/shared'
+import { type AdminAccount, adminConfig, toLocalDate } from '@gainframe/shared'
 import { useLocale, useTranslations } from 'next-intl'
 
+import { formatShortDay } from '@/features/history/dates'
 import { SEPARATOR } from '@/i18n/keep-together'
-import { cardRowClass } from '@/ui/card-row'
+import { cardRowClass, CardRowContent } from '@/ui/card-row'
 import { Chevron } from '@/ui/chevron'
 import { Group } from '@/ui/group'
 import { Pressable } from '@/ui/pressable'
@@ -19,6 +20,49 @@ export function useLastUsed(asOf: string): (account: AdminAccount) => string {
     const days = daysSinceUse(account, asOf)
     return days === null ? t('neverUsed') : t('used', { days })
   }
+}
+
+/** The accounts that ask for AI and wait for the owner's answer, the oldest request first. */
+export function AiRequests({
+  accounts,
+  onOpen,
+}: {
+  accounts: readonly AdminAccount[]
+  onOpen: (id: string) => void
+}) {
+  const t = useTranslations('admin.accounts')
+  const locale = useLocale()
+  const requests = accounts
+    .flatMap(({ id, email, aiRequestedAt: at }) => (at === null ? [] : [{ id, email, at }]))
+    .sort((a, b) => a.at.localeCompare(b.at))
+  if (requests.length === 0) return null
+  return (
+    <Group heading={t('requests', { count: requests.length })}>
+      <ul className="flex flex-col rounded-group bg-surface px-16">
+        {requests.map(({ id, email, at }) => (
+          <li key={id} className="border-t border-line first:border-t-0">
+            <Pressable
+              aria-haspopup="dialog"
+              onClick={() => {
+                onOpen(id)
+              }}
+              className={cardRowClass}
+            >
+              <CardRowContent
+                title={<span className="wrap-anywhere">{email ?? t('noEmail')}</span>}
+              >
+                <span className="text-label text-accent">
+                  {t('requested', {
+                    day: formatShortDay(toLocalDate(at, adminConfig.timeZone), locale),
+                  })}
+                </span>
+              </CardRowContent>
+            </Pressable>
+          </li>
+        ))}
+      </ul>
+    </Group>
+  )
 }
 
 /** Everyone who signed up, the account used last first; a row opens its settings. */

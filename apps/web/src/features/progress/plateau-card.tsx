@@ -17,7 +17,7 @@ import { db } from '@/db/client'
 import { useLiveQuery } from '@/db/use-live-query'
 import { formatShortDay } from '@/features/history/dates'
 import { setPendingQuestion } from '@/features/coach/pending'
-import { useAiAccess } from '@/features/food/ai-access'
+import { useAiAccess } from '@/features/ai-access/use-ai-access'
 import { type ApplyPlanSets, PlanSets } from '@/features/plans/plan-sets'
 import { formatSetWeight } from '@/features/workout/exercise-info'
 import { keepTogether } from '@/i18n/keep-together'
@@ -197,7 +197,7 @@ export function PlateauCard({
           }),
         )}
       </p>
-      {aiAccess === 'allowed' && (
+      {aiAccess?.state === 'allowed' && (
         <ButtonLink
           kind="second"
           size="small"
