@@ -568,7 +568,7 @@ test('the sample keeps its AI answers, and AI itself has to be asked for', async
   await expect(page.getByRole('article').first().getByText('AI', { exact: true })).toBeVisible()
 
   await page.goto('/food')
-  await page.getByRole('button', { name: 'AI 拍照 · 需申请' }).click()
+  await page.getByRole('button', { name: 'AI 拍照 需申请' }).click()
   await expect(page.getByRole('dialog').getByRole('link', { name: '登录' })).toBeVisible()
 })
 

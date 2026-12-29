@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-164 · 2026-12-29 · ui · The coach's field took text before the page knew who may ask
+- **What happened:** in M6-09 the request for AI replaces the coach's field, so the field lost its `disabled` for users without access. The static page then offered an open field that vanished with what had been typed. CI's `first-tap.spec.ts` found it, and `line-breaks.spec.ts` a separator without its no-break space in a new button.
+- **Root cause:** the state "access not read yet", which is what the export prerenders, was treated like "allowed". The local run before the push left out `first-tap.spec.ts`.
+- **Fix:** PR `m6/09-ai-access-screens`: the field stays disabled until access is known; the button has no separator.
+- **Prevention:** both specs guard it. Rule under "React" in `docs/conventions.md`: a control that depends on a device read is disabled in the prerendered page.
+- **Status:** guarded
+
 ### L-163 · 2026-12-29 · auth · AI turned on again did not work, although turning it off had
 - **What happened:** on the iPhone, bw saw the admin page's AI switch take effect at once when turned off, and not at all when turned on again a few minutes later.
 - **Root cause:** the API and the app read the group from the access token, which lasts an hour. Whether a change shows at once depends on when the token happens to be renewed, so the two directions looked different. "Within an hour" was written down as a property of the token, and nobody asked whether a switch may behave like that.

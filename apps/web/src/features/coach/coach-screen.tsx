@@ -197,7 +197,7 @@ export function CoachScreen({ back }: { back: { href: string; label: string } })
               rows={1}
               maxLength={COACH_QUESTION_CHARS_MAX}
               enterKeyHint="send"
-              disabled={!online}
+              disabled={!allowed || !online}
               placeholder={online ? t('placeholder') : t('offline')}
               onChange={(event) => {
                 setText(event.target.value)

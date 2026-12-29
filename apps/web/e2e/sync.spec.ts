@@ -337,7 +337,7 @@ test('AI is asked for on the Food tab, and the request stays', async ({ browser 
   test.setTimeout(60_000)
   const page = await device(browser, info, `e2e-${randomUUID()}`)
   await page.goto(`${origin}/food`)
-  await page.getByRole('button', { name: 'AI 拍照 · 需申请' }).click()
+  await page.getByRole('button', { name: 'AI 拍照 需申请' }).click()
   const sheet = page.getByRole('dialog', { name: 'AI 功能' })
 
   // A lost connection says so, and the same button tries again.
@@ -349,7 +349,7 @@ test('AI is asked for on the Food tab, and the request stays', async ({ browser 
   await sheet.getByRole('button', { name: '申请使用' }).click()
   await expect(sheet.getByRole('status')).toContainText('已申请')
   await sheet.getByRole('button', { name: '关闭' }).click()
-  await expect(page.getByRole('button', { name: 'AI 拍照 · 已申请' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'AI 拍照 已申请' })).toBeVisible()
 
   await page.goto(`${origin}/coach`)
   await expect(page.getByRole('status')).toContainText('已申请')
@@ -359,12 +359,12 @@ test('AI is asked for on the Food tab, and the request stays', async ({ browser 
 test('AI opens once the server says so, with the same sign-in', async ({ browser }, info) => {
   const page = await device(browser, info, `e2e-${randomUUID()}`)
   await page.goto(`${origin}/food`)
-  await expect(page.getByRole('button', { name: 'AI 拍照 · 需申请' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'AI 拍照 需申请' })).toBeVisible()
   let state = 'allowed'
   await page.route('**/api/ai-access', (route) => route.fulfill({ json: { state } }))
   await page.reload()
   await expect(page.getByLabel('拍照')).toBeEnabled()
   state = 'none'
   await page.reload()
-  await expect(page.getByRole('button', { name: 'AI 拍照 · 需申请' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'AI 拍照 需申请' })).toBeVisible()
 })
