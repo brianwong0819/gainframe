@@ -2420,9 +2420,10 @@
     "loading": "Loading…",
     "signIn": {
       "heading": "Admin account only",
-      "text": "The account you use in the app does not work here. Signing in takes a password and a 6-digit code, which iPhone fills in for you.",
+      "text": "The account you use in the app does not work here. Signing in takes a password and a 6-digit code from the Passwords app on your iPhone.",
       "action": "Sign in",
       "ends": "You sign in again after an hour, or once this page is closed.",
+      "left": "You are signed out.",
       "failed": "Sign-in did not work. Try again.",
       "expired": "Your session has ended. Sign in again.",
       "unavailable": "Admin sign-in is not set up in this version."

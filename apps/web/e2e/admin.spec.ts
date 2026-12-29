@@ -192,6 +192,21 @@ test('a change made while another is on its way is sent after it', async ({ page
   await expect(sheet.getByRole('switch')).toBeChecked()
 })
 
+test('nothing on the page leads into the app', async ({ page }) => {
+  const apart = async () => {
+    await expect(page.getByRole('link')).toHaveCount(0)
+    await expect(page.getByRole('navigation')).toHaveCount(0)
+  }
+  await openSignedIn(page)
+  await expect(page.getByRole('region', { name: '请求' })).toBeVisible()
+  await apart()
+  // An icon added to the home screen from here opens this page, not the app.
+  await expect(page.locator('link[rel="manifest"]')).toHaveCount(0)
+  await page.getByRole('button', { name: '退出' }).click()
+  await expect(page.getByRole('button', { name: '退出' })).toHaveCount(0)
+  await apart()
+})
+
 test('a failed read says so and tries again', async ({ page }) => {
   await openSignedIn(page, null)
   await expect(page.getByRole('alert', { name: '现在读不到' })).toBeVisible()
@@ -204,6 +219,7 @@ test('signing out leaves nothing on the page or in the tab', async ({ page }) =>
   await openSignedIn(page)
   await page.getByRole('button', { name: '退出' }).click()
   await expect(page.getByText('wei@example.com')).toHaveCount(0)
+  await expect(page).toHaveURL(/\/admin$/)
   await page.reload()
   await expect(page.getByRole('heading', { name: '后台' })).toBeVisible()
   await expect(page.getByRole('region', { name: '请求' })).toHaveCount(0)

@@ -20,9 +20,12 @@ import { UsageTiles } from './usage-tiles'
 
 const config = readAdminAuthConfig()
 
+// `left`: the owner signed out.
+type SignedOutWhy = 'fresh' | 'left' | 'failed' | 'expired'
+
 type View =
   | { step: 'loading' }
-  | { step: 'signedOut'; why: 'fresh' | 'failed' | 'expired' }
+  | { step: 'signedOut'; why: SignedOutWhy }
   | { step: 'unreadable' }
   | { step: 'open'; overview: AdminOverview }
 
@@ -59,13 +62,7 @@ async function arrive(): Promise<View> {
   return readToken() === null ? { step: 'signedOut', why: 'fresh' } : load()
 }
 
-function SignedOut({
-  why,
-  onFailed,
-}: {
-  why: 'fresh' | 'failed' | 'expired'
-  onFailed: () => void
-}) {
+function SignedOut({ why, onFailed }: { why: SignedOutWhy; onFailed: () => void }) {
   const t = useTranslations('admin.signIn')
   if (config === null) return <p className="text-body text-ink-2">{t('unavailable')}</p>
   return (
@@ -75,7 +72,10 @@ function SignedOut({
         <p className="text-body text-ink-2">{t('text')}</p>
       </div>
       {why !== 'fresh' && (
-        <p role="alert" className="text-label text-short">
+        <p
+          role={why === 'left' ? 'status' : 'alert'}
+          className={`text-label ${why === 'left' ? 'text-ink-2' : 'text-short'}`}
+        >
           {t(why)}
         </p>
       )}
@@ -194,10 +194,13 @@ function Overview({
   )
 }
 
-/** The owner's page: how the app is doing, and what each account may use (ADR-0013). */
+/**
+ * The owner's page: how the app is doing, and what each account may use
+ * (ADR-0013). It stands apart from the app: nothing on it leads there, and
+ * signing out ends at its own sign-in.
+ */
 export function AdminPage() {
   const t = useTranslations('admin')
-  const tToday = useTranslations('today')
   const locale = useLocale()
   const [view, setView] = useState<View>({ step: 'loading' })
 
@@ -225,7 +228,6 @@ export function AdminPage() {
   return (
     <main className={`flex flex-col gap-20 ${open ? 'wide-page' : ''}`}>
       <PageHeader
-        back={{ href: '/', label: tToday('title') }}
         title={t('title')}
         line={open ? t('asOf', { time: formatTime(view.overview.asOf, locale) }) : undefined}
         action={
@@ -235,7 +237,7 @@ export function AdminPage() {
               size="small"
               onClick={() => {
                 endSession()
-                setView({ step: 'signedOut', why: 'fresh' })
+                setView({ step: 'signedOut', why: 'left' })
               }}
             >
               {t('signOut')}
