@@ -5,6 +5,7 @@ import { cognitoIdentityDeleter } from './account/identity.ts'
 import { configuredProvider } from './ai/claude.ts'
 import { aiConfig } from './ai/config.ts'
 import { createAi } from './ai/generate.ts'
+import { cognitoIsAiMember } from './ai/members.ts'
 import { usageStore } from './ai/usage.ts'
 import { createApp } from './app.ts'
 import { createCoach } from './coach/answer.ts'
@@ -67,6 +68,8 @@ const app = createApp({
   deleteIdentity: cognitoIdentityDeleter(auth.issuer),
   generate,
   coach,
+  // Needs AWS credentials allowed to read the dev pool.
+  isAiMember: cognitoIsAiMember(auth.issuer),
   notifier,
   startRestAlarm,
   startPlateauJob,

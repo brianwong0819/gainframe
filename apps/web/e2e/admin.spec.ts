@@ -17,6 +17,7 @@ const account = (id: number, email: string, more: object) => ({
   limitMb: 50,
   backupPaused: false,
   aiAllowed: false,
+  aiRequestedAt: null,
   ai: { calls: 0, costMicroUsd: 0 },
   ...more,
 })

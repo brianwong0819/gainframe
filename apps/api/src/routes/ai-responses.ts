@@ -3,19 +3,27 @@ import type { Context, MiddlewareHandler } from 'hono'
 import type { ContentfulStatusCode } from 'hono/utils/http-status'
 
 import type { AiResult } from '../ai/generate.ts'
-import type { AppEnv } from '../context.ts'
+import type { IsAiMember } from '../ai/members.ts'
+import { type AppEnv, signedInUsername } from '../context.ts'
 import { errorBody } from '../error-body.ts'
 
 // Only members of AI_GROUP may spend model calls ("Who can use AI" in
-// docs/ai.md). Every route that calls a model uses this.
-export const requireAi: MiddlewareHandler<AppEnv> = async (c, next) => {
-  if (c.var.aiAllowed !== true) {
-    return c.json(
-      errorBody('ai_not_enabled', 'AI features are not enabled for this account', c.var.requestId),
-      403,
-    )
+// docs/ai.md). Every route that calls a model uses this; no other route pays
+// for the look-up.
+export function requireAi(isAiMember: IsAiMember): MiddlewareHandler<AppEnv> {
+  return async (c, next) => {
+    if (!(await isAiMember(signedInUsername(c)))) {
+      return c.json(
+        errorBody(
+          'ai_not_enabled',
+          'AI features are not enabled for this account',
+          c.var.requestId,
+        ),
+        403,
+      )
+    }
+    return next()
   }
-  return next()
 }
 
 type Failure = Exclude<AiResult<unknown>, { ok: true }>['outcome']

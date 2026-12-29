@@ -31,7 +31,7 @@ afterAll(async () => {
 const requireUser: MiddlewareHandler<AppEnv> = async (c, next) => {
   const userId = c.req.header(TOKEN_HEADER)?.replace('Bearer ', '') ?? ''
   c.set('userId', userId)
-  c.set('aiAllowed', !userId.startsWith('no-ai-'))
+  c.set('username', userId)
   return next()
 }
 
@@ -47,6 +47,7 @@ function setup(steps: readonly FakeStep[]) {
       reserve: () => Promise.reject(new Error('no coach route here')),
       answer: () => Promise.reject(new Error('no coach route here')),
     },
+    isAiMember: (username) => Promise.resolve(!username.startsWith('no-ai-')),
     notifier: null,
     startRestAlarm: () => Promise.resolve(),
     startPlateauJob: () => Promise.resolve(),

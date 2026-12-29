@@ -16,7 +16,7 @@ import { cognitoIdentityDeleter } from './account/identity.ts'
 import { type AiCheckEvent, checkAi, isAiCheckEvent } from './ai-check.ts'
 import { configuredProvider } from './ai/claude.ts'
 import { aiConfig } from './ai/config.ts'
-import { cognitoAiMembers } from './ai/members.ts'
+import { cognitoAiMembers, cognitoIsAiMember } from './ai/members.ts'
 import { createAi } from './ai/generate.ts'
 import { usageStore } from './ai/usage.ts'
 import { createApp } from './app.ts'
@@ -81,6 +81,7 @@ const app = createApp({
   deleteIdentity: cognitoIdentityDeleter(auth.issuer),
   generate,
   coach,
+  isAiMember: cognitoIsAiMember(auth.issuer),
   notifier,
   startRestAlarm,
   startPlateauJob,

@@ -3,6 +3,7 @@ import { type Context, Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 
 import type { createAi } from '../ai/generate.ts'
+import type { IsAiMember } from '../ai/members.ts'
 import { type AppEnv, signedInUser } from '../context.ts'
 import { errorBody } from '../error-body.ts'
 import { lookUpExercise } from '../exercises/lookup.ts'
@@ -23,10 +24,10 @@ const LOOKUP_BODY_BYTES_MAX = 1024
 // POST /api/exercises/lookup (M1-16): what a typed exercise name the library
 // search did not find is, as a built-in exercise or the values of a new one.
 // Only members of the AI group may call it; the user comes from the token.
-export function exerciseRoutes(generate: ReturnType<typeof createAi>) {
+export function exerciseRoutes(generate: ReturnType<typeof createAi>, isAiMember: IsAiMember) {
   return new Hono<AppEnv>().post(
     '/lookup',
-    requireAi,
+    requireAi(isAiMember),
     bodyLimit({
       maxSize: LOOKUP_BODY_BYTES_MAX,
       onError: (c: Context<AppEnv>) =>
