@@ -65,6 +65,8 @@ Finished tasks (14): [archive/roadmap.md](archive/roadmap.md).
   Verify: e2e for each change and for a failed read; screenshots at 390×844 and wide, light and dark, and in English at 360 px.
 - [x] **M2-21 The admin page stands apart** (bw, 2026-12-29: the way back led into the app): no link from `/admin` into the app, signing out ends at its own sign-in, and an icon added from it opens it, with a name and a look of its own.
   Verify: e2e that no link or tab bar is on the page, signed in or out, and that each of the two manifests opens its own page; on the iPhone, the icon opens the admin page.
+- [x] **M2-22 The admin page is always the current release** (found 2026-12-29 while checking the icon): the service worker keeps no copy of `/admin`, so the first visit after a release is not the previous page.
+  Verify: e2e that the precache holds no admin file; locally, with the worker of the previous release in control, the next release's page is shown on the first visit.
 
 ## M3 Food logging + AI vision (weeks 8–10)
 

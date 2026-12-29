@@ -47,5 +47,5 @@ The sheet lists the account, the last successful backup and the number of change
 
 - A row opens a sheet with the three settings: AI, the space limit, and the pause, which asks for a second tap. A change shows at once. Changes go out one at a time in the order of the taps; when the server does not confirm one, the page reads the settings again and says so, since a lost answer does not tell whether the change was made. The AI switch says that a change takes up to an hour, because the permission is in the account's token.
 - Signed out: one card says that the app's own accounts do not work here. The session is kept in `sessionStorage`, so it ends with the page or after an hour.
-- A failed read says so, with the cause and the request ID, since the installed page has no way to Diagnostics, and offers to try again. A new version is offered here too. Nothing is cached, so offline shows the same.
+- A failed read says so, with the cause and the request ID, since the installed page has no way to Diagnostics, and offers to try again. The service worker keeps no copy of the page, so each visit is the current release.
 - The page says what it does not show: nobody's meals, weight or workouts.

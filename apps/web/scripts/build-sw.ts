@@ -22,7 +22,9 @@ const { warnings } = await injectManifest({
   // Icons and splash screens are read by iOS when the app is installed or
   // launched, never by the app itself. The intro page's screenshots are for
   // a first visit in a browser, not worth downloading into every install.
-  globIgnores: [`${pwaImageDir}/**`, 'about/**'],
+  // The admin page does nothing offline, and from the precache its visitor
+  // would meet the previous release first (L-161).
+  globIgnores: [`${pwaImageDir}/**`, 'about/**', 'admin.*', 'admin/**'],
   // Content-hashed file names: the URL already changes with the content.
   dontCacheBustURLsMatching: /^_next\/static\//,
 })

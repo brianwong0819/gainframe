@@ -232,30 +232,6 @@ test('an icon added from the page opens the page, and from the app the app', asy
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
 })
 
-// Installed apart, the page never meets the app's own offer on Today.
-test('a waiting release is offered on the page', async ({ page }) => {
-  // The tests block service workers, so this stands in a registration.
-  await page.addInitScript(() => {
-    const registration = {
-      waiting: { postMessage: () => undefined },
-      installing: null,
-      addEventListener: () => undefined,
-      update: () => Promise.resolve(),
-    }
-    Object.defineProperty(navigator, 'serviceWorker', {
-      value: {
-        controller: {},
-        ready: Promise.resolve(registration),
-        register: () => Promise.resolve(registration),
-        addEventListener: () => undefined,
-      },
-    })
-  })
-  await openSignedIn(page)
-  await expect(page.getByText('有新版本')).toBeVisible()
-  await expect(page.getByRole('button', { name: '更新', exact: true })).toBeVisible()
-})
-
 test('a failed read says so and tries again', async ({ page }) => {
   await openSignedIn(page, null)
   await expect(page.getByRole('alert', { name: '现在读不到' })).toContainText(

@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-161 · 2026-12-29 · pwa · A new admin page was served from the old release
+- **What happened:** after M2-21 was live, bw had to close every Safari tab and open `/admin` again to be sure of getting it.
+- **Root cause:** the service worker precached the page with the rest of the export, and a new release waits until every window of the old one is closed. That suits the app; a page used online only, and just after a release, gains nothing from it. The M2-21 tests block service workers, so none of them met a phone that already held the app.
+- **Fix:** PR `m2/22-admin-always-current`: the precache leaves the admin page out.
+- **Prevention:** `e2e/admin-current.spec.ts`. A change that must reach the owner's phone is checked with the previous release's worker in control.
+- **Status:** guarded
+
 ### L-160 · 2026-12-29 · pwa · The icon of the admin page opened the app
 - **What happened:** bw added `/admin` to the iPhone's home screen, and the icon opened an empty Today page under the app's own name and icon.
 - **Root cause:** every page inherits the root layout's manifest, whose `start_url` is `/`. The page was built as one more page of the app, and nobody asked how the owner would open it each day.
