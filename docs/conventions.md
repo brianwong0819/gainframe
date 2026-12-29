@@ -76,6 +76,7 @@ Short on purpose. If a rule here is enforceable by ESLint, TypeScript or CI, it 
   - *What to measure*
     - On a page made of cards from several features (Today, Progress), locate an element inside its card (a `section` filtered by its heading), not by its label on the whole page: another card may use the same label (L-058).
     - Positions compared with each other (two columns side by side, an element beside another) are read in one `evaluateAll`, in the same frame; a card that appears between two `boundingBox` calls moves only one of them (L-068).
+    - A style read with `evaluate` is retried until it is not empty (`toPass`): an element that a redraw has just taken off the page answers with an empty string, and a later comparison can then never pass (L-165).
     - A test that judges whether a text fits names its font, as `e2e/english.spec.ts` does: the app uses the phone's own, and each test machine falls back to another (L-115).
     - An element laid over a `<video>` is positioned (`relative`): WebKit otherwise paints the video above it and takes its taps (L-111).
     - A test that samples an animation frame by frame takes its first sample from the DOM change that starts the animation (a `MutationObserver`), not from the first `requestAnimationFrame` after the action: on a slow runner that frame is late (L-034).
