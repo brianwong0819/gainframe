@@ -29,12 +29,12 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
-### L-165 · 2026-12-29 · testing · A chart test compared a colour with an empty string
+### L-165 · 2026-12-29 · ci · A chart test compared a colour with an empty string
 - **What happened:** the weight chart test of M4-22 failed once in two runs of main and passed on the retry (issue #550), then failed twice in a third run, which stopped the deployment.
 - **Root cause:** the CI log shows `Expected: ""`. The test read the latest dot's fill on the weight page at once, while the chart was being drawn again, and an element off the page has no computed style. Only the second read, on the next page, was retried.
 - **Fix:** the first read is retried until it holds a colour.
 - **Prevention:** the rule "a style read with `evaluate` is retried until it is not empty" in the e2e rules of `docs/conventions.md`.
-- **Status:** rule
+- **Status:** documented
 
 ### L-164 · 2026-12-29 · ui · The coach's field took text before the page knew who may ask
 - **What happened:** in M6-09 the request for AI replaces the coach's field, so the field lost its `disabled` for users without access. The static page then offered an open field that vanished with what had been typed. CI's `first-tap.spec.ts` found it, and `line-breaks.spec.ts` a separator without its no-break space in a new button.
