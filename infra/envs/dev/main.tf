@@ -99,6 +99,9 @@ module "admin" {
 
   callback_urls = [
     "https://${module.site.admin_domain_name}/admin",
+    # The app's address, for a phone whose service worker still holds the page
+    # from before ADR-0014.
+    "https://${module.site.domain_name}/admin",
     "http://localhost:3000/admin",
   ]
 }

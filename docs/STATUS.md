@@ -25,7 +25,7 @@ Every check and step that waits on bw is in [checks.md](checks.md), as one sitti
 
 ## Follow-ups (noticed, not in scope yet)
 
-- The app's distribution still forwards `/api/admin/*`, which only the admin page's own address needs since M2-23. Removing it deletes two permissions, so the prod deploy asks for approval: do it with the next change that needs one (ADR-0014).
+- The app's distribution still forwards `/api/admin/*`, which only the admin page's own address needs since M2-23. Removing it deletes two permissions, so the prod deploy asks for approval: do it with the next change that needs one, together with the app's `/admin` among the admin client's callback URLs (ADR-0014).
 - Asked why 125 g of 130 g counts as met, the coach once added that the day does not count towards "days on target" (M6-07's eval). `onTargetDays` also needs the energy target, which the food tool's description does not say. Say it there with the next change that runs `pnpm eval:coach`.
 - Times of day are read in the device's present time zone. Records keep their day after a flight, but earlier workouts and meals show the new zone's hour, and the usual training time moves with it (19:00 in Kuala Lumpur reads 03:00 in Los Angeles) until enough new workouts are logged. It matters only if bw trains abroad; storing the zone with each workout would be a schema change.
 - M7-07 is open only for pictures of the Terraform plan comment and a deploy run; the README links both (M7-43). Take them where `github.githubassets.com` is reachable, or close the task with the links.
