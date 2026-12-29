@@ -46,9 +46,13 @@ async function openSignedIn(page: Page, body: object | null = overview()) {
   await page.addInitScript(() => {
     if (sessionStorage.getItem('e2e-seeded') !== null) return
     sessionStorage.setItem('e2e-seeded', '1')
-    sessionStorage.setItem(
+    localStorage.setItem(
       'gainframe.admin.session',
-      JSON.stringify({ accessToken: 'admin-token', expiresAt: Date.now() + 3_600_000 }),
+      JSON.stringify({
+        accessToken: 'admin-token',
+        accessExpiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+        refreshToken: 'admin-refresh',
+      }),
     )
   })
   await page.route('**/api/admin/overview', (route) =>
@@ -272,11 +276,23 @@ test('a failed read says so and tries again', async ({ page }) => {
   await expect(page.getByRole('region', { name: '用户 · 4 人' })).toBeVisible()
 })
 
-test('signing out leaves nothing on the page or in the tab', async ({ page }) => {
+// bw signed in again at every opening of the installed page (M2-24).
+test('a page closed and opened again is still signed in', async ({ page, context }) => {
+  await openSignedIn(page)
+  await expect(page.getByRole('region', { name: '请求' })).toBeVisible()
+  const again = await context.newPage()
+  await page.close()
+  await again.route('**/api/admin/overview', (route) => route.fulfill({ json: overview() }))
+  await again.goto('/admin')
+  await expect(again.getByRole('region', { name: '请求' })).toBeVisible()
+})
+
+test('signing out leaves nothing on the page or on the device', async ({ page }) => {
   await openSignedIn(page)
   await page.getByRole('button', { name: '退出' }).click()
   await expect(page.getByText('wei@example.com')).toHaveCount(0)
   await expect(page).toHaveURL(/\/admin$/)
+  expect(await page.evaluate(() => localStorage.getItem('gainframe.admin.session'))).toBeNull()
   await page.reload()
   await expect(page.getByRole('heading', { name: '后台' })).toBeVisible()
   await expect(page.getByRole('region', { name: '请求' })).toHaveCount(0)

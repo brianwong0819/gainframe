@@ -69,6 +69,8 @@ Finished tasks (14): [archive/roadmap.md](archive/roadmap.md).
   Verify: e2e that the precache holds no admin file; locally, with the worker of the previous release in control, the next release's page is shown on the first visit.
 - [x] **M2-23 The admin page has an address of its own** (bw, 2026-12-29: its icon still opened Today; [ADR-0014](adr/0014-admin-address.md)): a second distribution where every page address leads to the page; the app's `/admin` redirects to it.
   Verify: unit tests of both route functions; the deploy's smoke test follows both addresses to the page; on the iPhone, the icon opens the admin page.
+- [x] **M2-24 The admin page stays signed in** (bw, 2026-12-29: every opening asked for the password and code): the session is kept on the device for 7 days and renewed on its own; signing out revokes it.
+  Verify: unit tests of renewing, ending and signing out; e2e that a page opened anew is signed in; on the iPhone, close the page and open it the next day.
 
 ## M3 Food logging + AI vision (weeks 8–10)
 

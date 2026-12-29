@@ -2452,7 +2452,7 @@
       "heading": "Admin account only",
       "text": "The account you use in the app does not work here. Signing in takes a password and a 6-digit code from the Passwords app on your iPhone.",
       "action": "Sign in",
-      "ends": "You sign in again after an hour, or once this page is closed.",
+      "ends": "You stay signed in on this device for 7 days. On someone else's device, sign out when you are done.",
       "left": "You are signed out.",
       "failed": "Sign-in did not work. Try again.",
       "expired": "Your session has ended. Sign in again.",
