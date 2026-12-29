@@ -2418,6 +2418,7 @@
     "asOf": "今天 {time} 更新",
     "signOut": "退出",
     "loading": "正在读取…",
+    "reason": "原因：{text}",
     "signIn": {
       "heading": "只有管理员账号可以进",
       "text": "平时用 App 的账号在这里登录不了。登录要密码和一个 6 位数验证码，验证码在 iPhone 的「密码」App 里。",

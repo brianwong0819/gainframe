@@ -4,9 +4,13 @@ import type { AdminAccount, AdminChange, AdminOverview } from '@gainframe/shared
 import { useLocale, useTranslations } from 'next-intl'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import { ApiRequestError } from '@/api/client'
+import { ConnectionError } from '@/api/connection-error'
 import { readAdminAuthConfig } from '@/auth/config'
+import { describeError } from '@/diagnostics/error-log'
 import { reportError } from '@/diagnostics/report'
 import { formatTime } from '@/features/history/dates'
+import { UpdateCard } from '@/features/install/update-prompt'
 import { Button } from '@/ui/button'
 import { PageHeader } from '@/ui/page-header'
 import { WideColumns } from '@/ui/wide-columns'
@@ -25,15 +29,36 @@ type SignedOutWhy = 'fresh' | 'left' | 'failed' | 'expired'
 
 type View =
   | { step: 'loading' }
-  | { step: 'signedOut'; why: SignedOutWhy }
-  | { step: 'unreadable' }
+  | { step: 'signedOut'; why: SignedOutWhy; reason?: string | null }
+  | { step: 'unreadable'; reason: string | null }
   | { step: 'open'; overview: AdminOverview }
+
+const REASON_MAX = 160
+
+/**
+ * What went wrong, in the error's own words, or null for a lost connection.
+ * The page shows it: added to a home screen it has storage of its own, and no
+ * way to Diagnostics.
+ */
+function reasonOf(error: unknown): string | null {
+  if (error instanceof ConnectionError) return null
+  const { message } = describeError(error)
+  return error instanceof ApiRequestError && error.requestId !== null
+    ? `${message} (${error.requestId})`
+    : message.slice(0, REASON_MAX)
+}
+
+/** Records a failed sign-in and says why. */
+function signInFailed(error: unknown): View {
+  reportError('api', error)
+  return { step: 'signedOut', why: 'failed', reason: reasonOf(error) }
+}
 
 /** What the page shows when a read or a change threw. */
 function viewAfter(error: unknown): View {
   if (error instanceof AdminSignedOutError) return { step: 'signedOut', why: 'expired' }
   reportError('api', error)
-  return { step: 'unreadable' }
+  return { step: 'unreadable', reason: reasonOf(error) }
 }
 
 async function load(): Promise<View> {
@@ -55,14 +80,27 @@ async function arrive(): Promise<View> {
     try {
       await finishAdminSignIn(config, params)
     } catch (error) {
-      reportError('api', error)
-      return { step: 'signedOut', why: 'failed' }
+      return signInFailed(error)
     }
   }
   return readToken() === null ? { step: 'signedOut', why: 'fresh' } : load()
 }
 
-function SignedOut({ why, onFailed }: { why: SignedOutWhy; onFailed: () => void }) {
+function Reason({ text }: { text: string | null | undefined }) {
+  const t = useTranslations('admin')
+  if (text === null || text === undefined) return null
+  return <p className="text-label text-ink-3 wrap-anywhere">{t('reason', { text })}</p>
+}
+
+function SignedOut({
+  why,
+  reason,
+  onFailed,
+}: {
+  why: SignedOutWhy
+  reason: string | null | undefined
+  onFailed: (error: unknown) => void
+}) {
   const t = useTranslations('admin.signIn')
   if (config === null) return <p className="text-body text-ink-2">{t('unavailable')}</p>
   return (
@@ -79,12 +117,12 @@ function SignedOut({ why, onFailed }: { why: SignedOutWhy; onFailed: () => void 
           {t(why)}
         </p>
       )}
+      <Reason text={reason} />
       <Button
         kind="main"
         onClick={() => {
           startAdminSignIn(config).catch((error: unknown) => {
-            reportError('api', error)
-            onFailed()
+            onFailed(error)
           })
         }}
       >
@@ -95,7 +133,7 @@ function SignedOut({ why, onFailed }: { why: SignedOutWhy; onFailed: () => void 
   )
 }
 
-function Unreadable({ onRetry }: { onRetry: () => void }) {
+function Unreadable({ reason, onRetry }: { reason: string | null; onRetry: () => void }) {
   const t = useTranslations('admin.unreadable')
   return (
     <section
@@ -105,6 +143,7 @@ function Unreadable({ onRetry }: { onRetry: () => void }) {
     >
       <h2 className="text-body font-semibold">{t('heading')}</h2>
       <p className="text-body text-ink-2">{t('text')}</p>
+      <Reason text={reason} />
       <Button kind="second" onClick={onRetry}>
         {t('retry')}
       </Button>
@@ -245,6 +284,7 @@ export function AdminPage() {
           )
         }
       />
+      <UpdateCard />
       {view.step === 'loading' && (
         <p role="status" className="text-body text-ink-2">
           {t('loading')}
@@ -253,13 +293,15 @@ export function AdminPage() {
       {view.step === 'signedOut' && (
         <SignedOut
           why={view.why}
-          onFailed={() => {
-            setView({ step: 'signedOut', why: 'failed' })
+          reason={view.reason}
+          onFailed={(error) => {
+            setView(signInFailed(error))
           }}
         />
       )}
       {view.step === 'unreadable' && (
         <Unreadable
+          reason={view.reason}
           onRetry={() => {
             setView({ step: 'loading' })
             void load().then(setView)
