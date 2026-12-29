@@ -200,11 +200,34 @@ test('nothing on the page leads into the app', async ({ page }) => {
   await openSignedIn(page)
   await expect(page.getByRole('region', { name: '请求' })).toBeVisible()
   await apart()
-  // An icon added to the home screen from here opens this page, not the app.
-  await expect(page.locator('link[rel="manifest"]')).toHaveCount(0)
   await page.getByRole('button', { name: '退出' }).click()
   await expect(page.getByRole('button', { name: '退出' })).toHaveCount(0)
   await apart()
+})
+
+// bw added the page to the home screen and the icon opened the app (M2-21).
+test('an icon added from the page opens the page, and from the app the app', async ({ page }) => {
+  const installed = async (path: string) => {
+    await page.goto(path)
+    const link = page.locator('link[rel="manifest"]')
+    await expect(link).toHaveCount(1)
+    const response = await page.request.get((await link.getAttribute('href')) ?? '')
+    const manifest: unknown = await response.json()
+    const icon = await page.locator('link[rel="apple-touch-icon"]').getAttribute('href')
+    expect((await page.request.get(icon ?? '')).ok()).toBe(true)
+    return { manifest, icon }
+  }
+  const app = await installed('/')
+  expect(app.manifest).toMatchObject({ id: '/', start_url: '/', scope: '/', name: 'Gainframe' })
+  const admin = await installed('/admin')
+  expect(admin.manifest).toMatchObject({
+    id: '/admin',
+    start_url: '/admin',
+    scope: '/admin',
+    name: 'Gainframe Admin',
+  })
+  expect(admin.icon).not.toBe(app.icon)
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
 })
 
 test('a failed read says so and tries again', async ({ page }) => {

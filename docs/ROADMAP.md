@@ -63,8 +63,8 @@ Finished tasks (14): [archive/roadmap.md](archive/roadmap.md).
   Built 2026-12-29 in PR `m2/19-admin-routes`: `GET /api/admin/overview` and `PATCH /api/admin/accounts/:id` (`apps/api/src/admin`). Metrics are read with `@aws-sdk/client-cloudwatch`, the same family and version as the AWS clients in use.
 - [x] **M2-20 The admin page**: `/admin`, linked from nowhere in the app, with its sign-in, loading and error states. A pause asks for a second tap.
   Verify: e2e for each change and for a failed read; screenshots at 390×844 and wide, light and dark, and in English at 360 px.
-- [x] **M2-21 The admin page stands apart** (bw, 2026-12-29: the way back led into the app): no link from `/admin` into the app, signing out ends at its own sign-in, and an icon added from it opens it.
-  Verify: e2e that no link or tab bar is on the page, signed in or out.
+- [x] **M2-21 The admin page stands apart** (bw, 2026-12-29: the way back led into the app): no link from `/admin` into the app, signing out ends at its own sign-in, and an icon added from it opens it, with a name and a look of its own.
+  Verify: e2e that no link or tab bar is on the page, signed in or out, and that each of the two manifests opens its own page; on the iPhone, the icon opens the admin page.
 
 ## M3 Food logging + AI vision (weeks 8–10)
 

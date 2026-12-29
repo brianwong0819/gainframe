@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-160 · 2026-12-29 · pwa · The icon of the admin page opened the app
+- **What happened:** bw added `/admin` to the iPhone's home screen, and the icon opened an empty Today page under the app's own name and icon.
+- **Root cause:** every page inherits the root layout's manifest, whose `start_url` is `/`. The page was built as one more page of the app, and nobody asked how the owner would open it each day.
+- **Fix:** PR `m2/21-admin-apart`: a manifest, name and icon of its own.
+- **Prevention:** `e2e/admin.spec.ts` checks what each of the two manifests opens. Rule under "React" in `docs/conventions.md`: a page that is opened by itself sets its own manifest.
+- **Status:** guarded
+
 ### L-159 · 2026-12-29 · ci · A layout test failed only in the evening
 - **What happened:** `e2e/english-rows.spec.ts` found no foods for the protein gap in any run after about 20:40 UTC, on code it has nothing to do with. Noticed in a local run for M2-20.
 - **Root cause:** the sample logs today's meals up to the current time, so late in the day the target is met and the card has no gap. The rule of L-138 (fix the clock) was not applied: the spec does not look as if it depended on the time.
