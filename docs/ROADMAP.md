@@ -67,6 +67,8 @@ Finished tasks (14): [archive/roadmap.md](archive/roadmap.md).
   Verify: e2e that no link or tab bar is on the page, signed in or out, and that each of the two manifests opens its own page; on the iPhone, the icon opens the admin page.
 - [x] **M2-22 The admin page is always the current release** (found 2026-12-29 while checking the icon): the service worker keeps no copy of `/admin`, so the first visit after a release is not the previous page.
   Verify: e2e that the precache holds no admin file; locally, with the worker of the previous release in control, the next release's page is shown on the first visit.
+- [x] **M2-23 The admin page has an address of its own** (bw, 2026-12-29: its icon still opened Today; [ADR-0014](adr/0014-admin-address.md)): a second distribution where every page address leads to the page; the app's `/admin` redirects to it.
+  Verify: unit tests of both route functions; the deploy's smoke test follows both addresses to the page; on the iPhone, the icon opens the admin page.
 
 ## M3 Food logging + AI vision (weeks 8–10)
 

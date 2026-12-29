@@ -225,7 +225,7 @@ test('an icon added from the page opens the page, and from the app the app', asy
   expect(admin.manifest).toMatchObject({
     id: '/admin',
     start_url: '/admin',
-    scope: '/admin',
+    scope: '/',
     name: 'Gainframe Admin',
   })
   expect(admin.icon).not.toBe(app.icon)

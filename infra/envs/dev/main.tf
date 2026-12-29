@@ -98,7 +98,7 @@ module "admin" {
   error_namespace = "Gainframe/${local.name}"
 
   callback_urls = [
-    "https://${module.site.domain_name}/admin",
+    "https://${module.site.admin_domain_name}/admin",
     "http://localhost:3000/admin",
   ]
 }

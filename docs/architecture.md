@@ -10,7 +10,7 @@ iPhone PWA (Next.js static export)
   └─ Sync engine: outbox → POST /api/sync/push, GET /api/sync/pull
      (meal photos go only to the estimate request; none is stored on the server)
         │
-CloudFront (one domain)
+CloudFront (one domain; the admin page has a second, where every page address leads to it, ADR-0014)
   ├─ /*      → S3 (static site, OAC)
   ├─ /api/coach → coach Lambda Function URL, response streaming (ADR-0012)
   ├─ /api/admin/* → admin Lambda Function URL, with its own role and user pool (ADR-0013)

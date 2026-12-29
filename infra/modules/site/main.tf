@@ -49,7 +49,7 @@ data "aws_iam_policy_document" "site_bucket" {
     condition {
       test     = "StringEquals"
       variable = "AWS:SourceArn"
-      values   = [aws_cloudfront_distribution.site.arn]
+      values   = [aws_cloudfront_distribution.site.arn, aws_cloudfront_distribution.admin.arn]
     }
   }
 
@@ -195,9 +195,13 @@ resource "aws_cloudfront_function" "routes" {
   comment = "Maps site routes to the exported HTML files"
   publish = true
   code = replace(
-    file("${path.module}/route-function.js"),
-    "ROUTE_TABLE",
-    jsonencode({ for route in local.route_paths : route => true }),
+    replace(
+      file("${path.module}/route-function.js"),
+      "ROUTE_TABLE",
+      jsonencode({ for route in local.route_paths : route => true }),
+    ),
+    "ADMIN_ADDRESS",
+    jsonencode("https://${aws_cloudfront_distribution.admin.domain_name}/admin"),
   )
 }
 

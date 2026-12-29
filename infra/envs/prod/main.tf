@@ -98,7 +98,7 @@ module "admin" {
   # As infra/modules/monitoring names it.
   error_namespace = "Gainframe/${local.name}"
 
-  callback_urls = ["https://${module.site.domain_name}/admin"]
+  callback_urls = ["https://${module.site.admin_domain_name}/admin"]
 }
 
 module "scheduler" {
