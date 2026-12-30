@@ -4,7 +4,7 @@ The handover note between sessions: where the project is now, what waits on bw, 
 
 - **Milestone:** every milestone up to M7 is built; M9 is built, M8 is built, and M8-03 waits for bw's check of its screens. M2, M3, M5, M6 and M7 close with bw's device checks, eval runs and scan ("Blocked on bw").
 - **Current task:** asking for AI access (M6-08, M6-09) is built. The admin page (M2-17 to M2-24) is built, and bw signs in to it on the iPhone (`https://gainframe.pages.dev/admin`). The reviews of 2026-12-28 (below) are done, and so are M6-07 and M5-10, the start of version 2. bw's own checks ([checks.md](checks.md)) can be done at any time.
-- **Last updated:** 2026-12-29 (M6-09)
+- **Last updated:** 2026-12-30 (M7-98)
 
 ## Now
 

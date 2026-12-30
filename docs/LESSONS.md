@@ -29,6 +29,13 @@ Area tags: `workout`, `food`, `sync`, `auth`, `ai`, `infra`, `ci`, `ui`, `motion
 
 _Newest first._
 
+### L-166 · 2026-12-30 · pwa · A read iOS interrupted showed the error screen and raised the alarm
+- **What happened:** the prod alarm `error-lines` fired. The log held one client error from `/food` on the iPhone: "Attempt to open a cursor in database without an in-progress transaction".
+- **Root cause:** most likely iOS suspending the app in the middle of a read, which aborts the transaction (WebKit bug 202705, open); the log does not say whether the app was in the background. `useLiveSource` treated every failed read as final, although a new transaction would have worked.
+- **Fix:** PR `m7/98-read-again`: an interrupted read runs once more. A second interruption in a row and any other failure still reach the error screen and the alarm.
+- **Prevention:** `live-source.test.ts` and `e2e/interrupted-read.spec.ts`; the rule under "React" in `docs/conventions.md`.
+- **Status:** guarded
+
 ### L-165 · 2026-12-29 · ci · A chart test compared a colour with an empty string
 - **What happened:** the weight chart test of M4-22 failed once in two runs of main and passed on the retry (issue #550), then failed twice in a third run, which stopped the deployment.
 - **Root cause:** the CI log shows `Expected: ""`. The test read the latest dot's fill on the weight page at once, while the chart was being drawn again, and an element off the page has no computed style. Only the second read, on the next page, was retried.

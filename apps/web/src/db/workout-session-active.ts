@@ -10,8 +10,8 @@ import {
 import { liveQuery, type Subscription } from 'dexie'
 
 import { type Histories, readHistories, turnToday } from './exercise-history'
+import type { LiveSource } from './live-source'
 import type { GainframeDb } from './schema'
-import type { LiveSource } from './use-live-query'
 import type { SessionPrefill, SessionSettings } from './workout-session-prefill'
 import { firstRound, inOrder, live, type SessionRows } from './workout-session-rows'
 
