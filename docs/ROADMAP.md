@@ -280,6 +280,9 @@ Verify (all of M7): someone new to the project understands it and tries it succe
 - [x] **M7-97 Intro film redrawn with today's screens** (bw's ask, 2026-12-29): the film (M7-24) pictured Today, the set panel, the coach's answer and the plan advice card as of 2026-12-24, with the surplus on the energy line and the particles M7-34 removed. Screens captured again from the sample; the rest pill in the set panel now counts down with the film's clock. bw judged the piano score too soft for a fitness app, so the music is new: half-time drums, an 808 bass and saw synths on one 160 BPM grid, still synthesised and in step with every tap. Story, captions and figures are unchanged. `film.mp4` is 6.0 MB (1080p30), as before.
   Verify: bw approved the cut on 2026-12-29; frames reviewed each second for figures that disagree between scenes.
   Built 2026-12-29 in PR `m7/97-intro-film`.
+- [x] **M7-98 A read iOS interrupted runs again** (prod alarm, 2026-12-30): the Food tab showed the error screen on the iPhone because one read of the device's database was cut off (L-166). Read once more before showing it; a read that fails again still shows the screen and reports.
+  Verify: `e2e/interrupted-read.spec.ts` interrupts a read and fails on the build before; `live-source.test.ts` covers which failures are read again.
+  Built 2026-12-30 in PR `m7/98-read-again`.
 - [x] **M7-48 Small faults in English and in the library** (review, 2026-12-28), one PR:
   - The add-food page cuts names that would fit on two lines: five of 13 in English at 390 px ("Greek yoghurt with oats a…", "Whey protein shake with …"), seven at 360 px, so two shakes or rice dishes can look the same. Let a name take a second line; a row must still keep its height on the first tap (M7-46).
   - On the same page at 360 px the save button reads "Log Breakfast · 2 item…" and hides the protein (STATUS follow-up). Shorten the label where it does not fit.
